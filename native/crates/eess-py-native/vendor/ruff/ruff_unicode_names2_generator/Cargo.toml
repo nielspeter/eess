@@ -1,0 +1,17 @@
+# eess-py-native patch 1: a standalone manifest for this crate of Ruff 0.17.6 (commit
+# a7ba68b4919e56b6af949a42b2da38fe4eec67a9): concrete versions instead of Ruff's workspace
+# inheritance, no dev-dependencies, no Ruff lints, the features eess does not use left out. Ruff's
+# manifest is kept beside it as Cargo.toml.upstream. The patch list: ../../../Cargo.toml.
+[package]
+name = "ruff_unicode_names2_generator"
+version = "0.0.23"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+phf_codegen = { version = "0.14.0", default-features = false }
+rand = { version = "0.10.0", default-features = false, features = ["std_rng"] }
+
+[lib]
+name = "unicode_names2_generator"
