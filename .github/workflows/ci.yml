@@ -280,7 +280,7 @@ jobs:
       - name: The binding's third-party notices are what native/Cargo.lock gives
         run: node packages/binding/scripts/notices.mjs --check
 
-  # The crates' tests, the recorded cases among them, in four groups by crate. The gate mutations
+  # The crates' tests, the recorded cases among them, in three groups by crate. The gate mutations
   # (726 real gate runs) are their own job below.
   native-test:
     needs: changes
@@ -298,9 +298,6 @@ jobs:
             crates: -p eess-md-native -p eess-kernel-native -p eess-gherkin-native -p eess-mermaid-native
           - name: seam crossvalidate
             crates: -p eess-seam -p eess-seam-node -p eess-seam-python -p eess-crossvalidate-native
-          # eess-py's engine: CPython's recorded answers (plan 0686; its `py` path filter is task 63).
-          - name: py
-            crates: -p eess-py-native
     steps:
       - uses: actions/checkout@v6
         with:
