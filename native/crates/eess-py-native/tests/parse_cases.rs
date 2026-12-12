@@ -231,19 +231,36 @@ fn replay(name: &str) {
     known.check(true);
 }
 
+/// The sets the tests below replay.
+const SETS: [&str; 3] = ["chains", "forms", "nesting"];
+
+/// Every set recorded under `cases/py-parse` is one the tests replay, so a set added without its
+/// test, or a test removed, fails here rather than leave a set unread.
+#[test]
+fn every_recorded_set_is_replayed() {
+    let mut recorded: Vec<String> = fs::read_dir(set(""))
+        .unwrap()
+        .map(|entry| entry.unwrap())
+        .filter(|entry| entry.path().is_dir())
+        .map(|entry| entry.file_name().into_string().unwrap())
+        .collect();
+    recorded.sort();
+    assert_eq!(recorded, SETS);
+}
+
 #[test]
 fn the_nesting_cases_answer_as_cpython_does() {
-    replay("nesting");
+    replay(SETS[2]);
 }
 
 #[test]
 fn the_forms_ruff_accepts_answer_as_cpython_does() {
-    replay("forms");
+    replay(SETS[1]);
 }
 
 #[test]
 fn the_chain_cases_answer_as_cpython_does() {
-    replay("chains");
+    replay(SETS[0]);
 }
 
 /// The guard bounds the stack a nested source takes, the drop of its tree included: the input of
