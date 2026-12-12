@@ -515,7 +515,7 @@ validate`'s `check:*` gates. Those are eess's PR-time self-validation (run by
   `ci.yml`); they pull in the dialect CLIs and a non-vacuity meta-check that
   don't belong in the release path.
 
-## One-time setup per package (already done for the current six)
+## One-time setup per package (done for the six 0.x packages; owed once for the four 1.0 adds)
 
 npm trusted publishing is configured **per package**, and a package must exist on
 npm before you can configure it — so a brand-new package needs a first publish
@@ -537,6 +537,29 @@ For each **new** `@nielspeter/eess-*` package:
    (Each save requires a 2FA code.)
 
 After that, the package releases tokenlessly through the workflow like the rest.
+
+**The four packages 1.0 adds** — `@nielspeter/eess-binding` and its platform packages
+`@nielspeter/eess-binding-linux-x64-gnu`, `-linux-arm64-gnu` and `-darwin-arm64` — cannot take
+step 1 as written. The platform packages are built only by `publish.yml` (two of the three on
+runners this machine is not), and a hand-published `1.0.0` of the binding would make the workflow
+skip it, so the release's own `1.0.0` would ship without provenance, permanently. Each therefore gets
+a **placeholder** first: a `0.0.0` holding only a `package.json` and a README, published by hand once,
+deprecated at once, so that trusted publishing can be configured and every real version comes from
+the workflow:
+
+```bash
+npm login
+for name in eess-binding eess-binding-linux-x64-gnu eess-binding-linux-arm64-gnu eess-binding-darwin-arm64; do
+  dir=$(mktemp -d)
+  printf '{"name":"@nielspeter/%s","version":"0.0.0","description":"Placeholder; use 1.0.0 or later.","license":"MIT","repository":"github:nielspeter/eess"}\n' "$name" > "$dir/package.json"
+  printf '# @nielspeter/%s\n\nA placeholder that lets trusted publishing be configured. Use 1.0.0 or later.\n' "$name" > "$dir/README.md"
+  npm publish "$dir" --access public --tag placeholder
+  npm deprecate "@nielspeter/$name@0.0.0" "Placeholder; use 1.0.0 or later."
+done
+```
+
+Then step 2 for each of the four. `--tag placeholder` keeps the `0.0.0` off `latest`; the
+workflow's first `1.0.0` takes `latest`.
 
 ## Versioning
 

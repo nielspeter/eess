@@ -85,24 +85,25 @@ From the ADRs:
 
 - **TypeScript strict mode** with `noUncheckedIndexedAccess: true` (ADR-001)
 - **ESM only** — `"type": "module"`, `module: "Node16"`, `moduleResolution: "Node16"` (ADR-004)
-- **ts-morph for all AST operations** — never use raw `typescript` compiler API directly (ADR-002)
+- **The native engine parses and judges** (ADR-025, which supersedes ADR-002): host code builds rules and runs only the caller's own functions; where it reads a node, it reads eess's ts-morph-shaped view, and types come from TypeScript's own checker, which eess-ts loads through ts-morph only when a rule reads a type
 - **Fluent builder pattern** — rules read like English: `.that().extend('X').should().notContain(call('Y')).check()` (ADR-003)
 - **Vitest for tests** — fixture-based, no mocking of ts-morph
 - **No `any`, no `as` type assertions** — use ts-morph type guards (`Node.isClassDeclaration()` etc.) for narrowing, explicit type annotations instead of `as` on literals. Only `eslint-disable` at unavoidable JS interop boundaries with explanation. (ADR-005)
 
 ## Dependencies
 
-| Package                | Purpose                                                | Required in    |
-| ---------------------- | ------------------------------------------------------ | -------------- |
-| `ts-morph` ^27         | TypeScript AST analysis, type checker                  | Core           |
-| `picomatch` ^4         | Glob pattern matching                                  | Core           |
-| `vitest` ^4            | Test runner                                            | Dev / peer dep |
-| `typescript` ~5.9      | Type checking, compilation (pinned to ts-morph compat) | Dev            |
-| `eslint` ^10           | Linting (flat config, `eslint.config.ts`)              | Dev            |
-| `typescript-eslint` ^8 | Type-checked ESLint rules (unified package)            | Dev            |
-| `prettier` ^3.8        | Formatting                                             | Dev            |
+| Package                    | Purpose                                                                                            | Required in           |
+| -------------------------- | -------------------------------------------------------------------------------------------------- | --------------------- |
+| `@nielspeter/eess-binding` | The native engine, one prebuilt library per platform                                               | Core                  |
+| `ts-morph` ^27             | TypeScript's own checker (loaded only when a rule reads a type), and the shape of eess's node view | eess-ts               |
+| `jiti` ^2                  | Loading a rule file or config Node's own `import()` refuses                                        | eess-ts, eess-mermaid |
+| `vitest` ^4                | Test runner                                                                                        | Dev / peer dep        |
+| `typescript` ~5.9          | Type checking, compilation (pinned to ts-morph compat)                                             | Dev                   |
+| `eslint` ^10               | Linting (flat config, `eslint.config.ts`)                                                          | Dev                   |
+| `typescript-eslint` ^8     | Type-checked ESLint rules (unified package)                                                        | Dev                   |
+| `prettier` ^3.8            | Formatting                                                                                         | Dev                   |
 
-No runtime dependencies beyond ts-morph and picomatch. The tool is a dev dependency.
+No runtime dependencies beyond these (and eess-md's `@types/mdast`, the type of the tree it hands out). The tool is a dev dependency.
 
 ## Project Structure (target)
 
@@ -114,7 +115,7 @@ eess/
 │   └── plans/              # implementation plans (→ completed/, wont-do/)
 ├── packages/
 │   ├── core/               # @nielspeter/eess — the dialect-independent kernel (rule engine)
-│   ├── ts/                 # @nielspeter/eess-ts — TypeScript dialect (ts-morph); the flagship
+│   ├── ts/                 # @nielspeter/eess-ts — TypeScript dialect; the flagship
 │   ├── mermaid/            # @nielspeter/eess-mermaid — Mermaid class diagrams
 │   ├── md/                 # @nielspeter/eess-md — Markdown corpus (links, pointers, ADR tables)
 │   ├── crossvalidate/      # @nielspeter/eess-crossvalidate — bind two dialects, fail on drift
