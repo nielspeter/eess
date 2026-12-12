@@ -8,12 +8,11 @@
   on 2026-12-12 to build eess-py after the eess-rs spike (lab finding 6183), which follows the native
   1.0 release. This plan settles the three open decisions and the layout, and splits the build into
   tasks.
-- **Amended:** 2026-12-12, for the owner's review with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) (Proposed),
+- **Amended:** 2026-12-12, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md), both accepted by the owner that day ("merge #363"),
   on the owner's goal of that day: "I want to be able to write pure Python for a Python project",
   and "the same for other languages we might add". Python now writes every dialect, from builders
   generated from one description per dialect: decision 4, sections G and H (tasks 75 to 91), tasks
   53 to 55 replaced, task 57 widened, and "Done", "Publishing" and "Out of scope" changed to match.
-  The amendment binds when [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) is accepted; until then the plan as accepted stands.
 - **Implements:** [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md), its asks A, C
   and E; B, D and F were rejected on its promotion, each with its reason there.
 - **Priority:** Medium — extends reach: Python code joins the family. A green run means the same; there
@@ -38,7 +37,7 @@
   declined), drafted as [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) because the second one adds to what a host holds, which [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   rules; and the layout, the packaging, the proof and the CI below.
 - **The owner's, and only the owner's:** accepting [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) or overruling it, and [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)
-  with this plan's amendment; the PyPI account and its seven trusted publishers (Publishing, below);
+  with this plan's amendment (both accepted on 2026-12-12); the PyPI account and its seven trusted publishers (Publishing, below);
   and when the build starts relative to other work.
 
 ## Problem
@@ -671,7 +670,7 @@ Every expected answer is recorded from Python (The proof). By kind:
 ## Progress
 
 - [x] Accepted by the owner, with [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md); [proposal 016](../proposals/promoted/016-eess-py-a-python-dialect.md) moved to `promoted/`, naming this plan.
-- [ ] The amendment accepted by the owner, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md).
+- [x] The amendment accepted by the owner, with [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) (2026-12-12, "merge #363").
 - [ ] The seven pending publishers set up on pypi.org (the owner).
 - [ ] A. The engine crate and its parser (tasks 1 to 10).
 - [ ] B. The facts (tasks 11 to 21).

@@ -1,8 +1,8 @@
 # ADR-027: Every host language writes every dialect, from builders generated from one description per dialect
 
-- **Status:** Proposed (2026-12-12), drafted with the amendment of
-  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) for the owner's
-  review. Nothing below binds until it is accepted.
+- **Status:** Accepted (2026-12-12), by the owner, with the amendment of
+  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) ("merge #363").
+  Proposed the same day, drafted with that amendment.
 - **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   (clause 2, a builder in each host language that emits the same plan; clause 3, the plan format
   designed for more than JavaScript; clause 14, the seam's surface in every host).
