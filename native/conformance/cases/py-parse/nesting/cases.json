@@ -319,6 +319,37 @@
    }
   },
   {
+   "file": "invalid-target-then-deep-value.py",
+   "bytes": 156,
+   "sha256": "5d675479cfafa1ec87605125b5ee79761ba21c9fa03868b92eba872826b47fa0",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "cannot assign to literal here. Maybe you meant '==' instead of '='?",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "cannot assign to literal here. Maybe you meant '==' instead of '='?",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 2
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "cannot assign to literal here. Maybe you meant '==' instead of '='?",
+     "lineno": 1,
+     "offset": 1,
+     "end_lineno": 1,
+     "end_offset": 2
+    }
+   }
+  },
+  {
    "file": "limit-after-deep-line.py",
    "bytes": 564,
    "sha256": "71627296ed5717b820685dc8b67ec61f391b0515be3d08ac707ddd944f99f364",

@@ -524,6 +524,37 @@
    }
   },
   {
+   "file": "yield-then-comma-after-tstring-in-field.py",
+   "bytes": 38,
+   "sha256": "a0cac897f23f150b6b1757e51f8aa83332f53c60fe4ad05c45fb967535e60d70",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 13,
+     "end_lineno": 2,
+     "end_offset": 16
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 13,
+     "end_lineno": 2,
+     "end_offset": 16
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 23,
+     "end_lineno": 2,
+     "end_offset": 24
+    }
+   }
+  },
+  {
    "file": "yield-then-comma-assigned.py",
    "bytes": 26,
    "sha256": "ebd9d4674cf0ba85f176b93248ff260bea35ed053cf1ec0cec69389e466c732f",
@@ -737,6 +768,37 @@
      "offset": 11,
      "end_lineno": 2,
      "end_offset": 12
+    }
+   }
+  },
+  {
+   "file": "yield-then-comma-in-second-field.py",
+   "bytes": 34,
+   "sha256": "32c5f0de153a4102fe31ab0905aaa2d911ff138a2d366ce175f1f6f3143db92b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 20,
+     "end_lineno": 2,
+     "end_offset": 21
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 20,
+     "end_lineno": 2,
+     "end_offset": 21
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "f-string: expecting '=', or '!', or ':', or '}'",
+     "lineno": 2,
+     "offset": 20,
+     "end_lineno": 2,
+     "end_offset": 21
     }
    }
   },

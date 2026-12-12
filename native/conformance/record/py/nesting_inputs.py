@@ -61,6 +61,9 @@ INPUTS = {
     # declined, where CPython parses it and reports the syntax error after it.
     "syntax-error-then-deep-line": "x = = 1\n" + "y = " + "-" * 150 + "1\n",
     "deep-line-then-syntax-error": "x = " + "-" * 150 + "1\n" + "y = = 1\n",
+    # The parser records the error about an invalid target after the guard's, met inside its value:
+    # by place, the target's error is the first.
+    "invalid-target-then-deep-value": "1 = " + "-" * 150 + "1\n",
     # The input that needs the most stack of the spike's (149 f-strings around 5,000 unary minus
     # signs): the stack test parses it on a 512 KiB thread.
     "worst-stack": "x = " + fstrings(149, "-" * 5_000 + "1") + "\n",

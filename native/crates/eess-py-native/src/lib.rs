@@ -119,10 +119,12 @@ fn module(source: &str, version: PyVersion) -> Result<Parsed<ModModule>, Parse> 
     {
         return Err(syntax_error(message, error));
     }
-    // The parser's first error, the guard's among them, and the first refused form: the one
-    // earliest in the source is the answer, as CPython reports the first error it meets. The tree
-    // the parser recovered is read only before its first error, where it is the source's own.
-    let first_error = errors.first();
+    // The parser's errors, the guard's among them, and the first refused form: the one earliest in
+    // the source is the answer, as CPython reports the first error it meets. By place, not by the
+    // order the parser met them: it may record an error about a node after the errors inside it
+    // (`1 = ` and a line nested past the guard is the target's error, at the `1`). The tree the
+    // parser recovered is read only before its earliest error, where it is the source's own.
+    let first_error = errors.iter().min_by_key(|error| error.location.start());
     let refused = checks::first_refused(source, parsed.syntax(), parsed.tokens())
         .filter(|refused| first_error.is_none_or(|error| refused.offset < error.location.start()));
     let answer = match (refused, first_error) {
