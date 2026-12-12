@@ -1,5 +1,5 @@
 {
- "about": "The nesting cases eess-py-native answers otherwise than CPython, each with its cause (tests/parse_cases.rs). A decline where CPython answers is a limit of the engine, never a verdict: a declined source fails the run by its reason.",
+ "about": "The nesting cases eess-py-native answers otherwise than CPython, each with its cause (tests/parse_cases.rs). A decline where CPython answers is a limit of the engine, never a verdict: a declined file is a cause of every rule whose verdict it could change (ADR-026).",
  "cases": {
   "brackets-200.py · 3.12": "spike 0687: past the parser's guard (100 levels) eess-py declines the source (nested-too-deeply), where CPython parses this one; no depth agrees with CPython's own limit, so the guard declines below the shallowest source CPython refuses",
   "brackets-200.py · 3.13": "spike 0687: past the parser's guard (100 levels) eess-py declines the source (nested-too-deeply), where CPython parses this one; no depth agrees with CPython's own limit, so the guard declines below the shallowest source CPython refuses",

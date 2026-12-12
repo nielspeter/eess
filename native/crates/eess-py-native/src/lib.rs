@@ -38,7 +38,9 @@ impl PyVersion {
     }
 }
 
-/// Why eess-py does not judge a source: a closed list, each by its name (ADR-025 clause 5).
+/// Why eess-py does not judge a source: a closed list, each by its name and with its remedy. A
+/// declined file is a cause of every rule whose verdict it could change, never a pass (ADR-026
+/// clause 5, and clause 6 as proposed).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Declined {
     /// The source nests deeper than the parser's guard (`MAX_RECURSION_DEPTH`, 100 levels; patch
@@ -63,7 +65,7 @@ impl Declined {
     pub fn message(self) -> String {
         match self {
             Declined::NestedTooDeeply => format!(
-                "nested more than {MAX_RECURSION_DEPTH} levels deep; eess-py does not judge it"
+                "nested {MAX_RECURSION_DEPTH} levels deep or more, which eess-py does not judge: split the expression, or leave the file out of the project's files"
             ),
         }
     }
@@ -153,7 +155,7 @@ mod tests {
         assert_eq!(Declined::NestedTooDeeply.code(), "nested-too-deeply");
         assert_eq!(
             Declined::NestedTooDeeply.message(),
-            "nested more than 100 levels deep; eess-py does not judge it"
+            "nested 100 levels deep or more, which eess-py does not judge: split the expression, or leave the file out of the project's files"
         );
     }
 

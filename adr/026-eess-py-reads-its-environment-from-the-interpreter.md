@@ -3,6 +3,11 @@
 - **Status:** Accepted (2026-12-12), by the owner, with
   [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) ("merge #359
   and start the build"). Proposed the same day, drafted with that plan.
+- **Amendment proposed (2026-12-12), not yet accepted:** clause 6, a source nested past the depth
+  guard is declined by name, as clause 5's encodings are, from
+  [spike 0687](../work/spikes/0687-how-eess-py-survives-deeply-nested-python.md) and
+  [bug 0688](../work/bugs/fixed/0688-a-long-python-chain-aborts-eess-py-native.md). It binds once
+  the owner accepts it.
 - **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   (clause 6, what a host may answer, and clause 10's target, what a host may hold) to eess-py.
 - **Applies:** [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) and
@@ -112,6 +117,18 @@ name, and a decline is never a pass.**
    is a cause of every rule whose verdict it could change
    ([ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md)): never examined as a pass,
    never read by a guess.
+6. **A source nested past the depth guard is declined by name.** (Proposed amendment, not yet
+   accepted.) The engine reads a file only as deep as its stack can hold:
+   past 100 levels of nesting, counting the parser's recursion and each link of a chain it builds
+   in a loop (`a + b + …`, `f()()…`, `a.b.…`), the file is declined as `nested-too-deeply`, with
+   the remedy (split the expression, or leave the file out of the project's files). As in clause 5,
+   the file is a cause of every rule whose verdict it could change, never examined as a pass. The
+   bound is the engine's, not Python's: CPython's own limit cannot be matched by counting depth, so
+   the guard errs toward declining sources CPython parses and never accepts one CPython refuses
+   ([spike 0687](../work/spikes/0687-how-eess-py-survives-deeply-nested-python.md): the deepest
+   real source measured is 78 levels, the shallowest CPython refuses as too complex 186). A
+   CPython tokenizer limit met in the same file (200 open brackets, 100 indentation levels, 150
+   nested f-strings) is CPython's syntax error, not a decline.
 
 ## Why this, and not the alternatives
 
@@ -150,11 +167,12 @@ name, and a decline is never a pass.**
 Built by [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md); every
 row waits for its task, so every row is `pending`.
 
-| Clause                                                                                                     | Tier | Mechanism                                                                                                                                                                                                                     | Status  |
-| ---------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| **1** — the request carries the interpreter's environment, read with `python -I`; the engine starts none   | 2    | the Python package's tests compare what the builder sends with the running interpreter's own values, on Python 3.12 and 3.14 in CI; a check over the engine crate's sources that it spawns no process                         | pending |
-| **2** — the roots come from the builder, each with its reason; the engine reads no configuration file      | 2    | recorded roots cases: for fixture projects, the roots the builder derives equal the paths pytest itself puts on `sys.path` at collection; a check over the engine crate's sources that it opens no configuration file by name | pending |
-| **3** — resolution is importlib's; what the data cannot answer is declined by name                         | 2    | the resolution cases recorded from importlib's non-executing finders and from `find_spec`, replayed by the engine's runner; fixtures for a meta-path finder, a `.pth` import line, a dynamic import and `__main__`            | pending |
-| **4** — a standard-library module no folder holds is known by name, and never decides a submodule question | 2    | resolution cases for `os.path`, `collections.abc` and a Windows-only module, and for `from collections import abc` beside `from os import path`                                                                               | pending |
-| **5** — UTF-8 is read; any other codec declines the file by name; a decline is never a pass                | 2    | parse cases recorded from CPython for each cookie form; a rule over a declined file reports the cause                                                                                                                         | pending |
-| Rationale: why not native configuration readers, executing the project, or more codecs                     | 5    | Context; the measurements are lab finding 4125's                                                                                                                                                                              | n/a     |
+| Clause                                                                                                                  | Tier | Mechanism                                                                                                                                                                                                                                                                                                                                                                               | Status  |
+| ----------------------------------------------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **1** — the request carries the interpreter's environment, read with `python -I`; the engine starts none                | 2    | the Python package's tests compare what the builder sends with the running interpreter's own values, on Python 3.12 and 3.14 in CI; a check over the engine crate's sources that it spawns no process                                                                                                                                                                                   | pending |
+| **2** — the roots come from the builder, each with its reason; the engine reads no configuration file                   | 2    | recorded roots cases: for fixture projects, the roots the builder derives equal the paths pytest itself puts on `sys.path` at collection; a check over the engine crate's sources that it opens no configuration file by name                                                                                                                                                           | pending |
+| **3** — resolution is importlib's; what the data cannot answer is declined by name                                      | 2    | the resolution cases recorded from importlib's non-executing finders and from `find_spec`, replayed by the engine's runner; fixtures for a meta-path finder, a `.pth` import line, a dynamic import and `__main__`                                                                                                                                                                      | pending |
+| **4** — a standard-library module no folder holds is known by name, and never decides a submodule question              | 2    | resolution cases for `os.path`, `collections.abc` and a Windows-only module, and for `from collections import abc` beside `from os import path`                                                                                                                                                                                                                                         | pending |
+| **5** — UTF-8 is read; any other codec declines the file by name; a decline is never a pass                             | 2    | parse cases recorded from CPython for each cookie form; a rule over a declined file reports the cause                                                                                                                                                                                                                                                                                   | pending |
+| **6** (proposed) — a source nested past the depth guard is declined by name, with its remedy; a decline is never a pass | 2    | the nesting and chains cases recorded from CPython (`native/conformance/cases/py-parse/nesting`, `native/conformance/cases/py-parse/chains`), which pin the guard at 99 and 100 levels; `native/crates/eess-py-native/tests/chains.rs`; a rule over a declined file reports the cause ([plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s rule tasks) | pending |
+| Rationale: why not native configuration readers, executing the project, or more codecs                                  | 5    | Context; the measurements are lab finding 4125's                                                                                                                                                                                                                                                                                                                                        | n/a     |
