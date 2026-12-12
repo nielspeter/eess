@@ -69,6 +69,7 @@ impl EditMap {
     pub fn new() -> EditMap {
         EditMap {
             map: vec![],
+            // eess-md-native patch 7: no edit recorded yet.
             max_at: None,
         }
     }

@@ -1616,6 +1616,7 @@ where
                     CharacterClassType::Digits,
                     c == 'd' as u32,
                     self.flags.icase,
+                    // eess-native patch 1: `make_bracket_class` takes whether `u` or `v` is set.
                     self.flags.unicode || self.flags.unicode_sets,
                 ))
             }
@@ -1626,6 +1627,7 @@ where
                     CharacterClassType::Spaces,
                     c == 's' as u32,
                     self.flags.icase,
+                    // eess-native patch 1: `make_bracket_class` takes whether `u` or `v` is set.
                     self.flags.unicode || self.flags.unicode_sets,
                 ))
             }
@@ -1636,6 +1638,7 @@ where
                     CharacterClassType::Words,
                     c == 'w' as u32,
                     self.flags.icase,
+                    // eess-native patch 1: `make_bracket_class` takes whether `u` or `v` is set.
                     self.flags.unicode || self.flags.unicode_sets,
                 ))
             }
