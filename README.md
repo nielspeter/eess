@@ -6,6 +6,12 @@ ground the agent loop — drift fails the build._
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Node.js >= 24](https://img.shields.io/badge/node-%3E%3D24-brightgreen)](https://nodejs.org/)
 
+> **New in 1.0: a native engine judges every rule.** The same rules give the same findings, in a
+> fraction of the time: eess's own architecture check runs in 2.3 s instead of 17.9 s, and 245 rules
+> over zod in 10 s instead of 221 s. Upgrading from 0.22? Start with
+> [Migrating to 1.0](./docs/migrating-to-1.0.md); the numbers and platforms are
+> [below](#native-in-10).
+
 AI agents ship code that compiles, passes review at a glance, and quietly
 violates the decisions your team spent months establishing — generic errors
 instead of your typed ones, inline logic instead of the shared helper, an
