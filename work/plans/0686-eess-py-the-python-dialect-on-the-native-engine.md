@@ -705,10 +705,18 @@ Every expected answer is recorded from Python (The proof). By kind:
 - [ ] B. The facts (tasks 11 to 21).
   - [x] Task 11: the five facts of the spike (imports with their context, definitions, calls,
         changes of `__all__`, the comments a rule reads), ported to `src/facts.rs` with the spike's
-        shapes; `facts()` beside `parse()`. Unit tests, and a sample reaching every branch whose
-        facts equal what the spike's CPython recorder wrote for it (`tests/facts.rs`). Every
-        recorded input that parses has its facts read on the 512 KiB thread. The spike's `decode`
-        is task 8's, and its check of `__future__` features is a parse check, not ported here.
+        shapes; `facts()` beside `parse()`. Every recorded input that parses has its facts read on
+        the 512 KiB thread. The spike's `decode` is task 8's, and its check of `__future__`
+        features is a parse check, not ported here.
+  - [x] Task 12: the facts recorder, `record/py/facts.py` (written anew from `ast` and `tokenize`,
+        the spike's being gone; it gives the spike's answer for the sample task 11 was checked on),
+        and its runner, `tests/facts_cases.rs`, sharing the parse runner's helpers
+        (`tests/common/mod.rs`). The set `py-facts/facts`, 13 modules reaching each kind of fact and
+        each context, recorded on CPython 3.12, 3.13 and 3.14: 39 comparisons of 396 facts, all
+        identical. The runner found two differences, both fixed: calls are now in source order on
+        both sides (Ruff's walk meets a comprehension's clauses first), and an `elif TYPE_CHECKING:`
+        body is a type-checking context, as CPython reads it. The committed corpus joins once task
+        9 records it.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

@@ -190,6 +190,12 @@ pub fn read(source: &str, parsed: &Parsed<ModModule>) -> Facts {
     };
     collector.visit_body(&parsed.syntax().body);
     collector.read_comments();
+    // Calls in source order: the walk meets a comprehension's clauses before its element; where
+    // two calls start at one place (`f()()`), the one around the other comes first.
+    collector
+        .facts
+        .calls
+        .sort_by_key(|call| (call.line, call.col, std::cmp::Reverse(call.callee.len())));
     collector.facts
 }
 
@@ -433,14 +439,23 @@ impl Collector<'_> {
         self.scope.pop();
     }
 
-    fn type_checking_if(&mut self, stmt: &StmtIf) {
-        self.visit_expr(&stmt.test);
-        self.type_checking += 1;
-        self.visit_body(&stmt.body);
-        self.type_checking -= 1;
+    /// An `if` and its `elif` and `else` clauses: a body is type-checking where its own test is
+    /// `TYPE_CHECKING`, as CPython reads an `elif` as an `if` inside the `else`.
+    fn if_clauses(&mut self, stmt: &StmtIf) {
+        self.guarded_body(Some(&stmt.test), &stmt.body);
         for clause in &stmt.elif_else_clauses {
-            self.visit_elif_else_clause(clause);
+            self.guarded_body(clause.test.as_ref(), &clause.body);
         }
+    }
+
+    fn guarded_body(&mut self, test: Option<&Expr>, body: &[Stmt]) {
+        let type_checking = test.is_some_and(is_type_checking);
+        if let Some(test) = test {
+            self.visit_expr(test);
+        }
+        self.type_checking += usize::from(type_checking);
+        self.visit_body(body);
+        self.type_checking -= usize::from(type_checking);
     }
 
     fn import_error_try(&mut self, stmt: &StmtTry) {
@@ -496,7 +511,7 @@ impl<'a> Visitor<'a> for Collector<'_> {
             Stmt::ImportFrom(from) => self.import_from(from),
             Stmt::FunctionDef(function) => self.function(function, in_class),
             Stmt::ClassDef(class) => self.class(class, in_class),
-            Stmt::If(stmt) if is_type_checking(&stmt.test) => self.type_checking_if(stmt),
+            Stmt::If(stmt) => self.if_clauses(stmt),
             Stmt::Try(stmt) if catches_import_error(&stmt.handlers) => self.import_error_try(stmt),
             _ => visitor::walk_stmt(self, stmt),
         }

@@ -18,12 +18,16 @@
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
 )]
 
-use std::fs;
-use std::path::{Path, PathBuf};
-
 use eess_py_native::{Declined, Parse, PyVersion, facts, parse};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
+
+mod common;
+use common::{Kind, STACK, json_file, version};
+
+const PARSE: Kind = Kind {
+    folder: "py-parse",
+    recorder: "record/py/parse.py",
+};
 
 /// The known list (finding 0014) and decided answers, shared with the other crates' case runners.
 #[path = "../../../conformance/replay/known.rs"]
@@ -32,48 +36,6 @@ use sha2::{Digest, Sha256};
     reason = "shared with the other runners; this one has no decided answers"
 )]
 mod known;
-
-/// The stack each parse runs on: below the 2 MiB of the seam pool's threads and of a test's, and
-/// above the 291 KiB the worst input took in the release profile (spike 0687), so the guard's
-/// budget, chains included (bug 0688), is pinned with room for this lighter-optimised build.
-const STACK: usize = 512 << 10;
-
-fn set(name: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../conformance/cases/py-parse")
-        .join(name)
-}
-
-fn json_file(path: &Path) -> Value {
-    let text = fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
-    serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
-}
-
-/// The input `file` of the set `dir`, checked against the bytes it was recorded on.
-fn input(dir: &Path, case: &Value) -> String {
-    let file = case["file"].as_str().unwrap();
-    let bytes = fs::read(dir.join("inputs").join(file)).unwrap();
-    let sha256: String = Sha256::digest(&bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect();
-    assert_eq!(
-        (bytes.len(), sha256.as_str()),
-        (
-            usize::try_from(case["bytes"].as_u64().unwrap()).unwrap(),
-            case["sha256"].as_str().unwrap()
-        ),
-        "{file}: not the input its answers were recorded on: record it again (record/py/parse.py)"
-    );
-    String::from_utf8(bytes).unwrap()
-}
-
-fn version(name: &str) -> PyVersion {
-    PyVersion::ALL
-        .into_iter()
-        .find(|v| v.name() == name)
-        .unwrap_or_else(|| panic!("recorded on CPython {name}, which eess-py does not claim"))
-}
 
 /// `source` parsed on a thread of [`STACK`]; where it parses, its facts are read on that thread
 /// too, so the walk over the tree is held to the same stack as the parse and the drop (plan 0686,
@@ -130,67 +92,11 @@ fn native(answer: &Parse, source: &str) -> Value {
     }
 }
 
-/// The set's inputs and its cases name the same files, each once, and there is at least one; every
-/// case is answered on exactly the CPythons the set was recorded on (`pythons`), which are the ones
-/// eess-py claims. So a case dropped, an input left unrecorded, or a set emptied fails the replay
-/// rather than shrink it.
-fn check_the_set_is_whole(name: &str, dir: &Path, doc: &Value) {
-    let mut inputs: Vec<String> = fs::read_dir(dir.join("inputs"))
-        .unwrap()
-        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .collect();
-    inputs.sort();
-    let mut files: Vec<String> = doc["cases"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|case| case["file"].as_str().unwrap().to_owned())
-        .collect();
-    files.sort();
-    let mut once = files.clone();
-    once.dedup();
-    assert_eq!(
-        files, once,
-        "py-parse/{name}: a file has more than one case"
-    );
-    assert!(!files.is_empty(), "py-parse/{name}: the set has no cases");
-    assert_eq!(
-        inputs, files,
-        "py-parse/{name}: the inputs and the cases name different files: record the set again (record/py/parse.py)"
-    );
-    let mut pythons: Vec<&str> = doc["pythons"]
-        .as_object()
-        .unwrap()
-        .keys()
-        .map(String::as_str)
-        .collect();
-    pythons.sort_unstable();
-    assert_eq!(
-        pythons,
-        PyVersion::ALL.map(PyVersion::name),
-        "py-parse/{name}: not recorded on each CPython eess-py claims"
-    );
-    for case in doc["cases"].as_array().unwrap() {
-        let mut answered: Vec<&str> = case["answers"]
-            .as_object()
-            .unwrap()
-            .keys()
-            .map(String::as_str)
-            .collect();
-        answered.sort_unstable();
-        assert_eq!(
-            answered, pythons,
-            "{}: not answered on each CPython the set was recorded on",
-            case["file"]
-        );
-    }
-}
-
 /// Replays the set `name`; a set with no `known-differences.json` lists none.
 fn replay(name: &str) {
-    let dir = set(name);
+    let dir = PARSE.set(name);
     let doc = json_file(&dir.join("cases.json"));
-    check_the_set_is_whole(name, &dir, &doc);
+    PARSE.check_the_set_is_whole(name, &dir, &doc);
     let list = dir.join("known-differences.json");
     let known_list = if list.exists() {
         json_file(&list)
@@ -208,7 +114,7 @@ fn replay(name: &str) {
     let mut compared = 0;
     for case in doc["cases"].as_array().unwrap() {
         let file = case["file"].as_str().unwrap();
-        let source = input(&dir, case);
+        let source = PARSE.input(&dir, case);
         for (name, answer) in case["answers"].as_object().unwrap() {
             let parsed = parse_on_small_stack(source.clone(), version(name));
             let (want, got) = (expected(answer), native(&parsed, &source));
@@ -238,14 +144,7 @@ const SETS: [&str; 3] = ["chains", "forms", "nesting"];
 /// test, or a test removed, fails here rather than leave a set unread.
 #[test]
 fn every_recorded_set_is_replayed() {
-    let mut recorded: Vec<String> = fs::read_dir(set(""))
-        .unwrap()
-        .map(|entry| entry.unwrap())
-        .filter(|entry| entry.path().is_dir())
-        .map(|entry| entry.file_name().into_string().unwrap())
-        .collect();
-    recorded.sort();
-    assert_eq!(recorded, SETS);
+    assert_eq!(PARSE.recorded_sets(), SETS);
 }
 
 #[test]
@@ -268,7 +167,8 @@ fn the_chain_cases_answer_as_cpython_does() {
 /// the release profile) is declined on a thread of 512 KiB. Chains: `tests/chains.rs`.
 #[test]
 fn the_deepest_recorded_input_is_declined_on_a_512_kib_thread() {
-    let source = fs::read_to_string(set("nesting").join("inputs/worst-stack.py")).unwrap();
+    let source =
+        std::fs::read_to_string(PARSE.set("nesting").join("inputs/worst-stack.py")).unwrap();
     assert_eq!(
         parse_on_small_stack(source, PyVersion::Py314),
         Parse::Declined {

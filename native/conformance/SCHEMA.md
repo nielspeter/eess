@@ -992,4 +992,23 @@ its cause.
 
 The sets, each replayed by `crates/eess-py-native/tests/parse_cases.rs`: `nesting` (task 4;
 `record/py/nesting_inputs.py` writes its inputs), how deeply a source may nest; `forms` (task 5),
-the forms Ruff's parser accepts and CPython refuses (lab finding 4127), with valid forms beside them.
+the forms Ruff's parser accepts and CPython refuses (lab finding 4127), with valid forms beside them;
+`chains` (bug 0688; `record/py/chain_inputs.py` writes its inputs), the chains the parser builds in a
+loop, whose links count toward the depth guard.
+
+# Python facts — schema `eess-py-facts/1`
+
+`cases/py-facts/<set>/` (plan 0686, task 12): Python modules (`inputs/*.py`, each valid) and the
+facts CPython gives each (`cases.json`), recorded by `record/py/facts.py` with each interpreter it is
+given: `ast.parse` and `tokenize.generate_tokens` of the source, each file in its own process. The
+oracle is CPython at the versions `pythons` names. A case is the input's `file`, the `bytes` and
+`sha256` it was recorded on, and its `answers` by `major.minor`, each the five lists
+`eess_py_native::facts::to_json` gives: `imports` (`line`, `kind`, `module`, `level`, `name`,
+`asname`, and the context `type_checking`, `try_import_error`, `function`), `defs` (`line`, `name`,
+`qualname`, `in_class`, `decorators`, `kind`, and a class's `bases` or a function's `async`,
+`params` and `returns`), `calls` (`line`, `col`, `callee`, in source order), `all` (`line`, `op`,
+`names`) and `comments` (`line`, `kind`, `text`). Text is the source as written
+(`ast.get_source_segment`); a line is `lineno`, a column `col_offset`, in bytes of UTF-8.
+`known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is
+known to give otherwise, with its cause. The set `facts`, replayed by
+`crates/eess-py-native/tests/facts_cases.rs`, reaches each kind of fact and each context.
