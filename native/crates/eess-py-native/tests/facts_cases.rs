@@ -1,9 +1,10 @@
-//! The facts cases (plan 0686, tasks 12 to 15): Python modules and the facts CPython 3.12, 3.13 and 3.14
-//! give them (`conformance/cases/py-facts/<set>/cases.json`, recorded by
-//! `conformance/record/py/facts.py` from `ast` and `tokenize`), replayed through `facts` for each
-//! version, each on a thread of 512 KiB. The lists (imports, definitions, variables, calls,
-//! references, `except` handlers, changes of `__all__`, comments) are compared fact for fact, in order; a case that differs fails unless
-//! `known-differences.json` names it, with its cause.
+//! The facts cases (plan 0686, tasks 12 to 16): Python modules and the facts CPython 3.12, 3.13
+//! and 3.14 give them (`conformance/cases/py-facts/<set>/cases.json`, recorded by
+//! `conformance/record/py/facts.py` from `ast`, `symtable` and `tokenize`), replayed through
+//! `facts` for each version, each on a thread of 512 KiB. The lists (imports, definitions, type
+//! aliases, variables, calls, references, `except` handlers, changes of `__all__`, comments) are
+//! compared fact for fact, in order; a case that differs fails unless `known-differences.json`
+//! names it, with its cause.
 #![expect(
     clippy::unwrap_used,
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
@@ -32,9 +33,10 @@ const FACTS: Kind = Kind {
 const SETS: [&str; 1] = ["facts"];
 
 /// The lists, as CPython's recorder names them.
-const LISTS: [&str; 8] = [
+const LISTS: [&str; 9] = [
     "imports",
     "defs",
+    "type_aliases",
     "variables",
     "calls",
     "references",
@@ -220,7 +222,24 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
             missing.push(format!("a {kind} parameter"));
         }
     }
-    for (what, list) in [("a call", "calls"), ("a reference", "references")] {
+    for kind in ["typevar", "typevartuple", "paramspec"] {
+        let reached = facts("defs")
+            .into_iter()
+            .chain(facts("type_aliases"))
+            .any(|fact| {
+                fact["type_params"]
+                    .as_array()
+                    .is_some_and(|params| params.iter().any(|param| param["kind"] == kind))
+            });
+        if !reached {
+            missing.push(format!("a {kind} type parameter"));
+        }
+    }
+    for (what, list) in [
+        ("a call", "calls"),
+        ("a reference", "references"),
+        ("a type alias", "type_aliases"),
+    ] {
         if facts(list).is_empty() {
             missing.push(what.to_owned());
         }

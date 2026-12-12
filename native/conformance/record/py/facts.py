@@ -6,7 +6,7 @@ process of its own.
 
 `<case set>` holds `inputs/*.py`, each a module CPython compiles; the facts are written to its
 `cases.json`, keyed by each interpreter's `major.minor`, in the shape `eess_py_native::facts::Facts`
-serialises to: imports, definitions, variables (each name an `=` or an annotated assignment
+serialises to: imports, definitions with their type parameters, `type` aliases, variables (each name an `=` or an annotated assignment
 outside any function binds; a class field when `symtable` does not declare it global in the class),
 calls, the names it reads, `except` handlers (where `except` is, the type as written, the `as`
 name, `except*`) (a loaded `Name`, or a loaded
@@ -108,6 +108,20 @@ def names_import_error(expr):
     if isinstance(expr, ast.Tuple):
         return any(names_import_error(elt) for elt in expr.elts)
     return False
+
+
+def type_params(params):
+    kinds = {"TypeVar": "typevar", "TypeVarTuple": "typevartuple", "ParamSpec": "paramspec"}
+    out = []
+    for param in params:
+        bound = getattr(param, "bound", None)
+        default = getattr(param, "default_value", None)
+        out.append({
+            "name": param.name, "kind": kinds[type(param).__name__],
+            "bound": segment(bound) if bound is not None else None,
+            "default": segment(default) if default is not None else None,
+        })
+    return out
 
 
 def bound_names(target):
@@ -223,7 +237,7 @@ def all_change(stmt):
 class Facts:
     def __init__(self):
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
-        self.variables, self.handlers = [], []
+        self.variables, self.handlers, self.type_aliases = [], [], []
         # The classes around the statement, innermost last: each one's qualname and symbol table.
         self.classes = []
         self.type_checking = self.import_error = self.function = 0
@@ -276,6 +290,11 @@ class Facts:
             self.variables_of(stmt)
         if isinstance(stmt, (ast.Try, getattr(ast, "TryStar", ast.Try))):
             self.handlers_of(stmt)
+        if isinstance(stmt, ast.TypeAlias):
+            self.type_aliases.append({
+                "line": stmt.lineno, "col": stmt.col_offset, "name": segment(stmt.name),
+                "type_params": type_params(stmt.type_params), "value": segment(stmt.value),
+            })
         if self.function == 0 and not self.scope:
             change = all_change(stmt)
             if change is not None:
@@ -338,7 +357,7 @@ class Facts:
         self.defs.append({
             "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
             "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
-            "kind": "function", "async": isinstance(stmt, ast.AsyncFunctionDef),
+            "type_params": type_params(getattr(stmt, "type_params", [])), "kind": "function", "async": isinstance(stmt, ast.AsyncFunctionDef),
             "params": self.params(stmt.args),
             "returns": segment(stmt.returns) if stmt.returns is not None else None,
         })
@@ -365,7 +384,7 @@ class Facts:
         self.defs.append({
             "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
             "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
-            "kind": "class", "bases": [text for _, text in items],
+            "type_params": type_params(getattr(stmt, "type_params", [])), "kind": "class", "bases": [text for _, text in items],
         })
         for decorator in stmt.decorator_list:
             self.node(decorator)
@@ -418,7 +437,8 @@ for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
         continue
     comments.append({"line": token.start[0], "kind": kind, "text": token.string})
 print(json.dumps({
-    "imports": facts.imports, "defs": facts.defs, "variables": facts.variables, "calls": facts.calls,
+    "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
+    "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "handlers": facts.handlers, "all": facts.all,
     "comments": comments,
 }))

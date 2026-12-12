@@ -736,6 +736,11 @@ Every expected answer is recorded from Python (The proof). By kind:
         (bare, or naming `Exception` or `BaseException`), the body's trivial shape (`pass` once
         strings and `...` are left out, `continue`, `break`, a constant `return`), and whether it
         raises or calls outside what it defines: 78 comparisons of 1,623 facts, the same 3 known.
+  - [x] Task 16: type parameters (PEP 695) on each definition, and `type` aliases wherever they
+        are, each parameter's name, kind (`typevar`, `typevartuple`, `paramspec`), bound or
+        constraints as written, and default: 78 comparisons of 1,713 facts on the three
+        versions, the same 3 known. A default (`T = int`) is Python 3.13's, a syntax error on
+        3.12, so the recorded set has none until task 7 reads each version's grammar.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

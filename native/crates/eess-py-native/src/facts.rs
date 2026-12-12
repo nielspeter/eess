@@ -1,5 +1,5 @@
-//! The facts of one Python module (plan 0686, tasks 11 and 13 to 15): its imports, definitions,
-//! variables, calls, the names it reads, `except` handlers, changes of `__all__` and the comments a
+//! The facts of one Python module (plan 0686, tasks 11 and 13 to 16): its imports, definitions
+//! with their type parameters, `type` aliases, variables, calls, the names it reads, `except` handlers, changes of `__all__` and the comments a
 //! rule reads, ported from the eess-py spike (lab finding
 //! 4125) with its shapes kept.
 //!
@@ -17,6 +17,7 @@ use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     Decorator, ExceptHandler, Expr, ExprContext, ModModule, Operator, ParameterWithDefault,
     Parameters, Stmt, StmtClassDef, StmtFunctionDef, StmtIf, StmtImport, StmtImportFrom, StmtTry,
+    StmtTypeAlias, TypeParam, TypeParams,
 };
 use ruff_python_parser::Parsed;
 use ruff_source_file::LineIndex;
@@ -110,6 +111,8 @@ pub struct Def {
     /// statement of the scope around it names.
     pub qualname: String,
     pub decorators: Vec<String>,
+    /// Its type parameters (`def f[T](...)`, `class C[T]`), in order.
+    pub type_params: Vec<TypeParamFact>,
     #[serde(flatten)]
     pub kind: DefKind,
     /// In a class's scope: a method, or a nested class, under an `if` or a `try` of the class's
@@ -123,6 +126,36 @@ pub struct Call {
     pub col: usize,
     /// The callee as written: `print`, `self.x.y`, `a.b().c`.
     pub callee: String,
+}
+
+/// A type parameter (PEP 695; plan 0686, task 16).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TypeParamFact {
+    pub name: String,
+    pub kind: TypeParamKind,
+    /// A `TypeVar`'s bound or constraints as written: `int`, `(int, str)`.
+    pub bound: Option<String>,
+    /// Its default as written (`T = int`, Python 3.13 on).
+    pub default: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TypeParamKind {
+    TypeVar,
+    TypeVarTuple,
+    ParamSpec,
+}
+
+/// A `type` statement (plan 0686, task 16), wherever it is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TypeAlias {
+    pub line: usize,
+    pub col: usize,
+    pub name: String,
+    pub type_params: Vec<TypeParamFact>,
+    /// The aliased type as written.
+    pub value: String,
 }
 
 /// A name an assignment outside any function binds (plan 0686, task 14): at module level or in a
@@ -241,6 +274,7 @@ pub struct Comment {
 pub struct Facts {
     pub imports: Vec<Import>,
     pub defs: Vec<Def>,
+    pub type_aliases: Vec<TypeAlias>,
     pub variables: Vec<Variable>,
     pub calls: Vec<Call>,
     pub references: Vec<Reference>,
@@ -410,6 +444,45 @@ impl Collector<'_> {
         self.line(keyword)
     }
 
+    fn type_params(&self, type_params: Option<&TypeParams>) -> Vec<TypeParamFact> {
+        let text = |expr: Option<&Expr>| expr.map(|expr| self.text(expr.range()));
+        type_params
+            .map_or(&[][..], |params| &params.type_params)
+            .iter()
+            .map(|param| match param {
+                TypeParam::TypeVar(var) => TypeParamFact {
+                    name: var.name.id.to_string(),
+                    kind: TypeParamKind::TypeVar,
+                    bound: text(var.bound.as_deref()),
+                    default: text(var.default.as_deref()),
+                },
+                TypeParam::TypeVarTuple(var) => TypeParamFact {
+                    name: var.name.id.to_string(),
+                    kind: TypeParamKind::TypeVarTuple,
+                    bound: None,
+                    default: text(var.default.as_deref()),
+                },
+                TypeParam::ParamSpec(spec) => TypeParamFact {
+                    name: spec.name.id.to_string(),
+                    kind: TypeParamKind::ParamSpec,
+                    bound: None,
+                    default: text(spec.default.as_deref()),
+                },
+            })
+            .collect()
+    }
+
+    fn type_alias(&mut self, alias: &StmtTypeAlias) {
+        let fact = TypeAlias {
+            line: self.line(alias.start()),
+            col: self.col(alias.start()),
+            name: self.text(alias.name.range()),
+            type_params: self.type_params(alias.type_params.as_deref()),
+            value: self.text(alias.value.range()),
+        };
+        self.facts.type_aliases.push(fact);
+    }
+
     fn texts(&self, decorators: &[Decorator]) -> Vec<String> {
         decorators
             .iter()
@@ -504,6 +577,7 @@ impl Collector<'_> {
             name: function.name.id.to_string(),
             qualname: qualname.clone(),
             decorators: self.texts(&function.decorator_list),
+            type_params: self.type_params(function.type_params.as_deref()),
             kind: DefKind::Function {
                 is_async: function.is_async,
                 params: self.params(&function.parameters),
@@ -559,6 +633,7 @@ impl Collector<'_> {
             name: class.name.id.to_string(),
             qualname: qualname.clone(),
             decorators: self.texts(&class.decorator_list),
+            type_params: self.type_params(class.type_params.as_deref()),
             kind: DefKind::Class { bases },
             in_class: self.in_class(),
         };
@@ -689,6 +764,9 @@ impl<'a> Visitor<'a> for Collector<'_> {
         }
         if let Stmt::Try(stmt) = stmt {
             self.handlers(stmt);
+        }
+        if let Stmt::TypeAlias(alias) = stmt {
+            self.type_alias(alias);
         }
         match stmt {
             Stmt::Import(import) => self.import(import),

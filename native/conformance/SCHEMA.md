@@ -1012,8 +1012,9 @@ eess-py does not read) and the `eess-exclude` comments. A case is the input's `f
 `sha256` it was recorded on, and its `answers` by `major.minor`, each the five lists
 `eess_py_native::facts::to_json` gives: `imports` (`line`, `kind`, `module`, `level`, `name`,
 `asname`, and the context `type_checking`, `try_import_error`, `function`), `defs` (`line`, `name`,
-`qualname`, `in_class`, `decorators`, `kind`, and a class's `bases` or a function's `async`,
-`params` and `returns`), `variables` (`line`, `col`, `name`, `qualname`, `annotation`,
+`qualname`, `in_class`, `decorators`, `type_params`, `kind`, and a class's `bases` or a function's
+`async`, `params` and `returns`), `type_aliases` (`line`, `col`, `name`, `type_params`, `value`: each
+`type` statement; task 16; a type parameter is `name`, `kind`, `bound`, `default`), `variables` (`line`, `col`, `name`, `qualname`, `annotation`,
 `has_value`, `in_class`: each name an `=` or an annotated assignment outside any function binds, a
 class field unless `symtable` declares it global in the class; task 14), `calls` (`line`, `col`, `callee`, in source order), `references` (`line`,
 `col`, `name`: each loaded `Name`, or loaded `Attribute` whose chain ends in a `Name`, taken whole,
