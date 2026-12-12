@@ -1,0 +1,511 @@
+{
+ "schema": "eess-py-parse/1",
+ "oracle": "ast.parse(source bytes, path), each file in its own process",
+ "recorder": "native/conformance/record/py/parse.py",
+ "pythons": {
+  "3.12": "3.12.15",
+  "3.13": "3.13.16",
+  "3.14": "3.14.4"
+ },
+ "cases": [
+  {
+   "file": "ok-patterns.py",
+   "bytes": 356,
+   "sha256": "28a402cfa318d7b5c4886df570384c3620ba527f0bdd28959c63ac9ac8487d8e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-try-except-else-finally.py",
+   "bytes": 62,
+   "sha256": "bf06a3a45cd1c1674b4c3898ddab50ed5d3cc50b25f56bcd5d65feba7aafb66e",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-try-finally.py",
+   "bytes": 30,
+   "sha256": "162db8b19cd75998b53567d4a97f948aea8b7739c38dc9f9047a8a97ee863427",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-yield-as-a-word.py",
+   "bytes": 99,
+   "sha256": "02dcc47b7fc40fba64333936d1e8f638789a63f9c586af25b94627e2e6b71bfe",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-yield-in-parentheses-then-comma.py",
+   "bytes": 24,
+   "sha256": "c1e5ac3246fcc1688706332e356b07fe1633a5addf066b3a6673a40ce488bdd5",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "ok-yield-with-a-tuple.py",
+   "bytes": 70,
+   "sha256": "9cfa0634834e5426349db1cb8de2ec7dea7640075c309c8aadd8c0d1a604c632",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "star-in-parentheses-alone.py",
+   "bytes": 42,
+   "sha256": "7242172ce112257dc1922756f57ef5a5777cc3012b85b2a811c660be7d035854",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    }
+   }
+  },
+  {
+   "file": "star-in-parentheses-deeper.py",
+   "bytes": 65,
+   "sha256": "9132d97e52c0d4ea37cffb8e15177beb02dd92984987f2a6c83b5f5896db84ba",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 33,
+     "end_lineno": 2,
+     "end_offset": 34
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 33,
+     "end_lineno": 2,
+     "end_offset": 34
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 33,
+     "end_lineno": 2,
+     "end_offset": 34
+    }
+   }
+  },
+  {
+   "file": "star-in-parentheses-in-tuple.py",
+   "bytes": 45,
+   "sha256": "8f015a8ee43d02a02e0aebda3b58324d855f31517fe01c7af33475428784fc49",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    }
+   }
+  },
+  {
+   "file": "star-in-parentheses-twice.py",
+   "bytes": 47,
+   "sha256": "0b13a135f80c3c3f92c03137d600b47e6e3907873772946f34c29f78f0540708",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 18,
+     "end_lineno": 2,
+     "end_offset": 19
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 18,
+     "end_lineno": 2,
+     "end_offset": 19
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 18,
+     "end_lineno": 2,
+     "end_offset": 19
+    }
+   }
+  },
+  {
+   "file": "star-in-parentheses.py",
+   "bytes": 52,
+   "sha256": "0eaa16e09730ac6dfdcab43dac0c5f51611fbb9a50419c686a7e8b149d81c959",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 17,
+     "end_lineno": 2,
+     "end_offset": 18
+    }
+   }
+  },
+  {
+   "file": "three-forms-the-first-reported.py",
+   "bytes": 112,
+   "sha256": "dd4a82f68699f2917da7515dbf3a389b869fb31919c4988cc34164e7793ecdf2",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "try-else-finally-nested.py",
+   "bytes": 114,
+   "sha256": "1294eff2b7e74f80844e10aa940ebf9387a1f70149fdf3236c1f13dc2dff2f9f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 5,
+     "offset": 9,
+     "end_lineno": 5,
+     "end_offset": 13
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 5,
+     "offset": 9,
+     "end_lineno": 5,
+     "end_offset": 13
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 5,
+     "offset": 9,
+     "end_lineno": 5,
+     "end_offset": 13
+    }
+   }
+  },
+  {
+   "file": "try-else-finally.py",
+   "bytes": 44,
+   "sha256": "fdb7293b4d378b40d71d65608589ced79215b17f00dd599cb7c3c99ce0bd0638",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "expected 'except' or 'finally' block",
+     "lineno": 3,
+     "offset": 1,
+     "end_lineno": 3,
+     "end_offset": 5
+    }
+   }
+  },
+  {
+   "file": "yield-then-comma-assigned.py",
+   "bytes": 26,
+   "sha256": "ebd9d4674cf0ba85f176b93248ff260bea35ed053cf1ec0cec69389e466c732f",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 14,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 14,
+     "end_lineno": 2,
+     "end_offset": 15
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 14,
+     "end_lineno": 2,
+     "end_offset": 15
+    }
+   }
+  },
+  {
+   "file": "yield-then-comma-in-parentheses.py",
+   "bytes": 24,
+   "sha256": "f9d76149183a9624e8c5e5e590d1633d97f78e6145e4b8567d434a01ad84799e",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 11,
+     "end_lineno": 2,
+     "end_offset": 12
+    }
+   }
+  },
+  {
+   "file": "yield-then-comma-to-starred-target.py",
+   "bytes": 28,
+   "sha256": "1e235c4c42721a6449b0dcf42409e8dc433c3ebe58054faaa6ea46e4cdd94a7b",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 16,
+     "end_lineno": 2,
+     "end_offset": 17
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 16,
+     "end_lineno": 2,
+     "end_offset": 17
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 16,
+     "end_lineno": 2,
+     "end_offset": 17
+    }
+   }
+  },
+  {
+   "file": "yield-then-comma.py",
+   "bytes": 24,
+   "sha256": "ff267aa6f7efb20a2f9f1a95c5947d0f99dc7ba3de13233475668909a144f7b7",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 2,
+     "offset": 10,
+     "end_lineno": 2,
+     "end_offset": 11
+    }
+   }
+  },
+  {
+   "file": "yield-then-comment-then-comma.py",
+   "bytes": 43,
+   "sha256": "eabea66c7230c3fd98022353c0d46b0de08895cb7f9f428bd2deb79930052103",
+   "answers": {
+    "3.12": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 3,
+     "offset": 6,
+     "end_lineno": 3,
+     "end_offset": 7
+    },
+    "3.13": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 3,
+     "offset": 6,
+     "end_lineno": 3,
+     "end_offset": 7
+    },
+    "3.14": {
+     "error": "SyntaxError",
+     "message": "invalid syntax",
+     "lineno": 3,
+     "offset": 6,
+     "end_lineno": 3,
+     "end_offset": 7
+    }
+   }
+  }
+ ]
+}

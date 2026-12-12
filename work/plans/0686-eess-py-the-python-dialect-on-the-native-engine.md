@@ -678,6 +678,8 @@ Every expected answer is recorded from Python (The proof). By kind:
         (lab finding 6224).
   - [x] Task 4: the guard (patch 3), CPython's three tokenizer limits, the decline
         `nested-too-deeply`, the nesting cases recorded on CPython 3.12, 3.13 and 3.14 (#364).
+  - [x] Task 5: the three forms of lab finding 4127 refused after the parse, as CPython words and
+        places them, the forms cases recorded on CPython 3.12, 3.13 and 3.14 (#PRNUM).
 - [ ] B. The facts (tasks 11 to 21).
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).

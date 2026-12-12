@@ -1,7 +1,9 @@
-//! The nesting cases (plan 0686, task 4): how deep Python source may nest, as CPython 3.12, 3.13
-//! and 3.14 answer (`conformance/cases/py-parse/nesting/cases.json`, recorded by
-//! `conformance/record/py/parse.py` on the inputs `record/py/nesting_inputs.py` writes), replayed
-//! through `parse` for each version, each parse on a thread of 512 KiB.
+//! The parse cases: Python sources valid or not as CPython 3.12, 3.13 and 3.14 answer
+//! (`conformance/cases/py-parse/<set>/cases.json`, recorded by `conformance/record/py/parse.py`),
+//! replayed through `parse` for each version, each parse on a thread of 512 KiB. The sets:
+//! `nesting`, how deep a source may nest (plan 0686, task 4; its inputs written by
+//! `record/py/nesting_inputs.py`), and `forms`, the forms Ruff's parser accepts and CPython refuses,
+//! with the valid forms beside them (task 5, finding 4127 of the eess-rust lab).
 //!
 //! CPython's answer and native's are compared as: valid; a syntax error by its message, line and
 //! 1-based column (CPython's `offset`; `IndentationError` is a `SyntaxError`, and `Parse` does not
@@ -34,8 +36,10 @@ mod known;
 /// lab), so the guard's budget is pinned with room for this lighter-optimised build.
 const STACK: usize = 512 << 10;
 
-fn set() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/py-parse/nesting")
+fn set(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../conformance/cases/py-parse")
+        .join(name)
 }
 
 fn json_file(path: &Path) -> Value {
@@ -43,10 +47,10 @@ fn json_file(path: &Path) -> Value {
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
-/// The input `file`, checked against the bytes it was recorded on.
-fn input(case: &Value) -> String {
+/// The input `file` of the set `dir`, checked against the bytes it was recorded on.
+fn input(dir: &Path, case: &Value) -> String {
     let file = case["file"].as_str().unwrap();
-    let bytes = fs::read(set().join("inputs").join(file)).unwrap();
+    let bytes = fs::read(dir.join("inputs").join(file)).unwrap();
     let sha256: String = Sha256::digest(&bytes)
         .iter()
         .map(|b| format!("{b:02x}"))
@@ -112,22 +116,28 @@ fn native(answer: &Parse, source: &str) -> Value {
     }
 }
 
-#[test]
-fn the_nesting_cases_answer_as_cpython_does() {
-    let doc = json_file(&set().join("cases.json"));
-    let known_list = json_file(&set().join("known-differences.json"));
+/// Replays the set `name`; a set with no `known-differences.json` lists none.
+fn replay(name: &str) {
+    let dir = set(name);
+    let doc = json_file(&dir.join("cases.json"));
+    let list = dir.join("known-differences.json");
+    let known_list = if list.exists() {
+        json_file(&list)
+    } else {
+        json!({ "cases": {} })
+    };
     let listed = known_list["cases"].as_object().unwrap();
     let mut known = known::KnownUse::new(
-        "cases/py-parse/nesting/known-differences.json",
+        &format!("cases/py-parse/{name}/known-differences.json"),
         listed.keys().cloned(),
-        &set(),
+        &dir,
         &["cases"],
     );
     let mut failures = Vec::new();
     let mut compared = 0;
     for case in doc["cases"].as_array().unwrap() {
         let file = case["file"].as_str().unwrap();
-        let source = input(case);
+        let source = input(&dir, case);
         let answers = case["answers"].as_object().unwrap();
         assert_eq!(
             answers.len(),
@@ -146,7 +156,7 @@ fn the_nesting_cases_answer_as_cpython_does() {
             compared += 1;
         }
     }
-    eprintln!("py-parse/nesting: {compared} comparisons");
+    eprintln!("py-parse/{name}: {compared} comparisons");
     assert!(
         failures.is_empty(),
         "{} of {compared} differ from CPython:\n{}",
@@ -156,12 +166,22 @@ fn the_nesting_cases_answer_as_cpython_does() {
     known.check(true);
 }
 
-/// The guard bounds the stack a nested source takes, the drop of its tree included: the input of the spike
-/// that took the most (149 nested f-strings around 5,000 unary minus signs, 291 KiB in the release
-/// profile) is declined on a thread of 512 KiB.
+#[test]
+fn the_nesting_cases_answer_as_cpython_does() {
+    replay("nesting");
+}
+
+#[test]
+fn the_forms_ruff_accepts_answer_as_cpython_does() {
+    replay("forms");
+}
+
+/// The guard bounds the stack a nested source takes, the drop of its tree included: the input of
+/// the spike that took the most (149 nested f-strings around 5,000 unary minus signs, 291 KiB in the
+/// release profile) is declined on a thread of 512 KiB.
 #[test]
 fn the_deepest_recorded_input_parses_on_a_512_kib_thread() {
-    let source = fs::read_to_string(set().join("inputs/worst-stack.py")).unwrap();
+    let source = fs::read_to_string(set("nesting").join("inputs/worst-stack.py")).unwrap();
     assert_eq!(
         parse_on_small_stack(source, PyVersion::Py314),
         Parse::Declined {
