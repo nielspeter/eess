@@ -47,8 +47,11 @@ path = "src/lib.rs"
 [dependencies]
 # Ruff 0.17.6's parser, vendored and patched (the list above); it brings the other six crates.
 ruff_python_parser = { path = "vendor/ruff/ruff_python_parser" }
-# The tree's types (Ruff's, vendored with the parser).
+# The tree's types and its offsets (Ruff's, vendored with the parser).
 ruff_python_ast = { path = "vendor/ruff/ruff_python_ast" }
+ruff_text_size = { path = "vendor/ruff/ruff_text_size" }
+# Finding a word in a source fast (SIMD), as Ruff's lexer does; the parser brings it already.
+memchr = { version = "2.7.1", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 # The recorded cases: JSON, and the hash that pins each input to its recording.

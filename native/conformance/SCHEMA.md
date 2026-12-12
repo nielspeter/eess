@@ -989,5 +989,6 @@ complex to parse", which eess-py declines as `nested-too-deeply`. `known-differe
 it names by `<file> · <major.minor>` each answer eess-py-native is known to give otherwise, with
 its cause.
 
-The sets: `nesting` (task 4; `record/py/nesting_inputs.py` writes its inputs), how deeply a source
-may nest, replayed by `crates/eess-py-native/tests/nesting_cases.rs`.
+The sets, each replayed by `crates/eess-py-native/tests/parse_cases.rs`: `nesting` (task 4;
+`record/py/nesting_inputs.py` writes its inputs), how deeply a source may nest; `forms` (task 5),
+the forms Ruff's parser accepts and CPython refuses (lab finding 4127), with valid forms beside them.

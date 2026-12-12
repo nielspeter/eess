@@ -2,9 +2,12 @@
 //! ADR-026). It reads Python with Ruff's parser, Ruff 0.17.6's crates vendored under `vendor/ruff`
 //! (their patches are listed in this crate's `Cargo.toml`).
 //!
-//! So far it parses one source as a module, with CPython's tokenizer limits, and declines a source
-//! nested too deeply to judge (patch 3). Which grammar, which other syntax errors CPython also
-//! reports, and which encodings are read come in the tasks after (plan 0686, phase A).
+//! So far it parses one source as a module, with CPython's tokenizer limits, declines a source
+//! nested too deeply to judge (patch 3), and refuses the forms Ruff's parser accepts and CPython
+//! does not (`checks`). Which grammar, the `\N{…}` names of the host's Unicode, and which encodings
+//! are read come in the tasks after (plan 0686, phase A).
+
+mod checks;
 
 use ruff_python_ast::PySourceType;
 use ruff_python_parser::{
@@ -82,7 +85,8 @@ pub enum Parse {
 /// The answer, in CPython's order: a tokenizer limit CPython reports (200 open brackets, 100
 /// levels of indentation, 150 nested f-strings), which ends the source where it is met, as
 /// CPython's tokenizer errors win over its parser's; else, when the guard stopped the parser, the
-/// decline; else the parser's first syntax error; else the module.
+/// decline; else the parser's first syntax error; else the first form Ruff's parser accepts and
+/// CPython refuses (`checks`); else the module.
 #[must_use]
 pub fn parse(source: &str, version: PyVersion) -> Parse {
     let parsed = parse_unchecked_source(source, PySourceType::Python);
@@ -101,8 +105,14 @@ pub fn parse(source: &str, version: PyVersion) -> Parse {
             reason: Declined::NestedTooDeeply,
         };
     }
-    match errors.first() {
-        Some(error) => syntax_error(error.error.to_string(), error),
+    if let Some(error) = errors.first() {
+        return syntax_error(error.error.to_string(), error);
+    }
+    match checks::first_refused(source, parsed.syntax(), parsed.tokens()) {
+        Some(refused) => Parse::SyntaxError {
+            message: refused.message.to_owned(),
+            offset: u32::from(refused.offset),
+        },
         None => Parse::Module {
             statements: parsed.syntax().body.len(),
         },
