@@ -13,7 +13,9 @@
 - **Extends:** [ADR-009](./009-agent-first-failure-surfaces.md) · [ADR-010](./010-a-pass-is-constructed-from-evidence.md) · [ADR-014](./014-the-emitter-refuses-a-verdict-without-evidence.md) · [ADR-020](./020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md) · [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md)
 - **Extended by:** [ADR-026](./026-eess-py-reads-its-environment-from-the-interpreter.md) (eess-py's
   environment is read from the interpreter by the host; what it cannot show is declined; Accepted
-  2026-12-12).
+  2026-12-12) · [ADR-027](./027-every-host-language-writes-every-dialect.md) (every host language
+  writes every dialect, from builders generated from one description per dialect; it replaces the
+  "Host languages" line of "Out of scope"; Proposed).
 - **Supersedes:** [ADR-002](./002-ts-morph-ast-engine.md) and Rule 1 of
   [ADR-007](./007-isolate-ast-engine-boundary.md), each clause at the stage named under "What this
   replaces". Rule 2 of [ADR-007](./007-isolate-ast-engine-boundary.md) is kept, and met. The
@@ -692,7 +694,9 @@ What must be true before the cutover release is tagged.
 - **Host languages.** Each project needs only its own host language. Node, Python and Rust are
   hosts; Python follows clause 14; Rust comes after it, on crates.io, with hand-written functions as
   closures; a Python builder for each dialect is added as Python users need it. None of this is part
-  of the cutover, which is about eess's npm packages.
+  of the cutover, which is about eess's npm packages. (The clause on Python builders is replaced by
+  [ADR-027](./027-every-host-language-writes-every-dialect.md), Proposed: every host writes every
+  dialect.)
 - **A Bun claim** for a package that carries a library:
   [ADR-020](./020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md) applies as written.
 - **A WebAssembly build, a kept-alive mode, and a facts or parse cache.**

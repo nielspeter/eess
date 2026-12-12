@@ -1,0 +1,229 @@
+# ADR-027: Every host language writes every dialect, from builders generated from one description per dialect
+
+- **Status:** Proposed (2026-12-12), drafted with the amendment of
+  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) for the owner's
+  review. Nothing below binds until it is accepted.
+- **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+  (clause 2, a builder in each host language that emits the same plan; clause 3, the plan format
+  designed for more than JavaScript; clause 14, the seam's surface in every host).
+- **Amends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s
+  "Out of scope" line on host languages, which said that a Python builder for each dialect is added
+  as Python users need it. Clause 1 below replaces that line. The relation is prose, since the corpus
+  gate reads only `**Extends:**`.
+- **Context:** the owner's goal of 2026-12-12, "I want to be able to write pure Python for a Python
+  project", widened the same day: "and i want the same for other languages we might add". The
+  measurements are the eess-rust lab's (cited as "finding NNNN", as
+  [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) cites them): the
+  polyglot spike, finding 6220; the four TypeScript-shaped parts of `eess-plan/1`, finding 6221;
+  eess's corpus gate driven from Python, finding 6222; the Python binding's missing host call-back,
+  finding 6223; and the eess-rs spike, finding 6216, whose plan holds the Rust builders. The Python
+  adopter they measured is not named here.
+
+## The question
+
+[ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) put judging in
+native engines and left the rules to the host languages: each host writes a plan, and the engine
+judges it. Its "Out of scope" says that each project needs only its own host language, but also
+that a Python builder for each dialect is added as Python users need it. Until then, a Python
+project that keeps its docs in Markdown or its specs in Gherkin needs Node and npm to state rules
+about them.
+
+The owner's goal removes that wait: a Python project needs only Python, and so does a project in
+any host language eess adds later. Two questions follow. How do some 460 API items of five dialects
+reach every host language without being written again, and kept in step, in each? And what does a
+host that is not JavaScript do with the parts of a dialect that only Node can answer?
+
+## What was measured
+
+- **The surface** (finding 6220, eess `d269d40`, read through TypeScript's checker in 1.2 s). The
+  kernel and the five dialects have 38 step classes with 351 methods. 315 of them are mechanical:
+  each writes one plan step, `{name, args}`, whatever its body does. With 27 entries and 116
+  exported functions the recorder already writes as chains, that is about 460 plan-emitting items
+  and 48 option shapes, each a name and a typed parameter list. There are 42 function slots on
+  methods and 94 on exported functions, each a caller's function the host calls back, and the
+  engines send about 35 kinds of host call. In the three months to the cutover, 41 commits touched
+  the builder classes and 32 the packages' entry exports.
+- **The plan holds the call as written, not the builder's logic.** `nativeSteps` records each
+  builder call whatever its body does, and `toPlan` writes each argument as data
+  (`packages/core/src/native-seam.ts`). A builder in any language that writes the same names and
+  values writes the same plan.
+- **Generated against written by hand** (finding 6220). The description of eess-md and the kernel's
+  chain (12 classes, 56 steps, 10 entries, 16 option shapes) was extracted from eess's TypeScript
+  by the checker. One generator of 186 lines wrote Python (377 lines), Rust (851) and TypeScript
+  (326) builders from it, each on a runtime written once per language (129, 244 and 66 lines).
+  Builders written by hand in Python (85 lines) and Rust (75) covered only the nine methods the test
+  rule needs. For two rules, one with a caller's predicate, all five builders wrote plans
+  byte-identical to the plan eess's own TypeScript builder handed the engine: 10 of 10. The Python
+  lambda and the Rust closure gave the JavaScript function's answer to each of the engine's 8 `test`
+  calls: 5 of 5 builders equal. A planted change was reported as 2 differences.
+- **The host is not where the time goes** (finding 6222). Every request eess's `check:corpus` makes
+  of the native library (1,744 requests and 121 host call-backs, over 402 documents) was sent again
+  from Python through eess's Python binding. All answers and call-back texts equalled Node's, byte
+  for byte, with the engine's own timing fields blanked. Median of 5, at a load of 8.6 to 9.5 on 12
+  cores: Node 6.20 s, Python 5.42 s, nearly all of it inside the engine's requests. Writing the
+  requests as JSON from Python costs 0.13 s, reading the answers 0.11 s. A Rust port that makes far fewer requests does the same gate in 0.91 s. Speed comes from the
+  engine's requests, for every host, not from the host language.
+- **The Python binding cannot call the host back** (finding 6223). `eess_seam::Engine` has
+  `judge_with` (`native/crates/eess-seam/src/lib.rs`), and Node's library exposes it; Python's
+  (`native/crates/eess-seam-python/src/lib.rs`) exposes only `judge` and `clear`. 333 of
+  `check:corpus`'s 1,744 requests need a call-back. A 12-line `judge_with` in a lab copy made all of
+  them from Python with answers equal to Node's.
+- **Four parts of `eess-plan/1` are TypeScript-shaped** (finding 6221): a regex is an ECMAScript
+  pattern; a caller's function carries its JavaScript text; eess-ts's caller functions read types
+  through TypeScript's checker; and eess-mermaid's `mermaidParser()` asks the `mermaid` npm package.
+  The rest of the plan any language can write, as the spike did.
+
+## Decision
+
+**Every host language eess supports writes rules for every dialect, so a project needs only its own
+language's toolchain. The builders are generated from one description of each dialect's API, on one
+runtime per host language. What only Node can answer is refused by name in every other host.**
+
+1. **Every host writes every dialect.** Each host language eess supports (TypeScript on Node,
+   Python, and Rust when the eess-rs plan builds it) has builders for every dialect: the kernel's,
+   eess-ts's, eess-md's, eess-gherkin's, eess-mermaid's, eess-crossvalidate's and eess-py's. A
+   project installs eess from its own language's package registry and runs it with its own
+   language's toolchain alone: a Python project needs no Node and no npm. This holds for a host
+   language added later, which takes on every dialect, and for a dialect added later, which comes
+   to every host. It replaces
+   [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s "a Python
+   builder for each dialect is added as Python users need it". Where a dialect or a host is not yet
+   built in every combination, the plan that builds it names each missing one, with its home.
+2. **One description per dialect; every host's builders are generated from it.**
+   - Each dialect's rule-writing API is described once, as data, in `native/api/<dialect>.json`,
+     checked in: its step classes and their methods, its entries, the exported functions the
+     recorder writes as chains, and its option shapes, each with a name, a typed parameter list
+     and its doc comment.
+   - One emitter per host language writes that host's builders from the descriptions. The
+     generated code is checked in, so a review sees the API each change makes in each language.
+     The emitters and the extractor are eess's build tools: no adopter runs them.
+   - Each host language has one runtime, written by hand once for every dialect. It encodes values
+     as the plan writes them (a corpus by id, a regex, options, an absent argument, a number as
+     JavaScript writes it), and it holds the host's one dispatcher of the engine's host calls.
+   - No builder method is written by hand in any host. A shape the description cannot express is
+     written in that host's runtime, under its name, and the description still lists it, so the
+     gate below still sees it.
+   - The emitter owns each language's spelling: `snake_case` with keyword-only options in Python,
+     a `Default` options struct in Rust, the TypeScript names in TypeScript. The plan keeps the
+     TypeScript step names, so every host writes the same plan.
+3. **TypeScript is the source first; then the description is.**
+   - **Phase 1.** While eess-ts's builder bodies still build JavaScript, the description of each
+     existing dialect is extracted from its TypeScript builders by TypeScript's checker. A gate
+     extracts again on every pull request and fails when the extraction differs from the checked-in
+     description, and when a checked-in generated builder differs from what the emitters write.
+   - **Phase 2.** Once eess-ts's builder bodies are empty (the target of
+     [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 10),
+     the description becomes the source of every dialect, and the TypeScript builders are generated
+     from it too. The gate then compares the generated builders only.
+   - **A dialect with no TypeScript builders** (eess-py, and each dialect after it) has its
+     description as its source from its first day.
+4. **The plan is the contract between hosts, compared canonically.**
+   - A host's builder writes the plan TypeScript's builder writes for the same rule. The engines
+     read plans by key, so equality across hosts is canonical JSON equality: key order and the
+     spelling of a number aside.
+   - Each recorded case's plan is written back as the rule in each host language, run, and its plan
+     compared with the recorded one. This replay is the conformance gate of a host's builders, so a
+     host cannot drift from what eess recorded.
+   - Before a second host writes plans, the schema (`native/conformance/eess-plan-1.schema.json`)
+     settles the four TypeScript-shaped parts (finding 6221). A regex is an ECMAScript pattern,
+     written as its text and flags; a host's own pattern object is accepted only where the engine
+     checks that its text means the same, and is otherwise refused by name. A caller's function's
+     `source` is optional and named as JavaScript; another host sends none, so its functions are
+     always called back. An argument omitted is absent, never `null`. An argument check made at the
+     call is the engine's, so every host gives the same error at the same call: eess-ts's checks
+     still in TypeScript move into the engine before a second host writes eess-ts rules.
+5. **What only Node can answer is refused by name in every other host.**
+   - A type read by an eess-ts caller's function (`getType()`, `getSymbol()` and the others
+     [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6
+     sends to TypeScript's checker) and `haveReturnTypeMatching` are refused by name in a host that
+     is not JavaScript. That host's eess-ts views are syntax only, generated from the engine's walk.
+   - eess-mermaid's `mermaidParser()`, which asks the `mermaid` npm package whether a block parses,
+     is refused by name in a host that is not JavaScript. There, eess's own native Mermaid grammar
+     is the default.
+   - Each is a refusal under
+     [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5: it
+     fails the run and says what to do instead. A host that is not JavaScript never starts Node,
+     even where Node is installed, so a verdict never depends on what else a machine has.
+6. **Each host has the seam's whole surface, one command, and the kernel's report.**
+   - Each host's library exposes the seam's whole surface of
+     [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 14,
+     the host call-back included. Python's gains `judge_with` (finding 6223).
+   - A host added under this decision has one command for every dialect, `eess check <rule
+files…>`: it loads rule files of any dialect, judges them on one engine handle, prints the
+     kernel's report and exits with the kernel's code. In the host's test runner, `.check()` fails
+     the test with the kernel's report. TypeScript's per-dialect commands (`eess-ts`,
+     `eess-mermaid`) stand.
+
+## Why this, and not the alternatives
+
+- **Builders written by hand in each host.** About 460 items and 48 option shapes per host, roughly
+  4,000 lines each at the prototype's rate, and every API change made once per host and tested once
+  per host. 41 commits touched the builder classes in three months. [Plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) sized one Python
+  dialect's hand-written builder at three tasks; eess-ts's 235 steps alone outweigh it.
+- **Builders only for the host's own dialect,** as
+  [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s "Out of scope"
+  had it. A Python project would still need Node for its Markdown, Gherkin and Mermaid rules, which
+  is what the owner's goal rules out.
+- **A typed API into the engines for each host,** such as Rust builders calling the engines'
+  internals with no plan. It makes each such host a second contract beside the plan, the drift the
+  plan exists to prevent. A plan is about 300 bytes once per rule, so the JSON costs nothing
+  measurable (finding 6222). Rust's builders write the plan and judge it in process through
+  `judge_with`, with closures as the host (this refines finding 6216).
+- **Calling Node when it is present** for a type read or `mermaidParser()`. The verdict would
+  depend on what is installed on the machine, a hidden second path of the kind
+  [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) rejected as a
+  fallback. A refusal by name says what the rule needs.
+- **The description as the source from today.** eess-ts's step bodies still build JavaScript, and
+  the TypeScript builders still carry the docs and the type-level tests the published API is proven
+  by. Extracting first keeps the published TypeScript API the reference until its bodies are empty.
+- **Choosing a host for speed.** The same engine requests take as long from Python as from Node
+  (finding 6222); a gate gets faster when its requests get cheaper or fewer, in every host.
+
+## Consequences
+
+- **A new host language costs about 10 to 14 tasks,** not the builders again: its library loader,
+  its dispatcher of host calls, its adapter for the kernel's compiled predicates, its emitter, its
+  runtime, its element views, its command line, its case replay, its packaging and its docs.
+- **An API change is one edit,** to the TypeScript during phase 1, then regenerated. The gate fails
+  until the descriptions and every host's generated builders follow. During phase 1, an API idea
+  that starts in another host is written in TypeScript first.
+- **Docs and type tests are emitted too.** The doc comments become docstrings and rustdoc; each
+  step's return type in the description gives a host its type-level tests (`assert_type` under mypy
+  `--strict` in Python; compiling in Rust; `tsc` in TypeScript). A guide's examples stay written by
+  hand, per language.
+- **Element views are emitted** from the dialects' TypeScript interfaces, as dataclasses in Python
+  and `serde` structs in Rust. eess-ts's views outside Node are syntax only (clause 5).
+- **A Python project gets every dialect from PyPI,** with no Node: [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) is amended to build
+  the generator before its builder tasks, the Python builders of eess-md, eess-gherkin,
+  eess-mermaid, eess-crossvalidate and eess-py, `judge_with` in the Python binding and one
+  `eess check` command, and to prove them on a machine image without Node.
+- **The eess-rs plan, not yet written** (finding 6216), takes the Rust emitter, runtime and views
+  on the same descriptions.
+
+## Open, for the owner
+
+- **A C ABI library for the hosts that load one** (Go, Java, C# and Kotlin would share it: `judge`,
+  `judge_with` with a call-back and its context, and `free`). It is a thin layer over strings, but
+  it needs `unsafe` in a new crate, which eess admits only with the owner's agreement. Neither
+  Python nor Rust needs it, so this is decided when the first such host is proposed, not here.
+
+## Enforcement
+
+Built by [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), as
+amended, and by the eess-rs plan for Rust. Every row waits for its task, so every row is `pending`
+or `manual`.
+
+| Clause                                                                                                          | Tier | Mechanism                                                                                                                                                                                                                                                                                                                                                                               | Status  |
+| --------------------------------------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **1** — a project needs only its own language's toolchain                                                       | 3    | per host, a CI job on a machine image without the other hosts' toolchains; for Python, a venv on an image with no Node, judging rules of eess-py, eess-md, eess-gherkin and eess-mermaid written in Python, with Node's absence asserted ([plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), task 90); not built                                       | pending |
+| **1** — every host has builders for every dialect; a later host or dialect comes to all of them                 | 1    | the gate of clause 3 fails when a description has no generated builders for a host eess supports; a missing combination is named in its plan (two today, in [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s "Out of scope": eess-ts's Python builders and eess-py's TypeScript builders); review of the pull request that adds a host or a dialect | pending |
+| **2** — no builder method is written by hand; the generated builders are what the emitters write                | 1    | the gate of clause 3 regenerates every host's builders from the checked-in descriptions and fails on any difference, with a non-vacuity fixture that edits one generated method; not built                                                                                                                                                                                              | pending |
+| **3** — in phase 1 the description equals TypeScript's builders                                                 | 1    | the gate extracts the descriptions again with TypeScript's checker and fails on a difference, with a non-vacuity fixture that adds a builder method with no description; not built                                                                                                                                                                                                      | pending |
+| **3** — phase 2 starts when eess-ts's builder bodies are empty                                                  | 5    | governance: the plan that empties them moves the source and changes the gate                                                                                                                                                                                                                                                                                                            | manual  |
+| **4** — each host's plans equal the recorded cases' plans, canonically                                          | 2    | the case replay per host: each recorded case's plan written back as the rule in the host language, run, and compared canonically, failing on a difference; not built                                                                                                                                                                                                                    | pending |
+| **4** — the schema settles the regex, the function's `source`, absent arguments and argument checks             | 2    | the seam's schema tests (`native/crates/eess-seam/tests/seam/plan_schema.rs`, the schema `native/conformance/eess-plan-1.schema.json`), with cases for a regex refused, a function sent with no `source`, and an argument check answered by the engine; the cases are not written                                                                                                       | pending |
+| **5** — a host that is not JavaScript refuses type reads and `mermaidParser()` by name and never starts Node    | 2    | a test in each such host per refusal: the run fails with the refusal's name and remedy, and no process is started; not written                                                                                                                                                                                                                                                          | pending |
+| **6** — each host's library has the seam's whole surface, the host call-back included                           | 2    | the Python binding's tests of `judge_with` against the seam's host call-back cases (`native/crates/eess-seam/tests/seam/host_callback.rs`); not written                                                                                                                                                                                                                                 | pending |
+| **6** — one command for every dialect, printing the kernel's report and exiting with its code                   | 2    | a rule file mixing two dialects' rules, judged by the host's command, exits as the kernel's report says; not written                                                                                                                                                                                                                                                                    | pending |
+| Open: a C ABI library and its `unsafe`                                                                          | 5    | the owner's decision when the first host that needs it is proposed                                                                                                                                                                                                                                                                                                                      | n/a     |
+| Rationale: why not builders by hand, own-dialect builders, typed engine APIs, calling Node, or the source today | 5    | Context; the measurements are lab findings 6220 to 6223                                                                                                                                                                                                                                                                                                                                 | n/a     |
