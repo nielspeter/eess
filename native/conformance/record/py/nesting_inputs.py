@@ -64,6 +64,10 @@ INPUTS = {
     # The parser records the error about an invalid target after the guard's, met inside its value:
     # by place, the target's error is the first.
     "invalid-target-then-deep-value": "1 = " + "-" * 150 + "1\n",
+    # A flat chain CPython refuses as too complex to parse: 5,963 `elif` clauses on 3.12, 3.13 and
+    # 3.14, and 5,962 accepted. Ruff builds it flat, so the guard does not see it (bug 0690).
+    "elif-5962": "if a:\n    pass\n" + "elif a:\n    pass\n" * 5_962,
+    "elif-5963": "if a:\n    pass\n" + "elif a:\n    pass\n" * 5_963,
     # The input that needs the most stack of the spike's (149 f-strings around 5,000 unary minus
     # signs): the stack test parses it on a 512 KiB thread.
     "worst-stack": "x = " + fstrings(149, "-" * 5_000 + "1") + "\n",

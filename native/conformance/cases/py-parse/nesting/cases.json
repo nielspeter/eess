@@ -225,6 +225,41 @@
    }
   },
   {
+   "file": "elif-5962.py",
+   "bytes": 101369,
+   "sha256": "f1a86e0140e14aefa40c11653a2dedb807dc7bfffbcf1a9f5cd5c752802357d7",
+   "answers": {
+    "3.12": {
+     "valid": true
+    },
+    "3.13": {
+     "valid": true
+    },
+    "3.14": {
+     "valid": true
+    }
+   }
+  },
+  {
+   "file": "elif-5963.py",
+   "bytes": 101386,
+   "sha256": "526ccd090b311d3c16a69259984337f451e312840fdd6b6af756cf0ac60e3b26",
+   "answers": {
+    "3.12": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.13": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
+    },
+    "3.14": {
+     "error": "MemoryError",
+     "message": "Parser stack overflowed - Python source too complex to parse"
+    }
+   }
+  },
+  {
    "file": "fstrings-149.py",
    "bytes": 751,
    "sha256": "d80500cf8517bf16dddadeff6bfdc16bbf50f9c584551217b2e8991815470bb8",
