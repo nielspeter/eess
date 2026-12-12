@@ -423,3 +423,30 @@ jobs:
     uses: ./.github/workflows/native-platforms.yml
     with:
       conformance-linux-x64: false
+
+  # The one check the `main` ruleset requires for the native engine. Its jobs above run only when a
+  # pull request touches `native/` (or, for the replays, the packages), and a skipped matrix job or a
+  # skipped reusable workflow never reports its own check names, so requiring those names would hold
+  # every other pull request forever. This job waits for all of them and passes only when each one
+  # passed or was skipped by its path filter; `changes` itself must pass, so a broken filter cannot
+  # skip them all into a green.
+  native:
+    needs:
+      [changes, native-lint, native-test, gate-mutations, host-replays, coverage, native-platforms]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every native job passed, or its path filter skipped it
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          node -e '
+            const needs = JSON.parse(process.env.NEEDS)
+            const bad = Object.entries(needs).filter(([name, job]) =>
+              name === "changes" ? job.result !== "success" : !["success", "skipped"].includes(job.result))
+            for (const [name, job] of bad) console.error(`✗ ${name}: ${job.result}`)
+            if (bad.length > 0) process.exit(1)
+            const ran = Object.values(needs).filter((job) => job.result === "success").length
+            console.log(`✓ native — ${ran} of ${Object.keys(needs).length} jobs ran and passed, the rest skipped by their path filter`)
+          '
