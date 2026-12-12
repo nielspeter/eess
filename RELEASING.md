@@ -545,21 +545,21 @@ runners this machine is not), and a hand-published `1.0.0` of the binding would 
 skip it, so the release's own `1.0.0` would ship without provenance, permanently. Each therefore gets
 a **placeholder** first: a `0.0.0` holding only a `package.json` and a README, published by hand once,
 deprecated at once, so that trusted publishing can be configured and every real version comes from
-the workflow:
+the workflow. **Done for all four on 2026-12-12.** Three things the first run met, for the next
+package that needs this:
 
-```bash
-npm login
-for name in eess-binding eess-binding-linux-x64-gnu eess-binding-linux-arm64-gnu eess-binding-darwin-arm64; do
-  dir=$(mktemp -d)
-  printf '{"name":"@nielspeter/%s","version":"0.0.0","description":"Placeholder; use 1.0.0 or later.","license":"MIT","repository":"github:nielspeter/eess"}\n' "$name" > "$dir/package.json"
-  printf '# @nielspeter/%s\n\nA placeholder that lets trusted publishing be configured. Use 1.0.0 or later.\n' "$name" > "$dir/README.md"
-  npm publish "$dir" --access public --tag placeholder
-  npm deprecate "@nielspeter/$name@0.0.0" "Placeholder; use 1.0.0 or later."
-done
-```
+- Run it in a **real terminal**. With 2FA, npm waits for the browser approval only when it has
+  one; from a script whose output is piped, or a non-interactive shell, it fails at once with `EOTP`.
+- npm **stages** a 2FA-approved publish as `0.0.0-stage` and promotes it to `0.0.0` a minute or two
+  later; a deprecate before then is a 404. Wait until `npm view <name>@0.0.0` answers, then
+  deprecate both with one range: `npm deprecate "<name>@0.0.0-stage || 0.0.0" "<message>"`.
+- A brand-new package's first version takes `latest` whatever `--tag` says. That is harmless here:
+  the workflow's `1.0.0` takes `latest`.
 
-Then step 2 for each of the four. `--tag placeholder` keeps the `0.0.0` off `latest`; the
-workflow's first `1.0.0` takes `latest`.
+Step 2 for these four names the environment too (**Environment:** `release`, or
+`npm trust github <name> --file publish.yml --repo nielspeter/eess --env release --allow-publish`),
+so a publish of them needs both a `v*` tag and the `release` environment's approval; the six older
+packages trust `publish.yml` with no environment.
 
 ## Versioning
 
