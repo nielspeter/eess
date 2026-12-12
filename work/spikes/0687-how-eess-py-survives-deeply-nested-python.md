@@ -20,14 +20,14 @@ indentation to 10,000 levels, and 13 mixes built to be the worst case. Each was 
 process, in the release profile, on a thread pool built as `eess-seam` builds its pools (2 MiB
 threads), with CPython's tokenizer limits counted first.
 
-|                                      | today (no guard) | (a) `stacker`                  | (b) guard at 100 levels |
-| ------------------------------------ | ---------------- | ------------------------------ | ----------------------- |
-| inputs that abort                    | 47 of 155        | 16 of 155                      | 0 of 168                |
-| inputs accepted that CPython refuses | 6 of 155         | 32 of 155                      | 0 of 168                |
-| deepest unary chain survived         | 2,500 to 6,000   | 26,093 (aborts at 26,562)      | no bound: all declined  |
-| crates added                         | none             | 4                              | none                    |
-| `unsafe`                             | none             | 44 lines and 27 assembly files | none                    |
-| parse time, 3,488 files, 19.4 MB     | 146 ms           | 147 to 149 ms                  | 147 to 148 ms           |
+|                                                                   | today (no guard) | (a) `stacker`                  | (b) guard at 100 levels |
+| ----------------------------------------------------------------- | ---------------- | ------------------------------ | ----------------------- |
+| inputs that abort                                                 | 47 of 155        | 16 of 155                      | 0 of 168                |
+| inputs accepted that CPython refuses                              | 6 of 155         | 32 of 155                      | 0 of 168                |
+| deepest chain of `-`, `not`, `lambda`, `**` or `if else` survived | 2,500 to 6,000   | 26,093 (aborts at 26,562)      | no bound: all declined  |
+| crates added                                                      | none             | 4                              | none                    |
+| `unsafe`                                                          | none             | 44 lines and 27 assembly files | none                    |
+| parse time, 3,488 files, 19.4 MB                                  | 146 ms           | 147 to 149 ms                  | 147 to 148 ms           |
 
 **Why `stacker` does not keep it alive.** It grows the stack for the parse, but the tree it returns is
 as deep as the source, and dropping the tree recurses: the drop of 26,562 nested unary operators ran
@@ -57,8 +57,8 @@ needs 39 to 123 KiB of stack, and 291 KiB for the worst f-string mix.
 ## Decided
 
 Decided 2026-12-12 by the agent building [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), under the owner's delegation of technical choices,
-and overrulable: **option (b), a depth guard at 100 levels.** No crates and no `unsafe`; no input
-aborts; nothing is accepted that CPython refuses; parse time unchanged. 100 is above the deepest real
+and overrulable: **option (b), a depth guard at 100 levels.** No crates and no `unsafe`; of the 168
+inputs, none aborts and none is accepted that CPython refuses; parse time unchanged. 100 is above the deepest real
 source measured (78) and below the shallowest source CPython refuses as too complex (186).
 
 - **Patch 3** of `eess-py-native` makes Ruff's non-`stacker` `with_recursion` count depth: past 100
@@ -68,11 +68,24 @@ source measured (78) and below the shallowest source CPython refuses as too comp
   version. Counting them in a second lexing pass cost 31% of the parse time.
 - **Deeper input is declined by name**, `nested-too-deeply`, never reported as a syntax error, since
   CPython's own answer there is to accept or to raise `MemoryError`.
+- **A tokenizer limit wins over the decline**, wherever each is met, unlike the lab's recommendation
+  (its finding 6224: "if the guard fires before a tokenizer limit in the same file, the decline wins").
+  Decided when task 4 recorded CPython's order: CPython reports a tokenizer limit after an earlier
+  syntax error (`limit-after-syntax-error`) and after a line 150 deep that eess-py declines and CPython
+  parses (`limit-after-deep-line`); it stops first only at a line it finds too complex
+  (`limit-after-too-complex-line`), which no depth eess-py counts can tell apart from the line 150
+  deep. So eess-py follows the two recorded orders and gives the limit's syntax error in the third,
+  where CPython refuses the file too. That third answer is pinned at the public entry
+  (`native/crates/eess-py-native/tests/parse.rs`), until a decided answer can cite this record
+  ([bug 0691](../bugs/0691-a-decided-answer-cannot-cite-this-repositorys-records.md)).
 
-Built as [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 4. Two consequences were found later:
+Built as [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 4. Three consequences were found later, beyond the 168 inputs:
 
-- The guard counts only the parser's recursion. The chains Ruff's parser builds in a loop escape it,
-  and a long one still aborts: [bug 0688](../bugs/fixed/0688-a-long-python-chain-aborts-eess-py-native.md).
+- The guard counts only the parser's recursion. The chains Ruff's parser builds in a loop escaped it,
+  in expressions and in `match` patterns, and a long one aborted: [bug 0688](../bugs/fixed/0688-a-long-python-chain-aborts-eess-py-native.md),
+  fixed by counting their links.
+- A long chain Ruff builds flat, such as 5,963 `elif` clauses, is too complex for CPython and judged by
+  eess-py: [bug 0690](../bugs/0690-eess-py-judges-an-elif-chain-cpython-refuses-as-too-complex.md), open.
 - The guard bounds the stack a parse needs, about 300 KiB; it does not choose the thread. A host can
   shrink a thread below that (`threading.stack_size()`, `RUST_MIN_STACK`). Keeping eess-py's requests
   in the seam's pool, and giving that pool an explicit `stack_size`, closes it; that is a change to

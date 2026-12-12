@@ -161,8 +161,9 @@ nothing else in one deliberate edit). `native/README.md` says what lives where.
 - **No `unsafe`** without the owner's agreement; any `unsafe` block carries a `// SAFETY:` comment.
 - **Never loosen a lint or silence a warning** to get green, and never delete, `#[ignore]` or weaken a
   failing test, a recorded case or a comparison: fix the cause.
-- **Vendored crates are not ours** (`native/vendor/regress`, `native/crates/eess-md-native/vendor/markdown`):
-  no lints, no formatting, each patch marked (`eess-native patch N`, `eess-md-native patch N`) and
+- **Vendored crates are not ours** (`native/vendor/regress`, `native/crates/eess-md-native/vendor/markdown`,
+  `native/crates/eess-py-native/vendor/ruff`): no lints, no formatting, each
+  patch marked (`eess-native patch N`, `eess-md-native patch N`, `eess-py-native patch N`) and
   listed where the crate is patched; their licences ship with them.
 - **The oracle** (`native/conformance/SCHEMA.md`): every expected answer names its oracle. A
   recorded stock answer (eess 8595143) is never edited and never re-recorded from native. An answer

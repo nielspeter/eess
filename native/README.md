@@ -13,7 +13,7 @@ packages under `../packages` write the rules and call the engine in-process thro
 | `crates/eess-ts-native`, `-md-`, `-mermaid-`, `-gherkin-`, `-crossvalidate-native` | one engine per dialect (the suffix names the language checked, never the implementation's) |
 | `crates/eess-seam`                               | the seam of strings every host calls (`judge(request) -> answer`, the plan format `eess-plan/1`)           |
 | `crates/eess-seam-node`, `crates/eess-seam-python` | the seam as a Node library (napi-rs) and a Python module (PyO3); nothing goes to PyPI yet               |
-| `vendor/regress`, `crates/eess-md-native/vendor/markdown` | third-party crates, patched (each patch marked `eess-native patch N` / `eess-md-native patch N`), with their licences; not ours: no lints, no formatting |
+| `vendor/regress`, `crates/eess-md-native/vendor/markdown`, `crates/eess-py-native/vendor/ruff` | third-party crates, patched (each patch marked `eess-native patch N` / `eess-md-native patch N` / `eess-py-native patch N`), with their licences; not ours: no lints, no formatting |
 | `conformance/`                                   | eess's own tests recorded as data: the regression suite (below)                                            |
 | `ci/`                                            | the checks of a built library: what it needs from the machine, and the load-and-judge smoke tests         |
 | `code-quality/`, `code-coverage/`                | the ratchets: curated lints and duplication, and coverage, each against a baseline                         |

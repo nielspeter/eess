@@ -31,14 +31,19 @@
 #    `TooManyIndentationLevels`, at 100 levels; `TooManyNestedInterpolatedStrings`, at 150 nested
 #    f-strings or t-strings; `src/error.rs`); `Indentations` and `InterpolatedStrings` (`src/lexer/`)
 #    say how many are open, and `src/lib.rs` exports the limit.
-# 4. Chains count toward the guard (bug 0688): the
-#    parser builds left-associative operators and calls, attributes and subscripts in a loop, each
-#    link nesting the tree one level deeper without recursing, so patch 3 alone left a long chain's
-#    tree unbounded, and dropping it overflowed the stack. Each recursion keeps the deepest level its
-#    tree reaches (`depth_reached`, `src/parser/mod.rs`), and each link (`chain_link`, called in the
-#    two loops of `src/parser/expression.rs`) counts one level above everything it holds; past the
-#    depth the guard lets recursion reach, it stops the parse as patch 3 does. So any tree deeper
-#    than about 100 levels is declined, however it was built.
+# 4. Chains count toward the guard (bug 0688): the parser builds some trees in a loop, each node
+#    wrapping the last without recursing, so patch 3 alone left them unbounded, and dropping a long
+#    one overflowed the stack. Each recursion keeps the deepest level its tree reaches
+#    (`depth_reached`, `src/parser/mod.rs`), and each link (`chain_link`) counts one level above
+#    everything it holds, in the loops that build such a chain: left-associative operators and the
+#    postfix calls, subscripts and attributes (`src/parser/expression.rs`), and a pattern's
+#    attributes (`src/parser/pattern.rs`); past the depth the guard lets recursion reach, it stops
+#    the parse as patch 3 does. The recovery of an invalid or-pattern (`src/parser/recovery.rs`)
+#    folds a balanced tree instead. Bug 0688 lists how these loops were found, which a Ruff upgrade
+#    repeats.
+# The vendoring brings ten third-party crates into the lock: bstr, char_str, drop_bomb, is-macro,
+# phf_codegen, thin-vec, and rand, rand_core, chacha20 and cpufeatures 0.3, the last four used only
+# while building `ruff_unicode_names2`'s tables, from a fixed seed.
 [package]
 name = "eess-py-native"
 version.workspace = true
