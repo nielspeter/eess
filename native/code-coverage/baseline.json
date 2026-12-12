@@ -19,6 +19,10 @@
     "lines": 97.7,
     "functions": 99.4
   },
+  "eess-py-native": {
+    "lines": 100,
+    "functions": 100
+  },
   "eess-seam": {
     "lines": 78.4,
     "functions": 83.8

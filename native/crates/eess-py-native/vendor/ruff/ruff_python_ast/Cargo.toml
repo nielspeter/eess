@@ -1,0 +1,33 @@
+# eess-py-native patch 1: a standalone manifest for this crate of Ruff 0.17.6 (commit
+# a7ba68b4919e56b6af949a42b2da38fe4eec67a9): concrete versions instead of Ruff's workspace
+# inheritance, no dev-dependencies, no Ruff lints, the features eess does not use left out. Ruff's
+# manifest is kept beside it as Cargo.toml.upstream. The patch list: ../../../Cargo.toml.
+[package]
+name = "ruff_python_ast"
+version = "0.0.23"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+ruff_python_trivia = { path = "../ruff_python_trivia" }
+ruff_source_file = { path = "../ruff_source_file" }
+ruff_text_size = { path = "../ruff_text_size" }
+aho-corasick = { version = "1.1.3", default-features = false, features = ["perf-literal", "std"] }
+arrayvec = { version = "0.7.6", default-features = false }
+bitflags = { version = "2.5.0", default-features = false }
+char_str = { version = "0.0.4", default-features = false, features = ["std"] }
+compact_str = { version = "0.10.0", default-features = false, features = ["std"] }
+get-size2 = { version = "0.11.0", default-features = false, features = ["compact-str", "derive", "hashbrown", "ordermap", "smallvec", "std", "thin-vec"], optional = true }
+is-macro = { version = "0.3.5", default-features = false }
+memchr = { version = "2.7.1", default-features = false, features = ["std"] }
+rustc-hash = { version = "2.0.0", default-features = false, features = ["std"] }
+thiserror = { version = "2.0.0", default-features = false, features = ["std"] }
+thin-vec = { version = "0.2.14", default-features = false, features = ["std"] }
+
+[features]
+get-size = ["dep:get-size2", "char_str/get-size", "ruff_text_size/get-size"]
+
+# eess-py-native patch 1: Ruff features left out of this manifest stay known to `cfg` checks.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("cache", "serde", "schemars", "salsa", "stacker"))'] }

@@ -1,0 +1,32 @@
+# The Ruff crates under vendor/ruff are Ruff 0.17.6's (https://github.com/astral-sh/ruff, commit
+# a7ba68b4919e56b6af949a42b2da38fe4eec67a9), MIT, with Ruff's LICENSE in each crate's folder;
+# `ruff_unicode_names2` and its generator are MIT OR Apache-2.0, and the generator's Unicode data
+# Unicode-3.0, each with its licence files. Only the sources are copied (`src/`, and for
+# `ruff_unicode_names2` its `build.rs` and `data/`), as they are at that commit, with these changes,
+# each marked `eess-py-native patch N` where it is made (plan 0686, tasks 1 and 2):
+#
+# 1. Every `Cargo.toml` is a standalone manifest: concrete versions instead of Ruff's workspace
+#    inheritance, no dev-dependencies, no Ruff lints, the features eess does not use left out and
+#    named in `check-cfg`, so their `cfg` gates stay quiet. Ruff's manifest is kept beside each as
+#    `Cargo.toml.upstream`. `ruff_unicode_names2` names its data's licence as its
+#    `data/LICENSE-UNICODE` reads (Unicode-3.0; Ruff's manifest says Unicode-DFS-2016), and that
+#    text is copied beside its manifest so the third-party notices carry it.
+[package]
+name = "eess-py-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The Python dialect of eess (eess-py), native: Ruff's parser, vendored (plan 0686)."
+
+[lib]
+name = "eess_py_native"
+path = "src/lib.rs"
+
+[dependencies]
+# Ruff 0.17.6's parser, vendored and patched (the list above); it brings the other six crates.
+ruff_python_parser = { path = "vendor/ruff/ruff_python_parser" }
+
+[lints]
+workspace = true

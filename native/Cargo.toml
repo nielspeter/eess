@@ -1,9 +1,10 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
-# The vendored, patched `markdown` sits inside a crate's folder, so as a path dependency it would
-# be a member: it is not ours, and gets no lints and no formatting (finding 0027).
-exclude = ["crates/eess-md-native/vendor/markdown"]
+# The vendored, patched `markdown` and Ruff's parser crates sit inside a crate's folder, so as path
+# dependencies they would be members: they are not ours, and get no lints and no formatting
+# (finding 0027).
+exclude = ["crates/eess-md-native/vendor/markdown", "crates/eess-py-native/vendor/ruff"]
 # The host libraries (eess-seam-node, eess-seam-python) are built by name, in the `binding` profile:
 # a plain `cargo build --release` builds the command lines and leaves out their two fat-LTO links.
 default-members = [
@@ -12,6 +13,7 @@ default-members = [
   "crates/eess-kernel-native",
   "crates/eess-md-native",
   "crates/eess-mermaid-native",
+  "crates/eess-py-native",
   "crates/eess-seam",
   "crates/eess-ts-native",
 ]
