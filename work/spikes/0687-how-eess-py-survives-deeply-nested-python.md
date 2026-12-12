@@ -1,8 +1,7 @@
 # Spike 0687: how eess-py survives deeply nested Python
 
 Run 2026-12-12, 16:28 to 16:55, against a two-hour box: [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 3. It was
-run and recorded in the eess-rust lab as its finding 6224 (on eess `main` c815dcc, scripts and results
-in the lab's `proto/py-stack-guard-spike/`). This record carries its question, its measurements and
+first recorded as lab finding 6224, on eess `main` c815dcc. This record carries its question, its measurements and
 the decision into eess, so the code and the cases that rest on it cite a record this repository
 holds. The numbers below are the lab's, as recorded that day.
 

@@ -1,7 +1,6 @@
 //! The facts' shape (plan 0686, task 11): `fixtures/facts/sample.py`, a source that reaches every
 //! kind of fact and every branch of the reader, gives the JSON the eess-py spike's CPython recorder
-//! wrote for it (`facts.json`; the eess-rust lab's `proto/eess-py-spike/oracle/record_facts.py`,
-//! CPython 3.14.4, run on 2026-12-12). Task 12 brings that recorder into eess and compares every
+//! wrote for it (`facts.json`, CPython 3.14.4, run on 2026-12-12). Task 12 brings that recorder into eess and compares every
 //! committed file this way.
 
 use std::fs;

@@ -3,7 +3,7 @@
 //! replayed through `parse` for each version, each parse on a thread of 512 KiB. The sets:
 //! `nesting`, how deep a source may nest (plan 0686, task 4; its inputs written by
 //! `record/py/nesting_inputs.py`), and `forms`, the forms Ruff's parser accepts and CPython refuses,
-//! with the valid forms beside them (task 5, finding 4127 of the eess-rust lab); and `chains`, the
+//! with the valid forms beside them (task 5, lab finding 4127); and `chains`, the
 //! chains the parser builds in a loop, whose links count toward the depth guard (bug 0688; its
 //! inputs written by `record/py/chain_inputs.py`).
 //!

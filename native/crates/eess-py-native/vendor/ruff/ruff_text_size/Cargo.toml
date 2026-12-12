@@ -11,7 +11,7 @@ license = "MIT"
 [dependencies]
 
 # eess-py-native patch 2: no `get-size` feature and no `get-size2` (Ruff's memory accounting;
-# finding 4133 of the eess-rust lab).
+# lab finding 4133).
 
 [lib]
 test = false

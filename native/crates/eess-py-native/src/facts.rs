@@ -1,6 +1,6 @@
 //! The facts of one Python module (plan 0686, task 11): its imports, definitions, calls, changes of
-//! `__all__` and the comments a rule reads, ported from the eess-py spike (the eess-rust lab's
-//! finding 4125) with its shapes kept.
+//! `__all__` and the comments a rule reads, ported from the eess-py spike (lab finding
+//! 4125) with its shapes kept.
 //!
 //! Every text fact is the source exactly as written (what `ast.get_source_segment` gives); every
 //! line is 1-based and every column a byte offset into its line in UTF-8 (CPython's `col_offset`),

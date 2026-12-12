@@ -1,4 +1,4 @@
-//! The forms Ruff's parser accepts and CPython refuses (finding 4127 of the eess-rust lab), checked
+//! The forms Ruff's parser accepts and CPython refuses (lab finding 4127), checked
 //! after a parse without errors (plan 0686, task 5). Each gives CPython's message at CPython's
 //! position, as its recorded cases pin (`conformance/cases/py-parse/forms`).
 //!

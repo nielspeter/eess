@@ -20,8 +20,7 @@ that differs from CPython's. eess-py's answer is pinned only by a test at the pu
 ## Reproduction
 
 A `decided.json` beside the nesting cases whose pin cites [spike 0687](../spikes/0687-how-eess-py-survives-deeply-nested-python.md), as its `record`, is refused:
-`native/conformance/replay/decided.rs` (`record_problem`) accepts only `finding NNNN`, a record of the
-eess-rust lab, resolved against `work/findings` or `native/conformance/lab-records.json`.
+`native/conformance/replay/decided.rs` (`record_problem`) accepts only `finding NNNN`, a lab record, resolved against `work/findings` or `native/conformance/lab-records.json`.
 
 ## Root cause
 

@@ -993,7 +993,7 @@ impl Parser<'_> {
 }
 
 /// eess-py-native patch 3: how deep the parser recurses before its guard stops it. Above the
-/// deepest real source the eess-rust lab measured (78 levels, in a fixture that nests parentheses on
+/// deepest real source spike 0687 measured (78 levels, in a fixture that nests parentheses on
 /// purpose) and below the shallowest source CPython refuses as too complex to parse (186 levels);
 /// a nested source then takes about 300 KiB of stack, to parse and to drop (spike 0687). Chains built in a loop (`a + b + …`, `f()()…`, `a.b.…`) count toward it too
 /// (patch 4, bug 0688).
@@ -1001,7 +1001,7 @@ pub const MAX_RECURSION_DEPTH: usize = 100;
 
 // eess-py-native patch 3: the depth guard. Without `stacker`, Ruff's parser recursed as deep as
 // the source nests, and a deep enough source overflowed the stack and aborted the process (finding
-// 4126 of the eess-rust lab). `with_recursion` wraps each of the seven places it recurses, so every
+// 4126 of the lab). `with_recursion` wraps each of the seven places it recurses, so every
 // recursive path crosses it.
 #[cfg(not(feature = "stacker"))]
 impl Parser<'_> {

@@ -10,7 +10,7 @@ license = "MIT"
 
 [dependencies]
 # eess-py-native patch 2: no `get-size` feature of ruff_python_ast and ruff_text_size, and no
-# `get-size2` (Ruff's memory accounting; finding 4133 of the eess-rust lab).
+# `get-size2` (Ruff's memory accounting; lab finding 4133).
 ruff_python_ast = { path = "../ruff_python_ast" }
 ruff_python_trivia = { path = "../ruff_python_trivia" }
 ruff_text_size = { path = "../ruff_text_size" }
