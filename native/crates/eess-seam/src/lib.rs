@@ -52,6 +52,8 @@ mod md;
 mod mermaid;
 #[cfg(feature = "planted-panic")]
 mod planted;
+#[cfg(feature = "py")]
+mod py;
 mod quiet;
 mod relay;
 mod trim;
@@ -311,6 +313,9 @@ pub fn dialects() -> Vec<&'static str> {
     }
     if cfg!(feature = "crossvalidate") {
         all.push("eess-crossvalidate");
+    }
+    if cfg!(feature = "py") {
+        all.push("eess-py");
     }
     all
 }
@@ -947,6 +952,8 @@ impl Kept {
             "eess-crossvalidate" => {
                 crossvalidate::answer(op, &envelope, &mut self.crossvalidate, run, host)
             }
+            #[cfg(feature = "py")]
+            "eess-py" => py::answer(op, &envelope, run),
             #[cfg(feature = "planted-panic")]
             "eess-seam" => planted::answer(op),
             _ => {

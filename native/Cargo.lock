@@ -321,6 +321,7 @@ dependencies = [
  "eess-kernel-native",
  "eess-md-native",
  "eess-mermaid-native",
+ "eess-py-native",
  "eess-seam",
  "eess-ts-native",
  "libc",

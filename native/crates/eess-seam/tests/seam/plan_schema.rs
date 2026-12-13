@@ -264,10 +264,81 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         missing["args"][0]["$node"]["held"]["id"] = json!(2);
         request("eess-ts", "call", Some(&loose), missing)
     });
+    // eess-py (plan 0686, tasks 22 and 23): facts and resolution over the resolution fixture, a
+    // Python it does not read refused by name, and requests missing what they need declined.
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../conformance/cases/py-resolve/fixture/tree")
+        .canonicalize()
+        .unwrap();
+    let environment = |minor: u32| {
+        json!({
+            "version_info": [3, minor, 0],
+            "sys_path": ["site", "site2"],
+            "builtin_module_names": ["sys"],
+            "frozen_module_names": ["os"],
+            "frozen_package_names": [],
+            "stdlib_module_names": ["os", "sys", "json"],
+            "extension_suffixes": [".abi3.so", ".so"],
+            "meta_path_finders": [],
+            "pth_import_lines": []
+        })
+    };
+    let roots =
+        json!([{ "path": "root_a", "reason": "given" }, { "path": "root_b", "reason": "given" }]);
+    requests.extend([
+        request(
+            "eess-py",
+            "facts",
+            Some(&tree),
+            json!({ "environment": environment(12), "files": ["root_a/app/core.py", "root_a/nowhere.py"] }),
+        ),
+        request(
+            "eess-py",
+            "resolve",
+            Some(&tree),
+            json!({ "environment": environment(15), "roots": roots, "files": ["root_a/app/sub/leaf.py"] }),
+        ),
+        request(
+            "eess-py",
+            "resolve",
+            Some(&tree),
+            json!({ "environment": environment(11), "roots": roots, "files": [] }),
+        ),
+        request(
+            "eess-py",
+            "resolve",
+            Some(&tree),
+            json!({ "environment": environment(12), "files": [] }),
+        ),
+        request("eess-py", "facts", Some(&tree), json!({ "files": [] })),
+    ]);
     let answers = judge_and_check(&schema, &requests, &mut checked);
 
     // What the answers say, where the shape alone does not show it.
     let said = |i: usize| answers[i].clone();
+    // eess-py's: the last five requests.
+    let py = |back: usize| -> Value {
+        let answer = &answers[answers.len() - back];
+        serde_json::from_str(answer["stdout"].as_str().unwrap_or("null")).unwrap_or(Value::Null)
+    };
+    let facts = py(5);
+    assert_eq!(
+        facts["files"][0]["facts"]["variables"][0]["name"], "VALUE",
+        "{facts}"
+    );
+    assert_eq!(facts["files"][1]["declined"], "not-read", "{facts}");
+    let resolved = py(4);
+    let leaf = &resolved["files"][0];
+    assert_eq!(leaf["module"], "app.sub.leaf", "{resolved}");
+    assert_eq!(
+        leaf["imports"][0]["resolved"]["submodule"]["module"], "app.sub.sibling",
+        "{resolved}"
+    );
+    assert!(
+        py(3)["refused"].as_str().unwrap().contains("3.11"),
+        "{}",
+        py(3)
+    );
     let strict_check = &said(15);
     assert_eq!(strict_check["exit"], 0, "{strict_check}");
     assert!(
@@ -339,7 +410,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (19, 14, 3),
+        (22, 16, 3),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();
