@@ -11,8 +11,10 @@
 //!
 //! A panic is a seam call's when it happens on the thread that called the seam, or on one of the
 //! library's rayon threads while a seam call is running (the engines judge in parallel there, and
-//! rayon hands such a panic back to the calling thread). Where is kept only for a panic on the
-//! calling thread: a worker's could belong to another handle's call, so it is not guessed at.
+//! rayon hands such a panic back to the calling thread), or on a thread the call started and waits
+//! for ([`on_its_own_thread`]: eess-py's, for its stack). Where is kept for a panic on the calling
+//! thread or on such a thread; a rayon worker's could belong to another handle's call, so it is not
+//! guessed at.
 use std::cell::Cell;
 use std::panic::{self, AssertUnwindSafe};
 use std::sync::Once;
@@ -62,6 +64,25 @@ pub(crate) fn guarded<T>(work: impl FnOnce() -> T) -> Result<T, Caught> {
             .unwrap_or_else(|| "a panic with no message".to_string()),
         at: WHERE.with(Cell::take),
     })
+}
+
+/// Runs `work` on the thread `thread` starts, which the seam call waits for: a panic there is the
+/// call's, silent, and goes on to the calling thread's [`guarded`] with where it happened.
+/// `resume_unwind` calls no hook, so the panic is not printed a second time.
+pub(crate) fn on_its_own_thread<T: Send + 'static>(
+    thread: std::thread::Builder,
+    work: impl FnOnce() -> T + Send + 'static,
+) -> std::io::Result<T> {
+    let joined = thread.spawn(move || guarded(work))?.join();
+    match joined {
+        Ok(Ok(value)) => Ok(value),
+        Ok(Err(caught)) => {
+            WHERE.with(|w| w.set(caught.at));
+            panic::resume_unwind(Box::new(caught.detail))
+        }
+        // `guarded` caught the work's panic: the thread can end in one only if the hook panicked.
+        Err(payload) => panic::resume_unwind(payload),
+    }
 }
 
 /// Whether the panic happening on this thread is a seam call's.

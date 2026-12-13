@@ -14,7 +14,8 @@
 //! roots are the host's, each with its reason (clause 2). A path is read from `cwd`. Each request is
 //! judged on a thread of its own with a stack of [`STACK`], whatever thread the host calls from and
 //! whatever `RUST_MIN_STACK` says, so the parser's depth guard has the budget it was measured with
-//! (spike 0687).
+//! (spike 0687). A panic on that thread is the seam call's, as one on the calling thread is
+//! ([`crate::quiet::on_its_own_thread`]).
 use std::collections::BTreeSet;
 use std::path::Path;
 
@@ -34,7 +35,11 @@ pub fn answer(
     request: &Map<String, Value>,
     run: Option<&Invocation>,
 ) -> Option<Result<Said, Refused>> {
-    if !matches!(op, "facts" | "resolve") {
+    #[cfg(feature = "planted-panic")]
+    let planted = op == "panic";
+    #[cfg(not(feature = "planted-panic"))]
+    let planted = false;
+    if !planted && !matches!(op, "facts" | "resolve") {
         return None;
     }
     let run = match needed(run) {
@@ -43,16 +48,18 @@ pub fn answer(
     };
     let request = request.clone();
     let op = op.to_owned();
-    let judged = std::thread::Builder::new()
+    let thread = std::thread::Builder::new()
         .name("eess-py".to_owned())
-        .stack_size(STACK)
-        .spawn(move || judge(&op, &request, &run))
-        .map_err(|error| Refused::from(format!("eess-py could not start its thread: {error}")))
-        .and_then(|thread| {
-            thread
-                .join()
-                .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
-        });
+        .stack_size(STACK);
+    let judged = crate::quiet::on_its_own_thread(thread, move || {
+        #[cfg(feature = "planted-panic")]
+        if planted {
+            crate::planted::on_this_thread("eess-py's thread");
+        }
+        judge(&op, &request, &run)
+    })
+    .map_err(|error| Refused::from(format!("eess-py could not start its thread: {error}")))
+    .and_then(|judged| judged);
     Some(judged.map(|answer| Said::out(format!("{answer}\n"))))
 }
 

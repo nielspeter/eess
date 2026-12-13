@@ -920,7 +920,12 @@ Every expected answer is recorded from Python (The proof). By kind:
         judges each request on a thread of its own with a 2 MiB stack, so neither the host's
         thread nor `RUST_MIN_STACK` decides the budget, the seam's shared pool unchanged. The
         owner said go (2026-12-13) to the panic risk as the row first stated it; the code shows
-        none for the hosts (their libraries unwind, [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 15), and the row now says so.
+        none for the hosts (their libraries unwind, [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 15), and the row now says so. A panic on eess-py's own thread
+        was the fault answer but printed `thread 'eess-py' panicked` on the host's stderr and lost
+        its place (finding 4159's silence held only for the calling thread and rayon's):
+        `quiet::on_its_own_thread` runs the thread's work as the call's, and a planted panic on
+        that thread (`{"dialect":"eess-py","op":"panic"}`, planted builds only) proves it in the
+        seam's schema test, red without it.
         Proven through both hosts: `packages/core/tests/native-seam-py.test.ts` judges `facts` and
         `resolve` through the Node binding; `native/crates/eess-seam-python/tests/test_py.py`
         through the Python extension on 3.12 and 3.15, its environment read from the interpreter

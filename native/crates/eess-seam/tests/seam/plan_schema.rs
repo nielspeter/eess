@@ -62,7 +62,10 @@ fn judge_and_check(schema: &Schema, requests: &[Value], checked: &mut Checked) -
                 );
                 same_framed(schema, &plain, &answer, &framing.judge(&framed.to_string()));
             }
-            if r["dialect"] == "eess-seam" {
+            // The planted panics are no published request (`version()`'s `planted`).
+            let planted =
+                r["dialect"] == "eess-seam" || (r["dialect"] == "eess-py" && r["op"] == "panic");
+            if planted {
                 checked.faults += usize::from(answer.get("fault").is_some());
             } else if reason.is_some_and(|r| SHAPE.contains(&r)) {
                 checked.declined_for_shape += 1;
@@ -402,6 +405,27 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         &mut checked,
     );
     assert_eq!(pool[0]["fault"], "panic", "{}", pool[0]);
+    // On eess-py's own thread (plan 0686, task 23): the call's. Its place is kept only where the hook
+    // knew the panic as the call's, which is where the hook prints nothing.
+    let py = judge_and_check(
+        &schema,
+        &[request("eess-py", "panic", Some(Path::new("/")), json!({}))],
+        &mut checked,
+    );
+    assert_eq!(py[0]["fault"], "panic", "{}", py[0]);
+    assert_eq!(
+        py[0]["detail"], "a planted panic on eess-py's thread",
+        "{}",
+        py[0]
+    );
+    assert!(
+        py[0]["at"]
+            .as_str()
+            .unwrap_or_default()
+            .contains("planted.rs"),
+        "{}",
+        py[0]
+    );
     assert_eq!(
         pool[0]["detail"], "a planted panic on a rayon worker",
         "{}",
@@ -410,7 +434,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (22, 16, 3),
+        (22, 16, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();

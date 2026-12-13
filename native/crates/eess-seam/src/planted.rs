@@ -4,7 +4,18 @@
 //!   {"dialect":"eess-seam","op":"panic"}           panics on the thread that called the seam
 //!   {"dialect":"eess-seam","op":"panic-in-pool"}   panics on a rayon worker, as an engine judging
 //!                                                  in parallel would
+//!   {"dialect":"eess-py","op":"panic","cwd"}       panics on the thread eess-py judges on, which
+//!                                                  the seam call started for its stack
 use crate::{Refused, Said};
+
+/// A planted panic on the thread that runs it, which `what` names.
+#[expect(
+    clippy::panic,
+    reason = "the planted panic the proof catches: built only with the planted-panic feature"
+)]
+pub fn on_this_thread(what: &str) -> ! {
+    panic!("a planted panic on {what}")
+}
 
 #[expect(
     clippy::panic,
