@@ -9,3 +9,11 @@ requests over the seam, `facts` (each file's facts, read as the environment's Py
 host hands over, running nothing). The library grows by Ruff's parser, vendored: on linux-x64, built as published, from
 18,488,264 to 20,164,680 bytes (+9.1 %; compressed, 7.7 MB to 8.5 MB). eess's own test of
 the binding judges both.
+
+A third request, `rule` (plan 0686, task 30; spike 0695), takes an eess-py rule as the family's
+recorded rules arrive: the chain its builder writes, with the environment and roots beside it. This
+release judges `modules()` with `resideIn` and `doNotResideIn`, which is enough for the kernel's
+findings on a rule that asserts nothing, a misplaced filter and an empty project; every other
+subject and step is refused by name until it is judged. The kernel gains the reader of the steps
+every builder shares, and a walk that reports the folders it does not enter; no other dialect's
+answer changes.

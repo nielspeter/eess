@@ -1064,21 +1064,53 @@ pub(crate) fn recorded_rule(
     answer: fn(&Value, bool, &str, Option<&mut eess_kernel::host_rule::Host<'_>>) -> Value,
     describe: fn(&Value) -> Value,
 ) -> Result<Said, Refused> {
+    let line = recorded_rule_with(
+        request,
+        run,
+        host,
+        |request, select, cwd, host| {
+            Ok(answer(
+                request.get("plan").unwrap_or(&Value::Null),
+                select,
+                cwd,
+                host,
+            ))
+        },
+        describe,
+    )?;
+    Ok(Said::out(format!("{line}\n")))
+}
+
+/// [`recorded_rule`] for a dialect whose rule reads more of the request than its plan (eess-py: the
+/// environment and the roots beside the plan, spike 0695 point 1): `answer` is handed the whole
+/// request, and the answer line is given back as a value.
+#[cfg(any(feature = "mermaid", feature = "gherkin", feature = "py"))]
+pub(crate) fn recorded_rule_with(
+    request: &Map<String, Value>,
+    run: Option<&eess_kernel::Invocation>,
+    host: Option<&mut HostFn<'_>>,
+    answer: impl FnOnce(
+        &Map<String, Value>,
+        bool,
+        &str,
+        Option<&mut eess_kernel::host_rule::Host<'_>>,
+    ) -> Result<Value, Refused>,
+    describe: fn(&Value) -> Value,
+) -> Result<Value, Refused> {
     let plan = request.get("plan").unwrap_or(&Value::Null);
     if request.get("describe").and_then(Value::as_bool) == Some(true) {
-        return Ok(Said::out(format!("{}\n", describe(plan))));
+        return Ok(describe(plan));
     }
     let run = needed(run)?;
     let mut asked = host.map(json_host);
-    let line = answer(
-        plan,
+    answer(
+        request,
         request.get("select").and_then(Value::as_bool) == Some(true),
         &run.cwd,
         asked
             .as_mut()
             .map(|f| f as &mut eess_kernel::host_rule::Host<'_>),
-    );
-    Ok(Said::out(format!("{line}\n")))
+    )
 }
 
 /// The run an operation that reads files needs: a dialect's, or the kernel's own (`applyFixes`), so

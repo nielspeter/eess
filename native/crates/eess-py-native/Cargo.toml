@@ -67,6 +67,11 @@ ruff_text_size = { path = "vendor/ruff/ruff_text_size" }
 ruff_source_file = { path = "vendor/ruff/ruff_source_file" }
 # The facts serialised, in the shape the CPython recorder writes (already in the workspace's lock).
 serde = { workspace = true }
+# The native kernel: the walk, the globs and a rule's receipt, as every dialect reads them
+# (spike 0695).
+eess-kernel-native = { workspace = true }
+# A plan's JSON, as the seam carries it (already in the workspace's lock).
+serde_json = { workspace = true }
 # Finding a word in a source fast (SIMD), as Ruff's lexer does; the parser brings it already.
 memchr = { version = "2.7.1", default-features = false, features = ["std"] }
 

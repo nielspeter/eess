@@ -302,6 +302,7 @@ dependencies = [
 name = "eess-py-native"
 version = "0.1.0"
 dependencies = [
+ "eess-kernel-native",
  "memchr",
  "ruff_python_ast",
  "ruff_python_parser",

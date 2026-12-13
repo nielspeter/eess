@@ -288,6 +288,53 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
     };
     let roots =
         json!([{ "path": "root_a", "reason": "given" }, { "path": "root_b", "reason": "given" }]);
+    // eess-py's rule (spike 0695): judged over a small project, with what its walk left out;
+    // described off its plan; and refused by name for a step on a subject that does not read it.
+    let py_project = scratch("schema-py-rule");
+    for (path, text) in [
+        ("app/a.py", "import os\n"),
+        (".venv/pyvenv.cfg", ""),
+        (".venv/x.py", ""),
+    ] {
+        let path = py_project.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+    let py_rule = |steps: Value, describe: bool| {
+        let mut chain = vec![
+            json!({ "name": "modules", "args": [{ "chain": [{ "name": "project", "args": [{}] }] }] }),
+        ];
+        chain.extend(steps.as_array().cloned().unwrap_or_default());
+        let mut r = request(
+            "eess-py",
+            "rule",
+            Some(&py_project),
+            json!({
+                "plan": { "chain": chain },
+                "environment": {
+                    "version_info": [3, 12, 0], "sys_path": [], "builtin_module_names": ["sys"],
+                    "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "sys"],
+                    "extension_suffixes": [".so"], "meta_path_finders": [], "pth_import_lines": []
+                },
+                "roots": [{ "path": ".", "reason": "the project folder" }],
+            }),
+        );
+        if describe {
+            r["describe"] = json!(true);
+        }
+        r
+    };
+    requests.extend([
+        py_rule(
+            json!([{ "name": "resideIn", "args": ["app/**"] }, { "name": "should", "args": [] }]),
+            false,
+        ),
+        py_rule(
+            json!([{ "name": "rule", "args": [{ "id": "py/x" }] }]),
+            true,
+        ),
+        py_rule(json!([{ "name": "areAsync", "args": [] }]), false),
+    ]);
     requests.extend([
         request(
             "eess-py",
@@ -437,7 +484,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (22, 16, 4),
+        (25, 16, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();

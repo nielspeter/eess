@@ -1,0 +1,224 @@
+{
+  "subjects": [
+    {
+      "name": "functions",
+      "task": 33
+    },
+    {
+      "name": "modules",
+      "task": null
+    },
+    {
+      "name": "calls",
+      "task": 39
+    },
+    {
+      "name": "references",
+      "task": 39
+    },
+    {
+      "name": "exceptHandlers",
+      "task": 40
+    },
+    {
+      "name": "variables",
+      "task": 41
+    },
+    {
+      "name": "comments",
+      "task": 41
+    }
+  ],
+  "steps": [
+    {
+      "name": "resideIn",
+      "kind": "filter",
+      "subjects": [
+        "functions",
+        "modules",
+        "calls",
+        "references",
+        "exceptHandlers",
+        "variables",
+        "comments"
+      ],
+      "judgedOn": [
+        "modules"
+      ],
+      "task": 35
+    },
+    {
+      "name": "doNotResideIn",
+      "kind": "filter",
+      "subjects": [
+        "functions",
+        "modules",
+        "calls",
+        "references",
+        "exceptHandlers",
+        "variables",
+        "comments"
+      ],
+      "judgedOn": [
+        "modules"
+      ],
+      "task": 35
+    },
+    {
+      "name": "arePublic",
+      "kind": "filter",
+      "subjects": [
+        "functions",
+        "variables"
+      ],
+      "judgedOn": [],
+      "task": 35
+    },
+    {
+      "name": "areMethods",
+      "kind": "filter",
+      "subjects": [
+        "functions"
+      ],
+      "judgedOn": [],
+      "task": 35
+    },
+    {
+      "name": "areAsync",
+      "kind": "filter",
+      "subjects": [
+        "functions"
+      ],
+      "judgedOn": [],
+      "task": 35
+    },
+    {
+      "name": "haveDecorator",
+      "kind": "filter",
+      "subjects": [
+        "functions"
+      ],
+      "judgedOn": [],
+      "task": 35
+    },
+    {
+      "name": "areClassFields",
+      "kind": "filter",
+      "subjects": [
+        "variables"
+      ],
+      "judgedOn": [],
+      "task": 35
+    },
+    {
+      "name": "catchBroadly",
+      "kind": "filter",
+      "subjects": [
+        "exceptHandlers"
+      ],
+      "judgedOn": [],
+      "task": 40
+    },
+    {
+      "name": "areTypeIgnores",
+      "kind": "filter",
+      "subjects": [
+        "comments"
+      ],
+      "judgedOn": [],
+      "task": 41
+    },
+    {
+      "name": "haveTypeHints",
+      "kind": "condition",
+      "subjects": [
+        "functions",
+        "variables"
+      ],
+      "judgedOn": [],
+      "task": 33
+    },
+    {
+      "name": "notHaveTypeHints",
+      "kind": "condition",
+      "subjects": [
+        "functions",
+        "variables"
+      ],
+      "judgedOn": [],
+      "task": 33
+    },
+    {
+      "name": "notImport",
+      "kind": "condition",
+      "subjects": [
+        "modules"
+      ],
+      "judgedOn": [],
+      "task": 36
+    },
+    {
+      "name": "onlyImport",
+      "kind": "condition",
+      "subjects": [
+        "modules"
+      ],
+      "judgedOn": [],
+      "task": 36
+    },
+    {
+      "name": "beFreeOfCycles",
+      "kind": "condition",
+      "subjects": [
+        "modules"
+      ],
+      "judgedOn": [],
+      "task": 38
+    },
+    {
+      "name": "notCall",
+      "kind": "condition",
+      "subjects": [
+        "calls"
+      ],
+      "judgedOn": [],
+      "task": 39
+    },
+    {
+      "name": "notRead",
+      "kind": "condition",
+      "subjects": [
+        "references"
+      ],
+      "judgedOn": [],
+      "task": 39
+    },
+    {
+      "name": "notBeSilent",
+      "kind": "condition",
+      "subjects": [
+        "exceptHandlers"
+      ],
+      "judgedOn": [],
+      "task": 40
+    },
+    {
+      "name": "haveAReason",
+      "kind": "condition",
+      "subjects": [
+        "comments"
+      ],
+      "judgedOn": [],
+      "task": 41
+    },
+    {
+      "name": "expectMissing",
+      "kind": "declaration",
+      "subjects": [
+        "modules"
+      ],
+      "judgedOn": [],
+      "task": 36
+    }
+  ]
+}

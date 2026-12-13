@@ -1069,6 +1069,32 @@ Every expected answer is recorded from Python (The proof). By kind:
         36 to 45). Its decisions supersede this plan's sketch of the request (the layout table's
         `rules` field, task 30's field list): the family's `op: "rule"` with the environment and
         roots beside the plan.
+  - [x] Task 30: the rule in the request, as [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) decided. The seam's `rule` for eess-py, through
+        `recorded_rule_with` (the family's `recorded_rule`, handed the whole request), on
+        eess-py's thread and stack; the environment and roots beside the plan. In the kernel:
+        `recorded_rule::read_rule_steps`, the one reader of the steps every builder shares
+        (`that`, `and`, `should`, `andShould`, `because`, `rule`, `excluding` texts only,
+        `expect*`), `null` refused, eess-py its first user; and `file_walk::walk_marked`, a walk
+        that decides on a folder by its path and reports what it does not walk. In
+        eess-py-native: `project.rs` (`project({ root, scriptDirs, ignore })`, the walk by
+        Python's markers, each file read to facts or to why it has none) and `plan.rs` (the
+        subjects and `STEPS`, the one table of which subject reads which step, written out as
+        `steps.json`; the rule's sentence; its receipt through the kernel's `evidenced`, with
+        `leftOut`). Judged now: `modules()` with `resideIn` and `doNotResideIn`, enough for the
+        kernel's assertion-less finding, the misplaced-filter advice and the zero-loaded finding
+        on an empty walk; every other subject and step is refused by name with the task that
+        judges it, a file with no facts and an unreadable folder refuse the rule until task 37
+        reports them as causes, and `select`, `satisfy()`, a `scriptDirs` entry no root holds and
+        a Python eess-py does not read are refused. The schema gains `eess-py-rule` and
+        `leftOut`. Proven: the kernel reader's reason precedence and refusals, the marked walk,
+        the leave-out decision (a package named `build`, a stub package named `venv`, a hidden
+        package kept), each refusal by name, the rule's receipt and its schema; five sabotage
+        rows (misplaced filters ignored, `doNotResideIn` read as `resideIn`, `sourceEmpty` never
+        set, a declined file judged, a package left out by name) each red, the second only after
+        the test's project gained a third file outside `app/`. Here the kernel's and gherkin's
+        recorded replays fail as they do at HEAD: stock eess (`native/eess-stock`) is absent, and
+        5 kernel cases (`walkFiles`, `generateBaseline`) differ on this machine before and after
+        this change alike.
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).

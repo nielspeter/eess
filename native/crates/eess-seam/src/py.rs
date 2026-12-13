@@ -39,7 +39,7 @@ pub fn answer(
     let planted = op == "panic";
     #[cfg(not(feature = "planted-panic"))]
     let planted = false;
-    if !planted && !matches!(op, "facts" | "resolve") {
+    if !planted && !matches!(op, "facts" | "resolve" | "rule") {
         return None;
     }
     let run = match needed(run) {
@@ -64,6 +64,16 @@ pub fn answer(
 }
 
 fn judge(op: &str, request: &Map<String, Value>, run: &Invocation) -> Result<Value, Refused> {
+    if op == "rule" {
+        // A hand-written function is refused by name until task 58, so no host is asked yet.
+        return crate::recorded_rule_with(
+            request,
+            Some(run),
+            None,
+            |request, select, cwd, _host| rule(request, select, cwd),
+            eess_py_native::plan::describe_answer,
+        );
+    }
     let environment = environment(request.get("environment"), &run.cwd)?;
     // A well-formed request for a Python eess-py does not read is judged, and refused by name.
     let version = match version(request.get("environment"))? {
@@ -164,6 +174,18 @@ fn resolved(file: &str, path: &Path, version: PyVersion, resolver: &Resolver) ->
     json!({ "file": file, "module": module, "package": package, "imports": imports, "dynamic": dynamic })
 }
 
+/// `{"op": "rule"}` (spike 0695): the plan judged with the environment and the roots beside it; a
+/// Python eess-py does not read refuses the rule by name.
+fn rule(request: &Map<String, Value>, select: bool, cwd: &str) -> Result<Value, Refused> {
+    environment(request.get("environment"), cwd)?;
+    let roots = roots(request.get("roots"), Path::new(cwd))?;
+    let plan = request.get("plan").unwrap_or(&Value::Null);
+    Ok(match version(request.get("environment"))? {
+        Ok(version) => eess_py_native::plan::answer(plan, select, cwd, version, &roots),
+        Err(refused) => json!({ "judged": false, "reason": refused }),
+    })
+}
+
 /// The Python an environment names (`version_info`): one eess-py reads, or why not.
 fn version(environment: Option<&Value>) -> Result<Result<PyVersion, String>, Refused> {
     let info = environment
@@ -212,7 +234,7 @@ fn environment(environment: Option<&Value>, cwd: &str) -> Result<Environment, Re
 fn roots(roots: Option<&Value>, cwd: &Path) -> Result<Vec<Root>, Refused> {
     roots
         .and_then(Value::as_array)
-        .ok_or_else(|| Refused::from("a resolve request with no `roots`".to_owned()))?
+        .ok_or_else(|| Refused::from("a request with no `roots`".to_owned()))?
         .iter()
         .map(|root| {
             let path = root.get("path").and_then(Value::as_str);

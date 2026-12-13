@@ -350,3 +350,258 @@ fn a_request_is_judged_on_its_own_stack_whatever_the_callers() {
         String::from_utf8_lossy(&child.stderr)
     );
 }
+
+/// A project in `dir`: each `(path, text)` written, folders made as they are named.
+fn project_files(dir: &Path, files: &[(&str, &[u8])]) {
+    for (path, text) in files {
+        let path = dir.join(path);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+}
+
+/// `{"op": "rule"}` over `dir` (spike 0695): `subject(project(options))` and `steps`, with the
+/// environment and the roots beside the plan.
+fn rule_request(dir: &Path, subject: &str, options: Value, steps: Value, minor: u64) -> Value {
+    let mut chain = vec![
+        json!({ "name": subject, "args": [{ "chain": [{ "name": "project", "args": [options] }] }] }),
+    ];
+    chain.extend(steps.as_array().cloned().unwrap_or_default());
+    request(
+        "eess-py",
+        "rule",
+        Some(dir),
+        json!({
+            "plan": { "chain": chain },
+            "environment": environment(minor),
+            "roots": [{ "path": ".", "reason": "the project folder" }],
+        }),
+    )
+}
+
+fn step(name: &str, args: Value) -> Value {
+    json!({ "name": name, "args": args })
+}
+
+/// A rule reaches the engine as the family's `op: "rule"` (spike 0695): its modules selected from
+/// the project's walk, which keeps a package whatever its name and leaves out, and lists, a venv, a
+/// hidden folder and `node_modules`; a rule with no condition asserts nothing, which is the kernel's
+/// finding, beside what it examined.
+#[test]
+fn a_rule_is_read_off_its_plan_and_its_modules_selected_from_the_walk() {
+    let dir = scratch("py-rule");
+    project_files(
+        &dir,
+        &[
+            ("app/__init__.py", b""),
+            ("app/a.py", b"import os\n"),
+            ("build/__init__.py", b""),
+            ("build/wheel.py", b"X = 1\n"),
+            ("tools/t.py", b""),
+            ("env/pyvenv.cfg", b"home = /usr\n"),
+            ("env/lib/site.py", b""),
+            (".tox/x.py", b""),
+            ("node_modules/n.py", b""),
+            ("README.md", b"# a project\n"),
+        ],
+    );
+    let said = said(&rule_request(
+        &dir,
+        "modules",
+        json!({}),
+        json!([step("should", json!([]))]),
+        12,
+    ));
+    assert_eq!(said["judged"], true, "{said}");
+    assert_eq!(said["examined"], 5, "{said}");
+    let findings = said["findings"].as_array().unwrap();
+    assert_eq!(findings.len(), 1, "{said}");
+    assert!(
+        findings[0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("asserts nothing"),
+        "{said}"
+    );
+    let left: Vec<(String, String, Value)> = said["leftOut"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|l| {
+            (
+                l["path"].as_str().unwrap().to_owned(),
+                l["reason"].as_str().unwrap().to_owned(),
+                l["files"].clone(),
+            )
+        })
+        .collect();
+    assert_eq!(left.len(), 3, "{said}");
+    assert!(
+        left.iter()
+            .any(|(p, r, n)| p == "env" && r.contains("pyvenv.cfg") && *n == 1),
+        "{said}"
+    );
+    assert!(
+        left.iter()
+            .any(|(p, r, _)| p == ".tox" && r.contains("hidden")),
+        "{said}"
+    );
+    assert!(left.iter().any(|(p, _, _)| p == "node_modules"), "{said}");
+    let app = said_rule(
+        &dir,
+        json!([
+            step("resideIn", json!(["app/**"])),
+            step("should", json!([]))
+        ]),
+    );
+    assert_eq!(app["examined"], 2, "{app}");
+    let not_app = said_rule(
+        &dir,
+        json!([
+            step("doNotResideIn", json!(["app/**"])),
+            step("should", json!([]))
+        ]),
+    );
+    assert_eq!(not_app["examined"], 3, "{not_app}");
+}
+
+fn said_rule(dir: &Path, steps: Value) -> Value {
+    said(&rule_request(dir, "modules", json!({}), steps, 12))
+}
+
+/// A filter after `.should()` narrows what the conditions run over, so the rule asserts nothing:
+/// the kernel's advice says the filter is misplaced. A walk that keeps no Python file is the
+/// kernel's zero-loaded finding (`sourceEmpty`), whatever the rule declares.
+#[test]
+fn a_misplaced_filter_and_an_empty_project_are_the_kernels_findings() {
+    let dir = scratch("py-rule-shape");
+    project_files(&dir, &[("app/a.py", b""), ("docs/x.md", b"")]);
+    let misplaced = said_rule(
+        &dir,
+        json!([
+            step("should", json!([])),
+            step("resideIn", json!(["app/**"]))
+        ]),
+    );
+    let suggestion = misplaced["findings"][0]["suggestion"]
+        .as_str()
+        .unwrap_or_default()
+        .to_owned();
+    assert!(
+        suggestion.contains("\"reside in 'app/**'\" is a predicate, which filters"),
+        "{misplaced}"
+    );
+    // Not the advice for a rule that reached `.should()` and simply has no condition.
+    assert!(!suggestion.contains("no condition follows"), "{misplaced}");
+    let empty = said(&rule_request(
+        &dir,
+        "modules",
+        json!({ "root": "docs" }),
+        json!([step("should", json!([])), step("expectEmpty", json!([]))]),
+        12,
+    ));
+    assert_eq!(empty["sourceEmpty"], true, "{empty}");
+    assert_eq!(empty["examined"], 0, "{empty}");
+    assert_eq!(empty["findings"].as_array().unwrap().len(), 1, "{empty}");
+}
+
+/// What a rule cannot be judged on is refused by name, never judged in part (ADR-025 clause 5): a
+/// file with no facts (task 37's cause, until it is built), a subject or step not judged yet, a step
+/// on a subject that does not read it, a function the caller wrote, `select`, a script folder the
+/// roots do not hold, and a Python eess-py does not read.
+#[test]
+fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
+    let dir = scratch("py-rule-refused");
+    project_files(
+        &dir,
+        &[("app/a.py", b""), ("app/latin.py", b"x = '\xe9'\n")],
+    );
+    let refused = |request: Value| {
+        let said = said(&request);
+        assert_eq!(said["judged"], false, "{said}");
+        said["reason"].as_str().unwrap_or_default().to_owned()
+    };
+    let should = json!([step("should", json!([]))]);
+    assert!(
+        refused(rule_request(&dir, "modules", json!({}), should.clone(), 12))
+            .contains("app/latin.py")
+    );
+    assert!(
+        refused(rule_request(&dir, "modules", json!({}), should.clone(), 12)).contains("task 37")
+    );
+    assert!(
+        refused(rule_request(
+            &dir,
+            "functions",
+            json!({}),
+            should.clone(),
+            12
+        ))
+        .contains("task 33")
+    );
+    assert!(
+        refused(rule_request(&dir, "classes", json!({}), should.clone(), 12))
+            .contains("no subject of eess-py's")
+    );
+    assert!(
+        refused(rule_request(
+            &dir,
+            "modules",
+            json!({}),
+            json!([step("areAsync", json!([]))]),
+            12
+        ))
+        .contains("not on modules()")
+    );
+    assert!(
+        refused(rule_request(
+            &dir,
+            "modules",
+            json!({}),
+            json!([step("satisfy", json!([{ "host": 0 }]))]),
+            12
+        ))
+        .contains("task 58")
+    );
+    assert!(
+        refused(rule_request(
+            &dir,
+            "modules",
+            json!({ "scriptDirs": ["scripts"] }),
+            should.clone(),
+            12
+        ))
+        .contains("scriptDirs")
+    );
+    let mut select = rule_request(&dir, "modules", json!({}), should.clone(), 12);
+    select["select"] = json!(true);
+    assert!(refused(select).contains("select()"));
+    let mut old = rule_request(&dir, "modules", json!({}), should, 12);
+    old["environment"]["version_info"] = json!([3, 11, 9]);
+    assert!(refused(old).contains("Python 3.11"));
+}
+
+/// `describe` reads the rule off its plan, loading nothing.
+#[test]
+fn a_rule_is_described_off_its_plan() {
+    let dir = scratch("py-rule-describe");
+    let mut request = rule_request(
+        &dir,
+        "modules",
+        json!({}),
+        json!([
+            step("resideIn", json!(["app/**"])),
+            step("rule", json!([{ "id": "app/no-db" }])),
+            step("because", json!(["one home"]))
+        ]),
+        12,
+    );
+    request["describe"] = json!(true);
+    let said = said(&request);
+    assert_eq!(
+        said["described"]["rule"], "modules that reside in 'app/**'",
+        "{said}"
+    );
+    assert_eq!(said["described"]["id"], "app/no-db", "{said}");
+    assert_eq!(said["described"]["because"], "one home", "{said}");
+}
