@@ -20,7 +20,7 @@ import sys
 
 # Runs in the interpreter being recorded: the facts of one file, as one line of JSON.
 ORACLE = r"""
-import ast, io, json, symtable, sys, tokenize
+import ast, dis, io, json, symtable, sys, tokenize
 
 path = sys.argv[1]
 with open(path, "rb") as f:
@@ -44,7 +44,50 @@ def codes(code):
 
 # Each definition's qualname as CPython compiles it, by its name and first line (a decorated
 # definition's code starts at its first decorator).
-QUALNAMES = {(c.co_name, c.co_firstlineno): c.co_qualname for c in codes(compile(tree, path, "exec", dont_inherit=True))}
+try:
+    CODE = compile(tree, path, "exec", dont_inherit=True)
+except SyntaxError as e:
+    # Refused when compiled though `ast.parse` takes it (an `import *` in a function, a misplaced
+    # `lazy` import): this version's answer, no facts.
+    print(json.dumps({"error": type(e).__name__, "message": e.msg, "lineno": e.lineno, "offset": e.offset}))
+    sys.exit(0)
+QUALNAMES = {(c.co_name, c.co_firstlineno): c.co_qualname for c in codes(CODE)}
+
+# How CPython looks up each name the code reads or binds (spike 0693): the compiled code's
+# instruction at the name's own line and column, never run. Two neighbouring local loads or stores
+# fused into one instruction (3.13 on) carry the first name's place; the second is a plain local of
+# that code, on that line. A name in a class may be compiled mangled (`__x` as `_C__x`).
+LOOKUP_KINDS = (
+    ("LOAD_FROM_DICT_OR_DEREF", "class_or_free"), ("LOAD_FROM_DICT_OR_GLOBALS", "class_or_global"),
+    ("_FAST", "fast"), ("_DEREF", "deref"), ("_GLOBAL", "global"), ("_NAME", "name"),
+)
+LOOKUPS, FUSED = {}, set()
+for code in codes(CODE):
+    for ins in dis.get_instructions(code):
+        if ins.opname.endswith(("_AND_CLEAR", "_MAYBE_NULL")) or not ins.positions or ins.positions.lineno is None:
+            continue
+        kind = next((k for marker, k in LOOKUP_KINDS if marker in ins.opname), None)
+        if kind is None or "ATTR" in ins.opname:
+            continue
+        names = ins.argval if isinstance(ins.argval, tuple) else (ins.argval,)
+        if not all(isinstance(name, str) for name in names) or names[0].startswith("."):
+            continue
+        if kind == "deref":
+            kind = "free" if names[0] in code.co_freevars else "cell"
+        LOOKUPS.setdefault((ins.positions.lineno, ins.positions.col_offset), []).append((names[0], kind))
+        FUSED.update((ins.positions.lineno, name) for name in names[1:])
+
+
+def lookup_of(node):
+    # How CPython looks up `node`, a name; `None` where the compiler left no instruction for it.
+    found = LOOKUPS.get((node.lineno, node.col_offset), [])
+    for name, kind in found:
+        if name == node.id:
+            return kind
+    for name, kind in found:
+        if node.id.startswith("__") and name.startswith("_") and name.endswith(node.id):
+            return kind
+    return "fast" if (node.lineno, node.id) in FUSED else None
 
 
 CLASS_TABLES = {}
@@ -142,19 +185,54 @@ def statements(body):
             yield from statements(clause.body)
 
 
-def import_origins(body, name):
+def mangle(name, private):
+    # `name` as the table of a scope in the class `private` holds it: `__x` is `_C__x`.
+    if private is None or len(name) < 3 or not name.startswith("__") or name.endswith("__") or "." in name:
+        return name
+    stripped = private.lstrip("_")
+    return f"_{stripped}{name}" if stripped else name
+
+
+def import_origins(body, name, private=None):
+    # What the imports in `body`, a scope's in the class `private`, bind `name` to, `name` as the
+    # table holds it.
     origins = []
     for stmt in statements(body):
         if isinstance(stmt, ast.Import):
             for alias in stmt.names:
                 first = alias.name.split(".")[0]
-                if (alias.asname or first) == name:
+                if mangle(alias.asname or first, private) == name:
                     origins.append(alias.name if alias.asname else first)
         elif isinstance(stmt, ast.ImportFrom):
             for alias in stmt.names:
-                if alias.name != "*" and (alias.asname or alias.name) == name:
+                if alias.name != "*" and mangle(alias.asname or alias.name, private) == name:
                     origins.append(f"{stmt.module}.{alias.name}" if stmt.level == 0 and stmt.module else None)
     return origins
+
+
+def binds_in(table, name):
+    found = lookup(table, name)
+    return found is not None and (found.is_imported() or found.is_assigned() or found.is_parameter())
+
+
+def origin_of(origins):
+    origins = set(origins)
+    if None in origins:
+        return ("declined", "relative-import")
+    if len(origins) == 1:
+        return ("import", origins.pop())
+    return ("declined", "imported-twice")
+
+
+def global_import_origins(name):
+    # The imports that bind `name` in functions that declare it global.
+    found = []
+    for function in ast.walk(tree):
+        if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            body = list(statements(function.body))
+            if any(isinstance(stmt, ast.Global) and name in stmt.names for stmt in body):
+                found.extend(import_origins(function.body, name))
+    return found
 
 
 STAR = any(isinstance(stmt, ast.ImportFrom) and any(a.name == "*" for a in stmt.names) for stmt in statements(tree.body))
@@ -218,6 +296,12 @@ def bound_names(target):
     if isinstance(target, ast.Starred):
         return bound_names(target.value)
     return []
+
+
+def first_name(expr):
+    while isinstance(expr, ast.Attribute):
+        expr = expr.value
+    return expr
 
 
 def dotted(expr):
@@ -341,6 +425,13 @@ class Facts:
         # The scopes of the code around, innermost last: each one's table and its node.
         self.tables = [(TOP, tree)]
         self.used_tables = set()
+        # The list, set and dict comprehensions around, innermost last: the number of scopes
+        # around each and the names it binds.
+        self.comprehensions = []
+        # The names of the classes around, innermost last, whose private names are mangled.
+        self.private = []
+        # The class each scope in `tables` is in, for its private names.
+        self.table_private = [None]
         self.type_checking = self.import_error = self.function = 0
         self.scope = []
 
@@ -371,7 +462,7 @@ class Facts:
             return
         for target in targets:
             for name in bound_names(target):
-                field = bool(self.classes) and not self.classes[-1][1].lookup(name.id).is_declared_global()
+                field = bool(self.classes) and not self.classes[-1][1].lookup(self.mangled(name.id)).is_declared_global()
                 self.variables.append({
                     "line": name.lineno, "col": name.col_offset, "name": name.id,
                     "qualname": f"{self.classes[-1][0]}.{name.id}" if field else name.id,
@@ -450,68 +541,101 @@ class Facts:
         parts = dotted_parts(node)
         self.references.append({
             "line": node.lineno, "col": node.col_offset, "name": segment(node), "parts": parts,
-            **self.resolution(parts),
+            **self.resolution(parts, first_name(node)),
         })
 
-    def resolution(self, parts):
-        # What the dotted name `parts` names, its first name resolved by CPython's table for the
-        # scope it is in (task 19).
+    def resolution(self, parts, first):
+        # What the dotted name `parts`, whose first name is the node `first`, names (task 19), by
+        # CPython's lookup of that name (spike 0693).
         scope = "/".join(table.get_name() for table, _ in self.tables)
-        if not parts:
-            return {"scope": scope, "qualified": None, "declined": None}
-        origin = self.origin(parts[0])
-        qualified, declined = None, None
+        kind = lookup_of(first) if isinstance(first, ast.Name) else None
+        out = {"scope": scope, "lookup": kind, "qualified": None, "declined": None}
+        if not parts or not isinstance(first, ast.Name):
+            return out
+        binder = self.binder(parts[0], kind)
+        origin = self.bound_by(parts[0], binder)
+        if origin == ("local",) and binder is not None and kind in ("name", "class_or_global", "class_or_free") and binder is not self.tables[0]:
+            # A class's name bound otherwise than by an import reads the scope it falls back to
+            # until it is bound: an import there is read (spike 0693).
+            fallback = self.free_binder(parts[0]) if kind == "class_or_free" else self.tables[0]
+            fallen = self.bound_by(parts[0], fallback)
+            if fallen[0] in ("import", "declined") and fallen != ("declined", "star-import"):
+                origin = fallen
         if origin[0] == "import":
-            qualified = ".".join([origin[1]] + parts[1:])
+            out["qualified"] = ".".join([origin[1]] + parts[1:])
         elif origin[0] == "unbound":
-            qualified = ".".join(parts)
-        elif origin[0] == "receiver" and len(parts) > 1:
-            declined = "instance-attribute"
+            out["qualified"] = ".".join(parts)
         elif origin[0] == "declined":
-            declined = origin[1]
-        return {"scope": scope, "qualified": qualified, "declined": declined}
+            out["declined"] = origin[1]
+        return out
 
-    def origin(self, name):
-        here, _ = self.tables[-1]
-        binder = None
-        if table_kind(here) == "module":
-            binder = self.tables[-1]
-        else:
-            symbol = lookup(here, name)
+    def mangled(self, name):
+        # `name` as the table holds it: in a class, and in the scopes in it, `__x` is `_C__x`.
+        if not self.private or len(name) < 3 or not name.startswith("__") or name.endswith("__") or "." in name:
+            return name
+        stripped = self.private[-1].lstrip("_")
+        return f"_{stripped}{name}" if stripped else name
+
+    def free_binder(self, name):
+        # The nearest scope around the current one that binds `name` for a closure, a
+        # comprehension's among them; a class's names are not seen. `None` for one of the
+        # compiler's own (a type parameter's scope).
+        for index in range(len(self.tables) - 2, -1, -1):
+            for frame_depth, names in reversed(self.comprehensions):
+                if frame_depth == index + 1 and name in names:
+                    return None
+            table, node = self.tables[index]
+            symbol = lookup(table, self.mangled(name))
+            if table_kind(table) == "function" and symbol is not None and symbol.is_local():
+                return (table, node)
+        return None
+
+    def binder(self, name, kind):
+        # The scope whose binding CPython's lookup `kind` reads: a table and its node, or `None`
+        # for a comprehension's or one of the compiler's own scopes.
+        here = self.tables[-1]
+        here_binds = binds_in(here[0], self.mangled(name))
+        if kind in ("fast", "cell"):
+            if any(depth == len(self.tables) and name in names for depth, names in self.comprehensions):
+                return None
+            return here if here_binds else None
+        if kind == "free":
+            return self.free_binder(name)
+        if kind in ("name", "class_or_global", "class_or_free") and here_binds:
+            return here
+        if kind == "class_or_free":
+            return self.free_binder(name)
+        if kind is None:
+            # Never compiled: resolved by the table of the scope it is written in.
+            symbol = lookup(here[0], self.mangled(name))
             if symbol is not None and symbol.is_free():
-                for table, node in reversed(self.tables[:-1]):
-                    found = lookup(table, name)
-                    if table_kind(table) != "class" and found is not None and found.is_local():
-                        binder = (table, node)
-                        break
-                if binder is None:
-                    return ("local",)
-            elif symbol is not None and symbol.is_local():
-                binder = self.tables[-1]
-            else:
-                binder = self.tables[0]
+                return self.free_binder(name)
+            if symbol is not None and symbol.is_local():
+                return here
+        return self.tables[0]
+
+    def bound_by(self, name, binder):
+        if binder is None:
+            return ("local",)
         table, node = binder
-        symbol = lookup(table, name)
-        if symbol is None or not (symbol.is_imported() or symbol.is_assigned() or symbol.is_parameter()):
-            return ("declined", "star-import") if STAR else ("unbound",)
-        if symbol.is_imported() and not symbol.is_assigned() and not symbol.is_parameter():
-            origins = set(import_origins(node.body, name))
-            if len(origins) == 1 and None not in origins:
-                return ("import", origins.pop())
-            if None in origins:
-                return ("declined", "relative-import")
-            return ("declined", "imported-twice")
-        if symbol.is_parameter() and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            index = [t for t, _ in self.tables].index(table)
-            first = (node.args.posonlyargs + node.args.args)[:1]
-            if index > 0 and table_kind(self.tables[index - 1][0]) == "class" and first and first[0].arg == name:
-                return ("receiver",)
-        return ("local",)
+        private = next((p for (t, _), p in zip(self.tables, self.table_private) if t is table), None)
+        wanted = self.mangled(name)
+        origins = import_origins(node.body, wanted, private) if isinstance(getattr(node, "body", None), list) else []
+        if table is TOP:
+            origins += global_import_origins(name)
+        if origins:
+            # Read as the import, whatever else binds it (spike 0693).
+            return origin_of(origins)
+        if binds_in(table, self.mangled(name)):
+            return ("local",)
+        return ("declined", "star-import") if STAR else ("unbound",)
 
     def enter(self, name, line, node, walk):
         table = find_table(self.tables[-1][0], name, line, self.used_tables)
         self.tables.append((table, node))
+        self.table_private.append(self.private[-1] if self.private else None)
         walk()
+        self.table_private.pop()
         self.tables.pop()
 
     def params(self, args):
@@ -579,7 +703,9 @@ class Facts:
         self.scope.append(stmt.name)
         self.classes.append((self.qualname(stmt), CLASS_TABLES[(stmt.name, stmt.lineno)]))
         self.kinds.append("class")
+        self.private.append(stmt.name)
         self.enter(stmt.name, stmt.lineno, stmt, lambda: self.body(stmt.body))
+        self.private.pop()
         self.kinds.pop()
         self.classes.pop()
         self.scope.pop()
@@ -592,7 +718,7 @@ class Facts:
             parts = dotted_parts(node.func)
             self.calls.append({
                 "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
-                **self.resolution(parts),
+                **self.resolution(parts, first_name(node.func)),
             })
         if isinstance(node, ast.Lambda):
             for default in node.args.defaults + [d for d in node.args.kw_defaults if d is not None]:
@@ -610,6 +736,31 @@ class Facts:
                         self.node(condition)
                 self.node(node.elt)
             self.enter("<genexpr>" if LATE_NAMES else "genexpr", node.lineno, node, inside)
+            return
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp)):
+            # Its first iterable is read outside it. Inlined (PEP 709), the names its targets bind
+            # are its own throughout it; in a scope that sees a class's names it is a scope of its
+            # own, which the table has.
+            self.node(node.generators[0].iter)
+            def inside():
+                for at, clause in enumerate(node.generators):
+                    self.node(clause.target)
+                    if at > 0:
+                        self.node(clause.iter)
+                    for condition in clause.ifs:
+                        self.node(condition)
+                for element in [getattr(node, "key", None), getattr(node, "value", None), getattr(node, "elt", None)]:
+                    if element is not None:
+                        self.node(element)
+            kind = {ast.ListComp: "listcomp", ast.SetComp: "setcomp", ast.DictComp: "dictcomp"}[type(node)]
+            name = f"<{kind}>" if LATE_NAMES else kind
+            if find_table(self.tables[-1][0], name, node.lineno, set()) is not None:
+                self.enter(name, node.lineno, node, inside)
+                return
+            names = {name.id for clause in node.generators for name in bound_names(clause.target)}
+            self.comprehensions.append((len(self.tables), names))
+            inside()
+            self.comprehensions.pop()
             return
         if loaded_name(node):
             # A dotted name holds nothing else to read.

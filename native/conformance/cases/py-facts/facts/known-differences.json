@@ -8,6 +8,7 @@
   "lazy-imports.py · 3.12": "plan 0686, task 7: `lazy import` (PEP 810) is Python 3.15's; before it CPython refuses the `lazy` statement, and eess-py reads every version with one grammar until task 7 reads each version's",
   "lazy-imports.py · 3.13": "plan 0686, task 7: `lazy import` (PEP 810) is Python 3.15's; before it CPython refuses the `lazy` statement, and eess-py reads every version with one grammar until task 7 reads each version's",
   "lazy-imports.py · 3.14": "plan 0686, task 7: `lazy import` (PEP 810) is Python 3.15's; before it CPython refuses the `lazy` statement, and eess-py reads every version with one grammar until task 7 reads each version's",
-  "type-param-defaults.py · 3.12": "plan 0686, task 7: a type parameter's default (PEP 696) is Python 3.13's; on 3.12 CPython refuses it, and eess-py reads every version with one grammar until task 7 reads each version's"
+  "type-param-defaults.py · 3.12": "plan 0686, task 7: a type parameter's default (PEP 696) is Python 3.13's; on 3.12 CPython refuses it, and eess-py reads every version with one grammar until task 7 reads each version's",
+  "scope-class-visible-comprehension.py · 3.12": "bug 0694 (plan 0686, task 7): CPython 3.12 refuses a comprehension in a class's annotation scope when it compiles the module, which `ast.parse` accepts; eess-py-native reads it as valid until task 7 answers the compiler's errors"
  }
 }

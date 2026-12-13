@@ -1,10 +1,10 @@
-//! The facts cases (plan 0686, tasks 12 to 16): Python modules and the facts CPython 3.12, 3.13
-//! and 3.14 give them (`conformance/cases/py-facts/<set>/cases.json`, recorded by
-//! `conformance/record/py/facts.py` from `ast`, `symtable` and `tokenize`), replayed through
-//! `facts` for each version, each on a thread of 512 KiB. The lists (imports, definitions, type
-//! aliases, variables, calls, references, `except` handlers, changes of `__all__`, comments) are
-//! compared fact for fact, in order; a case that differs fails unless `known-differences.json`
-//! names it, with its cause.
+//! The facts cases (plan 0686, tasks 12 to 19): Python modules and the facts CPython 3.12, 3.13,
+//! 3.14 and 3.15 give them (`conformance/cases/py-facts/<set>/cases.json`, recorded by
+//! `conformance/record/py/facts.py` from `ast`, `symtable`, `tokenize` and the compiled code),
+//! replayed through `facts` for each version, each on a thread of 512 KiB. The lists (imports,
+//! definitions, type aliases, variables, calls, references, `except` handlers, changes of
+//! `__all__`, comments) are compared fact for fact, in order, and the scopes whole; a case that
+//! differs fails unless `known-differences.json` names it, with its cause.
 #![expect(
     clippy::unwrap_used,
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
@@ -45,8 +45,8 @@ const LISTS: [&str; 9] = [
     "comments",
 ];
 
-/// The facts of `source`, read on a thread of [`STACK`], as compared: the five lists, or why there
-/// are none.
+/// The facts of `source`, read on a thread of [`STACK`], as compared: the lists and the scopes, or
+/// why there are none.
 fn facts_on_small_stack(source: String, version: PyVersion) -> Value {
     std::thread::Builder::new()
         .stack_size(STACK)
@@ -123,6 +123,7 @@ fn replay(name: &str) {
     let doc = json_file(&dir.join("cases.json"));
     FACTS.check_the_set_is_whole(name, &dir, &doc);
     check_the_set_reaches_each_kind(name, &doc);
+    check_each_version_reaches_each_resolution(name, &doc);
     let list = dir.join("known-differences.json");
     let known_list = if list.exists() {
         json_file(&list)
@@ -136,7 +137,7 @@ fn replay(name: &str) {
         &dir,
         &["cases"],
     );
-    let (mut failures, mut compared, mut facts) = (Vec::new(), 0, 0);
+    let (mut failures, mut compared, mut facts, mut symbols) = (Vec::new(), 0, 0, 0);
     for case in doc["cases"].as_array().unwrap() {
         let file = case["file"].as_str().unwrap();
         let source = FACTS.input(&dir, case);
@@ -153,9 +154,12 @@ fn replay(name: &str) {
                 .iter()
                 .map(|list| want[list].as_array().map_or(0, Vec::len))
                 .sum::<usize>();
+            symbols += scope_symbols(&want["scopes"]);
         }
     }
-    eprintln!("py-facts/{name}: {compared} comparisons of {facts} facts");
+    eprintln!(
+        "py-facts/{name}: {compared} comparisons of {facts} facts and {symbols} scope symbols"
+    );
     assert!(
         failures.is_empty(),
         "{} of {compared} differ from CPython:\n{}",
@@ -163,6 +167,173 @@ fn replay(name: &str) {
         failures.join("\n")
     );
     known.check(true);
+}
+
+/// The symbols of a scope and of the scopes in it.
+fn scope_symbols(scope: &Value) -> usize {
+    scope["symbols"].as_array().map_or(0, Vec::len)
+        + scope["children"]
+            .as_array()
+            .map_or(0, |children| children.iter().map(scope_symbols).sum())
+}
+
+/// The scopes of `scope` and in it, depth first.
+fn all_scopes(scope: &Value) -> Vec<&Value> {
+    let mut out = vec![scope];
+    for child in scope["children"].as_array().map_or(&[][..], Vec::as_slice) {
+        out.extend(all_scopes(child));
+    }
+    out
+}
+
+/// What each version's recorded answers must reach, version by version, so a kind one version
+/// alone reaches never counts for another (task 19, spike 0693): each lookup of a call's or a
+/// reference's first name, each outcome of a resolution on a reference and on a call, each flag of
+/// a scope's symbol, a name passed through, and each kind of scope, a lambda's and a generator
+/// expression's by the version's names.
+fn check_each_version_reaches_each_resolution(name: &str, doc: &Value) {
+    let mut missing = Vec::new();
+    for version in ["3.12", "3.13", "3.14", "3.15"] {
+        let answers: Vec<&Value> = doc["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|case| case["answers"].get(version))
+            .collect();
+        let list = |list: &str| -> Vec<&Value> {
+            answers
+                .iter()
+                .flat_map(|answer| answer[list].as_array().map_or(&[][..], Vec::as_slice))
+                .collect()
+        };
+        let (calls, references) = (list("calls"), list("references"));
+        let named: Vec<&Value> = calls.iter().chain(&references).copied().collect();
+        let joined = |fact: &Value| {
+            fact["parts"].as_array().map(|parts| {
+                Value::from(
+                    parts
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .collect::<Vec<_>>()
+                        .join("."),
+                )
+            })
+        };
+        let imported = |fact: &&Value| {
+            fact["qualified"].is_string() && Some(&fact["qualified"]) != joined(fact).as_ref()
+        };
+        let unbound = |fact: &&Value| fact["qualified"].is_string() && !imported(fact);
+        let local = |fact: &&Value| {
+            fact["parts"].is_array() && fact["qualified"].is_null() && fact["declined"].is_null()
+        };
+        let mut reached: Vec<(String, bool)> = Vec::new();
+        for lookup in [
+            "fast",
+            "cell",
+            "free",
+            "global",
+            "name",
+            "class_or_global",
+            "class_or_free",
+        ] {
+            reached.push((
+                format!("a `{lookup}` lookup"),
+                named.iter().any(|fact| fact["lookup"] == lookup),
+            ));
+        }
+        reached.push((
+            "a name never evaluated".to_owned(),
+            named
+                .iter()
+                .any(|fact| fact["parts"].is_array() && fact["lookup"].is_null()),
+        ));
+        for (list, facts) in [("reference", &references), ("call", &calls)] {
+            reached.push((
+                format!("a {list} qualified through an import"),
+                facts.iter().any(imported),
+            ));
+            reached.push((
+                format!("a {list} no scope binds"),
+                facts.iter().any(unbound),
+            ));
+            reached.push((format!("a {list} a local binds"), facts.iter().any(local)));
+            for reason in ["star-import", "relative-import", "imported-twice"] {
+                reached.push((
+                    format!("a {list} declined as {reason}"),
+                    facts.iter().any(|fact| fact["declined"] == reason),
+                ));
+            }
+        }
+        reached.push((
+            "an import read through a closure".to_owned(),
+            named
+                .iter()
+                .any(|fact| fact["lookup"] == "free" && imported(fact)),
+        ));
+        let scopes: Vec<&Value> = answers
+            .iter()
+            .flat_map(|answer| all_scopes(&answer["scopes"]))
+            .collect();
+        let symbols: Vec<&Value> = scopes
+            .iter()
+            .flat_map(|scope| scope["symbols"].as_array().map_or(&[][..], Vec::as_slice))
+            .collect();
+        for flag in [
+            "parameter",
+            "imported",
+            "assigned",
+            "referenced",
+            "local",
+            "global",
+            "declared_global",
+            "nonlocal",
+            "free",
+        ] {
+            reached.push((
+                format!("a symbol {flag}"),
+                symbols.iter().any(|symbol| {
+                    symbol["flags"]
+                        .as_array()
+                        .is_some_and(|flags| flags.contains(&json!(flag)))
+                }),
+            ));
+        }
+        reached.push((
+            "a name passed through".to_owned(),
+            symbols
+                .iter()
+                .any(|symbol| symbol["flags"] == json!(["free"])),
+        ));
+        let (lambda, genexpr) = if version == "3.15" {
+            ("<lambda>", "<genexpr>")
+        } else {
+            ("lambda", "genexpr")
+        };
+        for (what, kind, scope_name) in [
+            ("a class scope", "class", None),
+            ("a function scope", "function", None),
+            ("a lambda's scope", "function", Some(lambda)),
+            ("a generator expression's scope", "function", Some(genexpr)),
+        ] {
+            reached.push((
+                what.to_owned(),
+                scopes.iter().any(|scope| {
+                    scope["kind"] == kind && scope_name.is_none_or(|n| scope["name"] == n)
+                }),
+            ));
+        }
+        missing.extend(
+            reached
+                .into_iter()
+                .filter(|(_, reached)| !reached)
+                .map(|(what, _)| format!("{what} on {version}")),
+        );
+    }
+    assert!(
+        missing.is_empty(),
+        "py-facts/{name} reaches none of: {}",
+        missing.join(", ")
+    );
 }
 
 /// What a set must reach, each at least once in CPython's recorded answers: each list, each
@@ -323,10 +494,6 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
         (
             "an imported-twice decline",
             any("references", &|r| r["declined"] == "imported-twice"),
-        ),
-        (
-            "an instance-attribute decline",
-            any("calls", &|c| c["declined"] == "instance-attribute"),
         ),
         (
             "a type parameter's default",

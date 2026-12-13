@@ -137,20 +137,24 @@ pub struct Call {
 }
 
 /// Where a call or a reference is, and what its dotted name names (plan 0686, task 19): its
-/// first name resolved through the scopes, as CPython's table for the scope it is written in has
-/// it, to what binds it.
+/// first name resolved, by how CPython's compiled code looks it up, to what binds it (spike 0693).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Resolution {
     /// The path of the scope it is in: `top`, `top/outer/inner`.
     pub scope: String,
+    /// How CPython's compiled code looks its first name up: `fast`, `cell`, `free`, `global`,
+    /// `name`, `class_or_global`, `class_or_free`; `None` where the compiler never evaluates it
+    /// (an annotation in a function's body, or under `from __future__ import annotations`).
+    pub lookup: Option<&'static str>,
     /// What it names: the import's origin and the rest of the dotted name (`os.environ` for
-    /// `env` after `from os import environ as env`); the name itself when no scope binds it (a
-    /// builtin); `None` when a scope binds it otherwise than by an import (an assignment, a
-    /// parameter: a local rebinding is not the import), or when it is no dotted name.
+    /// `env` after `from os import environ as env`), when an import binds the name it reads,
+    /// whatever else binds it too; the name itself when no scope binds it (a builtin, or a name
+    /// the rule judges); `None` when a scope binds it otherwise (an assignment, a parameter: a
+    /// local is not the import), or when it is no dotted name.
     pub qualified: Option<String>,
     /// Why it is not resolved: `star-import` (no scope binds it and the module has a `*` import),
-    /// `relative-import` (task 22's resolution), `imported-twice` (from different places), or
-    /// `instance-attribute` (an attribute of a method's first parameter).
+    /// `relative-import` (resolved to a file by task 24), or `imported-twice` (from different
+    /// places).
     pub declined: Option<&'static str>,
 }
 
@@ -872,14 +876,15 @@ impl Collector<'_> {
     /// What the dotted name `parts`, whose first name is at `at`, resolves to.
     fn resolution(&self, at: TextSize, parts: Option<&[String]>) -> Resolution {
         use crate::scopes::Origin;
-        let Some((scope, origin)) = self.bindings.names.get(&at) else {
+        let Some(place) = self.bindings.names.get(&at) else {
             return Resolution {
                 scope: String::new(),
+                lookup: None,
                 qualified: None,
                 declined: None,
             };
         };
-        let (qualified, declined) = match (origin, parts) {
+        let (qualified, declined) = match (&place.origin, parts) {
             (Origin::Import(from), Some([_, rest @ ..])) => {
                 let mut qualified = from.clone();
                 for part in rest {
@@ -889,12 +894,12 @@ impl Collector<'_> {
                 (Some(qualified), None)
             }
             (Origin::Unbound, Some(parts)) => (Some(parts.join(".")), None),
-            (Origin::Receiver, Some([_, _, ..])) => (None, Some("instance-attribute")),
             (Origin::Declined(reason), Some(_)) => (None, Some(*reason)),
             _ => (None, None),
         };
         Resolution {
-            scope: scope.clone(),
+            scope: place.scope.clone(),
+            lookup: parts.and(place.lookup).map(crate::scopes::Lookup::as_str),
             qualified,
             declined,
         }
@@ -1094,7 +1099,7 @@ fn is_constant(expr: &Expr) -> bool {
 
 /// The names a target binds: a name, or the names of a tuple or list target, starred or not. An
 /// attribute or an item is no name.
-pub(crate) fn bound_names<'a>(target: &'a Expr, names: &mut Vec<&'a ruff_python_ast::ExprName>) {
+fn bound_names<'a>(target: &'a Expr, names: &mut Vec<&'a ruff_python_ast::ExprName>) {
     match target {
         Expr::Name(name) => names.push(name),
         Expr::Tuple(tuple) => {

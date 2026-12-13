@@ -1018,9 +1018,13 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   resolution, in source order;
 - `references`: `line`, `col`, `name`, `parts`, and its resolution, each name or dotted name loaded,
   taken whole, and each augmented assignment's target (`os.environ |= …` reads `os.environ`), in
-  source order; a call's or a reference's resolution (task 19) is the `scope` it is in (a path,
-  `top/outer/inner`), what its dotted name names (`qualified`) and why it is not resolved
-  (`declined`: `star-import`, `relative-import`, `imported-twice`, `instance-attribute`);
+  source order; a call's or a reference's resolution (task 19, spike 0693) is the `scope` it is in
+  (a path, `top/outer/inner`), how CPython's compiled code looks its first name up (`lookup`:
+  `fast`, `cell`, `free`, `global`, `name`, `class_or_global`, `class_or_free`; null where the
+  compiler never evaluates it, as an annotation in a function's body), what its dotted name names
+  (`qualified`: the import's origin and the rest when an import binds the name it reads, whatever
+  else binds it; the name as written when no scope binds it; null for a local alone) and why it
+  is not resolved (`declined`: `star-import`, `relative-import`, `imported-twice`);
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as a dotted name's
   parts, or null), `body`, `raises`, `calls`, each `except` clause in source order;
 - `all`: `line`, `op`, `names`;
@@ -1029,25 +1033,31 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   `name` and the `symtable.Symbol` answers true of it (`parameter`, `imported`, `assigned`,
   `referenced`, `local`, `global`, `declared_global`, `nonlocal`, `free`), names in order, scopes in
   source order: module, class and function scopes, lambdas and generator expressions among the
-  functions (tasks 17 and 18).
+  functions, and a comprehension CPython does not inline (one in a scope that sees a class's
+  names), its names a class's private names mangled as `symtable` holds them (tasks 17 to 19).
 
 **What is CPython's answer**, asked of it: text (`ast.get_source_segment`), a line (`lineno`; an
 import's, its name's `alias.lineno`) and a column (`col_offset`, bytes of UTF-8), a definition's
 qualname (the compiled code's `co_qualname`, compiled, never run) and `in_class` (`symtable` puts it
 in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), a scope's symbols and how each
-resolves (`symtable`), the scope a name is read in and where `symtable` resolves it, and a byte-order
-mark and a lone carriage return read as CPython reads them.
+resolves (`symtable`), how each name a call or a reference starts with is looked up (`lookup`: the
+compiled code's instruction at the name's line and column, read with `dis`, never run; a second
+local a fused instruction loads, on its line, is a plain local), a SyntaxError the compiler raises
+after parsing (each version's answer), and a byte-order mark and a lone carriage return read as
+CPython reads them.
 
 **What is eess-py's classification** of CPython's tree, which the recorder writes as eess-py-native
 does, so the cases check that the two agree, not that the classification is right: the import
 contexts; the projection of `symtable` to the scopes of the code as written (the compiler's
-annotation and type-parameter scopes folded into the scope around them, the names it makes, `.0`,
-`.format`, `__class__`, `__classdict__`, left out); which names are references and which assignments are variables; a variable's qualname
+annotation and type-parameter scopes and the comprehensions it inlines folded into the scope around
+them, the names it makes, `.0`, `.format`, `__class__`, `__classdict__`, left out); the path of the
+scope a name is read in; which names are references and which assignments are variables; a variable's qualname
 and whether it is a class field (`symtable` is asked only whether the class declares it global); a
 handler's body shape (a constant `return` as CPython's compiler folds one: a literal, a signed
-number, a tuple of constants), raising and calling; that an augmented assignment reads its target; a resolution's last step, what binds the first name
-in the scope `symtable` resolves it to (an import's origin, a local binding, a method's receiver, no
-binding), and its declines; the kinds of change of `__all__` (`other` for
+number, a tuple of constants), raising and calling; that an augmented assignment reads its target; a resolution's last step, which scope's binding a
+lookup reads (a `free` one: the nearest function around that binds the name; a class's names: the
+class, then the scope it falls back to, read for an import when the class binds the name otherwise)
+and what that binding is (an import's origin, a local, none), and its declines; the kinds of change of `__all__` (`other` for
 one eess-py does not read); and the `eess-exclude` comments.
 
 `known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is
