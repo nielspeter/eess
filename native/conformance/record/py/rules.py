@@ -1,0 +1,281 @@
+"""The reference evaluator of eess-py's rules (plan 0686, task 31; spike 0695 point 12): each rule of a
+case set judged in Python over what CPython reads of the project, never by eess-py-native, and written
+as the receipt the engine must give. Never shipped.
+
+    python3 -I rules.py <case set> <python> [<python> ...]
+
+`<case set>` holds `fixture/` (the project the rules read, the working directory of each request) and
+`rules.json` (`{"rules": [{"name", "plan", "roots"?, "verdict"?, "pending"?}]}`, each plan as the host's
+builder writes one, its roots relative to `fixture/` (`.` when absent); a hand-written verdict, red or
+green and the kind of what reds it, with the task that judges it while the engine refuses it
+(`pending`), spike 0695 point 12).
+The answers are written to its `cases.json`, keyed by each interpreter's `major.minor`: the environment
+the request carries, and for each rule what the engine must answer (`eess-py-rules/1`,
+`native/conformance/SCHEMA.md`).
+
+What is CPython's answer: whether each file reads (`ast.parse` by each interpreter; not UTF-8 is
+eess-py's decline, decision 3). What is eess-py's rule semantics, written here from spike 0695 and the
+kernel's rules for a rule's shape, apart from the engine's code: the walk (a folder left out only by a
+marker), the globs (picomatch's rules, implemented here), the filters, `examined`, and the kernel's
+outcome for the rule's shape. A rule this evaluator does not judge yet is written as such, naming the
+step, and the engine must refuse it by name.
+"""
+
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, task 30).
+JUDGED = {"modules": {"resideIn", "doNotResideIn"}}
+SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments")
+SHARED = {"that", "and", "should", "andShould", "because", "rule", "excluding", "expectEmpty",
+          "expectNonEmpty", "expectAllExcluded"}
+FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator",
+           "areClassFields", "catchBroadly", "areTypeIgnores"}
+
+# Runs in the interpreter being recorded: for each file of a list (read from standard input), whether
+# it reads, as one line of JSON. Nothing is run.
+READER = r"""
+import ast, json, sys
+out = {}
+for path in json.load(sys.stdin):
+    try:
+        data = open(path, "rb").read()
+    except OSError:
+        out[path] = "not-read"
+        continue
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        out[path] = "not-utf-8"
+        continue
+    try:
+        ast.parse(text)
+        out[path] = "facts"
+    except SyntaxError:
+        out[path] = "syntax"
+    except (RecursionError, MemoryError):
+        out[path] = "nested-too-deeply"
+print(json.dumps(out))
+"""
+
+ENVIRONMENT = r"""
+import _imp, importlib.machinery as machinery, json, sys
+print(json.dumps({
+    "version_info": list(sys.version_info[:3]),
+    "sys_path": [],
+    "builtin_module_names": sorted(sys.builtin_module_names),
+    "frozen_module_names": sorted(_imp._frozen_module_names()),
+    "frozen_package_names": sorted(n for n in _imp._frozen_module_names() if _imp.is_frozen_package(n)),
+    "stdlib_module_names": sorted(sys.stdlib_module_names),
+    "extension_suffixes": machinery.EXTENSION_SUFFIXES,
+    "meta_path_finders": [],
+    "pth_import_lines": [],
+}))
+"""
+
+
+def glob_regex(glob: str) -> re.Pattern:
+    """A glob as picomatch reads one, `dot: false`: `**` any number of whole folders, `*` and `?` within
+    one name, neither matching a name that starts with a dot; `{a,b}` alternatives."""
+    out, i = "", 0
+    while i < len(glob):
+        c = glob[i]
+        if glob.startswith("**/", i):
+            out += r"(?:(?!\.)[^/]*/)*"
+            i += 3
+        elif glob.startswith("/**", i) and i + 3 == len(glob):
+            out += r"(?:/(?!\.)[^/]*)*"
+            i += 3
+        elif glob.startswith("**", i):
+            out += r"(?:(?!\.)[^/]*(?:/(?!\.)[^/]*)*)?"
+            i += 2
+        elif c == "*":
+            # A `*` that begins a name never matches one that starts with a dot.
+            out += r"(?!\.)[^/]*" if i == 0 or glob[i - 1] == "/" else r"[^/]*"
+            i += 1
+        elif c == "?":
+            out += r"[^/]"
+            i += 1
+        elif c == "{":
+            end = glob.index("}", i)
+            out += "(?:" + "|".join(re.escape(a) for a in glob[i + 1:end].split(",")) + ")"
+            i = end + 1
+        else:
+            out += re.escape(c)
+            i += 1
+    return re.compile(out + r"\Z")
+
+
+def matches(glob: str, path: str) -> bool:
+    if glob.startswith("!"):
+        return not glob_regex(glob[1:]).match(path)
+    return bool(glob_regex(glob).match(path))
+
+
+def leave_out(folder: pathlib.Path, name: str):
+    """Spike 0695 point 3: a folder is left out only by a marker; a package is always walked."""
+    if (folder / "__init__.py").is_file() or (folder / "__init__.pyi").is_file():
+        return None
+    if (folder / "pyvenv.cfg").is_file():
+        return "a venv: it holds pyvenv.cfg"
+    if name.startswith("."):
+        return "a hidden folder"
+    if name in ("node_modules", "__pycache__"):
+        return f"{name}, which holds no source"
+    return None
+
+
+def walk(root: pathlib.Path, ignore: list):
+    """The `.py` files under `root` (paths from it, in the order the engine lists them: names by their
+    bytes), and what is not walked, each with why."""
+    files, left_out, unreadable = [], [], []
+
+    def into(folder: pathlib.Path, relative: str):
+        try:
+            entries = sorted(os.scandir(folder), key=lambda e: os.fsencode(e.name))
+        except OSError as error:
+            unreadable.append(relative)
+            return
+        for entry in entries:
+            path = f"{relative}/{entry.name}" if relative else entry.name
+            if entry.is_symlink():
+                target = pathlib.Path(entry.path)
+                if target.is_dir():
+                    left_out.append({"path": path, "reason": "a symbolic link to a folder, not followed"})
+                elif target.is_file():
+                    files.append(path)
+                else:
+                    left_out.append({"path": path, "reason": "a symbolic link to nothing"})
+            elif entry.is_dir():
+                reason = leave_out(pathlib.Path(entry.path), entry.name)
+                if reason is None:
+                    into(pathlib.Path(entry.path), path)
+                else:
+                    count = sum(1 for p in pathlib.Path(entry.path).rglob("*.py") if p.is_file())
+                    left_out.append({"path": path, "reason": reason, "files": count})
+            elif entry.is_file():
+                files.append(path)
+
+    into(root, "")
+    kept, ignored = [], {}
+    for path in files:
+        if not path.endswith(".py"):
+            continue
+        glob = next((g for g in ignore if matches(g, path)), None)
+        if glob is None:
+            kept.append(path)
+        else:
+            ignored[glob] = ignored.get(glob, 0) + 1
+    left_out += [{"path": g, "reason": "the project's ignore", "files": n} for g, n in ignored.items()]
+    return kept, left_out, unreadable
+
+
+def read_rule(plan):
+    """The rule's subject, `project()` and steps, or why this evaluator does not judge it."""
+    head, *steps = plan["chain"]
+    subject = head["name"]
+    if subject not in SUBJECTS:
+        return None, {"notJudged": f"{subject}()"}
+    if subject not in JUDGED:
+        return None, {"notJudged": f"{subject}()"}
+    project = head["args"][0]["chain"][0]["args"][0]
+    rule = {"subject": subject, "project": project, "steps": [], "expect": None}
+    for step in steps:
+        name = step["name"]
+        if name in ("expectEmpty", "expectNonEmpty"):
+            rule["expect"] = name
+        elif name in SHARED:
+            if name in ("that", "should"):
+                rule["steps"].append((name, None))
+        elif name in JUDGED[subject]:
+            rule["steps"].append((name, step["args"][0]))
+        else:
+            return None, {"notJudged": f"{name}()"}
+    return rule, None
+
+
+def judge(rule, fixture: pathlib.Path, reads: dict):
+    """The receipt the engine must give, the kernel's outcome for the rule's shape among it."""
+    project = rule["project"]
+    root = fixture / project.get("root", ".")
+    files, left_out, unreadable = walk(root, project.get("ignore", []))
+    if unreadable:
+        return {"refusedFor": "task 37", "path": unreadable[0]}
+    examined, asserting, should, misplaced, conditions = 0, False, False, [], 0
+    for name, _ in rule["steps"]:
+        if name == "should":
+            asserting, should = True, True
+        elif name == "that":
+            asserting = False
+        elif asserting and name in FILTERS:
+            misplaced.append(name)
+    for path in files:
+        admitted = all(
+            matches(arg, path) if name == "resideIn" else not matches(arg, path)
+            for name, arg in rule["steps"]
+            if name in ("resideIn", "doNotResideIn")
+        )
+        if not admitted:
+            continue
+        if reads[str(root / path)] != "facts":
+            return {"refusedFor": "task 37", "path": path}
+        examined += 1
+    outcome = []
+    source_empty = not files
+    if examined == 0:
+        if source_empty:
+            outcome.append("zero-loaded")
+        elif rule["expect"] == "expectNonEmpty":
+            outcome.append("unmet-expect-non-empty")
+        elif rule["expect"] is None:
+            outcome.append("zero-examined")
+    else:
+        if rule["expect"] is None and (conditions == 0 or misplaced):
+            outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
+        if rule["expect"] == "expectEmpty":
+            outcome.append("expired-expect-empty")
+    return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "red": bool(outcome),
+            "leftOut": left_out}
+
+
+def interpreter(python: str, script: str, stdin: str = "") -> str:
+    return subprocess.run([python, "-I", "-B", "-c", script], input=stdin, check=True, capture_output=True,
+                          text=True, cwd="/").stdout
+
+
+def main() -> None:
+    folder = pathlib.Path(sys.argv[1]).resolve()
+    pythons = sys.argv[2:]
+    if not pythons:
+        sys.exit("usage: rules.py <case set> <python> [<python> ...]")
+    fixture = folder / "fixture"
+    rules = json.loads((folder / "rules.json").read_text(encoding="utf-8"))["rules"]
+    every = sorted(str(p) for p in fixture.rglob("*.py") if p.is_file() or p.is_symlink())
+    answers, full = {}, {}
+    for python in pythons:
+        environment = json.loads(interpreter(python, ENVIRONMENT))
+        minor = ".".join(map(str, environment["version_info"][:2]))
+        full[minor] = ".".join(map(str, environment["version_info"]))
+        reads = json.loads(interpreter(python, READER, json.dumps(every)))
+        judged = {}
+        for case in rules:
+            rule, not_judged = read_rule(case["plan"])
+            judged[case["name"]] = not_judged if rule is None else judge(rule, fixture, reads)
+        answers[minor] = {"environment": environment, "rules": judged}
+    doc = {
+        "schema": "eess-py-rules/1",
+        "oracle": "CPython's `ast.parse`, by each interpreter, for whether each file reads; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+        "recorder": "native/conformance/record/py/rules.py",
+        "pythons": full,
+        "rules": [case["name"] for case in rules],
+        "answers": answers,
+    }
+    (folder / "cases.json").write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

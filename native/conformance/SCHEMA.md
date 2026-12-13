@@ -1136,3 +1136,36 @@ a file no root holds, and the declines of task 27, each by name, never "not foun
 3): a path entry that is a file, a module no file was found for while another finder is on
 `sys.meta_path` or a `.pth` line runs code, `__main__`, a submodule of a package that assigns its
 own `__path__`; and the calls that import by a computed name.
+
+# Python rules — schema `eess-py-rules/1`
+
+Recorded by `record/py/rules.py` (plan 0686, tasks 31 and 32;
+[spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 12) on each CPython
+eess-py claims: what the engine must answer for each rule of a set. A set (`cases/py-rules/<set>`) holds
+`fixture/`, the project the rules read and every request's working directory, and `rules.json`, each
+rule's `name`, its `plan` as the host's builder writes one, its `roots` (relative to `fixture/`, `.`
+when absent), and, for a case whose answer is decided rather than recorded, its `verdict` (`red`, and
+`kind`: `violation`, a condition's finding; `cause`, an unsuppressable finding that is not the
+kernel's; `config`, the kernel's finding of the rule's shape; `none`) and, while the engine refuses it,
+`pending`, the task of plan 0686 that judges it. `cases.json` holds, by `major.minor`, the
+`environment` each request carries, and for each rule either `{"examined", "sourceEmpty", "kernel",
+"red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor": "task 37", "path"}`.
+
+**What is CPython's answer**: whether each file of the fixture reads (`ast.parse` by each interpreter;
+not UTF-8 is eess-py's decline, decision 3). **What is eess-py's rule semantics**, which the recorder
+writes from spike 0695 and the kernel's rules for a rule's shape, apart from the engine's code: the walk
+(a folder left out only by a marker), the globs (picomatch's rules, implemented in the recorder), the
+filters, `examined`, `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
+zero examined, the `expect*` declarations, a rule that asserts nothing and why). The recorder and the
+engine share those semantics, so the cases check that the two agree, not that the semantics are right:
+for that, the break classes of
+[spike 0418](../../work/spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) and [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) (`cases/py-rules/breaks`) carry a verdict written by hand and reviewed, new behaviour decided
+([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7).
+
+The runner, `crates/eess-py-native/tests/rule_cases.rs`, replays each rule through
+`eess_py_native::plan::judge` on each interpreter's environment, on a thread of 512 KiB, and compares
+the receipt and the verdict of the kernel's `terminal::check` with the recording; the kernel's findings
+are read by the openings of the kernel's messages. A rule the recorder does not judge must be refused,
+naming the same step; a `pending` case must be refused naming its task, and once the engine judges it,
+the runner fails until `pending` is removed and the verdict holds. A set's `rules.json` and its
+recording must name the same rules.

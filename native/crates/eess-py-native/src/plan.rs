@@ -503,6 +503,24 @@ fn script_dirs_in_roots(call: &ProjectCall, roots: &[Root], cwd: &str) -> Result
     Ok(())
 }
 
+/// A plan judged in `cwd` as Python `version` reads it, the request's `roots` beside it: the rule read
+/// off the plan, its receipt as collected (before the kernel's `evidenced`, which the terminal and the
+/// seam's answer each apply), and the project it read; or why it is refused. The recorded rule cases
+/// replay plans through it and hand the receipt to the kernel's terminal for the verdict.
+pub fn judge(
+    plan: &Value,
+    cwd: &str,
+    version: PyVersion,
+    roots: &[Root],
+) -> Result<(PyRule, CollectResult, Project), String> {
+    let chain = plan["chain"].as_array().ok_or("a plan with no chain")?;
+    let rule = read(chain)?;
+    script_dirs_in_roots(&rule.project, roots, cwd)?;
+    let project = project::load(cwd, &rule.project, version)?;
+    let collected = rule.collect(&project)?;
+    Ok((rule, collected, project))
+}
+
 /// The seam's answer to `{"op": "rule", "plan": {"chain"}, "environment", "roots"}` in the working
 /// directory `cwd`, read as Python `version` reads it: `{"judged": true, …}`, the evidenced receipt
 /// before the filters with `leftOut` beside it, or `{"judged": false, "reason"}` for a rule it does
@@ -512,11 +530,8 @@ pub fn answer(plan: &Value, select: bool, cwd: &str, version: PyVersion, roots: 
         if select {
             return Err("select() is not judged for eess-py: it cannot yet refuse a subject left undecided (ADR-021 clause 6)".to_owned());
         }
-        let chain = plan["chain"].as_array().ok_or("a plan with no chain")?;
-        let rule = read(chain)?;
-        script_dirs_in_roots(&rule.project, roots, cwd)?;
-        let project = project::load(cwd, &rule.project, version)?;
-        let receipt = terminal::evidenced(&rule.terminal(), rule.collect(&project)?);
+        let (rule, collected, project) = judge(plan, cwd, version, roots)?;
+        let receipt = terminal::evidenced(&rule.terminal(), collected);
         let mut said = receipt_answer(&receipt);
         if !project.left_out.is_empty() {
             said["leftOut"] = json!(project.left_out);

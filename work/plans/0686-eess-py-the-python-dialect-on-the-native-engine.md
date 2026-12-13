@@ -1095,6 +1095,27 @@ Every expected answer is recorded from Python (The proof). By kind:
         recorded replays fail as they do at HEAD: stock eess (`native/eess-stock`) is absent, and
         5 kernel cases (`walkFiles`, `generateBaseline`) differ on this machine before and after
         this change alike.
+  - [x] Tasks 31 and 32: the reference evaluator and the rule cases ([spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 12).
+        `record/py/rules.py` judges each rule of a set in Python: whether each file reads is
+        CPython's answer (`ast.parse` by each interpreter); the walk, its own picomatch globs, the
+        filters, `examined`, `leftOut` and the kernel's outcome for the rule's shape are eess-py's
+        semantics written from the spike, apart from the engine's code. `tests/rule_cases.rs`
+        replays each rule through `plan::judge` and compares the receipt and the verdict of the
+        kernel's own `terminal::check`. Three sets: `shape` (every rule shape task 30 judges: no
+        `should`, no condition, a misplaced filter, each selector and a negated one, zero examined,
+        each `expect*`, an empty walk, the caller's `ignore`, a package named `build`, a venv named
+        `env`, a hidden folder, three kinds of link), `declined` (a syntax error and a file not
+        UTF-8 refuse a rule only where its filters admit them), and `breaks`: [spike 0418](../spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md)'s
+        variants and its corrections and the spike's own, 18 cases whose verdict (red or green,
+        and whether a condition, a cause or the kernel's configuration finding reds it) is written
+        by hand, each `pending` on the task the engine refuses it for (36, 39): the runner fails
+        once one is judged until its `pending` goes and its verdict holds. On four interpreters:
+        60 rules judged and compared, 20 refused by name, 72 pending. `node_modules` is left out
+        of the fixture (the repository ignores it); the seam's own test holds that marker. The
+        spike's prototype counts and the lab's pydantic counts, which tasks 31 and 34 cited, went
+        with the lab: these cases are the proof in their place. SCHEMA.md gains `eess-py-rules/1`;
+        `tests/sabotage.py` gains four rule rows (misplaced filters ignored, hidden folders
+        walked, a step pointing at the wrong task, a declined file judged), each red.
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).

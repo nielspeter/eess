@@ -1,8 +1,10 @@
-"""The sabotage matrix of eess-py's scopes and names (plan 0686, tasks 17 to 19; spike 0693).
+"""The sabotage matrix of eess-py's scopes, names, resolution and rules (plan 0686, tasks 17 to 19,
+24 to 27 and 30 to 32; spikes 0693 and 0695).
 
-Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs` or `src/resolve.rs` by one text
-replacement, and the facts and resolution cases (`tests/facts_cases.rs`, `tests/resolve_cases.rs`,
-`tests/resolve_limits.rs`) must go red under it: a row that stays green names a rule
+Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`
+or `src/project.rs` by one text replacement, and the facts, resolution and rule cases
+(`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`)
+must go red under it: a row that stays green names a rule
 no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -30,6 +32,8 @@ CRATE = "crates/eess-py-native"
 SCOPES = f"{CRATE}/src/scopes.rs"
 NAMES = f"{CRATE}/src/scopes/names.rs"
 RESOLVE = f"{CRATE}/src/resolve.rs"
+PLAN = f"{CRATE}/src/plan.rs"
+PROJECT = f"{CRATE}/src/project.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
@@ -144,6 +148,11 @@ ROWS = [
     ("a namespace declared unseen", RESOLVE, 'source.contains("__path__") || source.contains("declare_namespace")', 'source.contains("__path__")'),
     ("`__import__` not a dynamic import", RESOLVE, 'Some("importlib.import_module" | "__import__" | "builtins.__import__")', 'Some("importlib.import_module" | "builtins.__import__")'),
     ("`builtins.__import__` not a dynamic import", RESOLVE, 'Some("importlib.import_module" | "__import__" | "builtins.__import__")', 'Some("importlib.import_module" | "__import__")'),
+    # The rules (tasks 30 to 32): the rule cases must see each.
+    ("rule: misplaced filters ignored", PLAN, "                    misplaced.push(s.describe())", "                    drop(s)"),
+    ("rule: hidden folders walked", PROJECT, "    } else if name.starts_with('.') {", "    } else if name.starts_with('.') && false {"),
+    ("rule: a step points at the wrong task", PLAN, 'judged_on: &[],\n        task: 36,\n    },\n    StepDef {\n        name: "onlyImport"', 'judged_on: &[],\n        task: 37,\n    },\n    StepDef {\n        name: "onlyImport"'),
+    ("rule: a declined file judged", PLAN, "            if let Read::Facts(_) = file.read {", "            if let Read::Facts(_) | Read::Syntax { .. } | Read::Declined(_) = file.read {"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
 ]
 
@@ -153,7 +162,8 @@ def copy_tree(into: pathlib.Path) -> None:
     # than the last run's sabotaged build in the target folder, and Cargo would take that build.
     for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
         shutil.copy(NATIVE / name, into / name)
-    for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-resolve"):
+    for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-resolve",
+                 "conformance/cases/py-rules"):
         # Links kept as links: the resolution fixture holds a dangling one on purpose.
         shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy, symlinks=True)
 
@@ -161,7 +171,8 @@ def copy_tree(into: pathlib.Path) -> None:
 def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     return subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-py-native", "--test", "facts_cases", "--test", "resolve_cases", "--test", "resolve_limits"],
+        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-py-native", "--test", "facts_cases", "--test", "resolve_cases", "--test", "resolve_limits",
+         "--test", "rule_cases"],
         cwd=tree, env=env, capture_output=True, text=True,
     )
 
@@ -179,7 +190,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="eess-py-sabotage-") as tmp:
         tree = pathlib.Path(tmp)
         copy_tree(tree)
-        originals = {path: (tree / path).read_text() for path in {SCOPES, NAMES, RESOLVE}}
+        originals = {path: (tree / path).read_text() for path in {SCOPES, NAMES, RESOLVE, PLAN, PROJECT}}
         for what, path, old, _ in rows:
             if originals[path].count(old) != 1:
                 print(f"row does not apply once: {what}", file=sys.stderr)
