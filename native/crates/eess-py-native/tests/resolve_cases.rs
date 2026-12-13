@@ -31,7 +31,8 @@ fn set() -> PathBuf {
     RESOLVE.set("")
 }
 
-/// Each version's recorded environment, the fixture's roots and its one `sys.path` entry.
+/// Each version's recorded environment, the fixture's roots and its `sys.path`, whose last entry is
+/// inside a root.
 fn resolver(tree: &Path, environment: &Value) -> Resolver {
     let names = |key: &str| {
         environment[key]
@@ -43,7 +44,11 @@ fn resolver(tree: &Path, environment: &Value) -> Resolver {
     };
     Resolver::new(
         Environment {
-            sys_path: vec![tree.join("site"), tree.join("site2")],
+            sys_path: vec![
+                tree.join("site"),
+                tree.join("site2"),
+                tree.join("root_a/vendored"),
+            ],
             builtin_module_names: names("builtin_module_names"),
             frozen_module_names: names("frozen_module_names"),
             frozen_package_names: names("frozen_package_names"),
@@ -137,6 +142,7 @@ fn the_resolution_cases_answer_as_importlib_does() {
         .map(|file| file.as_str().unwrap().to_owned())
         .collect();
     let (mut failures, mut compared, mut relative_names, mut twice) = (Vec::new(), 0, 0, 0);
+    let mut executed = std::collections::HashMap::new();
     let mut differing = Vec::new();
     for (name, answer) in doc["answers"].as_object().unwrap() {
         let resolver = resolver(&tree, &answer["environment"]);
@@ -239,7 +245,9 @@ fn the_resolution_cases_answer_as_importlib_does() {
                 }
                 // The executing oracle agrees too, but where a listed cause says why not.
                 if projected(&executing) != projected(got) {
-                    differing.push(format!("{file} · {name} · {}", got["line"]));
+                    let key = format!("{file} · {name} · {}", got["line"]);
+                    executed.insert(key.clone(), executing);
+                    differing.push(key);
                 }
             }
         }
@@ -264,6 +272,17 @@ fn the_resolution_cases_answer_as_importlib_does() {
         differing, listed,
         "the executing oracle differs where known-differences.json lists no cause, or a listed cause no longer holds"
     );
+    // A cause is the evidence's: a parent raising (finding 4135) is the executing oracle's error,
+    // for the module or its submodule, never a module it did not find.
+    for (key, cause) in known["cases"].as_object().unwrap() {
+        if cause.as_str().unwrap().starts_with("finding 4135") {
+            let answer = &executed[key];
+            assert!(
+                answer["found"] == "error" || answer["submodule"]["found"] == "error",
+                "{key}: listed as a parent raising, yet the executing oracle answers {answer}"
+            );
+        }
+    }
     assert!(
         failures.is_empty(),
         "{} of {compared} differ from importlib:\n{}",

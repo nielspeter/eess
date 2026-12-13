@@ -29,17 +29,53 @@
  },
  "resolve": {
   "3.12": {
+   "bare venvs": [],
    "counts": {
     "declined: assigns-path (a submodule)": 106,
     "declined: main": 1,
     "declined: meta-path-finder": 2470,
     "declined: pth-import": 246,
     "files": 7364,
+    "files in no project": 7,
     "files no root names (a part of the path is not a name)": 354,
     "files not parsed by both": 1,
+    "files not resolved (Ruff's lint fixtures)": 3032,
     "imports": 53665,
-    "imports the executing oracle answered": 50781,
-    "projects in a bare venv (their lock does not install)": 0
+    "imports asked of the executing oracle": 50781,
+    "projects in a bare venv (their lock does not install)": 0,
+    "relative imports that name no module": 167
+   },
+   "extras not installed": {
+    "attrs": [],
+    "django": [
+     "mysqlclient",
+     ">=",
+     "2.2.1"
+    ],
+    "fastapi": [],
+    "langchain/core": [],
+    "langchain/langchain": [],
+    "langchain/langchain_v1": [],
+    "langchain/model-profiles": [],
+    "langchain/partners/anthropic": [],
+    "langchain/partners/chroma": [],
+    "langchain/partners/deepseek": [],
+    "langchain/partners/exa": [],
+    "langchain/partners/fireworks": [],
+    "langchain/partners/groq": [],
+    "langchain/partners/huggingface": [],
+    "langchain/partners/mistralai": [],
+    "langchain/partners/nomic": [],
+    "langchain/partners/ollama": [],
+    "langchain/partners/openai": [],
+    "langchain/partners/openrouter": [],
+    "langchain/partners/perplexity": [],
+    "langchain/partners/qdrant": [],
+    "langchain/partners/typesafe": [],
+    "langchain/partners/xai": [],
+    "langchain/standard-tests": [],
+    "langchain/text-splitters": [],
+    "pydantic": []
    },
    "kinds": {
     "executing oracle: GeoDjango, without the GDAL and GEOS libraries": 655,
@@ -50,17 +86,54 @@
    }
   },
   "3.15": {
+   "bare venvs": [
+    "fastapi",
+    "langchain/core",
+    "langchain/langchain",
+    "langchain/langchain_v1",
+    "langchain/partners/anthropic",
+    "langchain/partners/chroma",
+    "langchain/partners/deepseek",
+    "langchain/partners/exa",
+    "langchain/partners/fireworks",
+    "langchain/partners/groq",
+    "langchain/partners/huggingface",
+    "langchain/partners/mistralai",
+    "langchain/partners/nomic",
+    "langchain/partners/ollama",
+    "langchain/partners/openai",
+    "langchain/partners/openrouter",
+    "langchain/partners/perplexity",
+    "langchain/partners/qdrant",
+    "langchain/partners/xai",
+    "langchain/text-splitters"
+   ],
    "counts": {
     "declined: assigns-path (a submodule)": 106,
     "declined: main": 1,
     "declined: meta-path-finder": 81,
     "declined: pth-import": 218,
     "files": 7364,
+    "files in no project": 7,
     "files no root names (a part of the path is not a name)": 354,
     "files not parsed by both": 1,
+    "files not resolved (Ruff's lint fixtures)": 3032,
     "imports": 53665,
-    "imports the executing oracle answered": 53198,
-    "projects in a bare venv (their lock does not install)": 20
+    "imports asked of the executing oracle": 53198,
+    "projects in a bare venv (their lock does not install)": 20,
+    "relative imports that name no module": 167
+   },
+   "extras not installed": {
+    "attrs": [],
+    "django": [
+     "mysqlclient",
+     ">=",
+     "2.2.1"
+    ],
+    "langchain/model-profiles": [],
+    "langchain/partners/typesafe": [],
+    "langchain/standard-tests": [],
+    "pydantic": []
    },
    "kinds": {
     "bare venv: executing oracle: a parent raises ImportError": 2429,

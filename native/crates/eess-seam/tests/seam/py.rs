@@ -209,7 +209,7 @@ fn the_recorded_resolution_cases_answer_through_judge() {
         let minor: u64 = name.strip_prefix("3.").unwrap().parse().unwrap();
         let mut environment = recorded["environment"].clone();
         environment["version_info"] = json!([3, minor, 0]);
-        environment["sys_path"] = json!(["site", "site2"]);
+        environment["sys_path"] = json!(["site", "site2", "root_a/vendored"]);
         environment["meta_path_finders"] = json!([]);
         environment["pth_import_lines"] = json!([]);
         let answer = said(&request(

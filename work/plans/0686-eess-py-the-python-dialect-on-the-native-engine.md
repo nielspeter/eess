@@ -982,7 +982,7 @@ Every expected answer is recorded from Python (The proof). By kind:
         interpreter alone, their raising parents counted apart. Times: eess-py 3 to 7 s for all
         53,665 imports; the executing oracle 686 s on 3.12, 233 s on 3.15; the whole of both, 16
         min; the venvs 1.8 GB a version. Red when planted: `in_roots` answering false makes
-        27,543 imports differ. The wide job found four errors of the oracle, none of eess-py's:
+        27,543 imports differ. The wide job found four places where the oracle did not yet mirror eess-py's classification as tasks 24 to 27 decided it (SCHEMA.md's "eess-py's classification"), and none where eess-py differs from CPython's answer:
         the search entry was the first that contains the file, wrong where entries nest
         (Django's `tests` in `.`; pydantic's editable `pydantic-core/python`), now asked of
         `PathFinder._get_spec` one entry at a time; the module name ignored eess-py's rule that
@@ -994,7 +994,7 @@ Every expected answer is recorded from Python (The proof). By kind:
         names its `ImportError`; `SCHEMA.md` says the three rules. Measured, for their owners:
         354 files no root names, as a part of their path is not a name (Django's
         `0002_*.py` migrations, which Django imports by `import_module`, and pydantic's
-        `pydantic-core/`), so their relative imports resolve to nothing, task 51's to weigh
+        `pydantic-core/`), so their 167 relative imports resolve to nothing, checked against the classification only and never asked of the executing oracle, task 51's to weigh
         with pytest's prepend rule; `assigns-path` read by the word declines 106 `from` imports
         of a package that only reads its `__path__` (`importlib`, `django.core.management`),
         failing closed as task 26 decided. The CI job is task 65's.
@@ -1014,9 +1014,50 @@ Every expected answer is recorded from Python (The proof). By kind:
         deciding put `collections.abc` in `sys.modules`, which 3.15's `find_spec` then gave as
         frozen (31 imports): it imports nothing unless it sets up. The whole of both versions
         now takes 23 min (the executing oracle 878 s on 3.12, 481 s on 3.15), past the CI
-        table's 10 to 15 min for `py-wide`: task 65's to fit (the executing oracle on one
-        version, or GDAL and GEOS installed on the runner for GeoDjango's 655). Counts in
-        `wide-expected.json`'s `resolve`; both versions 0 imports differ.
+        table's 10 to 15 min for `py-wide`: task 65's to fit. Row 29's criterion, the imports the oracle could not answer answered, is met but for GeoDjango's 655, which need GDAL and GEOS on the machine (task 65's to install on the runner, or to keep named), and the 4 written to raise. With the drivers installed, imports declined for Django's editable finder fell from 2,734 to 2,470 on 3.12 and from 345 to 81 on 3.15: what they imported is now found. Counts in `wide-expected.json`'s `resolve`; both versions 0 imports differ.
+  - [x] Tasks 28 and 29 after their review (testing and devops). Fixed: an executing error is a
+        named cause only where the parts it left answered agree with eess-py (a module answered
+        otherwise, beside a submodule that raised, was filed as "a parent raises": a planted row
+        went green); `os.path` is known only in its shape (frozen against `stdlib`); GeoDjango by
+        the message GDAL's and GEOS's absence gives (the oracle now records an error's first
+        line), any other `ImproperlyConfigured` red; "not UTF-8" only where the bytes are not; a
+        submodule eess-py declines is left out of the executing comparison rather than
+        substituted. The executing oracle runs with `PATH`, `HOME`, `LANG`, `LC_ALL` and `TMPDIR`
+        of the operator's environment and the project's settings, nothing else. Django and its
+        extras resolve as PyPI stood on 2026-12-14 (`--exclude-newer`; the installed versions
+        unchanged); each venv carries its fingerprint (the interpreter, uv, the lock or the
+        requirements, the commit, the date) and `compare` refuses a venv made from other inputs;
+        a venv is made bare only where uv says the lock cannot install (no wheel, a build that
+        fails), any other failure stops `venvs`; the bare projects and the extras that did not
+        install are held by name. Counted, where they were not: Ruff's 3,032 files, 7 files in
+        no project, 167 relative imports that name no module; "imports asked of the executing
+        oracle" for what was misnamed "answered". `--only` refuses a name that is no project;
+        `--no-executing` and `--only` write their report apart and are refused where `CI` is set.
+        The fixture gains the three cases the four oracle fixes lacked (a `sys.path` entry inside
+        a root, `root_a/vendored`; a module no import statement can name,
+        `app/migrations/0002_x.py`; a package raising `ModuleNotFoundError` for another module,
+        `needs_missing`), and its runner requires a difference listed as a raising parent
+        (finding 4135) to be the executing oracle's error: each fix reverted, re-recorded and
+        replayed goes red. The re-recording changed no earlier answer but for the message now
+        beside 8 executing errors. Recorded again: every kind as before; the counts above added.
+        Deferred, each to its owner: task 65, the job itself (a full run is about 266 CPU
+        minutes, some 40 to 67 min on a 4-vCPU runner, past the table's 10 to 15: the executing
+        oracle's answers depend only on the environment, so caching them under the venv's
+        fingerprint, sharding, or the executing oracle on 3.12 alone; GDAL, GEOS, MySQL's and
+        memcached's libraries installed or kept named, and which host is the reference; the job's
+        `permissions: contents: read`, `persist-credentials: false`, no secrets, caches saved
+        only from `main`; uv and the interpreters' patches pinned, `UV_PYTHON_DOWNLOADS=never`;
+        one cargo profile for both examples (`wide.py` builds `--release`), `cargo fetch` first;
+        the reports uploaded on failure; the 60 s timeout sized on the runner; the repository's
+        cache budget); task 63, the `py` path filter gains `native/crates/eess-seam/` and the
+        workspace's Cargo files, through which the wide job now resolves; task 51, the 167
+        relative imports and Python's identifier rule, which is XID's where eess-py's `is_name`
+        takes Unicode alphanumerics (`x²` is a name to eess-py, not to Python). Residual, each
+        failing red, never green: the prelude finds Django's `tests` as the second root, and
+        sets Django up for Django's docs' `import sphinx`, which `tests/sphinx` shadows under
+        these roots; `EXECUTING`'s own standard-library test still reads a root by containment;
+        `assigns-path` is declined unconditionally (task 26's decision); where neither side
+        parses a file, eess-py's reason is not compared.
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).

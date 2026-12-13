@@ -2,7 +2,7 @@
 //! line: how the wide comparison's resolution (plan 0686, task 28;
 //! `conformance/record/py/wide_resolve.py`) asks eess-py, through the door a host uses.
 //!
-//!     cargo run --release --offline -p eess-seam --no-default-features --features py \
+//!     cargo run --profile quick --offline -p eess-seam --no-default-features --features py \
 //!         --example judge < requests.jsonl
 use std::io::{BufRead, Write};
 

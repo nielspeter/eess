@@ -11,7 +11,9 @@
  "files": [
   "root_a/imports.py",
   "root_a/app/sub/leaf.py",
-  "root_a/app/sub/__init__.py"
+  "root_a/app/sub/__init__.py",
+  "root_a/nested.py",
+  "root_a/app/migrations/0002_x.py"
  ],
  "answers": {
   "3.12": {
@@ -1203,6 +1205,7 @@
        "module": "broken.child",
        "found": "error",
        "error": "ImportError",
+       "message": "broken on purpose",
        "submodule": null
       }
      },
@@ -1235,6 +1238,7 @@
         "module": "broken.child",
         "found": "error",
         "error": "ImportError",
+        "message": "broken on purpose",
         "submodule": null
        }
       }
@@ -1746,6 +1750,120 @@
        "found": "file",
        "path": "root_a/app/sub/sibling.py",
        "package": false,
+       "submodule": null
+      }
+     }
+    ],
+    "root_a/nested.py": [
+     {
+      "line": 2,
+      "level": 0,
+      "import": "vend_mod",
+      "name": null,
+      "module": "vend_mod",
+      "found": "file",
+      "path": "root_a/vendored/vend_mod.py",
+      "package": false,
+      "entry": "path",
+      "index": 2,
+      "origin": "third-party",
+      "submodule": null,
+      "executing": {
+       "module": "vend_mod",
+       "found": "file",
+       "path": "root_a/vendored/vend_mod.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 3,
+      "level": 0,
+      "import": "vend_mod",
+      "name": "THING",
+      "module": "vend_mod",
+      "found": "file",
+      "path": "root_a/vendored/vend_mod.py",
+      "package": false,
+      "entry": "path",
+      "index": 2,
+      "origin": "third-party",
+      "submodule": null,
+      "executing": {
+       "module": "vend_mod",
+       "found": "file",
+       "path": "root_a/vendored/vend_mod.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 5,
+      "level": 0,
+      "import": "needs_missing",
+      "name": "child",
+      "module": "needs_missing",
+      "found": "file",
+      "path": "root_a/needs_missing/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "origin": "project",
+      "submodule": {
+       "module": "needs_missing.child",
+       "found": "file",
+       "path": "root_a/needs_missing/child.py",
+       "package": false,
+       "origin": "project",
+       "submodule": null
+      },
+      "executing": {
+       "module": "needs_missing",
+       "found": "file",
+       "path": "root_a/needs_missing/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "needs_missing.child",
+        "found": "error",
+        "error": "ModuleNotFoundError",
+        "message": "No module named 'not_installed_anywhere'",
+        "submodule": null
+       }
+      }
+     },
+     {
+      "line": 6,
+      "level": 0,
+      "import": "needs_missing.child",
+      "name": null,
+      "module": "needs_missing.child",
+      "found": "file",
+      "path": "root_a/needs_missing/child.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "needs_missing.child",
+       "found": "error",
+       "error": "ModuleNotFoundError",
+       "message": "No module named 'not_installed_anywhere'",
+       "submodule": null
+      }
+     }
+    ],
+    "root_a/app/migrations/0002_x.py": [
+     {
+      "line": 3,
+      "level": 2,
+      "import": "core",
+      "name": "VALUE",
+      "module": null,
+      "found": "not-found",
+      "origin": null,
+      "submodule": null,
+      "executing": {
+       "module": null,
+       "found": "not-found",
        "submodule": null
       }
      }
@@ -2934,6 +3052,7 @@
        "module": "broken.child",
        "found": "error",
        "error": "ImportError",
+       "message": "broken on purpose",
        "submodule": null
       }
      },
@@ -2966,6 +3085,7 @@
         "module": "broken.child",
         "found": "error",
         "error": "ImportError",
+        "message": "broken on purpose",
         "submodule": null
        }
       }
@@ -3477,6 +3597,120 @@
        "found": "file",
        "path": "root_a/app/sub/sibling.py",
        "package": false,
+       "submodule": null
+      }
+     }
+    ],
+    "root_a/nested.py": [
+     {
+      "line": 2,
+      "level": 0,
+      "import": "vend_mod",
+      "name": null,
+      "module": "vend_mod",
+      "found": "file",
+      "path": "root_a/vendored/vend_mod.py",
+      "package": false,
+      "entry": "path",
+      "index": 2,
+      "origin": "third-party",
+      "submodule": null,
+      "executing": {
+       "module": "vend_mod",
+       "found": "file",
+       "path": "root_a/vendored/vend_mod.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 3,
+      "level": 0,
+      "import": "vend_mod",
+      "name": "THING",
+      "module": "vend_mod",
+      "found": "file",
+      "path": "root_a/vendored/vend_mod.py",
+      "package": false,
+      "entry": "path",
+      "index": 2,
+      "origin": "third-party",
+      "submodule": null,
+      "executing": {
+       "module": "vend_mod",
+       "found": "file",
+       "path": "root_a/vendored/vend_mod.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 5,
+      "level": 0,
+      "import": "needs_missing",
+      "name": "child",
+      "module": "needs_missing",
+      "found": "file",
+      "path": "root_a/needs_missing/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "origin": "project",
+      "submodule": {
+       "module": "needs_missing.child",
+       "found": "file",
+       "path": "root_a/needs_missing/child.py",
+       "package": false,
+       "origin": "project",
+       "submodule": null
+      },
+      "executing": {
+       "module": "needs_missing",
+       "found": "file",
+       "path": "root_a/needs_missing/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "needs_missing.child",
+        "found": "error",
+        "error": "ModuleNotFoundError",
+        "message": "No module named 'not_installed_anywhere'",
+        "submodule": null
+       }
+      }
+     },
+     {
+      "line": 6,
+      "level": 0,
+      "import": "needs_missing.child",
+      "name": null,
+      "module": "needs_missing.child",
+      "found": "file",
+      "path": "root_a/needs_missing/child.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "needs_missing.child",
+       "found": "error",
+       "error": "ModuleNotFoundError",
+       "message": "No module named 'not_installed_anywhere'",
+       "submodule": null
+      }
+     }
+    ],
+    "root_a/app/migrations/0002_x.py": [
+     {
+      "line": 3,
+      "level": 2,
+      "import": "core",
+      "name": "VALUE",
+      "module": null,
+      "found": "not-found",
+      "origin": null,
+      "submodule": null,
+      "executing": {
+       "module": null,
+       "found": "not-found",
        "submodule": null
       }
      }
@@ -4675,6 +4909,7 @@
        "module": "broken.child",
        "found": "error",
        "error": "ImportError",
+       "message": "broken on purpose",
        "submodule": null
       }
      },
@@ -4707,6 +4942,7 @@
         "module": "broken.child",
         "found": "error",
         "error": "ImportError",
+        "message": "broken on purpose",
         "submodule": null
        }
       }
@@ -5218,6 +5454,120 @@
        "found": "file",
        "path": "root_a/app/sub/sibling.py",
        "package": false,
+       "submodule": null
+      }
+     }
+    ],
+    "root_a/nested.py": [
+     {
+      "line": 2,
+      "level": 0,
+      "import": "vend_mod",
+      "name": null,
+      "module": "vend_mod",
+      "found": "file",
+      "path": "root_a/vendored/vend_mod.py",
+      "package": false,
+      "entry": "path",
+      "index": 2,
+      "origin": "third-party",
+      "submodule": null,
+      "executing": {
+       "module": "vend_mod",
+       "found": "file",
+       "path": "root_a/vendored/vend_mod.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 3,
+      "level": 0,
+      "import": "vend_mod",
+      "name": "THING",
+      "module": "vend_mod",
+      "found": "file",
+      "path": "root_a/vendored/vend_mod.py",
+      "package": false,
+      "entry": "path",
+      "index": 2,
+      "origin": "third-party",
+      "submodule": null,
+      "executing": {
+       "module": "vend_mod",
+       "found": "file",
+       "path": "root_a/vendored/vend_mod.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 5,
+      "level": 0,
+      "import": "needs_missing",
+      "name": "child",
+      "module": "needs_missing",
+      "found": "file",
+      "path": "root_a/needs_missing/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "origin": "project",
+      "submodule": {
+       "module": "needs_missing.child",
+       "found": "file",
+       "path": "root_a/needs_missing/child.py",
+       "package": false,
+       "origin": "project",
+       "submodule": null
+      },
+      "executing": {
+       "module": "needs_missing",
+       "found": "file",
+       "path": "root_a/needs_missing/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "needs_missing.child",
+        "found": "error",
+        "error": "ModuleNotFoundError",
+        "message": "No module named 'not_installed_anywhere'",
+        "submodule": null
+       }
+      }
+     },
+     {
+      "line": 6,
+      "level": 0,
+      "import": "needs_missing.child",
+      "name": null,
+      "module": "needs_missing.child",
+      "found": "file",
+      "path": "root_a/needs_missing/child.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "needs_missing.child",
+       "found": "error",
+       "error": "ModuleNotFoundError",
+       "message": "No module named 'not_installed_anywhere'",
+       "submodule": null
+      }
+     }
+    ],
+    "root_a/app/migrations/0002_x.py": [
+     {
+      "line": 3,
+      "level": 2,
+      "import": "core",
+      "name": "VALUE",
+      "module": null,
+      "found": "not-found",
+      "origin": null,
+      "submodule": null,
+      "executing": {
+       "module": null,
+       "found": "not-found",
        "submodule": null
       }
      }
@@ -6416,6 +6766,7 @@
        "module": "broken.child",
        "found": "error",
        "error": "ImportError",
+       "message": "broken on purpose",
        "submodule": null
       }
      },
@@ -6448,6 +6799,7 @@
         "module": "broken.child",
         "found": "error",
         "error": "ImportError",
+        "message": "broken on purpose",
         "submodule": null
        }
       }
@@ -6959,6 +7311,120 @@
        "found": "file",
        "path": "root_a/app/sub/sibling.py",
        "package": false,
+       "submodule": null
+      }
+     }
+    ],
+    "root_a/nested.py": [
+     {
+      "line": 2,
+      "level": 0,
+      "import": "vend_mod",
+      "name": null,
+      "module": "vend_mod",
+      "found": "file",
+      "path": "root_a/vendored/vend_mod.py",
+      "package": false,
+      "entry": "path",
+      "index": 2,
+      "origin": "third-party",
+      "submodule": null,
+      "executing": {
+       "module": "vend_mod",
+       "found": "file",
+       "path": "root_a/vendored/vend_mod.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 3,
+      "level": 0,
+      "import": "vend_mod",
+      "name": "THING",
+      "module": "vend_mod",
+      "found": "file",
+      "path": "root_a/vendored/vend_mod.py",
+      "package": false,
+      "entry": "path",
+      "index": 2,
+      "origin": "third-party",
+      "submodule": null,
+      "executing": {
+       "module": "vend_mod",
+       "found": "file",
+       "path": "root_a/vendored/vend_mod.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 5,
+      "level": 0,
+      "import": "needs_missing",
+      "name": "child",
+      "module": "needs_missing",
+      "found": "file",
+      "path": "root_a/needs_missing/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "origin": "project",
+      "submodule": {
+       "module": "needs_missing.child",
+       "found": "file",
+       "path": "root_a/needs_missing/child.py",
+       "package": false,
+       "origin": "project",
+       "submodule": null
+      },
+      "executing": {
+       "module": "needs_missing",
+       "found": "file",
+       "path": "root_a/needs_missing/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "needs_missing.child",
+        "found": "error",
+        "error": "ModuleNotFoundError",
+        "message": "No module named 'not_installed_anywhere'",
+        "submodule": null
+       }
+      }
+     },
+     {
+      "line": 6,
+      "level": 0,
+      "import": "needs_missing.child",
+      "name": null,
+      "module": "needs_missing.child",
+      "found": "file",
+      "path": "root_a/needs_missing/child.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "needs_missing.child",
+       "found": "error",
+       "error": "ModuleNotFoundError",
+       "message": "No module named 'not_installed_anywhere'",
+       "submodule": null
+      }
+     }
+    ],
+    "root_a/app/migrations/0002_x.py": [
+     {
+      "line": 3,
+      "level": 2,
+      "import": "core",
+      "name": "VALUE",
+      "module": null,
+      "found": "not-found",
+      "origin": null,
+      "submodule": null,
+      "executing": {
+       "module": null,
+       "found": "not-found",
        "submodule": null
       }
      }

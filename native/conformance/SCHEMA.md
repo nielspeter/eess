@@ -1086,7 +1086,8 @@ comment, which the runner checks.
 [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clauses 3 and 4), on
 each CPython eess-py claims: which module each import of the fixture's files names, as importlib's
 finders find it without running anything. The fixture is `cases/py-resolve/fixture`: `tree/root_a`
-and `tree/root_b` are the roots, `tree/site` the only `sys.path` entry, and `files.json` the files
+and `tree/root_b` are the roots, `tree/site`, `tree/site2` and `tree/root_a/vendored` (an entry inside
+a root) the `sys.path`, and `files.json` the files
 whose imports are resolved. Each version's answer holds its `environment` (`builtin_module_names`,
 `frozen_module_names`, `frozen_package_names`, `stdlib_module_names`, `extension_suffixes`), so
 the cases replay with no interpreter, and its `imports`, by file, in source order: `line`, `level`,

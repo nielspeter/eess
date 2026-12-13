@@ -225,7 +225,8 @@ if asked.get("prelude"):
     try:
         exec(asked["prelude"], {"MODULE": absolute, "ROOTS": [str(r) for r in roots]})
     except BaseException as error:
-        sys.stdout.write("\n" + repr({"module": absolute, "found": "error", "error": "prelude: " + type(error).__name__, "submodule": None}) + "\n")
+        sys.stdout.write("\n" + repr({"module": absolute, "found": "error", "error": "prelude: " + type(error).__name__,
+                                      "message": (str(error).splitlines() or [""])[0][:200], "submodule": None}) + "\n")
         sys.exit(0)
 
 
@@ -243,15 +244,17 @@ def spec_of(full):
     except ModuleNotFoundError as error:
         if error.name is not None and (full == error.name or full.startswith(error.name + ".")):
             return None, None
-        return None, type(error).__name__
+        return None, error
     except BaseException as error:
-        return None, type(error).__name__
+        return None, error
 
 
 def answer(full):
     spec, error = spec_of(full)
     if error is not None:
-        return {"found": "error", "error": error}
+        # The error's class, and its message's first line, which names what raised.
+        message = (str(error).splitlines() or [""])[0][:200]
+        return {"found": "error", "error": type(error).__name__, "message": message}
     if spec is None:
         # The standard library by its name, but never under a top-level package a root holds.
         top = full.split(".")[0]
@@ -283,6 +286,11 @@ sys.stdout.write("\n" + repr(out) + "\n")
 """
 
 
+# The executing oracle's environment: these of the operator's, and nothing else, as a parent
+# imported reads its environment (a settings module, an API key) and `-I` drops only `PYTHON*`.
+CLEAN = {name: os.environ[name] for name in ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR") if name in os.environ}
+
+
 def ask(python: str, roots: list[str], sys_path: list[str], files: list[str], cwd: str, relative_to) -> dict:
     """The non-executing oracle's answer for `files`, in `python`, from a folder no import reads."""
     asked = json.dumps({"roots": roots, "sys_path": sys_path, "files": files, "cwd": cwd, "relative_to": relative_to})
@@ -301,7 +309,7 @@ def ask_executing(python: str, roots: list[str], sys_path: list[str], module: st
     try:
         result = subprocess.run([python, "-I", "-B", "-c", EXECUTING], input=asked, capture_output=True,
                                 text=True, cwd=tempfile.gettempdir(), timeout=timeout,
-                                env={**os.environ, **(environ or {})})
+                                env={**CLEAN, **(environ or {})})
     except subprocess.TimeoutExpired:
         return {"module": module, "found": "error", "error": "timeout", "submodule": None}
     lines = result.stdout.strip().splitlines()
@@ -311,8 +319,8 @@ def ask_executing(python: str, roots: list[str], sys_path: list[str], module: st
 
 
 def fixture(tree: pathlib.Path) -> tuple[list[str], list[str]]:
-    """The fixture's roots and its `sys.path`."""
-    return [str(tree / "root_a"), str(tree / "root_b")], [str(tree / "site"), str(tree / "site2")]
+    """The fixture's roots and its `sys.path`, whose last entry is inside a root."""
+    return [str(tree / "root_a"), str(tree / "root_b")], [str(tree / "site"), str(tree / "site2"), str(tree / "root_a" / "vendored")]
 
 
 def executing(python: str, tree: pathlib.Path, row: dict) -> dict:

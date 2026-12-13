@@ -20,14 +20,18 @@ app before a test package is imported (finding 4135).
 The oracles are `resolve.py`'s, the fixture's recorder's, over absolute paths. `compare` reads each
 venv's environment as eess-py's host does (ADR-026 clause 1: `sys.path` as `python -I` gives it,
 the module names, the finders and `.pth` lines that run code), resolves every import with both
-oracles and with eess-py (`cargo run --release --example judge` in `eess-seam`), and holds the
+oracles and with eess-py (`cargo run --profile quick --example judge` in `eess-seam`), and holds the
 counts, each kind of difference among them, to `wide-expected.json`'s `resolve`: any change is red
 until `--update` records it on purpose. eess-py must answer as the non-executing oracle does but
 where it declines by name; where the executing oracle answers otherwise, the difference is a named
 cause or red. `uv` and `cargo` must be on the PATH.
 
 Ruff's test resources are lint fixtures, not a project: their imports name nothing on purpose, so
-they are not resolved, and counted.
+they are not resolved, and counted; so are a corpus's files no project holds.
+Each venv carries its fingerprint (the interpreter, uv, the lock or the requirements and the date
+they are resolved as of, the pinned commit): `compare` refuses one made from other inputs.
+`--no-executing` and `--only` are for iterating: they hold nothing, write their report apart, and
+are refused where `CI` is set.
 """
 
 import argparse
@@ -111,7 +115,11 @@ if os.path.isdir(os.path.join(ROOTS[1], app)):
 PRELUDE = {"django": DJANGO_SETUP}
 # The requirements of `EXTRAS` that did not install, one a line, in the venv.
 MISSING = ".eess-wide-missing"
-NOT_RESOLVED = {"ruff": "lint fixtures, not a project: their imports name nothing on purpose"}
+# The corpora no project of which is resolved, and why: their files are counted apart.
+NOT_RESOLVED = {"ruff": "Ruff's lint fixtures"}
+# Django and its extras are resolved as PyPI stood on this date (`uv --exclude-newer`): the
+# projects with a lock are pinned by it, and this pins the one without.
+EXCLUDE_NEWER = "2026-12-14T00:00:00Z"
 
 
 def projects(cache: pathlib.Path) -> dict:
@@ -128,9 +136,27 @@ def venv_of(cache: pathlib.Path, project: str, minor: str) -> pathlib.Path:
     return cache / "venvs" / f"{project.replace('/', '-')}-{minor}"
 
 
-# Written in a venv once made: empty where the install succeeded, else the cause, in a venv made bare
-# (the interpreter alone) in place of the one a failed install left half made.
+# Written in a venv once made, as JSON: its fingerprint, and `bare`, null where the install
+# succeeded, else why the venv was made bare (the interpreter alone) in place of the one a failed
+# install left half made.
 MADE = ".eess-wide-made"
+# What uv says when a lock cannot install on this Python: a dependency with no wheel for it that
+# does not build. Any other failure (the network, the disk) stops `venvs`.
+CANNOT_INSTALL = ("Failed to build", "doesn't have a source distribution or wheel")
+
+
+def fingerprint(cache: pathlib.Path, project: str, spec: tuple, python: str) -> dict:
+    """What a venv is made from: a venv made from anything else is not compared."""
+    import hashlib
+    corpus, folder, _, how = spec
+    where = cache / corpus / folder
+    sources = [where / "uv.lock"] if how == "sync" else [where / "pyproject.toml", *(where / f for f in EXTRAS.get(project, []))]
+    digest = hashlib.sha256()
+    for source in sources:
+        digest.update(source.read_bytes())
+    uv = subprocess.run(["uv", "--version"], check=True, capture_output=True, text=True).stdout.strip()
+    return {"python": wide.interpreter_version(python), "uv": uv, "inputs": digest.hexdigest(),
+            "commit": wide.CORPORA[corpus][2], "exclude-newer": None if how == "sync" else EXCLUDE_NEWER}
 
 
 def make_venv(cache: pathlib.Path, project: str, spec: tuple, python: str, minor: str) -> tuple[str, float, str]:
@@ -143,20 +169,24 @@ def make_venv(cache: pathlib.Path, project: str, spec: tuple, python: str, minor
         command = ["uv", "sync", "-q", "--frozen", "--project", str(where), "--python", python]
     else:
         subprocess.run(["uv", "venv", "-q", "--clear", "--python", python, str(venv)], check=True, env=env)
-        command = ["uv", "pip", "install", "-q", "--python", str(venv / "bin" / "python"), "-e", str(where)]
+        command = ["uv", "pip", "install", "-q", "--exclude-newer", EXCLUDE_NEWER,
+                   "--python", str(venv / "bin" / "python"), "-e", str(where)]
     (venv / MADE).unlink(missing_ok=True)
+    made = fingerprint(cache, project, spec, python)
     result = subprocess.run(command, env=env, capture_output=True, text=True)
     if result.returncode == 0:
         missing = extras(where, venv, project, env)
-        (venv / MADE).write_text("", encoding="utf-8")
+        (venv / MADE).write_text(json.dumps({"fingerprint": made, "bare": None}), encoding="utf-8")
         outcome = "ok" + (f" (did not install: {', '.join(missing)})" if missing else "")
+    elif not any(cause in result.stderr for cause in CANNOT_INSTALL):
+        outcome = "failed: " + result.stderr.strip()[-300:]
     else:
         # A lock that does not install on this Python (a compiled dependency with no wheel for it
         # yet): the project is still resolved, in a bare venv, where no dependency is found.
         causes = [line.strip() for line in result.stderr.splitlines() if "error" in line.lower() or "failed" in line.lower()]
         cause = " | ".join(causes[:2])[:300]
         subprocess.run(["uv", "venv", "-q", "--clear", "--python", python, str(venv)], check=True, env=env)
-        (venv / MADE).write_text(cause, encoding="utf-8")
+        (venv / MADE).write_text(json.dumps({"fingerprint": made, "bare": cause}), encoding="utf-8")
         outcome = "bare: " + cause
     return project, time.time() - started, outcome
 
@@ -169,7 +199,8 @@ def extras(where: pathlib.Path, venv: pathlib.Path, project: str, env: dict) -> 
             requirement = line.split("#")[0].strip()
             if not requirement:
                 continue
-            done = subprocess.run(["uv", "pip", "install", "-q", "--python", str(venv / "bin" / "python"), requirement],
+            done = subprocess.run(["uv", "pip", "install", "-q", "--exclude-newer", EXCLUDE_NEWER,
+                                   "--python", str(venv / "bin" / "python"), requirement],
                                   env=env, capture_output=True, text=True)
             if done.returncode != 0:
                 missing.append(requirement.split(";")[0].strip())
@@ -187,7 +218,8 @@ def venvs(cache: pathlib.Path, pythons: list[str]) -> int:
             done = pool.map(lambda item: make_venv(cache, item[0], item[1], python, minor), found.items())
             for project, took, outcome in done:
                 print(f"{minor} {project:36} {took:6.1f} s  {outcome}")
-                failed += not outcome.startswith("ok")
+                # A bare venv is held by name in `wide-expected.json`, so `compare` judges it.
+                failed += outcome.startswith("failed")
     return 1 if failed else 0
 
 
@@ -293,6 +325,35 @@ def native(requests: list[dict]) -> list[dict]:
     return answers
 
 
+def utf8(file: str) -> bool:
+    try:
+        pathlib.Path(file).read_bytes().decode("utf-8")
+        return True
+    except UnicodeDecodeError:
+        return False
+
+
+# GeoDjango's error without its system libraries, by the first line of its message.
+GEODJANGO = ("Could not find the GDAL library", "Could not find the GEOS library")
+
+
+def executing_kind(key: tuple, theirs: dict, resolved: dict) -> tuple[str, dict | None]:
+    """What kind of difference the executing oracle's answer is, and the error it names. An error
+    is the cause only where the parts it left answered agree with eess-py: a module the oracle
+    answered otherwise is a difference, whatever its submodule raised."""
+    sub = theirs.get("submodule") or {}
+    error = theirs if theirs["found"] == "error" else sub if sub.get("found") == "error" else None
+    if error is sub and projected({**theirs, "submodule": None}) != projected({**resolved, "submodule": None}):
+        error = None
+    if key[1] == "os.path" and theirs["found"] == "frozen" and resolved["found"] == "stdlib":
+        return "executing oracle: os.path, which os puts in sys.modules", None
+    if error is None:
+        return f"executing oracle: {theirs['found']} where eess-py {resolved['found']}", None
+    if error["error"] == "ImproperlyConfigured" and error.get("message", "").startswith(GEODJANGO):
+        return "executing oracle: GeoDjango, without the GDAL and GEOS libraries", error
+    return f"executing oracle: a parent raises {error['error']}", error
+
+
 def projected(row: dict) -> dict:
     """What both oracles answer of an import: as `tests/resolve_cases.rs` projects it."""
     out = {key: row[key] for key in ("module", "found", "path", "package", "portions") if key in row}
@@ -308,6 +369,9 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
             only: list[str] | None = None) -> int:
     wide.check_pins(cache)
     every = projects(cache)
+    unknown = sorted(set(only or []) - set(every))
+    if unknown:
+        sys.exit(f"no project {', '.join(unknown)}: the projects are {', '.join(every)}")
     found = {name: spec for name, spec in every.items() if not only or name in only}
     folders = [(cache / c / f).resolve() for c, f, _, _ in every.values()]
     expected = json.loads(EXPECTED.read_text(encoding="utf-8")) if EXPECTED.exists() else {}
@@ -315,15 +379,21 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
     for python in pythons:
         minor = ".".join(wide.interpreter_version(python).split(".")[:2])
         started = time.time()
-        plans, bare = {}, []
+        plans, bare, missing = {}, [], {}
         for project, spec in found.items():
             venv = venv_of(cache, project, minor)
             if not venv.exists():
                 sys.exit(f"{project}: no venv for {minor}: run `wide_resolve.py venvs`")
             if not (venv / MADE).exists():
                 sys.exit(f"{project}: its {minor} venv is half made: run `wide_resolve.py venvs`")
-            if (venv / MADE).read_text(encoding="utf-8"):
+            made = json.loads((venv / MADE).read_text(encoding="utf-8"))
+            if made["fingerprint"] != fingerprint(cache, project, spec, python):
+                sys.exit(f"{project}: its {minor} venv was made from other inputs ({made['fingerprint']}): "
+                         "run `wide_resolve.py venvs`")
+            if made["bare"]:
                 bare.append(project)
+            if (venv / MISSING).exists():
+                missing[project] = (venv / MISSING).read_text(encoding="utf-8").split()
             corpus, folder, roots, _ = spec
             where = (cache / corpus / folder).resolve()
             plans[project] = {
@@ -343,6 +413,13 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
         kinds = collections.defaultdict(list)
         counts = collections.Counter()
         asks = {}
+        if not only:
+            held_files = {file for plan in plans.values() for file in plan["files"]}
+            for path in wide.files(cache):
+                if path not in held_files:
+                    corpus = pathlib.Path(path).relative_to(cache).parts[0]
+                    counts[f"files not resolved ({NOT_RESOLVED[corpus]})" if corpus in NOT_RESOLVED
+                           else "files in no project"] += 1
         for project, plan in plans.items():
             by_file = {answer["file"]: answer for answer in ours[project]["files"]}
             for file in plan["files"]:
@@ -350,7 +427,7 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
                 if isinstance(want, dict) or "imports" not in got:
                     counts["files not parsed by both"] += isinstance(want, dict) and "imports" not in got
                     if isinstance(want, dict) != ("imports" not in got):
-                        kinds["not UTF-8 (task 8)" if got.get("declined") == "not-utf-8" else "parsed by one only"].append((file, f"CPython {want if isinstance(want, dict) else 'parsed'}, eess-py {dict((k, v) for k, v in got.items() if k != 'file')}"))
+                        kinds["not UTF-8 (task 8)" if got.get("declined") == "not-utf-8" and not utf8(file) else "parsed by one only"].append((file, f"CPython {want if isinstance(want, dict) else 'parsed'}, eess-py {dict((k, v) for k, v in got.items() if k != 'file')}"))
                     continue
                 counts["files"] += 1
                 counts["files no root names (a part of the path is not a name)"] += got["module"] is None
@@ -362,6 +439,7 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
                     continue
                 for resolved, oracle_said in zip(mine, theirs):
                     counts["imports"] += 1
+                    counts["relative imports that name no module"] += resolved["level"] > 0 and resolved["module"] is None
                     where = f"{file}:{resolved['line']}"
                     declined = resolved if resolved["found"] == "declined" else resolved.get("submodule") or {}
                     if declined.get("found") == "declined":
@@ -373,7 +451,10 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
                             kinds["declined where importlib finds it"].append((where, json.dumps(said)))
                         if declined is resolved:
                             continue
-                        resolved = {**resolved, "submodule": oracle_said.get("submodule")}
+                        # The rest is compared; the submodule eess-py declined is not the executing
+                        # oracle's to judge either.
+                        resolved = {**resolved, "submodule": oracle_said.get("submodule"), "submodule declined": True}
+                        oracle_said = {**oracle_said, "submodule declined": True}
                     if resolved != oracle_said:
                         fields = sorted(k for k in set(resolved) | set(oracle_said) if resolved.get(k) != oracle_said.get(k))
                         kinds[f"non-executing oracle: {', '.join(fields)}"].append(
@@ -392,17 +473,11 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
         for key, places in asks.items():
             theirs = said[key]
             for where, resolved in places:
-                counts["imports the executing oracle answered"] += 1
+                counts["imports asked of the executing oracle"] += 1
+                if resolved.get("submodule declined"):
+                    theirs, resolved = {**theirs, "submodule": None}, {**resolved, "submodule": None}
                 if projected(theirs) != projected(resolved):
-                    error = theirs.get("error") or (theirs.get("submodule") or {}).get("error")
-                    if key[1] == "os.path":
-                        kind = "executing oracle: os.path, which os puts in sys.modules"
-                    elif error == "ImproperlyConfigured" and key[0] == "django" and key[1].startswith("django.contrib.gis"):
-                        kind = "executing oracle: GeoDjango, without the GDAL and GEOS libraries"
-                    elif error:
-                        kind = f"executing oracle: a parent raises {error}"
-                    else:
-                        kind = f"executing oracle: {theirs['found']} where eess-py {resolved['found']}"
+                    kind, error = executing_kind(key, theirs, resolved)
                     if key[0] in bare and error:
                         kind = "bare venv: " + kind
                     kinds[kind].append((where, f"executing {json.dumps(projected(theirs))[:300]}, eess-py {json.dumps(projected(resolved))[:300]}"))
@@ -411,6 +486,7 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
               f" ({len(asks)} distinct for the executing oracle); recorded in {recorded:.0f} s, eess-py in {read:.0f} s,"
               f" executed in {ran:.0f} s")
         counts["projects in a bare venv (their lock does not install)"] = len(bare)
+        partial = not run_executing or bool(only)
         if bare:
             print(f"  in a bare venv on {minor}, as their locks do not install: {', '.join(bare)}")
         for what, count in sorted(counts.items()):
@@ -420,13 +496,15 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
             if kind not in KNOWN:
                 for place, example in where[:3]:
                     print(f"             {place}  {example}"[:400])
-        report = cache / f"report-resolve-{minor}.json"
+        # An iteration's report is written apart: the full run's is the evidence the plan cites.
+        report = cache / (f"report-resolve-{minor}-iteration.json" if partial else f"report-resolve-{minor}.json")
         report.write_text(json.dumps({k: v for k, v in kinds.items()}, indent=1), encoding="utf-8")
         print(f"  {differ} imports differ; every difference in {report}")
         failed |= differ > 0
-        now = {"counts": dict(sorted(counts.items())), "kinds": {k: len(v) for k, v in sorted(kinds.items())}}
+        now = {"counts": dict(sorted(counts.items())), "kinds": {k: len(v) for k, v in sorted(kinds.items())},
+               "bare venvs": sorted(bare), "extras not installed": dict(sorted(missing.items()))}
         held = expected.setdefault("resolve", {})
-        if not run_executing or only:
+        if partial:
             print("  the executing oracle not run, or not every project: the counts are not held")
         elif update:
             held[minor] = now
@@ -451,6 +529,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.update and (args.no_executing or args.only):
         parser.error("--update records every project's counts with both oracles: not with --no-executing or --only")
+    if os.environ.get("CI") and (args.no_executing or args.only):
+        parser.error("--no-executing and --only hold nothing: not where CI is set")
     if args.command == "venvs":
         return venvs(args.cache, args.pythons)
     return compare(args.cache, args.pythons, args.update, not args.no_executing, args.only)
