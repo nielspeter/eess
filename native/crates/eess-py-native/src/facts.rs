@@ -11,6 +11,8 @@
 //! `__all__` and the `eess-exclude` comments are eess-py's classification of CPython's tree (`conformance/SCHEMA.md`, `eess-py-facts/1`).
 //! The walk recurses where the tree nests, which the depth guard bounds (spike 0687, bug 0688).
 
+use std::collections::BTreeMap;
+
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
@@ -136,27 +138,7 @@ pub struct Call {
     pub resolved: Resolution,
 }
 
-/// Where a call or a reference is, and what its dotted name names (plan 0686, task 19): its
-/// first name resolved, by how CPython's compiled code looks it up, to what binds it (spike 0693).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Resolution {
-    /// The path of the scope it is in: `top`, `top/outer/inner`.
-    pub scope: String,
-    /// How CPython's compiled code looks its first name up: `fast`, `cell`, `free`, `global`,
-    /// `name`, `class_or_global`, `class_or_free`; `None` where the compiler never evaluates it
-    /// (an annotation in a function's body, or under `from __future__ import annotations`).
-    pub lookup: Option<&'static str>,
-    /// What it names: the import's origin and the rest of the dotted name (`os.environ` for
-    /// `env` after `from os import environ as env`), when an import binds the name it reads,
-    /// whatever else binds it too; the name itself when no scope binds it (a builtin, or a name
-    /// the rule judges); `None` when a scope binds it otherwise (an assignment, a parameter: a
-    /// local is not the import), or when it is no dotted name.
-    pub qualified: Option<String>,
-    /// Why it is not resolved: `star-import` (no scope binds it and the module has a `*` import),
-    /// `relative-import` (resolved to a file by task 24), or `imported-twice` (from different
-    /// places).
-    pub declined: Option<&'static str>,
-}
+pub use crate::scopes::Resolution;
 
 /// A type parameter (PEP 695; plan 0686, task 16).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -347,9 +329,32 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         try_import_error: 0,
         function: 0,
         scopes: Vec::new(),
+        import_index: BTreeMap::new(),
     };
     collector.visit_body(&parsed.syntax().body);
     collector.read_comments();
+    // Each resolution's imports by their index, now that every import is read.
+    let index = &collector.import_index;
+    let resolutions = collector
+        .facts
+        .calls
+        .iter_mut()
+        .map(|call| &mut call.resolved)
+        .chain(
+            collector
+                .facts
+                .references
+                .iter_mut()
+                .map(|r| &mut r.resolved),
+        );
+    for resolution in resolutions {
+        resolution.imports = resolution
+            .import_at
+            .iter()
+            .filter_map(|at| index.get(at).copied())
+            .collect();
+        resolution.imports.sort_unstable();
+    }
     // Calls in source order: the walk meets a comprehension's clauses before its element. Two
     // calls that start at one place (`f()()`) stay as the walk met them, the one around first.
     collector
@@ -380,6 +385,8 @@ struct Collector<'a> {
     function: usize,
     /// The functions and classes around the statement being visited, innermost last.
     scopes: Vec<Scope>,
+    /// Each import's index in the facts, by where its alias is written.
+    import_index: BTreeMap<TextSize, usize>,
 }
 
 /// A function's or a class's scope.
@@ -781,6 +788,15 @@ impl Collector<'_> {
                 context,
             })
             .collect();
+        self.read_imports(import.names.iter().map(Ranged::start), imports);
+    }
+
+    /// `imports`, whose aliases are written at `places`, read into the facts.
+    fn read_imports(&mut self, places: impl Iterator<Item = TextSize>, imports: Vec<Import>) {
+        let first = self.facts.imports.len();
+        for (offset, place) in places.enumerate() {
+            self.import_index.insert(place, first + offset);
+        }
         self.facts.imports.extend(imports);
     }
 
@@ -800,7 +816,7 @@ impl Collector<'_> {
                 context,
             })
             .collect();
-        self.facts.imports.extend(imports);
+        self.read_imports(from.names.iter().map(Ranged::start), imports);
     }
 }
 
@@ -853,7 +869,7 @@ impl<'a> Visitor<'a> for Collector<'_> {
             let start = call.start();
             let parts = dotted_parts(&call.func);
             let mut resolved = self.resolution(first_name_start(&call.func), parts.as_deref());
-            resolved.scope = self.bindings.calls.get(&start).cloned().unwrap_or_default();
+            resolved.scope = self.call_scope(start);
             let call = Call {
                 line: self.line(start),
                 col: self.col(start),
@@ -873,36 +889,22 @@ impl<'a> Visitor<'a> for Collector<'_> {
 }
 
 impl Collector<'_> {
+    /// The path of the scope the call at `start` is in.
+    #[expect(
+        clippy::expect_used,
+        reason = "the scope walk places every call the facts walk meets: both walk the whole module"
+    )]
+    fn call_scope(&self, start: TextSize) -> String {
+        self.bindings
+            .calls
+            .get(&start)
+            .cloned()
+            .expect("every call is placed")
+    }
+
     /// What the dotted name `parts`, whose first name is at `at`, resolves to.
     fn resolution(&self, at: TextSize, parts: Option<&[String]>) -> Resolution {
-        use crate::scopes::Origin;
-        let Some(place) = self.bindings.names.get(&at) else {
-            return Resolution {
-                scope: String::new(),
-                lookup: None,
-                qualified: None,
-                declined: None,
-            };
-        };
-        let (qualified, declined) = match (&place.origin, parts) {
-            (Origin::Import(from), Some([_, rest @ ..])) => {
-                let mut qualified = from.clone();
-                for part in rest {
-                    qualified.push('.');
-                    qualified.push_str(part);
-                }
-                (Some(qualified), None)
-            }
-            (Origin::Unbound, Some(parts)) => (Some(parts.join(".")), None),
-            (Origin::Declined(reason), Some(_)) => (None, Some(*reason)),
-            _ => (None, None),
-        };
-        Resolution {
-            scope: place.scope.clone(),
-            lookup: parts.and(place.lookup).map(crate::scopes::Lookup::as_str),
-            qualified,
-            declined,
-        }
+        crate::scopes::resolution(&self.bindings, at, parts)
     }
 
     /// `expr`, a dotted name, as a name the module reads.

@@ -142,7 +142,8 @@ fn replay(name: &str) {
         let file = case["file"].as_str().unwrap();
         let source = FACTS.input(&dir, case);
         for (name, want) in case["answers"].as_object().unwrap() {
-            let got = facts_on_small_stack(source.clone(), version(name));
+            let mut got = facts_on_small_stack(source.clone(), version(name));
+            let want = &without_removed(want, &mut got);
             let key = format!("{file} · {name}");
             let differs = *want != got;
             known.saw(&key, Ok(differs), &|| got.clone());
@@ -168,6 +169,35 @@ fn replay(name: &str) {
     );
     known.check(true);
 }
+
+/// CPython's answer without its list of names in code the compiler removed (after a `return`,
+/// under `if False:`), and `got` with no lookup for those names: CPython compiles nothing there to
+/// read a lookup from, and eess-py-native does not model what the compiler removes (spike 0693).
+/// Every other name's lookup is compared.
+fn without_removed(want: &Value, got: &mut Value) -> Value {
+    let mut want = want.clone();
+    let removed = want
+        .as_object_mut()
+        .and_then(|answer| answer.remove("removed"))
+        .unwrap_or_default();
+    for list in ["calls", "references"] {
+        for fact in got[list]
+            .as_array_mut()
+            .map_or(&mut [][..], Vec::as_mut_slice)
+        {
+            if removed
+                .as_array()
+                .is_some_and(|places| places.contains(&json!([fact["line"], fact["col"]])))
+            {
+                fact["lookup"] = Value::Null;
+            }
+        }
+    }
+    want
+}
+
+/// A test of a call or a reference, the scope it is in, and that scope's flags for its first name.
+type Within<'a> = dyn Fn(&Value, &Value, &[Value]) -> bool + 'a;
 
 /// The symbols of a scope and of the scopes in it.
 fn scope_symbols(scope: &Value) -> usize {
@@ -208,24 +238,46 @@ fn check_each_version_reaches_each_resolution(name: &str, doc: &Value) {
         };
         let (calls, references) = (list("calls"), list("references"));
         let named: Vec<&Value> = calls.iter().chain(&references).copied().collect();
-        let joined = |fact: &Value| {
-            fact["parts"].as_array().map(|parts| {
-                Value::from(
-                    parts
+        let imported = |fact: &&Value| fact["bound"] == "import" && fact["qualified"].is_string();
+        let unbound = |fact: &&Value| fact["bound"] == "none" && fact["qualified"].is_string();
+        let local = |fact: &&Value| fact["bound"] == "local";
+        // The scope a fact is in, by its path.
+        let scope_of = |answer: &Value, fact: &Value| -> Option<Value> {
+            let path = fact["scope"].as_str()?;
+            let mut scope = &answer["scopes"];
+            for name in path.split('/').skip(1) {
+                scope = scope["children"]
+                    .as_array()?
+                    .iter()
+                    .find(|child| child["name"] == name)?;
+            }
+            Some(scope.clone())
+        };
+        // A scope's flags for a fact's first name.
+        let flags = |scope: &Value, fact: &Value| -> Vec<Value> {
+            scope["symbols"]
+                .as_array()
+                .and_then(|symbols| {
+                    symbols
                         .iter()
-                        .filter_map(Value::as_str)
-                        .collect::<Vec<_>>()
-                        .join("."),
-                )
+                        .find(|symbol| symbol["name"] == fact["parts"][0])
+                })
+                .and_then(|symbol| symbol["flags"].as_array().cloned())
+                .unwrap_or_default()
+        };
+        let in_scope = |test: &Within<'_>| {
+            answers.iter().any(|answer| {
+                ["calls", "references"].iter().any(|list| {
+                    answer[*list].as_array().is_some_and(|facts| {
+                        facts.iter().any(|fact| {
+                            scope_of(answer, fact)
+                                .is_some_and(|scope| test(fact, &scope, &flags(&scope, fact)))
+                        })
+                    })
+                })
             })
         };
-        let imported = |fact: &&Value| {
-            fact["qualified"].is_string() && Some(&fact["qualified"]) != joined(fact).as_ref()
-        };
-        let unbound = |fact: &&Value| fact["qualified"].is_string() && !imported(fact);
-        let local = |fact: &&Value| {
-            fact["parts"].is_array() && fact["qualified"].is_null() && fact["declined"].is_null()
-        };
+        let has = |flags: &[Value], flag: &str| flags.contains(&json!(flag));
         let mut reached: Vec<(String, bool)> = Vec::new();
         for lookup in [
             "fast",
@@ -270,6 +322,53 @@ fn check_each_version_reaches_each_resolution(name: &str, doc: &Value) {
                 .iter()
                 .any(|fact| fact["lookup"] == "free" && imported(fact)),
         ));
+        // Spike 0693's decisions, each reached: an import read where its scope binds the name
+        // otherwise too; through a class's fallback; under `global`; under `nonlocal`; a
+        // comprehension's own name in a module or a class; a `*` import a class rebinds.
+        let decisions: [(&str, &Within<'_>); 6] = [
+            (
+                "an import its scope also binds otherwise",
+                &|fact, _, flags| {
+                    imported(&fact)
+                        && has(flags, "imported")
+                        && (has(flags, "assigned") || has(flags, "parameter"))
+                },
+            ),
+            (
+                "an import read through a class's fallback",
+                &|fact, scope, flags| {
+                    imported(&fact)
+                        && scope["kind"] == "class"
+                        && has(flags, "assigned")
+                        && !has(flags, "imported")
+                },
+            ),
+            ("an import under `global`", &|fact, scope, flags| {
+                imported(&fact)
+                    && fact["lookup"] == "global"
+                    && scope["kind"] != "module"
+                    && !has(flags, "imported")
+            }),
+            ("an import under `nonlocal`", &|fact, _, flags| {
+                imported(&fact)
+                    && (fact["lookup"] == "cell" || fact["lookup"] == "fast")
+                    && !has(flags, "imported")
+            }),
+            (
+                "a comprehension's own name in a module or a class",
+                &|fact, scope, _| fact["lookup"] == "fast" && scope["kind"] != "function",
+            ),
+            ("a `*` import a class rebinds", &|fact, scope, _| {
+                fact["declined"] == "star-import" && scope["kind"] == "class"
+            }),
+        ];
+        for (what, test) in decisions {
+            reached.push((what.to_owned(), in_scope(test)));
+        }
+        reached.push((
+            "a name in code the compiler removed".to_owned(),
+            answers.iter().any(|answer| answer["removed"].is_array()),
+        ));
         let scopes: Vec<&Value> = answers
             .iter()
             .flat_map(|answer| all_scopes(&answer["scopes"]))
@@ -298,6 +397,14 @@ fn check_each_version_reaches_each_resolution(name: &str, doc: &Value) {
                 }),
             ));
         }
+        reached.push((
+            "a private name mangled".to_owned(),
+            symbols.iter().any(|symbol| {
+                symbol["name"].as_str().is_some_and(|name| {
+                    name.starts_with('_') && !name.starts_with("__") && name.contains("__")
+                })
+            }),
+        ));
         reached.push((
             "a name passed through".to_owned(),
             symbols

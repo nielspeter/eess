@@ -30,6 +30,15 @@ use serde::Serialize;
 
 use crate::PyVersion;
 
+mod names;
+pub use names::Resolution;
+use names::Resolver;
+pub(crate) use names::{Bindings, resolution};
+
+/// What an import binds a name to: the dotted name (`None` for a relative import) and where its
+/// alias is written.
+type Imported = (Option<String>, TextSize);
+
 /// A scope and what it holds, the scopes in it in source order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Scope {
@@ -103,39 +112,6 @@ enum Resolved {
     GlobalExplicit,
 }
 
-/// How CPython's compiled code looks a name up, by its instruction (spike 0693).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Lookup {
-    /// `LOAD_FAST`: a local of the code (a function's, or a comprehension's own).
-    Fast,
-    /// `LOAD_DEREF` of a cell the code owns.
-    Cell,
-    /// `LOAD_DEREF` of a closure over a function around it.
-    Free,
-    /// `LOAD_GLOBAL`: the module's names, then the builtins.
-    Global,
-    /// `LOAD_NAME`: the module's or the class's names, then the module's, then the builtins.
-    Name,
-    /// `LOAD_FROM_DICT_OR_GLOBALS`: the class's names, then the module's.
-    ClassOrGlobal,
-    /// `LOAD_FROM_DICT_OR_DEREF`: the class's names, then a closure.
-    ClassOrFree,
-}
-
-impl Lookup {
-    pub(crate) fn as_str(self) -> &'static str {
-        match self {
-            Lookup::Fast => "fast",
-            Lookup::Cell => "cell",
-            Lookup::Free => "free",
-            Lookup::Global => "global",
-            Lookup::Name => "name",
-            Lookup::ClassOrGlobal => "class_or_global",
-            Lookup::ClassOrFree => "class_or_free",
-        }
-    }
-}
-
 /// A name where it is written.
 struct Occurrence {
     at: TextSize,
@@ -164,42 +140,13 @@ struct Node {
     /// What each name its imports bind was imported from: `os` for `import os` and
     /// `import os.path`, `os.path` for `import os.path as p`, `os.environ` for
     /// `from os import environ`; `None` for a relative import.
-    imports: BTreeMap<String, Vec<Option<String>>>,
+    imports: BTreeMap<String, Vec<Imported>>,
     /// A module with a `*` import: a name it does not bind may come from it.
     star: bool,
     /// Where each name is written in it.
     names: Vec<Occurrence>,
     /// Where each call is in it.
     calls: Vec<TextSize>,
-}
-
-/// What a name in a call or a reference resolves to (plan 0686, task 19), through the scopes.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum Origin {
-    /// Imported, from this dotted name.
-    Import(String),
-    /// Bound by no scope of the module: a builtin, or a name that is not defined.
-    Unbound,
-    /// Bound otherwise than by an import: assigned, a parameter, a definition.
-    Local,
-    /// Not resolved, for this reason: `star-import`, `relative-import`, `imported-twice`.
-    Declined(&'static str),
-}
-
-/// A name where it is written: the path of the scope it is in (`top/outer/inner`), how CPython
-/// looks it up (`None` where the compiler never evaluates it), and what it resolves to.
-#[derive(Debug)]
-pub(crate) struct Place {
-    pub scope: String,
-    pub lookup: Option<Lookup>,
-    pub origin: Origin,
-}
-
-/// Where calls and names are, by offset.
-#[derive(Debug, Default)]
-pub(crate) struct Bindings {
-    pub names: BTreeMap<TextSize, Place>,
-    pub calls: BTreeMap<TextSize, String>,
 }
 
 /// The scopes of `module`, read from `source`, as `version` reads it, and where its calls and
@@ -255,231 +202,6 @@ fn future_annotations(module: &ModModule) -> bool {
             .iter()
             .any(|alias| alias.name.id == "annotations")
     })
-}
-
-struct Resolver<'w> {
-    /// The imports that bind a module's name from a function that declares it global.
-    global_imports: &'w BTreeMap<String, Vec<Option<String>>>,
-}
-
-impl Resolver<'_> {
-    /// Places each name and each call of `node` and of the scopes in it, `chain` being the scopes
-    /// around `node`.
-    fn place_all<'n>(&self, node: &'n Node, chain: &mut Vec<&'n Node>, bindings: &mut Bindings) {
-        chain.push(node);
-        let path = chain
-            .iter()
-            .filter(|scope| shown(scope))
-            .map(|scope| scope.name.as_str())
-            .collect::<Vec<_>>()
-            .join("/");
-        for occurrence in &node.names {
-            let (lookup, binder, fallback) = self.lookup(occurrence, chain);
-            let origin = self.bound_by(&occurrence.name, binder, fallback, chain);
-            bindings.names.insert(
-                occurrence.at,
-                Place {
-                    scope: path.clone(),
-                    lookup,
-                    origin,
-                },
-            );
-        }
-        for at in &node.calls {
-            bindings.calls.insert(*at, path.clone());
-        }
-        for child in &node.children {
-            self.place_all(child, chain, bindings);
-        }
-        chain.pop();
-    }
-
-    /// How CPython looks up `occurrence`, written in the last scope of `chain`; the index in
-    /// `chain` of the scope whose binding it reads (0, the module, when none does; `None` for a
-    /// cell of the compiler's own); and for a class's names, the scope it falls back to when the
-    /// class has not bound it yet.
-    fn lookup(
-        &self,
-        occurrence: &Occurrence,
-        chain: &[&Node],
-    ) -> (Option<Lookup>, Option<usize>, Option<usize>) {
-        let name = occurrence.name.as_str();
-        if !occurrence.evaluated {
-            // Never compiled: resolved by the table of the scope it is written in.
-            let visible = chain.iter().rposition(|scope| shown(scope)).unwrap_or(0);
-            let binder = match at(chain, visible).resolved.get(name) {
-                Some(Resolved::Local | Resolved::Cell) => Some(visible),
-                Some(Resolved::Free) => free_binder(name, chain, visible),
-                _ => Some(0),
-            };
-            return (None, binder, None);
-        }
-        // The code it is compiled in: the nearest scope that is not an inlined comprehension.
-        let unit_at = chain.iter().rposition(|scope| !scope.inlined).unwrap_or(0);
-        let unit = at(chain, unit_at);
-        let comprehensions = chain.get(unit_at + 1..).unwrap_or_default();
-        let in_inlined = !comprehensions.is_empty();
-        // The compiler compiles an inlined comprehension with its own scope for a name where the
-        // two differ (`TweakInlinedComprehensionScopes`), and a name it binds as a hidden fast
-        // local of a module or a class.
-        let mut scope = unit.resolved.get(name).copied();
-        let mut fast_hidden = false;
-        let mut owner = unit_at;
-        let with_name = comprehensions
-            .iter()
-            .enumerate()
-            .filter_map(|(step, comprehension)| {
-                Some((step, comprehension, *comprehension.resolved.get(name)?))
-            });
-        for (step, comprehension, inner) in with_name {
-            let in_class_block = step == 0 && unit.block == Block::Class;
-            let differs = Some(inner) != scope
-                && inner != Resolved::Free
-                && !(inner == Resolved::Cell && scope == Some(Resolved::Free));
-            if differs || in_class_block {
-                scope = Some(inner);
-            }
-            let used = comprehension.uses.get(name).copied().unwrap_or_default();
-            if used.assigned && !used.nonlocal {
-                owner = unit_at + 1 + step;
-                fast_hidden |= !unit.function_like();
-            } else if in_class_block {
-                fast_hidden = true;
-            }
-        }
-        let by_name = || {
-            if unit.block == Block::Class && in_inlined {
-                Lookup::Global
-            } else {
-                Lookup::Name
-            }
-        };
-        let lookup = match scope {
-            Some(Resolved::Free | Resolved::Cell)
-                if (unit.block == Block::Class && !in_inlined) || unit.can_see_class =>
-            {
-                Lookup::ClassOrFree
-            }
-            Some(Resolved::Cell) => Lookup::Cell,
-            Some(Resolved::Free) => Lookup::Free,
-            Some(Resolved::Local) if unit.function_like() || fast_hidden => Lookup::Fast,
-            Some(Resolved::GlobalImplicit) if unit.function_like() && unit.can_see_class => {
-                Lookup::ClassOrGlobal
-            }
-            Some(Resolved::GlobalImplicit) if unit.function_like() => Lookup::Global,
-            Some(Resolved::GlobalExplicit) => Lookup::Global,
-            _ => by_name(),
-        };
-        let class_at = || {
-            if unit.block == Block::Class {
-                Some(unit_at)
-            } else {
-                chain.iter().rposition(|scope| scope.block == Block::Class)
-            }
-        };
-        let binds = |index: usize| {
-            at(chain, index)
-                .uses
-                .get(name)
-                .is_some_and(|used| used.binds())
-        };
-        let class = class_at().filter(|class| binds(*class));
-        let (binder, fallback) = match lookup {
-            Lookup::Fast | Lookup::Cell => (Some(owner), None),
-            Lookup::Free => (free_binder(name, chain, unit_at), None),
-            Lookup::Global => (Some(0), None),
-            Lookup::Name if binds(unit_at) => (Some(unit_at), Some(0)),
-            Lookup::Name => (Some(0), None),
-            Lookup::ClassOrGlobal => class.map_or((Some(0), None), |class| (Some(class), Some(0))),
-            Lookup::ClassOrFree => {
-                let free = free_binder(name, chain, unit_at);
-                class.map_or((free, None), |class| (Some(class), free))
-            }
-        };
-        (Some(lookup), binder, fallback)
-    }
-
-    /// What `name` is, the scope at `binder` in `chain` being the one whose binding it reads, and
-    /// the one at `fallback` the one it reads when that binding is not made yet.
-    fn bound_by(
-        &self,
-        name: &str,
-        binder: Option<usize>,
-        fallback: Option<usize>,
-        chain: &[&Node],
-    ) -> Origin {
-        let Some(binder) = binder else {
-            return Origin::Local;
-        };
-        let module = at(chain, 0);
-        let node = at(chain, binder);
-        let imported_at = |index: usize| {
-            let mut origins: BTreeSet<&Option<String>> = at(chain, index)
-                .imports
-                .get(name)
-                .into_iter()
-                .flatten()
-                .collect();
-            if index == 0 {
-                origins.extend(self.global_imports.get(name).into_iter().flatten());
-            }
-            origins
-        };
-        let mut origins = imported_at(binder);
-        // A class's name bound otherwise than by an import reads the scope it falls back to until
-        // it is bound: an import there is read (spike 0693).
-        if origins.is_empty()
-            && let Some(fallback) = fallback
-        {
-            origins = imported_at(fallback);
-        }
-        // A name an import binds is read as the import, whatever else binds it (spike 0693).
-        match origins.into_iter().collect::<Vec<_>>().as_slice() {
-            [Some(origin)] => return Origin::Import(origin.clone()),
-            [] => {}
-            origins if origins.iter().any(|origin| origin.is_none()) => {
-                return Origin::Declined("relative-import");
-            }
-            _ => return Origin::Declined("imported-twice"),
-        }
-        if node.uses.get(name).is_some_and(|used| used.binds()) {
-            Origin::Local
-        } else if module.star {
-            Origin::Declined("star-import")
-        } else {
-            Origin::Unbound
-        }
-    }
-}
-
-/// The scope of `chain` at `index`, the module when there is none.
-#[expect(
-    clippy::expect_used,
-    reason = "a chain always holds the module: `place_all` pushes it first"
-)]
-fn at<'n>(chain: &[&'n Node], index: usize) -> &'n Node {
-    chain
-        .get(index)
-        .or(chain.first())
-        .copied()
-        .expect("a scope chain holds its module")
-}
-
-/// The index in `chain` of the nearest scope around the one at `from` that binds `name` for a
-/// closure: a class's names are not seen. A type parameter's scope is among them; `None` for a
-/// cell of the compiler's own (`__class__`).
-fn free_binder(name: &str, chain: &[&Node], from: usize) -> Option<usize> {
-    chain
-        .get(..from)
-        .unwrap_or_default()
-        .iter()
-        .rposition(|scope| {
-            scope.block != Block::Class
-                && matches!(
-                    scope.resolved.get(name),
-                    Some(Resolved::Local | Resolved::Cell)
-                )
-        })
 }
 
 /// Whether a scope is shown in the output, as a scope of the code.
@@ -554,7 +276,7 @@ struct Walk {
     /// The names `global` statements declare, in any scope.
     globals: BTreeSet<String>,
     /// The imports that bind a module's name from a function that declares it global.
-    global_imports: BTreeMap<String, Vec<Option<String>>>,
+    global_imports: BTreeMap<String, Vec<Imported>>,
     /// Walking what CPython compiles.
     evaluated: bool,
     /// Walking what no scope's table holds: names are placed, and no scope uses them.
@@ -661,7 +383,8 @@ impl Walk {
             }
         } else {
             let all: Vec<&Expr> = parameters.into_iter().chain(returns).collect();
-            let in_class = self.current.block == Block::Class || self.current.can_see_class;
+            // A type-parameter scope's annotation scope sees a class as it does (`enter`).
+            let in_class = self.current.block == Block::Class;
             self.read_annotations(&all, in_class, evaluated);
         }
     }
@@ -679,10 +402,12 @@ impl Walk {
             }
         };
         self.unevaluated(evaluated, |walk| {
-            if !walk.reads_annotations() {
-                walk.hidden("__annotate__", in_class, visit);
-            } else if walk.future_annotations {
+            if walk.future_annotations {
+                // Strings, in no scope's table on any version: from 3.14 CPython enters the
+                // annotation scope without making it a child of the scope around.
                 walk.quietly(visit);
+            } else if !walk.reads_annotations() {
+                walk.hidden("__annotate__", in_class, visit);
             } else {
                 visit(walk);
             }
@@ -887,23 +612,54 @@ impl Walk {
         }
     }
 
-    fn import(&mut self, bound: &str, origin: Option<String>) {
+    /// An import binding `bound` to `origin`, its alias written at `at`.
+    fn import(&mut self, bound: &str, origin: Option<String>, at: TextSize) {
         let bound = self.mangle(bound);
         let bound = bound.as_str();
-        // An import under `global` binds the module's name.
-        let global = self.current.block != Block::Module
-            && self
-                .current
-                .uses
-                .get(bound)
-                .is_some_and(|used| used.declared_global);
-        let imports = if global {
-            &mut self.global_imports
+        let declared = self.current.uses.get(bound).copied().unwrap_or_default();
+        let imported = (origin, at);
+        // An import under `global` binds the module's name; one under `nonlocal` the name of the
+        // nearest function around that binds it (or, until one is met, the nearest function).
+        let module_level = self.current.block == Block::Module;
+        if declared.declared_global && !module_level {
+            self.global_imports
+                .entry(bound.to_owned())
+                .or_default()
+                .push(imported);
+        } else if let Some(outer) = declared
+            .nonlocal
+            .then(|| self.nonlocal_binder(bound))
+            .flatten()
+        {
+            outer
+                .imports
+                .entry(bound.to_owned())
+                .or_default()
+                .push(imported);
         } else {
-            &mut self.current.imports
-        };
-        imports.entry(bound.to_owned()).or_default().push(origin);
+            self.current
+                .imports
+                .entry(bound.to_owned())
+                .or_default()
+                .push(imported);
+        }
         self.mark(bound, |u| u.imported = true);
+    }
+
+    /// The scope a `nonlocal` name binds in: the nearest function around that binds it, or the
+    /// nearest function.
+    fn nonlocal_binder(&mut self, name: &str) -> Option<&mut Node> {
+        let functions =
+            |scope: &&mut Node| scope.block == Block::Function && !scope.comprehension();
+        let binding = self.outer.iter().rposition(|scope| {
+            scope.block == Block::Function
+                && !scope.comprehension()
+                && scope.uses.get(name).is_some_and(|used| used.binds())
+        });
+        match binding {
+            Some(index) => self.outer.get_mut(index),
+            None => self.outer.iter_mut().rev().find(functions),
+        }
     }
 
     /// `x: T` binds `x`; `(x): T` binds it only with a value; another target is read as an
@@ -1025,7 +781,6 @@ fn analyze_name(
         return Resolved::Free;
     }
     if used.binds() {
-        global.remove(name);
         return Resolved::Local;
     }
     // A scope that sees a class's names reads a name the class binds from the class, then the
@@ -1216,7 +971,7 @@ impl<'a> Visitor<'a> for Walk {
                             (first, first)
                         }
                     };
-                    self.import(bound, Some(origin.to_owned()));
+                    self.import(bound, Some(origin.to_owned()), alias.start());
                 }
             }
             Stmt::ImportFrom(from) => {
@@ -1230,7 +985,7 @@ impl<'a> Visitor<'a> for Walk {
                         (Some(module), 0) => Some(format!("{}.{}", module.id, alias.name.id)),
                         _ => None,
                     };
-                    self.import(bound, origin);
+                    self.import(bound, origin, alias.start());
                 }
             }
             // Its name binds here; its value is read in the compiler's own scope for the alias

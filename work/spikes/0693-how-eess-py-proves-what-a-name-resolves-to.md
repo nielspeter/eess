@@ -42,8 +42,10 @@ Recorded on CPython 3.12.15, 3.13.16, 3.14.8 and 3.15.0. Two limits, both bounde
   `LOAD_FAST_BORROW_LOAD_FAST_BORROW` on 3.15) at the first name's place; the second name has no
   instruction of its own. Both are plain locals of the same code object, so the second is recorded as
   that, placed by the fused instruction that names it.
-- Code the compiler removes (`if False:`) has no instructions: those names have no answer, and are not
-  compared.
+- Code the compiler removes (`if False:`, after a `return`, a dead arm of a conditional) has no
+  instructions: those names have no answer. The recorder lists them (`removed`) and their lookup is
+  not compared; eess-py-native does not model what the compiler removes, and answers the lookup the
+  code would have.
 
 **The family's precedent** (eess-ts-native's `global_name`, `src/reader.rs`): a chain whose root provably
 binds something local names no global, and is not declined; a root bound in a way the reader cannot
@@ -52,9 +54,10 @@ follow keeps its chain as written.
 ## Decided
 
 1. **The oracle of resolution is the bytecode.** The recorder records, for each call's and reference's
-   first name, how CPython looks it up: `fast` (a plain local), `deref` (a cell or a closure), `global`,
-   `name` (a module's or a class's dictionary), and the two a class uses, `dict_or_deref` and
-   `dict_or_globals`; `null` where the compiler removed the code. eess-py-native computes the same from
+   first name, how CPython looks it up: `fast` (a plain local), `cell` and `free` (a cell the code
+   owns, a closure), `global`, `name` (a module's or a class's dictionary), and the two a class's
+   annotation and type-parameter scopes use, `class_or_global` and `class_or_free`; `null` where
+   the compiler compiles nothing. eess-py-native computes the same from
    its scopes. The `symtable` projection (tasks 17 and 18) stays the oracle of each scope's names.
 2. **Comprehensions merge as CPython merges them.** A list, set or dict comprehension's names join the
    scope around it only where that scope has no entry for the name, decided when the scope's walk is done.
@@ -89,6 +92,18 @@ misplaced `lazy` import) are recorded as each version's error, and eess-py-nativ
 Task 19 rebuilt on it the same day. The compiler's rules, read from CPython's `symtable.c`, `compile.c`
 and `codegen.c` at v3.12.15, v3.13.16, v3.14.8 and v3.15.0, are the same on the four versions for
 inlining (`inline_comprehension`, `TweakInlinedComprehensionScopes`) and for lookups (`nameop`). 160
-facts comparisons agree with CPython but the 9 known; 37 sabotage rows, one per rule, each go red.
+facts comparisons agree with CPython but the 9 known, and a one-off matrix of 37 sabotage rows went red.
 CPython 3.12.15 raises a `SystemError` compiling a lambda over `__class__` in a class's comprehension,
 so no case holds one.
+
+The re-reviews of the rebuild (2026-12-13) found no design fault, and three narrow shapes still failing
+open in both the engine and the recorder, so no case could see them: a class's fallback read only an
+import there (decision 3 now reads whatever that scope answers but a local: a `*` import's decline, an
+unbound name), an import under `nonlocal` (decision 6's twin: it binds the function the name is
+`nonlocal` to), and annotations under `from __future__ import annotations` on 3.14 and 3.15, which
+CPython enters in no scope's table either. They found the recorder's half drifting too, and fixed in it:
+a lookup is the innermost code's where two codes hold one at a name's place (from 3.13 the code around
+loads a name it closes a lazy scope over there), a fused load is keyed by its code, a closure's binding
+is searched in the compiler's own scopes inside a function, and a class body's `global` imports are
+read. Each resolution now carries `bound` and the indices of the imports that bind it, for tasks 24 and 39. The sabotage matrix is committed (`native/crates/eess-py-native/tests/sabotage.py`): 52 rows, each
+red, in about a minute; 184 facts comparisons agree but the 9 known.

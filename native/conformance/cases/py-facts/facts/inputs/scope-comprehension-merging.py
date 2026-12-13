@@ -71,3 +71,28 @@ class K2:
 def closes_over(xs):
     v = 1
     return [lambda: v for _ in xs], v
+
+
+def walrus_beside_import(xs):
+    import os
+
+    return [((os := x), os.sep) for x in xs]
+
+
+def cell_over_free():
+    x = 1
+
+    def f():
+        return x, [(x, lambda: x) for x in range(2)]
+
+    return f
+
+
+def walrus_in_nested(rows):
+    out = [[(y := v) for v in r] for r in rows]
+    return out, y
+
+
+def comprehension_cell(xs):
+    x = 0
+    return [lambda: x for x in xs], x

@@ -1,0 +1,151 @@
+"""The sabotage matrix of eess-py's scopes and names (plan 0686, tasks 17 to 19; spike 0693).
+
+Each row breaks one rule of `src/scopes.rs` or `src/scopes/names.rs` by one text replacement, and
+the facts cases (`tests/facts_cases.rs`) must go red under it: a row that stays green names a rule
+no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
+half way leaves nothing broken.
+
+    python3 -I native/crates/eess-py-native/tests/sabotage.py [--target <dir>] [row substring]
+
+About a second a row once the copy's first build is done (about 20 s, `--target` warm); about two
+minutes for every row. `cargo` must be on the PATH.
+"""
+
+import argparse
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+NATIVE = pathlib.Path(__file__).resolve().parents[3]
+CRATE = "crates/eess-py-native"
+SCOPES = f"{CRATE}/src/scopes.rs"
+NAMES = f"{CRATE}/src/scopes/names.rs"
+
+# (what the row breaks, file, the text, its replacement)
+ROWS = [
+    # The comprehensions CPython inlines (`inline_comprehension`).
+    ("a merge overwrites the scope's entry", SCOPES, "        match uses.get(name) {\n            None => {", "        match None::<&Use> {\n            None => {"),
+    ("no comprehension inlined", SCOPES, "let inline = child.block == Block::Comprehension && !can_see_class;", "let inline = false;"),
+    ("a comprehension inlined where a class is seen", SCOPES, "let inline = child.block == Block::Comprehension && !can_see_class;", "let inline = child.block == Block::Comprehension;"),
+    ("a merged free name stays free", SCOPES, "    if !free_in_child {\n        comprehension_free.remove(name);", "    if false {\n        comprehension_free.remove(name);"),
+    ("a child's free names ignored", SCOPES, "        .any(|child| child.resolved.get(name) == Some(&Resolved::Free));", "        .any(|_| false);"),
+    ("a class settles free names", SCOPES, "                if existing.binds() && !class {", "                if existing.binds() {"),
+    ("no inlined cells", SCOPES, "            inlined_cells.insert(name.clone());", ""),
+    ("a class comprehension keeps `__class__`", SCOPES, "    if remove_class {\n", "    if false {\n"),
+    ("a generator expression inlined", SCOPES, "        let block = if generator {\n            Block::Function", "        let block = if false {\n            Block::Function"),
+    # `analyze_block` and `analyze_name`.
+    ("no cells", SCOPES, "                *scope = Resolved::Cell;", ""),
+    ("nothing passes through", SCOPES, "        if node.uses.contains_key(name) || bound.as_ref().is_some_and(|b| !b.contains(name)) {", "        if true {"),
+    ("no `__class__` for methods", SCOPES, "        new_bound.insert(\"__class__\".to_owned());", ""),
+    ("`global` keeps the name bound", SCOPES, "            bound.remove(name);", ""),
+    ("a class's names not seen", SCOPES, "        if class.binds() && !class.nonlocal {\n            return Resolved::GlobalImplicit;", "        if false {\n            return Resolved::GlobalImplicit;"),
+    ("a class's `nonlocal` seen as its binding", SCOPES, "        if class.binds() && !class.nonlocal {", "        if class.binds() {"),
+    ("a class's `global` not seen", SCOPES, "        if class.declared_global {\n            return Resolved::GlobalExplicit;", "        if false {\n            return Resolved::GlobalExplicit;"),
+    # The compiler's own scopes.
+    ("type parameters in a class see no class", SCOPES, "        node.can_see_class = self.current.block == Block::Class;\n        self.enter(node, |walk| {", "        node.can_see_class = false;\n        self.enter(node, |walk| {"),
+    ("bounds read in the type-parameter scope", SCOPES, "walk.hidden(param.name().id.as_str(), false, |walk| {", "(|walk: &mut Self| {"),
+    ("future annotations read on 3.14 on", SCOPES, "            if walk.future_annotations {", "            if walk.future_annotations && walk.reads_annotations() {"),
+    ("future annotations read on every version", SCOPES, "            if walk.future_annotations {", "            if false {"),
+    ("a future import after a docstring not read", SCOPES, "        && first.value.is_string_literal_expr()", "        && false"),
+    ("a complex target's annotation evaluated", SCOPES, "&& (assign.simple || self.reads_annotations());", ";"),
+    # The walrus (`symtable_extend_namedexpr_scope`).
+    ("a walrus binds in its comprehension", SCOPES, "            Some(scope) if scope.block == Block::Function => {", "            Some(scope) if false => {"),
+    ("a module walrus binds in its comprehension", SCOPES, "            Some(scope) if scope.block == Block::Module => {", "            Some(scope) if false => {"),
+    ("a walrus binds in the innermost scope around", SCOPES, "            .find(|scope| !scope.comprehension())", "            .find(|_| true)"),
+    # Imports bound in another scope.
+    ("an import under `global` is the function's", SCOPES, "        if declared.declared_global && !module_level {", "        if false {"),
+    ("an import under `nonlocal` is the function's", SCOPES, "            .then(|| self.nonlocal_binder(bound))", "            .then(|| None::<&mut Node>)"),
+    # Private names.
+    ("nothing mangled", SCOPES, "        if private && listed && !stripped.is_empty() {", "        if false {"),
+    ("a class named `__` mangles", SCOPES, "        if private && listed && !stripped.is_empty() {", "        if private && listed {"),
+    ("a generic class mangles every name", SCOPES, "            .is_none_or(|only| only.contains(name));", "            .is_none_or(|_| true);"),
+    ("a class's bases mangled with its own name", SCOPES, "            self.private.clone_from(&outer);", ""),
+    ("the private name kept after the class", SCOPES, "        self.private = outer;\n", ""),
+    ("an import's name not mangled", SCOPES, "        let bound = self.mangle(bound);\n", "        let bound = bound.to_owned();\n"),
+    ("a `global` name not mangled", SCOPES, "                    let name = self.mangle(name.id.as_str());", "                    let name = name.id.to_string();"),
+    # The compiler's lookups (`nameop`, `TweakInlinedComprehensionScopes`).
+    ("no class-block override", NAMES, "            if differs || in_class_block {", "            if differs {"),
+    ("no cell-over-free exception", NAMES, "                && !(inner == Resolved::Cell && scope == Some(Resolved::Free));", ";"),
+    ("no hidden fast local", NAMES, "                fast_hidden |= !unit.function_like();", ""),
+    ("a walrus target owned by its comprehension", NAMES, "            if used.assigned && !used.nonlocal {", "            if used.assigned {"),
+    ("a comprehension owns nothing", NAMES, "                owner = unit_at + 1 + step;", ""),
+    ("a class comprehension reads by name", NAMES, "            if unit.block == Block::Class && in_inlined {\n                Lookup::Global", "            if false {\n                Lookup::Global"),
+    ("an annotation scope sees no class (closure)", NAMES, "                if (unit.block == Block::Class && !in_inlined) || unit.can_see_class =>", "                if unit.block == Block::Class && !in_inlined =>"),
+    ("an annotation scope sees no class (global)", NAMES, "            Some(Resolved::GlobalImplicit) if unit.function_like() && unit.can_see_class => {", "            Some(Resolved::GlobalImplicit) if false => {"),
+    ("a never-evaluated local read from the module", NAMES, "                Some(Resolved::Local | Resolved::Cell) => Some(visible),", "                Some(Resolved::Local | Resolved::Cell) => Some(0),"),
+    ("an unevaluated name read as evaluated", NAMES, "        if !occurrence.evaluated {", "        if false {"),
+    # The binding a lookup reads (spike 0693).
+    ("a closure may read a class", NAMES, "            scope.block != Block::Class\n                && matches!(", "            true\n                && matches!("),
+    ("a compiler cell read as the module's", NAMES, "        let Some(binder) = binder else {\n            return (Origin::Local, Vec::new());", "        let Some(binder) = binder.or(Some(0)) else {\n            return (Origin::Local, Vec::new());"),
+    ("no fallback for a class's global lookup", NAMES, "|class| (Some(class), Some(0))", "|class| (Some(class), None)"),
+    ("no fallback for a class's closure lookup", NAMES, "|class| (Some(class), free)", "|class| (Some(class), None)"),
+    ("a class's fallback reads only an import", NAMES, "                fallen => fallen,", "                fallen @ (Origin::Import(_), _) => fallen,\n                _ => (Origin::Local, Vec::new()),"),
+    ("a rebinding read as a local", NAMES, "            [] if node.uses.get(name).is_some_and(|used| used.binds()) => Origin::Local,", "            _ if node.uses.get(name).is_some_and(|used| used.assigned) => Origin::Local,\n            [] if node.uses.get(name).is_some_and(|used| used.binds()) => Origin::Local,"),
+    ("a `*` import read as no binding", NAMES, "            [] if module.star => Origin::Declined(\"star-import\"),", ""),
+    ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
+]
+
+
+def copy_tree(into: pathlib.Path) -> None:
+    for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
+        shutil.copy2(NATIVE / name, into / name)
+    for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts"):
+        shutil.copytree(NATIVE / name, into / name)
+
+
+def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
+    env = dict(os.environ, CARGO_TARGET_DIR=target)
+    return subprocess.run(
+        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-py-native", "--test", "facts_cases"],
+        cwd=tree, env=env, capture_output=True, text=True,
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target", default=str(NATIVE / "target"))
+    parser.add_argument("only", nargs="?", default="")
+    args = parser.parse_args()
+    rows = [row for row in ROWS if args.only in row[0]]
+    with tempfile.TemporaryDirectory(prefix="eess-py-sabotage-") as tmp:
+        tree = pathlib.Path(tmp)
+        copy_tree(tree)
+        originals = {path: (tree / path).read_text() for path in {SCOPES, NAMES}}
+        for what, path, old, _ in rows:
+            if originals[path].count(old) != 1:
+                print(f"row does not apply once: {what}", file=sys.stderr)
+                return 2
+        started = time.time()
+        baseline = run(tree, args.target)
+        if baseline.returncode != 0:
+            print("the cases are red before any row:\n" + baseline.stdout + baseline.stderr, file=sys.stderr)
+            return 2
+        print(f"baseline green ({time.time() - started:.0f} s)")
+        survived = []
+        for what, path, old, new in rows:
+            (tree / path).write_text(originals[path].replace(old, new))
+            started = time.time()
+            result = run(tree, args.target)
+            (tree / path).write_text(originals[path])
+            out = result.stdout + result.stderr
+            differ = re.search(r"(\d+) of (\d+) differ", out)
+            if result.returncode == 0:
+                verdict = "SURVIVED"
+                survived.append(what)
+            elif "error[" in out:
+                verdict = "did not build"
+                survived.append(what)
+            else:
+                verdict = "red: " + (differ.group(0) if differ else "reach check")
+            print(f"{verdict:32} {time.time() - started:4.1f} s  {what}", flush=True)
+    print(f"{len(rows) - len(survived)} of {len(rows)} rows red")
+    return 1 if survived else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

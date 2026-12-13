@@ -34,3 +34,22 @@ __Base = list
 
 class Pairs[__U](__Base[__U]):
     pass
+
+
+class __:
+    __x = 1
+    y = __x
+
+
+class Outer:
+    __Base = object
+
+    class Inner(__Base):
+        pass
+
+
+class Counter:
+    def m(self):
+        global __counter
+        __counter = 1
+        return __counter

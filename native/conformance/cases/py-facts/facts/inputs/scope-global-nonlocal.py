@@ -21,3 +21,38 @@ def outer():
         COUNT = 2
 
     return middle, Holder
+
+
+def global_hides_enclosing():
+    x = 1
+
+    def mid():
+        global x
+
+        def inner():
+            return x
+
+        return inner
+
+    return mid
+
+
+def nonlocal_import():
+    x = None
+
+    def inner():
+        nonlocal x
+        import os as x
+
+    inner()
+    return x.getenv("HOME")
+
+
+def nonlocal_import_bound_later():
+    def inner():
+        nonlocal y
+        import json as y
+
+    y = None
+    inner()
+    return y.dumps({})

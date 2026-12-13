@@ -137,7 +137,7 @@ def maker():
         x = 2
         ys = [x for _ in range(2)]
 
-    return Shadow
+    return Shadow, x
 
 
 def factory():

@@ -1021,10 +1021,13 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   source order; a call's or a reference's resolution (task 19, spike 0693) is the `scope` it is in
   (a path, `top/outer/inner`), how CPython's compiled code looks its first name up (`lookup`:
   `fast`, `cell`, `free`, `global`, `name`, `class_or_global`, `class_or_free`; null where the
-  compiler never evaluates it, as an annotation in a function's body), what its dotted name names
-  (`qualified`: the import's origin and the rest when an import binds the name it reads, whatever
-  else binds it; the name as written when no scope binds it; null for a local alone) and why it
-  is not resolved (`declined`: `star-import`, `relative-import`, `imported-twice`);
+  compiler never evaluates it, as an annotation in a function's body, and for a callee that is no
+  dotted name), what binds that name (`bound`: `import`, `local`, or `none` when no scope binds it,
+  a `*` import's decline among them), what its dotted name names (`qualified`: the import's origin
+  and the rest when an import binds the name it reads, whatever else binds it; the name as written
+  when no scope binds it; null for a local alone), why it is not resolved (`declined`:
+  `star-import`, `relative-import`, `imported-twice`), and the imports that bind it (`imports`,
+  their indices in `imports`, a relative one's and each of a name imported twice among them);
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as a dotted name's
   parts, or null), `body`, `raises`, `calls`, each `except` clause in source order;
 - `all`: `line`, `op`, `names`;
@@ -1041,9 +1044,13 @@ import's, its name's `alias.lineno`) and a column (`col_offset`, bytes of UTF-8)
 qualname (the compiled code's `co_qualname`, compiled, never run) and `in_class` (`symtable` puts it
 in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), a scope's symbols and how each
 resolves (`symtable`), how each name a call or a reference starts with is looked up (`lookup`: the
-compiled code's instruction at the name's line and column, read with `dis`, never run; a second
-local a fused instruction loads, on its line, is a plain local), a SyntaxError the compiler raises
-after parsing (each version's answer), and a byte-order mark and a lone carriage return read as
+compiled code's instruction at the name's line and column, read with `dis`, never run, the
+innermost code's where two codes hold one there; a second local a fused instruction loads, on its
+line, is a plain local: of the code of the scope the name is written in, or for an annotation's
+name of one of the compiler's own scopes), a SyntaxError the compiler raises
+after parsing (each version's answer), the names in code the compiler removed (`removed`, each a
+`[line, col]`: no instruction there and no annotation; their `lookup` is not compared, as
+eess-py-native does not model what the compiler removes), and a byte-order mark and a lone carriage return read as
 CPython reads them.
 
 **What is eess-py's classification** of CPython's tree, which the recorder writes as eess-py-native
@@ -1055,9 +1062,10 @@ scope a name is read in; which names are references and which assignments are va
 and whether it is a class field (`symtable` is asked only whether the class declares it global); a
 handler's body shape (a constant `return` as CPython's compiler folds one: a literal, a signed
 number, a tuple of constants), raising and calling; that an augmented assignment reads its target; a resolution's last step, which scope's binding a
-lookup reads (a `free` one: the nearest function around that binds the name; a class's names: the
-class, then the scope it falls back to, read for an import when the class binds the name otherwise)
-and what that binding is (an import's origin, a local, none), and its declines; the kinds of change of `__all__` (`other` for
+lookup reads (a `free` one: the nearest function around that binds the name, a scope of the
+compiler's own among them; a class's names: the class, then the scope it falls back to, whose
+answer is read unless it is a local) and what that binding is (an import's origin, an import under
+`global` or `nonlocal` binding the scope it names, a local, none), and its declines; the kinds of change of `__all__` (`other` for
 one eess-py does not read); and the `eess-exclude` comments.
 
 `known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is

@@ -23,3 +23,24 @@ def outer():
         return x
 
     return inner
+
+
+def outer_future():
+    T = int
+
+    def mid():
+        class C:
+            y: T = 1
+
+        return C
+
+    return mid
+
+
+def class_local_future():
+    class C:
+        T = str
+        y: T = 1
+
+    T = 1
+    return C, T

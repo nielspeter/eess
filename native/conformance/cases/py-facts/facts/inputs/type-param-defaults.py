@@ -5,3 +5,7 @@ class Box[*Ts = *tuple[int, str]]: ...
 
 
 type Handler[**P = [int, str]] = Callable[P, None]
+
+
+def h[A, B = A]():
+    pass
