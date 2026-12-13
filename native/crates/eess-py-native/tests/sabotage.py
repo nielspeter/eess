@@ -109,33 +109,41 @@ ROWS = [
     ("a class's fallback reads only an import", NAMES, "                fallen => fallen,", "                fallen @ (Origin::Import(_), _) => fallen,\n                _ => (Origin::Local, Vec::new()),"),
     ("a rebinding read as a local", NAMES, "            [] if node.uses.get(name).is_some_and(|used| used.binds()) => Origin::Local,", "            _ if node.uses.get(name).is_some_and(|used| used.assigned) => Origin::Local,\n            [] if node.uses.get(name).is_some_and(|used| used.binds()) => Origin::Local,"),
     ("a `*` import read as no binding", NAMES, "            [] if module.star => Origin::Declined(\"star-import\"),", ""),
-    # Resolution (task 24): importlib's finders over the host's data.
+    # Resolution (tasks 24 to 27): importlib's finders over the host's data.
     ("no built-in importer", RESOLVE, "if !name.contains('.') && self.environment.builtin_module_names.contains(name) {", "if false {"),
     ("no frozen importer", RESOLVE, "        if let Some(frozen) = self.frozen(name) {", "        if let Some(frozen) = self.frozen(name).filter(|_| false) {"),
-    ("no standard library by name", RESOLVE, "            Found::NotFound if environment.stdlib_module_names.contains(top) => Found::Stdlib,", "            Found::NotFound if false => Found::Stdlib,"),
+    ("no standard library by name", RESOLVE, "            Found::NotFound if stdlib() => Found::Stdlib,", "            Found::NotFound if false => Found::Stdlib,"),
+    ("the standard library by name under a root", RESOLVE, "                && !self.in_roots(&self.find_by_finders(top))\n        };", "        };"),
     ("sys.path before the roots", RESOLVE, "                self.search(name, roots.chain(path))", "                self.search(name, path.chain(roots))"),
+    ("every root its first", RESOLVE, ".map(|(at, root)| (root.path.as_path(), Some(Entry::Root(at))));", ".map(|(_, root)| (root.path.as_path(), Some(Entry::Root(0))));"),
+    ("every path entry its first", RESOLVE, ".map(|(at, path)| (path.as_path(), Some(Entry::Path(at))));", ".map(|(_, path)| (path.as_path(), Some(Entry::Path(0))));"),
     ("a module before a package", RESOLVE, "                if let Some(init) = init {", "                if let Some(init) = init.filter(|_| false) {"),
     ("a folder before a module beside it", RESOLVE, "                .find(|file| listing.files.contains(file));", "                .find(|file| listing.files.contains(file) && !is_folder);"),
+    ("an early namespace folder wins", RESOLVE, "            if is_folder {\n                portions.push(package);", "            if is_folder {\n                return Found::Namespace { portions: vec![package] };"),
     ("no namespace package", RESOLVE, "        if portions.is_empty() {", "        if true {"),
     ("compiled code before source", RESOLVE, '            .chain([".py", ".pyc"])', '            .chain([".pyc", ".py"])'),
     ("no extension modules", RESOLVE, "            .map(String::as_str)\n            .chain(", "            .map(String::as_str)\n            .filter(|_| false)\n            .chain("),
+    ("extension modules after source", RESOLVE, "        self.environment\n            .extension_suffixes\n            .iter()\n            .map(String::as_str)\n            .chain([\".py\", \".pyc\"])", "        [\".py\"]\n            .into_iter()\n            .chain(self.environment.extension_suffixes.iter().map(String::as_str))\n            .chain([\".pyc\"])"),
+    ("a link not followed", RESOLVE, "        match std::fs::metadata(entry.path()) {", "        match std::fs::symlink_metadata(entry.path()) {"),
     ("a module's own name its package", RESOLVE, "            parts.pop();\n        }\n        for _ in 1..level {", "        }\n        for _ in 1..level {"),
     ("one level too few", RESOLVE, "        for _ in 1..level {", "        for _ in 2..level {"),
     ("a submodule only a file", RESOLVE, "                Found::File { .. }\n                    | Found::Namespace { .. }\n                    | Found::Frozen\n", "                Found::File { .. }\n"),
     ("a frozen submodule unread", RESOLVE, "            let found = match self.frozen(&full) {", "            let found = match None {"),
     ("a frozen name a submodule of a module", RESOLVE, "                Some(frozen) if frozen_package || locations(&found).is_some() => frozen,", "                Some(frozen) => frozen,"),
+    ("a frozen submodule only of a frozen package", RESOLVE, "                Some(frozen) if frozen_package || locations(&found).is_some() => frozen,", "                Some(frozen) if frozen_package => frozen,"),
+    ("a relative from-import names its module", RESOLVE, '(ImportKind::From, Some(name)) => format!("{module}.{name}"),', '(ImportKind::From, Some(_)) => module.to_owned(),'),
+    ("two relative origins not declined", RESOLVE, '            _ => resolution.declined = Some("imported-twice"),', '            _ => {}'),
+    ("no project origin", RESOLVE, "                Some(if self.in_roots(&self.find_by_finders(top)) {", "                Some(if false {"),
+    ("no standard-library origin on the path", RESOLVE, "                } else if self.environment.stdlib_module_names.contains(top) {", "                } else if false {"),
     # Declines (task 27): what the host's data cannot answer, by name.
     ("`__main__` looked for", RESOLVE, '        if top == "__main__" {', '        if false {'),
     ("another finder ignored", RESOLVE, "            Found::NotFound if !environment.meta_path_finders.is_empty() => Found::Declined {", "            Found::NotFound if false => Found::Declined {"),
     ("a `.pth` import ignored", RESOLVE, "            Found::NotFound if !environment.pth_import_lines.is_empty() => Found::Declined {", "            Found::NotFound if false => Found::Declined {"),
-    ("a path-assigning package searched", RESOLVE, "            Some((parent, _)) if self.path_assigners.contains(parent) => Found::Declined {", "            Some((parent, _)) if false => Found::Declined {"),
-    ("a path-assigning package's submodule searched", RESOLVE, "                _ if self.path_assigners.contains(&absolute) => Found::Declined {", "                _ if false => Found::Declined {"),
+    ("a path-assigning package searched", RESOLVE, "        if searched != Found::NotFound || !self.assigns_path_at(path) {", "        if true {"),
     ("a declined submodule dropped", RESOLVE, "                    | Found::Declined { .. }\n", "\n"),
-    ("an assigned `__path__` unseen", RESOLVE, 'symbol.name == "__path__" && symbol.flags.contains(&"assigned")', 'false'),
-    ("a mutated `__path__` unseen", RESOLVE, "            reference.parts.len() > 1", "            false"),
-    ("`__import__` not a dynamic import", RESOLVE, 'Some("importlib.import_module" | "__import__" | "builtins.__import__")', 'Some("importlib.import_module")'),
-    ("a relative from-import names its module", RESOLVE, '(ImportKind::From, Some(name)) => format!("{module}.{name}"),', '(ImportKind::From, Some(_)) => module.to_owned(),'),
-    ("two relative origins not declined", RESOLVE, '            _ => resolution.declined = Some("imported-twice"),', '            _ => {}'),
+    ("a namespace declared unseen", RESOLVE, 'source.contains("__path__") || source.contains("declare_namespace")', 'source.contains("__path__")'),
+    ("`__import__` not a dynamic import", RESOLVE, 'Some("importlib.import_module" | "__import__" | "builtins.__import__")', 'Some("importlib.import_module" | "builtins.__import__")'),
+    ("`builtins.__import__` not a dynamic import", RESOLVE, 'Some("importlib.import_module" | "__import__" | "builtins.__import__")', 'Some("importlib.import_module" | "__import__")'),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
 ]
 
@@ -146,7 +154,8 @@ def copy_tree(into: pathlib.Path) -> None:
     for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
         shutil.copy(NATIVE / name, into / name)
     for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-resolve"):
-        shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy)
+        # Links kept as links: the resolution fixture holds a dangling one on purpose.
+        shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy, symlinks=True)
 
 
 def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
@@ -189,6 +198,8 @@ def main() -> int:
             (tree / path).write_text(originals[path])
             out = result.stdout + result.stderr
             differ = re.search(r"(\d+) of (\d+) differ", out)
+            # Which test, and its first line of complaint, when no comparison counted.
+            panicked = re.search(r"thread '([^']+)'[^\n]*panicked at [^\n]*\n([^\n]*)", out)
             if result.returncode == 0:
                 verdict = "SURVIVED"
                 survived.append(what)
@@ -196,7 +207,7 @@ def main() -> int:
                 verdict = "did not build"
                 survived.append(what)
             else:
-                verdict = "red: " + (differ.group(0) if differ else "reach check")
+                verdict = "red: " + (differ.group(0) if differ else (f"{panicked.group(1)}: {panicked.group(2)[:60]}" if panicked else "red"))
             print(f"{verdict:32} {time.time() - started:4.1f} s  {what}", flush=True)
     print(f"{len(rows) - len(survived)} of {len(rows)} rows red")
     return 1 if survived else 0

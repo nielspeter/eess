@@ -1093,8 +1093,10 @@ the cases replay with no interpreter, and its `imports`, by file, in source orde
 `import` (the module as written), `name` (`x` of `from m import x`, or null), `module` (absolute,
 null past the top-level package), `found` (`builtin`, `frozen`, `file` with its `path`, `package`
 and, for a top-level module, its `entry` (`root` or `path`) and `index`; `namespace` with its
-`portions`; `stdlib`; `not-found`) and `submodule` (for `from m import x`, `m.x` when it is a
-submodule, resolved the same way; null when `x` is an attribute). Paths are relative to the tree.
+`portions`; `stdlib`; `not-found`), `origin` (`project`, `stdlib`, `third-party`; null for a
+module not found) and `submodule` (for `from m import x`, `m.x` when it is a submodule, resolved
+the same way; null when `x` is an attribute). Paths are relative to the tree, as CPython gives
+them: a symlink's own name, not where it points.
 
 **What is CPython's answer**, asked of it: the built-in and frozen importers' and
 `PathFinder._get_spec`'s spec for each module (its origin, its loader, its submodule locations),
@@ -1103,8 +1105,11 @@ and the interpreter's names and suffixes.
 **What is eess-py's classification**, which the recorder writes as eess-py-native does, so the
 cases check that the two agree, not that the classification is right: a file's module name, by the
 longest root that holds it (pytest's reading, ADR-026 clause 2); a module no finder finds whose
-top-level name is the standard library's, `stdlib` (decision 1, clause 4); a submodule of
-`from m import x` sought only in a package (a frozen one's only among the frozen names).
+top-level name is the standard library's and whose top-level module no root holds, `stdlib`
+(decision 1, clause 4: the project's own `calendar` package keeps its missing submodule not
+found); a submodule of `from m import x` sought only in a package (a frozen one's only among the
+frozen names); a module's `origin` (a root holds its top-level module: `project`; the interpreter's
+own or a standard-library name: `stdlib`; else `third-party`); which search entry holds it.
 
 Each import also carries `executing`: what `importlib.util.find_spec` answers in a process of its
 own with the fixture's path, which imports the module's parent packages (task 26's executing

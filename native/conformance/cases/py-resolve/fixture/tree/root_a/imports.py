@@ -37,3 +37,17 @@ import __phello__.spam
 import broken
 import broken.child
 from broken import child
+import both_pkg
+import sopkg
+import both_ext
+import late_pkg
+import late_mod
+from importlib import util
+import importlib.missing
+import only_b
+import third2
+import linked.core
+import dangling
+import calendar
+import calendar.missing
+import json

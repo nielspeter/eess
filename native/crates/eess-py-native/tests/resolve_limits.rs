@@ -11,7 +11,9 @@ use std::path::{Path, PathBuf};
 
 use eess_py_native::PyVersion;
 use eess_py_native::facts;
-use eess_py_native::resolve::{Environment, Found, Resolver, Root, assigns_path, dynamic_imports};
+use eess_py_native::resolve::{
+    Decline, Environment, Found, Resolver, Root, assigns_path, dynamic_imports,
+};
 
 /// A fresh tree of its own under the test's temporary folder.
 fn tree(name: &str) -> PathBuf {
@@ -83,7 +85,7 @@ fn a_search_entry_that_is_a_file_is_declined_by_name() {
     fs::write(&archive, "").unwrap();
     let resolver = resolver(&tree, vec![tree.join("missing"), archive.clone()]);
     let declined = Found::Declined {
-        reason: "zip-path-entry",
+        reason: Decline::ZipPathEntry,
         by: archive.display().to_string(),
     };
     // Not in the root: the search passes the missing folder and reaches the archive, which it
@@ -130,7 +132,7 @@ fn what_another_finder_may_find_is_declined_by_its_name() {
     assert_eq!(
         finders.find("editable_pkg"),
         Found::Declined {
-            reason: "meta-path-finder",
+            reason: Decline::MetaPathFinder,
             by: "_EditableFinder".to_owned()
         }
     );
@@ -147,7 +149,7 @@ fn what_another_finder_may_find_is_declined_by_its_name() {
     assert_eq!(
         pth.find("injected"),
         Found::Declined {
-            reason: "pth-import",
+            reason: Decline::PthImport,
             by: "import _virtualenv".to_owned()
         }
     );
@@ -166,38 +168,64 @@ fn the_running_script_and_a_package_that_assigns_its_path_are_declined() {
         assert_eq!(
             plain.find(name),
             Found::Declined {
-                reason: "main",
+                reason: Decline::Main,
                 by: "__main__".to_owned()
             }
         );
     }
-    let init = "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n";
-    let read = facts(init, PyVersion::Py312).unwrap();
-    assert!(assigns_path(&read));
-    let appended = facts("__path__.append('x')\n", PyVersion::Py312).unwrap();
-    assert!(assigns_path(&appended));
-    let extended = facts("__path__ += ['x']\n", PyVersion::Py312).unwrap();
-    assert!(assigns_path(&extended));
-    assert!(!assigns_path(
-        &facts("import os\nos.sep\n", PyVersion::Py312).unwrap()
-    ));
-    let assigner = resolver(&tree, Vec::new()).with_path_assigners(["pkg".to_owned()].into());
+    // Every form that names `__path__`, or declares a namespace, is read as assigning it.
+    for source in [
+        "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
+        "__path__[:] = []\n",
+        "__path__.append('x')\n",
+        "__path__ += ['x']\n",
+        "import sys\nsys.modules[__name__].__path__ = []\n",
+        "globals()['__path__'] = []\n",
+        "__import__('pkg_resources').declare_namespace(__name__)\n",
+    ] {
+        assert!(assigns_path(source), "{source}");
+    }
+    assert!(!assigns_path("import os\nos.sep\n"));
+    // A submodule no file holds, of such a package, is declined; one a file holds is found.
+    fs::write(
+        tree.join("root/pkg/__init__.py"),
+        "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
+    )
+    .unwrap();
+    let assigner = resolver(&tree, Vec::new());
     let declined = Found::Declined {
-        reason: "assigns-path",
+        reason: Decline::AssignsPath,
         by: "pkg".to_owned(),
     };
-    assert_eq!(assigner.find("pkg.mod"), declined);
-    let from = assigner.resolve_import(&tree.join("root/x.py"), 0, Some("pkg"), Some("mod"));
+    assert_eq!(assigner.find("pkg.elsewhere"), declined);
+    assert!(matches!(assigner.find("pkg.mod"), Found::File { .. }));
+    let from = assigner.resolve_import(&tree.join("root/x.py"), 0, Some("pkg"), Some("elsewhere"));
     assert_eq!(from.submodule.map(|sub| sub.found), Some(declined));
+    for decline in [
+        Decline::ZipPathEntry,
+        Decline::MetaPathFinder,
+        Decline::PthImport,
+        Decline::AssignsPath,
+        Decline::Main,
+    ] {
+        assert!(!decline.remedy().is_empty());
+    }
 }
 
 #[test]
 fn an_import_by_a_computed_name_is_listed() {
-    let source = "import importlib\nimportlib.import_module('a')\n__import__('b')\nprint('c')\n";
+    let source = "import builtins\nimport importlib\nimportlib.import_module('a')\n__import__('b')\nbuiltins.__import__('c')\nprint('d')\n";
     let read = facts(source, PyVersion::Py312).unwrap();
     let dynamic: Vec<&str> = dynamic_imports(&read)
         .iter()
         .map(|call| call.callee.as_str())
         .collect();
-    assert_eq!(dynamic, ["importlib.import_module", "__import__"]);
+    assert_eq!(
+        dynamic,
+        [
+            "importlib.import_module",
+            "__import__",
+            "builtins.__import__"
+        ]
+    );
 }

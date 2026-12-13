@@ -3,19 +3,25 @@
  "cases": {
   "root_a/imports.py · 3.12 · 38": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files",
   "root_a/imports.py · 3.12 · 39": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files",
+  "root_a/imports.py · 3.12 · 45": "the fixture: `root_a/importlib` shadows a standard-library name, and the executing oracle reads the interpreter's own `importlib`, imported at start-up, ahead of the roots",
+  "root_a/imports.py · 3.12 · 46": "the fixture: `root_a/importlib` shadows a standard-library name, and the executing oracle reads the interpreter's own `importlib`, imported at start-up, ahead of the roots",
   "root_a/imports.py · 3.13 · 26": "plan 0686, decision 1: `collections` puts `collections.abc` in `sys.modules`; the executing oracle answers with the frozen module it put there, eess-py with the standard library by name",
-  "root_a/imports.py · 3.13 · 33": "plan 0686, decision 1: the fixture's `sys.path` holds no standard library; the executing oracle reads the interpreter's own `collections`, imported at start-up, and finds `abc` under it",
+  "root_a/imports.py · 3.13 · 33": "the fixture: its `sys.path` holds no standard library, and the executing oracle reads the interpreter's own `collections`, imported at start-up, finding `abc` under it",
   "root_a/imports.py · 3.13 · 38": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files",
   "root_a/imports.py · 3.13 · 39": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files",
+  "root_a/imports.py · 3.13 · 45": "the fixture: `root_a/importlib` shadows a standard-library name, and the executing oracle reads the interpreter's own `importlib`, imported at start-up, ahead of the roots",
+  "root_a/imports.py · 3.13 · 46": "the fixture: `root_a/importlib` shadows a standard-library name, and the executing oracle reads the interpreter's own `importlib`, imported at start-up, ahead of the roots",
   "root_a/imports.py · 3.14 · 25": "plan 0686, decision 1: `os` puts `os.path` in `sys.modules`; the executing oracle answers with the frozen module it put there, eess-py with the standard library by name",
   "root_a/imports.py · 3.14 · 26": "plan 0686, decision 1: `collections` puts `collections.abc` in `sys.modules`; the executing oracle answers with the frozen module it put there, eess-py with the standard library by name",
-  "root_a/imports.py · 3.14 · 33": "plan 0686, decision 1: the fixture's `sys.path` holds no standard library; the executing oracle reads the interpreter's own `collections`, imported at start-up, and finds `abc` under it",
+  "root_a/imports.py · 3.14 · 33": "the fixture: its `sys.path` holds no standard library, and the executing oracle reads the interpreter's own `collections`, imported at start-up, finding `abc` under it",
   "root_a/imports.py · 3.14 · 38": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files",
   "root_a/imports.py · 3.14 · 39": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files",
+  "root_a/imports.py · 3.14 · 45": "the fixture: `root_a/importlib` shadows a standard-library name, and the executing oracle reads the interpreter's own `importlib`, imported at start-up, ahead of the roots",
+  "root_a/imports.py · 3.14 · 46": "the fixture: `root_a/importlib` shadows a standard-library name, and the executing oracle reads the interpreter's own `importlib`, imported at start-up, ahead of the roots",
   "root_a/imports.py · 3.15 · 25": "plan 0686, decision 1: `os` puts `os.path` in `sys.modules`; the executing oracle answers with the frozen module it put there, eess-py with the standard library by name",
-  "root_a/imports.py · 3.15 · 26": "plan 0686, decision 1: `collections` puts `collections.abc` in `sys.modules`; the executing oracle answers with the frozen module it put there, eess-py with the standard library by name",
-  "root_a/imports.py · 3.15 · 33": "plan 0686, decision 1: the fixture's `sys.path` holds no standard library; the executing oracle reads the interpreter's own `collections`, imported at start-up, and finds `abc` under it",
   "root_a/imports.py · 3.15 · 38": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files",
-  "root_a/imports.py · 3.15 · 39": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files"
+  "root_a/imports.py · 3.15 · 39": "finding 4135: the executing oracle imports a module's parent packages, and `broken` raises when imported; the non-executing oracle and eess-py read the files",
+  "root_a/imports.py · 3.15 · 45": "the fixture: `root_a/importlib` shadows a standard-library name, and the executing oracle reads the interpreter's own `importlib`, imported at start-up, ahead of the roots",
+  "root_a/imports.py · 3.15 · 46": "the fixture: `root_a/importlib` shadows a standard-library name, and the executing oracle reads the interpreter's own `importlib`, imported at start-up, ahead of the roots"
  }
 }

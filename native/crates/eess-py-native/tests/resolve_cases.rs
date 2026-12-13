@@ -43,7 +43,7 @@ fn resolver(tree: &Path, environment: &Value) -> Resolver {
     };
     Resolver::new(
         Environment {
-            sys_path: vec![tree.join("site")],
+            sys_path: vec![tree.join("site"), tree.join("site2")],
             builtin_module_names: names("builtin_module_names"),
             frozen_module_names: names("frozen_module_names"),
             frozen_package_names: names("frozen_package_names"),
@@ -98,6 +98,32 @@ fn projected(row: &Value) -> Value {
         },
     );
     Value::Object(out)
+}
+
+/// Every file of the fixture is one the recorder was given or wrote on purpose: no bytecode an
+/// oracle left behind (the executing one runs with `-B`); and no folder is empty, which git would
+/// not keep, so a fresh checkout would answer otherwise than the recording.
+#[test]
+fn the_fixture_holds_no_bytecode_an_oracle_wrote() {
+    fn walk(folder: &Path, found: &mut Vec<PathBuf>) {
+        for entry in std::fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.file_name().is_some_and(|name| name == "__pycache__") {
+                found.push(path);
+            } else if path.is_dir() && !path.is_symlink() {
+                if std::fs::read_dir(&path).unwrap().next().is_none() {
+                    found.push(path.clone());
+                }
+                walk(&path, found);
+            }
+        }
+    }
+    let mut found = Vec::new();
+    walk(&set().join("fixture"), &mut found);
+    assert!(
+        found.is_empty(),
+        "bytecode or an empty folder in the fixture: {found:?}"
+    );
 }
 
 #[test]
@@ -158,35 +184,44 @@ fn the_resolution_cases_answer_as_importlib_does() {
             assert_eq!(want.len(), got.len(), "{file} · {name}: the imports read");
             // A name a relative import binds is qualified by the module importlib resolved it to.
             qualify_relative(&mut read, &resolutions);
-            for reference in &read.references {
+            let named =
+                read.references
+                    .iter()
+                    .map(|reference| (&reference.name, &reference.parts, &reference.resolved))
+                    .chain(read.calls.iter().filter_map(|call| {
+                        Some((&call.callee, call.parts.as_ref()?, &call.resolved))
+                    }));
+            for (written, parts, resolved) in named {
                 // Bound by two imports, one relative, naming different modules: declined.
-                if reference.resolved.imports.len() > 1 {
+                if resolved.imports.len() > 1 {
                     twice += 1;
-                    if reference.resolved.declined != Some("imported-twice") {
+                    if resolved.declined != Some("imported-twice") {
                         failures.push(format!(
-                            "  {file} · {name}: {} bound twice, declined {:?}",
-                            reference.name, reference.resolved.declined
+                            "  {file} · {name}: {written} bound twice, declined {:?}",
+                            resolved.declined
                         ));
                     }
                     continue;
                 }
-                let Some(&[at]) = Some(reference.resolved.imports.as_slice()) else {
+                let Some(&[at]) = Some(resolved.imports.as_slice()) else {
                     continue;
                 };
                 if want[at]["level"] == 0 {
                     continue;
                 }
                 relative_names += 1;
+                // Qualified by the module importlib resolved; past the top, still declined.
                 let expected = want[at]["module"].as_str().map(|module| {
                     std::iter::once(format!("{module}.{}", want[at]["name"].as_str().unwrap()))
-                        .chain(reference.parts.iter().skip(1).cloned())
+                        .chain(parts.iter().skip(1).cloned())
                         .collect::<Vec<_>>()
                         .join(".")
                 });
-                if reference.resolved.qualified != expected {
+                let declined = expected.is_none().then_some("relative-import");
+                if (resolved.qualified.clone(), resolved.declined) != (expected.clone(), declined) {
                     failures.push(format!(
-                        "  {file} · {name}: {} qualified {:?}, resolved as {expected:?}",
-                        reference.name, reference.resolved.qualified
+                        "  {file} · {name}: {written} qualified {:?} declined {:?}, resolved as {expected:?}",
+                        resolved.qualified, resolved.declined
                     ));
                 }
             }
