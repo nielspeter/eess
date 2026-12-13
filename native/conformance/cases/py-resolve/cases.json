@@ -1231,7 +1231,12 @@
        "found": "file",
        "path": "root_a/broken/__init__.py",
        "package": true,
-       "submodule": null
+       "submodule": {
+        "module": "broken.child",
+        "found": "error",
+        "error": "ImportError",
+        "submodule": null
+       }
       }
      },
      {
@@ -2957,7 +2962,12 @@
        "found": "file",
        "path": "root_a/broken/__init__.py",
        "package": true,
-       "submodule": null
+       "submodule": {
+        "module": "broken.child",
+        "found": "error",
+        "error": "ImportError",
+        "submodule": null
+       }
       }
      },
      {
@@ -4693,7 +4703,12 @@
        "found": "file",
        "path": "root_a/broken/__init__.py",
        "package": true,
-       "submodule": null
+       "submodule": {
+        "module": "broken.child",
+        "found": "error",
+        "error": "ImportError",
+        "submodule": null
+       }
       }
      },
      {
@@ -6429,7 +6444,12 @@
        "found": "file",
        "path": "root_a/broken/__init__.py",
        "package": true,
-       "submodule": null
+       "submodule": {
+        "module": "broken.child",
+        "found": "error",
+        "error": "ImportError",
+        "submodule": null
+       }
       }
      },
      {

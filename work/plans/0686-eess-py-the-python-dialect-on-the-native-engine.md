@@ -962,6 +962,42 @@ Every expected answer is recorded from Python (The proof). By kind:
         it (+1.68 MB, +9.1 %; under `gzip -9`, 7,692,107 to 8,469,827, +10.1 %), every adopter's
         download, eess-py used or not; in the changeset. The owner accepted it (2026-12-13): eess-py
         stays in the default build.
+  - [x] Task 28: resolution in the wide job, both oracles (`record/py/wide_resolve.py`, the native
+        half `crates/eess-seam/examples/judge.rs`: the seam's own `judge`). `venvs` makes each
+        project's venv per interpreter (`uv sync --frozen`, Django editable); `compare` reads each
+        venv's environment as the host will (clause 1: the finders and `.pth` lines that run code
+        among it), resolves every import with eess-py and both oracles, and holds the counts to
+        `wide-expected.json`'s `resolve`. 26 projects: FastAPI, pydantic, attrs, Django (roots `.`
+        and `tests`), and each of LangChain's 22 locked libraries; Ruff's resources are lint
+        fixtures, not resolved. On 3.12 and 3.15, 7,364 files and 53,665 imports each (the
+        spike's 33,151 superseded): every import as the non-executing oracle answers but where
+        eess-py declines by name (3.12: 2,734 by Django's editable finder and setuptools'
+        `_distutils_hack`, 246 by coverage's `.pth` line, 106 submodules by `assigns-path`, 1
+        `__main__`; 3.15: 345, 218, 106, 1), and as the executing one (13,119 and 14,607
+        distinct imports) but where a named cause says why: a parent that raises when imported
+        (finding 4135; Django's unconfigured settings 994 on each, task 29's), `os.path` on 3.15
+        (decision 1), one file not UTF-8 (task 8). On 3.15, 20 of the 26 locks do not install
+        (pydantic-core 2.41, cffi, jiter, tiktoken, ormsgpack and pyarrow have no 3.15 wheel and
+        do not build; onnxruntime none at all): those projects are resolved in a bare venv, the
+        interpreter alone, their raising parents counted apart. Times: eess-py 3 to 7 s for all
+        53,665 imports; the executing oracle 686 s on 3.12, 233 s on 3.15; the whole of both, 16
+        min; the venvs 1.8 GB a version. Red when planted: `in_roots` answering false makes
+        27,543 imports differ. The wide job found four errors of the oracle, none of eess-py's:
+        the search entry was the first that contains the file, wrong where entries nest
+        (Django's `tests` in `.`; pydantic's editable `pydantic-core/python`), now asked of
+        `PathFinder._get_spec` one entry at a time; the module name ignored eess-py's rule that
+        a part of the path must be a name; a `ModuleNotFoundError` for another module, which a
+        parent imports, read as "not found"; and a submodule whose package raises read as none.
+        The fixture's recorder and the wide job's are now one oracle (`resolve.py`'s `ORACLE`
+        and `EXECUTING`, taking roots, path and folder): re-recorded, the fixture's answers are
+        byte-identical on all four Pythons but the executing answer of `broken.child`, which now
+        names its `ImportError`; `SCHEMA.md` says the three rules. Measured, for their owners:
+        354 files no root names, as a part of their path is not a name (Django's
+        `0002_*.py` migrations, which Django imports by `import_module`, and pydantic's
+        `pydantic-core/`), so their relative imports resolve to nothing, task 51's to weigh
+        with pytest's prepend rule; `assigns-path` read by the word declines 106 `from` imports
+        of a package that only reads its `__path__` (`importlib`, `django.core.management`),
+        failing closed as task 26 decided. The CI job is task 65's.
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).

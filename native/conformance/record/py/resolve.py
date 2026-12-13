@@ -19,41 +19,26 @@ import json
 import pathlib
 import subprocess
 import sys
+import tempfile
 
-# Runs in the interpreter being recorded, from the tree: one line of JSON.
+# Runs in the interpreter being recorded, reading `{"roots", "sys_path", "files", "cwd",
+# "relative_to"}` on standard input: the roots and the `sys.path` searched after them, the files
+# (read from `cwd`), and the folder each path is written relative to (`null`: absolute). One line of
+# JSON. The fixture's recorder and the wide comparison's (`wide_resolve.py`) are its two callers.
 ORACLE = r"""
 import ast, _imp, importlib.machinery as machinery, importlib.util, json, os, pathlib, sys
 
-tree = pathlib.Path(sys.argv[1]).resolve()
-files = json.loads(sys.argv[2])
-roots = [tree / "root_a", tree / "root_b"]
-site = [tree / "site", tree / "site2"]
-search = [str(p) for p in roots + site]
+asked = json.load(sys.stdin)
+roots = [pathlib.Path(r) for r in asked["roots"]]
+search = [str(p) for p in roots] + asked["sys_path"]
+cwd = pathlib.Path(asked["cwd"])
+base = asked["relative_to"]
 
 
-def rel(path):
+def place(path):
     # As CPython gives it: a symlink's name, not where it points.
-    return pathlib.Path(os.path.abspath(path)).relative_to(tree).as_posix()
-
-
-def in_roots(spec):
-    # Whether a root holds a top-level module's spec (eess-py's "the project's").
-    if spec is None or spec.origin in ("built-in", "frozen"):
-        return False
-    places = list(spec.submodule_search_locations or []) if spec.origin is None or spec.loader is None else [spec.origin]
-    return any(pathlib.Path(os.path.abspath(p)).is_relative_to(root) for p in places for root in roots)
-
-
-def origin_of(name, found):
-    # eess-py's classification of where a module comes from.
-    if found in ("not-found",):
-        return None
-    if found in ("builtin", "frozen", "stdlib"):
-        return "stdlib"
-    top = name.split(".")[0]
-    if in_roots(find(top)):
-        return "project"
-    return "stdlib" if top in sys.stdlib_module_names else "third-party"
+    path = os.path.abspath(path)
+    return pathlib.Path(path).relative_to(base).as_posix() if base else path
 
 
 def path_spec(name, path):
@@ -66,8 +51,53 @@ def path_spec(name, path):
     return spec
 
 
+def is_file(spec):
+    return spec is not None and spec.loader is not None and not isinstance(spec.loader, machinery.NamespaceLoader)
+
+
+def entry_of(top):
+    # The search entry a top-level module's file is found through: the first whose own finder finds
+    # a file of it, as `PathFinder` walks them (a namespace portion before it does not stop it).
+    for index, entry in enumerate(search):
+        if is_file(path_spec(top, [entry])):
+            return ("root", index) if index < len(roots) else ("path", index - len(roots))
+    return None
+
+
+def in_roots(top):
+    # Whether a root holds a top-level module (eess-py's "the project's"): its file found through a
+    # root, or a portion of its namespace package in one.
+    spec = find(top)
+    if spec is None or spec.origin in ("built-in", "frozen"):
+        return False
+    if is_file(spec):
+        return entry_of(top)[0] == "root"
+    return any(pathlib.Path(os.path.abspath(p)).is_relative_to(root) for p in spec.submodule_search_locations or [] for root in roots)
+
+
+def origin_of(name, found):
+    # eess-py's classification of where a module comes from.
+    if found == "not-found":
+        return None
+    if found in ("builtin", "frozen", "stdlib"):
+        return "stdlib"
+    top = name.split(".")[0]
+    if in_roots(top):
+        return "project"
+    return "stdlib" if top in sys.stdlib_module_names else "third-party"
+
+
+FOUND = {}
+
+
 def find(name):
     # importlib's finders, in `sys.meta_path`'s order, running nothing.
+    if name not in FOUND:
+        FOUND[name] = finding(name)
+    return FOUND[name]
+
+
+def finding(name):
     if "." not in name:
         spec = machinery.BuiltinImporter.find_spec(name)
         if spec is not None:
@@ -90,46 +120,46 @@ def answer(name, top_level):
     if spec is None:
         # eess-py's classification (decision 1): the standard library's by its top-level name, but
         # never a module whose top-level package a root holds.
-        stdlib = top in sys.stdlib_module_names and not in_roots(find(top))
+        stdlib = top in sys.stdlib_module_names and not in_roots(top)
         found = {"found": "stdlib" if stdlib else "not-found"}
     elif spec.origin == "built-in":
         found = {"found": "builtin"}
     elif spec.origin == "frozen":
         found = {"found": "frozen"}
     # `PathFinder` gives a namespace package no loader and no origin, only its portions.
-    elif spec.loader is None or isinstance(spec.loader, machinery.NamespaceLoader):
-        found = {"found": "namespace", "portions": [rel(p) for p in spec.submodule_search_locations]}
+    elif not is_file(spec):
+        found = {"found": "namespace", "portions": [place(p) for p in spec.submodule_search_locations]}
     else:
-        found = {"found": "file", "path": rel(spec.origin), "package": spec.submodule_search_locations is not None}
+        found = {"found": "file", "path": place(spec.origin), "package": spec.submodule_search_locations is not None}
         if top_level:
-            # The search entry that holds it, in the search's order.
-            origin = pathlib.Path(os.path.abspath(spec.origin))
-            for index, entry in enumerate(search):
-                if origin.is_relative_to(entry):
-                    kind = "root" if index < len(roots) else "path"
-                    found["entry"], found["index"] = kind, index if kind == "root" else index - len(roots)
-                    break
+            found["entry"], found["index"] = entry_of(name)
     return {**found, "origin": origin_of(name, found["found"])}
 
 
 def module_of(file):
-    # The file's module name, by the longest root that holds it (eess-py's reading, as pytest's).
-    path = (tree / file).resolve()
-    root = max((r for r in roots if path.is_relative_to(r)), key=lambda r: len(r.parts))
+    # The file's module name, by the longest root that holds it (eess-py's reading, as pytest's):
+    # none where no root holds it or a part of its path is not a name.
+    path = (cwd / file).resolve()
+    held = [r for r in roots if path.is_relative_to(r)]
+    if not held:
+        return None, False
+    root = max(held, key=lambda r: len(r.parts))
     parts = list(path.relative_to(root).with_suffix("").parts)
     package = parts[-1] == "__init__"
     if package:
         parts.pop()
+    if not parts or not all(part.isidentifier() for part in parts):
+        return None, False
     return ".".join(parts), package
 
 
 def resolve(file, level, module, name):
     if level:
         own, package = module_of(file)
-        base = own if package else own.rpartition(".")[0]
+        base_name = None if own is None else own if package else own.rpartition(".")[0]
         try:
-            absolute = importlib.util.resolve_name("." * level + (module or ""), base)
-        except ImportError:
+            absolute = importlib.util.resolve_name("." * level + (module or ""), base_name)
+        except (ImportError, ValueError):
             return {"module": None, "found": "not-found", "origin": None, "submodule": None}
     else:
         absolute = module
@@ -145,10 +175,14 @@ def resolve(file, level, module, name):
 
 
 answers = {}
-for file in files:
-    tree_source = (tree / file).read_bytes()
+for file in asked["files"]:
+    try:
+        tree = ast.parse((cwd / file).read_bytes())
+    except (SyntaxError, ValueError) as error:
+        answers[file] = {"error": type(error).__name__}
+        continue
     rows = []
-    for stmt in ast.walk(ast.parse(tree_source)):
+    for stmt in ast.walk(tree):
         if isinstance(stmt, ast.Import):
             for alias in stmt.names:
                 rows.append((alias.lineno, 0, alias.name, None))
@@ -171,27 +205,38 @@ print(json.dumps({"environment": environment, "imports": answers}))
 """
 
 
-# Runs in the interpreter being recorded, one process for each import, `sys.path` the roots and the
-# fixture's: what `importlib.util.find_spec` answers, which imports the module's parent packages
-# (the executing oracle; a parent that raises answers `error`). One line of JSON.
+# Runs in the interpreter being recorded, one process for each import, reading `{"roots",
+# "sys_path", "module", "name", "relative_to"}` (a Python literal) on standard input, `sys.path` the
+# roots and `sys_path`: what `importlib.util.find_spec` answers, which imports the module's parents
+# (the executing oracle; a parent that raises answers `error`). The answer is the last line, a
+# Python literal: no `json` here, as the fixture's path holds a `json` package and `json` imported
+# would be the answer for `import json`; a parent may print as it is imported.
 EXECUTING = r"""
-# No `json` here: the fixture's path holds a `json` package, and `json` imported would be the
-# answer for `import json`. The answer is a Python literal.
 import ast, importlib.machinery as machinery, importlib.util, os, pathlib, sys
 
-tree = pathlib.Path(sys.argv[1]).resolve()
-sys.path[:] = [str(tree / "root_a"), str(tree / "root_b"), str(tree / "site"), str(tree / "site2")]
-roots = [tree / "root_a", tree / "root_b"]
-absolute, name = ast.literal_eval(sys.argv[2])
+asked = ast.literal_eval(sys.stdin.read())
+roots = [pathlib.Path(r) for r in asked["roots"]]
+sys.path[:] = [str(r) for r in roots] + asked["sys_path"]
+base = asked["relative_to"]
+absolute, name = asked["module"], asked["name"]
+
+
+def place(path):
+    path = os.path.abspath(path)
+    return pathlib.Path(path).relative_to(base).as_posix() if base else path
 
 
 def spec_of(full):
-    # `find_spec`, a `ModuleNotFoundError` (a parent that is no package) read as "not found".
+    # `find_spec`, a `ModuleNotFoundError` for the module or a parent of it (a parent that is no
+    # package) read as "not found"; one for another module, which a parent imports, is the parent
+    # raising.
     try:
         return importlib.util.find_spec(full), None
-    except ModuleNotFoundError:
-        return None, None
-    except Exception as error:
+    except ModuleNotFoundError as error:
+        if error.name is not None and (full == error.name or full.startswith(error.name + ".")):
+            return None, None
+        return None, type(error).__name__
+    except BaseException as error:
         return None, type(error).__name__
 
 
@@ -211,31 +256,59 @@ def answer(full):
     if spec.origin == "frozen":
         return {"found": "frozen"}
     if spec.origin is None or isinstance(spec.loader, machinery.NamespaceLoader):
-        return {"found": "namespace", "portions": [pathlib.Path(os.path.abspath(p)).relative_to(tree).as_posix() for p in spec.submodule_search_locations]}
-    origin = pathlib.Path(os.path.abspath(spec.origin))
-    if not origin.is_relative_to(tree):
+        return {"found": "namespace", "portions": [place(p) for p in spec.submodule_search_locations]}
+    origin = os.path.abspath(spec.origin)
+    if base and not pathlib.Path(origin).is_relative_to(base):
         # The interpreter's own file: the standard library, which the fixture's path does not hold.
         return {"found": "stdlib"}
-    return {"found": "file", "path": origin.relative_to(tree).as_posix(), "package": spec.submodule_search_locations is not None}
+    return {"found": "file", "path": place(origin), "package": spec.submodule_search_locations is not None}
 
 
 out = {"module": absolute, **answer(absolute), "submodule": None}
 parent, _ = spec_of(absolute)
 if name is not None and name != "*" and parent is not None and parent.submodule_search_locations is not None:
     sub = answer(f"{absolute}.{name}")
-    if sub["found"] in ("file", "namespace", "frozen"):
+    # A submodule whose package raises when imported is that error, not "no submodule".
+    if sub["found"] in ("file", "namespace", "frozen", "error"):
         out["submodule"] = {"module": f"{absolute}.{name}", **sub, "submodule": None}
-print(repr(out))
+sys.stdout.write("\n" + repr(out) + "\n")
 """
+
+
+def ask(python: str, roots: list[str], sys_path: list[str], files: list[str], cwd: str, relative_to) -> dict:
+    """The non-executing oracle's answer for `files`, in `python`, from a folder no import reads."""
+    asked = json.dumps({"roots": roots, "sys_path": sys_path, "files": files, "cwd": cwd, "relative_to": relative_to})
+    out = subprocess.run([python, "-I", "-B", "-c", ORACLE], input=asked, check=True, capture_output=True,
+                         text=True, cwd=tempfile.gettempdir()).stdout
+    return json.loads(out)
+
+
+def ask_executing(python: str, roots: list[str], sys_path: list[str], module: str, name, relative_to,
+                  timeout: float | None = None) -> dict:
+    """The executing oracle's answer for one import, in a process of its own (`-B`: no bytecode
+    written beside the files it imports)."""
+    asked = repr({"roots": roots, "sys_path": sys_path, "module": module, "name": name, "relative_to": relative_to})
+    try:
+        result = subprocess.run([python, "-I", "-B", "-c", EXECUTING], input=asked, capture_output=True,
+                                text=True, cwd=tempfile.gettempdir(), timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"module": module, "found": "error", "error": "timeout", "submodule": None}
+    lines = result.stdout.strip().splitlines()
+    if result.returncode != 0 or not lines:
+        return {"module": module, "found": "error", "error": f"exit {result.returncode}", "submodule": None}
+    return ast.literal_eval(lines[-1])
+
+
+def fixture(tree: pathlib.Path) -> tuple[list[str], list[str]]:
+    """The fixture's roots and its `sys.path`."""
+    return [str(tree / "root_a"), str(tree / "root_b")], [str(tree / "site"), str(tree / "site2")]
 
 
 def executing(python: str, tree: pathlib.Path, row: dict) -> dict:
     if row["module"] is None:
         return {"module": None, "found": "not-found", "submodule": None}
-    # `-B`: no bytecode written into the fixture.
-    out = subprocess.run([python, "-I", "-B", "-c", EXECUTING, str(tree), repr([row["module"], row["name"]])],
-                         check=True, capture_output=True, text=True, cwd=tree.parent).stdout
-    return ast.literal_eval(out)
+    roots, sys_path = fixture(tree)
+    return ask_executing(python, roots, sys_path, row["module"], row["name"], str(tree))
 
 
 def version(python: str) -> tuple[str, str]:
@@ -249,15 +322,13 @@ def main() -> None:
     pythons = sys.argv[2:]
     if not pythons:
         sys.exit("usage: resolve.py <case set> <python> [<python> ...]")
-    fixture = folder / "fixture"
-    files = json.loads((fixture / "files.json").read_text(encoding="utf-8"))
+    files = json.loads((folder / "fixture" / "files.json").read_text(encoding="utf-8"))
     answers, full = {}, {}
     for python in pythons:
         minor, full[minor] = version(python)
-        out = subprocess.run([python, "-I", "-c", ORACLE, str((fixture / "tree").resolve()), json.dumps(files)],
-                             check=True, capture_output=True, text=True, cwd=fixture).stdout
-        answers[minor] = json.loads(out)
-        tree = (fixture / "tree").resolve()
+        tree = (folder / "fixture" / "tree").resolve()
+        roots, sys_path = fixture(tree)
+        answers[minor] = ask(python, roots, sys_path, files, str(tree), str(tree))
         for rows in answers[minor]["imports"].values():
             for row in rows:
                 row["executing"] = executing(python, tree, row)

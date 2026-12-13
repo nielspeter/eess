@@ -1104,17 +1104,23 @@ and the interpreter's names and suffixes.
 
 **What is eess-py's classification**, which the recorder writes as eess-py-native does, so the
 cases check that the two agree, not that the classification is right: a file's module name, by the
-longest root that holds it (pytest's reading, ADR-026 clause 2); a module no finder finds whose
+longest root that holds it (pytest's reading, ADR-026 clause 2), none where a part of its path is
+not a name; a module no finder finds whose
 top-level name is the standard library's and whose top-level module no root holds, `stdlib`
 (decision 1, clause 4: the project's own `calendar` package keeps its missing submodule not
 found); a submodule of `from m import x` sought only in a package (a frozen one's only among the
-frozen names); a module's `origin` (a root holds its top-level module: `project`; the interpreter's
-own or a standard-library name: `stdlib`; else `third-party`); which search entry holds it.
+frozen names); a module's `origin` (a root holds its top-level module, its file found through a
+root or a portion of its namespace package in one: `project`; the interpreter's own or a
+standard-library name: `stdlib`; else `third-party`); which search entry holds it, asked of
+`PathFinder._get_spec` one entry at a time in the search's order (the first whose finder finds its
+file: where entries nest, not the first that contains it).
 
 Each import also carries `executing`: what `importlib.util.find_spec` answers in a process of its
 own with the fixture's path, which imports the module's parent packages (task 26's executing
 oracle), in the same shape without `entry` and `index`; a parent that raises answers
-`found: "error"`, a `ModuleNotFoundError` is "not found". `known-differences.json` beside it lists
+`found: "error"` with the error's class, a submodule whose package raises the same; a
+`ModuleNotFoundError` for the module or a parent of it is "not found", one for another module,
+which a parent imports, is the parent raising. `known-differences.json` beside it lists
 by `<file> · <major.minor> · <line>` each import where it answers otherwise, with its cause (a
 parent that raises, finding 4135; a module a standard-library parent puts in `sys.modules`,
 decision 1), and the runner requires the list exact: a difference not listed, or a listed one that
