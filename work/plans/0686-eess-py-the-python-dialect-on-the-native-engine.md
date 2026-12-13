@@ -928,9 +928,39 @@ Every expected answer is recorded from Python (The proof). By kind:
         seam's schema test, red without it.
         Proven through both hosts: `packages/core/tests/native-seam-py.test.ts` judges `facts` and
         `resolve` through the Node binding; `native/crates/eess-seam-python/tests/test_py.py`
-        through the Python extension on 3.12 and 3.15, its environment read from the interpreter
-        that runs it (a CI step beside `test_predicates.py`). The seam's kernel cases need stock
-        eess (`native/eess-stock`), absent here; CI has it.
+        through the Python extension, its environment read from the interpreter that runs it (run
+        here on 3.12 and 3.15; in CI a step beside `test_predicates.py` in the smoke's cells, which
+        are 3.12 and 3.14 until task 67 makes them 3.15). The seam's kernel cases need stock eess
+        (`native/eess-stock`), absent here; CI has it.
+  - [x] Tasks 22 and 23 after their review (testing and devops). Fixed: the request's own thread
+        and its stack were unfalsifiable; `tests/seam/py.rs` now runs its test binary again with
+        `RUST_MIN_STACK` at 64 KiB and judges [spike 0687](../spikes/0687-how-eess-py-survives-deeply-nested-python.md)'s deepest input from a thread that size
+        (red with the thread removed, red with its size left to `RUST_MIN_STACK`). The
+        environment's parsing was checked on three values; the recorded resolution cases
+        (`cases/py-resolve`, every Python) are now judged through `judge`, every field of every
+        import, with the dynamic imports and a relative name `qualify_relative` must qualify.
+        Each answer a file can have (facts, a syntax error at its byte offset, `not-utf-8`,
+        `nested-too-deeply`, `not-read`) and each refusal (no `environment`, `roots`,
+        `version_info`, `sys_path`; a `version_info` that does not start with two numbers, which
+        was judged as "Python 0.0"; Python 3.11) is asserted by name, and the version read is the
+        one named (a module annotation's lookup: `name` on 3.12, `global` on 3.14). Nine
+        sabotage rows of `py.rs` and `quiet.rs` (the thread, its size, `sys_path`, the frozen,
+        standard-library and suffix lists, the version, `qualify_relative`, `package`) each go
+        red in its own test. The Node and Python proofs assert the answer's structure; the
+        Python one holds under `python -O`. Before 3.14 eess-py still reads a t-string, which
+        CPython refuses: task 7's, as the parse cases record. Deferred, each to its owner: a
+        judged refusal (`{"judged":true,"refused":…}`) fails the run in the host, tasks 56 and
+        57; the release text, task 69 (the kernel ships 1.0.1 only to carry the new library,
+        which it pins exactly, and the binding's 1.1.0 changelog must say what the thirteen
+        `none` changesets of eess-py's crate describe, now that a library links it); the wheel
+        ships Ruff's licences, task 66; the smoke on 3.15, an eess-py request in
+        `smoke-requests.json` and `test_py.py` at the glibc floor, task 67; the CI build time
+        Ruff adds, measured from the first run, task 63; the clause 1 amendment
+        (`frozen_package_names`, `builtin_names`) with the merge, as task 22 says. This code
+        has not run in CI: no pull request exists from `eess-py` before the one merge. The library's growth, measured
+        on linux-x64 in the `binding` profile: 18,488,264 bytes without eess-py, 20,164,680 with
+        it (+1.68 MB, +9.1 %; under `gzip -9`, 7,692,107 to 8,469,827, +10.1 %), every adopter's
+        download, eess-py used or not; in the changeset, for the owner to weigh.
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).

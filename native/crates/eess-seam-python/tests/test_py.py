@@ -30,21 +30,27 @@ def environment():
     }
 
 
+def check(holds, what):
+    """An assertion `python -O` keeps."""
+    if not holds:
+        raise SystemExit(f"eess-py through Python: {what}")
+
+
 def said(request):
     answer = json.loads(load.judge(json.dumps({"version": "eess-plan/1", "dialect": "eess-py", "cwd": str(TREE), **request})))
-    assert "stdout" in answer, answer
+    check("stdout" in answer, f"not judged: {answer}")
     return json.loads(answer["stdout"])
 
 
 def main():
-    assert load.available, load.why
+    check(load.available, load.why)
     facts = said({"op": "facts", "environment": environment(), "files": ["root_a/app/core.py"]})
-    assert facts["files"][0]["facts"]["variables"][0]["name"] == "VALUE", facts
+    check(facts["files"][0]["facts"]["variables"][0]["name"] == "VALUE", facts)
     roots = [{"path": "root_a", "reason": "given"}, {"path": "root_b", "reason": "given"}]
     resolved = said({"op": "resolve", "environment": environment(), "roots": roots, "files": ["root_a/app/sub/leaf.py"]})
     leaf = resolved["files"][0]
-    assert leaf["module"] == "app.sub.leaf", resolved
-    assert leaf["imports"][0]["resolved"]["submodule"]["module"] == "app.sub.sibling", resolved
+    check(leaf["module"] == "app.sub.leaf", resolved)
+    check(leaf["imports"][0]["resolved"]["submodule"]["module"] == "app.sub.sibling", resolved)
     print(f"eess-py through Python {sys.version.split()[0]}: facts and resolution answered")
 
 

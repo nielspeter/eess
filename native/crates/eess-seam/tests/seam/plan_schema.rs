@@ -322,7 +322,10 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
     // eess-py's: the last five requests.
     let py = |back: usize| -> Value {
         let answer = &answers[answers.len() - back];
-        serde_json::from_str(answer["stdout"].as_str().unwrap_or("null")).unwrap_or(Value::Null)
+        let stdout = answer["stdout"]
+            .as_str()
+            .unwrap_or_else(|| panic!("not judged: {answer}"));
+        serde_json::from_str(stdout).unwrap()
     };
     let facts = py(5);
     assert_eq!(

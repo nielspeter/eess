@@ -20,6 +20,7 @@ mod mermaid_verdicts;
 mod mutants;
 mod outside;
 mod plan_schema;
+mod py;
 mod refused;
 mod routed;
 mod support;

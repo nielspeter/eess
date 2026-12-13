@@ -1,0 +1,352 @@
+//! eess-py at the seam (plan 0686, tasks 22 and 23): each answer a file can have and each refusal of
+//! a request, the recorded resolution cases judged through `judge`, and the stack a request is
+//! judged on, whatever the caller's.
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use serde_json::{Value, json};
+
+use crate::support::{request, scratch};
+
+/// The conformance folder, beside the crates.
+fn conformance() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../conformance")
+        .canonicalize()
+        .unwrap()
+}
+
+/// An environment as eess-py's host reads it, naming Python 3.`minor`.
+fn environment(minor: u64) -> Value {
+    json!({
+        "version_info": [3, minor, 0, "final", 0],
+        "sys_path": [],
+        "builtin_module_names": ["sys"],
+        "frozen_module_names": [],
+        "frozen_package_names": [],
+        "stdlib_module_names": ["sys", "importlib"],
+        "extension_suffixes": [".so"],
+        "meta_path_finders": [],
+        "pth_import_lines": []
+    })
+}
+
+/// The whole answer `judge` gives.
+fn judged(request: &Value) -> Value {
+    serde_json::from_str(&eess_seam::judge(&request.to_string())).unwrap()
+}
+
+/// The judged answer's line: red, naming the answer, where the request was not judged.
+fn said(request: &Value) -> Value {
+    let answer = judged(request);
+    let stdout = answer["stdout"]
+        .as_str()
+        .unwrap_or_else(|| panic!("not judged: {answer}"));
+    serde_json::from_str(stdout).unwrap()
+}
+
+/// Each file's answer, by its name.
+fn by_file(answer: &Value) -> serde_json::Map<String, Value> {
+    answer["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| (row["file"].as_str().unwrap().to_owned(), row.clone()))
+        .collect()
+}
+
+fn facts(dir: &Path, minor: u64, files: &[&str]) -> Value {
+    request(
+        "eess-py",
+        "facts",
+        Some(dir),
+        json!({ "environment": environment(minor), "files": files }),
+    )
+}
+
+/// Each answer a file can have: its facts, CPython's syntax error with its offset, a decline by its
+/// code (not UTF-8, nested too deeply, not read), each read as the Python the environment names.
+#[test]
+fn each_answer_a_file_can_have_is_given_by_name() {
+    let dir = scratch("py-files");
+    // A bracket never closed: a syntax error, its offset a byte offset in the source (here its end).
+    // Whether the message is CPython's is the parse cases' to say (`tests/parse_cases.rs`).
+    std::fs::write(dir.join("open.py"), "x = (1,\n").unwrap();
+    // A module's annotation: compiled where it is written on Python 3.12 (the name looked up as a
+    // name), from 3.14 on inside its `__annotate__` function (looked up as a global).
+    std::fs::write(dir.join("annotated.py"), "x: Foo = 1\n").unwrap();
+    std::fs::write(dir.join("latin.py"), b"x = '\xe9'\n").unwrap();
+    std::fs::copy(
+        conformance().join("cases/py-parse/nesting/inputs/worst-stack.py"),
+        dir.join("deep.py"),
+    )
+    .unwrap();
+    let files = [
+        "open.py",
+        "annotated.py",
+        "latin.py",
+        "deep.py",
+        "missing.py",
+    ];
+    let on_312 = by_file(&said(&facts(&dir, 12, &files)));
+    let syntax = &on_312["open.py"]["syntax"];
+    assert!(
+        syntax["message"].as_str().is_some_and(|m| !m.is_empty()),
+        "{syntax}"
+    );
+    assert_eq!(syntax["offset"], 8, "{syntax}");
+    assert_eq!(on_312["latin.py"]["declined"], "not-utf-8");
+    assert_eq!(on_312["deep.py"]["declined"], "nested-too-deeply");
+    assert_eq!(on_312["missing.py"]["declined"], "not-read");
+    // The Python the environment names is the one read.
+    let on_314 = by_file(&said(&facts(&dir, 14, &["annotated.py"])));
+    let lookup = |answer: &serde_json::Map<String, Value>| {
+        answer["annotated.py"]["facts"]["references"][0]["lookup"].clone()
+    };
+    assert_eq!(lookup(&on_312), "name", "{}", on_312["annotated.py"]);
+    assert_eq!(lookup(&on_314), "global", "{}", on_314["annotated.py"]);
+}
+
+/// A request missing what it needs is refused, naming what; a Python eess-py does not read is
+/// judged, and refused by name.
+#[test]
+fn a_request_missing_what_it_needs_is_refused_naming_it() {
+    let dir = scratch("py-refused");
+    let without = |key: &str| {
+        let mut environment = environment(12);
+        environment.as_object_mut().unwrap().remove(key);
+        environment
+    };
+    let version_info = |info: Value| {
+        let mut environment = environment(12);
+        environment["version_info"] = info;
+        environment
+    };
+    let cases = [
+        (json!({ "files": [] }), "facts", "`environment`"),
+        (
+            json!({ "environment": environment(12), "files": [] }),
+            "resolve",
+            "`roots`",
+        ),
+        (
+            json!({ "environment": without("version_info"), "files": [] }),
+            "facts",
+            "`version_info`",
+        ),
+        (
+            json!({ "environment": without("sys_path"), "files": [] }),
+            "facts",
+            "sys_path",
+        ),
+        (
+            json!({ "environment": version_info(json!([])), "files": [] }),
+            "facts",
+            "two numbers",
+        ),
+        (
+            json!({ "environment": version_info(json!(["3", "12"])), "files": [] }),
+            "facts",
+            "two numbers",
+        ),
+    ];
+    for (body, op, named) in cases {
+        let answer = judged(&request("eess-py", op, Some(&dir), body.clone()));
+        assert_eq!(answer["declined"], "operation-not-read", "{body}: {answer}");
+        assert!(
+            answer["detail"]
+                .as_str()
+                .unwrap_or_default()
+                .contains(named),
+            "{body}: {answer} does not name {named}"
+        );
+    }
+    let mut old = environment(11);
+    old["version_info"] = json!([3, 11, 9]);
+    let refused = said(&request(
+        "eess-py",
+        "facts",
+        Some(&dir),
+        json!({ "environment": old, "files": [] }),
+    ));
+    assert_eq!(refused["judged"], true, "{refused}");
+    assert!(
+        refused["refused"].as_str().unwrap().contains("Python 3.11"),
+        "{refused}"
+    );
+}
+
+/// `value` with each path made relative to `tree`, as the recorder writes them.
+fn relative(value: Value, tree: &Path) -> Value {
+    match value {
+        Value::String(text) => Value::String(
+            Path::new(&text)
+                .strip_prefix(tree)
+                .map_or(text.clone(), |path| path.to_string_lossy().into_owned()),
+        ),
+        Value::Array(items) => Value::Array(items.into_iter().map(|v| relative(v, tree)).collect()),
+        Value::Object(map) => Value::Object(
+            map.into_iter()
+                .map(|(key, v)| (key, relative(v, tree)))
+                .collect(),
+        ),
+        other => other,
+    }
+}
+
+/// The resolution fixture's recorded cases (`cases/py-resolve`), each Python's environment as the
+/// recorder read it, answer through `judge` as importlib's finders did, every field of every import;
+/// and an import by a computed name is listed.
+#[test]
+fn the_recorded_resolution_cases_answer_through_judge() {
+    let set = conformance().join("cases/py-resolve");
+    let doc: Value =
+        serde_json::from_str(&std::fs::read_to_string(set.join("cases.json")).unwrap()).unwrap();
+    let tree = set.join("fixture/tree").canonicalize().unwrap();
+    let files = doc["files"].clone();
+    let mut compared = 0;
+    for (name, recorded) in doc["answers"].as_object().unwrap() {
+        let minor: u64 = name.strip_prefix("3.").unwrap().parse().unwrap();
+        let mut environment = recorded["environment"].clone();
+        environment["version_info"] = json!([3, minor, 0]);
+        environment["sys_path"] = json!(["site", "site2"]);
+        environment["meta_path_finders"] = json!([]);
+        environment["pth_import_lines"] = json!([]);
+        let answer = said(&request(
+            "eess-py",
+            "resolve",
+            Some(&tree),
+            json!({
+                "environment": environment,
+                "roots": [{ "path": "root_a", "reason": "recorded" }, { "path": "root_b", "reason": "recorded" }],
+                "files": files,
+            }),
+        ));
+        let answered = by_file(&answer);
+        for file in files.as_array().unwrap() {
+            let file = file.as_str().unwrap();
+            let got: Vec<Value> = answered[file]["imports"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{file} · {name}: {}", answered[file]))
+                .iter()
+                .map(|import| {
+                    let mut row = json!({
+                        "line": import["line"],
+                        "level": import["level"],
+                        "import": import["import"],
+                        "name": import["name"],
+                    });
+                    let resolved = relative(import["resolved"].clone(), &tree);
+                    for (key, value) in resolved.as_object().unwrap() {
+                        row[key] = value.clone();
+                    }
+                    row
+                })
+                .collect();
+            let want: Vec<Value> = recorded["imports"][file]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|row| {
+                    let mut row = row.clone();
+                    row.as_object_mut().unwrap().remove("executing");
+                    row
+                })
+                .collect();
+            assert_eq!(got, want, "{file} · {name}");
+            compared += want.len();
+        }
+    }
+    assert!(compared > 200, "{compared} imports compared");
+    let dir = scratch("py-dynamic");
+    std::fs::write(
+        dir.join("m.py"),
+        "import importlib\nimportlib.import_module('x')\n",
+    )
+    .unwrap();
+    // A project's own `importlib`: the name a relative import binds is qualified by the module it
+    // resolves to, so this call imports by a computed name too.
+    std::fs::create_dir(dir.join("importlib")).unwrap();
+    std::fs::write(
+        dir.join("importlib/__init__.py"),
+        "from . import import_module\nimport_module('y')\n",
+    )
+    .unwrap();
+    let answer = said(&request(
+        "eess-py",
+        "resolve",
+        Some(&dir),
+        json!({
+            "environment": environment(12),
+            "roots": [{ "path": ".", "reason": "here" }],
+            "files": ["m.py", "importlib/__init__.py"],
+        }),
+    ));
+    let answered = by_file(&answer);
+    let m = &answered["m.py"];
+    assert_eq!(m["module"], "m", "{m}");
+    assert_eq!(m["package"], false, "{m}");
+    assert_eq!(
+        m["dynamic"],
+        json!([{ "line": 2, "col": 0, "callee": "importlib.import_module" }]),
+        "{m}"
+    );
+    let own = &answered["importlib/__init__.py"];
+    assert_eq!(own["module"], "importlib", "{own}");
+    assert_eq!(own["package"], true, "{own}");
+    assert_eq!(
+        own["dynamic"],
+        json!([{ "line": 2, "col": 0, "callee": "import_module" }]),
+        "{own}"
+    );
+}
+
+/// Set in the child run of the stack test.
+const SMALL_STACK: &str = "EESS_SEAM_PY_SMALL_STACK";
+/// What the child prints when its request was judged.
+const JUDGED: &str = "eess-py judged the deepest input on a 64 KiB caller";
+
+/// A request is judged on a stack of its own (spike 0687), whatever thread calls and whatever
+/// `RUST_MIN_STACK` says: this test binary is run again with `RUST_MIN_STACK` at 64 KiB, and there
+/// the deepest input the depth guard was measured on is judged from a thread that size. Without
+/// eess-py's own thread, or with that thread's size left to `RUST_MIN_STACK`, the child overflows
+/// its stack and aborts. In the child, this test is that judging.
+#[test]
+fn a_request_is_judged_on_its_own_stack_whatever_the_callers() {
+    let dir = scratch("py-stack");
+    if std::env::var_os(SMALL_STACK).is_some() {
+        std::fs::copy(
+            conformance().join("cases/py-parse/nesting/inputs/worst-stack.py"),
+            dir.join("deep.py"),
+        )
+        .unwrap();
+        // No size given: the thread takes `RUST_MIN_STACK`'s.
+        let answer = std::thread::spawn(move || said(&facts(&dir, 14, &["deep.py"])))
+            .join()
+            .unwrap();
+        assert_eq!(
+            answer["files"][0]["declined"], "nested-too-deeply",
+            "{answer}"
+        );
+        println!("{JUDGED}");
+        return;
+    }
+    let child = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "py::a_request_is_judged_on_its_own_stack_whatever_the_callers",
+            "--nocapture",
+            "--test-threads=1",
+        ])
+        .env(SMALL_STACK, "1")
+        .env("RUST_MIN_STACK", (64 << 10).to_string())
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&child.stdout);
+    assert!(
+        child.status.success() && stdout.contains(JUDGED),
+        "{}\n{stdout}\n{}",
+        child.status,
+        String::from_utf8_lossy(&child.stderr)
+    );
+}

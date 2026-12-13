@@ -171,11 +171,12 @@ fn version(environment: Option<&Value>) -> Result<Result<PyVersion, String>, Ref
         .and_then(Value::as_array)
         .ok_or_else(|| Refused::from("an environment with no `version_info`".to_owned()))?;
     let part = |at: usize| info.get(at).and_then(Value::as_u64);
-    let name = format!(
-        "{}.{}",
-        part(0).unwrap_or_default(),
-        part(1).unwrap_or_default()
-    );
+    let (Some(major), Some(minor)) = (part(0), part(1)) else {
+        return Err(Refused::from(
+            "an environment whose `version_info` does not start with two numbers".to_owned(),
+        ));
+    };
+    let name = format!("{major}.{minor}");
     Ok(PyVersion::ALL
         .into_iter()
         .find(|version| version.name() == name)

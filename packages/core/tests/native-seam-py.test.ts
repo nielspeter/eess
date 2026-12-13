@@ -47,20 +47,22 @@ function said(request: object): unknown {
   const answer: unknown = JSON.parse(
     judge(JSON.stringify({ version: 'eess-plan/1', dialect: 'eess-py', cwd: tree, ...request })),
   )
-  const stdout =
-    typeof answer === 'object' &&
-    answer !== null &&
-    'stdout' in answer &&
-    typeof answer.stdout === 'string'
-      ? answer.stdout
-      : 'null'
-  return JSON.parse(stdout)
+  if (
+    typeof answer !== 'object' ||
+    answer === null ||
+    !('stdout' in answer) ||
+    typeof answer.stdout !== 'string'
+  ) {
+    throw new Error(`not judged: ${JSON.stringify(answer)}`)
+  }
+  return JSON.parse(answer.stdout)
 }
 
 describe('eess-py through the binding (plan 0686, task 23)', () => {
-  it('answers a file’s facts and its imports’ resolution', () => {
+  it('answers the facts of a file and the resolution of its imports', () => {
     const facts = said({ op: 'facts', environment, files: ['root_a/app/core.py'] })
-    expect(JSON.stringify(facts)).toContain('"name":"VALUE"')
+    expect(facts).toHaveProperty(['files', 0, 'file'], 'root_a/app/core.py')
+    expect(facts).toHaveProperty(['files', 0, 'facts', 'variables', 0, 'name'], 'VALUE')
     const resolved = said({
       op: 'resolve',
       environment,
@@ -70,6 +72,10 @@ describe('eess-py through the binding (plan 0686, task 23)', () => {
       ],
       files: ['root_a/app/sub/leaf.py'],
     })
-    expect(JSON.stringify(resolved)).toContain('"module":"app.sub.sibling"')
+    expect(resolved).toHaveProperty(['files', 0, 'module'], 'app.sub.leaf')
+    expect(resolved).toHaveProperty(
+      ['files', 0, 'imports', 0, 'resolved', 'submodule', 'module'],
+      'app.sub.sibling',
+    )
   })
 })
