@@ -1014,9 +1014,13 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 - `variables`: `line`, `col`, `name`, `qualname`, `annotation`, `has_value`, `in_class`, each name an
   `=` or an annotated assignment binds at module level or in a class's scope (a class inside a
   function too); a target in parentheses (`(x): int = 1`) has no annotation, as CPython keeps none;
-- `calls`: `line`, `col`, `callee`, in source order;
-- `references`: `line`, `col`, `name`, `parts`, each name or dotted name loaded, taken whole, and
-  each augmented assignment's target (`os.environ |= …` reads `os.environ`), in source order;
+- `calls`: `line`, `col`, `callee`, `parts` (the callee's names when it is a dotted name), and its
+  resolution, in source order;
+- `references`: `line`, `col`, `name`, `parts`, and its resolution, each name or dotted name loaded,
+  taken whole, and each augmented assignment's target (`os.environ |= …` reads `os.environ`), in
+  source order; a call's or a reference's resolution (task 19) is the `scope` it is in (a path,
+  `top/outer/inner`), what its dotted name names (`qualified`) and why it is not resolved
+  (`declined`: `star-import`, `relative-import`, `imported-twice`, `instance-attribute`);
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as a dotted name's
   parts, or null), `body`, `raises`, `calls`, each `except` clause in source order;
 - `all`: `line`, `op`, `names`;
@@ -1031,7 +1035,7 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 import's, its name's `alias.lineno`) and a column (`col_offset`, bytes of UTF-8), a definition's
 qualname (the compiled code's `co_qualname`, compiled, never run) and `in_class` (`symtable` puts it
 in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), a scope's symbols and how each
-resolves (`symtable`), and a byte-order
+resolves (`symtable`), the scope a name is read in and where `symtable` resolves it, and a byte-order
 mark and a lone carriage return read as CPython reads them.
 
 **What is eess-py's classification** of CPython's tree, which the recorder writes as eess-py-native
@@ -1041,7 +1045,9 @@ annotation and type-parameter scopes folded into the scope around them, the name
 `.format`, `__class__`, `__classdict__`, left out); which names are references and which assignments are variables; a variable's qualname
 and whether it is a class field (`symtable` is asked only whether the class declares it global); a
 handler's body shape (a constant `return` as CPython's compiler folds one: a literal, a signed
-number, a tuple of constants), raising and calling; that an augmented assignment reads its target; the kinds of change of `__all__` (`other` for
+number, a tuple of constants), raising and calling; that an augmented assignment reads its target; a resolution's last step, what binds the first name
+in the scope `symtable` resolves it to (an import's origin, a local binding, a method's receiver, no
+binding), and its declines; the kinds of change of `__all__` (`other` for
 one eess-py does not read); and the `eess-exclude` comments.
 
 `known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is

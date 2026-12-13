@@ -774,6 +774,14 @@ Every expected answer is recorded from Python (The proof). By kind:
         written in on 3.12 and 3.13 and in hidden annotation scopes from 3.14. Every scope
         comparison agrees with CPython on the four versions: 132 facts comparisons, 8 known (task
         7's and task 8's), none for scopes.
+  - [x] Task 19: scopes, 3 of 3: each call and reference gains the scope it is in, and what its
+        dotted name names through the binding in scope (`qualified`): an import's origin and the
+        rest (`osp.join` is `os.path.join`), the name itself when nothing binds it, nothing for a
+        local binding, so a local `os = …` is not read as the import (rule 4); or a named decline:
+        `star-import`, `relative-import` (section C's), `imported-twice`, `instance-attribute`.
+        The first name is resolved by CPython's own table for the scope it is written in; the
+        last step, reading the import, is eess-py's, written in both. 140 facts comparisons,
+        each agreeing with CPython but the 8 known (task 7's and task 8's).
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

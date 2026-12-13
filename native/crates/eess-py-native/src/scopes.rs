@@ -20,7 +20,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     Comprehension, ExceptHandler, Expr, ExprContext, ExprGenerator, ExprLambda, ModModule,
-    Parameters, Pattern, Stmt, StmtAnnAssign, StmtClassDef, StmtFunctionDef, TypeParams,
+    Parameters, Pattern, Stmt, StmtAnnAssign, StmtClassDef, StmtFunctionDef, TypeParam, TypeParams,
 };
 use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextSize};
@@ -106,16 +106,53 @@ struct Node {
     /// The compiler's type-parameter scope of a generic function or class: it binds the type
     /// parameters and takes part in resolving names, and is folded away in the output.
     hidden: bool,
+    /// What each name its imports bind was imported from: `os` for `import os` and
+    /// `import os.path`, `os.path` for `import os.path as p`, `os.environ` for
+    /// `from os import environ`; `None` for a relative import.
+    imports: BTreeMap<String, Vec<Option<String>>>,
+    /// A module with a `*` import: a name it does not bind may come from it.
+    star: bool,
+    /// A method's first parameter (`self`, `cls`).
+    receiver: Option<String>,
+    /// Where each name is read or bound in it.
+    names: Vec<(TextSize, String)>,
+    /// Where each call is in it.
+    calls: Vec<TextSize>,
 }
 
-/// The scopes of `module`, read from `source`, as `version` reads it.
-pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> Scope {
+/// What a name in a call or a reference resolves to (plan 0686, task 19), through the scopes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Origin {
+    /// Imported, from this dotted name.
+    Import(String),
+    /// Bound by no scope of the module: a builtin, or a name that is not defined.
+    Unbound,
+    /// Bound otherwise than by an import: assigned, a parameter, a definition.
+    Local,
+    /// A method's first parameter: what its attributes are is not known here.
+    Receiver,
+    /// Not resolved, for this reason: `star-import`, `relative-import`, `imported-twice`.
+    Declined(&'static str),
+}
+
+/// Where calls and names are, by offset: the path of the scope each is in (`top/outer/inner`),
+/// and for a name what it resolves to.
+#[derive(Debug, Default)]
+pub(crate) struct Bindings {
+    pub names: BTreeMap<TextSize, (String, Origin)>,
+    pub calls: BTreeMap<TextSize, String>,
+}
+
+/// The scopes of `module`, read from `source`, as `version` reads it, and where its calls and
+/// names resolve.
+pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Scope, Bindings) {
     let mut walk = Walk {
         index: LineIndex::from_source_text(source),
         version,
         current: Node::new(ScopeKind::Module, "top".to_owned(), 0),
         globals: BTreeSet::new(),
         comprehensions: Vec::new(),
+        quiet: false,
     };
     walk.visit_body(&module.body);
     let mut module = walk.current;
@@ -125,7 +162,95 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> Scop
         module.mark(name, |u| u.declared_global = true);
     }
     analyze(&mut module, &BTreeSet::new());
-    scope(&module)
+    let mut bindings = Bindings::default();
+    resolve_all(&module, &mut Vec::new(), &mut bindings);
+    (scope(&module), bindings)
+}
+
+/// Resolves each name and places each call of `node` and of the scopes in it, `chain` being the
+/// scopes around `node`. A name or call in a hidden scope (an annotation from 3.14, a generic
+/// class's bases, a type alias's value) is placed in the nearest scope of the code around it, and
+/// resolved by that scope's table, as CPython's table for the scope it is written in has it.
+fn resolve_all<'n>(node: &'n Node, chain: &mut Vec<&'n Node>, bindings: &mut Bindings) {
+    chain.push(node);
+    let visible = chain
+        .iter()
+        .rposition(|scope| !scope.hidden)
+        .unwrap_or_default();
+    let place = chain.get(..=visible).unwrap_or_default();
+    let path = place
+        .iter()
+        .filter(|scope| !scope.hidden)
+        .map(|scope| scope.name.as_str())
+        .collect::<Vec<_>>()
+        .join("/");
+    for (at, name) in &node.names {
+        bindings
+            .names
+            .insert(*at, (path.clone(), resolve(name, place)));
+    }
+    for at in &node.calls {
+        bindings.calls.insert(*at, path.clone());
+    }
+    for child in &node.children {
+        resolve_all(child, chain, bindings);
+    }
+    chain.pop();
+}
+
+/// What `name`, read in the last scope of `chain`, resolves to.
+fn resolve(name: &str, chain: &[&Node]) -> Origin {
+    // The chain holds the module at least.
+    chain
+        .first()
+        .zip(chain.last())
+        .map_or(Origin::Unbound, |(module, here)| {
+            resolve_in(name, module, here, chain)
+        })
+}
+
+fn resolve_in(name: &str, module: &Node, here: &Node, chain: &[&Node]) -> Origin {
+    let binder = if here.kind == ScopeKind::Module {
+        Some(here)
+    } else {
+        match here.resolved.get(name) {
+            Some(Resolved::Local) => Some(here),
+            // The nearest function around that binds it; a class's names are not seen.
+            Some(Resolved::Free) => chain.iter().rev().skip(1).copied().find(|scope| {
+                scope.kind != ScopeKind::Class && scope.resolved.get(name) == Some(&Resolved::Local)
+            }),
+            _ => Some(module),
+        }
+    };
+    // A free name always has a function around that binds it.
+    binder.map_or(Origin::Local, |binder| bound_by(name, binder, module))
+}
+
+/// What `name` is, `binder` being the scope that binds it or the module.
+fn bound_by(name: &str, binder: &Node, module: &Node) -> Origin {
+    let used = binder.uses.get(name).copied().unwrap_or_default();
+    if !used.binds() {
+        return if module.star {
+            Origin::Declined("star-import")
+        } else {
+            Origin::Unbound
+        };
+    }
+    if used.imported && !used.assigned && !used.parameter {
+        let origins: BTreeSet<&Option<String>> =
+            binder.imports.get(name).into_iter().flatten().collect();
+        return match origins.into_iter().collect::<Vec<_>>().as_slice() {
+            [Some(origin)] => Origin::Import(origin.clone()),
+            origins if origins.iter().any(|origin| origin.is_none()) => {
+                Origin::Declined("relative-import")
+            }
+            _ => Origin::Declined("imported-twice"),
+        };
+    }
+    if used.parameter && binder.receiver.as_deref() == Some(name) {
+        return Origin::Receiver;
+    }
+    Origin::Local
 }
 
 impl Node {
@@ -139,6 +264,11 @@ impl Node {
             resolved: BTreeMap::new(),
             children: Vec::new(),
             hidden: false,
+            imports: BTreeMap::new(),
+            star: false,
+            receiver: None,
+            names: Vec::new(),
+            calls: Vec::new(),
         }
     }
 
@@ -156,6 +286,8 @@ struct Walk {
     globals: BTreeSet<String>,
     /// The names the list, set and dict comprehensions being walked bind, innermost last.
     comprehensions: Vec<BTreeSet<String>>,
+    /// Walking what CPython never evaluates: names are placed, and no scope uses them.
+    quiet: bool,
 }
 
 impl Walk {
@@ -231,6 +363,18 @@ impl Walk {
             for param in &params.type_params {
                 walk.mark(param.name().id.as_str(), |u| u.assigned = true);
             }
+            // Bounds and defaults are read in the type-parameter scope (lazily, in scopes of its
+            // own, which pass their free names through it the same).
+            for param in &params.type_params {
+                let (bound, default) = match param {
+                    TypeParam::TypeVar(var) => (var.bound.as_deref(), var.default.as_deref()),
+                    TypeParam::ParamSpec(spec) => (None, spec.default.as_deref()),
+                    TypeParam::TypeVarTuple(var) => (None, var.default.as_deref()),
+                };
+                for expr in bound.into_iter().chain(default) {
+                    walk.visit_expr(expr);
+                }
+            }
             inside(walk);
         });
     }
@@ -248,9 +392,18 @@ impl Walk {
         self.mark(function.name.id.as_str(), |u| u.assigned = true);
         let line = self.line(function.name.start());
         let name = function.name.id.to_string();
+        // A method's first parameter is its receiver.
+        let receiver = (self.current.kind == ScopeKind::Class)
+            .then(|| {
+                let parameters = &function.parameters;
+                parameters.posonlyargs.iter().chain(&parameters.args).next()
+            })
+            .flatten()
+            .map(|parameter| parameter.parameter.name.id.to_string());
         self.generic(function.type_params.as_deref(), &name, line, |walk| {
             walk.annotations(function);
             walk.enter(ScopeKind::Function, name.clone(), line, |walk| {
+                walk.current.receiver = receiver;
                 walk.parameters(&function.parameters);
                 walk.visit_body(&function.body);
             });
@@ -329,6 +482,14 @@ impl Walk {
         self.comprehensions.pop();
     }
 
+    fn import(&mut self, bound: &str, origin: Option<String>) {
+        self.current
+            .imports
+            .entry(bound.to_owned())
+            .or_default()
+            .push(origin);
+    }
+
     /// A name read: inside a comprehension, one it does not bind is a comprehension read.
     fn read(&mut self, id: &str) {
         let inside = !self.comprehensions.is_empty();
@@ -380,10 +541,15 @@ impl Walk {
             Expr::Name(_) => {}
             target => self.visit_expr(target),
         }
-        // In a function's body an annotation is never evaluated from 3.14.
+        // In a function's body an annotation is never evaluated from 3.14: no scope uses its
+        // names, which are still placed where they are written.
         let in_function = self.current.kind == ScopeKind::Function && !self.current.hidden;
         if self.reads_annotations() || !in_function {
             self.read_annotations(&[&assign.annotation]);
+        } else {
+            self.quiet = true;
+            self.visit_expr(&assign.annotation);
+            self.quiet = false;
         }
         if let Some(value) = assign.value.as_deref() {
             self.visit_expr(value);
@@ -516,19 +682,31 @@ impl<'a> Visitor<'a> for Walk {
             Stmt::ClassDef(class) => self.class(class),
             Stmt::Import(import) => {
                 for alias in &import.names {
-                    let bound = match &alias.asname {
-                        Some(asname) => asname.id.as_str(),
-                        None => alias.name.id.split('.').next().unwrap_or_default(),
+                    let dotted = alias.name.id.as_str();
+                    let (bound, origin) = match &alias.asname {
+                        Some(asname) => (asname.id.as_str(), dotted),
+                        None => {
+                            let first = dotted.split('.').next().unwrap_or_default();
+                            (first, first)
+                        }
                     };
                     self.mark(bound, |u| u.imported = true);
+                    self.import(bound, Some(origin.to_owned()));
                 }
             }
             Stmt::ImportFrom(from) => {
                 for alias in &from.names {
                     let bound = alias.asname.as_ref().unwrap_or(&alias.name).id.as_str();
-                    if bound != "*" {
-                        self.mark(bound, |u| u.imported = true);
+                    if bound == "*" {
+                        self.current.star |= self.current.kind == ScopeKind::Module;
+                        continue;
                     }
+                    self.mark(bound, |u| u.imported = true);
+                    let origin = match (&from.module, from.level) {
+                        (Some(module), 0) => Some(format!("{}.{}", module.id, alias.name.id)),
+                        _ => None,
+                    };
+                    self.import(bound, origin);
                 }
             }
             // Its name binds here; its value is read in the compiler's own scope for the alias
@@ -564,12 +742,20 @@ impl<'a> Visitor<'a> for Walk {
         match expr {
             Expr::Name(name) => {
                 let id = name.id.as_str();
+                self.current.names.push((name.start(), id.to_owned()));
+                if self.quiet {
+                    return;
+                }
                 // Stored or deleted binds; `Invalid` is only in a tree with errors, never read here.
                 if name.ctx == ExprContext::Load {
                     self.read(id);
                 } else {
                     self.mark(id, |u| u.assigned = true);
                 }
+            }
+            Expr::Call(call) => {
+                self.current.calls.push(call.start());
+                visitor::walk_expr(self, expr);
             }
             Expr::Lambda(lambda) => self.lambda(lambda),
             Expr::Generator(generator) => self.generator(generator),

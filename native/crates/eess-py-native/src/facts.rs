@@ -130,6 +130,28 @@ pub struct Call {
     pub col: usize,
     /// The callee as written: `print`, `self.x.y`, `a.b().c`.
     pub callee: String,
+    /// The callee's names when it is a dotted name (`["os", "getenv"]`), else `None`.
+    pub parts: Option<Vec<String>>,
+    #[serde(flatten)]
+    pub resolved: Resolution,
+}
+
+/// Where a call or a reference is, and what its dotted name names (plan 0686, task 19): its
+/// first name resolved through the scopes, as CPython's table for the scope it is written in has
+/// it, to what binds it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Resolution {
+    /// The path of the scope it is in: `top`, `top/outer/inner`.
+    pub scope: String,
+    /// What it names: the import's origin and the rest of the dotted name (`os.environ` for
+    /// `env` after `from os import environ as env`); the name itself when no scope binds it (a
+    /// builtin); `None` when a scope binds it otherwise than by an import (an assignment, a
+    /// parameter: a local rebinding is not the import), or when it is no dotted name.
+    pub qualified: Option<String>,
+    /// Why it is not resolved: `star-import` (no scope binds it and the module has a `*` import),
+    /// `relative-import` (task 22's resolution), `imported-twice` (from different places), or
+    /// `instance-attribute` (an attribute of a method's first parameter).
+    pub declined: Option<&'static str>,
 }
 
 /// A type parameter (PEP 695; plan 0686, task 16).
@@ -192,6 +214,8 @@ pub struct Reference {
     pub name: String,
     /// Its names, outermost first: `["os", "environ"]`, however it is written.
     pub parts: Vec<String>,
+    #[serde(flatten)]
+    pub resolved: Resolution,
 }
 
 /// An `except` clause (plan 0686, task 15), wherever it is.
@@ -297,7 +321,9 @@ pub struct Facts {
 /// The facts of `source`, parsed as `parsed` without errors, as `version` reads it
 /// (`crate::facts`).
 pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion) -> Facts {
+    let (scopes, bindings) = crate::scopes::read(source, parsed.syntax(), version);
     let mut collector = Collector {
+        bindings,
         source,
         index: LineIndex::from_source_text(source),
         tokens: parsed.tokens(),
@@ -311,7 +337,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             handlers: Vec::new(),
             all: Vec::new(),
             comments: Vec::new(),
-            scopes: crate::scopes::read(source, parsed.syntax(), version),
+            scopes,
         },
         type_checking: 0,
         try_import_error: 0,
@@ -339,6 +365,8 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
 }
 
 struct Collector<'a> {
+    /// Where the module's calls and names are, and what each name resolves to.
+    bindings: crate::scopes::Bindings,
     source: &'a str,
     index: LineIndex,
     tokens: &'a Tokens,
@@ -819,10 +847,15 @@ impl<'a> Visitor<'a> for Collector<'_> {
     fn visit_expr(&mut self, expr: &'a Expr) {
         if let Expr::Call(call) = expr {
             let start = call.start();
+            let parts = dotted_parts(&call.func);
+            let mut resolved = self.resolution(first_name_start(&call.func), parts.as_deref());
+            resolved.scope = self.bindings.calls.get(&start).cloned().unwrap_or_default();
             let call = Call {
                 line: self.line(start),
                 col: self.col(start),
                 callee: self.text(call.func.range()),
+                parts,
+                resolved,
             };
             self.facts.calls.push(call);
         }
@@ -836,16 +869,58 @@ impl<'a> Visitor<'a> for Collector<'_> {
 }
 
 impl Collector<'_> {
+    /// What the dotted name `parts`, whose first name is at `at`, resolves to.
+    fn resolution(&self, at: TextSize, parts: Option<&[String]>) -> Resolution {
+        use crate::scopes::Origin;
+        let Some((scope, origin)) = self.bindings.names.get(&at) else {
+            return Resolution {
+                scope: String::new(),
+                qualified: None,
+                declined: None,
+            };
+        };
+        let (qualified, declined) = match (origin, parts) {
+            (Origin::Import(from), Some([_, rest @ ..])) => {
+                let mut qualified = from.clone();
+                for part in rest {
+                    qualified.push('.');
+                    qualified.push_str(part);
+                }
+                (Some(qualified), None)
+            }
+            (Origin::Unbound, Some(parts)) => (Some(parts.join(".")), None),
+            (Origin::Receiver, Some([_, _, ..])) => (None, Some("instance-attribute")),
+            (Origin::Declined(reason), Some(_)) => (None, Some(*reason)),
+            _ => (None, None),
+        };
+        Resolution {
+            scope: scope.clone(),
+            qualified,
+            declined,
+        }
+    }
+
     /// `expr`, a dotted name, as a name the module reads.
     fn reference(&mut self, expr: &Expr) {
         let start = expr.start();
+        let parts = dotted_parts(expr).unwrap_or_default();
+        let resolved = self.resolution(first_name_start(expr), Some(&parts));
         let reference = Reference {
             line: self.line(start),
             col: self.col(start),
             name: self.text(expr.range()),
-            parts: dotted_parts(expr).unwrap_or_default(),
+            parts,
+            resolved,
         };
         self.facts.references.push(reference);
+    }
+}
+
+/// Where a dotted name's first name is: in `(os).environ`, after the parenthesis.
+fn first_name_start(expr: &Expr) -> TextSize {
+    match expr {
+        Expr::Attribute(attribute) => first_name_start(&attribute.value),
+        _ => expr.start(),
     }
 }
 

@@ -287,6 +287,48 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
             any("defs", &|d| params(d).iter().any(|p| !p["bound"].is_null())),
         ),
         (
+            "a name qualified through an import",
+            any("references", &|r| {
+                r["qualified"].is_string()
+                    && r["qualified"]
+                        != r["parts"]
+                            .as_array()
+                            .map(|p| {
+                                Value::from(
+                                    p.iter()
+                                        .filter_map(Value::as_str)
+                                        .collect::<Vec<_>>()
+                                        .join("."),
+                                )
+                            })
+                            .unwrap_or_default()
+            }),
+        ),
+        (
+            "a dotted name a local binding shadows",
+            any("references", &|r| {
+                r["parts"].as_array().is_some_and(|p| p.len() > 1)
+                    && r["qualified"].is_null()
+                    && r["declined"].is_null()
+            }),
+        ),
+        (
+            "a star-import decline",
+            any("references", &|r| r["declined"] == "star-import"),
+        ),
+        (
+            "a relative-import decline",
+            any("references", &|r| r["declined"] == "relative-import"),
+        ),
+        (
+            "an imported-twice decline",
+            any("references", &|r| r["declined"] == "imported-twice"),
+        ),
+        (
+            "an instance-attribute decline",
+            any("calls", &|c| c["declined"] == "instance-attribute"),
+        ),
+        (
             "a type parameter's default",
             any("defs", &|d| {
                 params(d).iter().any(|p| !p["default"].is_null())

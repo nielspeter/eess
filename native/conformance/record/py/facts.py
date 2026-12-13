@@ -99,7 +99,65 @@ def scope(table):
     }
 
 
-SCOPES = scope(symtable.symtable(source, path, "exec"))
+TOP = symtable.symtable(source, path, "exec")
+SCOPES = scope(TOP)
+LATE_NAMES = sys.version_info >= (3, 15)  # `<lambda>`, `<genexpr>` from 3.15
+
+
+def table_kind(table):
+    return getattr(table.get_type(), "value", table.get_type())
+
+
+def find_table(table, name, line, used):
+    # The scope of the code named `name` at `line` in `table`, through the compiler's own scopes.
+    for child in table.get_children():
+        kind = table_kind(child)
+        if kind in SCOPE_KINDS:
+            if child.get_name() == name and child.get_lineno() == line and child.get_id() not in used:
+                used.add(child.get_id())
+                return child
+        else:
+            found = find_table(child, name, line, used)
+            if found is not None:
+                return found
+    return None
+
+
+def lookup(table, name):
+    try:
+        return table.lookup(name)
+    except KeyError:
+        return None
+
+
+def statements(body):
+    # The statements of a scope's body, into its compound statements, not into what it defines.
+    for stmt in body:
+        yield stmt
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        for field in ("body", "orelse", "finalbody"):
+            yield from statements(getattr(stmt, field, []))
+        for clause in getattr(stmt, "handlers", []) + getattr(stmt, "cases", []):
+            yield from statements(clause.body)
+
+
+def import_origins(body, name):
+    origins = []
+    for stmt in statements(body):
+        if isinstance(stmt, ast.Import):
+            for alias in stmt.names:
+                first = alias.name.split(".")[0]
+                if (alias.asname or first) == name:
+                    origins.append(alias.name if alias.asname else first)
+        elif isinstance(stmt, ast.ImportFrom):
+            for alias in stmt.names:
+                if alias.name != "*" and (alias.asname or alias.name) == name:
+                    origins.append(f"{stmt.module}.{alias.name}" if stmt.level == 0 and stmt.module else None)
+    return origins
+
+
+STAR = any(isinstance(stmt, ast.ImportFrom) and any(a.name == "*" for a in stmt.names) for stmt in statements(tree.body))
 TYPE_IGNORES = {ignore.lineno for ignore in ast.parse(data, path, type_comments=True).type_ignores}
 
 
@@ -280,6 +338,9 @@ class Facts:
         self.classes = []
         # The kinds of the scopes around the statement, innermost last.
         self.kinds = []
+        # The scopes of the code around, innermost last: each one's table and its node.
+        self.tables = [(TOP, tree)]
+        self.used_tables = set()
         self.type_checking = self.import_error = self.function = 0
         self.scope = []
 
@@ -386,9 +447,72 @@ class Facts:
             self.children(stmt)
 
     def reference(self, node):
+        parts = dotted_parts(node)
         self.references.append({
-            "line": node.lineno, "col": node.col_offset, "name": segment(node), "parts": dotted_parts(node),
+            "line": node.lineno, "col": node.col_offset, "name": segment(node), "parts": parts,
+            **self.resolution(parts),
         })
+
+    def resolution(self, parts):
+        # What the dotted name `parts` names, its first name resolved by CPython's table for the
+        # scope it is in (task 19).
+        scope = "/".join(table.get_name() for table, _ in self.tables)
+        if not parts:
+            return {"scope": scope, "qualified": None, "declined": None}
+        origin = self.origin(parts[0])
+        qualified, declined = None, None
+        if origin[0] == "import":
+            qualified = ".".join([origin[1]] + parts[1:])
+        elif origin[0] == "unbound":
+            qualified = ".".join(parts)
+        elif origin[0] == "receiver" and len(parts) > 1:
+            declined = "instance-attribute"
+        elif origin[0] == "declined":
+            declined = origin[1]
+        return {"scope": scope, "qualified": qualified, "declined": declined}
+
+    def origin(self, name):
+        here, _ = self.tables[-1]
+        binder = None
+        if table_kind(here) == "module":
+            binder = self.tables[-1]
+        else:
+            symbol = lookup(here, name)
+            if symbol is not None and symbol.is_free():
+                for table, node in reversed(self.tables[:-1]):
+                    found = lookup(table, name)
+                    if table_kind(table) != "class" and found is not None and found.is_local():
+                        binder = (table, node)
+                        break
+                if binder is None:
+                    return ("local",)
+            elif symbol is not None and symbol.is_local():
+                binder = self.tables[-1]
+            else:
+                binder = self.tables[0]
+        table, node = binder
+        symbol = lookup(table, name)
+        if symbol is None or not (symbol.is_imported() or symbol.is_assigned() or symbol.is_parameter()):
+            return ("declined", "star-import") if STAR else ("unbound",)
+        if symbol.is_imported() and not symbol.is_assigned() and not symbol.is_parameter():
+            origins = set(import_origins(node.body, name))
+            if len(origins) == 1 and None not in origins:
+                return ("import", origins.pop())
+            if None in origins:
+                return ("declined", "relative-import")
+            return ("declined", "imported-twice")
+        if symbol.is_parameter() and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            index = [t for t, _ in self.tables].index(table)
+            first = (node.args.posonlyargs + node.args.args)[:1]
+            if index > 0 and table_kind(self.tables[index - 1][0]) == "class" and first and first[0].arg == name:
+                return ("receiver",)
+        return ("local",)
+
+    def enter(self, name, line, node, walk):
+        table = find_table(self.tables[-1][0], name, line, self.used_tables)
+        self.tables.append((table, node))
+        walk()
+        self.tables.pop()
 
     def params(self, args):
         positional = args.posonlyargs + args.args
@@ -427,7 +551,7 @@ class Facts:
         self.scope.append(stmt.name)
         self.kinds.append("function")
         self.function += 1
-        self.body(stmt.body)
+        self.enter(stmt.name, stmt.lineno, stmt, lambda: self.body(stmt.body))
         self.function -= 1
         self.kinds.pop()
         self.scope.pop()
@@ -455,7 +579,7 @@ class Facts:
         self.scope.append(stmt.name)
         self.classes.append((self.qualname(stmt), CLASS_TABLES[(stmt.name, stmt.lineno)]))
         self.kinds.append("class")
-        self.body(stmt.body)
+        self.enter(stmt.name, stmt.lineno, stmt, lambda: self.body(stmt.body))
         self.kinds.pop()
         self.classes.pop()
         self.scope.pop()
@@ -465,7 +589,28 @@ class Facts:
             self.stmt(node)
             return
         if isinstance(node, ast.Call):
-            self.calls.append({"line": node.lineno, "col": node.col_offset, "callee": segment(node.func)})
+            parts = dotted_parts(node.func)
+            self.calls.append({
+                "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
+                **self.resolution(parts),
+            })
+        if isinstance(node, ast.Lambda):
+            for default in node.args.defaults + [d for d in node.args.kw_defaults if d is not None]:
+                self.node(default)
+            self.enter("<lambda>" if LATE_NAMES else "lambda", node.lineno, node, lambda: self.node(node.body))
+            return
+        if isinstance(node, ast.GeneratorExp):
+            self.node(node.generators[0].iter)
+            def inside():
+                for at, clause in enumerate(node.generators):
+                    self.node(clause.target)
+                    if at > 0:
+                        self.node(clause.iter)
+                    for condition in clause.ifs:
+                        self.node(condition)
+                self.node(node.elt)
+            self.enter("<genexpr>" if LATE_NAMES else "genexpr", node.lineno, node, inside)
+            return
         if loaded_name(node):
             # A dotted name holds nothing else to read.
             self.reference(node)
