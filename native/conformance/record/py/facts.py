@@ -231,6 +231,18 @@ def mangle(name, private):
 
 
 def import_origins(body, name, private=None, global_too=True):
+    key = (id(body), name, private, global_too)
+    if key not in IMPORT_CACHE:
+        IMPORT_CACHE[key] = read_import_origins(body, name, private, global_too)
+    return list(IMPORT_CACHE[key])
+
+
+# Each scope's imports of a name, read once per file: a module's statements are walked for each
+# name, not for each read of it.
+IMPORT_CACHE = {}
+
+
+def read_import_origins(body, name, private, global_too):
     # What the imports in `body`, a scope's in the class `private`, bind `name` to, `name` as the
     # table holds it, each with its alias. An import under `global` or `nonlocal` binds another
     # scope's name, and is left to it.
@@ -252,13 +264,29 @@ def import_origins(body, name, private=None, global_too=True):
 
 
 def scope_bodies(node):
-    # The functions and classes defined in `node`'s body, at any depth, with the body each is in.
-    for child in ast.walk(node):
-        if child is not node and isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            yield child
+    # The functions and classes defined in `node`'s body, at any depth, read once per node.
+    if id(node) not in SCOPE_BODIES:
+        SCOPE_BODIES[id(node)] = [
+            child for child in ast.walk(node)
+            if child is not node and isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        ]
+    return SCOPE_BODIES[id(node)]
+
+
+SCOPE_BODIES = {}
 
 
 def nonlocal_import_origins(function, name):
+    key = (id(function), name)
+    if key not in NONLOCAL_CACHE:
+        NONLOCAL_CACHE[key] = read_nonlocal_import_origins(function, name)
+    return list(NONLOCAL_CACHE[key])
+
+
+NONLOCAL_CACHE = {}
+
+
+def read_nonlocal_import_origins(function, name):
     # The imports in functions inside `function` that declare `name` nonlocal, binding its name.
     found = []
     for inner in scope_bodies(function):
@@ -285,6 +313,15 @@ def origin_of(imported):
 
 
 def global_import_origins(name):
+    if name not in GLOBAL_CACHE:
+        GLOBAL_CACHE[name] = read_global_import_origins(name)
+    return list(GLOBAL_CACHE[name])
+
+
+GLOBAL_CACHE = {}
+
+
+def read_global_import_origins(name):
     # The imports that bind `name` in functions and classes that declare it global.
     found = []
     for scope in scope_bodies(tree):
@@ -298,8 +335,21 @@ STAR = any(isinstance(stmt, ast.ImportFrom) and any(a.name == "*" for a in stmt.
 TYPE_IGNORES = {ignore.lineno for ignore in ast.parse(data, path, type_comments=True).type_ignores}
 
 
+# The source's lines with their ends, split as `ast.get_source_segment` splits them (at `\n`, `\r`
+# and `\r\n` only), once: that function splits the whole source again on each call.
+LINES = io.StringIO(source, newline="").readlines()
+
+
 def segment(node):
-    return ast.get_source_segment(source, node)
+    # `ast.get_source_segment(source, node)`, over `LINES`: columns are bytes of UTF-8.
+    if getattr(node, "end_lineno", None) is None or getattr(node, "end_col_offset", None) is None:
+        return None
+    first, last = node.lineno - 1, node.end_lineno - 1
+    if first == last:
+        return LINES[first].encode()[node.col_offset:node.end_col_offset].decode()
+    head = LINES[first].encode()[node.col_offset:].decode()
+    tail = LINES[last].encode()[:node.end_col_offset].decode()
+    return "".join([head, *LINES[first + 1:last], tail])
 
 
 def is_name(expr, name):

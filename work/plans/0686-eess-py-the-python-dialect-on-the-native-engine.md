@@ -180,7 +180,7 @@ builder is its first Python output and tasks 53 to 55 are not written by hand an
 | `native/crates/eess-py-native/Cargo.toml`    | the patch list at its head, as eess-md-native lists `markdown`'s: `eess-py-native patch 1` standalone manifests, `2` `get-size2` removed (finding 4133), `3` the stack guard (finding 4126), each marked in the source                                                                                                         |
 | `native/crates/eess-seam/`                   | a `py` feature in `default`, the `eess-py` dialect in the request dispatch and in `version()`                                                                                                                                                                                                                                  |
 | `native/conformance/eess-plan-1.schema.json` | `eess-py` in the dialect list and its request (`project`, `files`, `environment`, `roots`, `rules`); additive, so no new plan version (the schema's own rule)                                                                                                                                                                  |
-| `native/conformance/record/py/`              | the recorders, in Python: `parse.py`, `facts.py`, `scopes.py`, `resolve.py`, `resolve_exec.py`, `rules.py` (the reference evaluator), and `wide.sh`                                                                                                                                                                            |
+| `native/conformance/record/py/`              | the recorders, in Python: `parse.py`, `facts.py`, `scopes.py`, `resolve.py`, `resolve_exec.py`, `rules.py` (the reference evaluator), and `wide.py`                                                                                                                                                                            |
 | `native/conformance/cases/py-*/`             | the recorded cases and the committed corpus they were recorded on (below)                                                                                                                                                                                                                                                      |
 | `native/crates/eess-seam-python/`            | becomes the `eess-binding` distribution: a maturin mixed project, the loader (today's `load.py`) as `python/eess_binding/__init__.py`, the extension as `eess_binding._native`; a second `pyproject` builds the `py3-none-any` wheel from the same loader                                                                      |
 | `packages/py/`                               | `eess-py`, pure Python: `pyproject.toml` (hatchling, `requires-python >=3.12`), `src/eess_py/` (the builder, `_environment.py`, `_roots.py`, the terminals, the command line), `py.typed`, `tests/`, `README.md`, `CHANGELOG.md`, `LICENSE`, and a `package.json` (below)                                                      |
@@ -234,8 +234,11 @@ past the top). The runners replay these under `cargo test` as every dialect's do
 `known-differences.json` ratchet whose every entry names its record.
 
 **The wide comparison** is the spike's, kept live: FastAPI 0.165.0, pydantic 2.14.4, Django 6.1.3,
-attrs 26.1.0 and all of Ruff 0.17.6's fixtures, cloned at pinned commits, each with its own venv
-(`uv sync`), recorded with CPython 3.12.15 and 3.15.0 and compared with native in the same job: the
+attrs 26.1.0, all of Ruff 0.17.6's test resources, and, added on the owner's word on 2026-12-13,
+LangChain at `langchain-core==1.9.4` (its `libs/`: optional dependencies behind `ImportError` and
+`TYPE_CHECKING`, modules that import on first use through `__getattr__`, a monorepo of packages),
+cloned at pinned commits, each with its own venv (`uv sync`, from task 28, which is the first to
+need one), recorded with CPython 3.12.15 and 3.15.0 and compared with native in the same job: the
 floor reads annotations otherwise than 3.14 on, which one version alone would not see (the
 architecture review of tasks 17–19). It is too large to
 commit (the recorded facts of Django alone are 26 MB), and recording it costs about two minutes.
@@ -256,7 +259,7 @@ smoke jobs under a minute).
 | `native-test (py)`                   | `native`         | a fourth matrix group, `cargo test -p eess-py-native`: the parse, fact, scope, resolution and rule cases (no stock checkout needed)                                                                                      | 4 to 6 min                             |
 | `native-lint`, `coverage`            | `native`         | unchanged; the new crate joins clippy, the quality ratchet, cargo-deny, the notices check and the coverage baseline                                                                                                      | + about 1 min each                     |
 | `py-tests (3.12)`, `py-tests (3.15)` | `native` or `py` | `eess-binding` built for linux-x64 (`binding-quick`), `eess-py` installed beside it, pytest over `packages/py/tests` (builder, plan schema, environment, roots against pytest, terminals, command line), mypy `--strict` | 6 to 8 min each                        |
-| `py-wide`                            | `py`             | the wide comparison: validity, facts and both resolution oracles over the five pinned corpora                                                                                                                            | 10 to 15 min (clones and venvs cached) |
+| `py-wide`                            | `py`             | the wide comparison: validity, facts and both resolution oracles over the six pinned corpora                                                                                                                             | 10 to 15 min (clones and venvs cached) |
 | `py-no-node`                         | `native` or `py` | no Node on the image: the wheels installed from files into a venv; a Markdown, a Gherkin and a Mermaid rule in Python, and eess-py's dogfood rule, judged; fails if `node` is found                                      | 6 to 8 min                             |
 | `native-platforms` build             | `native`         | as today, plus the `py3-none-any` `eess-binding` wheel and the `eess-py` wheel (built once, on linux-x64)                                                                                                                | + about 1 min                          |
 | `native-platforms` smoke             | `native`         | as today, plus `eess-py` and the platform's `eess-binding` wheel installed from files into a clean venv on Python 3.12 and 3.15, one rule judged; the fallback wheel installed and its refusal read                      | + under 1 min each                     |
@@ -464,8 +467,8 @@ before task 58.
 | 17  | scopes, 1 of 3: module, class and function bindings; a class body's names hidden from its methods                                                                                                                                                                                                                      | recorded from `symtable`                                                                                                                         |
 | 18  | scopes, 2 of 3: `global`, `nonlocal`, comprehensions, `lambda`, annotation scopes                                                                                                                                                                                                                                      | recorded from `symtable`                                                                                                                         |
 | 19  | scopes, 3 of 3: a call's and a reference's qualified name through the binding CPython's compiled code reads ([spike 0693](../spikes/0693-how-eess-py-proves-what-a-name-resolves-to.md)); a `*` import, a relative `from` (task 24 fills it) and a name imported twice declined by name; a call's span left to task 43 | rule 4 reads an import as the import whatever else binds the name, and a local alone as none; each lookup and decline has a case on each version |
-| 20  | the wide comparison script (`record/py/wide.sh`): clones at pinned commits, venvs, CPython 3.12.15 and 3.15.0, compare                                                                                                                                                                                                 | runs locally in about four minutes                                                                                                               |
-| 21  | its first green run over the five corpora                                                                                                                                                                                                                                                                              | the spike's 8,636 files and 448,059 facts agree again, now with the new facts too                                                                |
+| 20  | the wide comparison script (`record/py/wide.py`, with the native example `examples/wide.rs`): clones at pinned commits, CPython 3.12.15 and 3.15.0, compare; the venvs come with task 28, the first to need one                                                                                                        | runs locally in about a minute and a half                                                                                                        |
+| 21  | its first green run over the six corpora                                                                                                                                                                                                                                                                               | the spike's 8,636 files and 448,059 facts agree again, now with the new facts too                                                                |
 
 ### C. Resolution (8 tasks; finding 4125 estimated 3 to 4 days)
 
@@ -805,6 +808,16 @@ Every expected answer is recorded from Python (The proof). By kind:
         The resolution policy is one file, `src/scopes/names.rs`. 184 facts comparisons, each
         agreeing with CPython but the 9 known; the sabotage matrix
         (`crates/eess-py-native/tests/sabotage.py`, about a minute) has 52 rows, each red.
+  - [x] Task 20: the wide comparison (`record/py/wide.py`): six projects cloned at pinned
+        commits (`clone` checks each commit), each `.py` and `.pyi` file recorded by the facts
+        oracle in one process per CPU and read by the native example `examples/wide.rs`, compared
+        as the cases runner compares. 10,405 files and about 1.43 million facts a version, in 81 s
+        for 3.12.15 and 3.15.0 together. Recording it showed the recorder quadratic on large files
+        (`ast.get_source_segment` splits the source on each call; the imports were walked for each
+        read): now linear, the committed cases unchanged. Its first run, task 21's to make green:
+        9,436 files agree on 3.12 and 9,521 on 3.15, 356 refused by both; the rest are compile-time
+        errors eess-py reads ([bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md)), 286 files whose scopes differ, the recorder failing on
+        about 28, and a few lookups and a qualname.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
