@@ -960,7 +960,8 @@ Every expected answer is recorded from Python (The proof). By kind:
         has not run in CI: no pull request exists from `eess-py` before the one merge. The library's growth, measured
         on linux-x64 in the `binding` profile: 18,488,264 bytes without eess-py, 20,164,680 with
         it (+1.68 MB, +9.1 %; under `gzip -9`, 7,692,107 to 8,469,827, +10.1 %), every adopter's
-        download, eess-py used or not; in the changeset, for the owner to weigh.
+        download, eess-py used or not; in the changeset. The owner accepted it (2026-12-13): eess-py
+        stays in the default build.
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
