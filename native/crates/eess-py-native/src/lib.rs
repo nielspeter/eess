@@ -9,6 +9,7 @@
 
 mod checks;
 pub mod facts;
+pub mod resolve;
 pub mod scopes;
 
 use ruff_python_ast::{ModModule, PySourceType};

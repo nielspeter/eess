@@ -1,7 +1,8 @@
 """The sabotage matrix of eess-py's scopes and names (plan 0686, tasks 17 to 19; spike 0693).
 
-Each row breaks one rule of `src/scopes.rs` or `src/scopes/names.rs` by one text replacement, and
-the facts cases (`tests/facts_cases.rs`) must go red under it: a row that stays green names a rule
+Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs` or `src/resolve.rs` by one text
+replacement, and the facts and resolution cases (`tests/facts_cases.rs`, `tests/resolve_cases.rs`,
+`tests/resolve_limits.rs`) must go red under it: a row that stays green names a rule
 no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -28,6 +29,7 @@ NATIVE = pathlib.Path(__file__).resolve().parents[3]
 CRATE = "crates/eess-py-native"
 SCOPES = f"{CRATE}/src/scopes.rs"
 NAMES = f"{CRATE}/src/scopes/names.rs"
+RESOLVE = f"{CRATE}/src/resolve.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
@@ -107,6 +109,23 @@ ROWS = [
     ("a class's fallback reads only an import", NAMES, "                fallen => fallen,", "                fallen @ (Origin::Import(_), _) => fallen,\n                _ => (Origin::Local, Vec::new()),"),
     ("a rebinding read as a local", NAMES, "            [] if node.uses.get(name).is_some_and(|used| used.binds()) => Origin::Local,", "            _ if node.uses.get(name).is_some_and(|used| used.assigned) => Origin::Local,\n            [] if node.uses.get(name).is_some_and(|used| used.binds()) => Origin::Local,"),
     ("a `*` import read as no binding", NAMES, "            [] if module.star => Origin::Declined(\"star-import\"),", ""),
+    # Resolution (task 24): importlib's finders over the host's data.
+    ("no built-in importer", RESOLVE, "if !name.contains('.') && self.environment.builtin_module_names.contains(name) {", "if false {"),
+    ("no frozen importer", RESOLVE, "        if let Some(frozen) = self.frozen(name) {", "        if let Some(frozen) = self.frozen(name).filter(|_| false) {"),
+    ("no standard library by name", RESOLVE, "            Found::NotFound if self.environment.stdlib_module_names.contains(top) => Found::Stdlib,", "            Found::NotFound if false => Found::Stdlib,"),
+    ("sys.path before the roots", RESOLVE, "                self.search(name, roots.chain(path))", "                self.search(name, path.chain(roots))"),
+    ("a module before a package", RESOLVE, "                if let Some(init) = init {", "                if let Some(init) = init.filter(|_| false) {"),
+    ("a folder before a module beside it", RESOLVE, "                .find(|file| listing.files.contains(file));", "                .find(|file| listing.files.contains(file) && !is_folder);"),
+    ("no namespace package", RESOLVE, "        if portions.is_empty() {", "        if true {"),
+    ("compiled code before source", RESOLVE, '            .chain([".py", ".pyc"])', '            .chain([".pyc", ".py"])'),
+    ("no extension modules", RESOLVE, "            .map(String::as_str)\n            .chain(", "            .map(String::as_str)\n            .filter(|_| false)\n            .chain("),
+    ("a module's own name its package", RESOLVE, "            parts.pop();\n        }\n        for _ in 1..level {", "        }\n        for _ in 1..level {"),
+    ("one level too few", RESOLVE, "        for _ in 1..level {", "        for _ in 2..level {"),
+    ("a submodule only a file", RESOLVE, "                Found::File { .. } | Found::Namespace { .. } | Found::Frozen", "                Found::File { .. }"),
+    ("a frozen submodule unread", RESOLVE, "            let found = match self.frozen(&full) {", "            let found = match None {"),
+    ("a frozen name a submodule of a module", RESOLVE, "                Some(frozen) if frozen_package || locations(&found).is_some() => frozen,", "                Some(frozen) => frozen,"),
+    ("a relative from-import names its module", RESOLVE, '(ImportKind::From, Some(name)) => format!("{module}.{name}"),', '(ImportKind::From, Some(_)) => module.to_owned(),'),
+    ("two relative origins not declined", RESOLVE, '            _ => resolution.declined = Some("imported-twice"),', '            _ => {}'),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
 ]
 
@@ -116,14 +135,14 @@ def copy_tree(into: pathlib.Path) -> None:
     # than the last run's sabotaged build in the target folder, and Cargo would take that build.
     for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
         shutil.copy(NATIVE / name, into / name)
-    for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts"):
+    for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts", "conformance/cases/py-resolve"):
         shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy)
 
 
 def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     return subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-py-native", "--test", "facts_cases"],
+        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-py-native", "--test", "facts_cases", "--test", "resolve_cases", "--test", "resolve_limits"],
         cwd=tree, env=env, capture_output=True, text=True,
     )
 
@@ -141,7 +160,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="eess-py-sabotage-") as tmp:
         tree = pathlib.Path(tmp)
         copy_tree(tree)
-        originals = {path: (tree / path).read_text() for path in {SCOPES, NAMES}}
+        originals = {path: (tree / path).read_text() for path in {SCOPES, NAMES, RESOLVE}}
         for what, path, old, _ in rows:
             if originals[path].count(old) != 1:
                 print(f"row does not apply once: {what}", file=sys.stderr)

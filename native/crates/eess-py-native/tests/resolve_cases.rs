@@ -1,0 +1,193 @@
+//! The resolution cases (plan 0686, tasks 24 to 26): the imports of the resolution fixture
+//! (`conformance/cases/py-resolve/fixture`), as importlib's finders find them without running
+//! anything on CPython 3.12 to 3.15 (`conformance/cases/py-resolve/cases.json`, recorded by
+//! `conformance/record/py/resolve.py`), replayed through eess-py-native's own import facts and its
+//! resolver, over each version's recorded environment. Every import is compared whole: the module
+//! it names, what that is found as, where, and for `from m import x` whether `x` is a submodule.
+#![expect(
+    clippy::unwrap_used,
+    reason = "an integration test: it stops on what it cannot read"
+)]
+
+use std::path::{Path, PathBuf};
+
+use eess_py_native::facts;
+use eess_py_native::resolve::{Environment, Resolver, Root, qualify_relative};
+use serde_json::{Value, json};
+
+#[expect(
+    dead_code,
+    reason = "shared with the other runners; this one reads no inputs folder"
+)]
+mod common;
+use common::{Kind, STACK, json_file, version};
+
+const RESOLVE: Kind = Kind {
+    folder: "py-resolve",
+    recorder: "record/py/resolve.py",
+};
+
+fn set() -> PathBuf {
+    RESOLVE.set("")
+}
+
+/// Each version's recorded environment, the fixture's roots and its one `sys.path` entry.
+fn resolver(tree: &Path, environment: &Value) -> Resolver {
+    let names = |key: &str| {
+        environment[key]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|name| name.as_str().unwrap().to_owned())
+            .collect()
+    };
+    Resolver::new(
+        Environment {
+            sys_path: vec![tree.join("site")],
+            builtin_module_names: names("builtin_module_names"),
+            frozen_module_names: names("frozen_module_names"),
+            frozen_package_names: names("frozen_package_names"),
+            stdlib_module_names: names("stdlib_module_names"),
+            extension_suffixes: names("extension_suffixes").into_iter().collect(),
+        },
+        ["root_a", "root_b"]
+            .into_iter()
+            .map(|root| Root {
+                path: tree.join(root),
+                reason: "the fixture's".to_owned(),
+            })
+            .collect(),
+    )
+}
+
+/// `value` with each path made relative to `tree`, as the recorder writes them.
+fn relative(value: Value, tree: &Path) -> Value {
+    match value {
+        Value::String(text) => Value::String(
+            Path::new(&text)
+                .strip_prefix(tree)
+                .map_or(text.clone(), |path| path.to_string_lossy().into_owned()),
+        ),
+        Value::Array(items) => Value::Array(items.into_iter().map(|v| relative(v, tree)).collect()),
+        Value::Object(map) => Value::Object(
+            map.into_iter()
+                .map(|(key, v)| (key, relative(v, tree)))
+                .collect(),
+        ),
+        other => other,
+    }
+}
+
+#[test]
+fn the_resolution_cases_answer_as_importlib_does() {
+    let doc = json_file(&set().join("cases.json"));
+    let tree = set().join("fixture/tree").canonicalize().unwrap();
+    let files: Vec<String> = doc["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|file| file.as_str().unwrap().to_owned())
+        .collect();
+    let (mut failures, mut compared, mut relative_names, mut twice) = (Vec::new(), 0, 0, 0);
+    for (name, answer) in doc["answers"].as_object().unwrap() {
+        let resolver = resolver(&tree, &answer["environment"]);
+        for file in &files {
+            let path = tree.join(file);
+            let source = std::fs::read_to_string(&path).unwrap();
+            let read_as = version(name);
+            let mut read = std::thread::Builder::new()
+                .stack_size(STACK)
+                .spawn(move || facts(&source, read_as).unwrap())
+                .unwrap()
+                .join()
+                .unwrap();
+            let resolutions: Vec<_> = read
+                .imports
+                .iter()
+                .map(|import| {
+                    resolver.resolve_import(
+                        &path,
+                        import.level,
+                        import.module.as_deref(),
+                        import.name.as_deref(),
+                    )
+                })
+                .collect();
+            let got: Vec<Value> = read
+                .imports
+                .iter()
+                .zip(&resolutions)
+                .map(|(import, resolved)| {
+                    let mut row = json!({
+                        "line": import.line,
+                        "level": import.level,
+                        "import": import.module,
+                        "name": import.name,
+                    });
+                    let resolved = relative(serde_json::to_value(resolved).unwrap(), &tree);
+                    for (key, value) in resolved.as_object().unwrap() {
+                        row[key] = value.clone();
+                    }
+                    row
+                })
+                .collect();
+            let want = answer["imports"][file].as_array().unwrap();
+            assert_eq!(want.len(), got.len(), "{file} · {name}: the imports read");
+            // A name a relative import binds is qualified by the module importlib resolved it to.
+            qualify_relative(&mut read, &resolutions);
+            for reference in &read.references {
+                // Bound by two imports, one relative, naming different modules: declined.
+                if reference.resolved.imports.len() > 1 {
+                    twice += 1;
+                    if reference.resolved.declined != Some("imported-twice") {
+                        failures.push(format!(
+                            "  {file} · {name}: {} bound twice, declined {:?}",
+                            reference.name, reference.resolved.declined
+                        ));
+                    }
+                    continue;
+                }
+                let Some(&[at]) = Some(reference.resolved.imports.as_slice()) else {
+                    continue;
+                };
+                if want[at]["level"] == 0 {
+                    continue;
+                }
+                relative_names += 1;
+                let expected = want[at]["module"].as_str().map(|module| {
+                    std::iter::once(format!("{module}.{}", want[at]["name"].as_str().unwrap()))
+                        .chain(reference.parts.iter().skip(1).cloned())
+                        .collect::<Vec<_>>()
+                        .join(".")
+                });
+                if reference.resolved.qualified != expected {
+                    failures.push(format!(
+                        "  {file} · {name}: {} qualified {:?}, resolved as {expected:?}",
+                        reference.name, reference.resolved.qualified
+                    ));
+                }
+            }
+            for (want, got) in want.iter().zip(&got) {
+                compared += 1;
+                if want != got {
+                    failures.push(format!(
+                        "  {file} · {name}: CPython {want}\n      native  {got}"
+                    ));
+                }
+            }
+        }
+    }
+    eprintln!(
+        "py-resolve: {compared} imports compared, {relative_names} names a relative import binds, {twice} bound twice"
+    );
+    assert!(
+        compared > 0 && relative_names > 0 && twice > 0,
+        "nothing compared"
+    );
+    assert!(
+        failures.is_empty(),
+        "{} of {compared} differ from importlib:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}

@@ -1079,3 +1079,36 @@ one eess-py does not read); and the `eess-exclude` comments.
 known to give otherwise, with its cause. The set `facts`, replayed by
 `crates/eess-py-native/tests/facts_cases.rs`, reaches each kind of fact, context, change and
 comment, which the runner checks.
+
+# Python import resolution — schema `eess-py-resolve/1`
+
+`cases/py-resolve/cases.json`, recorded by `record/py/resolve.py` (plan 0686, tasks 24 to 26;
+[ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clauses 3 and 4), on
+each CPython eess-py claims: which module each import of the fixture's files names, as importlib's
+finders find it without running anything. The fixture is `cases/py-resolve/fixture`: `tree/root_a`
+and `tree/root_b` are the roots, `tree/site` the only `sys.path` entry, and `files.json` the files
+whose imports are resolved. Each version's answer holds its `environment` (`builtin_module_names`,
+`frozen_module_names`, `frozen_package_names`, `stdlib_module_names`, `extension_suffixes`), so
+the cases replay with no interpreter, and its `imports`, by file, in source order: `line`, `level`,
+`import` (the module as written), `name` (`x` of `from m import x`, or null), `module` (absolute,
+null past the top-level package), `found` (`builtin`, `frozen`, `file` with its `path`, `package`
+and, for a top-level module, its `entry` (`root` or `path`) and `index`; `namespace` with its
+`portions`; `stdlib`; `not-found`) and `submodule` (for `from m import x`, `m.x` when it is a
+submodule, resolved the same way; null when `x` is an attribute). Paths are relative to the tree.
+
+**What is CPython's answer**, asked of it: the built-in and frozen importers' and
+`PathFinder._get_spec`'s spec for each module (its origin, its loader, its submodule locations),
+and the interpreter's names and suffixes.
+
+**What is eess-py's classification**, which the recorder writes as eess-py-native does, so the
+cases check that the two agree, not that the classification is right: a file's module name, by the
+longest root that holds it (pytest's reading, ADR-026 clause 2); a module no finder finds whose
+top-level name is the standard library's, `stdlib` (decision 1, clause 4); a submodule of
+`from m import x` sought only in a package (a frozen one's only among the frozen names).
+
+The runner, `crates/eess-py-native/tests/resolve_cases.rs`, reads each file's imports with
+eess-py-native's own facts and compares each import whole; it checks too that a name a relative
+import binds is qualified by the module importlib resolved (task 19's `relative-import`), and that a
+name two imports bind, one relative, naming different modules, is declined `imported-twice`. What
+the resolver reads otherwise than importlib can be asked (a file no root holds, a path entry that
+is a file) is pinned in `tests/resolve_limits.rs`.

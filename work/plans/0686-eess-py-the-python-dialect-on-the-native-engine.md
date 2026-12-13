@@ -845,7 +845,28 @@ Every expected answer is recorded from Python (The proof). By kind:
         files differ, 1,519 and 1,630 lookups in removed code not compared, every binding
         compared. The sabotage matrix copies with fresh timestamps (a copy keeping the sources'
         took the last row's build for its own): 69 rows, each red.
-- [ ] C. Resolution (tasks 22 to 29).
+- [ ] C. Resolution (tasks 22 to 29). Built in the order 24 to 27, then 22 and 23: the resolver
+      first, so the request carries what the resolver proves it needs, and the seam, which every
+      dialect shares, changes once.
+  - [x] Task 24: the resolver (`src/resolve.rs`), written from importlib's finders (the plan's
+        "ported" had no code to port: the spike's went with the lab): the built-in importer, the
+        frozen importer (a frozen package's submodules among the frozen names, by
+        `frozen_package_names`, the interpreter's `_imp.is_frozen_package`), and the path finder
+        over the roots then `sys.path`, each folder as `FileFinder` reads it (a package's
+        `__init__`, else a module, by the extension suffixes, `.py`, `.pyc`, else a namespace
+        portion), a submodule in its package's locations, the folders read once and kept. A file's
+        module by the longest root; a relative import from it; a path entry that is a file
+        declined (`zip-path-entry`). `qualify_relative` fills the qualified name of what a
+        relative import binds, which task 19 declined. Proven on the fixture
+        (`cases/py-resolve`, recorded by `record/py/resolve.py` with `PathFinder._get_spec`, the
+        plan's oracle: `find_spec` reads a namespace subpackage's parent from `sys.modules`): 180
+        imports on 3.12 to 3.15 agree, 20 relatively bound names qualified as importlib resolved
+        them, 4 bound twice declined; eess-py's own reading pinned in `tests/resolve_limits.rs`;
+        16 sabotage rows of the resolver, each red (85 in the matrix).
+  - [x] Task 25: the standard library by name, in the resolver (`stdlib`, only where no finder
+        finds the module): `os.path` (frozen on 3.12 and 3.13, by name from 3.14),
+        `collections.abc`, `json.decoder`, `msvcrt` on the fixture; `from os import path` and
+        `from collections import abc` stay a file question (an attribute: `os` is no package).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
