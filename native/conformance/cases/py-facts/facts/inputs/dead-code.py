@@ -40,3 +40,14 @@ def fused(a, os):
 def annotated(a, b):
     c: b = a + b
     return c
+
+
+evaluated: [j for j in range(2)] = []
+folded = [
+    0
+    for a in range(10)
+    if a or [1] or True
+]
+
+if __debug__:
+    debugging = os.getenv("DEBUG")

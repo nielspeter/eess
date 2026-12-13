@@ -63,3 +63,38 @@ class Annotated:
     a: list[lambda: 1]
     b: int = (lambda: 2)()
     c: list[lambda: 3] = (lambda: 4)()
+
+
+try:
+    def tried():
+        return 1
+except ValueError:
+    def handled():
+        return 2
+except TypeError:
+    def handled_too():
+        return 3
+else:
+    def otherwise():
+        return 4
+finally:
+    def lastly():
+        return 5
+    def lastly_too():
+        return 6
+
+
+class MoreAnnotated:
+    p: list[lambda: 5]
+    q: int = (lambda: 6)()
+    r: dict[lambda: 7, lambda: 8] = {}
+
+
+module_a: list[lambda: 1]
+
+
+def with_annotated_parameter(x: list[lambda: 2]):
+    return x
+
+
+module_b: list[lambda: 3]

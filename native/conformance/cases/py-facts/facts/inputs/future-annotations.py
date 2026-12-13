@@ -44,3 +44,10 @@ def class_local_future():
 
     T = 1
     return C, T
+
+
+import os
+
+
+class Paths:
+    x: os.PathLike

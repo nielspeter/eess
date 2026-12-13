@@ -171,11 +171,10 @@ fn replay(name: &str) {
 }
 
 /// CPython's answer without its lists of what it leaves no answer for, and `got` with CPython's
-/// answer there, so it is not compared: a name in code the compiler removed (after a `return`,
-/// under `if False:`) has no lookup and no binding of CPython's, as eess-py-native does not model
-/// what the compiler removes (spike 0693); a definition there, and a field of a class there, no
-/// qualname (null in CPython's answer); and where CPython cannot read a type comment, which
-/// comments are `type: ignore` is not its answer.
+/// answer there, so it is not compared: the lookup of a name in code the compiler removed (after a
+/// `return`, under `if False:`), as eess-py-native does not model what the compiler removes (spike
+/// 0693; its binding is compared); and whether a comment is `type: ignore` on a line whose type
+/// comment CPython cannot read (`type_ignores_unknown`: those lines, or `true` for all).
 fn without_removed(want: &Value, got: &mut Value) -> Value {
     let mut want = want.clone();
     let removed = want
@@ -190,29 +189,22 @@ fn without_removed(want: &Value, got: &mut Value) -> Value {
             .map_or(&mut [][..], Vec::as_mut_slice);
         for (mine, theirs) in mine.iter_mut().zip(theirs) {
             if places.contains(&json!([theirs["line"], theirs["col"]])) {
-                for field in ["lookup", "bound", "qualified", "declined", "imports"] {
-                    mine[field] = theirs[field].clone();
-                }
-            }
-        }
-    }
-    for list in ["defs", "variables"] {
-        let theirs = want[list].as_array().map_or(&[][..], Vec::as_slice);
-        let mine = got[list]
-            .as_array_mut()
-            .map_or(&mut [][..], Vec::as_mut_slice);
-        for (mine, theirs) in mine.iter_mut().zip(theirs) {
-            if theirs["qualname"].is_null() {
-                mine["qualname"] = Value::Null;
+                mine["lookup"] = theirs["lookup"].clone();
             }
         }
     }
     let unknown = want
         .as_object_mut()
-        .and_then(|answer| answer.remove("type_ignores_unknown"))
-        .is_some();
-    if unknown && let Some(comments) = got["comments"].as_array_mut() {
-        comments.retain(|comment| comment["kind"] != "type_ignore");
+        .and_then(|answer| answer.remove("type_ignores_unknown"));
+    if let Some(unknown) = unknown
+        && let Some(comments) = got["comments"].as_array_mut()
+    {
+        comments.retain(|comment| {
+            comment["kind"] != "type_ignore"
+                || unknown
+                    .as_array()
+                    .is_some_and(|lines| !lines.contains(&comment["line"]))
+        });
     }
     want
 }
@@ -672,4 +664,88 @@ fn every_recorded_set_is_replayed() {
 #[test]
 fn the_facts_cases_answer_as_cpython_does() {
     replay(SETS[0]);
+}
+
+/// What the comparison does not compare is pinned, case by case (the review of task 21): the
+/// places of removed code and the unreadable type comments of the cases written for them, and none
+/// in the cases whose every fact must be compared. A rule of the recorder that widens or narrows
+/// what it leaves out goes red here.
+#[test]
+fn what_the_comparison_leaves_out_is_pinned() {
+    let doc = json_file(&FACTS.set(SETS[0]).join("cases.json"));
+    let answer = |file: &str, version: &str| -> Value {
+        doc["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["file"] == file)
+            .map(|case| case["answers"][version].clone())
+            .unwrap_or_default()
+    };
+    let recorder_limits = json!([
+        [10, 30],
+        [10, 55],
+        [23, 11],
+        [24, 11],
+        [27, 10],
+        [28, 10],
+        [28, 11]
+    ]);
+    let dead_code = json!([
+        [7, 4],
+        [12, 4],
+        [18, 8],
+        [18, 18],
+        [22, 4],
+        [25, 4],
+        [28, 4],
+        [30, 26],
+        [31, 12],
+        [36, 23]
+    ]);
+    assert_eq!(
+        answer("recorder-limits.py", "3.12")["removed"],
+        recorder_limits
+    );
+    assert_eq!(answer("dead-code.py", "3.12")["removed"], dead_code);
+    assert_eq!(
+        answer("bad-type-comment.py", "3.12")["type_ignores_unknown"],
+        json!([3])
+    );
+    for version in ["3.12", "3.13", "3.14", "3.15"] {
+        for file in [
+            "future-annotations.py",
+            "future-annotation-lambdas.py",
+            "scope-body-annotation-scopes.py",
+            "resolution-lookups.py",
+        ] {
+            let answer = answer(file, version);
+            assert!(
+                answer["removed"].is_null() && answer["type_ignores_unknown"].is_null(),
+                "{file} · {version} leaves facts out of the comparison"
+            );
+        }
+    }
+}
+
+/// A name in removed code has its lookup left out of the comparison, and only that: its binding is
+/// compared.
+#[test]
+fn a_removed_names_binding_is_compared() {
+    let fact = |lookup: Value, qualified: &str| {
+        json!({ "line": 1, "col": 0, "lookup": lookup, "bound": "import", "qualified": qualified,
+            "declined": null, "imports": [0] })
+    };
+    let want =
+        json!({ "removed": [[1, 0]], "calls": [], "references": [fact(Value::Null, "os.getenv")] });
+    let mut got = json!({ "calls": [], "references": [fact(json!("global"), "os.getenv")] });
+    assert_eq!(
+        without_removed(&want, &mut got)["references"],
+        got["references"]
+    );
+    let mut wrong = json!({ "calls": [], "references": [fact(json!("global"), "os.environ")] });
+    assert_ne!(
+        without_removed(&want, &mut wrong)["references"],
+        wrong["references"]
+    );
 }

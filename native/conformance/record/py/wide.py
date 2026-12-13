@@ -4,7 +4,7 @@ real projects, pinned, against CPython's, read by the same oracle as the committ
 cache folder, `~/.cache/eess-py-wide` unless `--cache` says otherwise.
 
     python3 -I wide.py clone
-    python3 -I wide.py compare <python> [<python> ...]
+    python3 -I wide.py compare <python> [<python> ...] [--update]
 
 `clone` fetches each project at its pinned commit (a shallow clone; Ruff's resources only) and checks
 the commit. `compare` records CPython's answer for every `.py` and `.pyi` file on each interpreter,
@@ -12,7 +12,11 @@ in parallel, never running a file (`ast`, `symtable`, `compile`, `dis`, `tokeniz
 example (`cargo run --release --example wide`) on the same files for the interpreter's version;
 compares them as `tests/facts_cases.rs` does; and prints, per version, the files and facts compared
 and each kind of difference with a few examples, writing all of them to `report-<version>.json`.
-It exits non-zero when any file differs. `cargo` must be on the PATH.
+It checks each project's pinned commit first, prints what it does not compare because CPython
+leaves no answer, and holds each version's counts (files, facts, each kind, the known ones among
+them, and what is not compared) to `wide-expected.json`: any change is red until `--update` records
+it on purpose. It exits non-zero when any file differs or a count changed. `cargo` must be on the
+PATH.
 """
 
 import argparse
@@ -27,6 +31,8 @@ import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
+# Each version's counts, recorded (`compare --update`) and compared on every run.
+EXPECTED = HERE / "wide-expected.json"
 NATIVE = HERE.parents[2]
 
 # name: (repository, tag, commit, sparse paths or None)
@@ -149,21 +155,25 @@ def native(minor: str, paths: list[str]) -> dict:
 
 
 def without_removed(want: dict, got: dict) -> dict:
-    """As `tests/facts_cases.rs` compares: what CPython leaves no answer for is not compared."""
+    """As `tests/facts_cases.rs` compares: what CPython leaves no answer for is not compared, and
+    counted (`exempt`)."""
     want = dict(want)
     removed = {tuple(place) for place in want.pop("removed", [])}
     for name in ("calls", "references"):
         for mine, theirs in zip(got.get(name, []), want.get(name, [])):
             if (theirs["line"], theirs["col"]) in removed:
-                for field in ("lookup", "bound", "qualified", "declined", "imports"):
-                    mine[field] = theirs.get(field)
-    for name in ("defs", "variables"):
-        for mine, theirs in zip(got.get(name, []), want.get(name, [])):
-            if theirs.get("qualname", "") is None:
-                mine["qualname"] = None
-    if want.pop("type_ignores_unknown", False):
-        got["comments"] = [c for c in got.get("comments", []) if c["kind"] != "type_ignore"]
+                mine["lookup"] = theirs.get("lookup")
+                EXEMPT["lookups in removed code"] += 1
+    unknown = want.pop("type_ignores_unknown", None)
+    if unknown is not None:
+        lines = None if unknown is True else set(unknown)
+        kept = [c for c in got.get("comments", []) if c["kind"] != "type_ignore" or (lines is not None and c["line"] not in lines)]
+        EXEMPT["type: ignore comments CPython cannot read"] += len(got.get("comments", [])) - len(kept)
+        got["comments"] = kept
     return want
+
+
+EXEMPT = collections.Counter()
 
 
 def kind_of(want: dict, got: dict) -> tuple[str, str]:
@@ -190,9 +200,20 @@ def kind_of(want: dict, got: dict) -> tuple[str, str]:
     return "same", ""
 
 
-def compare(cache: pathlib.Path, pythons: list[str]) -> int:
+def check_pins(cache: pathlib.Path) -> None:
+    """Each project at its pinned commit: a cache at another one compares the wrong corpus."""
+    for name, (_, _, commit, _) in CORPORA.items():
+        head = subprocess.run(["git", "-C", str(cache / name), "rev-parse", "HEAD"],
+                              capture_output=True, text=True).stdout.strip()
+        if head != commit:
+            sys.exit(f"{name}: at {head or 'no commit'}, pinned at {commit}: run `wide.py clone`")
+
+
+def compare(cache: pathlib.Path, pythons: list[str], update: bool) -> int:
+    check_pins(cache)
     paths = files(cache)
     print(f"{len(paths)} files in {len(CORPORA)} projects")
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8")) if EXPECTED.exists() else {}
     failed = False
     for python in pythons:
         full = interpreter_version(python)
@@ -206,6 +227,7 @@ def compare(cache: pathlib.Path, pythons: list[str]) -> int:
         read = time.time() - started
         kinds = collections.defaultdict(list)
         facts = 0
+        EXEMPT.clear()
         for path in paths:
             want, got = cpython[path], ours[path]
             if not ({"error", "recorder error"} & set(want) or {"not read", "not utf-8"} & set(got)):
@@ -223,11 +245,26 @@ def compare(cache: pathlib.Path, pythons: list[str]) -> int:
             if kind not in ("same", "both refuse") and kind not in KNOWN:
                 for path, example in found[:3]:
                     print(f"            {pathlib.Path(path).relative_to(cache)}  {example}"[:300])
+        print("  not compared, as CPython leaves no answer:")
+        for what, count in sorted(EXEMPT.items()):
+            print(f"  {count:6}  {what}")
         report = cache / f"report-{minor}.json"
         report.write_text(json.dumps({k: [[str(pathlib.Path(p).relative_to(cache)), e] for p, e in v]
                                       for k, v in kinds.items() if k != "same"}, indent=1), encoding="utf-8")
         print(f"  {differ} files differ; every difference in {report}")
         failed |= differ > 0
+        # The ratchet: the files, each kind's count (the known ones among them) and what is not
+        # compared, as recorded; any change is red until `--update` records it on purpose.
+        counts = {"files": len(paths), "facts": facts, "kinds": {k: len(v) for k, v in sorted(kinds.items())},
+                  "not compared": dict(sorted(EXEMPT.items()))}
+        if update:
+            expected[minor] = counts
+        elif expected.get(minor) != counts:
+            print(f"  the counts differ from {EXPECTED.name}:\n    recorded {json.dumps(expected.get(minor))}\n    now      {json.dumps(counts)}")
+            failed = True
+    if update:
+        EXPECTED.write_text(json.dumps(expected, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"\n{EXPECTED.name} written")
     return 1 if failed else 0
 
 
@@ -236,13 +273,14 @@ def main() -> int:
     parser.add_argument("--cache", type=pathlib.Path, default=pathlib.Path.home() / ".cache" / "eess-py-wide")
     parser.add_argument("command", choices=["clone", "compare"])
     parser.add_argument("pythons", nargs="*")
+    parser.add_argument("--update", action="store_true", help="record the counts in wide-expected.json")
     args = parser.parse_args()
     if args.command == "clone":
         clone(args.cache)
         return 0
     if not args.pythons:
         parser.error("compare needs at least one interpreter")
-    return compare(args.cache, args.pythons)
+    return compare(args.cache, args.pythons, args.update)
 
 
 if __name__ == "__main__":

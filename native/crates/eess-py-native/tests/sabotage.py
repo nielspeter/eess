@@ -61,7 +61,18 @@ ROWS = [
     ("a try's parts in the tree's order on 3.12", SCOPES, "            Stmt::Try(stmt) if self.version == PyVersion::Py312 => {", "            Stmt::Try(stmt) if false => {"),
     ("a try's parts in 3.12's order on every version", SCOPES, "            Stmt::Try(stmt) if self.version == PyVersion::Py312 => {", "            Stmt::Try(stmt) => {"),
     ("an annotation scope for each annotation", SCOPES, "            } else if !walk.reads_annotations() && shared {", "            } else if false {"),
-    ("a scope for a lambda no table holds", SCOPES, "                if self.quiet =>", "                if false =>"),
+    ("a scope for a lambda no table holds", SCOPES, "                if self.no_scopes =>", "                if false =>"),
+    ("no scope dropped for a lambda in what no table holds", SCOPES, "            Expr::Lambda(_)\n            | Expr::Generator(_)", "            Expr::Generator(_)"),
+    ("no scope dropped for a generator there", SCOPES, "            | Expr::Generator(_)\n", ""),
+    ("no scope dropped for a list comprehension there", SCOPES, "            | Expr::ListComp(_)\n", ""),
+    ("no scope dropped for a set comprehension there", SCOPES, "            | Expr::SetComp(_)\n", ""),
+    ("no scope dropped for a dict comprehension there", SCOPES, "            | Expr::DictComp(_)\n", ""),
+    ("a parenthesized generator at the call's parenthesis", SCOPES, "                        && !generator.parenthesized", "                        && true"),
+    ("a function's annotations shared with the scope around", SCOPES, "self.read_annotations(&all, in_class, evaluated, false)", "self.read_annotations(&all, in_class, evaluated, true)"),
+    ("3.12's `finally` not walked", SCOPES, "                self.visit_body(&stmt.finalbody);\n            }\n            _ => visitor", "            }\n            _ => visitor"),
+    ("a scope's names quiet inside a quiet annotation", SCOPES, "        let quiet = std::mem::replace(&mut self.quiet, false);", "        let quiet = self.quiet;"),
+    ("a function body's annotation names entered", SCOPES, "                walk.quiet = true;\n", ""),
+    ("`__debug__` looked up", SCOPES, "evaluated: self.evaluated && id != \"__debug__\",", "evaluated: self.evaluated,"),
     # The walrus (`symtable_extend_namedexpr_scope`).
     ("a walrus binds in its comprehension", SCOPES, "            Some(scope) if scope.block == Block::Function => {", "            Some(scope) if false => {"),
     ("a module walrus binds in its comprehension", SCOPES, "            Some(scope) if scope.block == Block::Module => {", "            Some(scope) if false => {"),
@@ -101,10 +112,12 @@ ROWS = [
 
 
 def copy_tree(into: pathlib.Path) -> None:
+    # Fresh timestamps (`shutil.copy`, not `copy2`): a copy that kept the sources' would look older
+    # than the last run's sabotaged build in the target folder, and Cargo would take that build.
     for name in ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
-        shutil.copy2(NATIVE / name, into / name)
+        shutil.copy(NATIVE / name, into / name)
     for name in ("crates", "vendor", "conformance/replay", "conformance/cases/py-facts"):
-        shutil.copytree(NATIVE / name, into / name)
+        shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy)
 
 
 def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:

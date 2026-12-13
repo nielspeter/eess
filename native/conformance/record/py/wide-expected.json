@@ -1,0 +1,30 @@
+{
+ "3.12": {
+  "facts": 1436506,
+  "files": 10405,
+  "kinds": {
+   "CPython refuses, eess-py reads": 295,
+   "both refuse": 356,
+   "not UTF-8 (task 8)": 1,
+   "same": 9753
+  },
+  "not compared": {
+   "lookups in removed code": 1519,
+   "type: ignore comments CPython cannot read": 0
+  }
+ },
+ "3.15": {
+  "facts": 1441711,
+  "files": 10405,
+  "kinds": {
+   "CPython refuses, eess-py reads": 209,
+   "both refuse": 356,
+   "not UTF-8 (task 8)": 1,
+   "same": 9839
+  },
+  "not compared": {
+   "lookups in removed code": 1630,
+   "type: ignore comments CPython cannot read": 0
+  }
+ }
+}

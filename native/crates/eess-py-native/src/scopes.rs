@@ -164,6 +164,7 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Sco
         global_imports: BTreeMap::new(),
         evaluated: true,
         quiet: false,
+        no_scopes: false,
         private: None,
         mangled_only: None,
         walrus: false,
@@ -285,6 +286,9 @@ struct Walk {
     evaluated: bool,
     /// Walking what no scope's table holds: names are placed, and no scope uses them.
     quiet: bool,
+    /// Walking an annotation no table holds at all (under `from __future__ import annotations`):
+    /// a lambda or a comprehension in it has no scope either.
+    no_scopes: bool,
     /// The name of the class the walk is in, whose private names (`__x`) are mangled.
     private: Option<String>,
     /// In a generic class's type-parameter scope, the only names mangled: its type parameters.
@@ -339,7 +343,10 @@ impl Walk {
         node.can_see_class |= node.block == Block::Hidden && self.current.can_see_class;
         let parent = std::mem::replace(&mut self.current, node);
         self.outer.push(parent);
+        // A scope's own names are entered in its table, whether or not the scope around's are.
+        let quiet = std::mem::replace(&mut self.quiet, false);
         walk(self);
+        self.quiet = quiet;
         let parent = self.outer.pop().expect("`enter` pops the scope it pushed");
         let child = std::mem::replace(&mut self.current, parent);
         self.current.children.push(child);
@@ -458,10 +465,10 @@ impl Walk {
     /// Walks what no scope's table holds: its names are placed where they are written, never
     /// evaluated, and no scope uses them.
     fn quietly(&mut self, walk: impl FnOnce(&mut Self)) {
-        let was = self.quiet;
-        self.quiet = true;
+        let was = (self.quiet, self.no_scopes);
+        (self.quiet, self.no_scopes) = (true, true);
         self.unevaluated(false, walk);
-        self.quiet = was;
+        (self.quiet, self.no_scopes) = was;
     }
 
     /// Walks `inside` in the compiler's type-parameter scope of a generic definition when it has
@@ -721,9 +728,18 @@ impl Walk {
         if self.reads_annotations() || !in_function {
             let in_class = self.current.block == Block::Class && !self.future_annotations;
             self.read_annotations(&[&assign.annotation], in_class, evaluated, true);
-        } else {
-            // In a function's body from 3.14 an annotation is in no scope's table.
+        } else if self.future_annotations {
             self.quietly(|walk| walk.visit_expr(&assign.annotation));
+        } else {
+            // In a function's body from 3.14 an annotation is never evaluated, and its names are
+            // in no scope's table; a lambda or a comprehension in it is a scope of the function's
+            // annotation scope all the same, its names entered as any scope's are.
+            self.annotation_scope(false, |walk| {
+                let was = walk.quiet;
+                walk.quiet = true;
+                walk.unevaluated(false, |walk| walk.visit_expr(&assign.annotation));
+                walk.quiet = was;
+            });
         }
         if let Some(value) = assign.value.as_deref() {
             self.visit_expr(value);
@@ -1075,7 +1091,8 @@ impl<'a> Visitor<'a> for Walk {
                 self.current.names.push(Occurrence {
                     at: name.start(),
                     name: self.mangle(id),
-                    evaluated: self.evaluated,
+                    // `__debug__` is compiled as a constant: CPython never looks it up.
+                    evaluated: self.evaluated && id != "__debug__",
                 });
                 if self.quiet {
                     return;
@@ -1116,7 +1133,7 @@ impl<'a> Visitor<'a> for Walk {
             | Expr::ListComp(_)
             | Expr::SetComp(_)
             | Expr::DictComp(_)
-                if self.quiet =>
+                if self.no_scopes =>
             {
                 visitor::walk_expr(self, expr);
             }

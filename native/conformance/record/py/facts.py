@@ -39,11 +39,9 @@ except SyntaxError as e:
     # Syntax this version does not have (`lazy import` before 3.15): no facts, its answer.
     print(json.dumps({"error": type(e).__name__, "message": e.msg, "lineno": e.lineno, "offset": e.offset}))
     sys.exit(0)
-try:
+if b"\0" in data:
     # CPython's tokenizer refuses a NUL byte (3.12 on) where `ast.parse` takes one: refused.
-    list(tokenize.generate_tokens(io.StringIO(source, newline="").readline))
-except SyntaxError as e:
-    print(json.dumps({"error": type(e).__name__, "message": e.msg, "lineno": e.lineno, "offset": e.offset}))
+    print(json.dumps({"error": "SyntaxError", "message": "source code cannot contain null bytes", "lineno": None, "offset": None}))
     sys.exit(0)
 
 
@@ -78,7 +76,7 @@ LOOKUP_KINDS = (
     ("LOAD_FROM_DICT_OR_DEREF", "class_or_free"), ("LOAD_FROM_DICT_OR_GLOBALS", "class_or_global"),
     ("_FAST", "fast"), ("_DEREF", "deref"), ("_GLOBAL", "global"), ("_NAME", "name"),
 )
-LOOKUPS, FUSED_CODES, CODES_BY_NAME = {}, {}, {}
+LOOKUPS, FUSED_CODES, CODES_BY_NAME, CODE_PLACES = {}, {}, {}, {}
 
 
 def read_lookups(code, depth):
@@ -97,8 +95,9 @@ def read_lookups(code, depth):
         if kind == "deref":
             kind = "free" if names[0] in code.co_freevars else "cell"
         LOOKUPS.setdefault((ins.positions.lineno, ins.positions.col_offset), []).append((names[0], kind, code, depth))
+        CODE_PLACES.setdefault(id(code), set()).add((ins.positions.lineno, ins.positions.col_offset))
         for name in names[1:]:
-            FUSED_CODES.setdefault((ins.positions.lineno, name), []).append(code)
+            FUSED_CODES.setdefault(name, []).append((code, ins.positions.lineno))
     for const in code.co_consts:
         if hasattr(const, "co_code"):
             read_lookups(const, depth + 1)
@@ -107,7 +106,7 @@ def read_lookups(code, depth):
 read_lookups(CODE, 0)
 
 
-def lookup_of(node, own_codes):
+def lookup_of(node, own_codes, local_here=False):
     # How CPython looks up `node`, a name, and the code it is compiled in; `(None, None)` where
     # the compiler left no instruction for it. `own_codes`: the code of the scope it is written in.
     found = LOOKUPS.get((node.lineno, node.col_offset), [])
@@ -117,18 +116,54 @@ def lookup_of(node, own_codes):
     if named:
         _, kind, code, _ = max(named, key=lambda f: f[3])
         return kind, code
-    # A fused load: of a name in an annotation only in a scope of the compiler's own (a function's
-    # own code never compiles its annotations); of any other name only in its own scope's code.
-    in_annotation = (node.lineno, node.col_offset) in ANNOTATION_NAMES
-    for code in FUSED_CODES.get((node.lineno, node.id), []):
-        if any(code is own for own in own_codes) != in_annotation:
+    # A fused load or store-and-load: the second name is a plain local of the code that fuses it,
+    # placed by the first (on its line, which can be another). A name in a function body's
+    # annotation is never compiled, whatever its code fuses; one in another annotation can be in a
+    # scope of the compiler's own; any other name only in its own scope's code.
+    if (node.lineno, node.col_offset) in BODY_ANNOTATION_NAMES:
+        return None, None
+    spans = ANNOTATION_SPANS.get((node.lineno, node.col_offset))
+    for code, line in FUSED_CODES.get(node.id, []):
+        # Outside annotations: a plain local of its own scope's code, on the fused instruction's
+        # line or, for a comprehension's variable or a function's local, on another.
+        own = any(code is own for own in own_codes)
+        if spans is None and own and (line == node.lineno or local_here):
             return "fast", code
+        # In an annotation: only a code that compiled it (under `from __future__ import
+        # annotations` none does), as its instructions inside the annotation show.
+        if spans is not None and not FUTURE_ANNOTATIONS:
+            (start, end), _ = spans
+            if any(start <= place < end for place in CODE_PLACES.get(id(code), ())):
+                return "fast", code
     return None, None
 
 
 # The names in annotations: where CPython compiles none, a name has no lookup by rule. Any other
 # name with no instruction is in code the compiler removed (after a `return`, under `if False:`).
 ANNOTATION_NAMES = set()
+# The names in a function body's annotated assignments: never compiled, on any version.
+BODY_ANNOTATION_NAMES = set()
+
+
+def body_annotations(stmts):
+    # The annotated assignments of a function's body, into its compound statements, not into what
+    # it defines.
+    for stmt in stmts:
+        if isinstance(stmt, ast.AnnAssign):
+            yield stmt
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        for field in ("body", "orelse", "finalbody"):
+            yield from body_annotations(getattr(stmt, field, []))
+        for clause in getattr(stmt, "handlers", []) + getattr(stmt, "cases", []):
+            yield from body_annotations(clause.body)
+
+
+for function in ast.walk(tree):
+    if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        for stmt in body_annotations(function.body):
+            BODY_ANNOTATION_NAMES.update(
+                (n.lineno, n.col_offset) for n in ast.walk(stmt.annotation) if isinstance(n, ast.Name))
 for node in ast.walk(tree):
     annotations = []
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -140,6 +175,8 @@ for node in ast.walk(tree):
     for annotation in annotations:
         ANNOTATION_NAMES.update((n.lineno, n.col_offset) for n in ast.walk(annotation) if isinstance(n, ast.Name))
 REMOVED = []
+# Whether the module reads annotations as strings, as its compiled code says.
+FUTURE_ANNOTATIONS = bool(CODE.co_flags & __import__("__future__").annotations.compiler_flag)
 # Where each annotation is, and where any instruction is: an annotation the compiler compiled has an
 # instruction inside it, and a name of it with none was folded away (`2 or x`, `a if True else b`).
 ANNOTATION_SPANS = {}
@@ -173,7 +210,10 @@ def removed(name):
         return True
     (start, end), (statement_start, statement_end) = spans
     within = lambda a, b: any(a <= place < b for place in INSTRUCTION_PLACES)
-    return within(start, end) or not within(statement_start, statement_end)
+    # Under `from __future__ import annotations` an annotation is its string constant, at its own
+    # place: never evaluated, never folded.
+    folded = not FUTURE_ANNOTATIONS and within(start, end)
+    return folded or not within(statement_start, statement_end)
 
 
 CLASS_TABLES = {}
@@ -381,12 +421,25 @@ def read_global_import_origins(name):
 
 
 STAR = any(isinstance(stmt, ast.ImportFrom) and any(a.name == "*" for a in stmt.names) for stmt in statements(tree.body))
-try:
-    TYPE_IGNORES = {ignore.lineno for ignore in ast.parse(data, path, type_comments=True).type_ignores}
-except SyntaxError:
-    # A type comment CPython cannot read (`# type: int(`) stops this parse only: which comments are
-    # `type: ignore` is then not CPython's to answer, and the answer says so.
-    TYPE_IGNORES = None
+# Which comments are `type: ignore`, as CPython's parser with type comments reads them. A type
+# comment it cannot read (`# type: int  # error` on an annotated assignment) stops that parse: the
+# comment of the line it stops at is blanked and the parse read again, and only those lines' comments
+# are not CPython's to classify (`type_ignores_unknown`, by line).
+TYPE_IGNORES, UNKNOWN_TYPE_COMMENTS = None, []
+typed = source.splitlines(keepends=True)
+for _ in range(len(typed) + 1):
+    try:
+        TYPE_IGNORES = {ignore.lineno for ignore in ast.parse("".join(typed), path, type_comments=True).type_ignores}
+        break
+    except SyntaxError as e:
+        if not e.lineno or e.lineno in UNKNOWN_TYPE_COMMENTS or e.lineno > len(typed):
+            break
+        UNKNOWN_TYPE_COMMENTS.append(e.lineno)
+        line = typed[e.lineno - 1]
+        hash_at = line.find("#")
+        if hash_at < 0:
+            break
+        typed[e.lineno - 1] = line[:hash_at] + "\n"
 
 
 # The source's lines with their ends, split as `ast.get_source_segment` splits them (at `\n`, `\r`
@@ -593,6 +646,10 @@ class Facts:
         self.comprehensions = []
         # The names of the classes around, innermost last, whose private names are mangled.
         self.private = []
+        # The qualnames of the definitions around, innermost last, and whether each is a function.
+        self.qualnames = []
+        # The type parameters of the generic definitions and aliases around, innermost last.
+        self.type_params = []
         # The class each scope in `tables` is in, for its private names.
         self.table_private = [None]
         # The code each scope in `tables` is compiled to (its candidates), and each import's index
@@ -611,9 +668,15 @@ class Facts:
 
     def qualname(self, stmt):
         first = min([d.lineno for d in stmt.decorator_list] + [stmt.lineno])
+        found = QUALNAMES.get((stmt.name, first))
+        if found is not None:
+            return found
         # A definition in code the compiler removed (after a `return`, under `if False:`) has no
-        # code, so no qualname: null, and not compared.
-        return QUALNAMES.get((stmt.name, first))
+        # code: its qualname is PEP 3155's, from where it is written.
+        if not self.qualnames:
+            return stmt.name
+        parent, kind = self.qualnames[-1]
+        return f"{parent}.<locals>.{stmt.name}" if kind == "function" else f"{parent}.{stmt.name}"
 
     def body(self, stmts):
         for stmt in stmts:
@@ -634,8 +697,7 @@ class Facts:
                 field = bool(self.classes) and not self.classes[-1][1].lookup(self.mangled(name.id)).is_declared_global()
                 self.variables.append({
                     "line": name.lineno, "col": name.col_offset, "name": name.id,
-                    # A class in removed code has no qualname of CPython's, nor its fields.
-                    "qualname": (f"{self.classes[-1][0]}.{name.id}" if self.classes[-1][0] is not None else None) if field else name.id,
+                    "qualname": f"{self.classes[-1][0]}.{name.id}" if field else name.id,
                     "annotation": annotation, "has_value": value, "in_class": field,
                 })
 
@@ -702,6 +764,10 @@ class Facts:
             self.import_error -= 1
             self.body(stmt.orelse)
             self.body(stmt.finalbody)
+        elif isinstance(stmt, ast.TypeAlias):
+            self.type_params.append({t.name for t in stmt.type_params})
+            self.children(stmt)
+            self.type_params.pop()
         elif isinstance(stmt, ast.AugAssign) and dotted(stmt.target):
             # An augmented assignment reads its target.
             self.reference(stmt.target)
@@ -723,13 +789,18 @@ class Facts:
         out = {"scope": scope, "lookup": None, "bound": None, "qualified": None, "declined": None, "imports": []}
         if not parts or not isinstance(first, ast.Name):
             return out
-        kind, code = lookup_of(first, self.codes[-1])
-        if kind is None and removed(first):
+        table = self.tables[-1][0]
+        symbol = lookup(table, self.mangled(first.id))
+        local_here = any(depth == len(self.tables) and first.id in names for depth, names in self.comprehensions) or (
+            table_kind(table) == "function" and symbol is not None and symbol.is_local())
+        kind, code = lookup_of(first, self.codes[-1], local_here)
+        # `__debug__` is a constant CPython compiles in: never looked up, and not removed code.
+        if kind is None and first.id != "__debug__" and removed(first):
             REMOVED.append(list(place))
         # Compiled in a scope of the compiler's own inside the one it is written in.
         hidden = code is not None and all(code is not own for own in self.codes[-1])
         out["lookup"] = kind
-        binder, fallback = self.binder(parts[0], kind, hidden)
+        binder, fallback = self.binder(parts[0], kind, hidden, first)
         origin, aliases = self.bound_by(parts[0], binder)
         if origin == ("local",) and fallback is not None:
             # A class's name bound otherwise than by an import is read from the scope it falls
@@ -774,7 +845,7 @@ class Facts:
                 return (table, node)
         return None
 
-    def binder(self, name, kind, hidden):
+    def binder(self, name, kind, hidden, first):
         # The scope whose binding CPython's lookup `kind` reads: a table and its node, or `None`
         # for a comprehension's or one of the compiler's own scopes; and for a class's names, the
         # scope it falls back to.
@@ -793,7 +864,12 @@ class Facts:
         if kind in ("name", "class_or_global") and here_binds and here is not self.tables[0]:
             return here, self.tables[0]
         if kind is None:
-            # Never compiled: resolved by the table of the scope it is written in.
+            # Never compiled. In code the compiler removed, by the comprehensions and type
+            # parameters around it, as the code would read it; then, as an annotation's, by the
+            # table of the scope it is written in.
+            removed_code = (first.lineno, first.col_offset) not in ANNOTATION_SPANS
+            if removed_code and (any(name in names for _, names in self.comprehensions) or any(name in frame for frame in self.type_params)):
+                return None, None
             symbol = lookup(here[0], self.mangled(name))
             if symbol is not None and symbol.is_free():
                 return self.free_binder(name), None
@@ -827,7 +903,7 @@ class Facts:
         table = find_table(self.tables[-1][0], name, line, self.used_tables)
         if table is None:
             # A lambda or a comprehension in an annotation no table holds (under
-            # `from __future__ import annotations`, or in a function's body from 3.14): no scope.
+            # `from __future__ import annotations`): no scope.
             walk()
             return
         self.tables.append((table, node))
@@ -870,6 +946,7 @@ class Facts:
         })
         for decorator in stmt.decorator_list:
             self.node(decorator)
+        self.type_params.append({t.name for t in getattr(stmt, "type_params", [])})
         for type_param in getattr(stmt, "type_params", []):
             self.node(type_param)
         self.node(stmt.args)
@@ -878,7 +955,10 @@ class Facts:
         self.scope.append(stmt.name)
         self.kinds.append("function")
         self.function += 1
+        self.qualnames.append((self.qualname(stmt), "function"))
         self.enter(stmt.name, stmt.lineno, stmt, lambda: self.body(stmt.body))
+        self.qualnames.pop()
+        self.type_params.pop()
         self.function -= 1
         self.kinds.pop()
         self.scope.pop()
@@ -897,6 +977,7 @@ class Facts:
         })
         for decorator in stmt.decorator_list:
             self.node(decorator)
+        self.type_params.append({t.name for t in getattr(stmt, "type_params", [])})
         for type_param in getattr(stmt, "type_params", []):
             self.node(type_param)
         for base in stmt.bases:
@@ -907,7 +988,10 @@ class Facts:
         self.classes.append((self.qualname(stmt), CLASS_TABLES[(stmt.name, stmt.lineno)]))
         self.kinds.append("class")
         self.private.append(stmt.name)
+        self.qualnames.append((self.qualname(stmt), "class"))
         self.enter(stmt.name, stmt.lineno, stmt, lambda: self.body(stmt.body))
+        self.qualnames.pop()
+        self.type_params.pop()
         self.private.pop()
         self.kinds.pop()
         self.classes.pop()
@@ -988,7 +1072,7 @@ comments = []
 for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
     if token.type != tokenize.COMMENT:
         continue
-    if TYPE_IGNORES is not None and token.start[0] in TYPE_IGNORES:
+    if TYPE_IGNORES is not None and token.start[0] in TYPE_IGNORES and token.start[0] not in UNKNOWN_TYPE_COMMENTS:
         kind = "type_ignore"
     elif "eess-exclude" in token.string:
         kind = "eess_exclude"
@@ -1007,8 +1091,9 @@ answer = {
 if REMOVED:
     # Names in code the compiler removed: no lookup to compare (tests/facts_cases.rs).
     answer["removed"] = sorted(set(map(tuple, REMOVED)))
-if TYPE_IGNORES is None:
-    answer["type_ignores_unknown"] = True
+if UNKNOWN_TYPE_COMMENTS or TYPE_IGNORES is None:
+    # The lines whose comment CPython's parser could not read as a type comment; `true`: none read.
+    answer["type_ignores_unknown"] = sorted(UNKNOWN_TYPE_COMMENTS) if TYPE_IGNORES is not None else True
 print(json.dumps(answer))
 """
 

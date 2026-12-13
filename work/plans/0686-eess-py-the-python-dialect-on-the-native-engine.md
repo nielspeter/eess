@@ -831,6 +831,20 @@ Every expected answer is recorded from Python (The proof). By kind:
         cookie, a NUL byte, and annotations the compiler folds or removes. The sabotage matrix
         now builds in a target folder of its own (sharing the checkout's let a sabotaged build
         pass for the checkout's): 58 rows, each red.
+        The testing review of tasks 20 and 21 (2026-12-13) found the "folded annotation"
+        exemption leaving every annotation under `from __future__ import annotations` out of the
+        comparison (27,000 facts on 3.12, 39,000 on 3.15), and a lambda or comprehension in a
+        function body's annotation given no scope on 3.14 and 3.15, where CPython gives it one in
+        the function's annotation scope. Both fixed with cases; a removed name's binding is now
+        compared, only its lookup is not; the recorder's fused loads are matched by code and
+        name; a removed definition's qualname comes from where it is written. What is not
+        compared is printed and pinned: `what_the_comparison_leaves_out_is_pinned` for the cases,
+        and `record/py/wide-expected.json` for the wide run, which holds each version's files,
+        facts, kinds (the known ones among them) and exemptions, red on any change until
+        `--update` records it; `compare` checks each project's pinned commit. The wide run: 0
+        files differ, 1,519 and 1,630 lookups in removed code not compared, every binding
+        compared. The sabotage matrix copies with fresh timestamps (a copy keeping the sources'
+        took the last row's build for its own): 69 rows, each red.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
