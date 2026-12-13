@@ -1020,17 +1020,24 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as a dotted name's
   parts, or null), `body`, `raises`, `calls`, each `except` clause in source order;
 - `all`: `line`, `op`, `names`;
-- `comments`: `line`, `kind`, `text`.
+- `comments`: `line`, `kind`, `text`;
+- `scopes`: the module's scope (`kind`, `name`, `line`, `symbols`, `children`), each symbol its
+  `name` and the `symtable.Symbol` answers true of it (`parameter`, `imported`, `assigned`,
+  `referenced`, `local`, `global`, `declared_global`, `nonlocal`, `free`), names in order, scopes in
+  source order (task 17).
 
 **What is CPython's answer**, asked of it: text (`ast.get_source_segment`), a line (`lineno`; an
 import's, its name's `alias.lineno`) and a column (`col_offset`, bytes of UTF-8), a definition's
 qualname (the compiled code's `co_qualname`, compiled, never run) and `in_class` (`symtable` puts it
-in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), and a byte-order
+in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), a scope's symbols and how each
+resolves (`symtable`), and a byte-order
 mark and a lone carriage return read as CPython reads them.
 
 **What is eess-py's classification** of CPython's tree, which the recorder writes as eess-py-native
 does, so the cases check that the two agree, not that the classification is right: the import
-contexts; which names are references and which assignments are variables; a variable's qualname
+contexts; the projection of `symtable` to the scopes of the code as written (the compiler's
+annotation and type-parameter scopes folded into the scope around them, the names it makes, `.0`,
+`.format`, `__class__`, `__classdict__`, left out); which names are references and which assignments are variables; a variable's qualname
 and whether it is a class field (`symtable` is asked only whether the class declares it global); a
 handler's body shape (a constant `return` as CPython's compiler folds one: a literal, a signed
 number, a tuple of constants), raising and calling; that an augmented assignment reads its target; the kinds of change of `__all__` (`other` for

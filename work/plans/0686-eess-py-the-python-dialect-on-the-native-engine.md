@@ -758,6 +758,13 @@ Every expected answer is recorded from Python (The proof). By kind:
         target in parentheses, as CPython keeps none; a type parameter's default recorded on 3.13
         on (3.12's syntax error, task 7's); seven surviving mutants killed by new inputs, and the
         reach check widened: 112 facts comparisons of 2,495 facts, 8 known.
+  - [x] Task 17: scopes, 1 of 3 (`src/scopes.rs`): the module, class and function scopes, each
+        name's use and resolution as `symtable` gives them (local, global, free, passing through
+        a function between, a class's names hidden from its methods, a `global` anywhere entered
+        in the module's table), the compiler's own scopes folded away. Two passes, as CPython's.
+        116 facts comparisons, 30 known: the 22 new ones are task 18's (annotations, a generator
+        expression's scope, type parameters). `global` and `nonlocal`, done here, get their own
+        cases in task 18.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

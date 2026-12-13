@@ -78,7 +78,43 @@ fn first_difference(want: &Value, got: &Value) -> String {
             return format!("{list}: CPython {} facts, native {}", want.len(), got.len());
         }
     }
-    "the lists agree, and the answer has more".to_owned()
+    scope_difference(&want["scopes"], &got["scopes"], "scopes")
+        .unwrap_or_else(|| "the lists agree, and the answer has more".to_owned())
+}
+
+/// Where two scope trees first differ: the scope, by its path, and the symbol or child.
+fn scope_difference(want: &Value, got: &Value, at: &str) -> Option<String> {
+    let path = format!("{at}/{}", want["name"].as_str().unwrap_or("?"));
+    for field in ["kind", "name", "line"] {
+        if want[field] != got[field] {
+            return Some(format!(
+                "{path}: {field} CPython {}, native {}",
+                want[field], got[field]
+            ));
+        }
+    }
+    if want["symbols"] != got["symbols"] {
+        let names = |scope: &Value| -> Vec<Value> {
+            scope["symbols"].as_array().cloned().unwrap_or_default()
+        };
+        let (w, g) = (names(want), names(got));
+        let only_cpython: Vec<&Value> = w.iter().filter(|s| !g.contains(s)).collect();
+        let only_native: Vec<&Value> = g.iter().filter(|s| !w.contains(s)).collect();
+        return Some(format!(
+            "{path}: symbols CPython {only_cpython:?}, native {only_native:?}"
+        ));
+    }
+    let empty = Vec::new();
+    let (w, g) = (
+        want["children"].as_array().unwrap_or(&empty),
+        got["children"].as_array().unwrap_or(&empty),
+    );
+    for (w, g) in w.iter().zip(g) {
+        if let Some(difference) = scope_difference(w, g, &path) {
+            return Some(difference);
+        }
+    }
+    (w.len() != g.len()).then(|| format!("{path}: {} scopes in it, native {}", w.len(), g.len()))
 }
 
 /// Replays the set `name`; a set with no `known-differences.json` lists none.

@@ -24,6 +24,8 @@ use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextRange, TextSize};
 use serde::Serialize;
 
+use crate::PyVersion;
+
 /// `import a.b as c`, or `from .x import y as z`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -277,7 +279,7 @@ pub struct Comment {
 }
 
 /// The facts of one module, each list in source order.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Facts {
     pub imports: Vec<Import>,
     pub defs: Vec<Def>,
@@ -288,15 +290,29 @@ pub struct Facts {
     pub handlers: Vec<Handler>,
     pub all: Vec<AllChange>,
     pub comments: Vec<Comment>,
+    /// The module's scope, and the scopes in it (task 17).
+    pub scopes: crate::scopes::Scope,
 }
 
-/// The facts of `source`, parsed as `parsed` without errors (`crate::facts`).
-pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>) -> Facts {
+/// The facts of `source`, parsed as `parsed` without errors, as `version` reads it
+/// (`crate::facts`).
+pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion) -> Facts {
     let mut collector = Collector {
         source,
         index: LineIndex::from_source_text(source),
         tokens: parsed.tokens(),
-        facts: Facts::default(),
+        facts: Facts {
+            imports: Vec::new(),
+            defs: Vec::new(),
+            type_aliases: Vec::new(),
+            variables: Vec::new(),
+            calls: Vec::new(),
+            references: Vec::new(),
+            handlers: Vec::new(),
+            all: Vec::new(),
+            comments: Vec::new(),
+            scopes: crate::scopes::read(source, parsed.syntax(), version),
+        },
         type_checking: 0,
         try_import_error: 0,
         function: 0,

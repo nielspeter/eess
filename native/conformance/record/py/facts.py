@@ -66,6 +66,40 @@ def scopes(table, real):
 
 # Whether each definition, by its name and its `def` or `class` line, is in a class's scope.
 IN_CLASS = dict(scopes(symtable.symtable(source, path, "exec"), "module"))
+# The scopes of the code as written (plan 0686, task 17), from `symtable`: module, class and
+# function scopes, each with its symbols and the scopes in it, in source order. The compiler's own
+# scopes (annotation and type-parameter scopes) are folded into the scope around them, and the
+# names the compiler makes (`.0`, `.format`, `__classdict__`, ...) are left out: eess-py's
+# projection of CPython's table.
+SCOPE_KINDS = ("module", "class", "function")
+SYMBOL_FLAGS = ("parameter", "imported", "assigned", "referenced", "local", "global",
+                "declared_global", "nonlocal", "free")
+COMPILER_NAMES = {"__class__", "__classdict__", "__type_params__", "__conditional_annotations__"}
+
+
+def scope_children(table):
+    out = []
+    for child in table.get_children():
+        if getattr(child.get_type(), "value", child.get_type()) in SCOPE_KINDS:
+            out.append(scope(child))
+        else:
+            out.extend(scope_children(child))
+    return out
+
+
+def scope(table):
+    symbols = [
+        {"name": symbol.get_name(), "flags": [f for f in SYMBOL_FLAGS if getattr(symbol, "is_" + f)()]}
+        for symbol in sorted(table.get_symbols(), key=lambda symbol: symbol.get_name())
+        if not symbol.get_name().startswith(".") and symbol.get_name() not in COMPILER_NAMES
+    ]
+    return {
+        "kind": getattr(table.get_type(), "value", table.get_type()), "name": table.get_name(),
+        "line": table.get_lineno(), "symbols": symbols, "children": scope_children(table),
+    }
+
+
+SCOPES = scope(symtable.symtable(source, path, "exec"))
 TYPE_IGNORES = {ignore.lineno for ignore in ast.parse(data, path, type_comments=True).type_ignores}
 
 
@@ -465,7 +499,7 @@ for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
 print(json.dumps({
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
-    "references": facts.references, "handlers": facts.handlers, "all": facts.all,
+    "references": facts.references, "handlers": facts.handlers, "all": facts.all, "scopes": SCOPES,
     "comments": comments,
 }))
 """

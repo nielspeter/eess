@@ -9,6 +9,7 @@
 
 mod checks;
 pub mod facts;
+pub mod scopes;
 
 use ruff_python_ast::{ModModule, PySourceType};
 use ruff_python_parser::{
@@ -112,7 +113,7 @@ pub fn parse(source: &str, version: PyVersion) -> Parse {
 /// The facts of `source` (`facts`), when it parses as a module as `version` reads it; else the
 /// answer `parse` gives, a syntax error or a decline, and no facts.
 pub fn facts(source: &str, version: PyVersion) -> Result<facts::Facts, Parse> {
-    module(source, version).map(|parsed| facts::read(source, &parsed))
+    module(source, version).map(|parsed| facts::read(source, &parsed, version))
 }
 
 /// `source` parsed as a module, in the order `parse` describes: the tree when it parsed, else the
