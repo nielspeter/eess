@@ -63,6 +63,12 @@ with open(sys.argv[2], encoding="utf-8") as files, open(sys.argv[3], "w", encodi
         out.write(json.dumps({"file": path, "answer": json.loads(text)}) + "\n")
 """
 
+# Kinds of difference a later task closes, with it.
+KNOWN = {
+    "CPython refuses, eess-py reads": "plan 0686 task 7: each version's grammar and the compiler's errors (bug 0694); task 8: a NUL byte",
+    "not UTF-8 (task 8)": "plan 0686 task 8: encodings",
+}
+
 LISTS = ["imports", "defs", "type_aliases", "variables", "calls", "references", "handlers", "all", "comments"]
 
 
@@ -143,13 +149,20 @@ def native(minor: str, paths: list[str]) -> dict:
 
 
 def without_removed(want: dict, got: dict) -> dict:
-    """As `tests/facts_cases.rs` compares: no lookup for a name in code the compiler removed."""
+    """As `tests/facts_cases.rs` compares: what CPython leaves no answer for is not compared."""
     want = dict(want)
     removed = {tuple(place) for place in want.pop("removed", [])}
     for name in ("calls", "references"):
-        for fact in got.get(name, []):
-            if (fact["line"], fact["col"]) in removed:
-                fact["lookup"] = None
+        for mine, theirs in zip(got.get(name, []), want.get(name, [])):
+            if (theirs["line"], theirs["col"]) in removed:
+                for field in ("lookup", "bound", "qualified", "declined", "imports"):
+                    mine[field] = theirs.get(field)
+    for name in ("defs", "variables"):
+        for mine, theirs in zip(got.get(name, []), want.get(name, [])):
+            if theirs.get("qualname", "") is None:
+                mine["qualname"] = None
+    if want.pop("type_ignores_unknown", False):
+        got["comments"] = [c for c in got.get("comments", []) if c["kind"] != "type_ignore"]
     return want
 
 
@@ -203,11 +216,11 @@ def compare(cache: pathlib.Path, pythons: list[str]) -> int:
             if kind == "same" and not agree:
                 kind = "other"
             kinds[kind].append((path, example))
-        differ = sum(len(v) for k, v in kinds.items() if k not in ("same", "both refuse"))
+        differ = sum(len(v) for k, v in kinds.items() if k not in ("same", "both refuse") and k not in KNOWN)
         print(f"\nCPython {full}: {len(paths)} files, {facts} facts; recorded in {recorded:.0f} s, native in {read:.0f} s")
         for kind, found in sorted(kinds.items(), key=lambda item: -len(item[1])):
-            print(f"  {len(found):6}  {kind}")
-            if kind not in ("same", "both refuse"):
+            print(f"  {len(found):6}  {kind}" + (f"  (known: {KNOWN[kind]})" if kind in KNOWN else ""))
+            if kind not in ("same", "both refuse") and kind not in KNOWN:
                 for path, example in found[:3]:
                     print(f"            {pathlib.Path(path).relative_to(cache)}  {example}"[:300])
         report = cache / f"report-{minor}.json"

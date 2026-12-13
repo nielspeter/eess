@@ -170,28 +170,49 @@ fn replay(name: &str) {
     known.check(true);
 }
 
-/// CPython's answer without its list of names in code the compiler removed (after a `return`,
-/// under `if False:`), and `got` with no lookup for those names: CPython compiles nothing there to
-/// read a lookup from, and eess-py-native does not model what the compiler removes (spike 0693).
-/// Every other name's lookup is compared.
+/// CPython's answer without its lists of what it leaves no answer for, and `got` with CPython's
+/// answer there, so it is not compared: a name in code the compiler removed (after a `return`,
+/// under `if False:`) has no lookup and no binding of CPython's, as eess-py-native does not model
+/// what the compiler removes (spike 0693); a definition there, and a field of a class there, no
+/// qualname (null in CPython's answer); and where CPython cannot read a type comment, which
+/// comments are `type: ignore` is not its answer.
 fn without_removed(want: &Value, got: &mut Value) -> Value {
     let mut want = want.clone();
     let removed = want
         .as_object_mut()
         .and_then(|answer| answer.remove("removed"))
         .unwrap_or_default();
+    let places = removed.as_array().map_or(&[][..], Vec::as_slice);
     for list in ["calls", "references"] {
-        for fact in got[list]
+        let theirs = want[list].as_array().map_or(&[][..], Vec::as_slice);
+        let mine = got[list]
             .as_array_mut()
-            .map_or(&mut [][..], Vec::as_mut_slice)
-        {
-            if removed
-                .as_array()
-                .is_some_and(|places| places.contains(&json!([fact["line"], fact["col"]])))
-            {
-                fact["lookup"] = Value::Null;
+            .map_or(&mut [][..], Vec::as_mut_slice);
+        for (mine, theirs) in mine.iter_mut().zip(theirs) {
+            if places.contains(&json!([theirs["line"], theirs["col"]])) {
+                for field in ["lookup", "bound", "qualified", "declined", "imports"] {
+                    mine[field] = theirs[field].clone();
+                }
             }
         }
+    }
+    for list in ["defs", "variables"] {
+        let theirs = want[list].as_array().map_or(&[][..], Vec::as_slice);
+        let mine = got[list]
+            .as_array_mut()
+            .map_or(&mut [][..], Vec::as_mut_slice);
+        for (mine, theirs) in mine.iter_mut().zip(theirs) {
+            if theirs["qualname"].is_null() {
+                mine["qualname"] = Value::Null;
+            }
+        }
+    }
+    let unknown = want
+        .as_object_mut()
+        .and_then(|answer| answer.remove("type_ignores_unknown"))
+        .is_some();
+    if unknown && let Some(comments) = got["comments"].as_array_mut() {
+        comments.retain(|comment| comment["kind"] != "type_ignore");
     }
     want
 }

@@ -141,6 +141,8 @@ struct Node {
     /// `import os.path`, `os.path` for `import os.path as p`, `os.environ` for
     /// `from os import environ`; `None` for a relative import.
     imports: BTreeMap<String, Vec<Imported>>,
+    /// Its annotation scope among its children (3.14 on), for its annotated assignments.
+    annotate: Option<usize>,
     /// A module with a `*` import: a name it does not bind may come from it.
     star: bool,
     /// Where each name is written in it.
@@ -165,6 +167,7 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Sco
         private: None,
         mangled_only: None,
         walrus: false,
+        bare_generators: BTreeMap::new(),
     };
     walk.visit_body(&module.body);
     let mut module = walk.current;
@@ -227,6 +230,7 @@ impl Node {
             inlined: false,
             comp_cells: BTreeSet::new(),
             imports: BTreeMap::new(),
+            annotate: None,
             star: false,
             names: Vec::new(),
             calls: Vec::new(),
@@ -287,6 +291,9 @@ struct Walk {
     mangled_only: Option<BTreeSet<String>>,
     /// Visiting the target of `:=`.
     walrus: bool,
+    /// Where each generator expression that is a call's only argument without parentheses of its
+    /// own starts, by the call's parenthesis.
+    bare_generators: BTreeMap<(TextSize, TextSize), TextSize>,
 }
 
 impl Walk {
@@ -379,20 +386,26 @@ impl Walk {
         if self.reads_annotations() {
             let groups = [parameters, returns.into_iter().collect()];
             for group in groups.iter().filter(|group| !group.is_empty()) {
-                self.read_annotations(group, false, evaluated);
+                self.read_annotations(group, false, evaluated, false);
             }
         } else {
             let all: Vec<&Expr> = parameters.into_iter().chain(returns).collect();
             // A type-parameter scope's annotation scope sees a class as it does (`enter`).
             let in_class = self.current.block == Block::Class;
-            self.read_annotations(&all, in_class, evaluated);
+            self.read_annotations(&all, in_class, evaluated, false);
         }
     }
 
     /// `annotations`, read here on 3.12 and 3.13 (in no scope under
     /// `from __future__ import annotations`), and from 3.14 in a hidden scope that sees a class's
     /// names when `in_class`.
-    fn read_annotations(&mut self, annotations: &[&Expr], in_class: bool, evaluated: bool) {
+    fn read_annotations(
+        &mut self,
+        annotations: &[&Expr],
+        in_class: bool,
+        evaluated: bool,
+        shared: bool,
+    ) {
         if annotations.is_empty() {
             return;
         }
@@ -406,12 +419,40 @@ impl Walk {
                 // Strings, in no scope's table on any version: from 3.14 CPython enters the
                 // annotation scope without making it a child of the scope around.
                 walk.quietly(visit);
+            } else if !walk.reads_annotations() && shared {
+                walk.annotation_scope(in_class, visit);
             } else if !walk.reads_annotations() {
                 walk.hidden("__annotate__", in_class, visit);
             } else {
                 visit(walk);
             }
         });
+    }
+
+    /// Walks `walk` in the annotation scope of the current module or class (3.14 on): one for all
+    /// its annotated assignments, entered again for each, as CPython enters it.
+    #[expect(
+        clippy::expect_used,
+        reason = "the scope taken out of its slot goes back to the same slot"
+    )]
+    fn annotation_scope(&mut self, in_class: bool, walk: impl FnOnce(&mut Self)) {
+        let existing = self.current.annotate;
+        let Some(slot) = existing.and_then(|at| self.current.children.get_mut(at)) else {
+            self.current.annotate = Some(self.current.children.len());
+            return self.hidden("__annotate__", in_class, walk);
+        };
+        let scope = std::mem::replace(slot, Node::new(Block::Hidden, String::new(), 0));
+        let parent = std::mem::replace(&mut self.current, scope);
+        self.outer.push(parent);
+        walk(self);
+        let parent = self
+            .outer
+            .pop()
+            .expect("`annotation_scope` pops the scope it pushed");
+        let scope = std::mem::replace(&mut self.current, parent);
+        *existing
+            .and_then(|at| self.current.children.get_mut(at))
+            .expect("the annotation scope's slot") = scope;
     }
 
     /// Walks what no scope's table holds: its names are placed where they are written, never
@@ -679,7 +720,7 @@ impl Walk {
             !in_function && !self.future_annotations && (assign.simple || self.reads_annotations());
         if self.reads_annotations() || !in_function {
             let in_class = self.current.block == Block::Class && !self.future_annotations;
-            self.read_annotations(&[&assign.annotation], in_class, evaluated);
+            self.read_annotations(&[&assign.annotation], in_class, evaluated, true);
         } else {
             // In a function's body from 3.14 an annotation is in no scope's table.
             self.quietly(|walk| walk.visit_expr(&assign.annotation));
@@ -1012,6 +1053,17 @@ impl<'a> Visitor<'a> for Walk {
                     self.mark(name.id.as_str(), |u| u.nonlocal = true);
                 }
             }
+            // CPython 3.12's table visits a `try` as its body, its `else`, its handlers, its
+            // `finally` (3.13 on: the handlers before the `else`, as the tree has them), and the
+            // scopes defined in them come in that order.
+            Stmt::Try(stmt) if self.version == PyVersion::Py312 => {
+                self.visit_body(&stmt.body);
+                self.visit_body(&stmt.orelse);
+                for handler in &stmt.handlers {
+                    self.visit_except_handler(handler);
+                }
+                self.visit_body(&stmt.finalbody);
+            }
             _ => visitor::walk_stmt(self, stmt),
         }
     }
@@ -1046,12 +1098,39 @@ impl<'a> Visitor<'a> for Walk {
             }
             Expr::Call(call) => {
                 self.current.calls.push(call.start());
+                // A generator expression that is a call's only argument, with no parentheses of its
+                // own, starts at the call's: CPython's scope for it is on that line.
+                for arg in &call.arguments.args {
+                    if let Expr::Generator(generator) = arg
+                        && !generator.parenthesized
+                    {
+                        self.bare_generators
+                            .insert((generator.start(), generator.end()), call.arguments.start());
+                    }
+                }
+                visitor::walk_expr(self, expr);
+            }
+            // In what no table holds, a lambda or a comprehension has no scope either.
+            Expr::Lambda(_)
+            | Expr::Generator(_)
+            | Expr::ListComp(_)
+            | Expr::SetComp(_)
+            | Expr::DictComp(_)
+                if self.quiet =>
+            {
                 visitor::walk_expr(self, expr);
             }
             Expr::Lambda(lambda) => self.lambda(lambda),
             Expr::Generator(ExprGenerator {
                 generators, elt, ..
-            }) => self.comprehension("genexpr", expr.start(), generators, &[elt]),
+            }) => {
+                let start = self
+                    .bare_generators
+                    .get(&(expr.start(), expr.end()))
+                    .copied()
+                    .unwrap_or(expr.start());
+                self.comprehension("genexpr", start, generators, &[elt]);
+            }
             Expr::ListComp(comp) => {
                 self.comprehension("listcomp", expr.start(), &comp.generators, &[&comp.elt]);
             }

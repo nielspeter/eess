@@ -7,8 +7,11 @@ half way leaves nothing broken.
 
     python3 -I native/crates/eess-py-native/tests/sabotage.py [--target <dir>] [row substring]
 
-About a second a row once the copy's first build is done (about 20 s, `--target` warm); about two
-minutes for every row. `cargo` must be on the PATH.
+The copy builds in a target folder of its own (`--target`, `native/target/sabotage` by default),
+never the checkout's: Cargo shares a build between two copies of one workspace, and a sabotaged
+build left in the checkout's folder would be taken for the checkout's own. About a second a row
+once the first build is done (a few minutes cold); about a minute and a quarter for every row.
+`cargo` must be on the PATH.
 """
 
 import argparse
@@ -53,6 +56,12 @@ ROWS = [
     ("future annotations read on every version", SCOPES, "            if walk.future_annotations {", "            if false {"),
     ("a future import after a docstring not read", SCOPES, "        && first.value.is_string_literal_expr()", "        && false"),
     ("a complex target's annotation evaluated", SCOPES, "&& (assign.simple || self.reads_annotations());", ";"),
+    ("a bare generator placed at its element", SCOPES, ".get(&(expr.start(), expr.end()))", ".get(&(expr.end(), expr.start()))"),
+    ("a bare generator keyed by its start alone", SCOPES, ".insert((generator.start(), generator.end()), call.arguments.start());", ".insert((generator.start(), generator.start()), call.arguments.start());"),
+    ("a try's parts in the tree's order on 3.12", SCOPES, "            Stmt::Try(stmt) if self.version == PyVersion::Py312 => {", "            Stmt::Try(stmt) if false => {"),
+    ("a try's parts in 3.12's order on every version", SCOPES, "            Stmt::Try(stmt) if self.version == PyVersion::Py312 => {", "            Stmt::Try(stmt) => {"),
+    ("an annotation scope for each annotation", SCOPES, "            } else if !walk.reads_annotations() && shared {", "            } else if false {"),
+    ("a scope for a lambda no table holds", SCOPES, "                if self.quiet =>", "                if false =>"),
     # The walrus (`symtable_extend_namedexpr_scope`).
     ("a walrus binds in its comprehension", SCOPES, "            Some(scope) if scope.block == Block::Function => {", "            Some(scope) if false => {"),
     ("a module walrus binds in its comprehension", SCOPES, "            Some(scope) if scope.block == Block::Module => {", "            Some(scope) if false => {"),
@@ -108,9 +117,13 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", default=str(NATIVE / "target"))
+    parser.add_argument("--target", default=str(NATIVE / "target" / "sabotage"))
     parser.add_argument("only", nargs="?", default="")
     args = parser.parse_args()
+    shared = {str(NATIVE / "target"), os.environ.get("CARGO_TARGET_DIR", "")}
+    if str(pathlib.Path(args.target).resolve()) in {str(pathlib.Path(t).resolve()) for t in shared if t}:
+        print("the sabotage copy builds in a target folder of its own, not the checkout's", file=sys.stderr)
+        return 2
     rows = [row for row in ROWS if args.only in row[0]]
     with tempfile.TemporaryDirectory(prefix="eess-py-sabotage-") as tmp:
         tree = pathlib.Path(tmp)

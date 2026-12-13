@@ -1048,9 +1048,14 @@ compiled code's instruction at the name's line and column, read with `dis`, neve
 innermost code's where two codes hold one there; a second local a fused instruction loads, on its
 line, is a plain local: of the code of the scope the name is written in, or for an annotation's
 name of one of the compiler's own scopes), a SyntaxError the compiler raises
-after parsing (each version's answer), the names in code the compiler removed (`removed`, each a
-`[line, col]`: no instruction there and no annotation; their `lookup` is not compared, as
-eess-py-native does not model what the compiler removes), and a byte-order mark and a lone carriage return read as
+after parsing (each version's answer), the names in code the compiler removed (`removed`, each the
+`[line, col]` of its call or reference: no instruction there, in no annotation or in one the
+compiler folded, or in an annotation whose statement compiled nothing; neither their lookup nor
+their binding is compared, as eess-py-native does not model what the compiler removes), a null
+qualname for a definition there and for a field of a class there (not compared), whether CPython
+could read the module's type comments (`type_ignores_unknown`: where it could not, which comments
+are `type: ignore` is not its answer, and none is compared), a source its encoding cookie names
+an unknown codec for, cannot decode, or holding a NUL byte read as CPython's refusal, and a byte-order mark and a lone carriage return read as
 CPython reads them.
 
 **What is eess-py's classification** of CPython's tree, which the recorder writes as eess-py-native

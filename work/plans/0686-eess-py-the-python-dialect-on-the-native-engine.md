@@ -818,6 +818,19 @@ Every expected answer is recorded from Python (The proof). By kind:
         9,436 files agree on 3.12 and 9,521 on 3.15, 356 refused by both; the rest are compile-time
         errors eess-py reads ([bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md)), 286 files whose scopes differ, the recorder failing on
         about 28, and a few lookups and a qualname.
+  - [x] Task 21: the wide comparison green on 3.12.15 and 3.15.0: 9,753 and 9,839 files agree,
+        356 refused by both, and none differs but the known kinds, each a later task's (task 7's
+        grammars and compiler errors, [bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md), 295 and 209 files; task 8's encodings and NUL
+        byte, 2). About 1.44 million facts a version, about two minutes for both. What it found
+        in the engine, each now a case: a generator expression that is a call's only argument
+        starts at the call's parenthesis; a `try`'s parts are visited as 3.12 and 3.13 on order
+        them; a module's or a class's annotated assignments share one annotation scope from 3.14;
+        a lambda or a comprehension in an annotation no table holds has no scope. In the
+        recorder: a definition in removed code (no code, so no qualname, null and not compared),
+        a type alias named as its class, a type comment CPython cannot read, an encoding
+        cookie, a NUL byte, and annotations the compiler folds or removes. The sabotage matrix
+        now builds in a target folder of its own (sharing the checkout's let a sabotaged build
+        pass for the checkout's): 58 rows, each red.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

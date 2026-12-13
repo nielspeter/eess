@@ -4054,6 +4054,387 @@
    }
   },
   {
+   "file": "bad-type-comment.py",
+   "bytes": 94,
+   "sha256": "23fc9602ae6fbf5e78665a02d37e6472ab8fcbf2de55503ca849b6f9526f5468",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "from",
+       "module": "typing",
+       "level": 0,
+       "name": "TypeAlias",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "A",
+       "qualname": "A",
+       "annotation": "TypeAlias",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "B",
+       "qualname": "B",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 3,
+       "name": "TypeAlias",
+       "parts": [
+        "TypeAlias"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "typing.TypeAlias",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "A",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "B",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "TypeAlias",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": []
+     },
+     "comments": [],
+     "type_ignores_unknown": true
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "from",
+       "module": "typing",
+       "level": 0,
+       "name": "TypeAlias",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "A",
+       "qualname": "A",
+       "annotation": "TypeAlias",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "B",
+       "qualname": "B",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 3,
+       "name": "TypeAlias",
+       "parts": [
+        "TypeAlias"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "typing.TypeAlias",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "A",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "B",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "TypeAlias",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": []
+     },
+     "comments": [],
+     "type_ignores_unknown": true
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "from",
+       "module": "typing",
+       "level": 0,
+       "name": "TypeAlias",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "A",
+       "qualname": "A",
+       "annotation": "TypeAlias",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "B",
+       "qualname": "B",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 3,
+       "name": "TypeAlias",
+       "parts": [
+        "TypeAlias"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "typing.TypeAlias",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "A",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "B",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "TypeAlias",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": []
+     },
+     "comments": [],
+     "type_ignores_unknown": true
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "from",
+       "module": "typing",
+       "level": 0,
+       "name": "TypeAlias",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "A",
+       "qualname": "A",
+       "annotation": "TypeAlias",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "B",
+       "qualname": "B",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 3,
+       "col": 3,
+       "name": "TypeAlias",
+       "parts": [
+        "TypeAlias"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "typing.TypeAlias",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "A",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "B",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "TypeAlias",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": []
+     },
+     "comments": [],
+     "type_ignores_unknown": true
+    }
+   }
+  },
+  {
    "file": "bases-order.py",
    "bytes": 90,
    "sha256": "b99b4366e8c185cb5ece62c2b78853bd648e8f319b2f5386697cbe1e7909974f",
@@ -15299,6 +15680,957 @@
    }
   },
   {
+   "file": "future-annotation-lambdas.py",
+   "bytes": 167,
+   "sha256": "2b1b6c7a303a4741757c2eccc0e199c499fa11f2ffde5dd21ab8fc1e49ad0b21",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "from",
+       "module": "__future__",
+       "level": 0,
+       "name": "annotations",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 4,
+       "name": "run",
+       "qualname": "run",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 5,
+       "name": "Address",
+       "qualname": "run.<locals>.Address",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 6,
+       "col": 8,
+       "name": "state",
+       "qualname": "run.<locals>.Address.state",
+       "annotation": "list[lambda x: x.upper()]",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "names",
+       "qualname": "run.<locals>.Address.names",
+       "annotation": "list[[n for n in \"ab\"]]",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 6,
+       "col": 30,
+       "callee": "x.upper",
+       "parts": [
+        "x",
+        "upper"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "x.upper",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 6,
+       "col": 15,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 6,
+       "col": 30,
+       "name": "x.upper",
+       "parts": [
+        "x",
+        "upper"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "x.upper",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 15,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 21,
+       "name": "n",
+       "parts": [
+        "n"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "n",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 11,
+       "name": "Address",
+       "parts": [
+        "Address"
+       ],
+       "scope": "top/run",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "annotations",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "run",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "run",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "Address",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "class",
+          "name": "Address",
+          "line": 5,
+          "symbols": [
+           {
+            "name": "names",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           },
+           {
+            "name": "state",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": [],
+     "removed": [
+      [
+       6,
+       15
+      ],
+      [
+       6,
+       30
+      ],
+      [
+       7,
+       15
+      ],
+      [
+       7,
+       21
+      ]
+     ]
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "from",
+       "module": "__future__",
+       "level": 0,
+       "name": "annotations",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 4,
+       "name": "run",
+       "qualname": "run",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 5,
+       "name": "Address",
+       "qualname": "run.<locals>.Address",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 6,
+       "col": 8,
+       "name": "state",
+       "qualname": "run.<locals>.Address.state",
+       "annotation": "list[lambda x: x.upper()]",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "names",
+       "qualname": "run.<locals>.Address.names",
+       "annotation": "list[[n for n in \"ab\"]]",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 6,
+       "col": 30,
+       "callee": "x.upper",
+       "parts": [
+        "x",
+        "upper"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "x.upper",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 6,
+       "col": 15,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 6,
+       "col": 30,
+       "name": "x.upper",
+       "parts": [
+        "x",
+        "upper"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "x.upper",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 15,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 21,
+       "name": "n",
+       "parts": [
+        "n"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "n",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 11,
+       "name": "Address",
+       "parts": [
+        "Address"
+       ],
+       "scope": "top/run",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "annotations",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "run",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "run",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "Address",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "class",
+          "name": "Address",
+          "line": 5,
+          "symbols": [
+           {
+            "name": "names",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           },
+           {
+            "name": "state",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": [],
+     "removed": [
+      [
+       6,
+       15
+      ],
+      [
+       6,
+       30
+      ],
+      [
+       7,
+       15
+      ],
+      [
+       7,
+       21
+      ]
+     ]
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "from",
+       "module": "__future__",
+       "level": 0,
+       "name": "annotations",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 4,
+       "name": "run",
+       "qualname": "run",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 5,
+       "name": "Address",
+       "qualname": "run.<locals>.Address",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 6,
+       "col": 8,
+       "name": "state",
+       "qualname": "run.<locals>.Address.state",
+       "annotation": "list[lambda x: x.upper()]",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "names",
+       "qualname": "run.<locals>.Address.names",
+       "annotation": "list[[n for n in \"ab\"]]",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 6,
+       "col": 30,
+       "callee": "x.upper",
+       "parts": [
+        "x",
+        "upper"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "x.upper",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 6,
+       "col": 15,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 6,
+       "col": 30,
+       "name": "x.upper",
+       "parts": [
+        "x",
+        "upper"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "x.upper",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 15,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 21,
+       "name": "n",
+       "parts": [
+        "n"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "n",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 11,
+       "name": "Address",
+       "parts": [
+        "Address"
+       ],
+       "scope": "top/run",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "annotations",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "run",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "run",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "Address",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "class",
+          "name": "Address",
+          "line": 5,
+          "symbols": [
+           {
+            "name": "names",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           },
+           {
+            "name": "state",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": [],
+     "removed": [
+      [
+       6,
+       15
+      ],
+      [
+       6,
+       30
+      ],
+      [
+       7,
+       15
+      ],
+      [
+       7,
+       21
+      ]
+     ]
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "from",
+       "module": "__future__",
+       "level": 0,
+       "name": "annotations",
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 4,
+       "name": "run",
+       "qualname": "run",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 5,
+       "name": "Address",
+       "qualname": "run.<locals>.Address",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 6,
+       "col": 8,
+       "name": "state",
+       "qualname": "run.<locals>.Address.state",
+       "annotation": "list[lambda x: x.upper()]",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 7,
+       "col": 8,
+       "name": "names",
+       "qualname": "run.<locals>.Address.names",
+       "annotation": "list[[n for n in \"ab\"]]",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 6,
+       "col": 30,
+       "callee": "x.upper",
+       "parts": [
+        "x",
+        "upper"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "x.upper",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 6,
+       "col": 15,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 6,
+       "col": 30,
+       "name": "x.upper",
+       "parts": [
+        "x",
+        "upper"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "x.upper",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 15,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 21,
+       "name": "n",
+       "parts": [
+        "n"
+       ],
+       "scope": "top/run/Address",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "n",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 9,
+       "col": 11,
+       "name": "Address",
+       "parts": [
+        "Address"
+       ],
+       "scope": "top/run",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "annotations",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "run",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "run",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "Address",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "class",
+          "name": "Address",
+          "line": 5,
+          "symbols": [
+           {
+            "name": "names",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           },
+           {
+            "name": "state",
+            "flags": [
+             "assigned",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": [],
+     "removed": [
+      [
+       6,
+       15
+      ],
+      [
+       6,
+       30
+      ],
+      [
+       7,
+       15
+      ],
+      [
+       7,
+       21
+      ]
+     ]
+    }
+   }
+  },
+  {
    "file": "future-annotations.py",
    "bytes": 615,
    "sha256": "5dbcad4a12e9bedb8f75571cb3a7fb0ccd6a31770d5701ea8c78c301cd61d41a",
@@ -15987,7 +17319,21 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       15,
+       7
+      ],
+      [
+       33,
+       15
+      ],
+      [
+       43,
+       11
+      ]
+     ]
     },
     "3.13": {
      "imports": [
@@ -16673,7 +18019,21 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       15,
+       7
+      ],
+      [
+       33,
+       15
+      ],
+      [
+       43,
+       11
+      ]
+     ]
     },
     "3.14": {
      "imports": [
@@ -17359,7 +18719,29 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       9,
+       9
+      ],
+      [
+       9,
+       24
+      ],
+      [
+       15,
+       7
+      ],
+      [
+       33,
+       15
+      ],
+      [
+       43,
+       11
+      ]
+     ]
     },
     "3.15": {
      "imports": [
@@ -18045,7 +19427,29 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       9,
+       9
+      ],
+      [
+       9,
+       24
+      ],
+      [
+       15,
+       7
+      ],
+      [
+       33,
+       15
+      ],
+      [
+       43,
+       11
+      ]
+     ]
     }
    }
   },
@@ -31326,6 +32730,1959 @@
       "children": []
      },
      "comments": []
+    }
+   }
+  },
+  {
+   "file": "recorder-limits.py",
+   "bytes": 517,
+   "sha256": "d1397f397cdbe89dab8dba7de42db7541961504a404e7d046a8f3284229d065c",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 3,
+       "name": "returns_first",
+       "qualname": "returns_first",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 6,
+       "name": "unreachable",
+       "qualname": null,
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 10,
+       "name": "folded",
+       "qualname": "folded",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "arg",
+         "kind": "arg",
+         "annotation": "2 or (None) | int",
+         "default": false
+        }
+       ],
+       "returns": "int if True else str"
+      },
+      {
+       "line": 14,
+       "name": "X",
+       "qualname": "X",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 19,
+       "name": "Kept",
+       "qualname": "Kept",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 22,
+       "name": "Dropped",
+       "qualname": null,
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 15,
+       "col": 4,
+       "name": "X",
+       "type_params": [],
+       "value": "int"
+      }
+     ],
+     "variables": [
+      {
+       "line": 20,
+       "col": 8,
+       "name": "a",
+       "qualname": "Kept.a",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 23,
+       "col": 8,
+       "name": "b",
+       "qualname": null,
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 24,
+       "col": 8,
+       "name": "c",
+       "qualname": null,
+       "annotation": "str",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 27,
+       "col": 4,
+       "name": "late",
+       "qualname": "late",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 28,
+       "col": 10,
+       "callee": "TypeError",
+       "parts": [
+        "TypeError"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "TypeError",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 10,
+       "col": 30,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 38,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 55,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 11,
+       "name": "arg",
+       "parts": [
+        "arg"
+       ],
+       "scope": "top/folded",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 13,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/X",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 20,
+       "col": 11,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Kept",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Dropped",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 24,
+       "col": 11,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top/Dropped",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 10,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 28,
+       "col": 11,
+       "name": "TypeError",
+       "parts": [
+        "TypeError"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "TypeError",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Dropped",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Kept",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "TypeError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "X",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "folded",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "int",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "late",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "returns_first",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "str",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "returns_first",
+        "line": 3,
+        "symbols": [
+         {
+          "name": "unreachable",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "unreachable",
+          "line": 6,
+          "symbols": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "folded",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "arg",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "X",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "X",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Kept",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "int",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Dropped",
+        "line": 22,
+        "symbols": [
+         {
+          "name": "b",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "int",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "str",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": [],
+     "removed": [
+      [
+       10,
+       30
+      ],
+      [
+       10,
+       55
+      ],
+      [
+       23,
+       11
+      ],
+      [
+       24,
+       11
+      ],
+      [
+       27,
+       10
+      ],
+      [
+       28,
+       10
+      ],
+      [
+       28,
+       11
+      ]
+     ]
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 3,
+       "name": "returns_first",
+       "qualname": "returns_first",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 6,
+       "name": "unreachable",
+       "qualname": null,
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 10,
+       "name": "folded",
+       "qualname": "folded",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "arg",
+         "kind": "arg",
+         "annotation": "2 or (None) | int",
+         "default": false
+        }
+       ],
+       "returns": "int if True else str"
+      },
+      {
+       "line": 14,
+       "name": "X",
+       "qualname": "X",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 19,
+       "name": "Kept",
+       "qualname": "Kept",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 22,
+       "name": "Dropped",
+       "qualname": null,
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 15,
+       "col": 4,
+       "name": "X",
+       "type_params": [],
+       "value": "int"
+      }
+     ],
+     "variables": [
+      {
+       "line": 20,
+       "col": 8,
+       "name": "a",
+       "qualname": "Kept.a",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 23,
+       "col": 8,
+       "name": "b",
+       "qualname": null,
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 24,
+       "col": 8,
+       "name": "c",
+       "qualname": null,
+       "annotation": "str",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 27,
+       "col": 4,
+       "name": "late",
+       "qualname": "late",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 28,
+       "col": 10,
+       "callee": "TypeError",
+       "parts": [
+        "TypeError"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "TypeError",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 10,
+       "col": 30,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 38,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 55,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 11,
+       "name": "arg",
+       "parts": [
+        "arg"
+       ],
+       "scope": "top/folded",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 13,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/X",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 20,
+       "col": 11,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Kept",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Dropped",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 24,
+       "col": 11,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top/Dropped",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 10,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 28,
+       "col": 11,
+       "name": "TypeError",
+       "parts": [
+        "TypeError"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "TypeError",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Dropped",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Kept",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "TypeError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "X",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "folded",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "int",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "late",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "returns_first",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "str",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "returns_first",
+        "line": 3,
+        "symbols": [
+         {
+          "name": "unreachable",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "unreachable",
+          "line": 6,
+          "symbols": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "folded",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "arg",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "X",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "X",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Kept",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "int",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Dropped",
+        "line": 22,
+        "symbols": [
+         {
+          "name": "b",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "int",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "str",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": [],
+     "removed": [
+      [
+       10,
+       30
+      ],
+      [
+       10,
+       55
+      ],
+      [
+       23,
+       11
+      ],
+      [
+       24,
+       11
+      ],
+      [
+       27,
+       10
+      ],
+      [
+       28,
+       10
+      ],
+      [
+       28,
+       11
+      ]
+     ]
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 3,
+       "name": "returns_first",
+       "qualname": "returns_first",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 6,
+       "name": "unreachable",
+       "qualname": null,
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 10,
+       "name": "folded",
+       "qualname": "folded",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "arg",
+         "kind": "arg",
+         "annotation": "2 or (None) | int",
+         "default": false
+        }
+       ],
+       "returns": "int if True else str"
+      },
+      {
+       "line": 14,
+       "name": "X",
+       "qualname": "X",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 19,
+       "name": "Kept",
+       "qualname": "Kept",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 22,
+       "name": "Dropped",
+       "qualname": null,
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 15,
+       "col": 4,
+       "name": "X",
+       "type_params": [],
+       "value": "int"
+      }
+     ],
+     "variables": [
+      {
+       "line": 20,
+       "col": 8,
+       "name": "a",
+       "qualname": "Kept.a",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 23,
+       "col": 8,
+       "name": "b",
+       "qualname": null,
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 24,
+       "col": 8,
+       "name": "c",
+       "qualname": null,
+       "annotation": "str",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 27,
+       "col": 4,
+       "name": "late",
+       "qualname": "late",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 28,
+       "col": 10,
+       "callee": "TypeError",
+       "parts": [
+        "TypeError"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "TypeError",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 10,
+       "col": 30,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 38,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 55,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 11,
+       "name": "arg",
+       "parts": [
+        "arg"
+       ],
+       "scope": "top/folded",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 13,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/X",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 20,
+       "col": 11,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Kept",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Dropped",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 24,
+       "col": 11,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top/Dropped",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 10,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 28,
+       "col": 11,
+       "name": "TypeError",
+       "parts": [
+        "TypeError"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "TypeError",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Dropped",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Kept",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "TypeError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "X",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "folded",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "late",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "returns_first",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "returns_first",
+        "line": 3,
+        "symbols": [
+         {
+          "name": "unreachable",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "unreachable",
+          "line": 6,
+          "symbols": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "folded",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "arg",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "X",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "X",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Kept",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Dropped",
+        "line": 22,
+        "symbols": [
+         {
+          "name": "b",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": [],
+     "removed": [
+      [
+       10,
+       30
+      ],
+      [
+       10,
+       55
+      ],
+      [
+       23,
+       11
+      ],
+      [
+       24,
+       11
+      ],
+      [
+       28,
+       10
+      ],
+      [
+       28,
+       11
+      ]
+     ]
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 3,
+       "name": "returns_first",
+       "qualname": "returns_first",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 6,
+       "name": "unreachable",
+       "qualname": null,
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 10,
+       "name": "folded",
+       "qualname": "folded",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "arg",
+         "kind": "arg",
+         "annotation": "2 or (None) | int",
+         "default": false
+        }
+       ],
+       "returns": "int if True else str"
+      },
+      {
+       "line": 14,
+       "name": "X",
+       "qualname": "X",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 19,
+       "name": "Kept",
+       "qualname": "Kept",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 22,
+       "name": "Dropped",
+       "qualname": null,
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 15,
+       "col": 4,
+       "name": "X",
+       "type_params": [],
+       "value": "int"
+      }
+     ],
+     "variables": [
+      {
+       "line": 20,
+       "col": 8,
+       "name": "a",
+       "qualname": "Kept.a",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 23,
+       "col": 8,
+       "name": "b",
+       "qualname": null,
+       "annotation": "int",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 24,
+       "col": 8,
+       "name": "c",
+       "qualname": null,
+       "annotation": "str",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 27,
+       "col": 4,
+       "name": "late",
+       "qualname": "late",
+       "annotation": "int",
+       "has_value": false,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 28,
+       "col": 10,
+       "callee": "TypeError",
+       "parts": [
+        "TypeError"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "TypeError",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "references": [
+      {
+       "line": 10,
+       "col": 30,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 38,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 10,
+       "col": 55,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 11,
+       "col": 11,
+       "name": "arg",
+       "parts": [
+        "arg"
+       ],
+       "scope": "top/folded",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 15,
+       "col": 13,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/X",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 20,
+       "col": 11,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Kept",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Dropped",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 24,
+       "col": 11,
+       "name": "str",
+       "parts": [
+        "str"
+       ],
+       "scope": "top/Dropped",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "str",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 10,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 28,
+       "col": 11,
+       "name": "TypeError",
+       "parts": [
+        "TypeError"
+       ],
+       "scope": "top",
+       "lookup": null,
+       "bound": "none",
+       "qualified": "TypeError",
+       "declined": null,
+       "imports": []
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Dropped",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Kept",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "TypeError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "X",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "folded",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "late",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "returns_first",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "returns_first",
+        "line": 3,
+        "symbols": [
+         {
+          "name": "unreachable",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "unreachable",
+          "line": 6,
+          "symbols": [],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "folded",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "arg",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "X",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "X",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Kept",
+        "line": 19,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Dropped",
+        "line": 22,
+        "symbols": [
+         {
+          "name": "b",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": [],
+     "removed": [
+      [
+       10,
+       30
+      ],
+      [
+       10,
+       55
+      ],
+      [
+       23,
+       11
+      ],
+      [
+       24,
+       11
+      ],
+      [
+       28,
+       10
+      ],
+      [
+       28,
+       11
+      ]
+     ]
     }
    }
   },
@@ -66573,7 +69930,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       9,
+       10
+      ]
+     ]
     },
     "3.13": {
      "imports": [
@@ -67221,7 +70584,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       9,
+       10
+      ]
+     ]
     },
     "3.14": {
      "imports": [
@@ -67798,7 +71167,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       9,
+       10
+      ]
+     ]
     },
     "3.15": {
      "imports": [
@@ -68375,7 +71750,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       9,
+       10
+      ]
+     ]
     }
    }
   },
@@ -101173,11 +104554,24 @@
   },
   {
    "file": "scopes.py",
-   "bytes": 387,
-   "sha256": "67352f7d72713efd92915c38f17b0f6ce0767e7e64ee893f5c9a6074fff31516",
+   "bytes": 1049,
+   "sha256": "2e8822c98e3fed27e85b3d8cba38a16eb9cd525fbce6c36e98fc8eb6295039fd",
    "answers": {
     "3.12": {
-     "imports": [],
+     "imports": [
+      {
+       "line": 50,
+       "kind": "import",
+       "module": "fcntl",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
      "defs": [
       {
        "line": 1,
@@ -101293,6 +104687,123 @@
        "async": false,
        "params": [],
        "returns": null
+      },
+      {
+       "line": 23,
+       "name": "generator_lines",
+       "qualname": "generator_lines",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "df",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "xs",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 40,
+       "name": "nested_bare_generators",
+       "qualname": "nested_bare_generators",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "rows",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "chain",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 52,
+       "name": "lock",
+       "qualname": "lock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 55,
+       "name": "lock",
+       "qualname": "lock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 58,
+       "name": "unlock",
+       "qualname": "unlock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 62,
+       "name": "Annotated",
+       "qualname": "Annotated",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
       }
      ],
      "type_aliases": [],
@@ -101303,6 +104814,33 @@
        "name": "attr",
        "qualname": "outer.<locals>.Inner.attr",
        "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 63,
+       "col": 4,
+       "name": "a",
+       "qualname": "Annotated.a",
+       "annotation": "list[lambda: 1]",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 64,
+       "col": 4,
+       "name": "b",
+       "qualname": "Annotated.b",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 65,
+       "col": 4,
+       "name": "c",
+       "qualname": "Annotated.c",
+       "annotation": "list[lambda: 3]",
        "has_value": true,
        "in_class": true
       }
@@ -101416,6 +104954,103 @@
        "scope": "top/Top/Nested/deep",
        "lookup": "fast",
        "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 24,
+       "col": 10,
+       "callee": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 31,
+       "col": 10,
+       "callee": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "callee": "set",
+       "parts": [
+        "set"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "set",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 8,
+       "callee": "chain",
+       "parts": [
+        "chain"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 56,
+       "col": 15,
+       "callee": "fcntl.flock",
+       "parts": [
+        "fcntl",
+        "flock"
+       ],
+       "scope": "top/lock",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "fcntl.flock",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 64,
+       "col": 13,
+       "callee": "lambda: 2",
+       "parts": null,
+       "scope": "top/Annotated",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 25,
+       "callee": "lambda: 4",
+       "parts": null,
+       "scope": "top/Annotated",
+       "lookup": null,
+       "bound": null,
        "qualified": null,
        "declined": null,
        "imports": []
@@ -101617,9 +105252,309 @@
        "qualified": null,
        "declined": null,
        "imports": []
+      },
+      {
+       "line": 24,
+       "col": 10,
+       "name": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 26,
+       "col": 12,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 12,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 29,
+       "col": 17,
+       "name": "xs",
+       "parts": [
+        "xs"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 31,
+       "col": 10,
+       "name": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 12,
+       "name": "b",
+       "parts": [
+        "b"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 21,
+       "name": "xs",
+       "parts": [
+        "xs"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 11,
+       "name": "one",
+       "parts": [
+        "one"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 16,
+       "name": "two",
+       "parts": [
+        "two"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "name": "set",
+       "parts": [
+        "set"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "set",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 8,
+       "name": "chain",
+       "parts": [
+        "chain"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 13,
+       "name": "r.name",
+       "parts": [
+        "r",
+        "name"
+       ],
+       "scope": "top/nested_bare_generators/genexpr/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 29,
+       "name": "row",
+       "parts": [
+        "row"
+       ],
+       "scope": "top/nested_bare_generators/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 23,
+       "name": "rows",
+       "parts": [
+        "rows"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 51,
+       "col": 7,
+       "name": "ImportError",
+       "parts": [
+        "ImportError"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "ImportError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 56,
+       "col": 15,
+       "name": "fcntl.flock",
+       "parts": [
+        "fcntl",
+        "flock"
+       ],
+       "scope": "top/lock",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "fcntl.flock",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 56,
+       "col": 27,
+       "name": "f",
+       "parts": [
+        "f"
+       ],
+       "scope": "top/lock",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 63,
+       "col": 7,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 64,
+       "col": 7,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 7,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 51,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "catches": [
+        [
+         "ImportError"
+        ]
+       ],
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "scopes": {
       "kind": "module",
@@ -101627,7 +105562,46 @@
       "line": 0,
       "symbols": [
        {
+        "name": "Annotated",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ImportError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
         "name": "Top",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "fcntl",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "generator_lines",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "lock",
         "flags": [
          "assigned",
          "local",
@@ -101642,7 +105616,23 @@
         ]
        },
        {
+        "name": "nested_bare_generators",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "unlock",
         "flags": [
          "assigned",
          "local",
@@ -101874,6 +105864,269 @@
             ]
            }
           ]
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "generator_lines",
+        "line": 23,
+        "symbols": [
+         {
+          "name": "df",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "one",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "two",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "xs",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 24,
+          "symbols": [
+           {
+            "name": "a",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 32,
+          "symbols": [
+           {
+            "name": "b",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "nested_bare_generators",
+        "line": 40,
+        "symbols": [
+         {
+          "name": "chain",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "rows",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "set",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 42,
+          "symbols": [
+           {
+            "name": "row",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": [
+           {
+            "kind": "function",
+            "name": "genexpr",
+            "line": 43,
+            "symbols": [
+             {
+              "name": "r",
+              "flags": [
+               "assigned",
+               "referenced",
+               "local"
+              ]
+             }
+            ],
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "lock",
+        "line": 55,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "fcntl",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lock",
+        "line": 52,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "unlock",
+        "line": 58,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Annotated",
+        "line": 62,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "b",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "int",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "list",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 63,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 64,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 65,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 65,
+          "symbols": [],
+          "children": []
          }
         ]
        }
@@ -101882,7 +106135,20 @@
      "comments": []
     },
     "3.13": {
-     "imports": [],
+     "imports": [
+      {
+       "line": 50,
+       "kind": "import",
+       "module": "fcntl",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
      "defs": [
       {
        "line": 1,
@@ -101998,6 +106264,123 @@
        "async": false,
        "params": [],
        "returns": null
+      },
+      {
+       "line": 23,
+       "name": "generator_lines",
+       "qualname": "generator_lines",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "df",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "xs",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 40,
+       "name": "nested_bare_generators",
+       "qualname": "nested_bare_generators",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "rows",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "chain",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 52,
+       "name": "lock",
+       "qualname": "lock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 55,
+       "name": "lock",
+       "qualname": "lock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 58,
+       "name": "unlock",
+       "qualname": "unlock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 62,
+       "name": "Annotated",
+       "qualname": "Annotated",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
       }
      ],
      "type_aliases": [],
@@ -102008,6 +106391,33 @@
        "name": "attr",
        "qualname": "outer.<locals>.Inner.attr",
        "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 63,
+       "col": 4,
+       "name": "a",
+       "qualname": "Annotated.a",
+       "annotation": "list[lambda: 1]",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 64,
+       "col": 4,
+       "name": "b",
+       "qualname": "Annotated.b",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 65,
+       "col": 4,
+       "name": "c",
+       "qualname": "Annotated.c",
+       "annotation": "list[lambda: 3]",
        "has_value": true,
        "in_class": true
       }
@@ -102121,6 +106531,103 @@
        "scope": "top/Top/Nested/deep",
        "lookup": "fast",
        "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 24,
+       "col": 10,
+       "callee": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 31,
+       "col": 10,
+       "callee": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "callee": "set",
+       "parts": [
+        "set"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "set",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 8,
+       "callee": "chain",
+       "parts": [
+        "chain"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 56,
+       "col": 15,
+       "callee": "fcntl.flock",
+       "parts": [
+        "fcntl",
+        "flock"
+       ],
+       "scope": "top/lock",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "fcntl.flock",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 64,
+       "col": 13,
+       "callee": "lambda: 2",
+       "parts": null,
+       "scope": "top/Annotated",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 25,
+       "callee": "lambda: 4",
+       "parts": null,
+       "scope": "top/Annotated",
+       "lookup": null,
+       "bound": null,
        "qualified": null,
        "declined": null,
        "imports": []
@@ -102322,9 +106829,309 @@
        "qualified": null,
        "declined": null,
        "imports": []
+      },
+      {
+       "line": 24,
+       "col": 10,
+       "name": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 26,
+       "col": 12,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 12,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 29,
+       "col": 17,
+       "name": "xs",
+       "parts": [
+        "xs"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 31,
+       "col": 10,
+       "name": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 12,
+       "name": "b",
+       "parts": [
+        "b"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 21,
+       "name": "xs",
+       "parts": [
+        "xs"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 11,
+       "name": "one",
+       "parts": [
+        "one"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 16,
+       "name": "two",
+       "parts": [
+        "two"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "name": "set",
+       "parts": [
+        "set"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "set",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 8,
+       "name": "chain",
+       "parts": [
+        "chain"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 13,
+       "name": "r.name",
+       "parts": [
+        "r",
+        "name"
+       ],
+       "scope": "top/nested_bare_generators/genexpr/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 29,
+       "name": "row",
+       "parts": [
+        "row"
+       ],
+       "scope": "top/nested_bare_generators/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 23,
+       "name": "rows",
+       "parts": [
+        "rows"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 51,
+       "col": 7,
+       "name": "ImportError",
+       "parts": [
+        "ImportError"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "ImportError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 56,
+       "col": 15,
+       "name": "fcntl.flock",
+       "parts": [
+        "fcntl",
+        "flock"
+       ],
+       "scope": "top/lock",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "fcntl.flock",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 56,
+       "col": 27,
+       "name": "f",
+       "parts": [
+        "f"
+       ],
+       "scope": "top/lock",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 63,
+       "col": 7,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 64,
+       "col": 7,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 7,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 51,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "catches": [
+        [
+         "ImportError"
+        ]
+       ],
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "scopes": {
       "kind": "module",
@@ -102332,7 +107139,46 @@
       "line": 0,
       "symbols": [
        {
+        "name": "Annotated",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ImportError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
         "name": "Top",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "fcntl",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "generator_lines",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "lock",
         "flags": [
          "assigned",
          "local",
@@ -102347,7 +107193,23 @@
         ]
        },
        {
+        "name": "nested_bare_generators",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "unlock",
         "flags": [
          "assigned",
          "local",
@@ -102579,6 +107441,269 @@
             ]
            }
           ]
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "generator_lines",
+        "line": 23,
+        "symbols": [
+         {
+          "name": "df",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "one",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "two",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "xs",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 24,
+          "symbols": [
+           {
+            "name": "a",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 32,
+          "symbols": [
+           {
+            "name": "b",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "nested_bare_generators",
+        "line": 40,
+        "symbols": [
+         {
+          "name": "chain",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "rows",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "set",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 42,
+          "symbols": [
+           {
+            "name": "row",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": [
+           {
+            "kind": "function",
+            "name": "genexpr",
+            "line": 43,
+            "symbols": [
+             {
+              "name": "r",
+              "flags": [
+               "assigned",
+               "referenced",
+               "local"
+              ]
+             }
+            ],
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "lock",
+        "line": 52,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lock",
+        "line": 55,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "fcntl",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "unlock",
+        "line": 58,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Annotated",
+        "line": 62,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "b",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "int",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "list",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 63,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 64,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 65,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 65,
+          "symbols": [],
+          "children": []
          }
         ]
        }
@@ -102587,7 +107712,20 @@
      "comments": []
     },
     "3.14": {
-     "imports": [],
+     "imports": [
+      {
+       "line": 50,
+       "kind": "import",
+       "module": "fcntl",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
      "defs": [
       {
        "line": 1,
@@ -102703,6 +107841,123 @@
        "async": false,
        "params": [],
        "returns": null
+      },
+      {
+       "line": 23,
+       "name": "generator_lines",
+       "qualname": "generator_lines",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "df",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "xs",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 40,
+       "name": "nested_bare_generators",
+       "qualname": "nested_bare_generators",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "rows",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "chain",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 52,
+       "name": "lock",
+       "qualname": "lock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 55,
+       "name": "lock",
+       "qualname": "lock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 58,
+       "name": "unlock",
+       "qualname": "unlock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 62,
+       "name": "Annotated",
+       "qualname": "Annotated",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
       }
      ],
      "type_aliases": [],
@@ -102713,6 +107968,33 @@
        "name": "attr",
        "qualname": "outer.<locals>.Inner.attr",
        "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 63,
+       "col": 4,
+       "name": "a",
+       "qualname": "Annotated.a",
+       "annotation": "list[lambda: 1]",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 64,
+       "col": 4,
+       "name": "b",
+       "qualname": "Annotated.b",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 65,
+       "col": 4,
+       "name": "c",
+       "qualname": "Annotated.c",
+       "annotation": "list[lambda: 3]",
        "has_value": true,
        "in_class": true
       }
@@ -102826,6 +108108,103 @@
        "scope": "top/Top/Nested/deep",
        "lookup": "fast",
        "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 24,
+       "col": 10,
+       "callee": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 31,
+       "col": 10,
+       "callee": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "callee": "set",
+       "parts": [
+        "set"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "set",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 8,
+       "callee": "chain",
+       "parts": [
+        "chain"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 56,
+       "col": 15,
+       "callee": "fcntl.flock",
+       "parts": [
+        "fcntl",
+        "flock"
+       ],
+       "scope": "top/lock",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "fcntl.flock",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 64,
+       "col": 13,
+       "callee": "lambda: 2",
+       "parts": null,
+       "scope": "top/Annotated",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 25,
+       "callee": "lambda: 4",
+       "parts": null,
+       "scope": "top/Annotated",
+       "lookup": null,
+       "bound": null,
        "qualified": null,
        "declined": null,
        "imports": []
@@ -103027,9 +108406,309 @@
        "qualified": null,
        "declined": null,
        "imports": []
+      },
+      {
+       "line": 24,
+       "col": 10,
+       "name": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 26,
+       "col": 12,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 12,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 29,
+       "col": 17,
+       "name": "xs",
+       "parts": [
+        "xs"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 31,
+       "col": 10,
+       "name": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 12,
+       "name": "b",
+       "parts": [
+        "b"
+       ],
+       "scope": "top/generator_lines/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 21,
+       "name": "xs",
+       "parts": [
+        "xs"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 11,
+       "name": "one",
+       "parts": [
+        "one"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 16,
+       "name": "two",
+       "parts": [
+        "two"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "name": "set",
+       "parts": [
+        "set"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "set",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 8,
+       "name": "chain",
+       "parts": [
+        "chain"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 13,
+       "name": "r.name",
+       "parts": [
+        "r",
+        "name"
+       ],
+       "scope": "top/nested_bare_generators/genexpr/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 29,
+       "name": "row",
+       "parts": [
+        "row"
+       ],
+       "scope": "top/nested_bare_generators/genexpr",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 23,
+       "name": "rows",
+       "parts": [
+        "rows"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 51,
+       "col": 7,
+       "name": "ImportError",
+       "parts": [
+        "ImportError"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "ImportError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 56,
+       "col": 15,
+       "name": "fcntl.flock",
+       "parts": [
+        "fcntl",
+        "flock"
+       ],
+       "scope": "top/lock",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "fcntl.flock",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 56,
+       "col": 27,
+       "name": "f",
+       "parts": [
+        "f"
+       ],
+       "scope": "top/lock",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 63,
+       "col": 7,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 64,
+       "col": 7,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 7,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 51,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "catches": [
+        [
+         "ImportError"
+        ]
+       ],
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "scopes": {
       "kind": "module",
@@ -103037,7 +108716,46 @@
       "line": 0,
       "symbols": [
        {
+        "name": "Annotated",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ImportError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
         "name": "Top",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "fcntl",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "generator_lines",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "lock",
         "flags": [
          "assigned",
          "local",
@@ -103052,7 +108770,23 @@
         ]
        },
        {
+        "name": "nested_bare_generators",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "unlock",
         "flags": [
          "assigned",
          "local",
@@ -103286,13 +109020,275 @@
           ]
          }
         ]
+       },
+       {
+        "kind": "function",
+        "name": "generator_lines",
+        "line": 23,
+        "symbols": [
+         {
+          "name": "df",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "one",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "two",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "xs",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 24,
+          "symbols": [
+           {
+            "name": "a",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 32,
+          "symbols": [
+           {
+            "name": "b",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "nested_bare_generators",
+        "line": 40,
+        "symbols": [
+         {
+          "name": "chain",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "rows",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "set",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 42,
+          "symbols": [
+           {
+            "name": "row",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": [
+           {
+            "kind": "function",
+            "name": "genexpr",
+            "line": 43,
+            "symbols": [
+             {
+              "name": "r",
+              "flags": [
+               "assigned",
+               "referenced",
+               "local"
+              ]
+             }
+            ],
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "lock",
+        "line": 52,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lock",
+        "line": 55,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "fcntl",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "unlock",
+        "line": 58,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Annotated",
+        "line": 62,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "b",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 63,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 65,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 64,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 65,
+          "symbols": [],
+          "children": []
+         }
+        ]
        }
       ]
      },
      "comments": []
     },
     "3.15": {
-     "imports": [],
+     "imports": [
+      {
+       "line": 50,
+       "kind": "import",
+       "module": "fcntl",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": true,
+       "function": false
+      }
+     ],
      "defs": [
       {
        "line": 1,
@@ -103408,6 +109404,123 @@
        "async": false,
        "params": [],
        "returns": null
+      },
+      {
+       "line": 23,
+       "name": "generator_lines",
+       "qualname": "generator_lines",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "df",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "xs",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 40,
+       "name": "nested_bare_generators",
+       "qualname": "nested_bare_generators",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "rows",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "chain",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 52,
+       "name": "lock",
+       "qualname": "lock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 55,
+       "name": "lock",
+       "qualname": "lock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 58,
+       "name": "unlock",
+       "qualname": "unlock",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "f",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 62,
+       "name": "Annotated",
+       "qualname": "Annotated",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
       }
      ],
      "type_aliases": [],
@@ -103418,6 +109531,33 @@
        "name": "attr",
        "qualname": "outer.<locals>.Inner.attr",
        "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 63,
+       "col": 4,
+       "name": "a",
+       "qualname": "Annotated.a",
+       "annotation": "list[lambda: 1]",
+       "has_value": false,
+       "in_class": true
+      },
+      {
+       "line": 64,
+       "col": 4,
+       "name": "b",
+       "qualname": "Annotated.b",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 65,
+       "col": 4,
+       "name": "c",
+       "qualname": "Annotated.c",
+       "annotation": "list[lambda: 3]",
        "has_value": true,
        "in_class": true
       }
@@ -103531,6 +109671,103 @@
        "scope": "top/Top/Nested/deep",
        "lookup": "fast",
        "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 24,
+       "col": 10,
+       "callee": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 31,
+       "col": 10,
+       "callee": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "callee": "set",
+       "parts": [
+        "set"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "set",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 8,
+       "callee": "chain",
+       "parts": [
+        "chain"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 56,
+       "col": 15,
+       "callee": "fcntl.flock",
+       "parts": [
+        "fcntl",
+        "flock"
+       ],
+       "scope": "top/lock",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "fcntl.flock",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 64,
+       "col": 13,
+       "callee": "lambda: 2",
+       "parts": null,
+       "scope": "top/Annotated",
+       "lookup": null,
+       "bound": null,
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 25,
+       "callee": "lambda: 4",
+       "parts": null,
+       "scope": "top/Annotated",
+       "lookup": null,
+       "bound": null,
        "qualified": null,
        "declined": null,
        "imports": []
@@ -103732,9 +109969,309 @@
        "qualified": null,
        "declined": null,
        "imports": []
+      },
+      {
+       "line": 24,
+       "col": 10,
+       "name": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 26,
+       "col": 12,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/generator_lines/<genexpr>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 27,
+       "col": 12,
+       "name": "a",
+       "parts": [
+        "a"
+       ],
+       "scope": "top/generator_lines/<genexpr>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 29,
+       "col": 17,
+       "name": "xs",
+       "parts": [
+        "xs"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 31,
+       "col": 10,
+       "name": "df",
+       "parts": [
+        "df"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 33,
+       "col": 12,
+       "name": "b",
+       "parts": [
+        "b"
+       ],
+       "scope": "top/generator_lines/<genexpr>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 34,
+       "col": 21,
+       "name": "xs",
+       "parts": [
+        "xs"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 11,
+       "name": "one",
+       "parts": [
+        "one"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 37,
+       "col": 16,
+       "name": "two",
+       "parts": [
+        "two"
+       ],
+       "scope": "top/generator_lines",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 41,
+       "col": 11,
+       "name": "set",
+       "parts": [
+        "set"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "global",
+       "bound": "none",
+       "qualified": "set",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 42,
+       "col": 8,
+       "name": "chain",
+       "parts": [
+        "chain"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 13,
+       "name": "r.name",
+       "parts": [
+        "r",
+        "name"
+       ],
+       "scope": "top/nested_bare_generators/<genexpr>/<genexpr>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 29,
+       "name": "row",
+       "parts": [
+        "row"
+       ],
+       "scope": "top/nested_bare_generators/<genexpr>",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 44,
+       "col": 23,
+       "name": "rows",
+       "parts": [
+        "rows"
+       ],
+       "scope": "top/nested_bare_generators",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 51,
+       "col": 7,
+       "name": "ImportError",
+       "parts": [
+        "ImportError"
+       ],
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "ImportError",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 56,
+       "col": 15,
+       "name": "fcntl.flock",
+       "parts": [
+        "fcntl",
+        "flock"
+       ],
+       "scope": "top/lock",
+       "lookup": "global",
+       "bound": "import",
+       "qualified": "fcntl.flock",
+       "declined": null,
+       "imports": [
+        0
+       ]
+      },
+      {
+       "line": 56,
+       "col": 27,
+       "name": "f",
+       "parts": [
+        "f"
+       ],
+       "scope": "top/lock",
+       "lookup": "fast",
+       "bound": "local",
+       "qualified": null,
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 63,
+       "col": 7,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 64,
+       "col": 7,
+       "name": "int",
+       "parts": [
+        "int"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "int",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 65,
+       "col": 7,
+       "name": "list",
+       "parts": [
+        "list"
+       ],
+       "scope": "top/Annotated",
+       "lookup": "class_or_global",
+       "bound": "none",
+       "qualified": "list",
+       "declined": null,
+       "imports": []
       }
      ],
-     "handlers": [],
+     "handlers": [
+      {
+       "line": 51,
+       "col": 0,
+       "type": "ImportError",
+       "name": null,
+       "star": false,
+       "catches": [
+        [
+         "ImportError"
+        ]
+       ],
+       "body": null,
+       "raises": false,
+       "calls": false
+      }
+     ],
      "all": [],
      "scopes": {
       "kind": "module",
@@ -103742,7 +110279,46 @@
       "line": 0,
       "symbols": [
        {
+        "name": "Annotated",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "ImportError",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
         "name": "Top",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "fcntl",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "generator_lines",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "lock",
         "flags": [
          "assigned",
          "local",
@@ -103757,7 +110333,23 @@
         ]
        },
        {
+        "name": "nested_bare_generators",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
         "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "unlock",
         "flags": [
          "assigned",
          "local",
@@ -103989,6 +110581,255 @@
             ]
            }
           ]
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "generator_lines",
+        "line": 23,
+        "symbols": [
+         {
+          "name": "df",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "one",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "two",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "xs",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<genexpr>",
+          "line": 24,
+          "symbols": [
+           {
+            "name": "a",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<genexpr>",
+          "line": 32,
+          "symbols": [
+           {
+            "name": "b",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "nested_bare_generators",
+        "line": 40,
+        "symbols": [
+         {
+          "name": "chain",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "rows",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "set",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<genexpr>",
+          "line": 42,
+          "symbols": [
+           {
+            "name": "row",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": [
+           {
+            "kind": "function",
+            "name": "<genexpr>",
+            "line": 43,
+            "symbols": [
+             {
+              "name": "r",
+              "flags": [
+               "assigned",
+               "referenced",
+               "local"
+              ]
+             }
+            ],
+            "children": []
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "lock",
+        "line": 52,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lock",
+        "line": 55,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "fcntl",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "unlock",
+        "line": 58,
+        "symbols": [
+         {
+          "name": "f",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "class",
+        "name": "Annotated",
+        "line": 62,
+        "symbols": [
+         {
+          "name": "a",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "b",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 63,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 65,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 64,
+          "symbols": [],
+          "children": []
+         },
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 65,
+          "symbols": [],
+          "children": []
          }
         ]
        }
@@ -114257,7 +121098,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       55,
+       12
+      ]
+     ]
     },
     "3.15": {
      "imports": [
@@ -115379,7 +122226,13 @@
        }
       ]
      },
-     "comments": []
+     "comments": [],
+     "removed": [
+      [
+       55,
+       12
+      ]
+     ]
     }
    }
   }

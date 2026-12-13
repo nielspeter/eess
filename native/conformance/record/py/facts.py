@@ -25,12 +25,24 @@ import ast, dis, io, json, symtable, sys, tokenize
 path = sys.argv[1]
 with open(path, "rb") as f:
     data = f.read()
-# A byte-order mark is not part of the source CPython reads (`col_offset` counts after it).
-source = data.decode("utf-8-sig")
+# Decoded as CPython decodes it: its encoding cookie, else UTF-8 (a byte-order mark not part of the
+# source; `col_offset` counts after it).
+try:
+    source = data.decode(tokenize.detect_encoding(io.BytesIO(data).readline)[0])
+except (SyntaxError, UnicodeDecodeError) as e:
+    # An encoding CPython does not know, or a source its encoding cannot decode: refused.
+    print(json.dumps({"error": "SyntaxError", "message": str(e), "lineno": getattr(e, "lineno", None), "offset": getattr(e, "offset", None)}))
+    sys.exit(0)
 try:
     tree = ast.parse(data, path)
 except SyntaxError as e:
     # Syntax this version does not have (`lazy import` before 3.15): no facts, its answer.
+    print(json.dumps({"error": type(e).__name__, "message": e.msg, "lineno": e.lineno, "offset": e.offset}))
+    sys.exit(0)
+try:
+    # CPython's tokenizer refuses a NUL byte (3.12 on) where `ast.parse` takes one: refused.
+    list(tokenize.generate_tokens(io.StringIO(source, newline="").readline))
+except SyntaxError as e:
     print(json.dumps({"error": type(e).__name__, "message": e.msg, "lineno": e.lineno, "offset": e.offset}))
     sys.exit(0)
 
@@ -51,7 +63,10 @@ except SyntaxError as e:
     # `lazy` import): this version's answer, no facts.
     print(json.dumps({"error": type(e).__name__, "message": e.msg, "lineno": e.lineno, "offset": e.offset}))
     sys.exit(0)
-QUALNAMES = {(c.co_name, c.co_firstlineno): c.co_qualname for c in codes(CODE)}
+# The code around comes before the code in it: a class's own wins over a type alias of its name in it.
+QUALNAMES = {}
+for code in codes(CODE):
+    QUALNAMES.setdefault((code.co_name, code.co_firstlineno), code.co_qualname)
 
 # How CPython looks up each name the code reads or binds (spike 0693): the compiled code's
 # instruction at the name's own line and column, never run. Where two code objects hold one there,
@@ -125,6 +140,40 @@ for node in ast.walk(tree):
     for annotation in annotations:
         ANNOTATION_NAMES.update((n.lineno, n.col_offset) for n in ast.walk(annotation) if isinstance(n, ast.Name))
 REMOVED = []
+# Where each annotation is, and where any instruction is: an annotation the compiler compiled has an
+# instruction inside it, and a name of it with none was folded away (`2 or x`, `a if True else b`).
+ANNOTATION_SPANS = {}
+for node in ast.walk(tree):
+    annotations = []
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        annotations = [a.annotation for a in node.args.posonlyargs + node.args.args + node.args.kwonlyargs if a.annotation]
+        annotations += [a.annotation for a in (node.args.vararg, node.args.kwarg) if a is not None and a.annotation]
+        annotations += [node.returns] if node.returns is not None else []
+    elif isinstance(node, ast.AnnAssign):
+        annotations = [node.annotation]
+    statement = ((node.lineno, node.col_offset), (node.end_lineno, node.end_col_offset)) if annotations else None
+    for annotation in annotations:
+        span = ((annotation.lineno, annotation.col_offset), (annotation.end_lineno, annotation.end_col_offset))
+        for n in ast.walk(annotation):
+            if isinstance(n, ast.Name):
+                ANNOTATION_SPANS[(n.lineno, n.col_offset)] = (span, statement)
+INSTRUCTION_PLACES = sorted(LOOKUPS) + sorted(
+    (ins.positions.lineno, ins.positions.col_offset)
+    for code in codes(CODE) for ins in dis.get_instructions(code)
+    if ins.positions and ins.positions.lineno is not None and ins.positions.col_offset is not None
+)
+
+
+def removed(name):
+    # Whether a name with no instruction is in code the compiler removed: not in an annotation; in
+    # one the compiler compiled, folding the name away; or in one whose statement compiled nothing
+    # (under `if False:`; a function's `x: int` compiles nothing either, and its names have no lookup).
+    spans = ANNOTATION_SPANS.get((name.lineno, name.col_offset))
+    if spans is None:
+        return True
+    (start, end), (statement_start, statement_end) = spans
+    within = lambda a, b: any(a <= place < b for place in INSTRUCTION_PLACES)
+    return within(start, end) or not within(statement_start, statement_end)
 
 
 CLASS_TABLES = {}
@@ -332,7 +381,12 @@ def read_global_import_origins(name):
 
 
 STAR = any(isinstance(stmt, ast.ImportFrom) and any(a.name == "*" for a in stmt.names) for stmt in statements(tree.body))
-TYPE_IGNORES = {ignore.lineno for ignore in ast.parse(data, path, type_comments=True).type_ignores}
+try:
+    TYPE_IGNORES = {ignore.lineno for ignore in ast.parse(data, path, type_comments=True).type_ignores}
+except SyntaxError:
+    # A type comment CPython cannot read (`# type: int(`) stops this parse only: which comments are
+    # `type: ignore` is then not CPython's to answer, and the answer says so.
+    TYPE_IGNORES = None
 
 
 # The source's lines with their ends, split as `ast.get_source_segment` splits them (at `\n`, `\r`
@@ -557,7 +611,9 @@ class Facts:
 
     def qualname(self, stmt):
         first = min([d.lineno for d in stmt.decorator_list] + [stmt.lineno])
-        return QUALNAMES[(stmt.name, first)]
+        # A definition in code the compiler removed (after a `return`, under `if False:`) has no
+        # code, so no qualname: null, and not compared.
+        return QUALNAMES.get((stmt.name, first))
 
     def body(self, stmts):
         for stmt in stmts:
@@ -578,7 +634,8 @@ class Facts:
                 field = bool(self.classes) and not self.classes[-1][1].lookup(self.mangled(name.id)).is_declared_global()
                 self.variables.append({
                     "line": name.lineno, "col": name.col_offset, "name": name.id,
-                    "qualname": f"{self.classes[-1][0]}.{name.id}" if field else name.id,
+                    # A class in removed code has no qualname of CPython's, nor its fields.
+                    "qualname": (f"{self.classes[-1][0]}.{name.id}" if self.classes[-1][0] is not None else None) if field else name.id,
                     "annotation": annotation, "has_value": value, "in_class": field,
                 })
 
@@ -656,10 +713,10 @@ class Facts:
         parts = dotted_parts(node)
         self.references.append({
             "line": node.lineno, "col": node.col_offset, "name": segment(node), "parts": parts,
-            **self.resolution(parts, first_name(node)),
+            **self.resolution(parts, first_name(node), (node.lineno, node.col_offset)),
         })
 
-    def resolution(self, parts, first):
+    def resolution(self, parts, first, place):
         # What the dotted name `parts`, whose first name is the node `first`, names (task 19), by
         # CPython's lookup of that name (spike 0693).
         scope = "/".join(table.get_name() for table, _ in self.tables)
@@ -667,8 +724,8 @@ class Facts:
         if not parts or not isinstance(first, ast.Name):
             return out
         kind, code = lookup_of(first, self.codes[-1])
-        if kind is None and (first.lineno, first.col_offset) not in ANNOTATION_NAMES:
-            REMOVED.append([first.lineno, first.col_offset])
+        if kind is None and removed(first):
+            REMOVED.append(list(place))
         # Compiled in a scope of the compiler's own inside the one it is written in.
         hidden = code is not None and all(code is not own for own in self.codes[-1])
         out["lookup"] = kind
@@ -768,6 +825,11 @@ class Facts:
 
     def enter(self, name, line, node, walk):
         table = find_table(self.tables[-1][0], name, line, self.used_tables)
+        if table is None:
+            # A lambda or a comprehension in an annotation no table holds (under
+            # `from __future__ import annotations`, or in a function's body from 3.14): no scope.
+            walk()
+            return
         self.tables.append((table, node))
         self.table_private.append(self.private[-1] if self.private else None)
         # The code it compiles to: a definition's starts at its first decorator.
@@ -859,7 +921,7 @@ class Facts:
             parts = dotted_parts(node.func)
             self.calls.append({
                 "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
-                **self.resolution(parts, first_name(node.func)),
+                **self.resolution(parts, first_name(node.func), (node.lineno, node.col_offset)),
             })
         if isinstance(node, ast.Lambda):
             for default in node.args.defaults + [d for d in node.args.kw_defaults if d is not None]:
@@ -926,7 +988,7 @@ comments = []
 for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
     if token.type != tokenize.COMMENT:
         continue
-    if token.start[0] in TYPE_IGNORES:
+    if TYPE_IGNORES is not None and token.start[0] in TYPE_IGNORES:
         kind = "type_ignore"
     elif "eess-exclude" in token.string:
         kind = "eess_exclude"
@@ -945,6 +1007,8 @@ answer = {
 if REMOVED:
     # Names in code the compiler removed: no lookup to compare (tests/facts_cases.rs).
     answer["removed"] = sorted(set(map(tuple, REMOVED)))
+if TYPE_IGNORES is None:
+    answer["type_ignores_unknown"] = True
 print(json.dumps(answer))
 """
 
