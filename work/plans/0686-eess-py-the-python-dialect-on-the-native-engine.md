@@ -215,7 +215,10 @@ measures what that adds to it.
 
 There is no stock eess-py to record from, so every expected answer is Python's own, recorded by a
 recorder under `native/conformance/record/py/`, as the spike's oracles did. No expected answer is
-written by hand, and none is re-recorded from native.
+written by hand, and none is re-recorded from native. One exception, decided by
+[spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md): the verdict (red or green, and the finding's kind) of each break-class rule case is
+written by hand and reviewed, as new behaviour ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7), because the reference evaluator
+and the engine share the rule semantics a recorded answer would only repeat.
 
 | what                  | oracle                                                                                                                                                                                                                              | where it runs                                     |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -1059,6 +1062,13 @@ Every expected answer is recorded from Python (The proof). By kind:
         `assigns-path` is declined unconditionally (task 26's decision); where neither side
         parses a file, eess-py's reason is not compared.
 - [ ] D. Rules on the facts (tasks 30 to 45).
+  - [x] Task 30 split, as it defines eess-py's part of the plan format (a versioned public interface,
+        [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 3): [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) brought back the design, reviewed by the architecture
+        and enforcement lenses (round 1 blocked it: the interpreter's data inside the plan, and five
+        green paths; round 2 settled both, the remaining points written into the spike for tasks
+        36 to 45). Its decisions supersede this plan's sketch of the request (the layout table's
+        `rules` field, task 30's field list): the family's `op: "rule"` with the environment and
+        roots beside the plan.
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
