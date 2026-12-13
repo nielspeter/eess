@@ -145,6 +145,64 @@ print(json.dumps({"environment": environment, "imports": answers}))
 """
 
 
+# Runs in the interpreter being recorded, one process for each import, `sys.path` the roots and the
+# fixture's: what `importlib.util.find_spec` answers, which imports the module's parent packages
+# (the executing oracle; a parent that raises answers `error`). One line of JSON.
+EXECUTING = r"""
+import importlib.machinery as machinery, importlib.util, json, pathlib, sys
+
+tree = pathlib.Path(sys.argv[1]).resolve()
+sys.path[:] = [str(tree / "root_a"), str(tree / "root_b"), str(tree / "site")]
+absolute, name = json.loads(sys.argv[2])
+
+
+def spec_of(full):
+    # `find_spec`, a `ModuleNotFoundError` (a parent that is no package) read as "not found".
+    try:
+        return importlib.util.find_spec(full), None
+    except ModuleNotFoundError:
+        return None, None
+    except Exception as error:
+        return None, type(error).__name__
+
+
+def answer(full):
+    spec, error = spec_of(full)
+    if error is not None:
+        return {"found": "error", "error": error}
+    if spec is None:
+        return {"found": "stdlib" if full.split(".")[0] in sys.stdlib_module_names else "not-found"}
+    if spec.origin == "built-in":
+        return {"found": "builtin"}
+    if spec.origin == "frozen":
+        return {"found": "frozen"}
+    if spec.origin is None or isinstance(spec.loader, machinery.NamespaceLoader):
+        return {"found": "namespace", "portions": [pathlib.Path(p).resolve().relative_to(tree).as_posix() for p in spec.submodule_search_locations]}
+    origin = pathlib.Path(spec.origin).resolve()
+    if not origin.is_relative_to(tree):
+        # The interpreter's own file: the standard library, which the fixture's path does not hold.
+        return {"found": "stdlib"}
+    return {"found": "file", "path": origin.relative_to(tree).as_posix(), "package": spec.submodule_search_locations is not None}
+
+
+out = {"module": absolute, **answer(absolute), "submodule": None}
+parent, _ = spec_of(absolute)
+if name is not None and name != "*" and parent is not None and parent.submodule_search_locations is not None:
+    sub = answer(f"{absolute}.{name}")
+    if sub["found"] in ("file", "namespace", "frozen"):
+        out["submodule"] = {"module": f"{absolute}.{name}", **sub, "submodule": None}
+print(json.dumps(out))
+"""
+
+
+def executing(python: str, tree: pathlib.Path, row: dict) -> dict:
+    if row["module"] is None:
+        return {"module": None, "found": "not-found", "submodule": None}
+    out = subprocess.run([python, "-I", "-c", EXECUTING, str(tree), json.dumps([row["module"], row["name"]])],
+                         check=True, capture_output=True, text=True, cwd=tree.parent).stdout
+    return json.loads(out)
+
+
 def version(python: str) -> tuple[str, str]:
     out = subprocess.run([python, "-I", "-c", "import platform; print(platform.python_version())"],
                          check=True, capture_output=True, text=True).stdout.strip()
@@ -164,9 +222,13 @@ def main() -> None:
         out = subprocess.run([python, "-I", "-c", ORACLE, str((fixture / "tree").resolve()), json.dumps(files)],
                              check=True, capture_output=True, text=True, cwd=fixture).stdout
         answers[minor] = json.loads(out)
+        tree = (fixture / "tree").resolve()
+        for rows in answers[minor]["imports"].values():
+            for row in rows:
+                row["executing"] = executing(python, tree, row)
     doc = {
         "schema": "eess-py-resolve/1",
-        "oracle": "importlib's BuiltinImporter, FrozenImporter and PathFinder._get_spec, running nothing",
+        "oracle": "importlib's BuiltinImporter, FrozenImporter and PathFinder._get_spec, running nothing; and importlib.util.find_spec (`executing`), each import in its own process",
         "recorder": "native/conformance/record/py/resolve.py",
         "pythons": full,
         "files": files,

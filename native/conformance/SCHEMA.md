@@ -1106,9 +1106,21 @@ longest root that holds it (pytest's reading, ADR-026 clause 2); a module no fin
 top-level name is the standard library's, `stdlib` (decision 1, clause 4); a submodule of
 `from m import x` sought only in a package (a frozen one's only among the frozen names).
 
+Each import also carries `executing`: what `importlib.util.find_spec` answers in a process of its
+own with the fixture's path, which imports the module's parent packages (task 26's executing
+oracle), in the same shape without `entry` and `index`; a parent that raises answers
+`found: "error"`, a `ModuleNotFoundError` is "not found". `known-differences.json` beside it lists
+by `<file> · <major.minor> · <line>` each import where it answers otherwise, with its cause (a
+parent that raises, finding 4135; a module a standard-library parent puts in `sys.modules`,
+decision 1), and the runner requires the list exact: a difference not listed, or a listed one that
+no longer holds, fails.
+
 The runner, `crates/eess-py-native/tests/resolve_cases.rs`, reads each file's imports with
 eess-py-native's own facts and compares each import whole; it checks too that a name a relative
 import binds is qualified by the module importlib resolved (task 19's `relative-import`), and that a
 name two imports bind, one relative, naming different modules, is declined `imported-twice`. What
-the resolver reads otherwise than importlib can be asked (a file no root holds, a path entry that
-is a file) is pinned in `tests/resolve_limits.rs`.
+the resolver reads otherwise than importlib can be asked is pinned in `tests/resolve_limits.rs`:
+a file no root holds, and the declines of task 27, each by name, never "not found" (ADR-026 clause
+3): a path entry that is a file, a module no file was found for while another finder is on
+`sys.meta_path` or a `.pth` line runs code, `__main__`, a submodule of a package that assigns its
+own `__path__`; and the calls that import by a computed name.

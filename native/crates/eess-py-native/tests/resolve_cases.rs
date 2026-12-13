@@ -49,6 +49,7 @@ fn resolver(tree: &Path, environment: &Value) -> Resolver {
             frozen_package_names: names("frozen_package_names"),
             stdlib_module_names: names("stdlib_module_names"),
             extension_suffixes: names("extension_suffixes").into_iter().collect(),
+            ..Environment::default()
         },
         ["root_a", "root_b"]
             .into_iter()
@@ -78,6 +79,27 @@ fn relative(value: Value, tree: &Path) -> Value {
     }
 }
 
+/// What both oracles answer of an import: the module, what it is found as, where, and its
+/// submodule the same; not which search entry (the executing oracle does not say).
+fn projected(row: &Value) -> Value {
+    let mut out = serde_json::Map::new();
+    for key in ["module", "found", "path", "package", "portions"] {
+        if let Some(value) = row.get(key) {
+            out.insert(key.to_owned(), value.clone());
+        }
+    }
+    let submodule = &row["submodule"];
+    out.insert(
+        "submodule".to_owned(),
+        if submodule.is_null() {
+            Value::Null
+        } else {
+            projected(submodule)
+        },
+    );
+    Value::Object(out)
+}
+
 #[test]
 fn the_resolution_cases_answer_as_importlib_does() {
     let doc = json_file(&set().join("cases.json"));
@@ -89,6 +111,7 @@ fn the_resolution_cases_answer_as_importlib_does() {
         .map(|file| file.as_str().unwrap().to_owned())
         .collect();
     let (mut failures, mut compared, mut relative_names, mut twice) = (Vec::new(), 0, 0, 0);
+    let mut differing = Vec::new();
     for (name, answer) in doc["answers"].as_object().unwrap() {
         let resolver = resolver(&tree, &answer["environment"]);
         for file in &files {
@@ -169,10 +192,19 @@ fn the_resolution_cases_answer_as_importlib_does() {
             }
             for (want, got) in want.iter().zip(&got) {
                 compared += 1;
-                if want != got {
+                let mut want = want.clone();
+                let executing = want
+                    .as_object_mut()
+                    .and_then(|row| row.remove("executing"))
+                    .unwrap();
+                if want != *got {
                     failures.push(format!(
                         "  {file} · {name}: CPython {want}\n      native  {got}"
                     ));
+                }
+                // The executing oracle agrees too, but where a listed cause says why not.
+                if projected(&executing) != projected(got) {
+                    differing.push(format!("{file} · {name} · {}", got["line"]));
                 }
             }
         }
@@ -183,6 +215,19 @@ fn the_resolution_cases_answer_as_importlib_does() {
     assert!(
         compared > 0 && relative_names > 0 && twice > 0,
         "nothing compared"
+    );
+    let known = json_file(&set().join("known-differences.json"));
+    let mut listed: Vec<String> = known["cases"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .cloned()
+        .collect();
+    listed.sort();
+    differing.sort();
+    assert_eq!(
+        differing, listed,
+        "the executing oracle differs where known-differences.json lists no cause, or a listed cause no longer holds"
     );
     assert!(
         failures.is_empty(),

@@ -37,6 +37,11 @@ pub struct Environment {
     pub stdlib_module_names: BTreeSet<String>,
     /// `importlib.machinery.EXTENSION_SUFFIXES`, in its order.
     pub extension_suffixes: Vec<String>,
+    /// The finders on `sys.meta_path` that are not importlib's own, by class name (an editable
+    /// install's, a plugin's).
+    pub meta_path_finders: Vec<String>,
+    /// The lines of the `.pth` files on the path that run code (`import …`).
+    pub pth_import_lines: Vec<String>,
 }
 
 /// A source root and why it is one (ADR-026 clause 2).
@@ -68,11 +73,13 @@ pub enum Found {
     Stdlib,
     /// No finder finds it.
     NotFound,
-    /// Not searched to the end, for this reason: `zip-path-entry` (a path entry that is a file).
-    Declined {
-        reason: &'static str,
-        entry: PathBuf,
-    },
+    /// What the host's data cannot answer, declined by name, never "not found" (clause 3):
+    /// `zip-path-entry` (a path entry that is a file, `by` its path), `meta-path-finder` (no file
+    /// found while finders of the environment's own are on `sys.meta_path`, `by` their names),
+    /// `pth-import` (no file found while a `.pth` line runs code, `by` the line), `assigns-path` (a
+    /// submodule of a package that assigns its own `__path__`, `by` the package), `main` (the
+    /// running script, `__main__`).
+    Declined { reason: &'static str, by: String },
 }
 
 /// Which search entry a file was found in.
@@ -119,6 +126,8 @@ pub struct Resolver {
     /// Each folder read, as read (`None`: missing or unreadable), and the entries that are files.
     listings: RefCell<BTreeMap<PathBuf, Option<Rc<Listing>>>>,
     files: RefCell<BTreeSet<PathBuf>>,
+    /// The project's packages whose `__init__` assigns its own `__path__`.
+    path_assigners: BTreeSet<String>,
 }
 
 impl Resolver {
@@ -128,7 +137,16 @@ impl Resolver {
             roots,
             listings: RefCell::new(BTreeMap::new()),
             files: RefCell::new(BTreeSet::new()),
+            path_assigners: BTreeSet::new(),
         }
+    }
+
+    /// The resolver, knowing which of the project's packages assign their own `__path__` (their
+    /// `__init__`'s facts show it: `assigns_path`): a submodule of one is declined.
+    #[must_use]
+    pub fn with_path_assigners(mut self, packages: BTreeSet<String>) -> Self {
+        self.path_assigners = packages;
+        self
     }
 
     /// The module a file of the project is, by the longest root that holds it (pytest's reading):
@@ -187,6 +205,12 @@ impl Resolver {
                 found == Found::Frozen && self.environment.frozen_package_names.contains(&absolute);
             let found = match self.frozen(&full) {
                 Some(frozen) if frozen_package || locations(&found).is_some() => frozen,
+                // Whether `x` is a submodule of a package that assigns its own `__path__` is
+                // not the files' to say.
+                _ if self.path_assigners.contains(&absolute) => Found::Declined {
+                    reason: "assigns-path",
+                    by: absolute.clone(),
+                },
                 _ => {
                     let locations = locations(&found)?;
                     self.search(name, locations.iter().map(|path| (path.as_path(), None)))
@@ -194,7 +218,10 @@ impl Resolver {
             };
             matches!(
                 found,
-                Found::File { .. } | Found::Namespace { .. } | Found::Frozen
+                Found::File { .. }
+                    | Found::Namespace { .. }
+                    | Found::Frozen
+                    | Found::Declined { .. }
             )
             .then(|| {
                 Box::new(ImportResolution {
@@ -235,9 +262,25 @@ impl Resolver {
     /// What the absolute module `name` is found as.
     pub fn find(&self, name: &str) -> Found {
         let top = name.split('.').next().unwrap_or(name);
+        if top == "__main__" {
+            return Found::Declined {
+                reason: "main",
+                by: "__main__".to_owned(),
+            };
+        }
         let found = self.find_by_finders(name);
+        let environment = &self.environment;
         match found {
-            Found::NotFound if self.environment.stdlib_module_names.contains(top) => Found::Stdlib,
+            Found::NotFound if environment.stdlib_module_names.contains(top) => Found::Stdlib,
+            // What importlib's own finders do not find, another may.
+            Found::NotFound if !environment.meta_path_finders.is_empty() => Found::Declined {
+                reason: "meta-path-finder",
+                by: environment.meta_path_finders.join(", "),
+            },
+            Found::NotFound if !environment.pth_import_lines.is_empty() => Found::Declined {
+                reason: "pth-import",
+                by: environment.pth_import_lines.join("; "),
+            },
             found => found,
         }
     }
@@ -264,6 +307,10 @@ impl Resolver {
                     .map(|(at, path)| (path.as_path(), Some(Entry::Path(at))));
                 self.search(name, roots.chain(path))
             }
+            Some((parent, _)) if self.path_assigners.contains(parent) => Found::Declined {
+                reason: "assigns-path",
+                by: parent.to_owned(),
+            },
             Some((parent, tail)) => {
                 let parent = self.find_by_finders(parent);
                 match locations(&parent) {
@@ -301,7 +348,7 @@ impl Resolver {
                 Searched::File => {
                     return Found::Declined {
                         reason: "zip-path-entry",
-                        entry: folder.to_path_buf(),
+                        by: folder.display().to_string(),
                     };
                 }
                 Searched::Nothing => continue,
@@ -462,4 +509,38 @@ pub fn qualify_relative(facts: &mut Facts, resolutions: &[ImportResolution]) {
             _ => resolution.declined = Some("imported-twice"),
         }
     }
+}
+
+/// Whether a package's `__init__`, by its facts, assigns its own `__path__` (`__path__ = …`,
+/// `__path__ += …`, `__path__.append(…)`): its submodules are then not the files' to say.
+pub fn assigns_path(facts: &Facts) -> bool {
+    let assigned = facts
+        .scopes
+        .symbols
+        .iter()
+        .any(|symbol| symbol.name == "__path__" && symbol.flags.contains(&"assigned"));
+    assigned
+        || facts.references.iter().any(|reference| {
+            reference.parts.len() > 1
+                && reference
+                    .parts
+                    .first()
+                    .is_some_and(|first| first == "__path__")
+        })
+}
+
+/// The calls that import a module by a name the code computes (`importlib.import_module(…)`,
+/// `__import__(…)`): no import statement says which module, so a rule over imports declines them
+/// by name (clause 3).
+pub fn dynamic_imports(facts: &Facts) -> Vec<&crate::facts::Call> {
+    facts
+        .calls
+        .iter()
+        .filter(|call| {
+            matches!(
+                call.resolved.qualified.as_deref(),
+                Some("importlib.import_module" | "__import__" | "builtins.__import__")
+            )
+        })
+        .collect()
 }

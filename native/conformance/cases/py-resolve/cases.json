@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-resolve/1",
- "oracle": "importlib's BuiltinImporter, FrozenImporter and PathFinder._get_spec, running nothing",
+ "oracle": "importlib's BuiltinImporter, FrozenImporter and PathFinder._get_spec, running nothing; and importlib.util.find_spec (`executing`), each import in its own process",
  "recorder": "native/conformance/record/py/resolve.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -472,7 +472,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 3,
@@ -483,7 +490,14 @@
       "found": "file",
       "path": "root_a/app/core.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.core",
+       "found": "file",
+       "path": "root_a/app/core.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 4,
@@ -494,7 +508,14 @@
       "found": "file",
       "path": "root_a/app/sub/leaf.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.leaf",
+       "found": "file",
+       "path": "root_a/app/sub/leaf.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 5,
@@ -513,6 +534,19 @@
        "path": "root_a/app/core.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.core",
+        "found": "file",
+        "path": "root_a/app/core.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -526,7 +560,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 7,
@@ -545,6 +586,19 @@
        "path": "root_a/app/sub/__init__.py",
        "package": true,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub",
+        "found": "file",
+        "path": "root_a/app/sub/__init__.py",
+        "package": true,
+        "submodule": null
+       }
       }
      },
      {
@@ -559,7 +613,17 @@
        "root_b/ns",
        "site/ns"
       ],
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns",
+       "found": "namespace",
+       "portions": [
+        "root_a/ns",
+        "root_b/ns",
+        "site/ns"
+       ],
+       "submodule": null
+      }
      },
      {
       "line": 9,
@@ -570,7 +634,14 @@
       "found": "file",
       "path": "root_a/ns/part_a.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_a",
+       "found": "file",
+       "path": "root_a/ns/part_a.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 10,
@@ -581,7 +652,14 @@
       "found": "file",
       "path": "root_b/ns/part_b.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_b",
+       "found": "file",
+       "path": "root_b/ns/part_b.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 11,
@@ -592,7 +670,14 @@
       "found": "file",
       "path": "site/ns/part_c.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_c",
+       "found": "file",
+       "path": "site/ns/part_c.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 12,
@@ -605,7 +690,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "mod",
+       "found": "file",
+       "path": "root_a/mod.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 13,
@@ -614,7 +706,12 @@
       "name": null,
       "module": "mod.inner",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "mod.inner",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 14,
@@ -623,7 +720,12 @@
       "name": null,
       "module": "stubbed",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubbed",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 15,
@@ -635,7 +737,15 @@
       "portions": [
        "root_a/stubpkg"
       ],
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubpkg",
+       "found": "namespace",
+       "portions": [
+        "root_a/stubpkg"
+       ],
+       "submodule": null
+      }
      },
      {
       "line": 16,
@@ -646,7 +756,14 @@
       "found": "file",
       "path": "root_a/stubpkg/real.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubpkg.real",
+       "found": "file",
+       "path": "root_a/stubpkg/real.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 17,
@@ -659,7 +776,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "shadow",
+       "found": "file",
+       "path": "root_a/shadow.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 18,
@@ -672,7 +796,14 @@
       "package": true,
       "entry": "path",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "thirdparty",
+       "found": "file",
+       "path": "site/thirdparty/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 19,
@@ -691,6 +822,19 @@
        "path": "site/thirdparty/inner/__init__.py",
        "package": true,
        "submodule": null
+      },
+      "executing": {
+       "module": "thirdparty",
+       "found": "file",
+       "path": "site/thirdparty/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "thirdparty.inner",
+        "found": "file",
+        "path": "site/thirdparty/inner/__init__.py",
+        "package": true,
+        "submodule": null
+       }
       }
      },
      {
@@ -704,7 +848,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ext",
+       "found": "file",
+       "path": "root_a/ext.abi3.so",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 21,
@@ -717,7 +868,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "both",
+       "found": "file",
+       "path": "root_a/both.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 22,
@@ -730,7 +888,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "compiled_pkg",
+       "found": "file",
+       "path": "root_a/compiled_pkg/__init__.pyc",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 23,
@@ -739,7 +904,12 @@
       "name": null,
       "module": "sys",
       "found": "builtin",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "sys",
+       "found": "builtin",
+       "submodule": null
+      }
      },
      {
       "line": 24,
@@ -748,7 +918,12 @@
       "name": null,
       "module": "os",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 25,
@@ -757,7 +932,12 @@
       "name": null,
       "module": "os.path",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os.path",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 26,
@@ -766,7 +946,12 @@
       "name": null,
       "module": "collections.abc",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "collections.abc",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 27,
@@ -775,7 +960,12 @@
       "name": null,
       "module": "json.decoder",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "json.decoder",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 28,
@@ -784,7 +974,12 @@
       "name": null,
       "module": "msvcrt",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "msvcrt",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 29,
@@ -793,7 +988,12 @@
       "name": null,
       "module": "nowhere",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "nowhere",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 30,
@@ -802,7 +1002,12 @@
       "name": null,
       "module": "app.nowhere",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.nowhere",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 31,
@@ -815,7 +1020,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 32,
@@ -824,7 +1036,12 @@
       "name": "path",
       "module": "os",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 33,
@@ -833,7 +1050,12 @@
       "name": "abc",
       "module": "collections",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "collections",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 34,
@@ -853,6 +1075,20 @@
         "root_a/app/data"
        ],
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.data",
+        "found": "namespace",
+        "portions": [
+         "root_a/app/data"
+        ],
+        "submodule": null
+       }
       }
      },
      {
@@ -866,6 +1102,15 @@
        "module": "__phello__.spam",
        "found": "frozen",
        "submodule": null
+      },
+      "executing": {
+       "module": "__phello__",
+       "found": "frozen",
+       "submodule": {
+        "module": "__phello__.spam",
+        "found": "frozen",
+        "submodule": null
+       }
       }
      },
      {
@@ -875,7 +1120,75 @@
       "name": null,
       "module": "__phello__.spam",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "__phello__.spam",
+       "found": "frozen",
+       "submodule": null
+      }
+     },
+     {
+      "line": 37,
+      "level": 0,
+      "import": "broken",
+      "name": null,
+      "module": "broken",
+      "found": "file",
+      "path": "root_a/broken/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "submodule": null,
+      "executing": {
+       "module": "broken",
+       "found": "file",
+       "path": "root_a/broken/__init__.py",
+       "package": true,
+       "submodule": null
+      }
+     },
+     {
+      "line": 38,
+      "level": 0,
+      "import": "broken.child",
+      "name": null,
+      "module": "broken.child",
+      "found": "file",
+      "path": "root_a/broken/child.py",
+      "package": false,
+      "submodule": null,
+      "executing": {
+       "module": "broken.child",
+       "found": "error",
+       "error": "ImportError",
+       "submodule": null
+      }
+     },
+     {
+      "line": 39,
+      "level": 0,
+      "import": "broken",
+      "name": "child",
+      "module": "broken",
+      "found": "file",
+      "path": "root_a/broken/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "submodule": {
+       "module": "broken.child",
+       "found": "file",
+       "path": "root_a/broken/child.py",
+       "package": false,
+       "submodule": null
+      },
+      "executing": {
+       "module": "broken",
+       "found": "file",
+       "path": "root_a/broken/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      }
     ],
     "root_a/app/sub/leaf.py": [
@@ -894,6 +1207,19 @@
        "path": "root_a/app/sub/sibling.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub.sibling",
+        "found": "file",
+        "path": "root_a/app/sub/sibling.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -913,6 +1239,19 @@
        "path": "root_a/app/core.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.core",
+        "found": "file",
+        "path": "root_a/app/core.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -924,7 +1263,14 @@
       "found": "file",
       "path": "root_a/app/core.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.core",
+       "found": "file",
+       "path": "root_a/app/core.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 5,
@@ -933,7 +1279,12 @@
       "name": "x",
       "module": null,
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": null,
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 6,
@@ -942,7 +1293,12 @@
       "name": "y",
       "module": "app.sub.missing",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.missing",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 7,
@@ -953,7 +1309,14 @@
       "found": "file",
       "path": "root_a/app/sub/__init__.py",
       "package": true,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 15,
@@ -962,7 +1325,12 @@
       "name": null,
       "module": "json",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "json",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 16,
@@ -973,7 +1341,14 @@
       "found": "file",
       "path": "root_a/app/sub/__init__.py",
       "package": true,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      }
     ],
     "root_a/app/sub/__init__.py": [
@@ -992,6 +1367,19 @@
        "path": "root_a/app/sub/sibling.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub.sibling",
+        "found": "file",
+        "path": "root_a/app/sub/sibling.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -1003,7 +1391,14 @@
       "found": "file",
       "path": "root_a/app/sub/sibling.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.sibling",
+       "found": "file",
+       "path": "root_a/app/sub/sibling.py",
+       "package": false,
+       "submodule": null
+      }
      }
     ]
    }
@@ -1455,7 +1850,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 3,
@@ -1466,7 +1868,14 @@
       "found": "file",
       "path": "root_a/app/core.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.core",
+       "found": "file",
+       "path": "root_a/app/core.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 4,
@@ -1477,7 +1886,14 @@
       "found": "file",
       "path": "root_a/app/sub/leaf.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.leaf",
+       "found": "file",
+       "path": "root_a/app/sub/leaf.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 5,
@@ -1496,6 +1912,19 @@
        "path": "root_a/app/core.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.core",
+        "found": "file",
+        "path": "root_a/app/core.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -1509,7 +1938,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 7,
@@ -1528,6 +1964,19 @@
        "path": "root_a/app/sub/__init__.py",
        "package": true,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub",
+        "found": "file",
+        "path": "root_a/app/sub/__init__.py",
+        "package": true,
+        "submodule": null
+       }
       }
      },
      {
@@ -1542,7 +1991,17 @@
        "root_b/ns",
        "site/ns"
       ],
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns",
+       "found": "namespace",
+       "portions": [
+        "root_a/ns",
+        "root_b/ns",
+        "site/ns"
+       ],
+       "submodule": null
+      }
      },
      {
       "line": 9,
@@ -1553,7 +2012,14 @@
       "found": "file",
       "path": "root_a/ns/part_a.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_a",
+       "found": "file",
+       "path": "root_a/ns/part_a.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 10,
@@ -1564,7 +2030,14 @@
       "found": "file",
       "path": "root_b/ns/part_b.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_b",
+       "found": "file",
+       "path": "root_b/ns/part_b.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 11,
@@ -1575,7 +2048,14 @@
       "found": "file",
       "path": "site/ns/part_c.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_c",
+       "found": "file",
+       "path": "site/ns/part_c.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 12,
@@ -1588,7 +2068,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "mod",
+       "found": "file",
+       "path": "root_a/mod.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 13,
@@ -1597,7 +2084,12 @@
       "name": null,
       "module": "mod.inner",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "mod.inner",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 14,
@@ -1606,7 +2098,12 @@
       "name": null,
       "module": "stubbed",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubbed",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 15,
@@ -1618,7 +2115,15 @@
       "portions": [
        "root_a/stubpkg"
       ],
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubpkg",
+       "found": "namespace",
+       "portions": [
+        "root_a/stubpkg"
+       ],
+       "submodule": null
+      }
      },
      {
       "line": 16,
@@ -1629,7 +2134,14 @@
       "found": "file",
       "path": "root_a/stubpkg/real.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubpkg.real",
+       "found": "file",
+       "path": "root_a/stubpkg/real.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 17,
@@ -1642,7 +2154,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "shadow",
+       "found": "file",
+       "path": "root_a/shadow.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 18,
@@ -1655,7 +2174,14 @@
       "package": true,
       "entry": "path",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "thirdparty",
+       "found": "file",
+       "path": "site/thirdparty/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 19,
@@ -1674,6 +2200,19 @@
        "path": "site/thirdparty/inner/__init__.py",
        "package": true,
        "submodule": null
+      },
+      "executing": {
+       "module": "thirdparty",
+       "found": "file",
+       "path": "site/thirdparty/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "thirdparty.inner",
+        "found": "file",
+        "path": "site/thirdparty/inner/__init__.py",
+        "package": true,
+        "submodule": null
+       }
       }
      },
      {
@@ -1687,7 +2226,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ext",
+       "found": "file",
+       "path": "root_a/ext.abi3.so",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 21,
@@ -1700,7 +2246,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "both",
+       "found": "file",
+       "path": "root_a/both.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 22,
@@ -1713,7 +2266,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "compiled_pkg",
+       "found": "file",
+       "path": "root_a/compiled_pkg/__init__.pyc",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 23,
@@ -1722,7 +2282,12 @@
       "name": null,
       "module": "sys",
       "found": "builtin",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "sys",
+       "found": "builtin",
+       "submodule": null
+      }
      },
      {
       "line": 24,
@@ -1731,7 +2296,12 @@
       "name": null,
       "module": "os",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 25,
@@ -1740,7 +2310,12 @@
       "name": null,
       "module": "os.path",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os.path",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 26,
@@ -1749,7 +2324,12 @@
       "name": null,
       "module": "collections.abc",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "collections.abc",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 27,
@@ -1758,7 +2338,12 @@
       "name": null,
       "module": "json.decoder",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "json.decoder",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 28,
@@ -1767,7 +2352,12 @@
       "name": null,
       "module": "msvcrt",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "msvcrt",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 29,
@@ -1776,7 +2366,12 @@
       "name": null,
       "module": "nowhere",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "nowhere",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 30,
@@ -1785,7 +2380,12 @@
       "name": null,
       "module": "app.nowhere",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.nowhere",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 31,
@@ -1798,7 +2398,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 32,
@@ -1807,7 +2414,12 @@
       "name": "path",
       "module": "os",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 33,
@@ -1816,7 +2428,16 @@
       "name": "abc",
       "module": "collections",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "collections",
+       "found": "stdlib",
+       "submodule": {
+        "module": "collections.abc",
+        "found": "frozen",
+        "submodule": null
+       }
+      }
      },
      {
       "line": 34,
@@ -1836,6 +2457,20 @@
         "root_a/app/data"
        ],
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.data",
+        "found": "namespace",
+        "portions": [
+         "root_a/app/data"
+        ],
+        "submodule": null
+       }
       }
      },
      {
@@ -1849,6 +2484,15 @@
        "module": "__phello__.spam",
        "found": "frozen",
        "submodule": null
+      },
+      "executing": {
+       "module": "__phello__",
+       "found": "frozen",
+       "submodule": {
+        "module": "__phello__.spam",
+        "found": "frozen",
+        "submodule": null
+       }
       }
      },
      {
@@ -1858,7 +2502,75 @@
       "name": null,
       "module": "__phello__.spam",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "__phello__.spam",
+       "found": "frozen",
+       "submodule": null
+      }
+     },
+     {
+      "line": 37,
+      "level": 0,
+      "import": "broken",
+      "name": null,
+      "module": "broken",
+      "found": "file",
+      "path": "root_a/broken/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "submodule": null,
+      "executing": {
+       "module": "broken",
+       "found": "file",
+       "path": "root_a/broken/__init__.py",
+       "package": true,
+       "submodule": null
+      }
+     },
+     {
+      "line": 38,
+      "level": 0,
+      "import": "broken.child",
+      "name": null,
+      "module": "broken.child",
+      "found": "file",
+      "path": "root_a/broken/child.py",
+      "package": false,
+      "submodule": null,
+      "executing": {
+       "module": "broken.child",
+       "found": "error",
+       "error": "ImportError",
+       "submodule": null
+      }
+     },
+     {
+      "line": 39,
+      "level": 0,
+      "import": "broken",
+      "name": "child",
+      "module": "broken",
+      "found": "file",
+      "path": "root_a/broken/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "submodule": {
+       "module": "broken.child",
+       "found": "file",
+       "path": "root_a/broken/child.py",
+       "package": false,
+       "submodule": null
+      },
+      "executing": {
+       "module": "broken",
+       "found": "file",
+       "path": "root_a/broken/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      }
     ],
     "root_a/app/sub/leaf.py": [
@@ -1877,6 +2589,19 @@
        "path": "root_a/app/sub/sibling.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub.sibling",
+        "found": "file",
+        "path": "root_a/app/sub/sibling.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -1896,6 +2621,19 @@
        "path": "root_a/app/core.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.core",
+        "found": "file",
+        "path": "root_a/app/core.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -1907,7 +2645,14 @@
       "found": "file",
       "path": "root_a/app/core.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.core",
+       "found": "file",
+       "path": "root_a/app/core.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 5,
@@ -1916,7 +2661,12 @@
       "name": "x",
       "module": null,
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": null,
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 6,
@@ -1925,7 +2675,12 @@
       "name": "y",
       "module": "app.sub.missing",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.missing",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 7,
@@ -1936,7 +2691,14 @@
       "found": "file",
       "path": "root_a/app/sub/__init__.py",
       "package": true,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 15,
@@ -1945,7 +2707,12 @@
       "name": null,
       "module": "json",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "json",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 16,
@@ -1956,7 +2723,14 @@
       "found": "file",
       "path": "root_a/app/sub/__init__.py",
       "package": true,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      }
     ],
     "root_a/app/sub/__init__.py": [
@@ -1975,6 +2749,19 @@
        "path": "root_a/app/sub/sibling.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub.sibling",
+        "found": "file",
+        "path": "root_a/app/sub/sibling.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -1986,7 +2773,14 @@
       "found": "file",
       "path": "root_a/app/sub/sibling.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.sibling",
+       "found": "file",
+       "path": "root_a/app/sub/sibling.py",
+       "package": false,
+       "submodule": null
+      }
      }
     ]
    }
@@ -2448,7 +3242,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 3,
@@ -2459,7 +3260,14 @@
       "found": "file",
       "path": "root_a/app/core.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.core",
+       "found": "file",
+       "path": "root_a/app/core.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 4,
@@ -2470,7 +3278,14 @@
       "found": "file",
       "path": "root_a/app/sub/leaf.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.leaf",
+       "found": "file",
+       "path": "root_a/app/sub/leaf.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 5,
@@ -2489,6 +3304,19 @@
        "path": "root_a/app/core.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.core",
+        "found": "file",
+        "path": "root_a/app/core.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -2502,7 +3330,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 7,
@@ -2521,6 +3356,19 @@
        "path": "root_a/app/sub/__init__.py",
        "package": true,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub",
+        "found": "file",
+        "path": "root_a/app/sub/__init__.py",
+        "package": true,
+        "submodule": null
+       }
       }
      },
      {
@@ -2535,7 +3383,17 @@
        "root_b/ns",
        "site/ns"
       ],
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns",
+       "found": "namespace",
+       "portions": [
+        "root_a/ns",
+        "root_b/ns",
+        "site/ns"
+       ],
+       "submodule": null
+      }
      },
      {
       "line": 9,
@@ -2546,7 +3404,14 @@
       "found": "file",
       "path": "root_a/ns/part_a.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_a",
+       "found": "file",
+       "path": "root_a/ns/part_a.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 10,
@@ -2557,7 +3422,14 @@
       "found": "file",
       "path": "root_b/ns/part_b.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_b",
+       "found": "file",
+       "path": "root_b/ns/part_b.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 11,
@@ -2568,7 +3440,14 @@
       "found": "file",
       "path": "site/ns/part_c.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_c",
+       "found": "file",
+       "path": "site/ns/part_c.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 12,
@@ -2581,7 +3460,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "mod",
+       "found": "file",
+       "path": "root_a/mod.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 13,
@@ -2590,7 +3476,12 @@
       "name": null,
       "module": "mod.inner",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "mod.inner",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 14,
@@ -2599,7 +3490,12 @@
       "name": null,
       "module": "stubbed",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubbed",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 15,
@@ -2611,7 +3507,15 @@
       "portions": [
        "root_a/stubpkg"
       ],
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubpkg",
+       "found": "namespace",
+       "portions": [
+        "root_a/stubpkg"
+       ],
+       "submodule": null
+      }
      },
      {
       "line": 16,
@@ -2622,7 +3526,14 @@
       "found": "file",
       "path": "root_a/stubpkg/real.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubpkg.real",
+       "found": "file",
+       "path": "root_a/stubpkg/real.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 17,
@@ -2635,7 +3546,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "shadow",
+       "found": "file",
+       "path": "root_a/shadow.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 18,
@@ -2648,7 +3566,14 @@
       "package": true,
       "entry": "path",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "thirdparty",
+       "found": "file",
+       "path": "site/thirdparty/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 19,
@@ -2667,6 +3592,19 @@
        "path": "site/thirdparty/inner/__init__.py",
        "package": true,
        "submodule": null
+      },
+      "executing": {
+       "module": "thirdparty",
+       "found": "file",
+       "path": "site/thirdparty/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "thirdparty.inner",
+        "found": "file",
+        "path": "site/thirdparty/inner/__init__.py",
+        "package": true,
+        "submodule": null
+       }
       }
      },
      {
@@ -2680,7 +3618,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ext",
+       "found": "file",
+       "path": "root_a/ext.abi3.so",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 21,
@@ -2693,7 +3638,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "both",
+       "found": "file",
+       "path": "root_a/both.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 22,
@@ -2706,7 +3658,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "compiled_pkg",
+       "found": "file",
+       "path": "root_a/compiled_pkg/__init__.pyc",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 23,
@@ -2715,7 +3674,12 @@
       "name": null,
       "module": "sys",
       "found": "builtin",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "sys",
+       "found": "builtin",
+       "submodule": null
+      }
      },
      {
       "line": 24,
@@ -2724,7 +3688,12 @@
       "name": null,
       "module": "os",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 25,
@@ -2733,7 +3702,12 @@
       "name": null,
       "module": "os.path",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os.path",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 26,
@@ -2742,7 +3716,12 @@
       "name": null,
       "module": "collections.abc",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "collections.abc",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 27,
@@ -2751,7 +3730,12 @@
       "name": null,
       "module": "json.decoder",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "json.decoder",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 28,
@@ -2760,7 +3744,12 @@
       "name": null,
       "module": "msvcrt",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "msvcrt",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 29,
@@ -2769,7 +3758,12 @@
       "name": null,
       "module": "nowhere",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "nowhere",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 30,
@@ -2778,7 +3772,12 @@
       "name": null,
       "module": "app.nowhere",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.nowhere",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 31,
@@ -2791,7 +3790,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 32,
@@ -2800,7 +3806,12 @@
       "name": "path",
       "module": "os",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 33,
@@ -2809,7 +3820,16 @@
       "name": "abc",
       "module": "collections",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "collections",
+       "found": "stdlib",
+       "submodule": {
+        "module": "collections.abc",
+        "found": "frozen",
+        "submodule": null
+       }
+      }
      },
      {
       "line": 34,
@@ -2829,6 +3849,20 @@
         "root_a/app/data"
        ],
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.data",
+        "found": "namespace",
+        "portions": [
+         "root_a/app/data"
+        ],
+        "submodule": null
+       }
       }
      },
      {
@@ -2842,6 +3876,15 @@
        "module": "__phello__.spam",
        "found": "frozen",
        "submodule": null
+      },
+      "executing": {
+       "module": "__phello__",
+       "found": "frozen",
+       "submodule": {
+        "module": "__phello__.spam",
+        "found": "frozen",
+        "submodule": null
+       }
       }
      },
      {
@@ -2851,7 +3894,75 @@
       "name": null,
       "module": "__phello__.spam",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "__phello__.spam",
+       "found": "frozen",
+       "submodule": null
+      }
+     },
+     {
+      "line": 37,
+      "level": 0,
+      "import": "broken",
+      "name": null,
+      "module": "broken",
+      "found": "file",
+      "path": "root_a/broken/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "submodule": null,
+      "executing": {
+       "module": "broken",
+       "found": "file",
+       "path": "root_a/broken/__init__.py",
+       "package": true,
+       "submodule": null
+      }
+     },
+     {
+      "line": 38,
+      "level": 0,
+      "import": "broken.child",
+      "name": null,
+      "module": "broken.child",
+      "found": "file",
+      "path": "root_a/broken/child.py",
+      "package": false,
+      "submodule": null,
+      "executing": {
+       "module": "broken.child",
+       "found": "error",
+       "error": "ImportError",
+       "submodule": null
+      }
+     },
+     {
+      "line": 39,
+      "level": 0,
+      "import": "broken",
+      "name": "child",
+      "module": "broken",
+      "found": "file",
+      "path": "root_a/broken/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "submodule": {
+       "module": "broken.child",
+       "found": "file",
+       "path": "root_a/broken/child.py",
+       "package": false,
+       "submodule": null
+      },
+      "executing": {
+       "module": "broken",
+       "found": "file",
+       "path": "root_a/broken/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      }
     ],
     "root_a/app/sub/leaf.py": [
@@ -2870,6 +3981,19 @@
        "path": "root_a/app/sub/sibling.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub.sibling",
+        "found": "file",
+        "path": "root_a/app/sub/sibling.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -2889,6 +4013,19 @@
        "path": "root_a/app/core.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.core",
+        "found": "file",
+        "path": "root_a/app/core.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -2900,7 +4037,14 @@
       "found": "file",
       "path": "root_a/app/core.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.core",
+       "found": "file",
+       "path": "root_a/app/core.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 5,
@@ -2909,7 +4053,12 @@
       "name": "x",
       "module": null,
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": null,
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 6,
@@ -2918,7 +4067,12 @@
       "name": "y",
       "module": "app.sub.missing",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.missing",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 7,
@@ -2929,7 +4083,14 @@
       "found": "file",
       "path": "root_a/app/sub/__init__.py",
       "package": true,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 15,
@@ -2938,7 +4099,12 @@
       "name": null,
       "module": "json",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "json",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 16,
@@ -2949,7 +4115,14 @@
       "found": "file",
       "path": "root_a/app/sub/__init__.py",
       "package": true,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      }
     ],
     "root_a/app/sub/__init__.py": [
@@ -2968,6 +4141,19 @@
        "path": "root_a/app/sub/sibling.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub.sibling",
+        "found": "file",
+        "path": "root_a/app/sub/sibling.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -2979,7 +4165,14 @@
       "found": "file",
       "path": "root_a/app/sub/sibling.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.sibling",
+       "found": "file",
+       "path": "root_a/app/sub/sibling.py",
+       "package": false,
+       "submodule": null
+      }
      }
     ]
    }
@@ -3445,7 +4638,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 3,
@@ -3456,7 +4656,14 @@
       "found": "file",
       "path": "root_a/app/core.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.core",
+       "found": "file",
+       "path": "root_a/app/core.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 4,
@@ -3467,7 +4674,14 @@
       "found": "file",
       "path": "root_a/app/sub/leaf.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.leaf",
+       "found": "file",
+       "path": "root_a/app/sub/leaf.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 5,
@@ -3486,6 +4700,19 @@
        "path": "root_a/app/core.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.core",
+        "found": "file",
+        "path": "root_a/app/core.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -3499,7 +4726,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 7,
@@ -3518,6 +4752,19 @@
        "path": "root_a/app/sub/__init__.py",
        "package": true,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub",
+        "found": "file",
+        "path": "root_a/app/sub/__init__.py",
+        "package": true,
+        "submodule": null
+       }
       }
      },
      {
@@ -3532,7 +4779,17 @@
        "root_b/ns",
        "site/ns"
       ],
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns",
+       "found": "namespace",
+       "portions": [
+        "root_a/ns",
+        "root_b/ns",
+        "site/ns"
+       ],
+       "submodule": null
+      }
      },
      {
       "line": 9,
@@ -3543,7 +4800,14 @@
       "found": "file",
       "path": "root_a/ns/part_a.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_a",
+       "found": "file",
+       "path": "root_a/ns/part_a.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 10,
@@ -3554,7 +4818,14 @@
       "found": "file",
       "path": "root_b/ns/part_b.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_b",
+       "found": "file",
+       "path": "root_b/ns/part_b.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 11,
@@ -3565,7 +4836,14 @@
       "found": "file",
       "path": "site/ns/part_c.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ns.part_c",
+       "found": "file",
+       "path": "site/ns/part_c.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 12,
@@ -3578,7 +4856,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "mod",
+       "found": "file",
+       "path": "root_a/mod.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 13,
@@ -3587,7 +4872,12 @@
       "name": null,
       "module": "mod.inner",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "mod.inner",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 14,
@@ -3596,7 +4886,12 @@
       "name": null,
       "module": "stubbed",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubbed",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 15,
@@ -3608,7 +4903,15 @@
       "portions": [
        "root_a/stubpkg"
       ],
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubpkg",
+       "found": "namespace",
+       "portions": [
+        "root_a/stubpkg"
+       ],
+       "submodule": null
+      }
      },
      {
       "line": 16,
@@ -3619,7 +4922,14 @@
       "found": "file",
       "path": "root_a/stubpkg/real.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "stubpkg.real",
+       "found": "file",
+       "path": "root_a/stubpkg/real.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 17,
@@ -3632,7 +4942,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "shadow",
+       "found": "file",
+       "path": "root_a/shadow.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 18,
@@ -3645,7 +4962,14 @@
       "package": true,
       "entry": "path",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "thirdparty",
+       "found": "file",
+       "path": "site/thirdparty/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 19,
@@ -3664,6 +4988,19 @@
        "path": "site/thirdparty/inner/__init__.py",
        "package": true,
        "submodule": null
+      },
+      "executing": {
+       "module": "thirdparty",
+       "found": "file",
+       "path": "site/thirdparty/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "thirdparty.inner",
+        "found": "file",
+        "path": "site/thirdparty/inner/__init__.py",
+        "package": true,
+        "submodule": null
+       }
       }
      },
      {
@@ -3677,7 +5014,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "ext",
+       "found": "file",
+       "path": "root_a/ext.abi3.so",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 21,
@@ -3690,7 +5034,14 @@
       "package": false,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "both",
+       "found": "file",
+       "path": "root_a/both.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 22,
@@ -3703,7 +5054,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "compiled_pkg",
+       "found": "file",
+       "path": "root_a/compiled_pkg/__init__.pyc",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 23,
@@ -3712,7 +5070,12 @@
       "name": null,
       "module": "sys",
       "found": "builtin",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "sys",
+       "found": "builtin",
+       "submodule": null
+      }
      },
      {
       "line": 24,
@@ -3721,7 +5084,12 @@
       "name": null,
       "module": "os",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 25,
@@ -3730,7 +5098,12 @@
       "name": null,
       "module": "os.path",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os.path",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 26,
@@ -3739,7 +5112,12 @@
       "name": null,
       "module": "collections.abc",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "collections.abc",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 27,
@@ -3748,7 +5126,12 @@
       "name": null,
       "module": "json.decoder",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "json.decoder",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 28,
@@ -3757,7 +5140,12 @@
       "name": null,
       "module": "msvcrt",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "msvcrt",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 29,
@@ -3766,7 +5154,12 @@
       "name": null,
       "module": "nowhere",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "nowhere",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 30,
@@ -3775,7 +5168,12 @@
       "name": null,
       "module": "app.nowhere",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.nowhere",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 31,
@@ -3788,7 +5186,14 @@
       "package": true,
       "entry": "root",
       "index": 0,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 32,
@@ -3797,7 +5202,12 @@
       "name": "path",
       "module": "os",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "os",
+       "found": "frozen",
+       "submodule": null
+      }
      },
      {
       "line": 33,
@@ -3806,7 +5216,16 @@
       "name": "abc",
       "module": "collections",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "collections",
+       "found": "stdlib",
+       "submodule": {
+        "module": "collections.abc",
+        "found": "frozen",
+        "submodule": null
+       }
+      }
      },
      {
       "line": 34,
@@ -3826,6 +5245,20 @@
         "root_a/app/data"
        ],
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.data",
+        "found": "namespace",
+        "portions": [
+         "root_a/app/data"
+        ],
+        "submodule": null
+       }
       }
      },
      {
@@ -3839,6 +5272,15 @@
        "module": "__phello__.spam",
        "found": "frozen",
        "submodule": null
+      },
+      "executing": {
+       "module": "__phello__",
+       "found": "frozen",
+       "submodule": {
+        "module": "__phello__.spam",
+        "found": "frozen",
+        "submodule": null
+       }
       }
      },
      {
@@ -3848,7 +5290,75 @@
       "name": null,
       "module": "__phello__.spam",
       "found": "frozen",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "__phello__.spam",
+       "found": "frozen",
+       "submodule": null
+      }
+     },
+     {
+      "line": 37,
+      "level": 0,
+      "import": "broken",
+      "name": null,
+      "module": "broken",
+      "found": "file",
+      "path": "root_a/broken/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "submodule": null,
+      "executing": {
+       "module": "broken",
+       "found": "file",
+       "path": "root_a/broken/__init__.py",
+       "package": true,
+       "submodule": null
+      }
+     },
+     {
+      "line": 38,
+      "level": 0,
+      "import": "broken.child",
+      "name": null,
+      "module": "broken.child",
+      "found": "file",
+      "path": "root_a/broken/child.py",
+      "package": false,
+      "submodule": null,
+      "executing": {
+       "module": "broken.child",
+       "found": "error",
+       "error": "ImportError",
+       "submodule": null
+      }
+     },
+     {
+      "line": 39,
+      "level": 0,
+      "import": "broken",
+      "name": "child",
+      "module": "broken",
+      "found": "file",
+      "path": "root_a/broken/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 0,
+      "submodule": {
+       "module": "broken.child",
+       "found": "file",
+       "path": "root_a/broken/child.py",
+       "package": false,
+       "submodule": null
+      },
+      "executing": {
+       "module": "broken",
+       "found": "file",
+       "path": "root_a/broken/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      }
     ],
     "root_a/app/sub/leaf.py": [
@@ -3867,6 +5377,19 @@
        "path": "root_a/app/sub/sibling.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub.sibling",
+        "found": "file",
+        "path": "root_a/app/sub/sibling.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -3886,6 +5409,19 @@
        "path": "root_a/app/core.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app",
+       "found": "file",
+       "path": "root_a/app/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.core",
+        "found": "file",
+        "path": "root_a/app/core.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -3897,7 +5433,14 @@
       "found": "file",
       "path": "root_a/app/core.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.core",
+       "found": "file",
+       "path": "root_a/app/core.py",
+       "package": false,
+       "submodule": null
+      }
      },
      {
       "line": 5,
@@ -3906,7 +5449,12 @@
       "name": "x",
       "module": null,
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": null,
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 6,
@@ -3915,7 +5463,12 @@
       "name": "y",
       "module": "app.sub.missing",
       "found": "not-found",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.missing",
+       "found": "not-found",
+       "submodule": null
+      }
      },
      {
       "line": 7,
@@ -3926,7 +5479,14 @@
       "found": "file",
       "path": "root_a/app/sub/__init__.py",
       "package": true,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      },
      {
       "line": 15,
@@ -3935,7 +5495,12 @@
       "name": null,
       "module": "json",
       "found": "stdlib",
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "json",
+       "found": "stdlib",
+       "submodule": null
+      }
      },
      {
       "line": 16,
@@ -3946,7 +5511,14 @@
       "found": "file",
       "path": "root_a/app/sub/__init__.py",
       "package": true,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": null
+      }
      }
     ],
     "root_a/app/sub/__init__.py": [
@@ -3965,6 +5537,19 @@
        "path": "root_a/app/sub/sibling.py",
        "package": false,
        "submodule": null
+      },
+      "executing": {
+       "module": "app.sub",
+       "found": "file",
+       "path": "root_a/app/sub/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "app.sub.sibling",
+        "found": "file",
+        "path": "root_a/app/sub/sibling.py",
+        "package": false,
+        "submodule": null
+       }
       }
      },
      {
@@ -3976,7 +5561,14 @@
       "found": "file",
       "path": "root_a/app/sub/sibling.py",
       "package": false,
-      "submodule": null
+      "submodule": null,
+      "executing": {
+       "module": "app.sub.sibling",
+       "found": "file",
+       "path": "root_a/app/sub/sibling.py",
+       "package": false,
+       "submodule": null
+      }
      }
     ]
    }

@@ -34,3 +34,6 @@ from collections import abc
 from app import data
 from __phello__ import spam
 import __phello__.spam
+import broken
+import broken.child
+from broken import child

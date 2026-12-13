@@ -867,6 +867,21 @@ Every expected answer is recorded from Python (The proof). By kind:
         finds the module): `os.path` (frozen on 3.12 and 3.13, by name from 3.14),
         `collections.abc`, `json.decoder`, `msvcrt` on the fixture; `from os import path` and
         `from collections import abc` stay a file question (an attribute: `os` is no package).
+  - [x] Task 26: the executing oracle beside the non-executing one (`record/py/resolve.py`,
+        `executing`: `importlib.util.find_spec` in a process of its own for each import) and the
+        runner's check of it: all 192 imports agree with both oracles but 16, listed in
+        `cases/py-resolve/known-differences.json` with their causes (a parent package that raises
+        when imported, finding 4135; a module a standard-library parent puts in `sys.modules`,
+        decision 1); the list is exact both ways.
+  - [x] Task 27: the declines of [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 3, each by name, never "not found": a module no
+        file was found for while a finder of the environment's own is on `sys.meta_path`
+        (`meta-path-finder`, by its class: an editable install's) or a `.pth` line runs code
+        (`pth-import`); `__main__` (`main`); a submodule of a package whose `__init__` assigns its
+        own `__path__` (`assigns-path`, read from its facts: `assigns_path`); a path entry that is
+        a file (`zip-path-entry`, task 24); and the calls that import by a computed name
+        (`dynamic_imports`: `importlib.import_module`, `__import__`). The environment's finders
+        and `.pth` lines come from the host (task 22); pinned in `tests/resolve_limits.rs`. The
+        sabotage matrix: 94 rows, each red.
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
