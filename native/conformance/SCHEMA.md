@@ -1024,7 +1024,8 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 - `scopes`: the module's scope (`kind`, `name`, `line`, `symbols`, `children`), each symbol its
   `name` and the `symtable.Symbol` answers true of it (`parameter`, `imported`, `assigned`,
   `referenced`, `local`, `global`, `declared_global`, `nonlocal`, `free`), names in order, scopes in
-  source order (task 17).
+  source order: module, class and function scopes, lambdas and generator expressions among the
+  functions (tasks 17 and 18).
 
 **What is CPython's answer**, asked of it: text (`ast.get_source_segment`), a line (`lineno`; an
 import's, its name's `alias.lineno`) and a column (`col_offset`, bytes of UTF-8), a definition's

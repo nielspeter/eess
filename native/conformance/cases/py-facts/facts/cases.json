@@ -27392,6 +27392,1987 @@
    }
   },
   {
+   "file": "scope-annotations.py",
+   "bytes": 325,
+   "sha256": "95fe4ea5858d52312c3085a27f35235d335b682b8aa6cbfb9deda4e3740840df",
+   "answers": {
+    "3.12": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "typing",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 7,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "x",
+         "kind": "arg",
+         "annotation": "Outer",
+         "default": true
+        }
+       ],
+       "returns": "Result"
+      },
+      {
+       "line": 11,
+       "name": "inner",
+       "qualname": "outer.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "y",
+         "kind": "arg",
+         "annotation": "Inner",
+         "default": false
+        }
+       ],
+       "returns": "x"
+      },
+      {
+       "line": 17,
+       "name": "Model",
+       "qualname": "Model",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 21,
+       "name": "method",
+       "qualname": "Model.method",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "value",
+         "kind": "arg",
+         "annotation": "Value",
+         "default": false
+        }
+       ],
+       "returns": "Model"
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "LIMIT",
+       "qualname": "LIMIT",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "PENDING",
+       "qualname": "PENDING",
+       "annotation": "typing.Any",
+       "has_value": false,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "field",
+       "qualname": "Model.field",
+       "annotation": "Field",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "name": "other",
+       "qualname": "Model.other",
+       "annotation": "OtherField",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 18,
+       "col": 19,
+       "callee": "make"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "int",
+       "parts": [
+        "int"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 9,
+       "name": "typing.Any",
+       "parts": [
+        "typing",
+        "Any"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 13,
+       "name": "Outer",
+       "parts": [
+        "Outer"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 21,
+       "name": "default",
+       "parts": [
+        "default"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 33,
+       "name": "Result",
+       "parts": [
+        "Result"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 11,
+       "name": "Local",
+       "parts": [
+        "Local"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 19,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 10,
+       "name": "Bare",
+       "parts": [
+        "Bare"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 17,
+       "name": "Inner",
+       "parts": [
+        "Inner"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 27,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 15,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 14,
+       "col": 11,
+       "name": "inner",
+       "parts": [
+        "inner"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 11,
+       "name": "Field",
+       "parts": [
+        "Field"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 19,
+       "name": "make",
+       "parts": [
+        "make"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 11,
+       "name": "OtherField",
+       "parts": [
+        "OtherField"
+       ]
+      },
+      {
+       "line": 21,
+       "col": 28,
+       "name": "Value",
+       "parts": [
+        "Value"
+       ]
+      },
+      {
+       "line": 21,
+       "col": 38,
+       "name": "Model",
+       "parts": [
+        "Model"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 15,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "LIMIT",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Model",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Outer",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "PENDING",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Result",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "default",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "int",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "typing",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "outer",
+        "line": 7,
+        "symbols": [
+         {
+          "name": "Bare",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Inner",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Local",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "bare",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "inner",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "local",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "x",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "inner",
+          "line": 11,
+          "symbols": [
+           {
+            "name": "y",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Model",
+        "line": 17,
+        "symbols": [
+         {
+          "name": "Field",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Model",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "OtherField",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Value",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "field",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "make",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "method",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "other",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "method",
+          "line": 21,
+          "symbols": [
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "local"
+            ]
+           },
+           {
+            "name": "value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.13": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "typing",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 7,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "x",
+         "kind": "arg",
+         "annotation": "Outer",
+         "default": true
+        }
+       ],
+       "returns": "Result"
+      },
+      {
+       "line": 11,
+       "name": "inner",
+       "qualname": "outer.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "y",
+         "kind": "arg",
+         "annotation": "Inner",
+         "default": false
+        }
+       ],
+       "returns": "x"
+      },
+      {
+       "line": 17,
+       "name": "Model",
+       "qualname": "Model",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 21,
+       "name": "method",
+       "qualname": "Model.method",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "value",
+         "kind": "arg",
+         "annotation": "Value",
+         "default": false
+        }
+       ],
+       "returns": "Model"
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "LIMIT",
+       "qualname": "LIMIT",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "PENDING",
+       "qualname": "PENDING",
+       "annotation": "typing.Any",
+       "has_value": false,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "field",
+       "qualname": "Model.field",
+       "annotation": "Field",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "name": "other",
+       "qualname": "Model.other",
+       "annotation": "OtherField",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 18,
+       "col": 19,
+       "callee": "make"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "int",
+       "parts": [
+        "int"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 9,
+       "name": "typing.Any",
+       "parts": [
+        "typing",
+        "Any"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 13,
+       "name": "Outer",
+       "parts": [
+        "Outer"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 21,
+       "name": "default",
+       "parts": [
+        "default"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 33,
+       "name": "Result",
+       "parts": [
+        "Result"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 11,
+       "name": "Local",
+       "parts": [
+        "Local"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 19,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 10,
+       "name": "Bare",
+       "parts": [
+        "Bare"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 17,
+       "name": "Inner",
+       "parts": [
+        "Inner"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 27,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 15,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 14,
+       "col": 11,
+       "name": "inner",
+       "parts": [
+        "inner"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 11,
+       "name": "Field",
+       "parts": [
+        "Field"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 19,
+       "name": "make",
+       "parts": [
+        "make"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 11,
+       "name": "OtherField",
+       "parts": [
+        "OtherField"
+       ]
+      },
+      {
+       "line": 21,
+       "col": 28,
+       "name": "Value",
+       "parts": [
+        "Value"
+       ]
+      },
+      {
+       "line": 21,
+       "col": 38,
+       "name": "Model",
+       "parts": [
+        "Model"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 15,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "LIMIT",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Model",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Outer",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "PENDING",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Result",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "default",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "int",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "typing",
+        "flags": [
+         "imported",
+         "referenced",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "outer",
+        "line": 7,
+        "symbols": [
+         {
+          "name": "Bare",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Inner",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Local",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "bare",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "inner",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "local",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "x",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "inner",
+          "line": 11,
+          "symbols": [
+           {
+            "name": "y",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Model",
+        "line": 17,
+        "symbols": [
+         {
+          "name": "Field",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Model",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "OtherField",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "Value",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "field",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "make",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "method",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "other",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "method",
+          "line": 21,
+          "symbols": [
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "local"
+            ]
+           },
+           {
+            "name": "value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.14": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "typing",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 7,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "x",
+         "kind": "arg",
+         "annotation": "Outer",
+         "default": true
+        }
+       ],
+       "returns": "Result"
+      },
+      {
+       "line": 11,
+       "name": "inner",
+       "qualname": "outer.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "y",
+         "kind": "arg",
+         "annotation": "Inner",
+         "default": false
+        }
+       ],
+       "returns": "x"
+      },
+      {
+       "line": 17,
+       "name": "Model",
+       "qualname": "Model",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 21,
+       "name": "method",
+       "qualname": "Model.method",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "value",
+         "kind": "arg",
+         "annotation": "Value",
+         "default": false
+        }
+       ],
+       "returns": "Model"
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "LIMIT",
+       "qualname": "LIMIT",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "PENDING",
+       "qualname": "PENDING",
+       "annotation": "typing.Any",
+       "has_value": false,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "field",
+       "qualname": "Model.field",
+       "annotation": "Field",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "name": "other",
+       "qualname": "Model.other",
+       "annotation": "OtherField",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 18,
+       "col": 19,
+       "callee": "make"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "int",
+       "parts": [
+        "int"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 9,
+       "name": "typing.Any",
+       "parts": [
+        "typing",
+        "Any"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 13,
+       "name": "Outer",
+       "parts": [
+        "Outer"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 21,
+       "name": "default",
+       "parts": [
+        "default"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 33,
+       "name": "Result",
+       "parts": [
+        "Result"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 11,
+       "name": "Local",
+       "parts": [
+        "Local"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 19,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 10,
+       "name": "Bare",
+       "parts": [
+        "Bare"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 17,
+       "name": "Inner",
+       "parts": [
+        "Inner"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 27,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 15,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 14,
+       "col": 11,
+       "name": "inner",
+       "parts": [
+        "inner"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 11,
+       "name": "Field",
+       "parts": [
+        "Field"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 19,
+       "name": "make",
+       "parts": [
+        "make"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 11,
+       "name": "OtherField",
+       "parts": [
+        "OtherField"
+       ]
+      },
+      {
+       "line": 21,
+       "col": 28,
+       "name": "Value",
+       "parts": [
+        "Value"
+       ]
+      },
+      {
+       "line": 21,
+       "col": 38,
+       "name": "Model",
+       "parts": [
+        "Model"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 15,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "LIMIT",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Model",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "PENDING",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "default",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "typing",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "outer",
+        "line": 7,
+        "symbols": [
+         {
+          "name": "bare",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "inner",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "local",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "x",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "inner",
+          "line": 11,
+          "symbols": [
+           {
+            "name": "y",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Model",
+        "line": 17,
+        "symbols": [
+         {
+          "name": "field",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "make",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "method",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "other",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "method",
+          "line": 21,
+          "symbols": [
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "local"
+            ]
+           },
+           {
+            "name": "value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.15": {
+     "imports": [
+      {
+       "line": 1,
+       "kind": "import",
+       "module": "typing",
+       "level": 0,
+       "name": null,
+       "asname": null,
+       "lazy": false,
+       "type_checking": false,
+       "try_import_error": false,
+       "function": false
+      }
+     ],
+     "defs": [
+      {
+       "line": 7,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "x",
+         "kind": "arg",
+         "annotation": "Outer",
+         "default": true
+        }
+       ],
+       "returns": "Result"
+      },
+      {
+       "line": 11,
+       "name": "inner",
+       "qualname": "outer.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "y",
+         "kind": "arg",
+         "annotation": "Inner",
+         "default": false
+        }
+       ],
+       "returns": "x"
+      },
+      {
+       "line": 17,
+       "name": "Model",
+       "qualname": "Model",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 21,
+       "name": "method",
+       "qualname": "Model.method",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "value",
+         "kind": "arg",
+         "annotation": "Value",
+         "default": false
+        }
+       ],
+       "returns": "Model"
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 3,
+       "col": 0,
+       "name": "LIMIT",
+       "qualname": "LIMIT",
+       "annotation": "int",
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "PENDING",
+       "qualname": "PENDING",
+       "annotation": "typing.Any",
+       "has_value": false,
+       "in_class": false
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "field",
+       "qualname": "Model.field",
+       "annotation": "Field",
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "name": "other",
+       "qualname": "Model.other",
+       "annotation": "OtherField",
+       "has_value": false,
+       "in_class": true
+      }
+     ],
+     "calls": [
+      {
+       "line": 18,
+       "col": 19,
+       "callee": "make"
+      }
+     ],
+     "references": [
+      {
+       "line": 3,
+       "col": 7,
+       "name": "int",
+       "parts": [
+        "int"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 9,
+       "name": "typing.Any",
+       "parts": [
+        "typing",
+        "Any"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 13,
+       "name": "Outer",
+       "parts": [
+        "Outer"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 21,
+       "name": "default",
+       "parts": [
+        "default"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 33,
+       "name": "Result",
+       "parts": [
+        "Result"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 11,
+       "name": "Local",
+       "parts": [
+        "Local"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 19,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 10,
+       "name": "Bare",
+       "parts": [
+        "Bare"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 17,
+       "name": "Inner",
+       "parts": [
+        "Inner"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 27,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 15,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 14,
+       "col": 11,
+       "name": "inner",
+       "parts": [
+        "inner"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 11,
+       "name": "Field",
+       "parts": [
+        "Field"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 19,
+       "name": "make",
+       "parts": [
+        "make"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 11,
+       "name": "OtherField",
+       "parts": [
+        "OtherField"
+       ]
+      },
+      {
+       "line": 21,
+       "col": 28,
+       "name": "Value",
+       "parts": [
+        "Value"
+       ]
+      },
+      {
+       "line": 21,
+       "col": 38,
+       "name": "Model",
+       "parts": [
+        "Model"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 15,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "LIMIT",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Model",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "PENDING",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "default",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "typing",
+        "flags": [
+         "imported",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "outer",
+        "line": 7,
+        "symbols": [
+         {
+          "name": "bare",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "inner",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "local",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "x",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "inner",
+          "line": 11,
+          "symbols": [
+           {
+            "name": "y",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Model",
+        "line": 17,
+        "symbols": [
+         {
+          "name": "field",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "make",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "method",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "other",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "method",
+          "line": 21,
+          "symbols": [
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "local"
+            ]
+           },
+           {
+            "name": "value",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    }
+   }
+  },
+  {
    "file": "scope-bindings.py",
    "bytes": 1357,
    "sha256": "3d2502ebfeb37b81af23272581eb8aa69f7e53a8b14f43f3f2467f6de4e2dcb0",
@@ -32933,6 +34914,7477 @@
             "children": []
            }
           ]
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "scope-comprehensions.py",
+   "bytes": 758,
+   "sha256": "a5c69666687d035d9f141db11863c8b0169f1bd365749f133d4058bbf4036f5b",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 8,
+       "name": "collect",
+       "qualname": "collect",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "factor",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 16,
+       "name": "Table",
+       "qualname": "Table",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "chains",
+       "qualname": "chains",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "rows",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "offset",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 29,
+       "name": "second_clause",
+       "qualname": "second_clause",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "param",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "data",
+       "qualname": "data",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "squares",
+       "qualname": "squares",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "pairs",
+       "qualname": "pairs",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "unique",
+       "qualname": "unique",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "total",
+       "qualname": "total",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 17,
+       "col": 4,
+       "name": "columns",
+       "qualname": "Table.columns",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "upper",
+       "qualname": "Table.upper",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "name": "lengths",
+       "qualname": "Table.lengths",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 22,
+       "col": 0,
+       "name": "cross",
+       "qualname": "cross",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 3,
+       "col": 26,
+       "callee": "zip"
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "callee": "sum"
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "callee": "c.upper"
+      },
+      {
+       "line": 19,
+       "col": 15,
+       "callee": "len"
+      },
+      {
+       "line": 22,
+       "col": 38,
+       "callee": "range"
+      },
+      {
+       "line": 30,
+       "col": 23,
+       "callee": "range"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 11,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 15,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 26,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 34,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 9,
+       "name": "k",
+       "parts": [
+        "k"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 12,
+       "name": "v",
+       "parts": [
+        "v"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "name": "zip",
+       "parts": [
+        "zip"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 30,
+       "name": "keys",
+       "parts": [
+        "keys"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 36,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 10,
+       "name": "m",
+       "parts": [
+        "m"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 21,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "name": "sum",
+       "parts": [
+        "sum"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 12,
+       "name": "g",
+       "parts": [
+        "g"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 23,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 31,
+       "name": "g",
+       "parts": [
+        "g"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 35,
+       "name": "limit",
+       "parts": [
+        "limit"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 14,
+       "name": "i",
+       "parts": [
+        "i"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 18,
+       "name": "factor",
+       "parts": [
+        "factor"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 34,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 15,
+       "name": "j",
+       "parts": [
+        "j"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 26,
+       "name": "row",
+       "parts": [
+        "row"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 42,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 12,
+       "name": "k",
+       "parts": [
+        "k"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 16,
+       "name": "factor",
+       "parts": [
+        "factor"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 32,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 13,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 24,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 41,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 11,
+       "name": "scaled",
+       "parts": [
+        "scaled"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 19,
+       "name": "nested",
+       "parts": [
+        "nested"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 27,
+       "name": "lazy",
+       "parts": [
+        "lazy"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 33,
+       "name": "found",
+       "parts": [
+        "found"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 40,
+       "name": "hit",
+       "parts": [
+        "hit"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "name": "c.upper",
+       "parts": [
+        "c",
+        "upper"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 32,
+       "name": "columns",
+       "parts": [
+        "columns"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 15,
+       "name": "len",
+       "parts": [
+        "len"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 19,
+       "name": "c",
+       "parts": [
+        "c"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 31,
+       "name": "columns",
+       "parts": [
+        "columns"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 9,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 13,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 24,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 38,
+       "name": "range",
+       "parts": [
+        "range"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 44,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 50,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 12,
+       "name": "cell",
+       "parts": [
+        "cell"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 19,
+       "name": "offset",
+       "parts": [
+        "offset"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 37,
+       "name": "rows",
+       "parts": [
+        "rows"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 54,
+       "name": "row",
+       "parts": [
+        "row"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 61,
+       "name": "cell",
+       "parts": [
+        "cell"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 12,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 23,
+       "name": "range",
+       "parts": [
+        "range"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 41,
+       "name": "param",
+       "parts": [
+        "param"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Table",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "chains",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "collect",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "cross",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "data",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "k",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "keys",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "m",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "n",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pairs",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "range",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "second_clause",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "squares",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "sum",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "total",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "unique",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "v",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "x",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "y",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "zip",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "genexpr",
+        "line": 5,
+        "symbols": [
+         {
+          "name": "g",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "limit",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "collect",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "factor",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "found",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "hit",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "i",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "items",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "j",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "lazy",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "nested",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "row",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "scaled",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "w",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 11,
+          "symbols": [
+           {
+            "name": "factor",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "k",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Table",
+        "line": 16,
+        "symbols": [
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "columns",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "lengths",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "upper",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 19,
+          "symbols": [
+           {
+            "name": "c",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "len",
+            "flags": [
+             "referenced",
+             "global"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "chains",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "offset",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "rows",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 26,
+          "symbols": [
+           {
+            "name": "cell",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "offset",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "row",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "second_clause",
+        "line": 29,
+        "symbols": [
+         {
+          "name": "param",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "range",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "x",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "y",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 8,
+       "name": "collect",
+       "qualname": "collect",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "factor",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 16,
+       "name": "Table",
+       "qualname": "Table",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "chains",
+       "qualname": "chains",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "rows",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "offset",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 29,
+       "name": "second_clause",
+       "qualname": "second_clause",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "param",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "data",
+       "qualname": "data",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "squares",
+       "qualname": "squares",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "pairs",
+       "qualname": "pairs",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "unique",
+       "qualname": "unique",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "total",
+       "qualname": "total",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 17,
+       "col": 4,
+       "name": "columns",
+       "qualname": "Table.columns",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "upper",
+       "qualname": "Table.upper",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "name": "lengths",
+       "qualname": "Table.lengths",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 22,
+       "col": 0,
+       "name": "cross",
+       "qualname": "cross",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 3,
+       "col": 26,
+       "callee": "zip"
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "callee": "sum"
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "callee": "c.upper"
+      },
+      {
+       "line": 19,
+       "col": 15,
+       "callee": "len"
+      },
+      {
+       "line": 22,
+       "col": 38,
+       "callee": "range"
+      },
+      {
+       "line": 30,
+       "col": 23,
+       "callee": "range"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 11,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 15,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 26,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 34,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 9,
+       "name": "k",
+       "parts": [
+        "k"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 12,
+       "name": "v",
+       "parts": [
+        "v"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "name": "zip",
+       "parts": [
+        "zip"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 30,
+       "name": "keys",
+       "parts": [
+        "keys"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 36,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 10,
+       "name": "m",
+       "parts": [
+        "m"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 21,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "name": "sum",
+       "parts": [
+        "sum"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 12,
+       "name": "g",
+       "parts": [
+        "g"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 23,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 31,
+       "name": "g",
+       "parts": [
+        "g"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 35,
+       "name": "limit",
+       "parts": [
+        "limit"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 14,
+       "name": "i",
+       "parts": [
+        "i"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 18,
+       "name": "factor",
+       "parts": [
+        "factor"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 34,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 15,
+       "name": "j",
+       "parts": [
+        "j"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 26,
+       "name": "row",
+       "parts": [
+        "row"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 42,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 12,
+       "name": "k",
+       "parts": [
+        "k"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 16,
+       "name": "factor",
+       "parts": [
+        "factor"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 32,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 13,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 24,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 41,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 11,
+       "name": "scaled",
+       "parts": [
+        "scaled"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 19,
+       "name": "nested",
+       "parts": [
+        "nested"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 27,
+       "name": "lazy",
+       "parts": [
+        "lazy"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 33,
+       "name": "found",
+       "parts": [
+        "found"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 40,
+       "name": "hit",
+       "parts": [
+        "hit"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "name": "c.upper",
+       "parts": [
+        "c",
+        "upper"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 32,
+       "name": "columns",
+       "parts": [
+        "columns"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 15,
+       "name": "len",
+       "parts": [
+        "len"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 19,
+       "name": "c",
+       "parts": [
+        "c"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 31,
+       "name": "columns",
+       "parts": [
+        "columns"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 9,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 13,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 24,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 38,
+       "name": "range",
+       "parts": [
+        "range"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 44,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 50,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 12,
+       "name": "cell",
+       "parts": [
+        "cell"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 19,
+       "name": "offset",
+       "parts": [
+        "offset"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 37,
+       "name": "rows",
+       "parts": [
+        "rows"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 54,
+       "name": "row",
+       "parts": [
+        "row"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 61,
+       "name": "cell",
+       "parts": [
+        "cell"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 12,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 23,
+       "name": "range",
+       "parts": [
+        "range"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 41,
+       "name": "param",
+       "parts": [
+        "param"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Table",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "chains",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "collect",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "cross",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "data",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "k",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "keys",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "m",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "n",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pairs",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "range",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "second_clause",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "squares",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "sum",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "total",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "unique",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "v",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "x",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "y",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "zip",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "genexpr",
+        "line": 5,
+        "symbols": [
+         {
+          "name": "g",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "limit",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "collect",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "factor",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "found",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "hit",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "i",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "items",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "j",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "lazy",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "nested",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "row",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "scaled",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "w",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 11,
+          "symbols": [
+           {
+            "name": "factor",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "k",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Table",
+        "line": 16,
+        "symbols": [
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "columns",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "lengths",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "upper",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 19,
+          "symbols": [
+           {
+            "name": "c",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "len",
+            "flags": [
+             "referenced",
+             "global"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "chains",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "offset",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "rows",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 26,
+          "symbols": [
+           {
+            "name": "cell",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "offset",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "row",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "second_clause",
+        "line": 29,
+        "symbols": [
+         {
+          "name": "param",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "range",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "x",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "y",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 8,
+       "name": "collect",
+       "qualname": "collect",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "factor",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 16,
+       "name": "Table",
+       "qualname": "Table",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "chains",
+       "qualname": "chains",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "rows",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "offset",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 29,
+       "name": "second_clause",
+       "qualname": "second_clause",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "param",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "data",
+       "qualname": "data",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "squares",
+       "qualname": "squares",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "pairs",
+       "qualname": "pairs",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "unique",
+       "qualname": "unique",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "total",
+       "qualname": "total",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 17,
+       "col": 4,
+       "name": "columns",
+       "qualname": "Table.columns",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "upper",
+       "qualname": "Table.upper",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "name": "lengths",
+       "qualname": "Table.lengths",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 22,
+       "col": 0,
+       "name": "cross",
+       "qualname": "cross",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 3,
+       "col": 26,
+       "callee": "zip"
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "callee": "sum"
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "callee": "c.upper"
+      },
+      {
+       "line": 19,
+       "col": 15,
+       "callee": "len"
+      },
+      {
+       "line": 22,
+       "col": 38,
+       "callee": "range"
+      },
+      {
+       "line": 30,
+       "col": 23,
+       "callee": "range"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 11,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 15,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 26,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 34,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 9,
+       "name": "k",
+       "parts": [
+        "k"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 12,
+       "name": "v",
+       "parts": [
+        "v"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "name": "zip",
+       "parts": [
+        "zip"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 30,
+       "name": "keys",
+       "parts": [
+        "keys"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 36,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 10,
+       "name": "m",
+       "parts": [
+        "m"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 21,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "name": "sum",
+       "parts": [
+        "sum"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 12,
+       "name": "g",
+       "parts": [
+        "g"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 23,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 31,
+       "name": "g",
+       "parts": [
+        "g"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 35,
+       "name": "limit",
+       "parts": [
+        "limit"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 14,
+       "name": "i",
+       "parts": [
+        "i"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 18,
+       "name": "factor",
+       "parts": [
+        "factor"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 34,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 15,
+       "name": "j",
+       "parts": [
+        "j"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 26,
+       "name": "row",
+       "parts": [
+        "row"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 42,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 12,
+       "name": "k",
+       "parts": [
+        "k"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 16,
+       "name": "factor",
+       "parts": [
+        "factor"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 32,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 13,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 24,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 41,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 11,
+       "name": "scaled",
+       "parts": [
+        "scaled"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 19,
+       "name": "nested",
+       "parts": [
+        "nested"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 27,
+       "name": "lazy",
+       "parts": [
+        "lazy"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 33,
+       "name": "found",
+       "parts": [
+        "found"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 40,
+       "name": "hit",
+       "parts": [
+        "hit"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "name": "c.upper",
+       "parts": [
+        "c",
+        "upper"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 32,
+       "name": "columns",
+       "parts": [
+        "columns"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 15,
+       "name": "len",
+       "parts": [
+        "len"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 19,
+       "name": "c",
+       "parts": [
+        "c"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 31,
+       "name": "columns",
+       "parts": [
+        "columns"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 9,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 13,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 24,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 38,
+       "name": "range",
+       "parts": [
+        "range"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 44,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 50,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 12,
+       "name": "cell",
+       "parts": [
+        "cell"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 19,
+       "name": "offset",
+       "parts": [
+        "offset"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 37,
+       "name": "rows",
+       "parts": [
+        "rows"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 54,
+       "name": "row",
+       "parts": [
+        "row"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 61,
+       "name": "cell",
+       "parts": [
+        "cell"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 12,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 23,
+       "name": "range",
+       "parts": [
+        "range"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 41,
+       "name": "param",
+       "parts": [
+        "param"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Table",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "chains",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "collect",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "cross",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "data",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "k",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "keys",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "m",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "n",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pairs",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "range",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "second_clause",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "squares",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "sum",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "total",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "unique",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "v",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "x",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "y",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "zip",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "genexpr",
+        "line": 5,
+        "symbols": [
+         {
+          "name": "g",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "limit",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "collect",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "factor",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "found",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "hit",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "i",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "items",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "j",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "lazy",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "nested",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "row",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "scaled",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "w",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 11,
+          "symbols": [
+           {
+            "name": "factor",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "k",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Table",
+        "line": 16,
+        "symbols": [
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "columns",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "lengths",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "upper",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 19,
+          "symbols": [
+           {
+            "name": "c",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "len",
+            "flags": [
+             "referenced",
+             "global"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "chains",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "offset",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "rows",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "genexpr",
+          "line": 26,
+          "symbols": [
+           {
+            "name": "cell",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "offset",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "row",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "second_clause",
+        "line": 29,
+        "symbols": [
+         {
+          "name": "param",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "range",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "x",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "y",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 8,
+       "name": "collect",
+       "qualname": "collect",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "items",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "factor",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 16,
+       "name": "Table",
+       "qualname": "Table",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      },
+      {
+       "line": 25,
+       "name": "chains",
+       "qualname": "chains",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "rows",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "offset",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      },
+      {
+       "line": 29,
+       "name": "second_clause",
+       "qualname": "second_clause",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "param",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "data",
+       "qualname": "data",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 2,
+       "col": 0,
+       "name": "squares",
+       "qualname": "squares",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 3,
+       "col": 0,
+       "name": "pairs",
+       "qualname": "pairs",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 4,
+       "col": 0,
+       "name": "unique",
+       "qualname": "unique",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 5,
+       "col": 0,
+       "name": "total",
+       "qualname": "total",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 17,
+       "col": 4,
+       "name": "columns",
+       "qualname": "Table.columns",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 18,
+       "col": 4,
+       "name": "upper",
+       "qualname": "Table.upper",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 19,
+       "col": 4,
+       "name": "lengths",
+       "qualname": "Table.lengths",
+       "annotation": null,
+       "has_value": true,
+       "in_class": true
+      },
+      {
+       "line": 22,
+       "col": 0,
+       "name": "cross",
+       "qualname": "cross",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [
+      {
+       "line": 3,
+       "col": 26,
+       "callee": "zip"
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "callee": "sum"
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "callee": "c.upper"
+      },
+      {
+       "line": 19,
+       "col": 15,
+       "callee": "len"
+      },
+      {
+       "line": 22,
+       "col": 38,
+       "callee": "range"
+      },
+      {
+       "line": 30,
+       "col": 23,
+       "callee": "range"
+      }
+     ],
+     "references": [
+      {
+       "line": 2,
+       "col": 11,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 15,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 26,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 34,
+       "name": "n",
+       "parts": [
+        "n"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 9,
+       "name": "k",
+       "parts": [
+        "k"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 12,
+       "name": "v",
+       "parts": [
+        "v"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 26,
+       "name": "zip",
+       "parts": [
+        "zip"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 30,
+       "name": "keys",
+       "parts": [
+        "keys"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 36,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 10,
+       "name": "m",
+       "parts": [
+        "m"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 21,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 8,
+       "name": "sum",
+       "parts": [
+        "sum"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 12,
+       "name": "g",
+       "parts": [
+        "g"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 23,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 31,
+       "name": "g",
+       "parts": [
+        "g"
+       ]
+      },
+      {
+       "line": 5,
+       "col": 35,
+       "name": "limit",
+       "parts": [
+        "limit"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 14,
+       "name": "i",
+       "parts": [
+        "i"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 18,
+       "name": "factor",
+       "parts": [
+        "factor"
+       ]
+      },
+      {
+       "line": 9,
+       "col": 34,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 15,
+       "name": "j",
+       "parts": [
+        "j"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 26,
+       "name": "row",
+       "parts": [
+        "row"
+       ]
+      },
+      {
+       "line": 10,
+       "col": 42,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 12,
+       "name": "k",
+       "parts": [
+        "k"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 16,
+       "name": "factor",
+       "parts": [
+        "factor"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 32,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 13,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 24,
+       "name": "items",
+       "parts": [
+        "items"
+       ]
+      },
+      {
+       "line": 12,
+       "col": 41,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 11,
+       "name": "scaled",
+       "parts": [
+        "scaled"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 19,
+       "name": "nested",
+       "parts": [
+        "nested"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 27,
+       "name": "lazy",
+       "parts": [
+        "lazy"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 33,
+       "name": "found",
+       "parts": [
+        "found"
+       ]
+      },
+      {
+       "line": 13,
+       "col": 40,
+       "name": "hit",
+       "parts": [
+        "hit"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 13,
+       "name": "c.upper",
+       "parts": [
+        "c",
+        "upper"
+       ]
+      },
+      {
+       "line": 18,
+       "col": 32,
+       "name": "columns",
+       "parts": [
+        "columns"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 15,
+       "name": "len",
+       "parts": [
+        "len"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 19,
+       "name": "c",
+       "parts": [
+        "c"
+       ]
+      },
+      {
+       "line": 19,
+       "col": 31,
+       "name": "columns",
+       "parts": [
+        "columns"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 9,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 13,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 24,
+       "name": "data",
+       "parts": [
+        "data"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 38,
+       "name": "range",
+       "parts": [
+        "range"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 44,
+       "name": "x",
+       "parts": [
+        "x"
+       ]
+      },
+      {
+       "line": 22,
+       "col": 50,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 12,
+       "name": "cell",
+       "parts": [
+        "cell"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 19,
+       "name": "offset",
+       "parts": [
+        "offset"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 37,
+       "name": "rows",
+       "parts": [
+        "rows"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 54,
+       "name": "row",
+       "parts": [
+        "row"
+       ]
+      },
+      {
+       "line": 26,
+       "col": 61,
+       "name": "cell",
+       "parts": [
+        "cell"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 12,
+       "name": "y",
+       "parts": [
+        "y"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 23,
+       "name": "range",
+       "parts": [
+        "range"
+       ]
+      },
+      {
+       "line": 30,
+       "col": 41,
+       "name": "param",
+       "parts": [
+        "param"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Table",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "chains",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "collect",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "cross",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "data",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "k",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "keys",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "m",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "n",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pairs",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "range",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "second_clause",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "squares",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "sum",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       },
+       {
+        "name": "total",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "unique",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "v",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "x",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "y",
+        "flags": [
+         "assigned",
+         "referenced",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "zip",
+        "flags": [
+         "referenced",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "<genexpr>",
+        "line": 5,
+        "symbols": [
+         {
+          "name": "g",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "limit",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "collect",
+        "line": 8,
+        "symbols": [
+         {
+          "name": "factor",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "found",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "hit",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "i",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "items",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "j",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "lazy",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "nested",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "row",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "scaled",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "w",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<genexpr>",
+          "line": 11,
+          "symbols": [
+           {
+            "name": "factor",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "k",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "class",
+        "name": "Table",
+        "line": 16,
+        "symbols": [
+         {
+          "name": "c",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "columns",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "lengths",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "upper",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<genexpr>",
+          "line": 19,
+          "symbols": [
+           {
+            "name": "c",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "len",
+            "flags": [
+             "referenced",
+             "global"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "chains",
+        "line": 25,
+        "symbols": [
+         {
+          "name": "offset",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "rows",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<genexpr>",
+          "line": 26,
+          "symbols": [
+           {
+            "name": "cell",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "offset",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "row",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "second_clause",
+        "line": 29,
+        "symbols": [
+         {
+          "name": "param",
+          "flags": [
+           "parameter",
+           "local"
+          ]
+         },
+         {
+          "name": "range",
+          "flags": [
+           "referenced",
+           "global"
+          ]
+         },
+         {
+          "name": "x",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         },
+         {
+          "name": "y",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       }
+      ]
+     },
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "scope-global-nonlocal.py",
+   "bytes": 302,
+   "sha256": "ed9f6838af1e7eb7c7dd16e098d1025527b6dee17e86731afeb07af2f6bb538e",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "bump",
+       "qualname": "bump",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 10,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 13,
+       "name": "middle",
+       "qualname": "outer.<locals>.middle",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 14,
+       "name": "inner",
+       "qualname": "outer.<locals>.middle.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 19,
+       "name": "Holder",
+       "qualname": "outer.<locals>.Holder",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "COUNT",
+       "qualname": "COUNT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 21,
+       "col": 8,
+       "name": "COUNT",
+       "qualname": "COUNT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 6,
+       "col": 4,
+       "name": "COUNT",
+       "parts": [
+        "COUNT"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 10,
+       "name": "COUNT",
+       "parts": [
+        "COUNT"
+       ]
+      },
+      {
+       "line": 16,
+       "col": 12,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      },
+      {
+       "line": 17,
+       "col": 15,
+       "name": "inner",
+       "parts": [
+        "inner"
+       ]
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "middle",
+       "parts": [
+        "middle"
+       ]
+      },
+      {
+       "line": 23,
+       "col": 19,
+       "name": "Holder",
+       "parts": [
+        "Holder"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "COUNT",
+        "flags": [
+         "assigned",
+         "local",
+         "global",
+         "declared_global"
+        ]
+       },
+       {
+        "name": "NEW",
+        "flags": [
+         "global",
+         "declared_global"
+        ]
+       },
+       {
+        "name": "bump",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "bump",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "COUNT",
+          "flags": [
+           "assigned",
+           "referenced",
+           "global",
+           "declared_global"
+          ]
+         },
+         {
+          "name": "NEW",
+          "flags": [
+           "assigned",
+           "global",
+           "declared_global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "outer",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "Holder",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "middle",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "value",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "middle",
+          "line": 13,
+          "symbols": [
+           {
+            "name": "inner",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "value",
+            "flags": [
+             "free"
+            ]
+           }
+          ],
+          "children": [
+           {
+            "kind": "function",
+            "name": "inner",
+            "line": 14,
+            "symbols": [
+             {
+              "name": "value",
+              "flags": [
+               "assigned",
+               "nonlocal",
+               "free"
+              ]
+             }
+            ],
+            "children": []
+           }
+          ]
+         },
+         {
+          "kind": "class",
+          "name": "Holder",
+          "line": 19,
+          "symbols": [
+           {
+            "name": "COUNT",
+            "flags": [
+             "assigned",
+             "global",
+             "declared_global"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "bump",
+       "qualname": "bump",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 10,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 13,
+       "name": "middle",
+       "qualname": "outer.<locals>.middle",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 14,
+       "name": "inner",
+       "qualname": "outer.<locals>.middle.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 19,
+       "name": "Holder",
+       "qualname": "outer.<locals>.Holder",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "COUNT",
+       "qualname": "COUNT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 21,
+       "col": 8,
+       "name": "COUNT",
+       "qualname": "COUNT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 6,
+       "col": 4,
+       "name": "COUNT",
+       "parts": [
+        "COUNT"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 10,
+       "name": "COUNT",
+       "parts": [
+        "COUNT"
+       ]
+      },
+      {
+       "line": 16,
+       "col": 12,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      },
+      {
+       "line": 17,
+       "col": 15,
+       "name": "inner",
+       "parts": [
+        "inner"
+       ]
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "middle",
+       "parts": [
+        "middle"
+       ]
+      },
+      {
+       "line": 23,
+       "col": 19,
+       "name": "Holder",
+       "parts": [
+        "Holder"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "COUNT",
+        "flags": [
+         "assigned",
+         "local",
+         "global",
+         "declared_global"
+        ]
+       },
+       {
+        "name": "NEW",
+        "flags": [
+         "global",
+         "declared_global"
+        ]
+       },
+       {
+        "name": "bump",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "bump",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "COUNT",
+          "flags": [
+           "assigned",
+           "referenced",
+           "global",
+           "declared_global"
+          ]
+         },
+         {
+          "name": "NEW",
+          "flags": [
+           "assigned",
+           "global",
+           "declared_global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "outer",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "Holder",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "middle",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "value",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "middle",
+          "line": 13,
+          "symbols": [
+           {
+            "name": "inner",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "value",
+            "flags": [
+             "free"
+            ]
+           }
+          ],
+          "children": [
+           {
+            "kind": "function",
+            "name": "inner",
+            "line": 14,
+            "symbols": [
+             {
+              "name": "value",
+              "flags": [
+               "assigned",
+               "nonlocal",
+               "free"
+              ]
+             }
+            ],
+            "children": []
+           }
+          ]
+         },
+         {
+          "kind": "class",
+          "name": "Holder",
+          "line": 19,
+          "symbols": [
+           {
+            "name": "COUNT",
+            "flags": [
+             "assigned",
+             "global",
+             "declared_global"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "bump",
+       "qualname": "bump",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 10,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 13,
+       "name": "middle",
+       "qualname": "outer.<locals>.middle",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 14,
+       "name": "inner",
+       "qualname": "outer.<locals>.middle.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 19,
+       "name": "Holder",
+       "qualname": "outer.<locals>.Holder",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "COUNT",
+       "qualname": "COUNT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 21,
+       "col": 8,
+       "name": "COUNT",
+       "qualname": "COUNT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 6,
+       "col": 4,
+       "name": "COUNT",
+       "parts": [
+        "COUNT"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 10,
+       "name": "COUNT",
+       "parts": [
+        "COUNT"
+       ]
+      },
+      {
+       "line": 16,
+       "col": 12,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      },
+      {
+       "line": 17,
+       "col": 15,
+       "name": "inner",
+       "parts": [
+        "inner"
+       ]
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "middle",
+       "parts": [
+        "middle"
+       ]
+      },
+      {
+       "line": 23,
+       "col": 19,
+       "name": "Holder",
+       "parts": [
+        "Holder"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "COUNT",
+        "flags": [
+         "assigned",
+         "local",
+         "global",
+         "declared_global"
+        ]
+       },
+       {
+        "name": "NEW",
+        "flags": [
+         "global",
+         "declared_global"
+        ]
+       },
+       {
+        "name": "bump",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "bump",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "COUNT",
+          "flags": [
+           "assigned",
+           "referenced",
+           "global",
+           "declared_global"
+          ]
+         },
+         {
+          "name": "NEW",
+          "flags": [
+           "assigned",
+           "global",
+           "declared_global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "outer",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "Holder",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "middle",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "value",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "middle",
+          "line": 13,
+          "symbols": [
+           {
+            "name": "inner",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "value",
+            "flags": [
+             "free"
+            ]
+           }
+          ],
+          "children": [
+           {
+            "kind": "function",
+            "name": "inner",
+            "line": 14,
+            "symbols": [
+             {
+              "name": "value",
+              "flags": [
+               "assigned",
+               "nonlocal",
+               "free"
+              ]
+             }
+            ],
+            "children": []
+           }
+          ]
+         },
+         {
+          "kind": "class",
+          "name": "Holder",
+          "line": 19,
+          "symbols": [
+           {
+            "name": "COUNT",
+            "flags": [
+             "assigned",
+             "global",
+             "declared_global"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 4,
+       "name": "bump",
+       "qualname": "bump",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 10,
+       "name": "outer",
+       "qualname": "outer",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 13,
+       "name": "middle",
+       "qualname": "outer.<locals>.middle",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 14,
+       "name": "inner",
+       "qualname": "outer.<locals>.middle.<locals>.inner",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [],
+       "returns": null
+      },
+      {
+       "line": 19,
+       "name": "Holder",
+       "qualname": "outer.<locals>.Holder",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "class",
+       "bases": []
+      }
+     ],
+     "type_aliases": [],
+     "variables": [
+      {
+       "line": 1,
+       "col": 0,
+       "name": "COUNT",
+       "qualname": "COUNT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      },
+      {
+       "line": 21,
+       "col": 8,
+       "name": "COUNT",
+       "qualname": "COUNT",
+       "annotation": null,
+       "has_value": true,
+       "in_class": false
+      }
+     ],
+     "calls": [],
+     "references": [
+      {
+       "line": 6,
+       "col": 4,
+       "name": "COUNT",
+       "parts": [
+        "COUNT"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 10,
+       "name": "COUNT",
+       "parts": [
+        "COUNT"
+       ]
+      },
+      {
+       "line": 16,
+       "col": 12,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      },
+      {
+       "line": 17,
+       "col": 15,
+       "name": "inner",
+       "parts": [
+        "inner"
+       ]
+      },
+      {
+       "line": 23,
+       "col": 11,
+       "name": "middle",
+       "parts": [
+        "middle"
+       ]
+      },
+      {
+       "line": 23,
+       "col": 19,
+       "name": "Holder",
+       "parts": [
+        "Holder"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "COUNT",
+        "flags": [
+         "assigned",
+         "local",
+         "global",
+         "declared_global"
+        ]
+       },
+       {
+        "name": "NEW",
+        "flags": [
+         "global",
+         "declared_global"
+        ]
+       },
+       {
+        "name": "bump",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "outer",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "function",
+        "name": "bump",
+        "line": 4,
+        "symbols": [
+         {
+          "name": "COUNT",
+          "flags": [
+           "assigned",
+           "referenced",
+           "global",
+           "declared_global"
+          ]
+         },
+         {
+          "name": "NEW",
+          "flags": [
+           "assigned",
+           "global",
+           "declared_global"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "outer",
+        "line": 10,
+        "symbols": [
+         {
+          "name": "Holder",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "middle",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "value",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "middle",
+          "line": 13,
+          "symbols": [
+           {
+            "name": "inner",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "value",
+            "flags": [
+             "free"
+            ]
+           }
+          ],
+          "children": [
+           {
+            "kind": "function",
+            "name": "inner",
+            "line": 14,
+            "symbols": [
+             {
+              "name": "value",
+              "flags": [
+               "assigned",
+               "nonlocal",
+               "free"
+              ]
+             }
+            ],
+            "children": []
+           }
+          ]
+         },
+         {
+          "kind": "class",
+          "name": "Holder",
+          "line": 19,
+          "symbols": [
+           {
+            "name": "COUNT",
+            "flags": [
+             "assigned",
+             "global",
+             "declared_global"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    }
+   }
+  },
+  {
+   "file": "scope-type-params.py",
+   "bytes": 283,
+   "sha256": "4d5effef7bf625ae9a125fc31b4a58f4e02844f1bebbaf197230f6e58f5d0ccf",
+   "answers": {
+    "3.12": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "Box",
+       "qualname": "Box",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "class",
+       "bases": [
+        "Base[T]"
+       ]
+      },
+      {
+       "line": 2,
+       "name": "get",
+       "qualname": "Box.get",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "U",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "other",
+         "kind": "arg",
+         "annotation": "U",
+         "default": false
+        }
+       ],
+       "returns": "T"
+      },
+      {
+       "line": 7,
+       "name": "pair",
+       "qualname": "pair",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "K",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        },
+        {
+         "name": "V",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "key",
+         "kind": "arg",
+         "annotation": "K",
+         "default": false
+        },
+        {
+         "name": "value",
+         "kind": "arg",
+         "annotation": "V",
+         "default": false
+        }
+       ],
+       "returns": "tuple[K, V]"
+      },
+      {
+       "line": 14,
+       "name": "lambdas",
+       "qualname": "lambdas",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "scale",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 11,
+       "col": 0,
+       "name": "Alias",
+       "type_params": [
+        {
+         "name": "X",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "value": "list[X]"
+      }
+     ],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 13,
+       "name": "Base",
+       "parts": [
+        "Base"
+       ]
+      },
+      {
+       "line": 1,
+       "col": 18,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 28,
+       "name": "U",
+       "parts": [
+        "U"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 34,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 19,
+       "name": "other",
+       "parts": [
+        "other"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 15,
+       "name": "local",
+       "parts": [
+        "local"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 20,
+       "name": "K",
+       "parts": [
+        "K"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 30,
+       "name": "V",
+       "parts": [
+        "V"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 36,
+       "name": "tuple",
+       "parts": [
+        "tuple"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 42,
+       "name": "K",
+       "parts": [
+        "K"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 45,
+       "name": "V",
+       "parts": [
+        "V"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 11,
+       "name": "key",
+       "parts": [
+        "key"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 16,
+       "name": "list",
+       "parts": [
+        "list"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 21,
+       "name": "X",
+       "parts": [
+        "X"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 21,
+       "name": "scale",
+       "parts": [
+        "scale"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 28,
+       "name": "v",
+       "parts": [
+        "v"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 32,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 36,
+       "name": "scale",
+       "parts": [
+        "scale"
+       ]
+      },
+      {
+       "line": 16,
+       "col": 11,
+       "name": "by",
+       "parts": [
+        "by"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Alias",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Box",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "lambdas",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pair",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "class",
+        "name": "Box",
+        "line": 1,
+        "symbols": [
+         {
+          "name": "T",
+          "flags": [
+           "free"
+          ]
+         },
+         {
+          "name": "get",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "get",
+          "line": 2,
+          "symbols": [
+           {
+            "name": "T",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "local",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "other",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "pair",
+        "line": 7,
+        "symbols": [
+         {
+          "name": "key",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "value",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambdas",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "by",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "scale",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 15,
+          "symbols": [
+           {
+            "name": "scale",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "v",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "w",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.13": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "Box",
+       "qualname": "Box",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "class",
+       "bases": [
+        "Base[T]"
+       ]
+      },
+      {
+       "line": 2,
+       "name": "get",
+       "qualname": "Box.get",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "U",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "other",
+         "kind": "arg",
+         "annotation": "U",
+         "default": false
+        }
+       ],
+       "returns": "T"
+      },
+      {
+       "line": 7,
+       "name": "pair",
+       "qualname": "pair",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "K",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        },
+        {
+         "name": "V",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "key",
+         "kind": "arg",
+         "annotation": "K",
+         "default": false
+        },
+        {
+         "name": "value",
+         "kind": "arg",
+         "annotation": "V",
+         "default": false
+        }
+       ],
+       "returns": "tuple[K, V]"
+      },
+      {
+       "line": 14,
+       "name": "lambdas",
+       "qualname": "lambdas",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "scale",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 11,
+       "col": 0,
+       "name": "Alias",
+       "type_params": [
+        {
+         "name": "X",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "value": "list[X]"
+      }
+     ],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 13,
+       "name": "Base",
+       "parts": [
+        "Base"
+       ]
+      },
+      {
+       "line": 1,
+       "col": 18,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 28,
+       "name": "U",
+       "parts": [
+        "U"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 34,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 19,
+       "name": "other",
+       "parts": [
+        "other"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 15,
+       "name": "local",
+       "parts": [
+        "local"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 20,
+       "name": "K",
+       "parts": [
+        "K"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 30,
+       "name": "V",
+       "parts": [
+        "V"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 36,
+       "name": "tuple",
+       "parts": [
+        "tuple"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 42,
+       "name": "K",
+       "parts": [
+        "K"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 45,
+       "name": "V",
+       "parts": [
+        "V"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 11,
+       "name": "key",
+       "parts": [
+        "key"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 16,
+       "name": "list",
+       "parts": [
+        "list"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 21,
+       "name": "X",
+       "parts": [
+        "X"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 21,
+       "name": "scale",
+       "parts": [
+        "scale"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 28,
+       "name": "v",
+       "parts": [
+        "v"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 32,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 36,
+       "name": "scale",
+       "parts": [
+        "scale"
+       ]
+      },
+      {
+       "line": 16,
+       "col": 11,
+       "name": "by",
+       "parts": [
+        "by"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Alias",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Box",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "lambdas",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pair",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "class",
+        "name": "Box",
+        "line": 1,
+        "symbols": [
+         {
+          "name": "T",
+          "flags": [
+           "free"
+          ]
+         },
+         {
+          "name": "get",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "get",
+          "line": 2,
+          "symbols": [
+           {
+            "name": "T",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "local",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "other",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "pair",
+        "line": 7,
+        "symbols": [
+         {
+          "name": "key",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "value",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambdas",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "by",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "scale",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 15,
+          "symbols": [
+           {
+            "name": "scale",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "v",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "w",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.14": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "Box",
+       "qualname": "Box",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "class",
+       "bases": [
+        "Base[T]"
+       ]
+      },
+      {
+       "line": 2,
+       "name": "get",
+       "qualname": "Box.get",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "U",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "other",
+         "kind": "arg",
+         "annotation": "U",
+         "default": false
+        }
+       ],
+       "returns": "T"
+      },
+      {
+       "line": 7,
+       "name": "pair",
+       "qualname": "pair",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "K",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        },
+        {
+         "name": "V",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "key",
+         "kind": "arg",
+         "annotation": "K",
+         "default": false
+        },
+        {
+         "name": "value",
+         "kind": "arg",
+         "annotation": "V",
+         "default": false
+        }
+       ],
+       "returns": "tuple[K, V]"
+      },
+      {
+       "line": 14,
+       "name": "lambdas",
+       "qualname": "lambdas",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "scale",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 11,
+       "col": 0,
+       "name": "Alias",
+       "type_params": [
+        {
+         "name": "X",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "value": "list[X]"
+      }
+     ],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 13,
+       "name": "Base",
+       "parts": [
+        "Base"
+       ]
+      },
+      {
+       "line": 1,
+       "col": 18,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 28,
+       "name": "U",
+       "parts": [
+        "U"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 34,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 19,
+       "name": "other",
+       "parts": [
+        "other"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 15,
+       "name": "local",
+       "parts": [
+        "local"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 20,
+       "name": "K",
+       "parts": [
+        "K"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 30,
+       "name": "V",
+       "parts": [
+        "V"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 36,
+       "name": "tuple",
+       "parts": [
+        "tuple"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 42,
+       "name": "K",
+       "parts": [
+        "K"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 45,
+       "name": "V",
+       "parts": [
+        "V"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 11,
+       "name": "key",
+       "parts": [
+        "key"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 16,
+       "name": "list",
+       "parts": [
+        "list"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 21,
+       "name": "X",
+       "parts": [
+        "X"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 21,
+       "name": "scale",
+       "parts": [
+        "scale"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 28,
+       "name": "v",
+       "parts": [
+        "v"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 32,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 36,
+       "name": "scale",
+       "parts": [
+        "scale"
+       ]
+      },
+      {
+       "line": 16,
+       "col": 11,
+       "name": "by",
+       "parts": [
+        "by"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Alias",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Box",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "lambdas",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pair",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "class",
+        "name": "Box",
+        "line": 1,
+        "symbols": [
+         {
+          "name": "T",
+          "flags": [
+           "free"
+          ]
+         },
+         {
+          "name": "get",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "get",
+          "line": 2,
+          "symbols": [
+           {
+            "name": "local",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "other",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "pair",
+        "line": 7,
+        "symbols": [
+         {
+          "name": "key",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "value",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambdas",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "by",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "scale",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "lambda",
+          "line": 15,
+          "symbols": [
+           {
+            "name": "scale",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "v",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "w",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       }
+      ]
+     },
+     "comments": []
+    },
+    "3.15": {
+     "imports": [],
+     "defs": [
+      {
+       "line": 1,
+       "name": "Box",
+       "qualname": "Box",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "T",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "class",
+       "bases": [
+        "Base[T]"
+       ]
+      },
+      {
+       "line": 2,
+       "name": "get",
+       "qualname": "Box.get",
+       "in_class": true,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "U",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "self",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        },
+        {
+         "name": "other",
+         "kind": "arg",
+         "annotation": "U",
+         "default": false
+        }
+       ],
+       "returns": "T"
+      },
+      {
+       "line": 7,
+       "name": "pair",
+       "qualname": "pair",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [
+        {
+         "name": "K",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        },
+        {
+         "name": "V",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "key",
+         "kind": "arg",
+         "annotation": "K",
+         "default": false
+        },
+        {
+         "name": "value",
+         "kind": "arg",
+         "annotation": "V",
+         "default": false
+        }
+       ],
+       "returns": "tuple[K, V]"
+      },
+      {
+       "line": 14,
+       "name": "lambdas",
+       "qualname": "lambdas",
+       "in_class": false,
+       "decorators": [],
+       "type_params": [],
+       "kind": "function",
+       "async": false,
+       "params": [
+        {
+         "name": "scale",
+         "kind": "arg",
+         "annotation": null,
+         "default": false
+        }
+       ],
+       "returns": null
+      }
+     ],
+     "type_aliases": [
+      {
+       "line": 11,
+       "col": 0,
+       "name": "Alias",
+       "type_params": [
+        {
+         "name": "X",
+         "kind": "typevar",
+         "bound": null,
+         "default": null
+        }
+       ],
+       "value": "list[X]"
+      }
+     ],
+     "variables": [],
+     "calls": [],
+     "references": [
+      {
+       "line": 1,
+       "col": 13,
+       "name": "Base",
+       "parts": [
+        "Base"
+       ]
+      },
+      {
+       "line": 1,
+       "col": 18,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 28,
+       "name": "U",
+       "parts": [
+        "U"
+       ]
+      },
+      {
+       "line": 2,
+       "col": 34,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 15,
+       "name": "T",
+       "parts": [
+        "T"
+       ]
+      },
+      {
+       "line": 3,
+       "col": 19,
+       "name": "other",
+       "parts": [
+        "other"
+       ]
+      },
+      {
+       "line": 4,
+       "col": 15,
+       "name": "local",
+       "parts": [
+        "local"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 20,
+       "name": "K",
+       "parts": [
+        "K"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 30,
+       "name": "V",
+       "parts": [
+        "V"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 36,
+       "name": "tuple",
+       "parts": [
+        "tuple"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 42,
+       "name": "K",
+       "parts": [
+        "K"
+       ]
+      },
+      {
+       "line": 7,
+       "col": 45,
+       "name": "V",
+       "parts": [
+        "V"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 11,
+       "name": "key",
+       "parts": [
+        "key"
+       ]
+      },
+      {
+       "line": 8,
+       "col": 16,
+       "name": "value",
+       "parts": [
+        "value"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 16,
+       "name": "list",
+       "parts": [
+        "list"
+       ]
+      },
+      {
+       "line": 11,
+       "col": 21,
+       "name": "X",
+       "parts": [
+        "X"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 21,
+       "name": "scale",
+       "parts": [
+        "scale"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 28,
+       "name": "v",
+       "parts": [
+        "v"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 32,
+       "name": "w",
+       "parts": [
+        "w"
+       ]
+      },
+      {
+       "line": 15,
+       "col": 36,
+       "name": "scale",
+       "parts": [
+        "scale"
+       ]
+      },
+      {
+       "line": 16,
+       "col": 11,
+       "name": "by",
+       "parts": [
+        "by"
+       ]
+      }
+     ],
+     "handlers": [],
+     "all": [],
+     "scopes": {
+      "kind": "module",
+      "name": "top",
+      "line": 0,
+      "symbols": [
+       {
+        "name": "Alias",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "Box",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "lambdas",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       },
+       {
+        "name": "pair",
+        "flags": [
+         "assigned",
+         "local",
+         "global"
+        ]
+       }
+      ],
+      "children": [
+       {
+        "kind": "class",
+        "name": "Box",
+        "line": 1,
+        "symbols": [
+         {
+          "name": "T",
+          "flags": [
+           "free"
+          ]
+         },
+         {
+          "name": "get",
+          "flags": [
+           "assigned",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "get",
+          "line": 2,
+          "symbols": [
+           {
+            "name": "local",
+            "flags": [
+             "assigned",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "other",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "self",
+            "flags": [
+             "parameter",
+             "local"
+            ]
+           }
+          ],
+          "children": []
+         }
+        ]
+       },
+       {
+        "kind": "function",
+        "name": "pair",
+        "line": 7,
+        "symbols": [
+         {
+          "name": "key",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "value",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": []
+       },
+       {
+        "kind": "function",
+        "name": "lambdas",
+        "line": 14,
+        "symbols": [
+         {
+          "name": "by",
+          "flags": [
+           "assigned",
+           "referenced",
+           "local"
+          ]
+         },
+         {
+          "name": "scale",
+          "flags": [
+           "parameter",
+           "referenced",
+           "local"
+          ]
+         }
+        ],
+        "children": [
+         {
+          "kind": "function",
+          "name": "<lambda>",
+          "line": 15,
+          "symbols": [
+           {
+            "name": "scale",
+            "flags": [
+             "referenced",
+             "free"
+            ]
+           },
+           {
+            "name": "v",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           },
+           {
+            "name": "w",
+            "flags": [
+             "parameter",
+             "referenced",
+             "local"
+            ]
+           }
+          ],
+          "children": []
          }
         ]
        }

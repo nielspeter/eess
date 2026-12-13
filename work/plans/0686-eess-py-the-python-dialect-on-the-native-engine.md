@@ -765,6 +765,15 @@ Every expected answer is recorded from Python (The proof). By kind:
         116 facts comparisons, 30 known: the 22 new ones are task 18's (annotations, a generator
         expression's scope, type parameters). `global` and `nonlocal`, done here, get their own
         cases in task 18.
+  - [x] Task 18: scopes, 2 of 3: `global` (entered in the module's table wherever declared) and
+        `nonlocal`; lambdas and generator expressions as scopes of their own, named per version
+        (`lambda`/`genexpr` to 3.14, `<lambda>`/`<genexpr>` on 3.15); list, set and dict
+        comprehensions inlined (PEP 709), a name the scope around binds not marked read there; the
+        compiler's type-parameter, annotation and type-alias scopes as hidden scopes, which resolve
+        names and pass free ones through but are folded away; annotations read in the scope
+        written in on 3.12 and 3.13 and in hidden annotation scopes from 3.14. Every scope
+        comparison agrees with CPython on the four versions: 132 facts comparisons, 8 known (task
+        7's and task 8's), none for scopes.
 - [ ] C. Resolution (tasks 22 to 29).
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).

@@ -1,8 +1,13 @@
-//! The scopes of a module (plan 0686, task 17): its module, class and function scopes, each with
-//! the names it binds and reads and how each resolves, as CPython's `symtable` gives them for the
-//! code as written. The compiler's own scopes (annotation and type-parameter scopes) are folded into
-//! the scope around them and the names it makes are left out (`conformance/SCHEMA.md`,
-//! `eess-py-facts/1`). Lambdas, comprehensions, annotation scopes and type parameters are task 18's.
+//! The scopes of a module (plan 0686, tasks 17 and 18): its module, class and function scopes
+//! (lambdas and generator expressions among them), each with the names it binds and reads and how
+//! each resolves, as CPython's `symtable` gives them for the code as written. The compiler's own
+//! scopes (annotation and type-parameter scopes) are folded into the scope around them and the
+//! names it makes are left out (`conformance/SCHEMA.md`, `eess-py-facts/1`).
+//!
+//! What the versions differ in: annotations are read in the scope they are written in on 3.12 and
+//! 3.13, and in the compiler's annotation scopes from 3.14, so no scope of the code reads them; a
+//! lambda's scope is `lambda` to 3.14 and `<lambda>` on 3.15, a generator expression's `genexpr`
+//! and `<genexpr>`. A list, set or dict comprehension has no scope of its own (PEP 709).
 //!
 //! Two passes, as CPython's: the walk records each scope's names and how each is used; then each
 //! name is resolved (`analyze`): a name a function binds is local, one it only reads is free when an
@@ -14,8 +19,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
-    ExceptHandler, Expr, ExprContext, ExprLambda, ModModule, Parameters, Pattern, Stmt,
-    StmtClassDef, StmtFunctionDef,
+    Comprehension, ExceptHandler, Expr, ExprContext, ExprGenerator, ExprLambda, ModModule,
+    Parameters, Pattern, Stmt, StmtAnnAssign, StmtClassDef, StmtFunctionDef, TypeParams,
 };
 use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextSize};
@@ -62,11 +67,20 @@ struct Use {
     referenced: bool,
     declared_global: bool,
     nonlocal: bool,
+    /// Read inside a list, set or dict comprehension and not bound by it (PEP 709 inlines the
+    /// comprehension): CPython marks the name referenced in the scope around it only when that
+    /// scope does not bind it.
+    comprehension_read: bool,
 }
 
 impl Use {
     fn binds(self) -> bool {
         self.parameter || self.imported || self.assigned
+    }
+
+    /// Read here, as CPython's table counts reading.
+    fn reads(self) -> bool {
+        self.referenced || (self.comprehension_read && !self.binds())
     }
 }
 
@@ -89,6 +103,9 @@ struct Node {
     passed: BTreeSet<String>,
     resolved: BTreeMap<String, Resolved>,
     children: Vec<Node>,
+    /// The compiler's type-parameter scope of a generic function or class: it binds the type
+    /// parameters and takes part in resolving names, and is folded away in the output.
+    hidden: bool,
 }
 
 /// The scopes of `module`, read from `source`, as `version` reads it.
@@ -97,10 +114,16 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> Scop
         index: LineIndex::from_source_text(source),
         version,
         current: Node::new(ScopeKind::Module, "top".to_owned(), 0),
-        around: Vec::new(),
+        globals: BTreeSet::new(),
+        comprehensions: Vec::new(),
     };
     walk.visit_body(&module.body);
     let mut module = walk.current;
+    // A name declared global in any scope is entered in the module's table as declared global
+    // too, as CPython enters it.
+    for name in &walk.globals {
+        module.mark(name, |u| u.declared_global = true);
+    }
     analyze(&mut module, &BTreeSet::new());
     scope(&module)
 }
@@ -115,6 +138,7 @@ impl Node {
             passed: BTreeSet::new(),
             resolved: BTreeMap::new(),
             children: Vec::new(),
+            hidden: false,
         }
     }
 
@@ -128,8 +152,10 @@ struct Walk {
     version: PyVersion,
     /// The scope being walked.
     current: Node,
-    /// The scopes around it, the module first.
-    around: Vec<Node>,
+    /// The names `global` statements declare, in any scope.
+    globals: BTreeSet<String>,
+    /// The names the list, set and dict comprehensions being walked bind, innermost last.
+    comprehensions: Vec<BTreeSet<String>>,
 }
 
 impl Walk {
@@ -141,24 +167,10 @@ impl Walk {
         self.current.mark(name, set);
     }
 
-    /// The module's scope, wherever the walk is.
-    fn module(&mut self) -> &mut Node {
-        match self.around.first_mut() {
-            Some(module) => module,
-            None => &mut self.current,
-        }
-    }
-
     /// Walks in a new scope, a child of the current one, and returns to the current one.
     fn enter(&mut self, kind: ScopeKind, name: String, line: usize, walk: impl FnOnce(&mut Self)) {
         let parent = std::mem::replace(&mut self.current, Node::new(kind, name, line));
-        self.around.push(parent);
         walk(self);
-        // The walk pushed the parent; the stack is never empty here.
-        let parent = self
-            .around
-            .pop()
-            .unwrap_or_else(|| Node::new(ScopeKind::Module, String::new(), 0));
         let child = std::mem::replace(&mut self.current, parent);
         self.current.children.push(child);
     }
@@ -169,9 +181,62 @@ impl Walk {
         }
     }
 
-    /// What CPython evaluates in the scope around a function before it enters the function: the
-    /// defaults and the decorators. Annotations are task 18's.
-    fn around_function(&mut self, function: &StmtFunctionDef) {
+    /// Whether this version reads annotations in the scope they are written in (3.12, 3.13), or
+    /// in the compiler's annotation scopes, which no scope of the code sees (3.14 on).
+    fn reads_annotations(&self) -> bool {
+        matches!(self.version, PyVersion::Py312 | PyVersion::Py313)
+    }
+
+    /// A function's annotations: read here on 3.12 and 3.13, and from 3.14 in a hidden annotation
+    /// scope here, whose free names pass through the scopes around it as CPython's do.
+    fn annotations(&mut self, function: &StmtFunctionDef) {
+        let annotations: Vec<&Expr> = function
+            .parameters
+            .iter()
+            .filter_map(ruff_python_ast::AnyParameterRef::annotation)
+            .chain(function.returns.as_deref())
+            .collect();
+        self.read_annotations(&annotations);
+    }
+
+    fn read_annotations(&mut self, annotations: &[&Expr]) {
+        if self.reads_annotations() {
+            for annotation in annotations {
+                self.visit_expr(annotation);
+            }
+        } else if !annotations.is_empty() {
+            self.enter(ScopeKind::Function, "__annotate__".to_owned(), 0, |walk| {
+                walk.current.hidden = true;
+                for annotation in annotations {
+                    walk.visit_expr(annotation);
+                }
+            });
+        }
+    }
+
+    /// Walks `inside` in the compiler's type-parameter scope of a generic definition when it has
+    /// type parameters (`params`), else in the current scope.
+    fn generic(
+        &mut self,
+        params: Option<&TypeParams>,
+        name: &str,
+        line: usize,
+        inside: impl FnOnce(&mut Self),
+    ) {
+        let Some(params) = params.filter(|params| !params.type_params.is_empty()) else {
+            return inside(self);
+        };
+        self.enter(ScopeKind::Function, name.to_owned(), line, |walk| {
+            walk.current.hidden = true;
+            for param in &params.type_params {
+                walk.mark(param.name().id.as_str(), |u| u.assigned = true);
+            }
+            inside(walk);
+        });
+    }
+
+    fn function(&mut self, function: &StmtFunctionDef) {
+        // Defaults and decorators are read in the scope around it, a generic one's too.
         for parameter in function.parameters.iter_non_variadic_params() {
             if let Some(default) = parameter.default.as_deref() {
                 self.visit_expr(default);
@@ -180,34 +245,33 @@ impl Walk {
         for decorator in &function.decorator_list {
             self.visit_expr(&decorator.expression);
         }
-    }
-
-    fn function(&mut self, function: &StmtFunctionDef) {
-        self.around_function(function);
         self.mark(function.name.id.as_str(), |u| u.assigned = true);
         let line = self.line(function.name.start());
-        self.enter(
-            ScopeKind::Function,
-            function.name.id.to_string(),
-            line,
-            |walk| {
+        let name = function.name.id.to_string();
+        self.generic(function.type_params.as_deref(), &name, line, |walk| {
+            walk.annotations(function);
+            walk.enter(ScopeKind::Function, name.clone(), line, |walk| {
                 walk.parameters(&function.parameters);
                 walk.visit_body(&function.body);
-            },
-        );
+            });
+        });
     }
 
     fn class(&mut self, class: &StmtClassDef) {
-        if let Some(arguments) = &class.arguments {
-            self.visit_arguments(arguments);
-        }
         for decorator in &class.decorator_list {
             self.visit_expr(&decorator.expression);
         }
         self.mark(class.name.id.as_str(), |u| u.assigned = true);
         let line = self.line(class.name.start());
-        self.enter(ScopeKind::Class, class.name.id.to_string(), line, |walk| {
-            walk.visit_body(&class.body);
+        let name = class.name.id.to_string();
+        // A generic class's bases are read in its type-parameter scope.
+        self.generic(class.type_params.as_deref(), &name, line, |walk| {
+            if let Some(arguments) = &class.arguments {
+                walk.visit_arguments(arguments);
+            }
+            walk.enter(ScopeKind::Class, name.clone(), line, |walk| {
+                walk.visit_body(&class.body);
+            });
         });
     }
 
@@ -231,6 +295,100 @@ impl Walk {
             walk.visit_expr(&lambda.body);
         });
     }
+
+    /// A list, set or dict comprehension, inlined in the scope around it (PEP 709): its first
+    /// iterable is read there; the names its targets bind are its own, and what else it reads is
+    /// read as `Use::comprehension_read` says.
+    fn comprehension(&mut self, generators: &[Comprehension], elements: &[&Expr]) {
+        // A comprehension has at least one clause; its first iterable is read outside it.
+        generators
+            .first()
+            .into_iter()
+            .for_each(|first| self.visit_expr(&first.iter));
+        let mut bound = BTreeSet::new();
+        for (at, clause) in generators.iter().enumerate() {
+            if at > 0 {
+                self.comprehensions.push(bound.clone());
+                self.visit_expr(&clause.iter);
+                self.comprehensions.pop();
+            }
+            let mut names = Vec::new();
+            crate::facts::bound_names(&clause.target, &mut names);
+            bound.extend(names.iter().map(|name| name.id.to_string()));
+            self.comprehensions.push(bound.clone());
+            self.visit_expr(&clause.target);
+            for condition in &clause.ifs {
+                self.visit_expr(condition);
+            }
+            self.comprehensions.pop();
+        }
+        self.comprehensions.push(bound);
+        for element in elements {
+            self.visit_expr(element);
+        }
+        self.comprehensions.pop();
+    }
+
+    /// A name read: inside a comprehension, one it does not bind is a comprehension read.
+    fn read(&mut self, id: &str) {
+        let inside = !self.comprehensions.is_empty();
+        let own = self.comprehensions.iter().any(|bound| bound.contains(id));
+        if inside && !own {
+            self.mark(id, |u| u.comprehension_read = true);
+        } else {
+            self.mark(id, |u| u.referenced = true);
+        }
+    }
+
+    /// A generator expression: its first iterable is read in the scope around it, the rest in a
+    /// scope of its own.
+    fn generator(&mut self, generator: &ExprGenerator) {
+        generator
+            .generators
+            .first()
+            .into_iter()
+            .for_each(|first| self.visit_expr(&first.iter));
+        let name = match self.version {
+            PyVersion::Py312 | PyVersion::Py313 | PyVersion::Py314 => "genexpr",
+            PyVersion::Py315 => "<genexpr>",
+        };
+        let line = self.line(generator.start());
+        // Its own scope: the comprehensions around it are not its.
+        let outer = std::mem::take(&mut self.comprehensions);
+        self.enter(ScopeKind::Function, name.to_owned(), line, |walk| {
+            for (at, clause) in generator.generators.iter().enumerate() {
+                walk.visit_expr(&clause.target);
+                if at > 0 {
+                    walk.visit_expr(&clause.iter);
+                }
+                for condition in &clause.ifs {
+                    walk.visit_expr(condition);
+                }
+            }
+            walk.visit_expr(&generator.elt);
+        });
+        self.comprehensions = outer;
+    }
+
+    /// `x: T` binds `x`; `(x): T` binds it only with a value; another target is read as an
+    /// expression. The annotation is read here on 3.12 and 3.13 (`reads_annotations`).
+    fn annotated(&mut self, assign: &StmtAnnAssign) {
+        match &*assign.target {
+            Expr::Name(name) if assign.simple || assign.value.is_some() => {
+                self.mark(name.id.as_str(), |u| u.assigned = true);
+            }
+            Expr::Name(_) => {}
+            target => self.visit_expr(target),
+        }
+        // In a function's body an annotation is never evaluated from 3.14.
+        let in_function = self.current.kind == ScopeKind::Function && !self.current.hidden;
+        if self.reads_annotations() || !in_function {
+            self.read_annotations(&[&assign.annotation]);
+        }
+        if let Some(value) = assign.value.as_deref() {
+            self.visit_expr(value);
+        }
+    }
 }
 
 /// The scope tree of `node`, its names resolved.
@@ -248,8 +406,22 @@ fn scope(node: &Node) -> Scope {
                 flags: flags(node, name),
             })
             .collect(),
-        children: node.children.iter().map(scope).collect(),
+        children: children(node),
     }
+}
+
+/// The scopes in `node` as the output has them: a hidden scope's own children in its place.
+fn children(node: &Node) -> Vec<Scope> {
+    node.children
+        .iter()
+        .flat_map(|child| {
+            if child.hidden {
+                children(child)
+            } else {
+                vec![scope(child)]
+            }
+        })
+        .collect()
 }
 
 /// The `symtable.Symbol` answers true of `name` in `node`.
@@ -266,7 +438,7 @@ fn flags(node: &Node, name: &str) -> Vec<&'static str> {
         ("parameter", used.parameter),
         ("imported", used.imported),
         ("assigned", used.assigned),
-        ("referenced", used.referenced),
+        ("referenced", used.reads()),
         ("local", local),
         ("global", global),
         ("declared_global", used.declared_global),
@@ -340,6 +512,7 @@ impl<'a> Visitor<'a> for Walk {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
             Stmt::FunctionDef(function) => self.function(function),
+            Stmt::AnnAssign(assign) => self.annotated(assign),
             Stmt::ClassDef(class) => self.class(class),
             Stmt::Import(import) => {
                 for alias in &import.names {
@@ -358,16 +531,24 @@ impl<'a> Visitor<'a> for Walk {
                     }
                 }
             }
-            // The value is read in the compiler's own scope for the alias, folded away here.
-            // Its name, a name stored, binds; nothing else is read here.
-            Stmt::TypeAlias(alias) => self.visit_expr(&alias.name),
+            // Its name binds here; its value is read in the compiler's own scope for the alias
+            // (inside its type-parameter scope when it is generic), hidden, whose free names pass
+            // through the scopes around it.
+            Stmt::TypeAlias(alias) => {
+                self.visit_expr(&alias.name);
+                self.generic(alias.type_params.as_deref(), "alias", 0, |walk| {
+                    walk.enter(ScopeKind::Function, "alias".to_owned(), 0, |walk| {
+                        walk.current.hidden = true;
+                        walk.visit_expr(&alias.value);
+                    });
+                });
+            }
             // A name declared global in any scope is entered in the module's table as declared
             // global too, as CPython enters it.
             Stmt::Global(global) => {
                 for name in &global.names {
                     self.mark(name.id.as_str(), |u| u.declared_global = true);
-                    self.module()
-                        .mark(name.id.as_str(), |u| u.declared_global = true);
+                    self.globals.insert(name.id.to_string());
                 }
             }
             Stmt::Nonlocal(nonlocal) => {
@@ -385,12 +566,25 @@ impl<'a> Visitor<'a> for Walk {
                 let id = name.id.as_str();
                 // Stored or deleted binds; `Invalid` is only in a tree with errors, never read here.
                 if name.ctx == ExprContext::Load {
-                    self.mark(id, |u| u.referenced = true);
+                    self.read(id);
                 } else {
                     self.mark(id, |u| u.assigned = true);
                 }
             }
             Expr::Lambda(lambda) => self.lambda(lambda),
+            Expr::Generator(generator) => self.generator(generator),
+            Expr::ListComp(comp) => self.comprehension(&comp.generators, &[&comp.elt]),
+            Expr::SetComp(comp) => self.comprehension(&comp.generators, &[&comp.elt]),
+            Expr::DictComp(comp) => {
+                // A key is absent for an unpacking (`{**d for d in ds}`, Python 3.15).
+                let elements: Vec<&Expr> = comp
+                    .key
+                    .as_deref()
+                    .into_iter()
+                    .chain([&*comp.value])
+                    .collect();
+                self.comprehension(&comp.generators, &elements);
+            }
             _ => visitor::walk_expr(self, expr),
         }
     }

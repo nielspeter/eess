@@ -1019,7 +1019,7 @@ fn is_constant(expr: &Expr) -> bool {
 
 /// The names a target binds: a name, or the names of a tuple or list target, starred or not. An
 /// attribute or an item is no name.
-fn bound_names<'a>(target: &'a Expr, names: &mut Vec<&'a ruff_python_ast::ExprName>) {
+pub(crate) fn bound_names<'a>(target: &'a Expr, names: &mut Vec<&'a ruff_python_ast::ExprName>) {
     match target {
         Expr::Name(name) => names.push(name),
         Expr::Tuple(tuple) => {
