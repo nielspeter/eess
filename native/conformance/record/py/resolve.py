@@ -16,6 +16,7 @@ CPython's answer and what eess-py's classification is in `native/conformance/SCH
 
 import ast
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -206,9 +207,10 @@ print(json.dumps({"environment": environment, "imports": answers}))
 
 
 # Runs in the interpreter being recorded, one process for each import, reading `{"roots",
-# "sys_path", "module", "name", "relative_to"}` (a Python literal) on standard input, `sys.path` the
-# roots and `sys_path`: what `importlib.util.find_spec` answers, which imports the module's parents
-# (the executing oracle; a parent that raises answers `error`). The answer is the last line, a
+# "sys_path", "module", "name", "relative_to", "prelude"}` (a Python literal) on standard input,
+# `sys.path` the roots and `sys_path`: what `importlib.util.find_spec` answers, which imports the
+# module's parents (the executing oracle; a parent that raises answers `error`), after `prelude`, the
+# code a project's own run executes before it imports (Django's `setup()`; none for the fixture). The answer is the last line, a
 # Python literal: no `json` here, as the fixture's path holds a `json` package and `json` imported
 # would be the answer for `import json`; a parent may print as it is imported.
 EXECUTING = r"""
@@ -219,6 +221,12 @@ roots = [pathlib.Path(r) for r in asked["roots"]]
 sys.path[:] = [str(r) for r in roots] + asked["sys_path"]
 base = asked["relative_to"]
 absolute, name = asked["module"], asked["name"]
+if asked.get("prelude"):
+    try:
+        exec(asked["prelude"], {"MODULE": absolute, "ROOTS": [str(r) for r in roots]})
+    except BaseException as error:
+        sys.stdout.write("\n" + repr({"module": absolute, "found": "error", "error": "prelude: " + type(error).__name__, "submodule": None}) + "\n")
+        sys.exit(0)
 
 
 def place(path):
@@ -284,13 +292,16 @@ def ask(python: str, roots: list[str], sys_path: list[str], files: list[str], cw
 
 
 def ask_executing(python: str, roots: list[str], sys_path: list[str], module: str, name, relative_to,
-                  timeout: float | None = None) -> dict:
+                  timeout: float | None = None, environ: dict | None = None, prelude: str | None = None) -> dict:
     """The executing oracle's answer for one import, in a process of its own (`-B`: no bytecode
-    written beside the files it imports)."""
-    asked = repr({"roots": roots, "sys_path": sys_path, "module": module, "name": name, "relative_to": relative_to})
+    written beside the files it imports), with `environ` added to its environment variables (a
+    project's settings, which its parents read as they are imported)."""
+    asked = repr({"roots": roots, "sys_path": sys_path, "module": module, "name": name, "relative_to": relative_to,
+                  "prelude": prelude})
     try:
         result = subprocess.run([python, "-I", "-B", "-c", EXECUTING], input=asked, capture_output=True,
-                                text=True, cwd=tempfile.gettempdir(), timeout=timeout)
+                                text=True, cwd=tempfile.gettempdir(), timeout=timeout,
+                                env={**os.environ, **(environ or {})})
     except subprocess.TimeoutExpired:
         return {"module": module, "found": "error", "error": "timeout", "submodule": None}
     lines = result.stdout.strip().splitlines()

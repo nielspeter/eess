@@ -13,6 +13,10 @@ where the project has a lock, else the project installed editable (Django). A lo
 install on an interpreter (a compiled dependency with no wheel for it yet, which does not build)
 leaves the project a bare venv, the interpreter alone, with the cause: it is still resolved, where
 no dependency is found, and the executing oracle's raising parents there are named apart.
+Django's venv also holds the optional drivers its tests list, each installed on its own (task 29;
+those that do not build are named), and its executing oracle runs as its test runner imports: with
+`DJANGO_SETTINGS_MODULE=test_sqlite`, and `django.setup()` with the test package installed as an
+app before a test package is imported (finding 4135).
 The oracles are `resolve.py`'s, the fixture's recorder's, over absolute paths. `compare` reads each
 venv's environment as eess-py's host does (ADR-026 clause 1: `sys.path` as `python -I` gives it,
 the module names, the finders and `.pth` lines that run code), resolves every import with both
@@ -66,6 +70,47 @@ PROJECTS = {
     # Django's tests run from `tests/` (`runtests.py` puts it first), and it has no lock.
     "django": ("django", ".", [".", "tests"], "editable"),
 }
+# What a project's own test run gives its imports beyond its lock (task 29; finding 4135): Django's
+# tests run with their settings module, and its optional drivers, each requirement installed on its
+# own, so one that does not build (a system library it needs) leaves the others.
+EXTRAS = {"django": ["tests/requirements/py3.txt", "tests/requirements/postgres.txt",
+                     "tests/requirements/mysql.txt", "tests/requirements/oracle.txt"]}
+SETTINGS = {"django": {"DJANGO_SETTINGS_MODULE": "test_sqlite"}}
+# What Django's runner does before it imports a test package (`tests/runtests.py` at the pinned
+# commit: `ALWAYS_INSTALLED_APPS`, `CONTRIB_TESTS_TO_APPS`, then the test package as an app, then
+# `django.setup()`), run before each import of one: a test package's models are imported only so.
+# Django's own modules are imported without it, as before any setup (each setup costs a process
+# about 0.1 s of the oracle's time).
+DJANGO_SETUP = """
+import os
+
+# Imports nothing unless it sets up: a module the prelude imported would answer from `sys.modules`
+# (Django imports `collections.abc`, which 3.15's `find_spec` then gives as frozen).
+app = MODULE.split(".")[0]
+if os.path.isdir(os.path.join(ROOTS[1], app)):
+    import django
+    from django.conf import settings
+
+    installed = [
+        "django.contrib.contenttypes",
+        "django.contrib.auth",
+        "django.contrib.sites",
+        "django.contrib.sessions",
+        "django.contrib.messages",
+        "django.contrib.admin.apps.SimpleAdminConfig",
+        "django.contrib.staticfiles",
+    ]
+    contrib = {
+        "deprecation": ["django.contrib.flatpages", "django.contrib.redirects"],
+        "flatpages_tests": ["django.contrib.flatpages"],
+        "redirects_tests": ["django.contrib.redirects"],
+    }
+    settings.INSTALLED_APPS = installed + contrib.get(app, []) + [app]
+    django.setup()
+"""
+PRELUDE = {"django": DJANGO_SETUP}
+# The requirements of `EXTRAS` that did not install, one a line, in the venv.
+MISSING = ".eess-wide-missing"
 NOT_RESOLVED = {"ruff": "lint fixtures, not a project: their imports name nothing on purpose"}
 
 
@@ -102,8 +147,9 @@ def make_venv(cache: pathlib.Path, project: str, spec: tuple, python: str, minor
     (venv / MADE).unlink(missing_ok=True)
     result = subprocess.run(command, env=env, capture_output=True, text=True)
     if result.returncode == 0:
+        missing = extras(where, venv, project, env)
         (venv / MADE).write_text("", encoding="utf-8")
-        outcome = "ok"
+        outcome = "ok" + (f" (did not install: {', '.join(missing)})" if missing else "")
     else:
         # A lock that does not install on this Python (a compiled dependency with no wheel for it
         # yet): the project is still resolved, in a bare venv, where no dependency is found.
@@ -113,6 +159,22 @@ def make_venv(cache: pathlib.Path, project: str, spec: tuple, python: str, minor
         (venv / MADE).write_text(cause, encoding="utf-8")
         outcome = "bare: " + cause
     return project, time.time() - started, outcome
+
+
+def extras(where: pathlib.Path, venv: pathlib.Path, project: str, env: dict) -> list[str]:
+    """`EXTRAS`' requirements, each on its own; those that did not install, written to `MISSING`."""
+    missing = []
+    for listed in EXTRAS.get(project, []):
+        for line in (where / listed).read_text(encoding="utf-8").splitlines():
+            requirement = line.split("#")[0].strip()
+            if not requirement:
+                continue
+            done = subprocess.run(["uv", "pip", "install", "-q", "--python", str(venv / "bin" / "python"), requirement],
+                                  env=env, capture_output=True, text=True)
+            if done.returncode != 0:
+                missing.append(requirement.split(";")[0].strip())
+    (venv / MISSING).write_text("".join(f"{m}\n" for m in missing), encoding="utf-8")
+    return missing
 
 
 def venvs(cache: pathlib.Path, pythons: list[str]) -> int:
@@ -125,7 +187,7 @@ def venvs(cache: pathlib.Path, pythons: list[str]) -> int:
             done = pool.map(lambda item: make_venv(cache, item[0], item[1], python, minor), found.items())
             for project, took, outcome in done:
                 print(f"{minor} {project:36} {took:6.1f} s  {outcome}")
-                failed += outcome != "ok"
+                failed += not outcome.startswith("ok")
     return 1 if failed else 0
 
 
@@ -167,9 +229,10 @@ TIMEOUT = 60
 # a module's parents: where one raises, it answers nothing past it (finding 4135).
 RAISES = "a parent raises when imported, which the executing oracle cannot answer past (finding 4135)"
 KNOWN = {
-    "executing oracle: a parent raises ImproperlyConfigured": "Django's, unconfigured: task 29 runs it with its settings",
+    "executing oracle: GeoDjango, without the GDAL and GEOS libraries":
+        "`django.contrib.gis` raises `ImproperlyConfigured` where the system has no GDAL or GEOS library, which no venv installs",
     "executing oracle: a parent raises ModuleNotFoundError":
-        "a parent imports a dependency the venv does not hold (an optional one: Django's drivers, task 29; LangChain's integrations); " + RAISES,
+        "a parent imports a dependency the venv does not hold (LangChain's optional integrations); " + RAISES,
     "executing oracle: a parent raises ImportError": RAISES,
     "executing oracle: a parent raises Exception": RAISES,
     "executing oracle: os.path, which os puts in sys.modules":
@@ -208,8 +271,9 @@ def oracle(python: str, roots: list[str], environment: dict, files: list[str]) -
     return resolve.ask(python, roots, environment["sys_path"], files, "/", None)["imports"]
 
 
-def executing(python: str, roots: list[str], environment: dict, module: str, name) -> dict:
-    return resolve.ask_executing(python, roots, environment["sys_path"], module, name, None, TIMEOUT)
+def executing(python: str, roots: list[str], environment: dict, module: str, name, project: str) -> dict:
+    return resolve.ask_executing(python, roots, environment["sys_path"], module, name, None, TIMEOUT,
+                                 SETTINGS.get(project), PRELUDE.get(project))
 
 
 def native(requests: list[dict]) -> list[dict]:
@@ -240,10 +304,12 @@ def key_of(row: dict) -> tuple:
     return row["line"], row["level"], row["import"] or "", row["name"] or ""
 
 
-def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing: bool = True) -> int:
+def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing: bool = True,
+            only: list[str] | None = None) -> int:
     wide.check_pins(cache)
-    found = projects(cache)
-    folders = [(cache / c / f).resolve() for c, f, _, _ in found.values()]
+    every = projects(cache)
+    found = {name: spec for name, spec in every.items() if not only or name in only}
+    folders = [(cache / c / f).resolve() for c, f, _, _ in every.values()]
     expected = json.loads(EXPECTED.read_text(encoding="utf-8")) if EXPECTED.exists() else {}
     failed = False
     for python in pythons:
@@ -321,7 +387,7 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
         with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as pool:
             said = dict(zip(asks, pool.map(
                 lambda key: executing(plans[key[0]]["python"], plans[key[0]]["roots"], plans[key[0]]["environment"],
-                                      key[1], key[2]), asks)))
+                                      key[1], key[2], key[0]), asks)))
         ran = time.time() - started
         for key, places in asks.items():
             theirs = said[key]
@@ -331,6 +397,8 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
                     error = theirs.get("error") or (theirs.get("submodule") or {}).get("error")
                     if key[1] == "os.path":
                         kind = "executing oracle: os.path, which os puts in sys.modules"
+                    elif error == "ImproperlyConfigured" and key[0] == "django" and key[1].startswith("django.contrib.gis"):
+                        kind = "executing oracle: GeoDjango, without the GDAL and GEOS libraries"
                     elif error:
                         kind = f"executing oracle: a parent raises {error}"
                     else:
@@ -358,8 +426,8 @@ def compare(cache: pathlib.Path, pythons: list[str], update: bool, run_executing
         failed |= differ > 0
         now = {"counts": dict(sorted(counts.items())), "kinds": {k: len(v) for k, v in sorted(kinds.items())}}
         held = expected.setdefault("resolve", {})
-        if not run_executing:
-            print("  the executing oracle not run (`--no-executing`): the counts are not held")
+        if not run_executing or only:
+            print("  the executing oracle not run, or not every project: the counts are not held")
         elif update:
             held[minor] = now
         elif held.get(minor) != now:
@@ -379,12 +447,13 @@ def main() -> int:
     parser.add_argument("--update", action="store_true", help="record the counts in wide-expected.json")
     parser.add_argument("--no-executing", action="store_true",
                         help="while iterating: the non-executing oracle only, nothing held or recorded")
+    parser.add_argument("--only", action="append", help="while iterating: this project only (repeatable), nothing held")
     args = parser.parse_args()
-    if args.update and args.no_executing:
-        parser.error("--update records both oracles' counts: not with --no-executing")
+    if args.update and (args.no_executing or args.only):
+        parser.error("--update records every project's counts with both oracles: not with --no-executing or --only")
     if args.command == "venvs":
         return venvs(args.cache, args.pythons)
-    return compare(args.cache, args.pythons, args.update, not args.no_executing)
+    return compare(args.cache, args.pythons, args.update, not args.no_executing, args.only)
 
 
 if __name__ == "__main__":

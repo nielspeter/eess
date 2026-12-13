@@ -998,6 +998,25 @@ Every expected answer is recorded from Python (The proof). By kind:
         with pytest's prepend rule; `assigns-path` read by the word declines 106 `from` imports
         of a package that only reads its `__path__` (`importlib`, `django.core.management`),
         failing closed as task 26 decided. The CI job is task 65's.
+  - [x] Task 29: Django's executing oracle as its test runner imports (finding 4135). Its venv
+        holds the optional drivers `tests/requirements/` lists, each installed on its own: all
+        but `mysqlclient`, which needs the MySQL client library this machine lacks. The oracle
+        runs Django's imports with `DJANGO_SETTINGS_MODULE=test_sqlite`, and before a test
+        package with `runtests.py`'s setup (its seven apps, `CONTRIB_TESTS_TO_APPS`, the package
+        as an app, `django.setup()`), as a prelude `resolve.py`'s `EXECUTING` now takes (none for
+        the fixture, whose answers re-record byte-identical). On 3.12, Django's imports the
+        oracle could not answer fell from 1,071 (994 unconfigured settings, 73 missing drivers,
+        4 by design) to 659: GeoDjango's 655, which raise `ImproperlyConfigured` without the GDAL
+        and GEOS system libraries no venv installs (named apart; any other
+        `ImproperlyConfigured` is red), and `tests/sphinx/testdata`'s 4, a package written to
+        raise if imported. The settings alone left 247 test packages' models raising
+        `AppRegistryNotReady`, which the setup answers. A prelude that imported Django before
+        deciding put `collections.abc` in `sys.modules`, which 3.15's `find_spec` then gave as
+        frozen (31 imports): it imports nothing unless it sets up. The whole of both versions
+        now takes 23 min (the executing oracle 878 s on 3.12, 481 s on 3.15), past the CI
+        table's 10 to 15 min for `py-wide`: task 65's to fit (the executing oracle on one
+        version, or GDAL and GEOS installed on the runner for GeoDjango's 655). Counts in
+        `wide-expected.json`'s `resolve`; both versions 0 imports differ.
 - [ ] D. Rules on the facts (tasks 30 to 45).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
