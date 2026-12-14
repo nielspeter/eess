@@ -32,6 +32,7 @@ import {
   described,
   tsMorphTypescript,
   typescriptFor,
+  TypescriptUnreadable,
   type LoadedTypescript,
 } from './native-typescript.js'
 import {
@@ -209,7 +210,7 @@ export class Checker extends CheckerProgram {
       // The TypeScript of the adopter's ts-morph that made the project, as ts-morph itself reads it.
       return Checker.over(
         new Checker(
-          tsMorphTypescript(tsconfig),
+          readable(() => tsMorphTypescript(tsconfig)),
           tsconfig,
           views,
           shared.getProgram().compilerObject,
@@ -217,7 +218,7 @@ export class Checker extends CheckerProgram {
         () => shared.getSourceFiles(),
       )
     }
-    const typescript = typescriptFor(tsconfig)
+    const typescript = readable(() => typescriptFor(tsconfig))
     return new Checker(
       typescript,
       tsconfig,
@@ -241,11 +242,16 @@ export class Checker extends CheckerProgram {
     if (primary === undefined) throw new EessViewError(`${name}: a workspace of no tsconfig`)
     if (shared !== undefined)
       return Checker.over(
-        new Checker(tsMorphTypescript(primary), name, views, shared.getProgram().compilerObject),
+        new Checker(
+          readable(() => tsMorphTypescript(primary)),
+          name,
+          views,
+          shared.getProgram().compilerObject,
+        ),
         () => shared.getSourceFiles(),
       )
     // The workspace's TypeScript is its first tsconfig's project's, whose options it reads with.
-    const typescript = typescriptFor(primary)
+    const typescript = readable(() => typescriptFor(primary))
     const make = (): tsm.Program => stockProgramOf(tsconfigs, typescript.ts)
     return new Checker(typescript, name, views, ownProgram ? make() : keptProgram(name, make))
   }
@@ -257,8 +263,14 @@ export class Checker extends CheckerProgram {
       throw new EessViewError(
         `the project built by hand that ${name} names has no TypeScript program`,
       )
-    return Checker.over(new Checker(tsMorphTypescript(), name, views, program), () =>
-      list(callMethod(project, 'getSourceFiles')),
+    return Checker.over(
+      new Checker(
+        readable(() => tsMorphTypescript()),
+        name,
+        views,
+        program,
+      ),
+      () => list(callMethod(project, 'getSourceFiles')),
     )
   }
 
@@ -474,6 +486,16 @@ function sortedOf(tsconfigs: readonly string[]): string[] {
   return tsconfigs.map((p) => resolve(p)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 }
 
+/** A TypeScript `read` loads, a `typescript` eess-ts cannot read with refused by name (the rule declined, not the file). */
+function readable(read: () => LoadedTypescript): LoadedTypescript {
+  try {
+    return read()
+  } catch (error) {
+    if (error instanceof TypescriptUnreadable) throw new EessViewError(error.message)
+    throw error
+  }
+}
+
 /** A path as ts-morph's file system standardizes it: absolute, normalized, with forward slashes. */
 function standardized(p: string): string {
   return resolve(p).replaceAll('\\', '/')
@@ -517,8 +539,11 @@ function entriesOf(dir: string): { files: string[]; directories: string[] } {
   try {
     entries = readdirSync(dir, { withFileTypes: true })
   } catch (error) {
-    void error // deliberate: a folder that cannot be read holds nothing, as ts-morph reads it
-    return { files, directories }
+    // A folder that is not there holds nothing, as ts-morph reads it; one it cannot read is thrown,
+    // as ts-morph throws it, never read as empty.
+    const code = member(error, 'code')
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { files, directories }
+    throw error
   }
   for (const e of entries) {
     const linked = e.isSymbolicLink()
@@ -700,7 +725,7 @@ export function compilerOptionsOf(tsconfigs: readonly string[]): tsm.CompilerOpt
   const key = `${primary}\0${text}`
   let options = optionsByTsconfig.get(key)
   if (options === undefined) {
-    options = tsconfigOf(typescriptFor(primary).ts, primary).options
+    options = tsconfigOf(readable(() => typescriptFor(primary)).ts, primary).options
     optionsByTsconfig.set(key, options)
   }
   return { ...options }

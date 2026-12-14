@@ -50,13 +50,14 @@ const NEEDED = [
 function isTypescript(v: unknown): v is Ts {
   return (
     typeof member(v, 'version') === 'string' &&
+    typeof member(v, 'versionMajorMinor') === 'string' &&
     isRecord(member(v, 'SyntaxKind')) &&
     NEEDED.every((name) => typeof member(v, name) === 'function')
   )
 }
 
 /** The error a `typescript` that cannot be read with is refused by: by its path and what it lacks. */
-class TypescriptUnreadable extends Error {
+export class TypescriptUnreadable extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'TypescriptUnreadable'
@@ -74,7 +75,9 @@ function load(entry: string, dir: string, origin: LoadedTypescript['origin']): L
   if (!isTypescript(required)) {
     const lacks = NEEDED.filter((n) => typeof member(required, n) !== 'function')
     throw new TypescriptUnreadable(
-      `the \`typescript\` at ${dir} is not one eess-ts's checker can read: it lacks ${lacks.join(', ') || 'its `version` or `SyntaxKind`'}`,
+      `the \`typescript\` at ${dir} is not one eess-ts's checker can read: it lacks ${lacks.join(', ') || 'its `version` or `SyntaxKind`'}. ` +
+        "eess-ts answers a type read with TypeScript's JavaScript compiler API, from the `typescript` the rule's tsconfig resolves: " +
+        'give that project a `typescript` that has the API (TypeScript 5.x does)',
     )
   }
   const made: LoadedTypescript = { ts: required, origin, dir }
@@ -137,58 +140,138 @@ export function described(t: LoadedTypescript): string {
 }
 
 /**
- * The adopter's own ts-morph, where one resolves from the working directory the process had when this
- * module loaded, as its code would resolve it; `undefined` where none does. eess-ts reads it only to
- * hand back what that ts-morph numbers and makes: its `SyntaxKind`, and a ts-morph project for a
- * caller who asks for one (`project()`'s `_project`). It is the adopter's: eess-ts does not depend on it.
+ * The working directory the process had when this module loaded: where the adopter's own code resolves
+ * its packages from, for the kinds (below) and for a ts-morph project made for a caller.
  */
 const LOADED_IN = process.cwd()
-let adopters: { module: unknown; dir: string } | undefined
-export function adopterTsMorph(): unknown {
-  return adopterTsMorphRead().module
-}
-function adopterTsMorphRead(): { module: unknown; dir: string } {
-  if (adopters === undefined) {
-    const resolver = createRequire(join(LOADED_IN, 'package.json'))
-    adopters = { module: undefined, dir: LOADED_IN }
+
+/** The folder of the ts-morph that resolves from the working directory, found without loading it. */
+let tsMorphFolder: { dir: string | undefined } | undefined
+function adopterTsMorphDir(): string | undefined {
+  if (tsMorphFolder === undefined) {
+    tsMorphFolder = { dir: undefined }
     try {
-      const entry = resolver.resolve('ts-morph')
-      const module: unknown = resolver(entry)
-      adopters = { module, dir: dirname(dirname(entry)) }
+      const manifest = createRequire(join(LOADED_IN, 'package.json')).resolve(
+        'ts-morph/package.json',
+      )
+      tsMorphFolder = { dir: dirname(manifest) }
     } catch (error) {
       if (!notFound(error)) throw error
     }
   }
-  return adopters
+  return tsMorphFolder.dir
+}
+
+/**
+ * The adopter's own ts-morph module, loaded only for a caller who asks for a ts-morph project
+ * (`project()`'s `_project`, or an element of a file the engine builds no view of, finding 4923);
+ * `undefined` where none resolves from the working directory. eess-ts never loads it otherwise.
+ */
+let adopters: { module: unknown } | undefined
+export function adopterTsMorph(): unknown {
+  if (adopters === undefined) {
+    const dir = adopterTsMorphDir()
+    adopters = {
+      module: dir === undefined ? undefined : createRequire(join(dir, 'package.json'))('ts-morph'),
+    }
+  }
+  return adopters.module
+}
+
+/**
+ * The TypeScript the adopter's ts-morph carries (`@ts-morph/common`'s own `typescript.js`), loaded
+ * without loading ts-morph, or its `@ts-morph/common` and the packages they depend on;
+ * `undefined` where no ts-morph resolves from the working directory. A ts-morph whose TypeScript
+ * cannot be found so is refused by name, never replaced by another TypeScript.
+ */
+let carried: { t: LoadedTypescript | undefined } | undefined
+function tsMorphsOwnTypescript(): LoadedTypescript | undefined {
+  if (carried === undefined) {
+    const dir = adopterTsMorphDir()
+    if (dir === undefined) carried = { t: undefined }
+    else {
+      const common = commonOf(dir)
+      carried = { t: load(join(common, 'dist', 'typescript.js'), common, 'ts-morph') }
+    }
+  }
+  return carried.t
+}
+
+/** The folder of the `@ts-morph/common` the ts-morph in `dir` resolves; refused by name where it resolves none. */
+function commonOf(dir: string): string {
+  try {
+    return dirname(
+      createRequire(join(dir, 'package.json')).resolve('@ts-morph/common/package.json'),
+    )
+  } catch (error) {
+    if (!notFound(error)) throw error
+    throw new TypescriptUnreadable(
+      `the ts-morph at ${dir} resolves no \`@ts-morph/common\`, whose TypeScript numbers its kinds: reinstall ts-morph`,
+    )
+  }
+}
+
+/**
+ * The major and minor version of the TypeScript the ts-morph in `dir` carries, as its
+ * `@ts-morph/common` was built with it (its manifest's `typescript`), read without loading anything;
+ * `undefined` where the manifest does not say.
+ */
+function carriedVersion(dir: string): string | undefined {
+  try {
+    const manifest = join(commonOf(dir), 'package.json')
+    // Node's own reading of a manifest, as it reads one to resolve a package.
+    const read: unknown = createRequire(manifest)(manifest)
+    const pinned = member(member(read, 'devDependencies'), 'typescript')
+    return typeof pinned === 'string' ? /^\D*(\d+\.\d+)\./.exec(pinned)?.[1] : undefined
+  } catch (error) {
+    void error // deliberate: a manifest that cannot be read says nothing, and the TypeScript is loaded
+    return undefined
+  }
 }
 
 /**
  * The TypeScript a ts-morph project's program was made with (one `project()` made for a caller who
- * asked for it, or one the caller built by hand): the adopter's ts-morph's, whose nodes and program
- * it reads; the project's own `typescript` (of `from`, else the working directory) where no ts-morph
- * of the adopter's resolves.
+ * asked for it, or one the caller built by hand): the adopter's ts-morph's own, whose nodes and
+ * program it reads; the project's own `typescript` (of `from`, else the working directory) where no
+ * ts-morph of the adopter's resolves.
  */
 export function tsMorphTypescript(from?: string): LoadedTypescript {
-  const read = adopterTsMorphRead()
-  const theirs = member(read.module, 'ts')
-  if (isTypescript(theirs)) return { ts: theirs, origin: 'ts-morph', dir: read.dir }
-  return typescriptFor(from ?? join(LOADED_IN, 'package.json'))
+  return tsMorphsOwnTypescript() ?? typescriptFor(from ?? join(LOADED_IN, 'package.json'))
 }
 
 /**
  * The kind numbers `getKind()` answers, as a table of each name's number and each number's name: the
- * adopter's own ts-morph's `SyntaxKind` where it has one, else the working directory's project's
- * `typescript`'s, else eess-ts's own. Read on the first view: resolving costs a process that makes
- * no view some 20 ms (finding 5161).
+ * numbers of the TypeScript the adopter's own ts-morph carries where one resolves from the working
+ * directory; else the working directory's project's `typescript`'s; else eess-ts's own. ts-morph is
+ * never loaded for them: where the version its `@ts-morph/common` was built with has the major and
+ * minor of the project's `typescript` (or eess-ts's own), that one's table is read, since a
+ * TypeScript's kinds change only with its minor version; else ts-morph's own `typescript.js` alone.
+ * A project `typescript` eess-ts cannot read numbers by eess-ts's own: the kinds' names are the
+ * same, and only the checker needs that TypeScript. Read on the first view: resolving costs a
+ * process that makes no view some 20 ms (finding 5161).
  */
 let kindsTable: Record<string, number | string | undefined> | undefined
 export function viewKinds(): Record<string, number | string | undefined> {
   kindsTable ??= (() => {
-    const theirs = member(adopterTsMorph(), 'SyntaxKind')
-    if (isRecord(theirs)) return kindTable(theirs)
-    return kindTable(typescriptFor(join(LOADED_IN, 'package.json')).ts.SyntaxKind)
+    const local = readableHere()
+    const dir = adopterTsMorphDir()
+    if (dir === undefined) return kindTable(local.ts.SyntaxKind)
+    const version = carriedVersion(dir)
+    if (version !== undefined && version === local.ts.versionMajorMinor)
+      return kindTable(local.ts.SyntaxKind)
+    return kindTable((tsMorphsOwnTypescript() ?? local).ts.SyntaxKind)
   })()
   return kindsTable
+}
+
+/** The working directory's project's `typescript`, or eess-ts's own where it has none or one eess-ts cannot read. */
+function readableHere(): LoadedTypescript {
+  try {
+    return typescriptFor(join(LOADED_IN, 'package.json'))
+  } catch (error) {
+    if (!(error instanceof TypescriptUnreadable)) throw error
+    return ownTypescript()
+  }
 }
 
 /** An enum of kinds (`SyntaxKind`) as the table it is at run time: each name's number, each number's name. */
@@ -200,7 +283,7 @@ function kindTable(kinds: object): Record<string, number | string | undefined> {
   )
 }
 
-/** TypeScript's scan of comment ranges, for the view: the working directory's project's `typescript`, else eess-ts's own. */
+/** TypeScript's scan of comment ranges, for the view: eess-ts's own, since the scan is the same in every version. */
 export function scanningTypescript(): Ts {
-  return typescriptFor(join(LOADED_IN, 'package.json')).ts
+  return ownTypescript().ts
 }

@@ -94,7 +94,10 @@ export function project(tsConfigPath: string): ArchProject {
     }
 
     cache.set(resolved, archProject)
-    ownTsMorph.set(resolved, { make: tsMorph, made: () => loaded }) // finding 4675: the checker reads it without handing it out
+    ownTsMorph.set(resolved, {
+      make: tsMorph,
+      made: () => (callerHeld.has(archProject) ? loaded : undefined),
+    }) // finding 4675: the checker reads it without handing it out; bug 0725: only once the caller holds it
     return archProject
   })
 }
@@ -146,8 +149,9 @@ function tsMorphProject(tsconfig: string): Project {
   if (typeof Made !== 'function')
     throw new ArchConfigError(
       'project',
-      `eess-ts was asked for a ts-morph project of ${tsconfig}, and no ts-morph resolves from ${process.cwd()}: ` +
-        'eess-ts does not install ts-morph (bug 0725). Install ts-morph in the project to read its ts-morph project.',
+      `a ts-morph project of ${tsconfig} was asked for (\`_project\`, or a file the native engine builds no view of, ` +
+        `whose nodes are ts-morph's own), and no ts-morph resolves from ${process.cwd()}: eess-ts makes it with the ` +
+        "ts-morph your project resolves. Fix: add `ts-morph` to your project's devDependencies.",
     )
   const made: unknown = Reflect.construct(Made, [{ tsConfigFilePath: tsconfig }])
   if (!isTsMorphProject(made))
@@ -173,10 +177,14 @@ export function tsMorphWorkspaceOf(tsconfigs: readonly string[]): Project | unde
 }
 
 /**
- * The ts-morph project `project()` holds for this tsconfig if one was made (the caller asked for
- * `_project`), never made here: the native view's type reads are answered from its program where
- * there is one, so a process holds one TypeScript program for a tsconfig, not two (finding 4521),
- * and from a program of the checker's own where there is none (finding 4345).
+ * The ts-morph project `project()` holds for this tsconfig if the caller took it in hand (`_project`,
+ * read outside a rule), never made here: the native view's type reads are answered from its program
+ * where there is one, so a process holds one TypeScript program for a tsconfig, not two (finding
+ * 4521), and from a program of the checker's own where there is none (finding 4345). A project
+ * eess-ts made itself, for an element of a file the engine builds no view of (finding 4923), is not
+ * shared (bug 0725): it is the adopter's ts-morph's, with that ts-morph's TypeScript and lib files,
+ * and the same type read must not answer otherwise after such a file was met. A caller who holds
+ * the ts-morph project reads the types of ts-morph's world, as its own nodes are ts-morph's.
  */
 export function tsMorphProjectHeld(tsconfig: string): Project | undefined {
   return ownTsMorph.get(path.resolve(tsconfig))?.made()
@@ -316,7 +324,10 @@ export function workspace(tsConfigPaths: string[]): ArchProject {
     }
 
     workspaceCache.set(cacheKey, archProject)
-    ownTsMorph.set(cacheKey, { make: tsMorph, made: () => loaded }) // finding 4791: the checker reads it without handing it out
+    ownTsMorph.set(cacheKey, {
+      make: tsMorph,
+      made: () => (callerHeld.has(archProject) ? loaded : undefined),
+    }) // finding 4791: the checker reads it without handing it out; bug 0725: only once the caller holds it
     return archProject
   })
 }

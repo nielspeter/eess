@@ -3,6 +3,8 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { createRequire } from 'node:module'
+import { SyntaxKind } from 'ts-morph'
 
 /**
  * Finding 6150: ts-morph, and the TypeScript it carries, take some 150 ms to load, and a run whose
@@ -10,17 +12,21 @@ import path from 'node:path'
  * it is imported: a check over a project of no files was slower natively than stock's, which judges
  * nothing in TypeScript, though both loaded ts-morph. Since bug 0725 eess-ts loads no ts-morph at
  * all, and TypeScript, which the view and the checker read, on its first use. These drive the BUILT
- * command line with a preload that writes, as the process exits, which of the two were loaded.
+ * command line with a preload that writes, as the process exits, which of the two were loaded (their
+ * code: a manifest read to learn which TypeScript a ts-morph carries is not a load of it).
  */
 
 const BIN = path.resolve(import.meta.dirname, '../../dist/cli/bin.js')
 const tmpDirs: string[] = []
+const TS_MORPH = path.dirname(createRequire(import.meta.url).resolve('ts-morph/package.json'))
 
 const PRELOAD =
-  "process.on('exit', () => { const ks = Object.keys(require.cache); require('node:fs').writeFileSync(process.env.LOADED_OUT, " +
-  "JSON.stringify({ tsMorph: ks.some((k) => k.includes('/node_modules/ts-morph/')), typescript: ks.some((k) => k.includes('/node_modules/typescript/')) })) })\n"
+  "process.on('exit', () => { const ks = Object.keys(require.cache).filter((k) => !k.endsWith('/package.json')); require('node:fs').writeFileSync(process.env.LOADED_OUT, " +
+  'JSON.stringify({ tsMorph: ks.some((k) => /\\/(ts-morph|@ts-morph)\\//.test(k)), ' +
+  "minimatch: ks.some((k) => k.includes('/node_modules/minimatch/')), " +
+  "typescript: ks.some((k) => k.includes('/node_modules/typescript/')) })) })\n"
 
-function project(rules: string): string {
+function project(rules: string, hoisted = false): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eess-unloaded-'))
   tmpDirs.push(dir)
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', type: 'module' }))
@@ -39,6 +45,8 @@ function project(rules: string): string {
   const scope = path.join(dir, 'node_modules', '@nielspeter')
   fs.mkdirSync(scope, { recursive: true })
   fs.symlinkSync(path.resolve(import.meta.dirname, '../..'), path.join(scope, 'eess-ts'))
+  // npm's layout: eess-ts's ts-morph hoisted into the project, beside eess-ts (bug 0725's reviews).
+  if (hoisted) fs.symlinkSync(TS_MORPH, path.join(dir, 'node_modules', 'ts-morph'))
   return dir
 }
 
@@ -67,7 +75,10 @@ describe('ts-morph is never loaded, and TypeScript on its first use (finding 615
     const dir = project(
       "export default [modules(p).that().resideInFolder('**/src/**').should().notImportFrom('**/nothing/**').rule({ id: 'demo/none' })]\n",
     )
-    expect(checked(dir)).toEqual({ status: 0, loaded: { tsMorph: false, typescript: false } })
+    expect(checked(dir)).toEqual({
+      status: 0,
+      loaded: { tsMorph: false, minimatch: false, typescript: false },
+    })
   })
 
   it("a run that reads a file's nodes loads TypeScript and no ts-morph", () => {
@@ -76,6 +87,22 @@ describe('ts-morph is never loaded, and TypeScript on its first use (finding 615
         "if (kinds.join() !== 'VariableStatement') throw new Error(kinds.join())\n\n" +
         "export default [modules(p).that().resideInFolder('**/src/**').should().notImportFrom('**/nothing/**').rule({ id: 'demo/none' })]\n",
     )
-    expect(checked(dir)).toEqual({ status: 0, loaded: { tsMorph: false, typescript: true } })
+    expect(checked(dir)).toEqual({
+      status: 0,
+      loaded: { tsMorph: false, minimatch: false, typescript: true },
+    })
+  })
+
+  it('with ts-morph hoisted beside it, as npm installs it, a run that reads nodes loads no ts-morph', () => {
+    const dir = project(
+      'const kinds = p.getSourceFiles().flatMap((f) => f.getStatements().map((s) => s.getKind()))\n' +
+        `if (kinds.join() !== '${String(SyntaxKind.VariableStatement)}') throw new Error(kinds.join())\n\n` +
+        "export default [modules(p).that().resideInFolder('**/src/**').should().notImportFrom('**/nothing/**').rule({ id: 'demo/none' })]\n",
+      true,
+    )
+    expect(checked(dir)).toEqual({
+      status: 0,
+      loaded: { tsMorph: false, minimatch: false, typescript: true },
+    })
   })
 })

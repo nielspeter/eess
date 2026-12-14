@@ -185,7 +185,7 @@ describe('eess-ts runs with ts-morph unresolvable (bug 0725)', () => {
     })
     const r = run(dir, ['held.mjs'])
     expect(r.stdout).toMatch(/ts-morph/)
-    expect(r.stdout).toMatch(/install/)
+    expect(r.stdout).toMatch(/add `ts-morph` to your project's devDependencies/)
     expect(r.loaded).toEqual([])
   })
 })
