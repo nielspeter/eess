@@ -174,12 +174,24 @@ function classData(
   }
 }
 
+/**
+ * The tree of a `diagram()` project once it was read (its `ast`), so a read of the project takes the
+ * tree's kept reads ({@link keptRead}) without parsing a tree no one asked for (bug 0708).
+ */
+const parsedTrees = new WeakMap<ArchProject, Diagram>()
+
+/** What the read `what` answers of a project's tree, where the tree was parsed; else `undefined`. */
+function keptProjectRead(what: string, project: ArchProject, subject: string): unknown {
+  const tree = parsedTrees.get(project)
+  return tree === undefined ? undefined : keptRead(what, tree, subject, false)
+}
+
 /** `collectClasses(project)`: each class as eess makes it, its node the project's tree's own. */
 export function nativeCollectClasses(project: ArchProject): ArchClass[] {
   const subject = 'collectClasses()'
   const nodes = project.ast.classes
   return list(
-    keptRead('classes', project.ast, subject, false) ?? read('classes', project.source, subject),
+    keptProjectRead('classes', project, subject) ?? read('classes', project.source, subject),
   ).map((v, i) => {
     const c = classData(v)
     const node = nodes[i]
@@ -200,7 +212,7 @@ export function nativeCollectClasses(project: ArchProject): ArchClass[] {
 export function nativeCollectRelationships(project: ArchProject): ArchRelationship[] {
   const subject = 'collectRelationships()'
   return list(
-    keptRead('relationships', project.ast, subject, false) ??
+    keptProjectRead('relationships', project, subject) ??
       read('relationships', project.source, subject),
   ).map((r) => {
     const source = member(r, 'source')
@@ -226,7 +238,11 @@ export function nativeDiagram(input: string): ArchProject {
     source,
     ...(typeof filePath === 'string' ? { filePath } : {}),
     get ast(): Diagram {
-      return (ast ??= nativeParse('class', source))
+      if (ast === undefined) {
+        ast = nativeParse('class', source)
+        parsedTrees.set(project, ast)
+      }
+      return ast
     },
   }
   nativeRecipes.set(project, [{ name: 'diagram', from: FROM, args: [input] }])

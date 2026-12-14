@@ -616,23 +616,34 @@ pub struct AnchorSource {
 }
 
 impl AnchorSource {
-    /// What it allocates, in bytes, as the parse that keeps it counts it (finding 4391).
+    /// What it allocates as the system allocator sizes it ([`crate::weight::chunk`]), in its `Arc`
+    /// as the parse that keeps it holds it (finding 4391).
     pub fn weight(&self) -> usize {
-        let html = self.html.iter().map(|(element, _, value)| {
-            std::mem::size_of::<(String, &str, String)>() + element.capacity() + value.capacity()
-        });
-        std::mem::size_of::<AnchorSource>()
+        use crate::weight::chunk;
+        use std::mem::size_of;
+        chunk(16 + size_of::<AnchorSource>())
+            + chunk(self.headings.capacity() * size_of::<String>())
             + self
                 .headings
                 .iter()
-                .map(|h| std::mem::size_of::<String>() + h.capacity())
+                .map(|h| chunk(h.capacity()))
                 .sum::<usize>()
-            + html.sum::<usize>()
+            + chunk(self.html.capacity() * size_of::<(String, &str, String)>())
+            + self
+                .html
+                .iter()
+                .map(|(element, _, value)| chunk(element.capacity()) + chunk(value.capacity()))
+                .sum::<usize>()
     }
 }
 
-/// [`AnchorSource`] of `doc`, read from its tree.
+/// [`AnchorSource`] of `doc`, read from its tree (parsed again where the document was lightened).
 pub fn anchor_source(doc: &Doc) -> AnchorSource {
+    anchor_source_of(&doc.root())
+}
+
+/// [`AnchorSource`] of a document's tree, its lists no longer than they hold.
+pub fn anchor_source_of(root: &Node) -> AnchorSource {
     fn walk(node: &Node, source: &mut AnchorSource) {
         if let Node::Heading(h) = node {
             let mut text = String::new();
@@ -665,7 +676,9 @@ pub fn anchor_source(doc: &Doc) -> AnchorSource {
         headings: Vec::new(),
         html: Vec::new(),
     };
-    walk(&doc.root(), &mut source);
+    walk(root, &mut source);
+    source.headings.shrink_to_fit();
+    source.html.shrink_to_fit();
     source
 }
 

@@ -424,8 +424,24 @@ fn compiled(
     source: &str,
     flags: &str,
 ) -> Result<std::sync::Arc<crate::handoff::mentions::Pattern>, String> {
+    compiled_in(&PATTERNS, source, flags)
+}
+
+/// Drops the compiled patterns: what a handle keeps goes with `clear()` (ADR-025 clause 12).
+pub fn forget_patterns() {
+    if let Ok(mut kept) = PATTERNS.lock() {
+        kept.clear();
+    }
+}
+
+/// [`compiled`], in the map `patterns`.
+fn compiled_in(
+    patterns: &std::sync::Mutex<KeptPatterns>,
+    source: &str,
+    flags: &str,
+) -> Result<std::sync::Arc<crate::handoff::mentions::Pattern>, String> {
     let key = (source.to_string(), flags.to_string());
-    if let Some(p) = PATTERNS
+    if let Some(p) = patterns
         .lock()
         .ok()
         .and_then(|kept| kept.get(&key).cloned())
@@ -433,7 +449,7 @@ fn compiled(
         return Ok(p);
     }
     let made = std::sync::Arc::new(crate::handoff::mentions::Pattern::new(source, flags)?);
-    if let Ok(mut kept) = PATTERNS.lock() {
+    if let Ok(mut kept) = patterns.lock() {
         if kept.len() >= PATTERNS_KEPT {
             kept.clear();
         }
@@ -804,5 +820,17 @@ mod tests {
         assert!(std::sync::Arc::ptr_eq(&one, &two));
         assert!(super::compiled("(", "g").is_err());
         assert!(super::compiled("(", "g").is_err());
+    }
+
+    /// Bug 0707: past [`super::PATTERNS_KEPT`] the kept patterns go, and the one asked is kept.
+    #[test]
+    fn the_kept_patterns_are_bounded() {
+        let patterns = std::sync::Mutex::default();
+        for i in 0..=super::PATTERNS_KEPT {
+            super::compiled_in(&patterns, &format!("bug {i}"), "g").unwrap();
+        }
+        let kept = patterns.lock().unwrap();
+        assert!(kept.len() <= super::PATTERNS_KEPT, "{}", kept.len());
+        assert!(kept.contains_key(&(format!("bug {}", super::PATTERNS_KEPT), "g".to_string())));
     }
 }

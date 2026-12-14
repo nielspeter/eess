@@ -321,7 +321,7 @@
           "properties": {
             "dialect": { "const": "eess-mermaid" },
             "op": { "const": "read" },
-            "what": { "enum": ["classes", "relationships", "directives", "references", "entities", "erRelationships"] },
+            "what": { "enum": ["classes", "relationships", "directives", "references", "entities", "erRelationships", "classReads", "erReads"] },
             "text": { "type": "string" }
           }
         }

@@ -289,6 +289,12 @@ impl Doc {
         }
     }
 
+    /// The tree of the reading `parseMarkdown` picks while the document holds it; `None` once it is
+    /// lightened (bug 0707: what reads a held document's tree reads it before, not by a parse again).
+    pub fn tree(&self) -> Option<&Node> {
+        self.trees.as_ref().map(|(root, _)| root)
+    }
+
     /// The reading `parseMarkdown` picks. A lightened document reads it again from its text: the
     /// same parse, so the same tree.
     pub fn root(&self) -> Cow<'_, Node> {

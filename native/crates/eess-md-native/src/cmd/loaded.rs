@@ -75,7 +75,12 @@ pub struct Loaded {
     /// Each document's running text as `collectMentions` scans it, read from its tree the first
     /// time a call asks and kept while the corpus is held (bug 0707: read again, each call parsed
     /// the whole document).
-    phrasings: Vec<std::sync::OnceLock<Arc<crate::handoff::mentions::Phrasing>>>,
+    phrasings: Vec<
+        std::sync::OnceLock<(
+            Arc<crate::handoff::mentions::Phrasing>,
+            Arc<crate::weight::Weight>,
+        )>,
+    >,
 }
 
 /// Which of a document's two readings a tree is: front matter read (`fm`) or not (`plain`).
@@ -235,12 +240,14 @@ impl Loaded {
     pub fn phrasing(&self, i: usize) -> Option<Arc<crate::handoff::mentions::Phrasing>> {
         let slot = self.phrasings.get(i)?;
         let text = &self.parsed.get(i)?.doc.text;
-        Some(Arc::clone(slot.get_or_init(|| {
-            Arc::new(crate::parse::with_root!(
-                &crate::cmd::corpus::tree_once(text),
-                |root| crate::handoff::mentions::phrasing(root, "")
-            ))
-        })))
+        let (phrasing, _) = slot.get_or_init(|| {
+            let read = crate::parse::with_root!(&crate::cmd::corpus::tree_once(text), |root| {
+                crate::handoff::mentions::phrasing(root, "")
+            });
+            let weight = crate::weight::Weight::of(read.weight());
+            (Arc::new(read), weight)
+        });
+        Some(Arc::clone(phrasing))
     }
 
     /// How many of its documents' running texts are read (bug 0707).

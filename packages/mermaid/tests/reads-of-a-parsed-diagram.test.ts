@@ -44,7 +44,9 @@ describe('reads of a parsed diagram (bug 0708)', () => {
     expect(sent).toHaveLength(1)
   })
 
-  it("a project's reads ask the engine once", () => {
+  it("a project's reads ask the engine once its tree is read, and parse nothing before", () => {
+    const fresh = diagram(CLASS)
+    expect(sentDuring(() => collectRelationships(fresh))).toHaveLength(1)
     const project = diagram(CLASS)
     expect(project.ast.classes.length).toBeGreaterThan(0)
     const sent = sentDuring(() => {

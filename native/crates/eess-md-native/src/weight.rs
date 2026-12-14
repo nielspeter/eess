@@ -224,9 +224,13 @@ mod tests {
             + of_model(&p.model)
             + of_links(&p.links)
             + of_facts(&p.facts, &p.list_items, &p.pointers)
-            + p.anchor.weight();
-        assert!(p.anchor.weight() > 0, "its heading, counted");
+            + p.anchor.as_ref().map_or(0, |a| a.weight());
         assert_eq!(p.weight.bytes(), parts);
+        // Its one heading, "A", by the model: the `Arc`'s block, the list of one name, the name.
+        let anchors = chunk(16 + size_of::<crate::resolve::AnchorSource>())
+            + chunk(size_of::<String>())
+            + chunk(1);
+        assert_eq!(p.anchor.as_ref().map(|a| a.weight()), Some(anchors));
         assert!(parts > text.len(), "{parts}");
         let copy = p.clone();
         assert!(Arc::ptr_eq(&copy.weight, &p.weight));

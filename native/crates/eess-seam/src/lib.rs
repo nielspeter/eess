@@ -539,7 +539,10 @@ impl Engine {
         kept.kernel = run;
         // A corpus loaded from now on shares no parse with one loaded before (finding 4882).
         #[cfg(feature = "md")]
-        eess_md_native::cmd::loaded::forget();
+        {
+            eess_md_native::cmd::loaded::forget();
+            eess_md_native::calls::forget_patterns();
+        }
         Ok(())
     }
 
