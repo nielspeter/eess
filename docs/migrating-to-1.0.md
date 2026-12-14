@@ -1058,6 +1058,14 @@ Each is the right answer where the old one was wrong; none needs a code edit unl
     where they read nothing. Give the folder, or leave `cwd` out for the working directory. A
     folder whose name is not UTF-8 is now read by its bytes, where it was passed over without a
     word.
+  - A bare `www.` address is read as a link only at the start of a line, after whitespace, or after
+    `*`, `_`, `~`, `(`, `[` or `]`, as the GFM autolink grammar eess-md's parser follows has it
+    ([bug 0719](../work/bugs/fixed/0719-the-1-0-page-does-not-say-a-www-link-after-a-quote-is-no-longer-read.md)).
+    0.22 also read one after any other punctuation: a quote mark (`"www.example.com"`), a single or
+    curly quote, a colon (`see:www.example.com`) or `<`, each as an external link at line 0. Those are
+    no longer links, so a count of links, or a rule over external links, can see fewer. Where the
+    address should stay a link, write its scheme (`"https://www.example.com"`) or an angle-bracket
+    autolink (`<https://www.example.com>`).
 - **eess-ts smells:** `smells.duplicateBodies()` no longer reports call sites of one shared helper
   as copies when all they share is the helper's interface
   ([bug 0229](../work/bugs/fixed/0229-a-call-site-whose-arguments-carry-logic-reads-as-copy-paste.md)).
