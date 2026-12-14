@@ -67,7 +67,7 @@ fn a_handle_lets_the_earliest_files_go_past_its_bound_and_is_sent_them_again() {
     let engine = Engine::new();
     // Comment lines: each file's facts are read quickly, and it weighs its text's bytes many times.
     let text = "// a line of a file that weighs\n".repeat(3_200);
-    let weight = text.len() * eess_ts_native::called::WEIGHT_PER_TEXT_BYTE;
+    let weight = eess_ts_native::called::weight_of("/m/1.ts".len(), text.len());
     let files = HELD_FILES_AT_MOST / weight + 2;
     let lines = |id: u64, text: Option<&str>| call("linesOfCode", id, "SourceFile", text);
     for id in 1..=files as u64 {

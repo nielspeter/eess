@@ -6,7 +6,7 @@ pub fn generate_code_frame(source: &str, target_line: u32, context_lines: usize)
 }
 
 /// The byte offset of each `\n` in `source`: what [`generate_code_frame_in`] reads its lines by.
-pub fn line_breaks(source: &str) -> Vec<usize> {
+fn line_breaks(source: &str) -> Vec<usize> {
     source
         .bytes()
         .enumerate()

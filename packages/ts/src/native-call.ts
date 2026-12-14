@@ -104,12 +104,15 @@ export function nodeArg(node: NodeLike): Record<string, unknown> {
 export function nativeTsCallOn(fn: string, node: NodeLike, rest: readonly unknown[] = []): unknown {
   const sf = node.getSourceFile()
   const text = sf.getFullText()
+  const file = sf.getFilePath()
   let held = heldVersions.get(sf)
-  // Read once a version: whether the text is well formed is a walk of it.
-  if (held === undefined || held.text !== text) {
+  // A new version when the text changes, or the path (a file moved in memory, which the engine
+  // parses by its extension). Read once a version: whether the text is well formed is a walk of it.
+  if (held === undefined || held.text !== text || held.file !== file) {
     held = {
       id: held?.id ?? nextHeldId++,
       version: (held?.version ?? 0) + 1,
+      file,
       text,
       wellFormed: wellFormed(text),
       keptBy: new WeakSet(),
@@ -119,7 +122,7 @@ export function nativeTsCallOn(fn: string, node: NodeLike, rest: readonly unknow
   if (!held.wellFormed) return nativeTsCall(fn, [nodeArg(node), ...rest])
   const { id, version, keptBy } = held
   const $node = {
-    file: sf.getFilePath(),
+    file,
     held: { realm: HELD_REALM, id, version },
     kind: node.getKindName(),
     start: node.getStart(),
@@ -144,7 +147,7 @@ export function nativeTsCallOn(fn: string, node: NodeLike, rest: readonly unknow
     // The handle keeps what the request it answers sent: missing again is a defect, never a value.
     if (Array.isArray(line['heldMissing']))
       throw new NativeHostError(
-        `the engine was sent ${sf.getFilePath()} for ${fn}() and answered that it does not keep it`,
+        `the engine was sent ${file} for ${fn}() and answered that it does not keep it`,
       )
   }
   keptBy.add(handle)
@@ -154,13 +157,20 @@ export function nativeTsCallOn(fn: string, node: NodeLike, rest: readonly unknow
 }
 
 /**
- * Each ts-morph source file object's number, the version of its text the engine is named, that
- * text, whether it is well formed, and the handles sent that version (bug 0703): kept with the file object, as eess-ts keeps a
+ * Each ts-morph source file object's number, the version of its path and text the engine is named,
+ * that path and text, whether the text is well formed, and the handles sent that version (bug 0703): kept with the file object, as eess-ts keeps a
  * file's answers ({@link askedOfFile}).
  */
 const heldVersions = new WeakMap<
   object,
-  { id: number; version: number; text: string; wellFormed: boolean; keptBy: WeakSet<object> }
+  {
+    id: number
+    version: number
+    file: string
+    text: string
+    wellFormed: boolean
+    keptBy: WeakSet<object>
+  }
 >()
 let nextHeldId = 1
 /**

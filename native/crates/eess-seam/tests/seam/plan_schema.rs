@@ -252,6 +252,8 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         }
         json!({ "function": "getElementName", "args": [{ "$node": n }] })
     };
+    // A node naming its file neither way: refused by the engine, and outside the schema.
+    requests.push(request("eess-ts", "call", Some(&loose), node(false, None)));
     requests.extend([
         request("eess-ts", "call", Some(&loose), node(false, Some(text))),
         request("eess-ts", "call", Some(&loose), node(true, Some(text))),
@@ -337,7 +339,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (19, 13, 3),
+        (19, 14, 3),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();
@@ -395,6 +397,24 @@ fn the_validator_refuses_what_the_schema_does_not_allow() {
         (
             "request",
             json!({ "version": "eess-plan/1", "dialect": "eess-md", "op": "drop", "id": "c", "framed": "yes" }),
+        ),
+        // eess-ts's call: a node with neither its text nor a held file, or a held file unnamed.
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-ts", "op": "call", "cwd": "/", "function": "f",
+                "args": [{ "$node": { "file": "/a.ts", "kind": "SourceFile", "start": 0, "end": 0 } }] }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-ts", "op": "call", "cwd": "/", "function": "f",
+                "args": [{ "$node": { "file": "/a.ts", "held": { "realm": "", "id": 1, "version": 1 },
+                    "kind": "SourceFile", "start": 0, "end": 0 } }] }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess-ts", "op": "call", "cwd": "/", "function": "f",
+                "args": [{ "$node": { "file": "/a.ts", "held": { "realm": "r", "version": 1 },
+                    "kind": "SourceFile", "start": 0, "end": 0 } }] }),
         ),
         ("judged-head", json!({ "stderr": "" })),
         (

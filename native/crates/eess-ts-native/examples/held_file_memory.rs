@@ -1,6 +1,6 @@
 //! What a file a handle keeps for the calls about its nodes holds once every reading of it is made
 //! (bug 0703), in RSS on the system allocator: `/proc/self/status`'s `VmRSS`. Sets
-//! `called::files::WEIGHT_PER_TEXT_BYTE`.
+//! `called::WEIGHT_PER_TEXT_BYTE` and `called::WEIGHT_PER_FILE`.
 //!
 //!   held_file_memory [--drop] <file>…
 //!     each file kept as a handle keeps it, read by `getElementName` of the first node of each
@@ -9,7 +9,8 @@
 //!     files' text, the RSS they add held, and the bytes a byte of text. With `--drop`, each file
 //!     is dropped once read: what reading alone leaves the allocator holding, to take from the
 //!     first (2026-12-14, eess's `packages/*/{src,tests}`, 1,077 files, 5.97 MB: 40.1 and 2.2
-//!     bytes a byte of text; eess-ts's `src`, 1.11 MB: 33.9 and 6.7).
+//!     bytes a byte of text; eess-ts's `src`, 1.11 MB: 33.9 and 6.7; 20,000 files of one line,
+//!     0.38 MB: 139.7 MB and 3.6 MB of RSS, 6.8 kB a file).
 use serde_json::{Value, json};
 
 use eess_ts_native::called::{Called, HeldFiles, answer_held};

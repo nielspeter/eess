@@ -326,16 +326,28 @@ fn call_op(
     } else if function == "diskSet" {
         eess_ts_native::called::disk_set_held(args, &mut disks())?
     } else {
-        let missing = files.receive(args)?;
-        if !missing.is_empty() {
-            return Ok(Said::out(format!(
-                "{}\n",
-                json!({ "heldMissing": missing })
-            )));
-        }
-        let called = eess_ts_native::called::answer_held(function, args, run, Some(files));
+        let received = files.receive(args);
+        let called = match &received {
+            Ok(missing) if missing.is_empty() => Some(eess_ts_native::called::answer_held(
+                function,
+                args,
+                run,
+                Some(files),
+            )),
+            _ => None,
+        };
+        // Whatever the call answers, what it brought is trimmed with what the handle keeps.
         files.trim(HELD_FILES_AT_MOST);
-        called?
+        let missing = received?;
+        match called {
+            Some(called) => called?,
+            None => {
+                return Ok(Said::out(format!(
+                    "{}\n",
+                    json!({ "heldMissing": missing })
+                )));
+            }
+        }
     };
     let (line, stderr) = eess_ts_native::called::line(called);
     Ok(Said::of(format!("{line}\n"), stderr, 0))

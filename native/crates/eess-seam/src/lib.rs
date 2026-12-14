@@ -116,10 +116,11 @@ pub const PROJECTS_AT_MOST: usize = 32;
 
 /// What the files eess-ts's calls about their nodes name may weigh on one handle between requests
 /// (bug 0703), each at what its readings hold once all are made
-/// (`eess_ts_native::called::HeldFile::weight`, 40 bytes a byte of its text): 128 MB, about 3 MB
-/// of text, eess-ts's own sources (1.3 MB) twice over. A caller who comes back to the files of a
-/// project that size finds each kept; one who sweeps a larger project sends each file once a sweep,
-/// the earliest-sent going first.
+/// (`eess_ts_native::called::weight_of`: 40 bytes a byte of its text and path, and 5 kB): 128 MB,
+/// about 3 MB of text, eess-ts's own sources (1.1 MB) twice over. A caller who comes back to the
+/// files of a project that size finds each kept; one who sweeps a larger project sends each file
+/// once a sweep, the earliest-sent going first. Per handle: a host keeps one handle per depth of
+/// host calls, and a test runner one set per worker process.
 pub const HELD_FILES_AT_MOST: usize = 128 << 20;
 
 /// How many threads a handle judges on unless it asks for another number (finding 4286): two, or

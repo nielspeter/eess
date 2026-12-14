@@ -58,8 +58,9 @@ Designed and prototyped by [spike 0706](../../spikes/0706-where-the-engine-redoe
 built from the prototype's design, not its diff:
 
 - **The host names a file by its version** (`nativeTsCallOn`, `packages/ts/src/native-call.ts`). Each
-  ts-morph source file object gets a number, and a version that rises when its `getFullText()`
-  changes (an edit in memory); the `$node` of the five calls names its file
+  ts-morph source file object gets a number, and a version that rises when its `getFullText()` or its
+  `getFilePath()` changes (an edit in memory; a move, which keeps the object and its text but changes
+  how the engine parses it, by its extension); the `$node` of the five calls names its file
   `"held": {"realm", "id", "version"}`, the realm a UUID of the module (two copies of eess-ts in one
   process share the library's handles, and each numbers its files from one). The text crosses beside
   the request (`{"$text": 0}`, finding 5725) the first time a handle is asked about that version, and
@@ -67,11 +68,13 @@ built from the prototype's design, not its diff:
   again with the text; missing again is thrown as a `NativeHostError`, never read as a value. A
   handle that faulted or was dropped is replaced by a new object, which is sent the file afresh.
   Whether the text is well formed is read once a version (a walk of the text: per call, it alone cost
-  50 µs in a 137 kB file); a text holding half of a surrogate pair alone, which cannot cross beside a
-  request, is sent with every call as before.
+  50 µs in a 137 kB file). A text holding half of a surrogate pair alone, which cannot cross beside a
+  request, is sent with every call, and the five functions refuse it by name, as 1.0.1 did.
 - **The engine keeps the files a handle is sent** (`HeldFiles`,
   `native/crates/eess-ts-native/src/called/files.rs`, in the seam's eess-ts state,
-  `native/crates/eess-seam/src/ts.rs`), a later version of a file replacing the one kept. Each reading
+  `native/crates/eess-seam/src/ts.rs`), a later version of a file replacing the one kept; a version sent again with another path or
+  text, or a node of another path naming a kept version, is refused, never answered from either.
+  Each reading
   of a kept file is made the first time a call reads it and kept beside its text: its walk and the
   index of its nodes by span and kind, the reader's facts, a table of names per kind of node
   (`element_at::name_table`, one parse for every node of that kind), and its offsets (each character
@@ -79,16 +82,20 @@ built from the prototype's design, not its diff:
   frame reads only the lines it frames: `code_frame::generate_code_frame_in`, in the kernel crate). A
   file sent with its call (`extractCallbacks`, the collectors) is read as before, its offsets walked
   from its start. `clear()` drops the store with the rest of the handle's state.
-- **The bound.** A file is weighed at what its readings hold once all are made, 40 bytes a byte of
-  its text, measured (`native/crates/eess-ts-native/examples/held_file_memory.rs`: 40.1 bytes of RSS
-  held a byte of text over eess's packages' sources and tests, 5.97 MB, less 2.2 that reading alone
-  leaves the allocator holding; 33.9 and 6.7 over eess-ts's sources); a handle keeps at most
-  `HELD_FILES_AT_MOST`, 128 MB (`native/crates/eess-seam/src/lib.rs`), trimmed after each call by
+- **The bound.** A file is weighed at what its readings hold once all are made (`weight_of`): 40
+  bytes a byte of its text and path, and 5 kB whatever its size, measured
+  (`native/crates/eess-ts-native/examples/held_file_memory.rs`: 40.1 bytes of RSS held a byte of
+  text over eess's packages' sources and tests, 5.97 MB, less 2.2 that reading alone leaves the
+  allocator holding; 33.9 and 6.7 over eess-ts's sources; 6.8 kB a file over 20,000 files of one line,
+  4.4 kB more than the bytes weigh). A handle keeps at most `HELD_FILES_AT_MOST`, 128 MB
+  (`native/crates/eess-seam/src/lib.rs`), trimmed after every call, whatever it answers, by
   `Arrivals::trim_grown`, the earliest-sent going first and never the one the call sent; a call that
   replaced a version trims by a whole walk, since the map then did not only grow.
-- **The schema** names the request (`eess-ts-call`, `eess-ts-call-node`, with `held`, in
-  `native/conformance/eess-plan-1.schema.json`, [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 3): eess-ts's `call` op had no
-  definition there before, and the plan-schema test now judges four such requests.
+- **The schema** names the request (`eess-ts-call`, `eess-ts-call-node`: a node's `text` or `held`,
+  in `native/conformance/eess-plan-1.schema.json`,
+  [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+  clause 3): eess-ts's `call` op had no definition there before. The seam's schema test judges five
+  such requests and refuses three malformed ones; its validator reads `anyOf` now.
 
 `extractCallbacks` is left as it was: it parses the file again with oxc, whose tree borrows its
 allocator, and keeping it needs a new crate, `unsafe`, or a table of every call's callbacks per file;
@@ -111,8 +118,8 @@ the largest, 137,056), 300 calls on one node after a warm call, three runs each,
 A call now costs what its node does, flat in its file's size: 80 to 400 times less than 1.0.1 in the
 large file. It is still 20 to 30 µs where 0.16.0 answered some in under 1 µs from ts-morph's own
 tree: the request's way to the engine and back, which this fix does not change. Every answer of the
-six functions on `packages/ts/src` (72,363) took 5.7 s, where 1.0.1 took 298 s (machine load 10 to
-12; that run is not timed against the others).
+six functions on `packages/ts/src` (72,363) took 5.7 to 12.6 s, where 1.0.1 took 298 s (machine
+load 10 to 12; that run is not timed against the others).
 
 ## Verification
 
@@ -120,7 +127,7 @@ six functions on `packages/ts/src` (72,363) took 5.7 s, where 1.0.1 took 298 s (
       run against 1.0.1's host and engine failed 12 of 13 (the characters a call sends for a node in
       a 204 kB file were 204,000 more than in a small one; a second call on a file sent its text
       again; a cleared or dropped handle was sent five texts, not one); the edit test passed there,
-      as it guards the version. Green on the fix (14 of 14, with a comparison of every node of a file
+      as it guards the version. Green on the fix (18 of 18, with a comparison of every node of a file
       of wide characters, sent each call against kept).
 - [x] The engine parses a file once a reading per handle and version, on a per-handle counter
       (`HeldFiles::parses`): `called::files::tests::a_file_is_parsed_once_a_reading_however_many_calls_read_it`
@@ -128,13 +135,21 @@ six functions on `packages/ts/src` (72,363) took 5.7 s, where 1.0.1 took 298 s (
 - [x] Every answer of the five functions, and of `extractCallbacks`, equal to 1.0.1's on every
       relevant node of `packages/ts/src` (133 files; 22,868 `getElementName` and `createViolation`,
       8,513 `cyclomaticComplexity` and `linesOfCode`, 4,031 `buildFingerprint`, 5,570
-      `extractCallbacks`): 72,363 of 72,363, compared whole as JSON. The readings kept answer as the
+      `extractCallbacks`): 72,363 of 72,363, compared whole as JSON, by a script run once and not
+      kept (its durable counterparts are the suite's tests below and the fixture values of
+      `helpers/complexity.test.ts`, `conditions/structural.test.ts` and `smells/fingerprint.test.ts`,
+      which call the public functions). The readings kept answer as the
       ones made per call: `the_offsets_found_once_are_the_walks` (every offset of texts with wide
       characters and surrogate pairs), `a_name_and_a_place_read_once_are_the_ones_read_each_time`,
       `code_frame::tests::a_frame_by_line_breaks_is_the_frame_by_split`.
-- [x] A file edited in memory is sent again and answered on its new text; a handle cleared answers
-      `heldMissing` and is sent the file again; a handle dropped (`resetProjectCache`) is sent it
-      afresh; another handle keeps its own (`native/crates/eess-seam/tests/seam/held_files.rs`).
+- [x] A file edited in memory is sent again and answered on its new text; a file moved in memory is
+      answered at its new path, as the file sent with each call is (a `.tsx` that does not parse is
+      refused, not answered as the `.ts` it was); a handle cleared answers `heldMissing` and is sent
+      the file again; a handle dropped (`resetProjectCache`) is sent it with its first call, no round
+      trip; another handle keeps its own (`native/crates/eess-seam/tests/seam/held_files.rs`); two
+      copies of the module, each numbering its files from one, are each answered on their own file; a
+      lone-surrogate text is sent with every call and refused as the inline path refuses it; a handle
+      that says twice it does not keep a file is thrown at, never read.
 - [x] The bound: each file weighed by what its readings hold, measured (above); it evicts the
       earliest-sent and an evicted file is answered after a resend (`the_bound_lets_the_earliest_files_go`,
       `a_handle_lets_the_earliest_files_go_past_its_bound_and_is_sent_them_again`, which sends past
@@ -143,11 +158,25 @@ six functions on `packages/ts/src` (72,363) took 5.7 s, where 1.0.1 took 298 s (
       host ignoring `heldMissing` (each red `sends a file again to a handle that no longer keeps it`);
       no version bump on an edit (red `answers a file edited in memory on its new text`); the text
       sent with every call (12 of 14 red); no trim after a call (red the seam's bound test); a
-      replaced version trimmed by `trim_grown` alone (red `a_replaced_version_is_trimmed_by_a_whole_walk`).
+      replaced version trimmed by `trim_grown` alone (red `a_replaced_version_is_trimmed_by_a_whole_walk`);
+      after the reviews, the path left out of the version (red the move test), one realm for every
+      copy (red the two-copies test), the lone-surrogate fallback removed (red its test), the second
+      `heldMissing` read as a value (red its test), and the trim moved before every answer removed
+      (red the seam's bound test again).
 - [x] The schema names the request: `plan_schema::every_request_judged_and_every_answer_given_is_the_schemas`
-      judges four eess-ts calls (inline, held and sent, held, held and missing) against it.
+      judges five eess-ts calls (inline, held and sent, held, held and missing, and one naming its file
+      neither way, refused and outside the schema); `the_validator_refuses_what_the_schema_does_not_allow`
+      refuses three malformed nodes.
 - [x] The time per call measured before and after against 0.16.0 and 1.0.1 (above).
 - [ ] validation-owed: `npm run validate` in the batch's pull request (CI runs it).
+
+Left as they are, from the reviews (not defects in what this fixes; each to be recorded by the
+batch): a native view's file is a new object for each rule run, so its text is sent once a run and the
+copies a handle kept for earlier runs wait for the bound; a file over about 3 MB of text is let go at
+the next call and sent again every other call (as costly as 1.0.1, no less); the store's offsets are a
+third UTF-16 index in eess-ts-native beside `host_view::Utf16At` and `called/models.rs`'s; the host
+has two realms and two numberings (this one and `native-collect.ts`'s); the generic half of the store
+could move to the kernel when a second dialect needs one.
 
 Deferred: `extractCallbacks`' kept oxc tree → the maintainer's decision
 ([spike 0706](../../spikes/0706-where-the-engine-redoes-a-calls-work.md), recommendation 3).

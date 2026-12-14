@@ -21,7 +21,7 @@ use eess_kernel::session::Session;
 use serde_json::{Map, Value, json};
 
 use crate::glob_eval as g;
-pub use files::{HeldFile, HeldFiles, WEIGHT_PER_TEXT_BYTE};
+pub use files::{HeldFile, HeldFiles, WEIGHT_PER_FILE, WEIGHT_PER_TEXT_BYTE, weight_of};
 
 /// The answer to one call.
 #[derive(Debug, PartialEq)]

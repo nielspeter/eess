@@ -1082,6 +1082,7 @@
       "description": "A ts-morph node an `eess-ts-call` argument holds (`{\"$node\": …}`): its file's text (`text`), or its file named by the version a handle keeps (`held`), its text sent with it the first time (bug 0703).",
       "type": "object",
       "required": ["file", "kind", "start", "end"],
+      "anyOf": [{ "required": ["text"] }, { "required": ["held"] }],
       "properties": {
         "file": { "type": "string" },
         "text": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["$text"], "additionalProperties": false, "properties": { "$text": { "type": "integer", "minimum": 0 } } }] },
@@ -1089,7 +1090,7 @@
           "type": "object",
           "required": ["realm", "id", "version"],
           "additionalProperties": false,
-          "properties": { "realm": { "type": "string" }, "id": { "type": "integer", "minimum": 0 }, "version": { "type": "integer", "minimum": 0 } }
+          "properties": { "realm": { "type": "string", "pattern": "." }, "id": { "type": "integer", "minimum": 0 }, "version": { "type": "integer", "minimum": 0 } }
         },
         "kind": { "type": "string" },
         "start": { "type": "integer", "minimum": 0 },

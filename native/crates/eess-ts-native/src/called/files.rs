@@ -26,6 +26,20 @@ use crate::element_at::NameTable;
 /// 27 over eess-ts's sources (bug 0703); a file is weighed at the larger, rounded up.
 pub const WEIGHT_PER_TEXT_BYTE: usize = 40;
 
+/// What a held file's readings hold whatever its size: the tables, maps and their allocations a file
+/// of a line holds as well. `examples/held_file_memory.rs` measured 6.8 kB held a file over 20,000
+/// files of one line (19 bytes, a 41-byte path), of which the bytes above weigh 2.4 kB: 4.4 kB more,
+/// rounded up.
+pub const WEIGHT_PER_FILE: usize = 5 << 10;
+
+/// What a file of `path_len` and `text_len` bytes is kept at against a handle's bound.
+pub fn weight_of(path_len: usize, text_len: usize) -> usize {
+    text_len
+        .saturating_add(path_len)
+        .saturating_mul(WEIGHT_PER_TEXT_BYTE)
+        .saturating_add(WEIGHT_PER_FILE)
+}
+
 /// Each node of a walk by its span (bytes) and its kind's number: the first in the walk.
 type Places = HashMap<(u32, u32, Option<u16>), usize>;
 
@@ -72,10 +86,7 @@ impl HeldFile {
     /// What the file is kept at against the handle's bound: what its readings hold once all are
     /// made, so its weight never changes while it is kept.
     pub fn weight(&self) -> usize {
-        self.text
-            .len()
-            .saturating_add(self.path.len())
-            .saturating_mul(WEIGHT_PER_TEXT_BYTE)
+        weight_of(self.path.len(), self.text.len())
     }
 
     fn parsed(&self) {
@@ -349,7 +360,18 @@ impl HeldFiles {
                 continue;
             };
             let key = named.key();
-            if self.files.contains_key(&key) {
+            if let Some(kept) = self.files.get(&key) {
+                // A version names one path and one text: another under it is the host's defect,
+                // refused rather than answered from either.
+                let path = node["file"].as_str();
+                let text = node["text"].as_str();
+                if path.is_some_and(|p| p != kept.path) || text.is_some_and(|t| t != kept.text) {
+                    return Err(format!(
+                        "a held file sent again under its version with another path or text: {} as {}",
+                        kept.path,
+                        path.unwrap_or_default()
+                    ));
+                }
                 continue;
             }
             let (Some(path), Some(text)) = (node["file"].as_str(), node["text"].as_str()) else {
@@ -416,10 +438,18 @@ pub(super) fn file_of(node: &Value, files: Option<&HeldFiles>) -> Result<Arc<Hel
             Some(files) => files.get(node)?,
             None => None,
         };
-        return kept.ok_or_else(|| {
-            "a node named by a held file this call does not keep (the host sends it again)"
-                .to_string()
-        });
+        let kept = kept.ok_or_else(|| {
+            "a node named by a held file, in a call that keeps no files or not that one".to_string()
+        })?;
+        // The file a node names is the one kept under its version, never one at another path.
+        if node["file"].as_str() != Some(kept.path.as_str()) {
+            return Err(format!(
+                "a node of {} named by the held file of {}",
+                node["file"].as_str().unwrap_or_default(),
+                kept.path
+            ));
+        }
+        return Ok(kept);
     }
     Ok(Arc::new(HeldFile::sent(
         node["file"]
@@ -538,6 +568,13 @@ mod tests {
         let other = json!({ "$node": { "file": "/m/1.ts", "held": { "realm": "s", "id": 1, "version": 2 },
             "kind": "SourceFile", "start": 0, "end": 0 } });
         assert_eq!(files.receive(&[other]).unwrap().len(), 1);
+        // A version names one path and one text: another under it is refused, never answered.
+        let mut moved = sent(1, 2, Some("const a = 1\n"));
+        moved["$node"]["file"] = json!("/m/1.tsx");
+        assert!(files.receive(&[moved.clone()]).is_err());
+        assert!(files.receive(&[sent(1, 2, Some("const b = 2\n"))]).is_err());
+        moved["$node"]["text"] = Value::Null;
+        assert!(file_of(&moved["$node"], Some(&files)).is_err());
         // A held file named without its number is not a request this reads.
         let unnamed =
             json!({ "$node": { "file": "/m/1.ts", "held": { "realm": "r", "version": 2 } } });
@@ -549,7 +586,7 @@ mod tests {
     #[test]
     fn the_bound_lets_the_earliest_files_go() {
         let mut files = HeldFiles::default();
-        let weight = |id: u64| (TEXT.len() + format!("/m/{id}.ts").len()) * WEIGHT_PER_TEXT_BYTE;
+        let weight = |id: u64| weight_of(format!("/m/{id}.ts").len(), TEXT.len());
         let cap = weight(1) + weight(2);
         for id in 1..=2 {
             files.receive(&[sent(id, 1, Some(TEXT))]).unwrap();
@@ -592,7 +629,7 @@ mod tests {
         let small = "const a = 1\n";
         files.receive(&[sent(1, 1, Some(small))]).unwrap();
         files.receive(&[sent(2, 1, Some(small))]).unwrap();
-        let cap = 2 * (small.len() + "/m/1.ts".len()) * WEIGHT_PER_TEXT_BYTE;
+        let cap = 2 * weight_of("/m/1.ts".len(), small.len());
         assert_eq!(files.trim(cap), 0);
         // File 2's next version is much larger: over the bound, file 1 goes.
         files.receive(&[sent(2, 2, Some(TEXT))]).unwrap();
