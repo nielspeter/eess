@@ -740,7 +740,7 @@ enum Place<'e> {
 /// `eess:check` asks `resolveFieldValue` 1,557 times and `cut` 1,546 times, each hop about 2 ms on a
 /// loaded machine). `ledgerStats`, `vocabulary` and `parseCodeBlocks` read the whole corpus, in the
 /// pool.
-const MD_CALLS_ON_ONE_THREAD: [&str; 18] = [
+const MD_CALLS_ON_ONE_THREAD: [&str; 19] = [
     "cleanValue",
     "collectMentions",
     "collectTaskItems",
@@ -753,6 +753,7 @@ const MD_CALLS_ON_ONE_THREAD: [&str; 18] = [
     "readCodeBlockVerdicts",
     "resolveFieldValue",
     "resolveLink",
+    "resolveLinksOf",
     "tagIsLanguage",
     "testDocument",
     "testInSections",

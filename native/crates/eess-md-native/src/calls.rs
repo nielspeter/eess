@@ -410,6 +410,15 @@ fn hand_built_of(made: &Value, held: &Held) -> Result<(), String> {
     }
 }
 
+/// A query's answer as a call's: its value; what it threw or declined, the call's error.
+fn answered(answer: crate::queries::Answer) -> Result<Judgement, String> {
+    match answer {
+        crate::queries::Answer::Output(v) => Ok(value(v)),
+        crate::queries::Answer::Threw(t) => Err(format!("it threw {t}")),
+        crate::queries::Answer::Declined(why) => Err(why),
+    }
+}
+
 /// Patterns compiled, by source and flags: a call is asked again with the same pattern, and
 /// compiling it cost each call 61 to 70 µs (bug 0707). At most [`PATTERNS_KEPT`]; past that the
 /// kept ones go and are compiled again when asked.
@@ -784,13 +793,16 @@ pub fn call(step: &Value, corpora: &HashMap<String, Held>) -> Judgement {
                 None => held_of(args, 1, corpora),
             };
             held.and_then(|held| {
-                match crate::queries::resolve_link_with(args, &held.md, hand_built.is_none()) {
-                    crate::queries::Answer::Output(v) => Ok(value(v)),
-                    crate::queries::Answer::Threw(t) => Err(format!("it threw {t}")),
-                    crate::queries::Answer::Declined(why) => Err(why),
-                }
+                answered(crate::queries::resolve_link_with(
+                    args,
+                    &held.md,
+                    hand_built.is_none(),
+                ))
             })
         }
+        // Every link of the named documents at once, for the host's kept answers (bug 0698).
+        "resolveLinksOf" => held_of(args, 1, corpora)
+            .and_then(|held| answered(crate::queries::resolve_links_of(args, &held.md))),
         "matchTableRows" => match_table_rows(args),
         "githubAnchors" => at(args, 0)
             .as_str()

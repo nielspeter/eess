@@ -251,6 +251,55 @@ pub(crate) fn resolve_link_with(args: &[Value], c: &MdCorpus, internals: bool) -
     Answer::Output(target_json(c, &target))
 }
 
+/// `resolveLinksOf(documents, corpus)`: what `resolveLink(link, corpus)` answers, with the default
+/// options, for every distinct link (`url`, `external`) each named document of the held corpus
+/// holds, in one request and from one resolver (bug 0698: a call per link cost about 30 µs where
+/// eess-md 0.19.0 took 1.5 to 2.3). `{"targets": [answer…], "rows": [[document, url, external,
+/// target]…]}`: each distinct answer once, as [`resolve_link_with`] writes it; `target` its place, or
+/// `null` for an answer read from a file outside the corpus, which may change and is not kept
+/// ([`crate::resolve::Corpus::resolve_vouched`]). A document the corpus does not hold has no rows.
+pub(crate) fn resolve_links_of(args: &[Value], c: &MdCorpus) -> Answer {
+    let Some(named) = args.first().and_then(Value::as_array) else {
+        return Answer::Declined("resolveLinksOf(): no list of documents".into());
+    };
+    let native = judge::resolve_options(&[]).map(|o| o.native());
+    let Ok(native) = native else {
+        return Answer::Declined("resolveLinksOf(): the default options".into());
+    };
+    let root = std::path::PathBuf::from(&c.root);
+    let resolver = c.resolver(&root);
+    let mut targets: Vec<Value> = Vec::new();
+    let mut placed: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut rows: Vec<Value> = Vec::new();
+    for rel in named.iter().filter_map(Value::as_str) {
+        let Some(d) = c.docs.iter().position(|x| x.rel == rel) else {
+            continue;
+        };
+        let mut seen: std::collections::HashSet<(&str, bool)> = std::collections::HashSet::new();
+        for l in &c.links[d].links {
+            if !seen.insert((l.url.as_str(), l.external)) {
+                continue;
+            }
+            let (answer, vouched) = if l.external {
+                (json!({ "kind": "external" }), true)
+            } else {
+                let (target, vouched) = resolver.resolve_vouched(&l.url, rel, &native);
+                (target_json(c, &target), vouched)
+            };
+            let place = vouched.then(|| {
+                let n = targets.len();
+                let at = *placed.entry(answer.to_string()).or_insert(n);
+                if at == n {
+                    targets.push(answer);
+                }
+                at
+            });
+            rows.push(json!([rel, l.url, l.external, place]));
+        }
+    }
+    Answer::Output(json!({ "targets": targets, "rows": rows }))
+}
+
 /// A question asked of no corpus: a predicate's `test(element)` (the seam `condition or predicate on
 /// elements`), the element as the recorder wrote it, whole.
 pub fn answer_element(function: &str, plan: &Value, args: &[Value]) -> Answer {

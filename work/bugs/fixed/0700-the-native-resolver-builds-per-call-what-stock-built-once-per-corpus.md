@@ -7,7 +7,7 @@
   them.
 - **Severity:** Medium — the answers are right, but each resolution rebuilt a map of every document of
   the corpus, and a link with a `#fragment` rebuilt its target's whole anchor set: up to 1.6 ms a call.
-- **Origin:** self-found · measuring [bug 0698](../0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)
+- **Origin:** self-found · measuring [bug 0698](../fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)
   (2026-12-14).
 - **Reported:** 2026-12-14 · **Fixed:** 2026-12-14
 

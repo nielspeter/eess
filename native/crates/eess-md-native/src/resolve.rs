@@ -953,6 +953,10 @@ pub struct Corpus<'a> {
     sets: FileSets<'a>,
     documents: Documents<'a>,
     unloaded: RefCell<HashMap<String, Option<Rc<Doc>>>>,
+    /// Whether a resolution reached a file outside the corpus's documents ([`Corpus::read_file`],
+    /// [`Corpus::unloaded_document`]): its answer may change with the disk, so no one keeps it
+    /// ([`Corpus::resolve_vouched`]).
+    read_outside: std::cell::Cell<bool>,
     anchors: RefCell<HashMap<(Rule, String), Arc<AnchorSet>>>,
     /// The anchor sets the held corpus keeps of its loaded documents for every judgement of it.
     kept_sets: Option<&'a KeptAnchorSets>,
@@ -1196,6 +1200,7 @@ impl<'a> Corpus<'a> {
             sets,
             documents,
             unloaded: RefCell::new(HashMap::new()),
+            read_outside: std::cell::Cell::new(false),
             anchors: RefCell::new(HashMap::new()),
             kept_sets: None,
             internals: None,
@@ -1239,6 +1244,7 @@ impl<'a> Corpus<'a> {
 
     /// `readCorpusFile`, `None` where it throws.
     fn read_file(&self, path: &str) -> Option<String> {
+        self.read_outside.set(true);
         match &self.internals {
             Some(i) => (i.read)(path),
             None => crate::read_text(self.root, path),
@@ -1298,6 +1304,7 @@ impl<'a> Corpus<'a> {
     }
 
     fn unloaded_document(&self, path: &str) -> Option<Rc<Doc>> {
+        self.read_outside.set(true);
         if let Some(known) = self.unloaded.borrow().get(path) {
             return known.clone();
         }
@@ -1446,6 +1453,15 @@ impl<'a> Corpus<'a> {
     }
 
     /// `resolveLink` for an internal link.
+    /// [`Corpus::resolve`], and whether its answer is read from the corpus alone: a resolution that
+    /// reached a file outside its documents, read now or read before, is not, and is never kept
+    /// across calls (bug 0698: the kept answers vouch for what they keep, fail-closed).
+    pub fn resolve_vouched(&self, url: &str, from: &str, options: &Options) -> (Target, bool) {
+        self.read_outside.set(false);
+        let target = self.resolve(url, from, options);
+        (target, !self.read_outside.get())
+    }
+
     pub fn resolve(&self, url: &str, from: &str, options: &Options) -> Target {
         let Some(targets) = link_targets(url, from, options) else {
             return Target::Missing {

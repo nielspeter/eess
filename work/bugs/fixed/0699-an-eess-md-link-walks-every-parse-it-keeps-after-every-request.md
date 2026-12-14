@@ -6,7 +6,7 @@
   keeps only when a parse arrived since its last walk, or when that walk left it over its bound.
 - **Severity:** Medium — the answers are right, but every eess-md request paid for every parse the link
   holds, in every corpus: a call that needs one link and one target cost more the more was held.
-- **Origin:** self-found · measuring [bug 0698](../0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)
+- **Origin:** self-found · measuring [bug 0698](../fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)
   (2026-12-14), the slowdown an adopter reported on upgrading to 1.0.0.
 - **Reported:** 2026-12-14 · **Fixed:** 2026-12-14
 

@@ -25,7 +25,8 @@ import type {
 } from './model/code-block-parse.js'
 import type { SetAside } from './model/prose.js'
 import { nativeCall } from './native-call.js'
-import { corpusOfDocument, engineRef, ticketOf } from './native-documents.js'
+import { corpusOfDocument, documentsByPath, engineRef, ticketOf } from './native-documents.js'
+import { NativeKeptAnswers } from '@nielspeter/eess/internal'
 import { list, member, num, rec, strs, NativeSeamError } from './native-read.js'
 
 /** The engine's answer for `name`, which is data of the type eess-md's function returns. */
@@ -49,8 +50,7 @@ function data(v: unknown): unknown {
 
 /** The document of `corpus` a view names by its path (`{ $document }`), or `relPath`. */
 function documentAt(corpus: Corpus, relPath: unknown): MdDocument {
-  const doc =
-    typeof relPath === 'string' ? corpus.documents().find((d) => d.relPath === relPath) : undefined
+  const doc = typeof relPath === 'string' ? documentsByPath(corpus).get(relPath) : undefined
   if (doc === undefined)
     throw new NativeSeamError('eess-md-native: an answer names a document the corpus does not hold')
   return doc
@@ -194,7 +194,9 @@ export function resolveLink(
   corpus: Corpus,
   options: LinkResolveOptions = {},
 ): LinkTarget {
-  const v = rec(nativeCall('resolveLink', [link, loadedOrHandBuilt(corpus), options]))
+  const v =
+    keptResolution(link, corpus, options) ??
+    rec(nativeCall('resolveLink', [link, loadedOrHandBuilt(corpus), options]))
   if (v['kind'] !== 'document') return data(v)
   // In eess-md's key order: the document after its path, before the fragment's verdict.
   const doc = documentAt(corpus, member(v['doc'], '$document') ?? v['path'])
@@ -204,6 +206,55 @@ export function resolveLink(
     doc,
     ...('fragment' in v ? { fragment: v['fragment'] } : {}),
   })
+}
+
+/** What `resolveLink` answered with the default options, kept per loaded corpus (bug 0698). */
+const RESOLVED = new NativeKeptAnswers()
+
+/**
+ * `resolveLink(link, corpus)`'s answer from those the engine answered for the link's document and
+ * kept: a link of a corpus `corpus()` loaded, with the default options. On a miss the engine is
+ * asked for every link of a batch of the corpus's documents, this one first (`resolveLinksOf`),
+ * keyed by the question's data (the linking document, `external`, the URL), each answer the engine
+ * vouches it read from the corpus alone. `undefined` where the call itself is asked: other options,
+ * a corpus made by hand, a link its document does not hold, an answer read from a file outside the
+ * corpus.
+ */
+function keptResolution(
+  link: LinkToResolve,
+  corpus: Corpus,
+  options: LinkResolveOptions,
+): Record<string, unknown> | undefined {
+  if (ticketOf(corpus) === undefined || Object.keys(options).length > 0) return undefined
+  const from = member(member(link, 'doc'), 'relPath')
+  const url = member(link, 'url')
+  const external = member(link, 'external')
+  if (typeof from !== 'string' || typeof url !== 'string' || typeof external !== 'boolean')
+    return undefined
+  const key = `${from}\0${String(external)}\0${url}`
+  const known = RESOLVED.get(corpus, key, from)
+  if (known !== undefined || RESOLVED.answered(corpus, from))
+    return known === undefined ? undefined : rec(known)
+  const units = [...documentsByPath(corpus).keys()]
+  if (!units.includes(from)) return undefined
+  const batch = RESOLVED.batch(corpus, from, units)
+  const said = rec(nativeCall('resolveLinksOf', [batch, corpus]))
+  const targets = list(said['targets']).map((t) => JSON.stringify(t))
+  const kept: [string, string][] = []
+  for (const row of list(said['rows'])) {
+    const [doc, u, e, at] = list(row)
+    const text = typeof at === 'number' ? targets[at] : undefined
+    if (
+      typeof doc === 'string' &&
+      typeof u === 'string' &&
+      typeof e === 'boolean' &&
+      text !== undefined
+    )
+      kept.push([`${doc}\0${String(e)}\0${u}`, text])
+  }
+  RESOLVED.keep(corpus, batch, kept)
+  const answered = RESOLVED.get(corpus, key, from)
+  return answered === undefined ? undefined : rec(answered)
 }
 
 /**

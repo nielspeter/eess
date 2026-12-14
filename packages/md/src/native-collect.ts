@@ -44,7 +44,13 @@ import { RowsRuleBuilder } from './builders/rows.js'
 import { TaskItemRuleBuilder } from './builders/task-items.js'
 import type { Corpus } from './corpus.js'
 import type { MdDocument } from './model/document.js'
-import { corpusOfDocument, documentOf, engineRef, ticketOf } from './native-documents.js'
+import {
+  corpusOfDocument,
+  documentOf,
+  documentsByPath,
+  engineRef,
+  ticketOf,
+} from './native-documents.js'
 import { registerNativeCall } from './native-call.js'
 import { registerRefusedAtCall } from './native-record.js'
 import { registerSelectedTest, registerDescriber, registerUndecided } from './recorded.js'
@@ -677,16 +683,6 @@ function valueOf(
   if ('$host' in o || '$document' in o || '$unread' in o || 'doc' in o)
     return elementOf(v, byPath, values) ?? MISSING
   return v
-}
-
-const byPathOf = new WeakMap<Corpus, Map<string, MdDocument>>()
-function documentsByPath(corpus: Corpus): Map<string, MdDocument> {
-  let map = byPathOf.get(corpus)
-  if (map === undefined) {
-    map = new Map(corpus.documents().map((d) => [d.relPath, d]))
-    byPathOf.set(corpus, map)
-  }
-  return map
 }
 
 /**

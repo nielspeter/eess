@@ -3,14 +3,14 @@
 Run 2026-12-14 as four time-boxed spikes in parallel (two hours each), on `bugs/eess-1.0-adopter-findings`
 at 000a3f50, with [bug 0699](../bugs/fixed/0699-an-eess-md-link-walks-every-parse-it-keeps-after-every-request.md)
 and [bug 0700](../bugs/fixed/0700-the-native-resolver-builds-per-call-what-stock-built-once-per-corpus.md)
-fixed. It answers [bug 0698](../bugs/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)'s
+fixed. It answers [bug 0698](../bugs/fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)'s
 Fix question and brings back a design for the maintainer's decision ("Decided" is theirs). It changes
 no source: each spike prototyped in a worktree of its own, since deleted.
 
 ## The question
 
 eess-md 1.0.0's `resolveLink` costs 91 to 96 µs a call where 0.19.0 took 1.5 to 2.3, and an adopter's
-corpus check went from 4.47 s to 12.39 s ([bug 0698](../bugs/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)). With bugs [0699](../bugs/fixed/0699-an-eess-md-link-walks-every-parse-it-keeps-after-every-request.md) and [0700](../bugs/fixed/0700-the-native-resolver-builds-per-call-what-stock-built-once-per-corpus.md) fixed it costs 29 to
+corpus check went from 4.47 s to 12.39 s ([bug 0698](../bugs/fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)). With bugs [0699](../bugs/fixed/0699-an-eess-md-link-walks-every-parse-it-keeps-after-every-request.md) and [0700](../bugs/fixed/0700-the-native-resolver-builds-per-call-what-stock-built-once-per-corpus.md) fixed it costs 29 to
 30 µs. What does a function called outside a rule cost across the family, why, and what design makes
 it fast, correct and low in memory, within
 [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) and
@@ -112,7 +112,7 @@ What each leaves:
 - **A sound key.** The answer depends on the linking document, not only its folder: a fragment-only link
   resolves against its document, and `a.md` written in `d/a.md` is a link to itself while the same URL
   in `d/b.md` is a link to a document. On a two-document corpus a folder-and-URL key gave 3 wrong
-  answers of 10, the key [bug 0698](../bugs/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md) first drafted 2, and the exact input 0 (C). The workaround given to
+  answers of 10, the key [bug 0698](../bugs/fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md) first drafted 2, and the exact input 0 (C). The workaround given to
   the adopter was corrected.
 
 ## Recommended, for the maintainer's decision
@@ -159,7 +159,7 @@ What each leaves:
 
 A measured design and a budget for the maintainer's decision. On acceptance: the [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) amendment,
 then a plan for step 2 with a task each, and a bug for each finding of cause 4 and for causes 2 and 3
-where the plan does not hold them. Until then [bug 0698](../bugs/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md) stays open, and the adopter has the corrected
+where the plan does not hold them. Until then [bug 0698](../bugs/fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md) stays open, and the adopter has the corrected
 memo.
 
 ## Review, 2026-12-14
@@ -309,4 +309,4 @@ As drafted, not accepted; numbers from a loaded machine (Method).
 | **18** — no redo: no parse, index build or walk of held data                                       | 2    | engine counters per handle (`parses`, `indexes_built`, `walks`, after `resolve::anchor_sets_built` and `bounded::Arrivals::walks`), read by `native/crates/eess-seam/tests/seam/called_surface.rs` from the host's captured requests replayed into the seam's `Engine`; run by `native-test`        | pending |
 | **18** — flat in what it does not read                                                             | 2    | the two-size rows above                                                                                                                                                                                                                                                                             | pending |
 | **18** — the parity budget, time and memory, against the previous and the last TypeScript release  | 3    | `scripts/parity-run.mjs`, RELEASING.md step 3d (outside CI, before the tag), three runs, ranges, prints the table and exits non-zero over budget; not written                                                                                                                                       | pending |
-| **18** — a budget never decides a verdict; a faster path answers what one request per call answers | 2    | the recorded cases replayed through the faster path (`host-replays`), plus a whole-answer differential over this repository's links and source, as [bug 0698](../bugs/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)'s Verification asks                      | pending |
+| **18** — a budget never decides a verdict; a faster path answers what one request per call answers | 2    | the recorded cases replayed through the faster path (`host-replays`), plus a whole-answer differential over this repository's links and source, as [bug 0698](../bugs/fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)'s Verification asks                      | pending |

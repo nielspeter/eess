@@ -2,8 +2,11 @@
 
 ## Status
 
-- **State:** Draft — measured 2026-12-14 on `main` at a99a07e7 and on the published 0.19.0 and 1.0.0;
-  no red test yet. Record only.
+- **State:** Fixed — 2026-12-14, on `perf/resolve-link-kept`: `resolveLink` with the default options
+  answers from what the engine answered for every link of a batch of documents, kept per corpus; a
+  call costs 1.6 to 2.4 µs after the first of its document, flat in the corpus's size. The other
+  eess-md functions called outside a rule are the budget's
+  ([spike 0702](../../spikes/0702-what-a-function-called-outside-a-rule-costs.md)).
 - **Severity:** Medium — the answers are right and nothing passes falsely, but the release says
   "**Faster.**" (`docs/migrating-to-1.0.md:36`) with no qualification, and a function a caller calls in a
   loop is about 60 times slower per call than on 0.19.0. An adopter's whole corpus check went from
@@ -11,7 +14,7 @@
   it has parked its upgrade until this is fixed.
 - **Origin:** inbound · an adopter upgrading from eess-md 0.19.0 to 1.0.0 (2026-12-14); measured here on
   this repository's own documents before filing.
-- **Reported:** 2026-12-14
+- **Reported:** 2026-12-14 · **Fixed:** 2026-12-14
 
 ## Symptom
 
@@ -92,9 +95,9 @@ Three causes, measured 2026-12-14 by replaying the host's captured requests into
 (no Node) and through the Node binding, and by profiling the reproduction:
 
 1. After every eess-md request the link walked every parse it keeps, in every corpus:
-   [bug 0699](./fixed/0699-an-eess-md-link-walks-every-parse-it-keeps-after-every-request.md), fixed.
+   [bug 0699](./0699-an-eess-md-link-walks-every-parse-it-keeps-after-every-request.md), fixed.
 2. The resolver rebuilt per call the documents index and the anchor sets stock built once per corpus:
-   [bug 0700](./fixed/0700-the-native-resolver-builds-per-call-what-stock-built-once-per-corpus.md), fixed.
+   [bug 0700](./0700-the-native-resolver-builds-per-call-what-stock-built-once-per-corpus.md), fixed.
 3. **What this record keeps:** each eess-md function called outside a rule is one engine judgement
    (`packages/md/src/native-call.ts:19`): the call recorded as a plan, encoded, judged
    (`{"op": "judge", "kind": "call"}`) and decoded, once per call. `resolveLink` is one
@@ -109,29 +112,60 @@ Three causes, measured 2026-12-14 by replaying the host's captured requests into
    | of it, any `judge` request's handling     | about 8             |
 
    against 1.5 to 2.3 µs on 0.19.0. A first call on a link costs about 43 µs (work the engine does once
-   per target). [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s
+   per target). [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s
    measurements (its section "A caller's combined predicates") took the bare crossing at 0.12 µs and ruled
    out batching across elements for a caller's own functions; what a function of eess's own, called in a
    loop outside a rule, may cost is decided by no record.
 
 ## Fix
 
-Not designed: a design question, not a defect to patch. A spike measures the cost per call of every
-eess-md function called outside a rule (and the other dialects' like functions) against 0.19.0, and
-weighs, for speed, correctness and memory held: the answer carried with what a selection hands out; an
-index of answers handed to the host per corpus; a cheaper call path for a pure function over held data;
-a batched call form. Its recommendation is reviewed and decided (likely an amendment to [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) setting
-a budget), and built from a plan, accepted against 0.19.0 per function in time and memory.
+Five changes, each its own record, the last this one's:
+
+- the link walked every parse it keeps after every request:
+  [bug 0699](./0699-an-eess-md-link-walks-every-parse-it-keeps-after-every-request.md);
+- the resolver rebuilt per call what stock built once per corpus:
+  [bug 0700](./0700-the-native-resolver-builds-per-call-what-stock-built-once-per-corpus.md);
+- a document's anchors were read by parsing it again:
+  [bug 0707](./0707-eess-md-parses-again-a-document-it-holds.md);
+- `resolveLink` found its document by a scan of the corpus: now `documentsByPath`
+  (`packages/md/src/native-documents.ts`), one index per corpus, shared with the select's;
+- **kept answers** (this record). The engine answers every distinct link of a batch of documents in one
+  request (`resolveLinksOf`, `native/crates/eess-md-native/src/queries.rs`), through the resolver and
+  writing `resolveLink` uses, each answer once; it vouches only for an answer read from the corpus
+  alone, and any resolution that reaches a file outside the corpus, read now or read before, is not
+  vouched for (`Corpus::resolve_vouched`, `native/crates/eess-md-native/src/resolve.rs`). The host keeps
+  the vouched answers with the corpus in the kernel's one mechanism for kept answers (`KeptAnswers`,
+  `packages/core/src/kept-answers.ts`, on `@nielspeter/eess/internal`): each as the engine's text, by the
+  question's data (the linking document, `external`, the URL), handed out as a fresh parse; cleared by
+  `clearRegisteredCaches()`. A batch is at most twice the documents asked of less those answered, so a
+  pass in order doubles each batch and scattered calls ask for about what they asked of. Asked singly,
+  as before: other options, a corpus made by hand, a link its document does not hold, an answer read
+  outside the corpus.
+
+Measured, this repository's 9,640 links, a fresh process: a first pass 76 to 84 ms, later passes 15 to
+19 ms (1.6 µs a call); 1.0.0 took 1,032 and 879 ms, 0.19.0 21 and 15 ms. Generated corpora of 11 to
+3,001 documents: 1.65 to 2.37 µs a call on later passes (before: 57 to 292 µs, growing). The adopter's
+rule shape (select, identify, identify again, correspondence), totals: 214 to 305 ms on this branch,
+1,567 to 1,876 ms on 1.0.0, 86 to 217 ms on 0.19.0, verdicts identical; what remains is the select
+itself ([bug 0709](../0709-a-links-select-writes-each-links-document-and-block-again.md)).
 
 ## Verification
 
-- [ ] Red first: a bound on the work per call (engine calls, or work counted inside the engine), not on
-      wall-clock time, which flakes in shared CI; red today.
-- [ ] `resolveLink`'s cost per call does not grow with the corpus's size (the table above, 11 to 3,001
-      documents), and is near 0.19.0's.
-- [ ] Every answer equals the one call per link gives, compared whole (kind, target, fragment and its
-      verdict), on this repository's links, on a fragment-only link in two documents of one folder, and
-      on a link to a sibling's name (`a.md` in `d/a.md` and in `d/b.md`).
-- [ ] `npm run validate` green.
+- [x] Red first, on a count of the requests the library is handed, through `@nielspeter/eess-md`'s
+      entry: `packages/md/tests/resolve-link-kept.test.ts` · `it('a pass over every link asks the engine a few times, not once a link')`
+      (24 requests for a pass of 89 links before the batch counted its documents asked of; one a link
+      before the fix). Sabotaged by hand on this branch, each red: nothing kept; the key without the
+      linking document; a cached read outside the corpus vouched for; every answer vouched for.
+- [x] `resolveLink`'s cost per call does not grow with the corpus's size, and is near 0.19.0's (above).
+- [x] Every answer equals the one call gives, compared whole, two passes, each handed-out answer changed
+      between: this repository's 9,640 links (0 differ); the edge corpus of fragment-only links, links to
+      a sibling's name, `?q`, the empty URL and `../` (`it('each answer is the call\'s, compared whole, wherever the link is written')`
+      in the same file); the engine's batch against its single call on every row
+      (`cmd::serve::tests::resolve_links_of_answers_as_resolve_link_and_vouches_for_no_disk_read`).
+- [x] An answer read outside the corpus follows the file:
+      `it('an answer read from a file outside the corpus is asked again, and sees the file as it is')`.
+- [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
-Deferred: none
+Deferred: 1 — the other eess-md functions called outside a rule, each still a request a call: the budget
+and its plan ([spike 0702](../../spikes/0702-what-a-function-called-outside-a-rule-costs.md),
+recommendation 1).

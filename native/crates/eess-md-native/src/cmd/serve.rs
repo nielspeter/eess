@@ -587,6 +587,57 @@ mod tests {
         assert_eq!(corpus.phrasings_read(), 1);
     }
 
+    /// Bug 0698: `resolveLinksOf` answers each distinct link of the named documents as
+    /// `resolveLink` answers it, and vouches for none read from a file outside the corpus, read
+    /// first or read again.
+    #[test]
+    fn resolve_links_of_answers_as_resolve_link_and_vouches_for_no_disk_read() {
+        let dir = std::env::temp_dir().join(format!("eess-md-native-0698-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("out.md"), "# Out\n\n## Part\n").unwrap();
+        let root = dir.to_string_lossy().into_owned();
+        let a = "# A\n\n[o](out.md#part) [p](out.md#gone) [c](c.md) [s](#a) [m](missing.md) [x](https://x.y)\n";
+        let c = "# C\n\n[a](a.md#a) [a](a.md#a)\n";
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        let loaded = link.answer(&json!({ "op": "corpus", "id": "c1", "root": root,
+            "documents": [["a.md", false, a], ["c.md", false, c]],
+            "fileIndex": ["a.md", "c.md", "out.md"], "roots": ["a.md", "c.md"], "ignore": [],
+            "texts": null }));
+        assert_eq!(loaded["ok"], true, "{loaded}");
+        let said = link.answer(&json!({ "op": "judge", "kind": "call", "plan": { "chain": [{
+            "name": "resolveLinksOf", "args": [["a.md", "c.md", "nowhere.md"], { "corpus": "c1" }] }] } }));
+        let out = &said["output"]["value"];
+        let rows = out["rows"].as_array().unwrap_or_else(|| panic!("{said}"));
+        assert_eq!(rows.len(), 7, "each distinct link once: {said}");
+        for row in rows {
+            let (from, url, external) = (
+                row[0].as_str().unwrap(),
+                row[1].as_str().unwrap(),
+                row[2] == true,
+            );
+            let one = link.answer(&json!({ "op": "judge", "kind": "call", "plan": { "chain": [{
+                "name": "resolveLink", "args": [
+                    { "url": url, "external": external, "doc": { "relPath": from } }, { "corpus": "c1" }
+                ] }] } }));
+            let read_outside = url.starts_with("out.md");
+            match row[3].as_u64() {
+                Some(i) => {
+                    assert!(!read_outside, "{url}: read outside the corpus, vouched for");
+                    assert_eq!(
+                        out["targets"][usize::try_from(i).unwrap()],
+                        one["output"]["value"],
+                        "{url}"
+                    );
+                }
+                None => assert!(
+                    read_outside,
+                    "{url}: from the corpus alone, not vouched for"
+                ),
+            }
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     /// Bug 0700: a fragment's anchors are built once per anchor rule and document of a held corpus,
     /// as stock built them, not again for every call that resolves a link into the document.
     #[test]

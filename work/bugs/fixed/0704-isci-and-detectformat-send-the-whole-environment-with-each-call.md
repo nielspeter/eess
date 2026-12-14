@@ -39,7 +39,7 @@ library's engines read, read now, as each request's envelope already carries it 
 (`packages/core/src/environment.ts`). The names stay the engine's: nothing in the host lists them.
 Measured after, same machine and environment: `isCI()` 12.7 µs a call (72.7 before), `detectFormat()`
 13.3 µs (70.6). What is left is one request's cost, which
-[bug 0698](../0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)'s
+[bug 0698](../fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)'s
 budget holds.
 
 ## Verification

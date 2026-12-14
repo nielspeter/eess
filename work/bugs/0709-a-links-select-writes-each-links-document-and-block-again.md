@@ -6,7 +6,7 @@
 - **Severity:** Medium — answers are right; a `links(c).select()` of this repository's 9,640 links
   answers 7.5 MB and costs 174 to 185 ms (0.19.0: 114 to 123 ms), and a repeated select 143 to 180 ms
   (0.19.0: 2 to 9 ms). It is the largest part of an adopter's rule left after
-  [bug 0698](./0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md).
+  [bug 0698](./fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md).
 - **Origin:** self-found · [spike 0706](../spikes/0706-where-the-engine-redoes-a-calls-work.md).
 - **Reported:** 2026-12-14
 
