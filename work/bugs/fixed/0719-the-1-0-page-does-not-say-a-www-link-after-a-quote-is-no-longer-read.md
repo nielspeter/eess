@@ -28,7 +28,10 @@ space, and after `(`:
 starts only at the start of a line, after whitespace, or after `*`, `_`, `~`, `(`, `[` or `]` (the GFM
 spec names the first four; the parser adds the brackets). 0.19.0 found `www.` links with
 `mdast-util-gfm-autolink-literal`, which takes any punctuation before one: a single or curly quote, a
-colon and `<` lose their link on 1.0 as a quote mark does (the adopter-lens review measured them). 0.19.0's line 0 for the two it alone read says they came from
+colon and `<` lose their link on 1.0 as a quote mark does. Measured on eess-md 0.19.0 itself, on
+`x [www.example.io] y, see:www.example.dev, ‘www.example.app’, <www.example.org> and 'www.example.net'`:
+it read all five as external links at line 0, the curly quote's link taking the closing `’` into its
+URL (`http://www.example.app’`); 1.0.2 reads only `http://www.example.io`, at its line. 0.19.0's line 0 for the two it alone read says they came from
 outside the parser's positions.
 
 ## Reproduction
