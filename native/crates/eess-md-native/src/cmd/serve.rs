@@ -457,7 +457,11 @@ mod tests {
 
     /// A corpus `c1` of `a.md`, which links to `b.md#part`, and `b.md`, handed over to `link`.
     fn linked_corpus(link: &mut Link) {
-        let (a, b) = ("# A\n\n[part](b.md#part)\n", "# B\n\n## Part\n");
+        two_documents(link, "# A\n\n[part](b.md#part)\n", "# B\n\n## Part\n");
+    }
+
+    /// A corpus `c1` of `a.md` and `b.md`, their texts `a` and `b`, handed over to `link`.
+    fn two_documents(link: &mut Link, a: &str, b: &str) {
         let loaded = link.answer(&json!({ "op": "corpus", "id": "c1", "root": "/nowhere",
             "documents": [["a.md", false, a], ["b.md", false, b]], "fileIndex": ["a.md", "b.md"],
             "roots": ["a.md", "b.md"], "ignore": [], "texts": { "a.md": a, "b.md": b } }));
@@ -637,6 +641,108 @@ mod tests {
             }
         }
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bug 0709: a links selection written as tables is today's selection: each row, its document,
+    /// block path and section path read back from the tables, is the view `select` writes, in order;
+    /// each document, block and section path is written once; two rows are counted alike exactly
+    /// where their views are equal; and a row's identity is its document's place and its own among
+    /// that document's links.
+    #[test]
+    fn a_links_selection_as_tables_is_the_selection_written_whole() {
+        let a = "# A\n\n## One\n\n- [b](b.md) and [b](b.md)\n- > [x](https://x.y)\n\n[r][ref] [r][ref]\n\n[ref]: b.md#part\n";
+        let b = "# B\n\n## Part\n\n[a](a.md) [up](../)\n";
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        two_documents(&mut link, a, b);
+        let plan = json!({ "chain": [{ "name": "links", "args": [{ "corpus": "c1" }] }] });
+        let whole = link.answer(&json!({ "op": "judge", "kind": "select", "plan": plan }));
+        let tables = link.answer(&json!({ "op": "judge", "kind": "selectTables", "plan": plan }));
+        let views = whole["output"]["elements"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{whole}"));
+        let out = &tables["output"];
+        let rows = out["rows"].as_array().unwrap_or_else(|| panic!("{tables}"));
+        assert_eq!(rows.len(), views.len());
+        let docs = out["docs"].as_array().unwrap();
+        let block = |i: &Value| {
+            let b = &out["blocks"][usize::try_from(i.as_u64().unwrap()).unwrap()];
+            json!({ "line": b[0], "text": b[1] })
+        };
+        let mut seen: Vec<(String, u64)> = Vec::new();
+        for (row, view) in rows.iter().zip(views) {
+            let doc = &docs[usize::try_from(row[1].as_u64().unwrap()).unwrap()];
+            let mut e = serde_json::Map::new();
+            for (k, at) in [("url", 2), ("text", 3), ("line", 4), ("external", 5)] {
+                e.insert(k.into(), row[at].clone());
+            }
+            if !row[6].is_null() {
+                e.insert("urlStart".into(), row[6].clone());
+                e.insert("urlEnd".into(), row[7].clone());
+            }
+            if !row[8].is_null() {
+                e.insert(
+                    "definition".into(),
+                    json!({ "label": row[8][0], "line": row[8][1] }),
+                );
+            }
+            if !row[9].is_null() {
+                let path: Vec<Value> = out["blockPaths"]
+                    [usize::try_from(row[9].as_u64().unwrap()).unwrap()]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(block)
+                .collect();
+                e.insert("block".into(), path.last().cloned().unwrap());
+                e.insert("blockPath".into(), Value::Array(path));
+            }
+            e.insert(
+                "sectionPath".into(),
+                out["sectionPaths"][usize::try_from(row[10].as_u64().unwrap()).unwrap()].clone(),
+            );
+            let mut expected = view.clone();
+            expected["doc"] = view["doc"]["$document"].clone();
+            e.insert("doc".into(), doc[1].clone());
+            assert_eq!(Value::Object(e), expected);
+            seen.push((
+                doc[1].as_str().unwrap().to_string(),
+                row[0].as_u64().unwrap(),
+            ));
+        }
+        let mut ids = seen.clone();
+        ids.dedup();
+        assert_eq!(ids.len(), seen.len(), "each row its own identity: {seen:?}");
+        assert_eq!(docs.len(), 2, "each document once");
+        let texts: Vec<&Value> = out["blocks"].as_array().unwrap().iter().collect();
+        assert!(
+            texts
+                .iter()
+                .enumerate()
+                .all(|(i, b)| !texts[..i].contains(b)),
+            "each block once"
+        );
+        let alike = |v: &Value| views.iter().filter(|w| *w == v).count();
+        let counted: std::collections::HashMap<u64, u64> = out["alike"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| (x[0].as_u64().unwrap(), x[1].as_u64().unwrap()))
+            .collect();
+        for (k, v) in views.iter().enumerate() {
+            let n = u64::try_from(alike(v)).unwrap();
+            assert_eq!(
+                counted
+                    .get(&u64::try_from(k).unwrap())
+                    .copied()
+                    .unwrap_or(1),
+                n,
+                "row {k}"
+            );
+        }
+        assert!(
+            counted.values().any(|&n| n > 1),
+            "the fixture has alike links"
+        );
     }
 
     /// Bug 0700: a fragment's anchors are built once per anchor rule and document of a held corpus,

@@ -157,7 +157,7 @@ Measured, this repository's 9,640 links, a fresh process: a first pass 44 to 52 
 to 3,001 documents: 1.55 to 2.41 µs a call on later passes (before: 57 to 292 µs, growing). The adopter's
 rule shape (select, identify, identify again, correspondence), totals: 214 to 305 ms on this branch,
 1,567 to 1,876 ms on 1.0.0, 86 to 217 ms on 0.19.0, verdicts identical; what remains is the select
-itself ([bug 0709](../0709-a-links-select-writes-each-links-document-and-block-again.md)).
+itself ([bug 0709](../fixed/0709-a-links-select-writes-each-links-document-and-block-again.md)).
 
 ## Verification
 

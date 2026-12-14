@@ -394,6 +394,14 @@ fn judge_plan(
             _ => Judgement::Declined(format!("the preset {entry}() is not native")),
         };
     }
+    if kind == "selectTables" {
+        // A links selection written as tables its elements name (bug 0709).
+        return match crate::queries::select_tables(chain, held, host) {
+            Ok(v) => Judgement::Output(v),
+            Err(crate::queries::Selected::Refused(m)) => Judgement::Refused(m),
+            Err(crate::queries::Selected::Declined(why)) => Judgement::Declined(why),
+        };
+    }
     if kind == "select" {
         // `.select({ label, identify })` over the builder: the host keeps its options and makes
         // its elements from the views the engine selected (`host.rs`).

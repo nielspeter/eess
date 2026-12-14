@@ -235,7 +235,7 @@
           "properties": {
             "dialect": { "const": "eess-md" },
             "op": { "const": "judge" },
-            "kind": { "enum": ["rule", "preset", "validate", "describe"] },
+            "kind": { "enum": ["rule", "preset", "validate", "describe", "selectTables"] },
             "plan": { "type": "object" },
             "unfiltered": { "type": "boolean" }
           }

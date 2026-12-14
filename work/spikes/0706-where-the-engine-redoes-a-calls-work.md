@@ -90,7 +90,7 @@ What is left of the gap on the adopter's shape is mostly the links select (155 t
    for eess-ts), [bug 0707](../bugs/fixed/0707-eess-md-parses-again-a-document-it-holds.md) (eess-md's
    headings at load, and `collectMentions`' parse and pattern),
    [bug 0708](../bugs/fixed/0708-eess-mermaids-reads-of-a-held-diagram-parse-it-again.md),
-   [bug 0709](../bugs/0709-a-links-select-writes-each-links-document-and-block-again.md) and
+   [bug 0709](../bugs/fixed/0709-a-links-select-writes-each-links-document-and-block-again.md) and
    [bug 0710](../bugs/0710-formatviolations-reads-the-violations-twice.md).
 2. `resolveLink` as C-compact with the bounded batch, and a repeated select kept per held corpus and
    plan, are kept answers: they wait for the budget's decision on one kept-answers mechanism
