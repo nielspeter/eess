@@ -162,6 +162,85 @@ then a plan for step 2 with a task each, and a bug for each finding of cause 4 a
 where the plan does not hold them. Until then [bug 0698](../bugs/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md) stays open, and the adopter has the corrected
 memo.
 
+## Review, 2026-12-14
+
+Reviewed by the architect and enforcement lenses (full reviews kept with the working files). Both hold
+the direction: count work per call in CI, time it only at release, keep answers the engine computed,
+stop resending what it holds. Neither lets the recommendation go to the maintainer as written. Sorted
+into what changes the decision, what is a defect to fix now, and what is the plan's detail:
+
+**Corrections to this record (measured or read again):**
+
+- **The kernel does not send the whole environment per request.** `envOf`
+  (`packages/core/src/native-seam.ts:643`) sends only the variables the engine reads (`ENV_READ`,
+  finding 4545). The 4.1 kB is `isCI()` and `detectFormat()` passing the whole environment as their own
+  argument (`packages/core/src/environment.ts:14`, `:26`), and D's floor measurement sent `process.env`
+  by hand: its 14.5 to 14.9 µs is a request the kernel never makes. Sending the environment once per
+  handle would break finding 5958 (`CI` may change between requests). Withdrawn from step 2.2.
+- **The floor was measured on a declined request** (6.5 to 7.0 µs), which costs more than an answered
+  one (B); it is not the floor.
+- **C over A was chosen against the adopter's shape.** On it A's `identify` phase took 21/16/12 ms
+  against 0.19.0's 30/21/21; C's index 138 to 165 ms. The gap the record could not explain decides the
+  choice. Withdrawn: A against C is not decided.
+- **Lazy A's rejection** rests on [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+  clause 10 (how often a caller's function runs), not on its section on combined predicates.
+
+**What changes the decision:**
+
+1. **A new ADR that extends [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) and [ADR-027](../../adr/027-every-host-language-writes-every-dialect.md)**, not a clause inside [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md): its later changes have
+   all been new ADRs (026, 027), and it must lift two of [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s lines explicitly (a facts cache is
+   out of scope; a host holds no memo of its own), classing a kept engine answer, keyed by data, as
+   seam plumbing.
+2. **Kept answers are one kernel primitive** on `@nielspeter/eess/internal`, registered with the cache
+   registry, its keys declared per function as data (the function's declared parameters) in the
+   dialect's description; one runtime per host keeps them ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 2). Four dialects already
+   keep answers, each its own way (`boxesOf`, eess-ts's file answers, eess-mermaid's classes); a fifth
+   shape is refused, and converging the four is a later record.
+3. **Only what the engine holds unchanged is kept,** and only what the engine vouches it read from that
+   alone (fail-closed: an unvouched answer is never kept). An answer that read the disk or the
+   environment, and any mutable input (a ts-morph node, a hand-built corpus, a receipt), is asked
+   again. Each answer handed out is a copy no later caller shares.
+4. **A batch that doubles** (1, 2, 4, …, as eess-ts already asks, finding 5705) in place of an index
+   after N misses: a pass costs O(log n) requests, and a caller pays at most twice what it asked.
+5. **The budget's form:** the first pass over distinct inputs as well as later passes (the adopter's
+   case is a first touch); a ceiling per function recorded once that may only go down (a ratchet, as
+   [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7's known differences), not acceptance at every release; no floor that only an
+   unbounded cache or a reimplementation can meet; a parity run whose committed result `check:release`
+   requires, `manual` until it does.
+6. **The counts are made in the engine, per handle,** where every request passes (a JavaScript counter
+   misses `heldAsk` and eess-md's direct calls, and would not see the Python host), asserted exactly
+   (1, never "at most 1", which a stand-in or a missing count meets), each with a non-vacuity row.
+   Today's counters are per thread or per process (`resolve.rs`' `ANCHOR_SETS_BUILT`), which can read 0
+   from the wrong thread.
+7. **One encoder and one call door for the family,** in the kernel (`toPlan`, the family's
+   `{op: 'call'}`), carrying the same filtered environment in every build: no second encoder held equal
+   by a test, no branch only a mutants build takes. The statm file kept open is reopened after a fork.
+
+**Defects against accepted decisions, to record as bugs now** (no design needed):
+
+- eess-ts's node helpers send the node's whole file with every call (`nodeArg`,
+  `packages/ts/src/native-call.ts:75`), against [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 6 ("each file is sent once per handle"):
+  up to 237 times over.
+- `isCI()` and `detectFormat()` send the whole environment as an argument: 80 to 129 µs a call.
+- `getSourceFiles()` costs 160 to 206 ms on every call (0.16.0: 0.5 to 0.9 ms).
+- `resolveLink`'s answer finds its document by a linear scan of the corpus
+  (`packages/md/src/native-functions.ts:63`) beside a path index eess-md already keeps.
+- `present_external_roots` resolves against the process's directory, not the request's.
+- Cause 4: `collectMentions`, `formatViolations*`, eess-mermaid's reads of a held tree, a target's cold
+  first resolution, a links select's cost.
+
+**The plan's detail** (kept in the reviews for whoever writes the ADR and its plan): the non-vacuity row
+for each mechanism; closing the called-surface list over methods (`getSourceFiles()`, `doc.root`,
+`.test()`) and not exports alone; a liveness test for each function declared to read live; the edge
+corpus (self-link, sibling, `?q`, empty URL, `tryExtensions`, `anchorRule`) for every kept-answer
+path, in every host; Python's tables held on the corpus object, by identity.
+
+**What remains to measure before A or C is chosen:** a time-boxed spike that explains the gap (A's
+select-time resolution against C's index: cold against warm, and a 1.88 MB answer against 105 kB) on
+the adopter's shape, first pass and later, on a quiet machine. The candidate to beat A is C's kept
+answers with A's compact encoding and a fixed cold first resolution; the acceptance test is the
+adopter's shape.
+
 ## Appendix: the amendment D drafted, for the decision
 
 As drafted, not accepted; numbers from a loaded machine (Method).
