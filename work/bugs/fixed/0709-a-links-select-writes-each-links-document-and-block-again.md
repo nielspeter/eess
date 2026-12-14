@@ -61,19 +61,31 @@ link equal to 0.19.0's, compared whole. Keeping a repeated selection with the co
 kept answer, not built here: the budget's decision
 ([spike 0702](../../spikes/0702-what-a-function-called-outside-a-rule-costs.md)).
 
-**No token reaches a selected link's identity today:** `inDocuments(p)` and `inSections(p)` answer
-through the document's own path, and every other eess-md token asked of a link is declined by the engine.
-The identity and the alike count are therefore pinned at the engine (below), and the first token that
-answers on a link's selection brings a test of its own through the entry.
+**What reaches a selected link's identity today:** `inDocuments(p)` and `inSections(p)` answer through
+the document's own path. Any other eess-md token asked of a selected link reaches its selection: an
+alike link is declined there, and for any other the engine declines the token itself (no token is
+built natively for links). The identity is therefore pinned at the engine, against a narrower
+selection where neither a row's place nor its document's place in the answer is the identity; the
+first token the engine answers on links brings a test of its answers through the entry.
 
 ## Verification
 
 - [x] Red first, at the engine through the link as the seam drives it:
       `cmd::serve::tests::a_links_selection_as_tables_is_the_selection_written_whole` (every row, read
-      back through the tables, equal to the view `select` writes; each document and block once; each
-      row its own identity; alike exactly where views are equal, with alike links in the fixture).
+      back through the tables, equal to the view `select` writes; each document and block once; every
+      identity distinct; alike exactly where views are equal, with alike links in the fixture) and
+      `cmd::serve::tests::a_rows_identity_is_the_same_in_a_narrower_selection` (identities in a
+      narrower selection; a table cell's link with no block path; a span after a two-byte character in
+      UTF-16 units; links on two lines not alike; `sourceEmpty` of a corpus that loaded nothing).
+- [x] Through `@nielspeter/eess-md`'s entry, after a testing review:
+      `packages/md/tests/links-select-tables.test.ts` (key order and absent keys as the whole view;
+      a span after an astral character; each link owning its parts; alike links declined and only
+      they; a join over an empty corpus red; one `selectTables` request and no `select`).
+- [x] Sabotaged by hand on this branch, each red: identity by a row's place (engine); `sourceEmpty`
+      written `false` (engine); `sourceEmpty` dropped (host); no link alike (host); a section path
+      shared between links (host).
 - [x] Every selected link of this repository's 9,640 equal to eess-md 0.19.0's, compared whole; eess-md's
-      suite (1,267 tests) passes.
+      suite passes.
 - [x] The time and the answer's size before and after (above).
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 

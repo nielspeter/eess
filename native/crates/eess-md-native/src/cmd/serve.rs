@@ -709,8 +709,7 @@ mod tests {
                 row[0].as_u64().unwrap(),
             ));
         }
-        let mut ids = seen.clone();
-        ids.dedup();
+        let ids: std::collections::HashSet<&(String, u64)> = seen.iter().collect();
         assert_eq!(ids.len(), seen.len(), "each row its own identity: {seen:?}");
         assert_eq!(docs.len(), 2, "each document once");
         let texts: Vec<&Value> = out["blocks"].as_array().unwrap().iter().collect();
@@ -742,6 +741,84 @@ mod tests {
         assert!(
             counted.values().any(|&n| n > 1),
             "the fixture has alike links"
+        );
+    }
+
+    /// Bug 0709: a row's identity is its document's place in the corpus and its own among that
+    /// document's links, the same in a narrower selection, where neither the row's place nor the
+    /// document's place in the answer's table is; a link in a table cell has no block path; a span
+    /// after a two-byte character is counted in UTF-16 units; links on two lines are not alike.
+    #[test]
+    fn a_rows_identity_is_the_same_in_a_narrower_selection() {
+        let a = "# A\n\né [x](b.md) [y](b.md)\n\n[r][ref]\n[r][ref]\n\n[ref]: b.md\n";
+        let b = "# B\n\n## Part\n\n[a](a.md) [c](a.md#x)\n\n| x |\n|---|\n| [t](a.md) |\n";
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        two_documents(&mut link, a, b);
+        let mut ask = |chain: Value| {
+            link.answer(
+                &json!({ "op": "judge", "kind": "selectTables", "plan": { "chain": chain } }),
+            )
+        };
+        let ids = |answer: &Value| -> Vec<(u64, String, u64)> {
+            let out = &answer["output"];
+            out["rows"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{answer}"))
+                .iter()
+                .map(|row| {
+                    let doc = &out["docs"][usize::try_from(row[1].as_u64().unwrap()).unwrap()];
+                    (
+                        doc[0].as_u64().unwrap(),
+                        doc[1].as_str().unwrap().to_string(),
+                        row[0].as_u64().unwrap(),
+                    )
+                })
+                .collect()
+        };
+        let id = |d: u64, rel: &str, o: u64| (d, rel.to_string(), o);
+        let whole = ask(json!([{ "name": "links", "args": [{ "corpus": "c1" }] }]));
+        assert_eq!(
+            ids(&whole),
+            vec![
+                id(0, "a.md", 0),
+                id(0, "a.md", 1),
+                id(0, "a.md", 2),
+                id(0, "a.md", 3),
+                id(1, "b.md", 0),
+                id(1, "b.md", 1),
+                id(1, "b.md", 2)
+            ]
+        );
+        let part = ask(json!([{ "name": "links", "args": [{ "corpus": "c1" }] },
+            { "name": "that", "args": [] }, { "name": "areInSection", "args": ["Part"] }]));
+        assert_eq!(
+            ids(&part),
+            vec![id(1, "b.md", 0), id(1, "b.md", 1), id(1, "b.md", 2)]
+        );
+        let out = &whole["output"];
+        assert_eq!(
+            out["rows"][6][9],
+            Value::Null,
+            "a table cell's link: no block path"
+        );
+        assert_eq!(out["sourceEmpty"], json!(false));
+        assert_eq!(
+            out["rows"][0][6],
+            json!(11),
+            "after `é`, 2 bytes and 1 UTF-16 unit"
+        );
+        assert_eq!(out["alike"], json!([]), "[r][ref] on two lines: not alike");
+        let none = link.answer(&json!({ "op": "corpus", "id": "c2", "root": "/nowhere",
+            "documents": [], "fileIndex": [], "roots": [], "ignore": [], "texts": {} }));
+        assert_eq!(none["ok"], true, "{none}");
+        let empty = link.answer(
+            &json!({ "op": "judge", "kind": "selectTables", "plan": { "chain": [
+            { "name": "links", "args": [{ "corpus": "c2" }] }] } }),
+        );
+        assert_eq!(
+            empty["output"]["sourceEmpty"],
+            json!(true),
+            "a corpus that loaded nothing: {empty}"
         );
     }
 
