@@ -21,6 +21,7 @@ use eess_kernel::session::Session;
 use serde_json::{Map, Value, json};
 
 use crate::glob_eval as g;
+pub use files::{HeldFile, HeldFiles, WEIGHT_PER_FILE, WEIGHT_PER_TEXT_BYTE, weight_of};
 
 /// The answer to one call.
 #[derive(Debug, PartialEq)]
@@ -275,7 +276,7 @@ impl Called {
 }
 
 /// One call of `function` with `args`, in the run `run` (its working directory): its
-/// value read as a [`Value`] ([`Called::read`]).
+/// value read as a [`Value`] ([`Called::read`]). A node argument sends its file's text with it.
 pub fn answer(
     function: &str,
     args: &[Value],
@@ -291,7 +292,20 @@ pub fn answer_written(
     args: &[Value],
     run: &eess_kernel::Invocation,
 ) -> Result<Called, String> {
+    answer_held(function, args, run, None)
+}
+
+/// [`answer_written`], a node argument that names its file by the version a handle keeps
+/// (`{"$node": {"held"}}`, bug 0703) read from `files`, the files that handle keeps
+/// ([`HeldFiles::receive`] took in what the call sent first).
+pub fn answer_held(
+    function: &str,
+    args: &[Value],
+    run: &eess_kernel::Invocation,
+    files: Option<&HeldFiles>,
+) -> Result<Called, String> {
     let value = |v: Value| Ok(Called::Value(v, String::new()));
+    let held = |i: usize| Held::of_in(arg(args, i), files);
     match function {
         "withBaseline" => with_baseline(args, &run.cwd),
         "Baseline.isKnown" | "Baseline.hasEntry" => known(function, args, false),
@@ -304,7 +318,7 @@ pub fn answer_written(
         "attributeToRuleFile" | "ruleFileFailure" | "failureOrViolations" => {
             rule_file(function, args)
         }
-        "buildFingerprint" => value(build_fingerprint(&Held::of(arg(args, 0))?)?),
+        "buildFingerprint" => value(build_fingerprint(&held(0)?)?),
         "computeSimilarity" => {
             let ((a, _), (b, _)) = (fingerprint(arg(args, 0))?, fingerprint(arg(args, 1))?);
             value(json!(crate::smells::compute_similarity(&a, &b)))
@@ -319,28 +333,28 @@ pub fn answer_written(
             if absent(arg(args, 0)) {
                 return value(json!(1));
             }
-            value(json!(cyclomatic_complexity(&Held::of(arg(args, 0))?)?))
+            value(json!(cyclomatic_complexity(&held(0)?)?))
         }
-        "linesOfCode" => value(json!(lines_of_code(&Held::of(arg(args, 0))?))),
-        "getElementName" => value(json!(Held::of(arg(args, 0))?.element_name()?)),
+        "linesOfCode" => value(json!(lines_of_code(&held(0)?))),
+        "getElementName" => value(json!(held(0)?.element_name()?)),
         // `createViolation(node, message, context)`'s reading: the node's name and the code frame
         // at its line (`getStartLineNumber()`, which the host reads off the caller's node).
         "createViolation" => {
-            let held = Held::of(arg(args, 0))?;
+            let held = held(0)?;
             let line = arg(args, 1)
                 .as_u64()
                 .and_then(|l| u32::try_from(l).ok())
                 .ok_or_else(|| format!("{function}: a line that is not a number"))?;
             value(json!({
                 "element": held.element_name()?,
-                "codeFrame": eess_kernel::code_frame::generate_code_frame(&held.text, line, 3),
+                "codeFrame": held.file.code_frame(line, 3),
             }))
         }
         "diskSet" => disk_set(args, &crate::vacuity::DiskSet::of(text(function, args, 0)?)),
         "emptyProjectAdvice" => value(json!(crate::eval::empty_project_advice(text(
             function, args, 0
         )?))),
-        "extractCallbacks" => value(extract_callbacks(&Held::of(arg(args, 0))?)?),
+        "extractCallbacks" => value(extract_callbacks(&held(0)?)?),
         "collectObjectLiteralFunctions" => object_literal_functions(args),
         "collectFunctions" => models::collect_functions(args),
         "collectJsxElements" => models::collect_jsx_elements(args),
@@ -374,8 +388,8 @@ fn object_literal_functions(args: &[Value]) -> Result<Called, String> {
     let held = Held::of(arg(args, 0))?;
     let options = arg(args, 1);
     let found = crate::element_at::object_literal_functions(
-        &held.file,
-        &held.text,
+        &held.file.path,
+        &held.file.text,
         &held.kind,
         (held.byte(held.start)?, held.byte(held.end)?),
         options["includeAccessors"].as_bool().unwrap_or(false),
@@ -699,7 +713,7 @@ fn build_fingerprint(held: &Held) -> Result<Value, String> {
         // A function's body in a file the walk does not rebuild: the body's own rebuild.
         Err(why) if held.kind == "Block" => {
             let span = (held.byte(held.start)?, held.byte(held.end)?);
-            let built = crate::smells::build_fingerprint(&held.file, &held.text, span)
+            let built = crate::smells::build_fingerprint(&held.file.path, &held.file.text, span)
                 .map_err(|e| format!("{why}; {e}"))?;
             return Ok(json!({
                 "kinds": built.kinds,
@@ -713,7 +727,7 @@ fn build_fingerprint(held: &Held) -> Result<Value, String> {
     };
     let (mut kinds, mut texts, mut calls) = (Vec::new(), Vec::new(), Vec::new());
     let mut distinct: std::collections::HashSet<&str> = Default::default();
-    for j in descendants(&tree, root) {
+    for j in descendants(tree, root) {
         let kind = tree.nodes[j].kind;
         kinds.push(
             crate::syntax_kinds::number(kind)
@@ -748,10 +762,11 @@ fn build_fingerprint(held: &Held) -> Result<Value, String> {
 
 /// A ts-morph node the caller holds, as the host sends it: `{"$node": {"file", "text", "kind",
 /// "start", "end"}}`, `text` its source file's full text, `kind` the node's `getKindName()`,
-/// `start` and `end` its `getStart()` and `getEnd()` (UTF-16 offsets, as JavaScript counts).
+/// `start` and `end` its `getStart()` and `getEnd()` (UTF-16 offsets, as JavaScript counts); or,
+/// in place of `text`, `"held"`: the file as the handle keeps it, read once for every call about
+/// its nodes (bug 0703, [`files`]).
 struct Held {
-    file: String,
-    text: String,
+    file: std::sync::Arc<HeldFile>,
     kind: String,
     start: u64,
     end: u64,
@@ -759,13 +774,17 @@ struct Held {
 
 impl Held {
     fn of(v: &Value) -> Result<Held, String> {
+        Held::of_in(v, None)
+    }
+
+    /// The node `v`, its file the one `files` keeps where the node names one ([`files::file_of`]).
+    fn of_in(v: &Value, files: Option<&HeldFiles>) -> Result<Held, String> {
         let n = v
             .get("$node")
             .ok_or("an argument that is not a ts-morph node")?;
         let num = |k: &str| n[k].as_u64().ok_or_else(|| format!("a node with no {k}"));
         Ok(Held {
-            file: n["file"].as_str().ok_or("a node with no file")?.to_string(),
-            text: n["text"].as_str().ok_or("a node with no text")?.to_string(),
+            file: files::file_of(n, files)?,
             kind: n["kind"].as_str().ok_or("a node with no kind")?.to_string(),
             start: num("start")?,
             end: num("end")?,
@@ -774,24 +793,14 @@ impl Held {
 
     /// The UTF-16 offset `at` as a byte offset in the text.
     fn byte(&self, at: u64) -> Result<u32, String> {
-        let mut units = 0u64;
-        for (i, ch) in self.text.char_indices() {
-            if units == at {
-                return u32::try_from(i).map_err(|e| e.to_string());
-            }
-            units += ch.len_utf16() as u64;
-        }
-        if units == at {
-            return u32::try_from(self.text.len()).map_err(|e| e.to_string());
-        }
-        Err(format!("the offset {at} is not a place in {}", self.file))
+        self.file
+            .byte(at)
+            .ok_or_else(|| format!("the offset {at} is not a place in {}", self.file.path))
     }
 
     /// A byte offset of the text in UTF-16 units, as JavaScript counts.
     fn utf16(&self, byte: u32) -> u64 {
-        self.text
-            .get(..byte as usize)
-            .map_or(0, |s| s.encode_utf16().count() as u64)
+        self.file.units(byte)
     }
 
     /// A node of this file as the host finds it in the caller's tree: its kind, its span (UTF-16)
@@ -806,35 +815,23 @@ impl Held {
 
     /// The line a UTF-16 offset is on, as `lineAt` counts: one more than the line breaks before it.
     fn line_at(&self, at: u64) -> u32 {
-        let mut units = 0u64;
-        let mut line = 1u32;
-        for ch in self.text.chars() {
-            if units >= at {
-                break;
-            }
-            if ch == '\n' {
-                line += 1;
-            }
-            units += ch.len_utf16() as u64;
-        }
-        line
+        self.file.line_at(at)
     }
 
     /// `getElementName(node)`: its own name, else the declarations around it, else its kind (the
     /// kind's name as the caller's ts-morph gave it).
     ///
-    /// Read off the file's syntax tree (`element_at`), which reads a file whole; a node of a kind
-    /// it does not find, off the file's walk (`ts_kinds`), which declines a file it does not
-    /// rebuild.
+    /// Read off the file's syntax tree (`element_at`), the names of the file's nodes of the kind
+    /// read once for the file; a node of a kind it does not find, off the file's walk
+    /// (`ts_kinds`), which declines a file it does not rebuild.
     fn element_name(&self) -> Result<String, String> {
         // A source file has no name of its own and nothing around it: its kind.
         if self.kind == "SourceFile" {
             return Ok(self.kind.clone());
         }
         let (start, end) = (self.byte(self.start)?, self.byte(self.end)?);
-        if let Ok(name) =
-            crate::element_at::element_name(&self.file, &self.text, &self.kind, start, end)
-        {
+        let names = self.file.names(&self.kind);
+        if let Ok(name) = crate::element_at::name_in(&names, &self.kind, start, end) {
             return Ok(name);
         }
         let (tree, i) = self.located()?;
@@ -844,23 +841,16 @@ impl Held {
     }
 
     /// The file's walk, and the node in it: the first of the node's kind with its span.
-    fn located(&self) -> Result<(crate::ts_kinds::Tree, usize), String> {
-        let tree = crate::ts_kinds::file_tree(&self.file, &self.text)
-            .map_err(|why| format!("{}: {why}", self.file))?;
+    fn located(&self) -> Result<(&crate::ts_kinds::Tree, usize), String> {
+        let tree = self.file.tree()?;
         let (start, end) = (self.byte(self.start)?, self.byte(self.end)?);
-        let at = tree
-            .nodes
-            .iter()
-            .position(|n| {
-                n.start == start
-                    && n.end == end
-                    && crate::syntax_kinds::number(n.kind)
-                        == crate::syntax_kinds::number(&self.kind)
-            })
+        let at = self
+            .file
+            .place(tree, (start, end), &self.kind)
             .ok_or_else(|| {
                 format!(
                     "no node of kind {} at {start}..{end} of {} in this engine's walk",
-                    self.kind, self.file
+                    self.kind, self.file.path
                 )
             })?;
         Ok((tree, at))
@@ -903,7 +893,7 @@ fn extract_callbacks(held: &Held) -> Result<Value, String> {
         }
     }
     let allocator = Allocator::default();
-    let parsed = crate::reader::json::parse(&allocator, &held.text, &held.file);
+    let parsed = crate::reader::json::parse(&allocator, &held.file.text, &held.file.path);
     let mut read = Read {
         span: (held.byte(held.start)?, held.byte(held.end)?),
         held,
@@ -911,7 +901,7 @@ fn extract_callbacks(held: &Held) -> Result<Value, String> {
     };
     read.visit_program(&parsed.program);
     read.out
-        .ok_or_else(|| format!("no call at the node's span in {}", held.file))?
+        .ok_or_else(|| format!("no call at the node's span in {}", held.file.path))?
         .map(Value::Array)
 }
 
@@ -932,8 +922,6 @@ fn callbacks_of<'e, 'a: 'e>(
     use oxc_ast::ast::Expression;
     use oxc_span::GetSpan;
     let (mut plain, mut behind) = (Vec::new(), Vec::new());
-    // The file's walk, read once and only for a literal's functions (whose wrappers sit inside it).
-    let mut walk: Option<crate::ts_kinds::Tree> = None;
     for (index, argument) in (0u32..).zip(arguments) {
         let Some(raw) = argument else {
             continue;
@@ -953,8 +941,8 @@ fn callbacks_of<'e, 'a: 'e>(
                 vec![("FunctionExpression", f.span.start, f.span.end, None)]
             }
             Expression::ObjectExpression(object) => crate::element_at::object_literal_functions(
-                &held.file,
-                &held.text,
+                &held.file.path,
+                &held.file.text,
                 "ObjectLiteralExpression",
                 (object.span.start, object.span.end),
                 false,
@@ -969,18 +957,16 @@ fn callbacks_of<'e, 'a: 'e>(
         for (kind, start, end, keys) in found {
             // `reachedThroughAWrapper`: a wrapper on the way from the function up to the argument,
             // which for a literal's function may sit around a property's value inside it.
+            // The file's walk, read once and only for a literal's functions (whose wrappers sit
+            // inside it).
             let wrapped = through
-                || (keys.is_some() && {
-                    if walk.is_none() {
-                        walk = Some(
-                            crate::ts_kinds::file_tree(&held.file, &held.text)
-                                .map_err(|why| format!("{}: {why}", held.file))?,
-                        );
-                    }
-                    walk.as_ref().is_some_and(|t| {
-                        wrapper_between(t, kind, (start, end), (raw_span.start, raw_span.end))
-                    })
-                });
+                || (keys.is_some()
+                    && wrapper_between(
+                        held.file.tree()?,
+                        kind,
+                        (start, end),
+                        (raw_span.start, raw_span.end),
+                    ));
             let name = match &keys {
                 Some(path) => Some(crate::functions::key_path_name(path)),
                 None => own.clone(),
@@ -1054,7 +1040,7 @@ fn cyclomatic_complexity(held: &Held) -> Result<u32, String> {
         Err(why) => return decisions_below(held).ok_or(why),
     };
     let mut complexity = 1u32;
-    for j in descendants(&tree, root) {
+    for j in descendants(tree, root) {
         let node = &tree.nodes[j];
         // An operator counts for the binary expression it is the token of, which is a descendant
         // too: not for the node asked about itself.
@@ -1075,11 +1061,7 @@ fn cyclomatic_complexity(held: &Held) -> Result<u32, String> {
 /// own span is the node itself where the node is a decision (not its descendant), else one below it.
 fn decisions_below(held: &Held) -> Option<u32> {
     let (start, end) = (held.byte(held.start).ok()?, held.byte(held.end).ok()?);
-    let facts = crate::reader::read_held(
-        &held.file,
-        held.text.clone(),
-        &crate::reader::Matchers::none(),
-    );
+    let facts = held.file.facts();
     let itself = DECISIONS.contains(&held.kind.as_str()) || held.kind == "BinaryExpression";
     let below = facts
         .decisions
@@ -1091,11 +1073,7 @@ fn decisions_below(held: &Held) -> Option<u32> {
 
 /// `linesOfCode(node)`: the lines between its first and last that hold code of its file.
 fn lines_of_code(held: &Held) -> u32 {
-    let facts = crate::reader::read_held(
-        &held.file,
-        held.text.clone(),
-        &crate::reader::Matchers::none(),
-    );
+    let facts = held.file.facts();
     let first = held.line_at(held.start);
     let last = held.line_at(held.start.max(held.end.saturating_sub(1)));
     crate::eval::code_lines_between(&facts.code_lines, first, last)
@@ -1218,6 +1196,7 @@ pub fn line(called: Called) -> (String, String) {
 }
 
 mod adapters;
+mod files;
 mod models;
 mod reads;
 

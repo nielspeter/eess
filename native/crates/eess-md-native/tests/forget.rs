@@ -2,10 +2,9 @@
 //! every text on `clearRegisteredCaches`: a corpus loaded after `forget()` shares no parse with one
 //! loaded before, while the one loaded before is still held for its host. One test in its own
 //! program, since the parse count and the store are the process's.
-use std::collections::HashMap;
 use std::sync::Arc;
 
-use eess_md_native::cmd::loaded::{forget, load, loaded, prose, release};
+use eess_md_native::cmd::loaded::{KeptParses, forget, load, loaded, prose, release};
 use eess_md_native::link_rule::document_parses;
 use serde_json::{Value, json};
 
@@ -20,7 +19,7 @@ fn loaded_now(text: &str) -> (Option<u64>, u64) {
     let answer = load(
         &corpus(text),
         &eess_kernel::Invocation::default(),
-        &mut HashMap::new(),
+        &mut KeptParses::new(),
     );
     (answer["ticket"].as_u64(), document_parses() - before)
 }
@@ -53,7 +52,7 @@ fn a_cleared_cache_makes_the_next_load_parse_again() {
     let before = document_parses();
     let p = prose(
         &json!({ "op": "prose", "text": text, "want": "closed-fences" }),
-        &mut HashMap::new(),
+        &mut KeptParses::new(),
     );
     assert_eq!(p["value"], "# F\n\n\n\n\n");
     assert_eq!(document_parses() - before, 0);

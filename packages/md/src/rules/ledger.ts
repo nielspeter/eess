@@ -1,6 +1,9 @@
 import { type PresetReportOptions } from '@nielspeter/eess'
 // ADR-022: a preset is built from the md root's public blocks, as an adopter's rule is.
 import type { ArchViolation, Corpus, MdDocument, TaskItemOptions } from '../index.js'
+// The root itself, loaded: it registers the engine's call (`native-collect.ts`), which `findState`
+// asks; a caller that imports this subpath alone loads nothing else (bug 0711).
+import '../index.js'
 import { findState as findState$, ledgerStatsOf } from '../native-functions.js'
 // The seam's recorder (ADR-025 clause 2, finding 5495): each function records its own call where it
 // is defined, as the kernel's exported functions record theirs, however it is imported.

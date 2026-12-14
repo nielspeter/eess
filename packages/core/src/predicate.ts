@@ -19,7 +19,13 @@ export interface Undecided {
 export interface Predicate<T> {
   /** Human-readable description for violation messages, e.g. "have name matching /^parse/" */
   readonly description: string
-  /** Returns true if the element matches this predicate. */
+  /**
+   * Returns true if the element matches this predicate.
+   *
+   * A dialect whose engine judges its own predicates may answer only the elements it can name, and
+   * refuses any other by name, saying what to write instead (`.that().satisfy(p)` in a rule); its
+   * documentation says which elements those are (bug 0696).
+   */
   test(element: T): boolean
   /**
    * The path globs this predicate matches against, if any.

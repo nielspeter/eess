@@ -821,9 +821,58 @@ fn line_fragment(fragment: &str) -> Option<[Option<f64>; 4]> {
     })
 }
 
-fn judge_line(fragment: &str, text: &str) -> Option<Frag> {
+/// What a line fragment (`#L5`, `#L5C3-L7`) is judged against: how many lines a text has
+/// ([`links::line_count`]) and each one's length in UTF-16 code units, its `\r` aside.
+trait Lines {
+    fn count(&self) -> usize;
+    fn length(&self, index: usize) -> usize;
+}
+
+/// One line of `text`'s split on `\n`, its `\r` aside, in UTF-16 code units.
+fn utf16_line_length(line: &str) -> usize {
+    line.strip_suffix('\r')
+        .unwrap_or(line)
+        .encode_utf16()
+        .count()
+}
+
+impl Lines for str {
+    fn count(&self) -> usize {
+        links::line_count(self)
+    }
+    fn length(&self, index: usize) -> usize {
+        utf16_line_length(self.split('\n').nth(index).unwrap_or(""))
+    }
+}
+
+/// A text's [`Lines`], kept without the text (bug 0712): a Markdown file outside the corpus is kept
+/// for its line fragments as one number a line.
+pub struct LineLengths(Box<[usize]>);
+
+impl LineLengths {
+    fn of(text: &str) -> LineLengths {
+        let count = links::line_count(text);
+        LineLengths(
+            text.split('\n')
+                .take(count)
+                .map(utf16_line_length)
+                .collect(),
+        )
+    }
+}
+
+impl Lines for LineLengths {
+    fn count(&self) -> usize {
+        self.0.len()
+    }
+    fn length(&self, index: usize) -> usize {
+        self.0.get(index).copied().unwrap_or(0)
+    }
+}
+
+fn judge_line(fragment: &str, text: &(impl Lines + ?Sized)) -> Option<Frag> {
     let [l1, c1, l2, c2] = line_fragment(fragment)?;
-    let lines = links::line_count(text);
+    let lines = text.count();
     let mut points = vec![(l1.unwrap_or(0.0), c1)];
     if let Some(l2) = l2 {
         points.push((l2, c2));
@@ -837,12 +886,7 @@ fn judge_line(fragment: &str, text: &str) -> Option<Frag> {
                 column: None,
             });
         }
-        let source = text.split('\n').nth(line as usize - 1).unwrap_or("");
-        let length = source
-            .strip_suffix('\r')
-            .unwrap_or(source)
-            .encode_utf16()
-            .count();
+        let length = text.length(line as usize - 1);
         if let Some(column) = column
             && (column < 1.0 || column > length.max(1) as f64)
         {
@@ -960,6 +1004,8 @@ pub struct Corpus<'a> {
     anchors: RefCell<HashMap<(Rule, String), Arc<AnchorSet>>>,
     /// The anchor sets the held corpus keeps of its loaded documents for every judgement of it.
     kept_sets: Option<&'a KeptAnchorSets>,
+    /// How the held corpus stamps a file outside it, to keep its reading ([`KeptAnchorSets`]).
+    stamps: Option<Box<Stamps<'a>>>,
     /// What eess-md's corpus internals hold (`corpus-internals.ts`): where a file's text is read
     /// (`readCorpusFile`: a text corpus's map, else the disk), and the corpus's `roots` and
     /// `ignore` matchers. Absent, the disk under `root` and the gate's root reader are used.
@@ -973,10 +1019,27 @@ pub struct Corpus<'a> {
 /// judgement of it, as stock kept them (`anchors.ts`' cache by rule and document; bug 0700: building a
 /// document's set again for every call that resolved a link into it cost up to 1.6 ms a call). Only
 /// eess-md's own rules: [`Rule::Host`] names a caller's rule of one judgement.
+///
+/// It keeps too each Markdown file outside the corpus a resolution read, by its path and the
+/// [`Stamp`] it had (bug 0712: read and parsed again for every call that resolved a link into it, up
+/// to 5 ms a call), as stock kept it once per corpus (`unloadedDocument`); unlike stock, a file whose
+/// stamp changed is read again, as 1.0 reads it (bug 0698's "follows the file"). Its anchor sets are
+/// kept in its reading ([`Outside`]), so they go with it and are never paired with another.
 #[derive(Default)]
-pub struct KeptAnchorSets(std::sync::Mutex<HashMap<(Rule, String), Arc<AnchorSet>>>);
+pub struct KeptAnchorSets {
+    sets: SetStore,
+    outside: std::sync::Mutex<HashMap<String, KeptOutside>>,
+}
 
-impl KeptAnchorSets {
+/// A file outside the corpus as it was read: its stamp then, and its reading (`None`: unreadable).
+type KeptOutside = (Stamp, Option<Arc<Outside>>);
+
+/// Anchor sets kept for every judgement of a held corpus, by anchor rule and path, behind a lock (a
+/// poisoned lock keeps nothing, and the set is built again).
+#[derive(Default)]
+struct SetStore(std::sync::Mutex<HashMap<(Rule, String), Arc<AnchorSet>>>);
+
+impl SetStore {
     fn get(&self, key: &(Rule, String)) -> Option<Arc<AnchorSet>> {
         self.0.lock().ok()?.get(key).cloned()
     }
@@ -987,6 +1050,101 @@ impl KeptAnchorSets {
         }
     }
 }
+
+impl KeptAnchorSets {
+    /// The file outside the corpus at `path` as it was read with `stamp`, or `read` of it now, kept
+    /// in place of a reading with another stamp; `None` where it cannot be read.
+    fn outside(
+        &self,
+        path: &str,
+        stamp: Stamp,
+        read: impl FnOnce() -> Option<Arc<Outside>>,
+    ) -> Option<Arc<Outside>> {
+        if let Ok(kept) = self.outside.lock()
+            && let Some((was, reading)) = kept.get(path)
+            && *was == stamp
+        {
+            return reading.clone();
+        }
+        let reading = read();
+        if let Ok(mut kept) = self.outside.lock() {
+            kept.insert(path.to_string(), (stamp, reading.clone()));
+        }
+        reading
+    }
+}
+
+/// What a resolution reads of a Markdown file outside the corpus (bug 0712): its lines, for a line
+/// fragment, what its anchors are made of, and the anchor sets built of it, which go with it.
+pub struct Outside {
+    lines: LineLengths,
+    source: Arc<AnchorSource>,
+    sets: SetStore,
+}
+
+impl Outside {
+    fn of(doc: &Doc) -> Outside {
+        Outside {
+            lines: LineLengths::of(&doc.text),
+            source: Arc::new(anchor_source(doc)),
+            sets: SetStore::default(),
+        }
+    }
+}
+
+/// What a file outside the corpus was when it was read, as a held corpus keeps its reading (bug
+/// 0712): a text corpus's file never changes; a file on disk is the same while its length, its time
+/// of modification, its time of change (which no caller can set back: a write, a `chmod`, a rename
+/// each move it), its inode and its device are, as git's index stamps a file. Off Unix there is no
+/// time of change, inode or device: the length and the time of modification alone.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Stamp {
+    Text,
+    Disk {
+        len: u64,
+        modified: std::time::SystemTime,
+        changed: (i64, i64),
+        inode: u64,
+        device: u64,
+    },
+}
+
+/// How recently a file may have changed and still be kept: a change within the clock's grain of the
+/// time it was read would leave its stamp as it was (git's "racily clean" entries); 2 s is the
+/// coarsest grain a file system in use keeps (FAT).
+const RACY: std::time::Duration = std::time::Duration::from_secs(2);
+
+impl Stamp {
+    /// The stamp of the file at `path` on disk; `None`, so not kept, where it cannot be read or was
+    /// modified or changed less than [`RACY`] ago.
+    pub fn of(path: &Path) -> Option<Stamp> {
+        let meta = std::fs::metadata(path).ok()?;
+        let modified = meta.modified().ok()?;
+        #[cfg(unix)]
+        let (changed, inode, device) = {
+            use std::os::unix::fs::MetadataExt;
+            ((meta.ctime(), meta.ctime_nsec()), meta.ino(), meta.dev())
+        };
+        #[cfg(not(unix))]
+        let (changed, inode, device) = ((0, 0), 0, 0);
+        let changed_at = u64::try_from(changed.0).ok().and_then(|secs| {
+            let nanos = u32::try_from(changed.1).unwrap_or(0);
+            std::time::UNIX_EPOCH.checked_add(std::time::Duration::new(secs, nanos))
+        });
+        let latest = changed_at.map_or(modified, |at| at.max(modified));
+        let age = std::time::SystemTime::now().duration_since(latest).ok()?;
+        (age >= RACY).then_some(Stamp::Disk {
+            len: meta.len(),
+            modified,
+            changed,
+            inode,
+            device,
+        })
+    }
+}
+
+/// How a held corpus stamps a file outside it ([`Stamp`]).
+pub type Stamps<'a> = dyn Fn(&str) -> Option<Stamp> + 'a;
 
 thread_local! {
     /// How many anchor sets this thread's resolvers built (bug 0700: stock built one per anchor
@@ -1203,6 +1361,7 @@ impl<'a> Corpus<'a> {
             read_outside: std::cell::Cell::new(false),
             anchors: RefCell::new(HashMap::new()),
             kept_sets: None,
+            stamps: None,
             internals: None,
             sources: None,
         }
@@ -1217,6 +1376,12 @@ impl<'a> Corpus<'a> {
     /// The corpus with the anchor sets its holder keeps ([`KeptAnchorSets`]).
     pub fn with_kept_anchor_sets(mut self, kept: &'a KeptAnchorSets) -> Corpus<'a> {
         self.kept_sets = Some(kept);
+        self
+    }
+
+    /// The corpus with the stamps of the files outside it, by which its holder keeps their readings.
+    pub fn with_stamps(mut self, stamps: Box<Stamps<'a>>) -> Corpus<'a> {
+        self.stamps = Some(stamps);
         self
     }
 
@@ -1257,30 +1422,42 @@ impl<'a> Corpus<'a> {
     }
 
     fn anchors(&self, doc: &Doc, rule: Rule) -> Arc<AnchorSet> {
-        let key = (rule, doc.rel.clone());
+        let loaded = self.is_document(&doc.rel);
+        // A loaded document's set is the held corpus's to keep; a file read from disk and not kept
+        // may change.
+        let store = self.kept_sets.filter(|_| loaded).map(|kept| &kept.sets);
+        self.anchor_set(&doc.rel, rule, store, || {
+            self.sources
+                .as_ref()
+                .filter(|_| loaded)
+                .and_then(|sources| sources(&doc.rel))
+                .unwrap_or_else(|| Arc::new(anchor_source(doc)))
+        })
+    }
+
+    /// The anchor set of the file at `rel` under `rule`, built of `source` once; `store`: where the
+    /// held corpus keeps it for every judgement of it (its own, for a loaded document; a kept
+    /// reading's, for a file outside the corpus).
+    fn anchor_set(
+        &self,
+        rel: &str,
+        rule: Rule,
+        store: Option<&SetStore>,
+        source: impl FnOnce() -> Arc<AnchorSource>,
+    ) -> Arc<AnchorSet> {
+        let key = (rule, rel.to_string());
         if let Some(known) = self.anchors.borrow().get(&key) {
             return known.clone();
         }
-        // A loaded document's set, under a rule of eess-md's own, is the held corpus's to keep: the
-        // same for every judgement of it. A caller's rule names a rule of this judgement only, and a
-        // file read from disk may change.
-        let keep = self
-            .kept_sets
-            .filter(|_| !matches!(rule, Rule::Host(_)) && self.is_document(&doc.rel));
+        // A set under a rule of eess-md's own is kept: the same for every judgement. A caller's rule
+        // names a rule of this judgement only.
+        let keep = store.filter(|_| !matches!(rule, Rule::Host(_)));
         if let Some(known) = keep.and_then(|kept| kept.get(&key)) {
             self.anchors.borrow_mut().insert(key, Arc::clone(&known));
             return known;
         }
-        let kept = self
-            .sources
-            .as_ref()
-            .filter(|_| self.is_document(&doc.rel))
-            .and_then(|sources| sources(&doc.rel));
         ANCHOR_SETS_BUILT.with(|n| n.set(n.get() + 1));
-        let built = Arc::new(match kept {
-            Some(source) => anchors_of(&source, &doc.rel, rule),
-            None => anchors_of(&anchor_source(doc), &doc.rel, rule),
-        });
+        let built = Arc::new(anchors_of(&source(), rel, rule));
         if let Some(kept) = keep {
             kept.keep(key.clone(), &built);
         }
@@ -1289,18 +1466,37 @@ impl<'a> Corpus<'a> {
     }
 
     fn verdict_on(&self, doc: Option<&Doc>, url: &str, options: &Options) -> Option<Frag> {
-        let fragment = fragment_of(url)?;
         let doc = doc?;
+        self.verdict_in(&*doc.text, url, options, || self.anchors(doc, options.rule))
+    }
+
+    /// The fragment's verdict on a file of `lines` whose anchors are `anchors`.
+    fn verdict_in(
+        &self,
+        lines: &(impl Lines + ?Sized),
+        url: &str,
+        options: &Options,
+        anchors: impl FnOnce() -> Arc<AnchorSet>,
+    ) -> Option<Frag> {
+        let fragment = fragment_of(url)?;
         if plain_source(url)
-            && let Some(line) = judge_line(fragment, &doc.text)
+            && let Some(line) = judge_line(fragment, lines)
         {
             return Some(line);
         }
-        Some(judge_fragment(
-            fragment,
-            &self.anchors(doc, options.rule),
-            options.rule,
-        ))
+        Some(judge_fragment(fragment, &anchors(), options.rule))
+    }
+
+    /// The reading of the Markdown file outside the corpus at `path` its holder keeps, read now
+    /// where it keeps none of it as it is (bug 0712); `None` where the corpus keeps no such
+    /// readings, or the file cannot be stamped. Its answer still reads outside the corpus.
+    fn kept_outside(&self, path: &str) -> Option<Option<Arc<Outside>>> {
+        let kept = self.kept_sets?;
+        let stamp = self.stamps.as_ref()?(path)?;
+        Some(kept.outside(path, stamp, || {
+            self.unloaded_document(path)
+                .map(|doc| Arc::new(Outside::of(&doc)))
+        }))
     }
 
     fn unloaded_document(&self, path: &str) -> Option<Rc<Doc>> {
@@ -1363,6 +1559,15 @@ impl<'a> Corpus<'a> {
             return not_judged("ignored");
         }
         if path.ends_with(".md") {
+            if let Some(kept) = self.kept_outside(path) {
+                self.read_outside.set(true);
+                return match kept {
+                    None => not_judged("unreadable"),
+                    Some(o) => self.verdict_in(&o.lines, url, options, || {
+                        self.anchor_set(path, options.rule, Some(&o.sets), || Arc::clone(&o.source))
+                    }),
+                };
+            }
             return match self.unloaded_document(path) {
                 None => not_judged("unreadable"),
                 Some(doc) => self.verdict_on(Some(&doc), url, options),
@@ -1374,7 +1579,7 @@ impl<'a> Corpus<'a> {
         if text.contains('\u{0}') || text.contains('\u{fffd}') || text.starts_with("%PDF-") {
             return not_judged("not-text");
         }
-        match judge_line(fragment, &text) {
+        match judge_line(fragment, text.as_str()) {
             None => not_judged("not-markdown"),
             line => line,
         }
@@ -2173,5 +2378,105 @@ mod tests {
             alias_base("user-content-instal", "install", &[]),
             "user-content-instal"
         );
+    }
+
+    /// Bug 0712: the line lengths a kept file is judged by are the text's own, line for line: the
+    /// count, and each line's length in UTF-16 code units, its `\r` aside, past the last line too.
+    #[test]
+    fn kept_line_lengths_are_the_texts() {
+        use super::{LineLengths, Lines};
+        for text in [
+            "",
+            "a",
+            "a\n",
+            "a\r\nbb\r\n",
+            "ab\u{1F600}\n\nc",
+            "\n\n",
+            "x\r",
+            "é\u{1F600}\r\n# H\n",
+        ] {
+            let kept = LineLengths::of(text);
+            assert_eq!(kept.count(), text.count(), "{text:?}");
+            for i in 0..text.count() + 2 {
+                assert_eq!(kept.length(i), text.length(i), "{text:?} line {i}");
+            }
+        }
+    }
+
+    /// Bug 0712: a held corpus reads a Markdown file outside it once while the file is as it was (a
+    /// text corpus's file always is), however many resolutions reach it; each answer still reads
+    /// outside the corpus, so no host keeps it.
+    #[test]
+    fn a_held_corpus_reads_a_file_outside_it_once() {
+        use super::Frag;
+        use crate::link_rule::MdCorpus;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let files = vec![
+            (
+                "docs/a.md".to_string(),
+                "# A\n\n[o](../o/y.md#old)\n".to_string(),
+            ),
+            ("o/y.md".to_string(), "# Y\n\n## Old\n".to_string()),
+        ];
+        let options = crate::corpus_load::Options {
+            roots: Some(vec!["docs/**".to_string()]),
+            ..Default::default()
+        };
+        let loaded = crate::corpus_load::corpus_from_text(&files, None, &options).unwrap();
+        let reads = Arc::new(AtomicUsize::new(0));
+        let (texts, counted) = (files.clone(), Arc::clone(&reads));
+        let c = MdCorpus::new(
+            &loaded,
+            Box::new(move |rel: &str| {
+                counted.fetch_add(1, Ordering::Relaxed);
+                texts.iter().find(|(p, _)| p == rel).map(|(_, t)| t.clone())
+            }),
+        )
+        .unwrap()
+        .of_texts(true);
+        let root = Path::new(&loaded.root);
+        let before = reads.load(Ordering::Relaxed);
+        for _ in 0..3 {
+            let (target, vouched) =
+                c.resolver(root)
+                    .resolve_vouched("../o/y.md#old", "docs/a.md", &REPO_OPTS);
+            assert!(!vouched, "an answer read outside the corpus is vouched for");
+            assert!(matches!(
+                target,
+                Target::NotInCorpus {
+                    fragment: Some(Frag::Found),
+                    ..
+                }
+            ));
+        }
+        assert_eq!(reads.load(Ordering::Relaxed) - before, 1);
+    }
+
+    /// Bug 0712: a file modified or changed less than two seconds ago is not stamped, so not kept:
+    /// a second change within a coarse clock's grain would leave its stamp as it was. Its time of
+    /// change counts even when its time of modification is set far back; a file that cannot be read
+    /// is not stamped either.
+    #[test]
+    fn a_file_changed_less_than_two_seconds_ago_is_not_stamped() {
+        use super::Stamp;
+        let dir = std::env::temp_dir().join(format!("eess-stamp-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("y.md");
+        std::fs::write(&file, "# Y\n").unwrap();
+        assert_eq!(Stamp::of(&file), None, "just written");
+        let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(946_684_800);
+        std::fs::File::options()
+            .write(true)
+            .open(&file)
+            .unwrap()
+            .set_modified(old)
+            .unwrap();
+        assert_eq!(
+            Stamp::of(&file),
+            None,
+            "modified long ago, changed just now"
+        );
+        assert_eq!(Stamp::of(&dir.join("missing.md")), None, "missing");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

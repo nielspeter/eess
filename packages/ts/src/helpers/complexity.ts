@@ -1,6 +1,6 @@
 import type { Node } from 'ts-morph'
 import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
-import { nativeTsNumber, nodeArg } from '../native-call.js'
+import { nativeTsCallOn, nativeTsNumber } from '../native-call.js'
 
 /**
  * Cyclomatic complexity of a node: 1, and one for each decision (`if`, `?:`, a loop, `catch`,
@@ -9,13 +9,15 @@ import { nativeTsNumber, nodeArg } from '../native-call.js'
  */
 export function cyclomaticComplexity(body: Node | undefined): number {
   return nativeCalled('cyclomaticComplexity', '@nielspeter/eess-ts', nativePassed([body]), () => {
-    return nativeTsNumber('cyclomaticComplexity', [body === undefined ? null : nodeArg(body)])
+    return body === undefined
+      ? nativeTsNumber('cyclomaticComplexity', [null])
+      : Number(nativeTsCallOn('cyclomaticComplexity', body))
   })
 }
 
 /** How many lines of a node hold code: blank lines and comment-only lines left out. */
 export function linesOfCode(node: Node): number {
   return nativeCalled('linesOfCode', '@nielspeter/eess-ts', nativePassed([node]), () => {
-    return nativeTsNumber('linesOfCode', [nodeArg(node)])
+    return Number(nativeTsCallOn('linesOfCode', node))
   })
 }

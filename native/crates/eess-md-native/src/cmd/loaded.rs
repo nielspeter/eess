@@ -351,11 +351,7 @@ fn strings(v: &Value) -> Result<Vec<String>, String> {
 
 /// `load`: the documents read and parsed (a parse the link keeps, or a corpus loaded before holds,
 /// is shared, not made again; one made now is kept by the link too), held under a new ticket.
-pub fn load(
-    request: &Value,
-    run: &eess_kernel::Invocation,
-    kept: &mut HashMap<String, Parsed>,
-) -> Value {
+pub fn load(request: &Value, run: &eess_kernel::Invocation, kept: &mut KeptParses) -> Value {
     match load_or_why(request, run, kept) {
         Ok(answer) | Err(answer) => answer,
     }
@@ -414,9 +410,49 @@ fn request_texts(request: &Value) -> Result<Option<HashMap<String, String>>, Str
     }
 }
 
+/// The parses a link keeps of the texts its requests read, by the text's hash (bug 0701): each is
+/// read, or kept where none of its text is kept yet; none is removed or replaced but by
+/// [`KeptParses::trim`], which lends the map to [`eess_kernel::bounded::Arrivals::trim_grown`]. So
+/// the map only grows between trims, which that trim's skip relies on, by construction.
+#[derive(Default)]
+pub struct KeptParses(HashMap<String, Parsed>);
+
+impl KeptParses {
+    pub fn new() -> KeptParses {
+        KeptParses::default()
+    }
+
+    /// The parse kept of the text whose hash is `hash`.
+    pub fn get(&self, hash: &str) -> Option<&Parsed> {
+        self.0.get(hash)
+    }
+
+    /// The parse kept of the text whose hash is `hash`, `parse` kept first where none is: a kept
+    /// parse is never replaced.
+    pub fn keep(&mut self, hash: String, parse: impl FnOnce() -> Parsed) -> &Parsed {
+        self.0.entry(hash).or_insert_with(parse)
+    }
+
+    /// How many parses are kept.
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// The kept parses trimmed to `bytes` of text, the earliest-read going first, as
+    /// [`eess_kernel::bounded::Arrivals::trim_grown`] trims: the one way a kept parse leaves.
+    /// Answers how many it removed.
+    pub fn trim(&mut self, arrivals: &mut eess_kernel::bounded::Arrivals, bytes: usize) -> usize {
+        arrivals.trim_grown(&mut self.0, bytes, |p| p.doc.text.len())
+    }
+}
+
 /// Each document's parse: one the link keeps, or a loaded corpus holds (by the text's hash);
 /// else made now, and kept.
-fn parses(read: &[(String, String)], kept: &mut HashMap<String, Parsed>) -> Vec<Parsed> {
+fn parses(read: &[(String, String)], kept: &mut KeptParses) -> Vec<Parsed> {
     let found: Vec<Option<Parsed>> = {
         let store = store();
         let mut held: HashMap<&str, &Parsed> = HashMap::new();
@@ -442,7 +478,7 @@ fn parses(read: &[(String, String)], kept: &mut HashMap<String, Parsed>) -> Vec<
         p.unwrap_or_else(|| Parsed::of(text))
     });
     for ((_, hash), p) in read.iter().zip(&parsed) {
-        kept.entry(hash.clone()).or_insert_with(|| p.clone());
+        kept.keep(hash.clone(), || p.clone());
     }
     parsed
 }
@@ -511,7 +547,7 @@ fn frozen_refused(
 fn load_or_why(
     request: &Value,
     run: &eess_kernel::Invocation,
-    kept: &mut HashMap<String, Parsed>,
+    kept: &mut KeptParses,
 ) -> Result<Value, Value> {
     let refuse = |reason: String| json!({ "ok": false, "reason": reason });
     let texts = request_texts(request).map_err(refuse)?;
@@ -671,7 +707,7 @@ fn content_key(
 /// memo keeps it: `check:corpus`'s proposal rulings ask both of its corpora's documents (and of a
 /// few texts made from them), which eess-md answers from its memo and the native build parsed a
 /// second time, in the host's tree.
-pub fn prose(request: &Value, kept: &mut HashMap<String, Parsed>) -> Value {
+pub fn prose(request: &Value, kept: &mut KeptParses) -> Value {
     let Some(text) = request["text"].as_str() else {
         return json!({ "ok": false, "reason": "a prose request with no text" });
     };
@@ -681,11 +717,9 @@ pub fn prose(request: &Value, kept: &mut HashMap<String, Parsed>) -> Value {
     }
     let parsed = match held_parse(text, kept) {
         Some(p) => p,
-        None => {
-            let p = Parsed::of(text);
-            kept.insert(crate::cmd::documents::text_hash(text), p.clone());
-            p
-        }
+        None => kept
+            .keep(crate::cmd::documents::text_hash(text), || Parsed::of(text))
+            .clone(),
     };
     let mut answer = json!({ "ok": true });
     answer["value"] = prose_value(text, &parsed, want);
@@ -719,7 +753,7 @@ pub(crate) fn prose_value(text: &str, parsed: &Parsed, want: &str) -> Value {
 }
 
 /// The parse of `text` this link keeps, or a loaded corpus holds, if any.
-fn held_parse(text: &str, kept: &HashMap<String, Parsed>) -> Option<Parsed> {
+fn held_parse(text: &str, kept: &KeptParses) -> Option<Parsed> {
     let hash = crate::cmd::documents::text_hash(text);
     kept.get(&hash)
         .cloned()
@@ -954,6 +988,19 @@ pub fn release(request: &Value) -> Value {
 mod tests {
     use super::*;
 
+    /// Bug 0701: a kept parse is never replaced; keeping a text already kept hands back the parse
+    /// kept first and makes none, so the kept parses only grow between trims.
+    #[test]
+    fn a_kept_parse_is_never_replaced() {
+        let mut kept = KeptParses::new();
+        let first = kept.keep("h".into(), || Parsed::of("# First\n")).clone();
+        let again = kept.keep("h".into(), || panic!("a kept text parsed again"));
+        assert_eq!(again.doc.text, first.doc.text);
+        assert_eq!(kept.len(), 1);
+        kept.keep("g".into(), || Parsed::of("# Second\n"));
+        assert_eq!(kept.len(), 2);
+    }
+
     /// A text that is no corpus document is read as one is: its two readings, by the text.
     #[test]
     fn a_bare_text_is_read_by_its_text() {
@@ -984,7 +1031,7 @@ mod tests {
     /// corpus between tickets of one content, and is gone once its last ticket is given back.
     #[test]
     fn a_loaded_corpus_is_read_by_ticket_and_released() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let a = "# A\n\n| x |\n| - |\n| 1 |\n\n```ts\nlet a\n```\n";
         let b = "---\ntitle: b\n---\n# B\n";
         let request = text_corpus(json!({ "a.md": a, "b.md": b, "c.ts": "x" }));
@@ -1071,7 +1118,7 @@ mod tests {
     /// the JSON answer it always was; another part is answered as before either way.
     #[test]
     fn a_framed_text_read_answers_the_texts_by_their_lengths() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let texts = ["# A \"quoted\"\n\\ back\n", "# B ünï 😀\r\n\u{0}x\n", ""];
         let names = ["a.md", "b.md", "c.md"];
         let corpus: serde_json::Map<String, Value> = names
@@ -1146,7 +1193,7 @@ mod tests {
     /// whether made by the pool first or by the read (finding 4697).
     #[test]
     fn trees_made_ahead_are_the_trees_read() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let texts = [
             "---\ntitle: a\n---\n# A\n\n- [ ] x\n",
             "# B\n\nsee [a](a.md)\n",
@@ -1225,7 +1272,7 @@ mod tests {
     /// Every corpus held of one loaded corpus reads its boxes once (finding 4390).
     #[test]
     fn corpora_held_of_one_loaded_corpus_share_their_boxes() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let text = "# T\n\n- [ ] open\n- [x] done\n";
         let answer = load(
             &text_corpus(json!({ "t.md": text })),
@@ -1252,7 +1299,7 @@ mod tests {
     /// corpora of the same documents, and each read every tree again for its boxes.
     #[test]
     fn corpora_sharing_a_parse_read_its_boxes_once() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let shared = "# T\n\n- [ ] open\n  - [~] nested\n- [x] done\n";
         let tickets: Vec<u64> = [
             json!({ "t.md": shared }),
@@ -1298,9 +1345,9 @@ mod tests {
     #[test]
     fn a_kept_parse_is_shared_not_made_again() {
         let text = "# K\n\nSee [x](x.md).\n";
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let p = Parsed::of(text);
-        kept.insert(crate::cmd::documents::text_hash(text), p.clone());
+        kept.keep(crate::cmd::documents::text_hash(text), || p.clone());
         let answer = load(
             &text_corpus(json!({ "k.md": text })),
             &invocation(),
@@ -1320,7 +1367,7 @@ mod tests {
     #[test]
     fn a_prose_text_is_read_from_the_parse_a_corpus_holds() {
         let text = "# P\n\n```\ncode\n```\n\n    indented\n\n<div>\n\n```\nin html\n```\n\n</div>\n\n```\nopen\n";
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let answer = load(
             &text_corpus(json!({ "p.md": text })),
             &invocation(),
@@ -1328,14 +1375,14 @@ mod tests {
         );
         let ticket = answer["ticket"].as_u64().expect("ticket");
         let l = loaded(ticket).expect("held");
-        let mut none = HashMap::new();
+        let mut none = KeptParses::new();
         let held = held_parse(text, &none).expect("the corpus's parse");
         assert!(Arc::ptr_eq(&held.doc.text, &l.parsed[0].doc.text));
         assert!(held_parse("# Not held\n", &none).is_none());
         let prose = |want: &str| {
             super::prose(
                 &json!({ "op": "prose", "text": text, "want": want }),
-                &mut HashMap::new(),
+                &mut KeptParses::new(),
             )
         };
         assert_eq!(
@@ -1368,7 +1415,7 @@ mod tests {
     /// `frozen` option freezes nothing, eess bug 0497, finding 6089).
     #[test]
     fn a_text_corpus_is_chosen_by_the_engine() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let texts = json!({ "z.md": "# Z\n", "docs/archived/a.md": "# A\n", "docs/b.md": "# B\n",
             "docs/c.ts": "x", "docs/skip/d.md": "# D\n" });
         let answer = load(
@@ -1412,7 +1459,7 @@ mod tests {
     /// frozen globs carries the length read, which eess-md reserved before it refused.
     #[test]
     fn a_corpus_is_refused_by_the_engine_as_eess_md_refuses_it() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let mut ask = |options: Value, texts: Value, root: Value| {
             load(
                 &json!({ "op": "load", "root": root, "options": options, "texts": texts }),
@@ -1462,7 +1509,7 @@ mod tests {
     /// nothing there and the native walk read the working directory (finding 5993).
     #[test]
     fn a_corpus_whose_cwd_is_empty_is_refused_by_name() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let refused = load(
             &json!({ "op": "load", "root": "", "walk": { "ignoreDirs": [] },
                 "options": { "roots": ["**"] }, "texts": null }),
@@ -1479,7 +1526,7 @@ mod tests {
     /// folders named never entered, and comes back as the corpus's index.
     #[test]
     fn a_corpus_on_disk_is_walked_by_the_engine() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let root = env!("CARGO_MANIFEST_DIR");
         let answer = load(
             &json!({ "op": "load", "root": root, "walk": { "ignoreDirs": ["cmd"] },
@@ -1501,7 +1548,7 @@ mod tests {
     /// A document that cannot be read is named, so the host reads it and fails as it would have.
     #[test]
     fn an_unreadable_document_is_named() {
-        let mut kept = HashMap::new();
+        let mut kept = KeptParses::new();
         let answer = load(
             &json!({ "op": "load", "root": "/nonexistent-eess-root", "fileIndex": ["a.md"],
                 "options": { "roots": ["**"] }, "texts": null }),

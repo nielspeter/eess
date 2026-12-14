@@ -18,6 +18,7 @@ const READ: &[&str] = &[
     "additionalProperties",
     "items",
     "oneOf",
+    "anyOf",
     "allOf",
     "pattern",
     "minimum",
@@ -78,7 +79,7 @@ impl Schema {
                         self.refuse_unknown(sub, &format!("{at}/{key}/{name}"));
                     }
                 }
-                "oneOf" | "allOf" => {
+                "oneOf" | "anyOf" | "allOf" => {
                     for (i, sub) in value.as_array().unwrap().iter().enumerate() {
                         self.refuse_unknown(sub, &format!("{at}/{key}/{i}"));
                     }
@@ -188,6 +189,20 @@ impl Schema {
         if let Some(all) = o.get("allOf") {
             for sub in all.as_array().unwrap() {
                 self.valid(sub, value, at)?;
+            }
+        }
+        if let Some(any) = o.get("anyOf") {
+            let errors: Vec<String> = any
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter_map(|sub| self.valid(sub, value, at).err())
+                .collect();
+            if errors.len() == any.as_array().unwrap().len() {
+                return Err(format!(
+                    "{at}: none of anyOf's schemas hold: {}",
+                    errors.join("; ")
+                ));
             }
         }
         if let Some(one) = o.get("oneOf") {

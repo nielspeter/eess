@@ -2473,18 +2473,28 @@ function reported(
     cwd: process.cwd(),
     env: envOf(),
     stdoutIsTerminal: process.stdout?.isTTY === true,
-    // A terminal's writes handed beside its answer line, not escaped into it (finding 6184).
-    ...(request['op'] === 'terminal' ? { beside: true } : {}),
+    // A terminal's writes, and a formatter's report, handed beside the answer line, not escaped
+    // into it (finding 6184, bug 0710).
+    ...(request['op'] === 'terminal' || isFormatterCall(request) ? { beside: true } : {}),
     ...request,
   })
-  return besideRead(stdoutOf(h, judgedOn(h, body, host, false), 'eess', subject, 'reporting'))
+  const said = stdoutOf(h, judgedOn(h, body, host, false), 'eess', subject, 'reporting')
+  return besideRead(said, isFormatterCall(request))
+}
+
+/** Whether `request` calls one of eess's exported formatters, whose report is handed beside. */
+function isFormatterCall(request: Record<string, unknown>): boolean {
+  const fn = request['function']
+  return request['op'] === 'call' && typeof fn === 'string' && fn.startsWith('formatViolations')
 }
 
 /**
  * An answer line, read, each write whose text was handed beside it (`["stderr", { beside: n }]`,
- * finding 6184) given that text: the next `n` code units after the line's line break.
+ * finding 6184) given that text: the next `n` code units after the line's line break; and, where the
+ * request asked for it (`valueBeside`: a formatter's call, bug 0710), a value handed beside it
+ * (`{ beside: n }`), the units after those. No other answer's value is read as one.
  */
-function besideRead(text: string): Record<string, unknown> {
+function besideRead(text: string, valueBeside: boolean): Record<string, unknown> {
   const end = text.indexOf('\n')
   const answer = recordOf(JSON.parse(end < 0 ? text : text.slice(0, end)))
   let at = end + 1
@@ -2495,6 +2505,8 @@ function besideRead(text: string): Record<string, unknown> {
     w[1] = text.slice(at, at + units)
     at += units
   }
+  const units = valueBeside ? member(answer['value'], 'beside') : undefined
+  if (typeof units === 'number') answer['value'] = text.slice(at, at + units)
   return answer
 }
 

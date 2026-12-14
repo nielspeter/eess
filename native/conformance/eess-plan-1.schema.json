@@ -35,7 +35,8 @@
         { "$ref": "#/$defs/eess-rule" },
         { "$ref": "#/$defs/eess-apply-fixes" },
         { "$ref": "#/$defs/eess-call" },
-        { "$ref": "#/$defs/eess-ts-elements" }
+        { "$ref": "#/$defs/eess-ts-elements" },
+        { "$ref": "#/$defs/eess-ts-call" }
       ]
     },
     "envelope": {
@@ -800,7 +801,11 @@
             "op": { "const": "call" },
             "function": { "enum": ["formatViolations", "formatViolationsPlain", "formatViolationsJson", "formatViolationsGitHub", "generateCodeFrame", "parseExclusionComments", "isExcludedByComment", "withBaseline", "Baseline.isKnown", "Baseline.filterNew", "generateBaseline", "diffAware", "DiffFilter.filterToChanged", "discoverIdentityRoot", "toPortablePath", "normalizeIdentityText", "discoverNamedRepository", "portableTokens", "severityFor", "subjectOf", "portableSubjectOf", "isEmitterFinding", "dedupeConfigFindings", "globTextFault", "repoRelativeCorrection", "viewsFor", "assertionAdviceFor", "undecidedViolations", "refuseUndecided", "mergeCollectResults", "withSourceEmpty", "noReceiptViolation", "sourceEmptyViolation", "passWithoutEvidenceViolation", "contradictoryEvidenceViolation", "membership", "partition", "matchSelections", "UNSUPPRESSABLE", "DECLARE_INSTEAD"] },
             "args": { "type": "array" },
-            "stdoutIsTerminal": { "type": "boolean" }
+            "stdoutIsTerminal": { "type": "boolean" },
+            "beside": {
+              "description": "A formatter's report is handed beside the answer line rather than in it (bug 0710), as a terminal's writes are: the line `{\"value\": {\"beside\": <its length in UTF-16 code units>}}`, its line break, then the report as it is. Read by `formatViolations`, `formatViolationsPlain`, `formatViolationsJson` and `formatViolationsGitHub`; no other function's answer changes.",
+              "type": "boolean"
+            }
           }
         }
       ]
@@ -1057,6 +1062,41 @@
         }
       ]
     },
+    "eess-ts-call": {
+      "description": "eess-ts: one of its exported functions that read or judge, called by its caller outside a rule (`eess_ts_native::called`, finding 5209), its arguments as data; a ts-morph node the caller holds is `{\"$node\": {\"file\", \"text\", \"kind\", \"start\", \"end\"}}`, its file's text (or `{\"$text\": i}`, a text handed beside the request, finding 5725), its kind and its span in UTF-16 units. A node of `getElementName`, `createViolation`, `cyclomaticComplexity`, `linesOfCode` or `buildFingerprint` names its file instead by `\"held\": {\"realm\", \"id\", \"version\"}` (bug 0703): the host module that numbers its files, the file object's number and the version of its text; the text is sent with it (`\"text\"`) once per handle and version, and the handle keeps it and what the engine reads of it, bounded by weight. A node naming a file the handle does not keep, sent without its text, is answered with the stdout line `{\"heldMissing\": [{\"realm\", \"id\", \"version\"}…]}`, and the host asks again with the text. The answer's stdout is otherwise one line, `{\"value\"}` or `{\"threw\": {\"name\", \"message\"}}`.",
+      "allOf": [
+        { "$ref": "#/$defs/envelope" },
+        {
+          "type": "object",
+          "required": ["cwd", "function", "args"],
+          "properties": {
+            "dialect": { "const": "eess-ts" },
+            "op": { "const": "call" },
+            "function": { "type": "string" },
+            "args": { "type": "array", "items": { "properties": { "$node": { "$ref": "#/$defs/eess-ts-call-node" } } } }
+          }
+        }
+      ]
+    },
+    "eess-ts-call-node": {
+      "description": "A ts-morph node an `eess-ts-call` argument holds (`{\"$node\": …}`): its file's text (`text`), or its file named by the version a handle keeps (`held`), its text sent with it the first time (bug 0703).",
+      "type": "object",
+      "required": ["file", "kind", "start", "end"],
+      "anyOf": [{ "required": ["text"] }, { "required": ["held"] }],
+      "properties": {
+        "file": { "type": "string" },
+        "text": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["$text"], "additionalProperties": false, "properties": { "$text": { "type": "integer", "minimum": 0 } } }] },
+        "held": {
+          "type": "object",
+          "required": ["realm", "id", "version"],
+          "additionalProperties": false,
+          "properties": { "realm": { "type": "string", "pattern": "." }, "id": { "type": "integer", "minimum": 0 }, "version": { "type": "integer", "minimum": 0 } }
+        },
+        "kind": { "type": "string" },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 }
+      }
+    },
     "eess-ts-elements": {
       "description": "eess-ts: a condition's `evaluate(elements, context)`, a predicate's `test(element)` or a matcher's `matches(node)` a caller made itself, judged on the elements given (`eess_ts_native::elements_only`, finding 5204), each element as data (`eess-elements/1`) in a project on the disk (`tsconfig`) or built by hand (`held`, its texts); with `describe`, what the recipe says it is; `describe: globs`, the globs a token declares (finding 5211); `method: trivia`, a comment matcher's `matchedTriviaPositions(node)` (finding 5211). The line is `{\"value\": <boolean>}`, `{\"violations\": […]}`, `{\"positions\": [<UTF-16 offset>…]}`, `{\"description\", \"syntaxKinds\"}` or `{\"globs\": <tree> | null}`; a matcher that writes a warning when first asked (`expression()`) adds `\"stderr\"`, which the host writes once per matcher. Finding 5206: `method: type`, a type matcher applied to the facts of `type` the host's checker read; an element `{\"identity\": {\"name\" | \"exported\"}}`, what an identity predicate reads of an element the caller made; a predicate's or condition's type reads, asked of the host (`{\"call\": \"typeReads\", \"read\", \"elements\": [<index of the element given>…]}` → `{\"results\"}`; a class's parameters and property declarations the engine chose and named sent beside them, `params` and `props`, one `eess-ts-typed-spans` per element, finding 5983); and `method: pairs`, a cross-layer pair condition's `evaluate(pairs, context)` on the `layers` (`{name, pattern, files}`), `explicit` layers and `pairs` (`{leftLayer, rightLayer, left, right, leftSymbols?, rightSymbols?}`) given: `{\"violations\"}`, or `{\"wants\": \"symbols\"}`.",
       "allOf": [
@@ -1092,7 +1132,9 @@
       "required": ["value"],
       "additionalProperties": false,
       "properties": {
-        "value": {},
+        "value": {
+          "description": "The function's value; for a formatter whose request asked `beside` (bug 0710), `{\"beside\": <the report's length in UTF-16 code units>}`, the report itself following the line and its line break, as a terminal's writes are handed (`write`, finding 6184). A host reads the beside form only where it asked for it."
+        },
         "writes": { "type": "array", "items": { "$ref": "#/$defs/write" } }
       }
     },

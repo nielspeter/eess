@@ -1,7 +1,7 @@
 import type { Node } from 'ts-morph'
 import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 import type { ArchViolation } from '@nielspeter/eess'
-import { nativeTsCall, nativeTsText, nodeArg } from '../native-call.js'
+import { nativeTsCallOn } from '../native-call.js'
 
 /**
  * A violation of a node the caller holds (plan 0165 Phase 2). What the node is named by and the
@@ -12,7 +12,8 @@ import { nativeTsCall, nativeTsText, nodeArg } from '../native-call.js'
 /** The name a violation gives a node: its own, else the declarations around it, else its kind. */
 export function getElementName(node: Node): string {
   return nativeCalled('getElementName', '@nielspeter/eess-ts', nativePassed([node]), () => {
-    return nativeTsText('getElementName', [nodeArg(node)]) ?? node.getKindName()
+    const name = nativeTsCallOn('getElementName', node)
+    return typeof name === 'string' ? name : node.getKindName()
   })
 }
 
@@ -53,7 +54,7 @@ export function createViolation(
     nativePassed([node, message, context]),
     () => {
       const line = getElementLine(node)
-      const read: unknown = nativeTsCall('createViolation', [nodeArg(node), line])
+      const read: unknown = nativeTsCallOn('createViolation', node, [line])
       const field = (k: string): string =>
         String(typeof read === 'object' && read !== null ? Reflect.get(read, k) : '')
       return {

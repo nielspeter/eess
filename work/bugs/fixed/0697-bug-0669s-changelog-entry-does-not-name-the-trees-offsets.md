@@ -2,15 +2,15 @@
 
 ## Status
 
-- **State:** Draft — reproduced 2026-12-14 on `main` at a99a07e7 through the public eess-md entry, and on the
-  published 0.19.0 and 1.0.0. Record only.
+- **State:** Fixed — 2026-12-14, on `bugs/after-1.0.1`: the migration page files `doc.root`'s offsets with
+  the breaks.
 - **Severity:** Low — the offsets are right now and were wrong before; but a caller who had corrected for
   the old ones reads every offset of such a document one character late after upgrading, and the release
   told it the change was not breaking.
 - **Origin:** inbound · an adopter upgrading from eess-md 0.19.0 to 1.0.0 (2026-12-14), whose test of a
   document opening with a byte order mark failed until its own correction was removed (as reported);
   verified against this repository's build and re-sourced to its own example before filing.
-- **Reported:** 2026-12-14
+- **Reported:** 2026-12-14 · **Fixed:** 2026-12-14
 
 ## Symptom
 
@@ -54,7 +54,7 @@ for (const text of ['[a](b.md)\n', '\uFEFF[a](b.md)\n']) {
 
 ## Root cause
 
-[Bug 0669](./fixed/0669-a-byte-order-mark-puts-every-source-slice-one-character-early.md)'s fix made one
+[Bug 0669](./0669-a-byte-order-mark-puts-every-source-slice-one-character-early.md)'s fix made one
 owner of the offsets, "the hand-off tree counts the mark, so every slicing site reads offsets that name
 its place in the text". The tree's offsets moving is that fix, intended. The release described it as a
 fix to what eess-md reads, and the migration page filed it as not breaking, though it changes data a
@@ -62,17 +62,17 @@ caller reads.
 
 ## Fix
 
-Not designed. The migration page (and the next release's changelog) can name `doc.root`'s
-`position.*.offset` in a document opening with the mark, file it with the breaks, and say what a caller
-that corrected for it does (remove the correction).
+The migration page gains "A document's tree counts a byte order mark in its offsets" among its code
+edits (`docs/migrating-to-1.0.md`): what changed (each node's `position.*.offset` one more in a document
+opening with U+FEFF; lines and columns unchanged), what a caller sees, and what to do (remove a
+correction for the mark); the line under "Findings that can change" points to it. The released 1.0.0
+changelog stays as published; the next release's changelog names it (eess-md's changeset). Whether such a
+change must be marked `**Breaking**` in its changeset is the release lane's, as before.
 
 ## Verification
 
-- [ ] No red test exists for this defect: the code is right, and a test pinning the offsets (1 to 10 for
-      the link above) is green today. The check is of the text: the migration page names `doc.root`'s
-      `position` offsets among the breaks (it does not today).
-- [ ] `npm run validate` green.
+- [x] The section and its anchor checked by `check:corpus` (the link from "Findings that can change"
+      resolves under VitePress' anchor rule).
+- [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
-Deferred: 1 — whether a change to data a caller can correct for is a break that a release must mark is a
-rule for the release lane, to state in `RELEASING.md`'s "Signalling a breaking change"
-(`RELEASING.md:158`); this record does not decide it.
+Deferred: none

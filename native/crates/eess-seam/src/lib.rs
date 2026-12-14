@@ -114,6 +114,15 @@ pub const ENV_READ: &[&str] = &[
 /// eight, the earliest-read going first, and reads each once at 32 (finding 4541).
 pub const PROJECTS_AT_MOST: usize = 32;
 
+/// What the files eess-ts's calls about their nodes name may weigh on one handle between requests
+/// (bug 0703), each at what its readings hold once all are made
+/// (`eess_ts_native::called::weight_of`: 40 bytes a byte of its text and path, and 5 kB): 128 MB,
+/// about 3 MB of text, eess-ts's own sources (1.1 MB) twice over. A caller who comes back to the
+/// files of a project that size finds each kept; one who sweeps a larger project sends each file
+/// once a sweep, the earliest-sent going first. Per handle: a host keeps one handle per depth of
+/// host calls, and a test runner one set per worker process.
+pub const HELD_FILES_AT_MOST: usize = 128 << 20;
+
 /// How many threads a handle judges on unless it asks for another number (finding 4286): two, or
 /// one on a machine of one core. On the adopter's shared CI runner, capping at two changed no step's
 /// wall or CPU time beyond noise and cut the threads of a process by a third. A property of the
@@ -818,6 +827,10 @@ impl Kept {
         if let Some((envelope, receipt)) = kernel::plain_terminal(request) {
             return self.answer(envelope, false, Some(receipt), host);
         }
+        // A formatter's call of plain findings: its findings read straight (bug 0710).
+        if let Some((envelope, read)) = kernel::plain_formatter_call(request) {
+            return self.answer(envelope, false, Some(read), host);
+        }
         match Kept::read(request) {
             Read::Answered(answer) => answer,
             Read::Envelope(envelope, carried) => self.answer(envelope, carried, None, host),
@@ -1080,6 +1093,103 @@ mod tests {
 
     fn parsed(answer: &str) -> Value {
         serde_json::from_str(answer).expect("an answer is JSON")
+    }
+
+    /// Bug 0710: a formatter's call whose findings are plain is read with them read straight
+    /// ([`kernel::plain_formatter_call`]), and answers, whole, as the same request read as a value:
+    /// each formatter, a list and a receipt, each argument it reads, its answer beside the line or in
+    /// it, framed or not; a request it cannot read is read as a value and refused as before.
+    #[test]
+    fn a_formatter_call_read_straight_answers_as_read_as_a_value() {
+        let findings = [
+            r#"{"rule":"r","element":"e","file":"src/a.ts","line":3,"message":"m"}"#,
+            r#"{"rule":"r","element":"e","file":"","line":0,"message":"no place"}"#,
+            r#"{"rule":"r2","ruleId":"x/y","element":"é😀","file":"/abs/b.ts","line":7,"message":"m \"q\"","because":"b","suggestion":"s","docs":"d","codeFrame":"  1 | a","severity":"warn","relatedFiles":["c.ts"],"measured":2.5,"measuredUnit":"lines","identity":"i"}"#,
+        ]
+        .join(",");
+        let request = |function: &str, args: &str, tail: &str| {
+            format!(
+                r#"{{"version":"eess-plan/1","dialect":"eess","cwd":"/","env":{{}},"stdoutIsTerminal":false,{tail}"op":"call","function":"{function}","args":{args}}}"#
+            )
+        };
+        let list = format!("[{findings}]");
+        let receipt = format!(r#"{{"violations":[{findings}],"evidence":{{"examined":3}}}}"#);
+        let mut read = Vec::new();
+        for function in [
+            "formatViolations",
+            "formatViolationsPlain",
+            "formatViolationsJson",
+            "formatViolationsGitHub",
+        ] {
+            for first in [&list, &receipt] {
+                for rest in [
+                    "",
+                    r#","why""#,
+                    r#","why",{"cwd":"/abs","codeFrames":false}"#,
+                    r#",null,[{"rule":"r","subjects":2,"edges":1}]"#,
+                    r#","warning""#,
+                ] {
+                    for tail in ["", r#""beside":true,"#, r#""framed":true,"beside":true,"#] {
+                        read.push(request(function, &format!("[{first}{rest}]"), tail));
+                    }
+                }
+            }
+        }
+        for request in &read {
+            assert!(
+                kernel::plain_formatter_call(request).is_some(),
+                "not read straight: {request}"
+            );
+        }
+        // Read as a value, never straight: findings the host holds a member of or that bypass the
+        // filters (answered as before), and arguments that are no list of findings (refused).
+        let as_before = [
+            request(
+                "formatViolationsPlain",
+                r#"[[{"rule":"r","element":{"$member":{"held":0}},"file":"","line":0,"message":"m"}]]"#,
+                "",
+            ),
+            request(
+                "formatViolationsJson",
+                r#"[[{"rule":"r","element":"e","file":"","line":0,"message":"m","bypassFilters":true}]]"#,
+                "",
+            ),
+        ];
+        let refused = [
+            request("formatViolationsPlain", r#"[{"violations":3}]"#, ""),
+            request("formatViolationsPlain", "[null]", ""),
+            request("formatViolationsPlain", r#"[{"no":1}]"#, ""),
+            request("formatViolationsPlain", r#"[[{"rule":1}]]"#, ""),
+            request("formatViolationsPlain", "[]", ""),
+        ];
+        for request in as_before.iter().chain(&refused) {
+            assert!(
+                kernel::plain_formatter_call(request).is_none(),
+                "read straight: {request}"
+            );
+        }
+        for request in &refused {
+            let answer = parsed(&Kept::default().dispatch(request, None));
+            assert_eq!(
+                answer["declined"], "operation-not-read",
+                "{request}: {answer}"
+            );
+            let detail = answer["detail"].as_str().unwrap_or_default();
+            assert!(
+                detail.starts_with("formatViolationsPlain: not a list of violations"),
+                "{request}: {detail}"
+            );
+        }
+        for request in read.iter().chain(&as_before).chain(&refused) {
+            let straight = Kept::default().dispatch(request, None);
+            let as_value = match Kept::read(request) {
+                Read::Envelope(envelope, carried) => {
+                    Kept::default().answer(envelope, carried, None, None)
+                }
+                Read::Answered(answer) => answer,
+            };
+            assert_eq!(straight, as_value, "{request}");
+        }
     }
 
     #[test]

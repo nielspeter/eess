@@ -2,9 +2,8 @@
 
 ## Status
 
-- **State:** Draft — reproduced 2026-12-14; a first fix (the list kept until `resetProjectCache()`) was
-  withdrawn after its review: it made a rule and its caller list a project differently, and a deleted
-  file throw. A design is to be decided (Fix).
+- **State:** Draft — designed by [spike 0714](../spikes/0714-what-a-projects-file-list-depends-on-and-what-checking-it-costs.md) (2026-12-14): a fingerprint of every path the
+  read touched, checked per call; built after [bug 0716](./0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md), which it needs.
 - **Severity:** Medium — each call costs as much as reading the project: 171 to 178 ms for this
   repository's `packages/ts` where eess-ts 0.16.0 took 0.4 to 1.3 ms; a caller that asks per test or
   per rule pays it each time.

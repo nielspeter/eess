@@ -77,6 +77,6 @@ bound is still walked at the next trim.
 
 The invariant the skip relies on, that the link's kept parses are only inserted between trims, holds at
 every site that writes them today (checked by the review) and is stated in `Link::trim`'s comment; a
-type that allows nothing else is [bug 0701](../0701-the-links-kept-parses-are-insert-only-by-comment-not-by-type.md).
+type that allows nothing else is [bug 0701](../fixed/0701-the-links-kept-parses-are-insert-only-by-comment-not-by-type.md).
 
 Deferred: none

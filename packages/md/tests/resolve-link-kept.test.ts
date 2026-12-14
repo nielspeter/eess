@@ -3,10 +3,18 @@
 // every link asks the engine a few times, not once a link. Each answer is the call's, compared whole;
 // an answer read from a file outside the corpus is asked again; each call hands out its own answer.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  renameSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { corpus, links, resolveLink } from '../src/index.js'
+import { corpus, corpusFromText, links, resolveLink } from '../src/index.js'
 import type { Corpus } from '../src/corpus.js'
 import { sentDuring } from './support/sent-to-engine.js'
 
@@ -167,5 +175,118 @@ describe('resolveLink keeps what the engine answered (bug 0698)', () => {
       resolveLink(l, c, { tryExtensions: ['.md'] })
     })
     expect(sent).toHaveLength(2)
+  })
+})
+
+// Bug 0712: a Markdown file outside the corpus a link's fragment reaches is read once while it stays
+// as it was, kept by the engine's held corpus by its stamp (its length, times of modification and of
+// change, inode and device); it was read and parsed again for every call. Any change to the file is
+// read again, as bug 0698 has it, even when its time of modification is put back: a write moves its
+// time of change, which no caller can set back. A file changed less than two seconds ago is never
+// kept, so the keep is seen only two seconds after a file was written: one wait for every case, then
+// one more after the edits. That the file is read once is counted in the engine
+// (`a_held_corpus_reads_a_file_outside_it_once`, native/crates/eess-md-native/src/resolve.rs).
+describe('a file outside the corpus is read again whenever it changed (bug 0712)', () => {
+  const OLD = new Date('2000-01-01T00:00:00Z')
+  const GRAIN = 2100
+  const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
+  /** Writes `rel` and sets its time of modification to `at`. */
+  const writeAt = (rel: string, text: string, at: Date): void => {
+    write(rel, text)
+    utimesSync(join(dir, rel), at, at)
+  }
+  const fragmentOf = (c: Corpus, url: string): unknown => {
+    const link = all(c).find((l) => l.url === url)
+    if (link === undefined) throw new Error(`no link ${url}`)
+    return member(resolveLink(link, c), 'fragment', 'kind')
+  }
+  const urls = ['../o/same.md#old', '../o/longer.md#old', '../o/renamed.md#old', '../o/kept.md#old']
+  let c: Corpus | undefined
+  const kept = (): Corpus => {
+    if (c === undefined) throw new Error('no corpus')
+    return c
+  }
+  const before: unknown[] = []
+  beforeAll(async () => {
+    write('k/a.md', `# A\n\n${urls.map((u) => `[o](${u})`).join(' ')}\n`)
+    for (const name of ['same', 'longer', 'renamed', 'kept'])
+      writeAt(`o/${name}.md`, '# Y\n\n## Old\n', OLD)
+    await wait(GRAIN)
+    c = corpus({ cwd: dir, roots: ['k/*.md'] })
+    before.push(...urls.map((u) => fragmentOf(kept(), u)))
+    // Each edit puts the old time of modification back.
+    writeAt('o/same.md', '# Y\n\n## New\n', OLD)
+    writeAt('o/longer.md', '# Y\n\n## Newer\n', OLD)
+    writeAt('o/renamed.tmp', '# Y\n\n## New\n', OLD)
+    renameSync(join(dir, 'o/renamed.tmp'), join(dir, 'o/renamed.md'))
+    await wait(GRAIN)
+  }, 15_000)
+
+  it('each file was found before it changed', () => {
+    expect(before).toEqual(['found', 'found', 'found', 'found'])
+  })
+
+  it('a file edited at the same length, its time of modification put back, is read again', () => {
+    expect(fragmentOf(kept(), '../o/same.md#old')).toBe('absent')
+  })
+
+  it('a file edited to another length, its time of modification put back, is read again', () => {
+    expect(fragmentOf(kept(), '../o/longer.md#old')).toBe('absent')
+  })
+
+  it('a file replaced by a rename, its time of modification put back, is read again', () => {
+    expect(fragmentOf(kept(), '../o/renamed.md#old')).toBe('absent')
+  })
+
+  it('a new corpus of the same documents reads the edited file again too', () => {
+    expect(fragmentOf(corpus({ cwd: dir, roots: ['k/*.md'] }), '../o/same.md#old')).toBe('absent')
+  })
+
+  it('a file left as it was answers as before', () => {
+    expect(fragmentOf(kept(), '../o/kept.md#old')).toBe('found')
+  })
+
+  it('a file changed less than two seconds ago is read again however it is stamped', () => {
+    write('k3/a.md', '# A\n\n[o](../o3/y.md#old)\n')
+    const now = new Date()
+    utimesSync(join(dir, 'k3/a.md'), now, now)
+    write('o3/y.md', '# Y\n\n## Old\n')
+    utimesSync(join(dir, 'o3/y.md'), now, now)
+    const fresh = corpus({ cwd: dir, roots: ['k3/*.md'] })
+    expect(fragmentOf(fresh, '../o3/y.md#old')).toBe('found')
+    write('o3/y.md', '# Y\n\n## New\n')
+    utimesSync(join(dir, 'o3/y.md'), now, now)
+    expect(fragmentOf(fresh, '../o3/y.md#old')).toBe('absent')
+  })
+})
+
+// Bug 0712: a text corpus's file outside its roots is kept for good (its text never changes), and a
+// line fragment on it is judged by the line lengths kept, not the text: past the last line, past a
+// line's end in UTF-16 code units (an astral character is two), a `\r` set aside.
+describe('a line fragment on a file outside the roots of a text corpus (bug 0712)', () => {
+  it('is judged by its lines, asked once and again', () => {
+    const files = {
+      'docs/a.md':
+        '# A\n\n[x](../o/n.md?plain=1#L9) [y](../o/n.md?plain=1#L3C4) [z](../o/n.md?plain=1#L3C5) [w](../o/n.md?plain=1#L1C4) [v](../o/n.md?plain=1#L1C3)\n',
+      'o/n.md': '# N\r\n\nab\u{1F600}\n',
+    }
+    const c = corpusFromText(files, { roots: ['docs/**'] })
+    const ask = (): string[] =>
+      all(c).map((l) => `${l.url} ${String(member(resolveLink(l, c), 'fragment', 'kind'))}`)
+    const first = ask()
+    expect(first).toEqual([
+      '../o/n.md?plain=1#L9 out-of-range',
+      '../o/n.md?plain=1#L3C4 found',
+      '../o/n.md?plain=1#L3C5 out-of-range',
+      '../o/n.md?plain=1#L1C4 out-of-range',
+      '../o/n.md?plain=1#L1C3 found',
+    ])
+    expect(ask()).toEqual(first)
+    const found = links(c)
+      .should()
+      .resolve()
+      .violations()
+      .map((v) => v.message)
+    expect(found).toHaveLength(3)
   })
 })

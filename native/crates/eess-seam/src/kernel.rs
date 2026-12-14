@@ -200,7 +200,10 @@ fn answered(
         _ => {
             let session = state.session(run, request);
             match op {
-                "call" => call(request, session, host)?,
+                "call" => match call(request, receipt, session, host)? {
+                    Called::Line(line) => line,
+                    Called::Beside(text) => return Ok(Said::out(value_beside(text))),
+                },
                 "terminal" => match terminal(request, receipt, session, host)? {
                     (line, None) => line,
                     (line, Some(made)) if request.get("beside") == Some(&Value::Bool(true)) => {
@@ -233,16 +236,9 @@ fn beside(mut line: Value, session: &mut Session, made: (usize, usize)) -> Strin
         .into_iter()
         .filter(|(stream, _)| left(stream))
         .collect();
-    let units = |text: &str| -> usize {
-        if text.is_ascii() {
-            text.len()
-        } else {
-            text.chars().map(char::len_utf16).sum()
-        }
-    };
     line["writes"] = writes
         .iter()
-        .map(|(stream, text)| json!([stream, { "beside": units(text) }]))
+        .map(|(stream, text)| json!([stream, { "beside": utf16_units(text) }]))
         .collect();
     let longest = (0..writes.len()).max_by_key(|&i| writes[i].1.len());
     let mut before = line.to_string();
@@ -266,6 +262,38 @@ fn beside(mut line: Value, session: &mut Session, made: (usize, usize)) -> Strin
     out
 }
 
+/// How many UTF-16 code units `text` is, as a host's string counts it.
+fn utf16_units(text: &str) -> usize {
+    if text.is_ascii() {
+        text.len()
+    } else {
+        text.chars().map(char::len_utf16).sum()
+    }
+}
+
+/// What a call answers: its line, or a formatter's report handed beside it ([`value_beside`]).
+enum Called {
+    Line(Value),
+    Beside(String),
+}
+
+/// A formatter's answer with its report handed beside the line (`"beside": true`, bug 0710), as a
+/// terminal's writes are ([`beside`]): `{"value": {"beside": n}}`, its line break, then the report
+/// as it is, neither escaped into the line nor read back out of it; written into the report's own
+/// text, with room for the answer's head (`Said::answer`). Its length is counted here, so the answer
+/// must not be escaped after (`carried::json_escaped`, `Kept::answer`): the kernel's calls refuse a
+/// request that carries a stand-in for half a surrogate pair (`Kept::dispatch_read`), as a terminal's
+/// beside writes rely on too.
+fn value_beside(mut report: String) -> String {
+    let line = format!(
+        "{}\n",
+        json!({ "value": { "beside": utf16_units(&report) } })
+    );
+    report.reserve(line.len() + 256);
+    report.insert_str(0, &line);
+    report
+}
+
 /// `{"op":"call","function","args"}` (finding 5201): one of the kernel's functions a host exports
 /// under eess's own name, called with the arguments as the host's caller gave them (each value as
 /// data; a receipt as `{"violations","evidence"}`), and its value: the line is `{"value": …}`.
@@ -283,12 +311,16 @@ fn beside(mut line: Value, session: &mut Session, made: (usize, usize)) -> Strin
 /// - `matchSelections(options, leftIds, rightIds)`: the pairing, each key or match the caller wrote
 ///   called back (`kernel/pairs.rs`, finding 5291).
 ///
+/// A formatter's report is handed beside the line when the request asks (`"beside": true`, bug 0710);
+/// `read`: the findings a formatter is handed, read already ([`plain_formatter_call`]).
+///
 /// Anything else, or an argument that is not the data the function reads, is refused by name.
 fn call(
     request: &Map<String, Value>,
+    read: Option<CollectResult>,
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
-) -> Result<Value, String> {
+) -> Result<Called, String> {
     let function = request
         .get("function")
         .and_then(Value::as_str)
@@ -306,6 +338,16 @@ fn call(
             Value::Object(m) if m.contains_key("violations") => &m["violations"],
             other => other,
         };
+        // A list none of whose findings holds a member the host writes is read where it lies, as
+        // `receipt_of` reads such a receipt (bug 0710: wrapped in a receipt first, it was copied whole
+        // and read twice).
+        if items
+            .as_array()
+            .is_some_and(|list| !list.iter().any(written_by_host))
+        {
+            return CollectResult::violations_of_json(items)
+                .map_err(|e| format!("{function}: not a list of violations: {e}"));
+        }
         let mut request = Map::new();
         request.insert("receipt".to_string(), json!({ "violations": items }));
         receipt_of(&request)
@@ -314,13 +356,14 @@ fn call(
     };
     if let Some(given) = function
         .strip_prefix("formatViolations")
-        .map(|_| list(arg(0)))
+        .map(|_| read.map_or_else(|| list(arg(0)), |r| Ok(r.violations)))
         .transpose()?
     {
-        return formatted(function, args, &given, session, host);
+        let beside = request.get("beside") == Some(&Value::Bool(true));
+        return formatted(function, args, &given, session, host, beside);
     }
     if function == "dispatchRule.warn" {
-        return warned(&list(arg(0))?, session, host);
+        return warned(&list(arg(0))?, session, host).map(Called::Line);
     }
     let value = match function {
         "generateCodeFrame" => code_frame(function, args)?,
@@ -330,10 +373,11 @@ fn call(
             .unwrap_or_else(|| Err(format!("not a function of the kernel's: {function}")))?,
         other => {
             return calls::called(other, args, session)
-                .unwrap_or_else(|| Err(format!("not a function of the kernel's: {other}")));
+                .unwrap_or_else(|| Err(format!("not a function of the kernel's: {other}")))
+                .map(Called::Line);
         }
     };
-    Ok(json!({ "value": value }))
+    Ok(Called::Line(json!({ "value": value })))
 }
 
 /// `dispatchRule` of a preset's `'warn'` rule, over the receipt the rule answered (finding 5956):
@@ -346,11 +390,18 @@ fn warned(
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
     if !given.is_empty() {
-        let text = formatted("formatViolations", &[Value::Null], given, session, host)?;
-        let Some(text) = text.get("value").and_then(Value::as_str) else {
-            return Ok(text);
-        };
-        session.write_stderr(text);
+        // The report itself, not a line of it: written to stderr here.
+        match formatted(
+            "formatViolations",
+            &[Value::Null],
+            given,
+            session,
+            host,
+            true,
+        )? {
+            Called::Beside(text) => session.write_stderr(&text),
+            Called::Line(raised) => return Ok(raised),
+        }
     }
     let kept = eess_kernel::report::warned_kept(given);
     Ok(json!({ "value": { "kept": kept }, "writes": session.writes_in_order() }))
@@ -358,15 +409,17 @@ fn warned(
 
 /// eess's exported formatters (`formatViolations`, `formatViolationsPlain`, `formatViolationsJson`,
 /// `formatViolationsGitHub`) over `given`, each member the host holds written by the host where
-/// stock's formatter reads it (finding 5875): `{"value": <text>}`, or `{"raise": {"name",
-/// "message"}}` for what writing one threw, which the host throws.
+/// stock's formatter reads it (finding 5875): `{"value": <text>}` (its text handed beside the line
+/// when `beside`, bug 0710), or `{"raise": {"name", "message"}}` for what writing one threw, which
+/// the host throws.
 fn formatted(
     function: &str,
     args: &[Value],
     given: &[Violation],
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
-) -> Result<Value, String> {
+    beside: bool,
+) -> Result<Called, String> {
     use eess_kernel::format::{FormatOptions, format_violations, format_violations_plain_with};
     use eess_kernel::format_github::format_violations_github;
     use eess_kernel::format_json::format_violations_json;
@@ -422,8 +475,11 @@ fn formatted(
         return Err(failed);
     }
     Ok(match made {
-        Ok(text) => json!({ "value": text }),
-        Err(thrown) => json!({ "raise": { "name": thrown.name, "message": thrown.message } }),
+        Ok(text) if beside => Called::Beside(text),
+        Ok(text) => Called::Line(json!({ "value": text })),
+        Err(thrown) => {
+            Called::Line(json!({ "raise": { "name": thrown.name, "message": thrown.message } }))
+        }
     })
 }
 
@@ -604,21 +660,46 @@ fn apply_fixes(request: &Map<String, Value>, cwd: &str) -> Result<Value, String>
 /// pairs. What is read is the same: every member but the receipt is read as a `Value`, and the
 /// receipt as [`receipt_of`] reads one that holds only plain findings.
 pub(crate) fn plain_terminal(text: &str) -> Option<(Map<String, Value>, CollectResult)> {
-    let head = &text.as_bytes()[..text.len().min(4096)];
-    let has = |needle: &[u8]| head.windows(needle.len()).any(|w| w == needle);
-    if text.len() < MANY_BYTES
-        || !has(br#""dialect":"eess","#)
-        || !has(br#""op":"terminal""#)
-        || text.contains("\"$member\"")
-        || text.contains("bypassFilters")
-        || deeper_than(text, SHALLOW)
-        || !matches!(eess_kernel::carried::request(text), Ok(None))
-    {
+    if text.len() < MANY_BYTES || !plainly_read(text, &[br#""op":"terminal""#]) {
         return None;
     }
     let (members, receipt) = CollectResult::in_request(text)?;
     let is = |key: &str, value: &str| members.get(key).and_then(Value::as_str) == Some(value);
     (is("dialect", "eess") && is("op", "terminal")).then_some((members, receipt))
+}
+
+/// Whether `text` may be read with its findings read straight ([`plain_terminal`],
+/// [`plain_formatter_call`]): a kernel request naming each of `named` near its start, none of whose
+/// findings the host holds a member of or bypasses the filters, nested no deeper than [`SHALLOW`],
+/// and with no stand-in for a lone half of a surrogate pair.
+fn plainly_read(text: &str, named: &[&[u8]]) -> bool {
+    let head = &text.as_bytes()[..text.len().min(4096)];
+    let has = |needle: &[u8]| head.windows(needle.len()).any(|w| w == needle);
+    has(br#""dialect":"eess","#)
+        && named.iter().all(|n| has(n))
+        && !text.contains("\"$member\"")
+        && !text.contains("bypassFilters")
+        && !deeper_than(text, SHALLOW)
+        && matches!(eess_kernel::carried::request(text), Ok(None))
+}
+
+/// A call of one of eess's exported formatters whose findings are plain, read with them read straight
+/// into findings (bug 0710: read into `Value`s first, then into findings, they were most of the
+/// call's time in the engine), and its other members as [`plain_terminal`] reads a terminal's: what
+/// is read is the same. `None`, under [`plain_terminal`]'s guards: read as any request is.
+pub(crate) fn plain_formatter_call(text: &str) -> Option<(Map<String, Value>, CollectResult)> {
+    let named: [&[u8]; 2] = [br#""op":"call""#, br#""function":"formatViolations"#];
+    if !plainly_read(text, &named) {
+        return None;
+    }
+    let (members, violations) = eess_kernel::collect_result::in_formatter_call(text)?;
+    let is = |key: &str, value: &str| members.get(key).and_then(Value::as_str) == Some(value);
+    let formatter = members
+        .get("function")
+        .and_then(Value::as_str)
+        .is_some_and(|f| f.starts_with("formatViolations"));
+    (is("dialect", "eess") && is("op", "call") && formatter)
+        .then(|| (members, CollectResult::bare(violations)))
 }
 
 /// The size of a request from which a terminal's receipt is read straight into one
@@ -821,6 +902,15 @@ impl Given<'_> {
     }
 }
 
+/// Whether a finding is read as the host wrote it: it bypasses the filters, or one of the members a
+/// report reads is a member the host holds (`{"$member"}`, finding 5863).
+fn written_by_host(v: &Value) -> bool {
+    v["bypassFilters"] == true
+        || ["element", "file", "line", "message"]
+            .iter()
+            .any(|k| v.get(*k).is_some_and(|m| m.get("$member").is_some()))
+}
+
 /// The receipt a request hands over. A finding about what a predicate could not judge
 /// (`bypassFilters`) may carry its cause's members as the caller wrote them (findings 5711, 5735):
 /// a member that is not text (a line, for `line`) is read as a template literal writes it, which
@@ -830,12 +920,7 @@ impl Given<'_> {
 /// the host writes where the filters and the report read it.
 fn receipt_of(request: &Map<String, Value>) -> Result<CollectResult, String> {
     let given = request.get("receipt").ok_or("a request with no receipt")?;
-    let rewritten = |v: &Value| {
-        v["bypassFilters"] == true
-            || ["element", "file", "line", "message"]
-                .iter()
-                .any(|k| v.get(*k).is_some_and(|m| m.get("$member").is_some()))
-    };
+    let rewritten = written_by_host;
     // A receipt none of whose findings is read as written is read where it lies, not copied first:
     // a rule of many findings hands a receipt of tens of megabytes (finding 6184).
     if !given

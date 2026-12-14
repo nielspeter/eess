@@ -502,6 +502,43 @@ for (const doc of corpus({ roots: ['docs/**'] }).documents()) {
 }
 ```
 
+#### A predicate's `test()` answers only elements eess-md can name (eess-md)
+
+**Changeset:** `native-engine-md`.
+
+**What changed.** A predicate eess-md exports (`sectionsNamed(…)`, `sectionsAtDepth(…)`, a combination
+of them, …) is judged by the engine, which answers `test(element)` only for an element it can name: a
+document `corpus().documents()` returned, and an element a `select()` of eess-md returned. An element
+of a document's own lists (`doc.sections`, `doc.tables`, `doc.codeBlocks`) was answered on 0.22 and is refused now.
+
+**What you see.** An `ArchConfigError` naming the predicate and what to write instead:
+
+```text
+eess-native declined rule "sectionsNamed()" (rule-kind-not-ported): sectionsNamed() asked of an element no select() of eess-md handed out: the engine judges it in a rule's plan. Put it in a rule over the elements you mean, on a builder that judges it (`<builder>(c).that().satisfy(sectionsNamed(…))`, such as `sections(c)` for a section), or ask test() of an element that builder's select() returned
+```
+
+An element whose selection holds another just like it is refused the same way, since which of them is
+meant cannot be told.
+
+**What to do.** Put the predicate in a rule over the elements you mean, on a builder that judges
+it, where the engine judges it with the rest: `sections(c).that().satisfy(sectionsNamed('Received'))…`
+in place of filtering `doc.sections` with `test()`. Or ask `test()` of the elements that builder's
+`select()` handed out. A builder that does not judge a predicate refuses it by name.
+
+#### A document's tree counts a byte order mark in its offsets (eess-md)
+
+**Changeset:** `native-md-byte-order-mark`.
+
+**What changed.** In a document that opens with a byte order mark (U+FEFF), every offset counts the
+mark, as the document's text does: the `position.start.offset` and `position.end.offset` of each node
+of `doc.root` are one more than on 0.22. Lines and columns did not move. 0.22's offsets were one short
+of the text, so a slice taken at them started one character early.
+
+**What you see.** Code that slices a document's text at a node's offsets now gets the node's own text,
+and code that corrected for the mark (adding one where the text opens with U+FEFF) is now one past it.
+
+**What to do.** Remove such a correction: slice at the offsets as they are.
+
 #### Other removed names
 
 **Changeset:** `native-removes-legacy-api`.
@@ -1008,7 +1045,8 @@ Each is the right answer where the old one was wrong; none needs a code edit unl
     ([bug 0447](../work/bugs/fixed/0447-adr-enforcement-reads-a-dotted-name-as-a-file.md)). A
     caller that turned `verifyCitations` off for those false reports can turn it back on.
   - In a document that opens with a byte order mark, offsets count the mark: an escaped
-    `\[x]` is text, not a task box, and a link's text is the link's.
+    `\[x]` is text, not a task box, and a link's text is the link's. `doc.root`'s offsets move too,
+    a break: [its section above](#a-document-s-tree-counts-a-byte-order-mark-in-its-offsets-eess-md).
   - Under `mentions(c, { pattern, keepBackticks: true })`, a mention eess-md cannot read is shown to
     a predicate with its `codeGroups` unknown, as its `inCode`, `link` and `span` already are
     ([bug 0679](../work/bugs/fixed/0679-a-predicate-on-codegroups-silently-drops-an-unread-mention.md)):

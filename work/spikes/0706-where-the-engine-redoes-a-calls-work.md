@@ -4,7 +4,7 @@ Run 2026-12-14 as two time-boxed spikes in parallel (two hours each; they used a
 minutes), on `perf/per-call-resend` at 0fb3f207 and `bugs/eess-1.0-adopter-findings` at 6f0bb5d9. It
 answers the two questions [spike 0702](./0702-what-a-function-called-outside-a-rule-costs.md)'s
 reviews left open: why the engine is slower than stock on the functions of its cause 4 and on
-[bug 0703](../bugs/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md), and which of its
+[bug 0703](../bugs/fixed/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md), and which of its
 designs A and C brings `resolveLink` near eess-md 0.19.0 on the adopter's shape. It changes no source:
 each spike prototyped in a worktree of its own, since deleted. Each answer of a prototype was compared
 whole with the same build's without it.
@@ -24,12 +24,12 @@ machine was shared (1-minute load 1 to 8): variants ran back to back, three runs
 
 ### The engine parses again a text it already parsed
 
-| subject                                                                                                                           | stock, µs a call |                 0fb3f207, µs a call | where the engine's time goes                                                                           |
-| --------------------------------------------------------------------------------------------------------------------------------- | ---------------: | ----------------------------------: | ------------------------------------------------------------------------------------------------------ |
-| eess-ts per-node functions, a 137 kB file ([bug 0703](../bugs/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md)) |        0.5 to 95 |                        772 to 2,050 | parsing and walking the file: 85 to 98%                                                                |
-| eess-md `collectMentions`, a corpus document                                                                                      |         55 to 65 |                      1,609 to 1,789 | the document's Markdown parsed again (`tree_once`): about 75%; the pattern compiled again: 61 to 70 µs |
-| eess-mermaid's reads of a held diagram                                                                                            |        0.2 to 37 |                            47 to 72 | the diagram's text parsed again (`read_answer`): 85 to 90%                                             |
-| eess-md: the first `#fragment` link into a document                                                                               |    (part of 1.5) | up to 65,500 for a 1.37 MB document | the document parsed again for its headings: about 95 ms of a first pass on this corpus                 |
+| subject                                                                                                                                 | stock, µs a call |                 0fb3f207, µs a call | where the engine's time goes                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ---------------: | ----------------------------------: | ------------------------------------------------------------------------------------------------------ |
+| eess-ts per-node functions, a 137 kB file ([bug 0703](../bugs/fixed/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md)) |        0.5 to 95 |                        772 to 2,050 | parsing and walking the file: 85 to 98%                                                                |
+| eess-md `collectMentions`, a corpus document                                                                                            |         55 to 65 |                      1,609 to 1,789 | the document's Markdown parsed again (`tree_once`): about 75%; the pattern compiled again: 61 to 70 µs |
+| eess-mermaid's reads of a held diagram                                                                                                  |        0.2 to 37 |                            47 to 72 | the diagram's text parsed again (`read_answer`): 85 to 90%                                             |
+| eess-md: the first `#fragment` link into a document                                                                                     |    (part of 1.5) | up to 65,500 for a 1.37 MB document | the document parsed again for its headings: about 95 ms of a first pass on this corpus                 |
 
 The last one is why [spike 0702](./0702-what-a-function-called-outside-a-rule-costs.md)'s A and C measured differently: the engine drops each document's tree
 once loaded (`Parsed::read`, `lighten()`), and the first fragment link into it parses it again
@@ -49,7 +49,7 @@ answer. Both pay the same cold cost, about 95 ms here.
 ## Designs, prototyped
 
 - **A per-handle store of the texts the host names by version, each dialect's parse kept beside the
-  text** ([bug 0703](../bugs/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md)'s prototype, for eess-ts): the `$node` names its file by an id per ts-morph file
+  text** ([bug 0703](../bugs/fixed/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md)'s prototype, for eess-ts): the `$node` names its file by an id per ts-morph file
   object and a version that rises when the text changes; the text travels once per handle and version;
   the engine answers `heldMissing` for a file it no longer keeps and the host sends it again, as eess-ts's
   `heldProjects` already does (finding 5616). Trimmed by `Arrivals::trim_grown` ([bug 0699](../bugs/fixed/0699-an-eess-md-link-walks-every-parse-it-keeps-after-every-request.md)'s), weighed at
@@ -86,12 +86,12 @@ What is left of the gap on the adopter's shape is mostly the links select (155 t
 ## Recommended
 
 1. Record, grouped by root cause, and fix each with a red test:
-   [bug 0703](../bugs/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md) (the store,
+   [bug 0703](../bugs/fixed/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md) (the store,
    for eess-ts), [bug 0707](../bugs/fixed/0707-eess-md-parses-again-a-document-it-holds.md) (eess-md's
    headings at load, and `collectMentions`' parse and pattern),
    [bug 0708](../bugs/fixed/0708-eess-mermaids-reads-of-a-held-diagram-parse-it-again.md),
    [bug 0709](../bugs/fixed/0709-a-links-select-writes-each-links-document-and-block-again.md) and
-   [bug 0710](../bugs/0710-formatviolations-reads-the-violations-twice.md).
+   [bug 0710](../bugs/fixed/0710-formatviolations-reads-the-violations-twice.md).
 2. `resolveLink` as C-compact with the bounded batch, and a repeated select kept per held corpus and
    plan, are kept answers: they wait for the budget's decision on one kept-answers mechanism
    ([spike 0702](./0702-what-a-function-called-outside-a-rule-costs.md)'s review, item 2) and are built from its plan.
