@@ -51,10 +51,16 @@ the engine's walk of each file to the host once per handle; these six were left 
 
 ## Fix
 
-Not settled. Candidates, both of the family's own patterns: each function answered once per file
-through `askedOfFile` (an answer per node span, kept with the file while its text is unchanged), or the
-file's text held once per handle and named by reference (the kernel's `heldData`). Chosen in the fix
-by measuring both on the six functions; the answer of every call compared whole with today's.
+A performance design, so a time-boxed spike first. Not sending the text again is half of it: the
+engine also parses the whole file for every call (`Held`, `native/crates/eess-ts-native/src/called.rs:749`;
+`element_name` reads the file's syntax tree whole), so the cost grows with the file however the text
+arrives. The spike measures the split (encoding, crossing, parse, the function itself) and designs
+where a file's parse is kept, its memory bound, and a reference whose life is the handle's (a handle
+dropped on a fault, a project evicted). Candidates, both of the family's: the file's text held once
+per handle and named by reference (the kernel's `heldData`), its parse kept by the text's hash under a
+bound (as eess-md's link keeps parses, finding 4164); or each function answered once per file
+(`askedOfFile`, `packages/ts/src/native-call.ts:117`), which fits a question asked of every node of a
+file but not one asked of any node of any kind.
 
 ## Verification
 
