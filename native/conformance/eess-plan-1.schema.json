@@ -1132,7 +1132,9 @@
       "required": ["value"],
       "additionalProperties": false,
       "properties": {
-        "value": {},
+        "value": {
+          "description": "The function's value; for a formatter whose request asked `beside` (bug 0710), `{\"beside\": <the report's length in UTF-16 code units>}`, the report itself following the line and its line break, as a terminal's writes are handed (`write`, finding 6184). A host reads the beside form only where it asked for it."
+        },
         "writes": { "type": "array", "items": { "$ref": "#/$defs/write" } }
       }
     },

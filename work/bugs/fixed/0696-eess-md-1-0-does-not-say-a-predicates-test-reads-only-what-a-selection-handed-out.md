@@ -98,8 +98,17 @@ The migration page gains "A predicate's `test()` answers only elements eess-md c
 judges its predicates answers (`packages/core/src/predicate.ts`). Answering `test()` on an element of a
 document's own lists stays proposal input.
 
+**After review** (2026-12-14). The first remedy named `sections(c)` for every predicate, and a builder
+that does not judge a predicate refuses it again (`resideInFolder` on sections, measured): the refusal
+now names the shape, a rule over the elements meant on a builder that judges the predicate
+(`<builder>(c).that().satisfy(p)`, such as `sections(c)` for a section). The migration page named a
+`doc.links` that does not exist; it names `doc.tables` and `doc.codeBlocks`. The kernel's `Predicate.test()`
+doc no longer names eess-md.
+
 ## Verification
 
+- [x] The remedy, run: `packages/md/tests/test-refusal-names-a-remedy.test.ts` selects the section
+      the refused call asked about with `sections(c).that().satisfy(sectionsNamed('Received'))`.
 - [x] Red first, through `@nielspeter/eess-md`'s entry: `packages/md/tests/test-refusal-names-a-remedy.test.ts`
       (both refusals name what to write; red against the old texts, run on this branch).
 - [x] The migration page's section, and its code fences, checked by `check:corpus` and `check:docs-code`.

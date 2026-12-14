@@ -1,7 +1,7 @@
 // Bug 0696: a predicate's test() asked of an element eess-md cannot name is refused, and the refusal
 // says what to write instead (ADR-025 clause 5, ADR-009 rule 3).
 import { describe, expect, it } from 'vitest'
-import { corpusFromText, links, resideInFolder, sectionsNamed } from '../src/index.js'
+import { corpusFromText, links, resideInFolder, sections, sectionsNamed } from '../src/index.js'
 import type { MdLink } from '../src/index.js'
 
 /** What `f` throws, as its message. */
@@ -28,9 +28,16 @@ describe("test()'s refusal names what to write instead (bug 0696)", () => {
         typeof test === 'function' ? Reflect.apply(test, named, [section]) : undefined
       return answer
     }
-    expect(refusal(ask)).toMatch(
-      /Put it in the rule instead \(`sections\(c\)\.that\(\)\.satisfy\(sectionsNamed\(…\)\)`/,
+    expect(refusal(ask)).toContain(
+      'Put it in a rule over the elements you mean, on a builder that judges it (`<builder>(c).that().satisfy(sectionsNamed(…))`, such as `sections(c)` for a section)',
     )
+    // The remedy, run: the rule over sections selects the section asked about.
+    const picked = sections(c)
+      .that()
+      .satisfy(named)
+      .select({ label: 's', identify: (s) => ({ name: s.name }) })
+      .elements.map((s) => s.name)
+    expect(picked).toEqual(['Received'])
   })
 
   it('an element its selection holds another just like: put the predicate in the rule', () => {

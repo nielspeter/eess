@@ -70,7 +70,11 @@ One link with a fragment into a file outside the corpus, the file then edited to
    rule over that corpus is judged in the engine, which reads the file again by its stamp. After an
    edit, `resolveLink` says `found` while the rule fails on the same link. Neither 0.19.0 (one cache
    for both) nor 1.0.1 (neither keeps it) can disagree with itself this way.
-3. **A agrees with 1.0.1 everywhere**, and with itself. It is 4 to 5 times faster than 0.19.0 on a
+3. **A agrees with 1.0.1 everywhere**, and with itself, as far as its stamp sees a change. **Corrected
+   2026-12-14:** the stamp first built missed an edit that kept the length and put the time of
+   modification back (`touch -r`, `cp -p`, `chmod`), and so did a new `corpus()`; A outlives the corpus
+   object as B would, and is sound only because the stamp sees every change. The stamp now holds the time
+   of change and the device, which no caller can set back, and the case is tested. It is 4 to 5 times faster than 0.19.0 on a
    first pass and 4 times slower on a second (31 µs a call against 8): one engine request a call,
    which following the file costs.
 4. **1.0.1's changelogs promise A's behavior.** eess-md's, eess's and eess-binding's entries say "an
@@ -92,7 +96,8 @@ break its changelogs' promise; the faithful freeze is a protocol change for 40 m
 
 ## Not measured
 
-The adopter's own corpus (their numbers are 1.0.1's; A's are measured on a reproduction of their
+A file system whose server clock differs from this machine's (NFS, SMB), where the two-second rule
+compares a remote time with the local clock. The adopter's own corpus (their numbers are 1.0.1's; A's are measured on a reproduction of their
 shape); a macOS file system's grain of time (A's 2-second rule assumes no file system in use is
 coarser); memory of the kept readings beyond their shape (line lengths and anchor sources, not the
 text).

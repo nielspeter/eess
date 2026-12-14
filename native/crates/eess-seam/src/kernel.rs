@@ -280,7 +280,10 @@ enum Called {
 /// A formatter's answer with its report handed beside the line (`"beside": true`, bug 0710), as a
 /// terminal's writes are ([`beside`]): `{"value": {"beside": n}}`, its line break, then the report
 /// as it is, neither escaped into the line nor read back out of it; written into the report's own
-/// text, with room for the answer's head (`Said::answer`).
+/// text, with room for the answer's head (`Said::answer`). Its length is counted here, so the answer
+/// must not be escaped after (`carried::json_escaped`, `Kept::answer`): the kernel's calls refuse a
+/// request that carries a stand-in for half a surrogate pair (`Kept::dispatch_read`), as a terminal's
+/// beside writes rely on too.
 fn value_beside(mut report: String) -> String {
     let line = format!(
         "{}\n",

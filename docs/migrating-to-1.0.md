@@ -509,20 +509,21 @@ for (const doc of corpus({ roots: ['docs/**'] }).documents()) {
 **What changed.** A predicate eess-md exports (`sectionsNamed(…)`, `sectionsAtDepth(…)`, a combination
 of them, …) is judged by the engine, which answers `test(element)` only for an element it can name: a
 document `corpus().documents()` returned, and an element a `select()` of eess-md returned. An element
-of a document's own lists (`doc.sections`, `doc.links`, …) was answered on 0.22 and is refused now.
+of a document's own lists (`doc.sections`, `doc.tables`, `doc.codeBlocks`) was answered on 0.22 and is refused now.
 
 **What you see.** An `ArchConfigError` naming the predicate and what to write instead:
 
 ```text
-eess-native declined rule "sectionsNamed()" (rule-kind-not-ported): sectionsNamed() asked of an element no select() of eess-md handed out: the engine judges it in a rule's plan. Put it in the rule instead (`sections(c).that().satisfy(sectionsNamed(…))`, or the builder of the elements you mean), or ask test() of an element a select() of eess-md returned
+eess-native declined rule "sectionsNamed()" (rule-kind-not-ported): sectionsNamed() asked of an element no select() of eess-md handed out: the engine judges it in a rule's plan. Put it in a rule over the elements you mean, on a builder that judges it (`<builder>(c).that().satisfy(sectionsNamed(…))`, such as `sections(c)` for a section), or ask test() of an element that builder's select() returned
 ```
 
 An element whose selection holds another just like it is refused the same way, since which of them is
 meant cannot be told.
 
-**What to do.** Put the predicate in the rule, where the engine judges it with the rest:
-`sections(c).that().satisfy(sectionsNamed('Received'))…` in place of filtering `doc.sections` with
-`test()`. Or ask `test()` of the elements a `select()` handed out.
+**What to do.** Put the predicate in a rule over the elements you mean, on a builder that judges
+it, where the engine judges it with the rest: `sections(c).that().satisfy(sectionsNamed('Received'))…`
+in place of filtering `doc.sections` with `test()`. Or ask `test()` of the elements that builder's
+`select()` handed out. A builder that does not judge a predicate refuses it by name.
 
 #### A document's tree counts a byte order mark in its offsets (eess-md)
 

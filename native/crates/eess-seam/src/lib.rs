@@ -1141,6 +1141,20 @@ mod tests {
                 "not read straight: {request}"
             );
         }
+        // Read as a value, never straight: findings the host holds a member of or that bypass the
+        // filters (answered as before), and arguments that are no list of findings (refused).
+        let as_before = [
+            request(
+                "formatViolationsPlain",
+                r#"[[{"rule":"r","element":{"$member":{"held":0}},"file":"","line":0,"message":"m"}]]"#,
+                "",
+            ),
+            request(
+                "formatViolationsJson",
+                r#"[[{"rule":"r","element":"e","file":"","line":0,"message":"m","bypassFilters":true}]]"#,
+                "",
+            ),
+        ];
         let refused = [
             request("formatViolationsPlain", r#"[{"violations":3}]"#, ""),
             request("formatViolationsPlain", "[null]", ""),
@@ -1148,7 +1162,25 @@ mod tests {
             request("formatViolationsPlain", r#"[[{"rule":1}]]"#, ""),
             request("formatViolationsPlain", "[]", ""),
         ];
-        for request in read.iter().chain(&refused) {
+        for request in as_before.iter().chain(&refused) {
+            assert!(
+                kernel::plain_formatter_call(request).is_none(),
+                "read straight: {request}"
+            );
+        }
+        for request in &refused {
+            let answer = parsed(&Kept::default().dispatch(request, None));
+            assert_eq!(
+                answer["declined"], "operation-not-read",
+                "{request}: {answer}"
+            );
+            let detail = answer["detail"].as_str().unwrap_or_default();
+            assert!(
+                detail.starts_with("formatViolationsPlain: not a list of violations"),
+                "{request}: {detail}"
+            );
+        }
+        for request in read.iter().chain(&as_before).chain(&refused) {
             let straight = Kept::default().dispatch(request, None);
             let as_value = match Kept::read(request) {
                 Read::Envelope(envelope, carried) => {

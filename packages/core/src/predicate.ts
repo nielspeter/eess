@@ -22,10 +22,9 @@ export interface Predicate<T> {
   /**
    * Returns true if the element matches this predicate.
    *
-   * A dialect whose engine judges its own predicates may answer only elements it can name: eess-md's
-   * predicates answer a document `corpus().documents()` returned and an element a `select()` of
-   * eess-md returned, and refuse by name any other (an element of a document's own lists, such as
-   * `doc.sections`), saying to put the predicate in the rule (`.that().satisfy(p)`) instead (bug 0696).
+   * A dialect whose engine judges its own predicates may answer only the elements it can name, and
+   * refuses any other by name, saying what to write instead (`.that().satisfy(p)` in a rule); its
+   * documentation says which elements those are (bug 0696).
    */
   test(element: T): boolean
   /**

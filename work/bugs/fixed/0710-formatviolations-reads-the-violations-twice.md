@@ -62,6 +62,12 @@ The two readers of one typed member share one reader (`WithOne`), and the two st
 guard. Sending the findings to the engine and back stays; what a report function may cost is the
 budget's ([spike 0702](../../spikes/0702-what-a-function-called-outside-a-rule-costs.md)).
 
+**After review** (2026-12-14). The host reads a value handed beside only where its request asked for
+one (`besideRead`, a formatter's call); the answer schema says what the beside form is
+(`eess-call-said`'s `value`). One refusal's detail is shorter than 1.0.1's: a list argument that does
+not read as findings is refused with `not a list of violations: <why>`, without 1.0.1's `a receipt that
+is not one:` between them; it is refused as before, by the same reason.
+
 ## Verification
 
 - [x] The same answer whole, read straight and read as a value: `native/crates/eess-seam/src/lib.rs`
@@ -69,6 +75,13 @@ budget's ([spike 0702](../../spikes/0702-what-a-function-called-outside-a-rule-c
       receipt, each argument, beside or not, framed or not: 120 requests, each asserted read straight;
       and 5 that are refused); red with a receipt's evidence dropped, and red with the trailing
       arguments dropped.
+- [x] A request that is no list of findings is refused, read as a value, by its reason, and findings
+      a host holds a member of or that bypass the filters are never read straight: the same test's
+      refused and `as_before` rows assert it (red with a list reader that skips what it cannot read,
+      which formatted an empty list).
+- [x] A report with astral characters and a line break is read back whole through the host:
+      `packages/core/tests/format-beside.test.ts` (the texts eess 1.0.1 answered; red with the host's
+      slice one unit short).
 - [x] A plain finding's JSON is its value's, whole: `native/crates/eess-kernel-native/src/format_json.rs`
       `a_plain_finding_is_written_as_its_value_is` (seven shapes of finding); red with `Row`'s `kind`
       misspelt.
