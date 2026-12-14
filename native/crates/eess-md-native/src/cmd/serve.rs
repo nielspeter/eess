@@ -595,20 +595,21 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("eess-md-native-0698-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("out.md"), "# Out\n\n## Part\n").unwrap();
+        std::fs::write(dir.join("out.txt"), "one\n").unwrap();
         let root = dir.to_string_lossy().into_owned();
-        let a = "# A\n\n[o](out.md#part) [p](out.md#gone) [c](c.md) [s](#a) [m](missing.md) [x](https://x.y)\n";
+        let a = "# A\n\n[o](out.md#part) [p](out.md#gone) [c](c.md) [s](#a) [m](missing.md) [x](https://x.y) [t](out.txt#L1)\n";
         let c = "# C\n\n[a](a.md#a) [a](a.md#a)\n";
         let mut link = Link::new(eess_kernel::Invocation::default());
         let loaded = link.answer(&json!({ "op": "corpus", "id": "c1", "root": root,
             "documents": [["a.md", false, a], ["c.md", false, c]],
-            "fileIndex": ["a.md", "c.md", "out.md"], "roots": ["a.md", "c.md"], "ignore": [],
+            "fileIndex": ["a.md", "c.md", "out.md", "out.txt"], "roots": ["a.md", "c.md"], "ignore": [],
             "texts": null }));
         assert_eq!(loaded["ok"], true, "{loaded}");
         let said = link.answer(&json!({ "op": "judge", "kind": "call", "plan": { "chain": [{
             "name": "resolveLinksOf", "args": [["a.md", "c.md", "nowhere.md"], { "corpus": "c1" }] }] } }));
         let out = &said["output"]["value"];
         let rows = out["rows"].as_array().unwrap_or_else(|| panic!("{said}"));
-        assert_eq!(rows.len(), 7, "each distinct link once: {said}");
+        assert_eq!(rows.len(), 8, "each distinct link once: {said}");
         for row in rows {
             let (from, url, external) = (
                 row[0].as_str().unwrap(),
@@ -619,7 +620,7 @@ mod tests {
                 "name": "resolveLink", "args": [
                     { "url": url, "external": external, "doc": { "relPath": from } }, { "corpus": "c1" }
                 ] }] } }));
-            let read_outside = url.starts_with("out.md");
+            let read_outside = url.starts_with("out.");
             match row[3].as_u64() {
                 Some(i) => {
                     assert!(!read_outside, "{url}: read outside the corpus, vouched for");

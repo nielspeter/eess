@@ -100,8 +100,8 @@ Three causes, measured 2026-12-14 by replaying the host's captured requests into
    [bug 0700](./0700-the-native-resolver-builds-per-call-what-stock-built-once-per-corpus.md), fixed.
 3. **What this record keeps:** each eess-md function called outside a rule is one engine judgement
    (`packages/md/src/native-call.ts:19`): the call recorded as a plan, encoded, judged
-   (`{"op": "judge", "kind": "call"}`) and decoded, once per call. `resolveLink` is one
-   (`packages/md/src/native-functions.ts:197`), one of 18 `nativeCall` sites in that file. With 0699 and
+   (`{"op": "judge", "kind": "call"}`) and decoded, once per call. Before this fix `resolveLink` was one
+   (`resolveLink` in `packages/md/src/native-functions.ts`), one of 18 `nativeCall` sites. With 0699 and
    0700 fixed, a call costs, on this repository's 9,640 links, later passes of the loop:
 
    | where the time goes, µs a call            | after 0699 and 0700 |
@@ -136,15 +136,25 @@ Five changes, each its own record, the last this one's:
   vouched for (`Corpus::resolve_vouched`, `native/crates/eess-md-native/src/resolve.rs`). The host keeps
   the vouched answers with the corpus in the kernel's one mechanism for kept answers (`KeptAnswers`,
   `packages/core/src/kept-answers.ts`, on `@nielspeter/eess/internal`): each as the engine's text, by the
-  question's data (the linking document, `external`, the URL), handed out as a fresh parse; cleared by
-  `clearRegisteredCaches()`. A batch is at most twice the documents asked of less those answered, so a
-  pass in order doubles each batch and scattered calls ask for about what they asked of. Asked singly,
-  as before: other options, a corpus made by hand, a link its document does not hold, an answer read
-  outside the corpus.
+  question's inputs as the engine reads them (the linking document it is sent, `external`, the URL),
+  handed out as a fresh parse; cleared by `clearRegisteredCaches()`. Its one method, `answer`, runs the
+  protocol. A batch is at most twice the documents asked of, counted in documents as sparse as those
+  answered so far, less those answered: a pass in order doubles its batches however few documents hold
+  links (300 documents with links in 1 of 10: 6 batches, not 30 requests), and scattered calls ask for
+  about twice the documents they asked of. Asked singly, as before: options other than none or one
+  empty object (what the engine refuses is still refused), a corpus made by hand, a link its document
+  does not hold, an answer read outside the corpus.
 
-Measured, this repository's 9,640 links, a fresh process: a first pass 76 to 84 ms, later passes 15 to
-19 ms (1.6 µs a call); 1.0.0 took 1,032 and 879 ms, 0.19.0 21 and 15 ms. Generated corpora of 11 to
-3,001 documents: 1.65 to 2.37 µs a call on later passes (before: 57 to 292 µs, growing). The adopter's
+**Shipped ahead of the budget's ADR** (2026-12-14, the maintainer: "I want to provide the fix to the
+adopter"). [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+does not forbid it (its architect review: a host memo of a caller's predicates is what it rules out, and
+a facts cache is out of its scope, undecided); the ADR that decides kept answers for every function, and
+amends [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s line that anything else left in TypeScript is a defect, is
+[spike 0702](../../spikes/0702-what-a-function-called-outside-a-rule-costs.md)'s recommendation 1.
+
+Measured, this repository's 9,640 links, a fresh process: a first pass 44 to 52 ms, later passes 20 to
+22 ms (2.0 to 2.1 µs a call); 1.0.0 took 1,032 and 879 ms, 0.19.0 21 and 15 ms. Generated corpora of 11
+to 3,001 documents: 1.55 to 2.41 µs a call on later passes (before: 57 to 292 µs, growing). The adopter's
 rule shape (select, identify, identify again, correspondence), totals: 214 to 305 ms on this branch,
 1,567 to 1,876 ms on 1.0.0, 86 to 217 ms on 0.19.0, verdicts identical; what remains is the select
 itself ([bug 0709](../0709-a-links-select-writes-each-links-document-and-block-again.md)).
@@ -153,17 +163,21 @@ itself ([bug 0709](../0709-a-links-select-writes-each-links-document-and-block-a
 
 - [x] Red first, on a count of the requests the library is handed, through `@nielspeter/eess-md`'s
       entry: `packages/md/tests/resolve-link-kept.test.ts` · `it('a pass over every link asks the engine a few times, not once a link')`
-      (24 requests for a pass of 89 links before the batch counted its documents asked of; one a link
-      before the fix). Sabotaged by hand on this branch, each red: nothing kept; the key without the
-      linking document; a cached read outside the corpus vouched for; every answer vouched for.
+      (one request a link before the fix; now at most 6 batches for the fixture's 43 documents, and one
+      request for each link read outside the corpus). The kernel's batch rule:
+      `packages/core/tests/kept-answers.test.ts`. Sabotaged by hand on this branch, each red: nothing
+      kept; the key without the linking document; without `external`; the key from the document object
+      rather than what the engine is sent; one batch of everything; any options kept; a cached read
+      outside the corpus vouched for; a file read outside not flagged; every answer vouched for.
 - [x] `resolveLink`'s cost per call does not grow with the corpus's size, and is near 0.19.0's (above).
 - [x] Every answer equals the one call gives, compared whole, two passes, each handed-out answer changed
       between: this repository's 9,640 links (0 differ); the edge corpus of fragment-only links, links to
-      a sibling's name, `?q`, the empty URL and `../` (`it('each answer is the call\'s, compared whole, wherever the link is written')`
+      a sibling's name, `?q`, the empty URL and `../` (`it("each answer is the call's, compared whole, wherever the link is written")`
       in the same file); the engine's batch against its single call on every row
       (`cmd::serve::tests::resolve_links_of_answers_as_resolve_link_and_vouches_for_no_disk_read`).
-- [x] An answer read outside the corpus follows the file:
-      `it('an answer read from a file outside the corpus is asked again, and sees the file as it is')`.
+- [x] An answer read outside the corpus, Markdown or not, follows the file:
+      `it('an answer read from a file outside the corpus is asked again, and sees the file as it is')`;
+      the oracle of the equality test is proven to ask the engine once a link.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
 Deferred: 1 — the other eess-md functions called outside a rule, each still a request a call: the budget

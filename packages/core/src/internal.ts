@@ -45,6 +45,10 @@ export { marksOwnEmptyDiscovery, ownsEmptyDiscovery } from './owns-empty-discove
 export { untestedRules, edgeCoverageNotice, resetEdgeCoverage } from './edge-coverage.js'
 export { registerCacheReset, clearRegisteredCaches } from './cache-registry.js'
 export { KeptAnswers as NativeKeptAnswers } from './kept-answers.js'
+export type {
+  KeptRow as NativeKeptRow,
+  KeptQuestion as NativeKeptQuestion,
+} from './kept-answers.js'
 export { resetCommentSuppression } from './comment-suppression.js'
 export { resetStderrGuardForTests } from './stderr.js'
 export { selectionMemo } from './selection-memo.js'

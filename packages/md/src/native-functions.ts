@@ -211,50 +211,52 @@ export function resolveLink(
 /** What `resolveLink` answered with the default options, kept per loaded corpus (bug 0698). */
 const RESOLVED = new NativeKeptAnswers()
 
+/** Whether `options` are the default options as the engine reads them: none, or one plain object with no key. */
+function defaultOptions(options: unknown): boolean {
+  if (options === undefined) return true
+  if (typeof options !== 'object' || options === null || Array.isArray(options)) return false
+  const proto: unknown = Object.getPrototypeOf(options)
+  return (proto === Object.prototype || proto === null) && Reflect.ownKeys(options).length === 0
+}
+
 /**
  * `resolveLink(link, corpus)`'s answer from those the engine answered for the link's document and
- * kept: a link of a corpus `corpus()` loaded, with the default options. On a miss the engine is
- * asked for every link of a batch of the corpus's documents, this one first (`resolveLinksOf`),
- * keyed by the question's data (the linking document, `external`, the URL), each answer the engine
- * vouches it read from the corpus alone. `undefined` where the call itself is asked: other options,
- * a corpus made by hand, a link its document does not hold, an answer read from a file outside the
- * corpus.
+ * kept: a link of a corpus `corpus()` loaded, with the default options. On a miss the engine is asked
+ * for every link of a batch of the corpus's documents, this one first (`resolveLinksOf`), each answer
+ * keyed by the question's inputs as the engine reads them (the linking document it is sent, `external`,
+ * the URL), only those it vouches it read from the corpus alone. `undefined` where the call itself is
+ * asked: other options, a corpus made by hand, a link its document does not hold, an answer read from
+ * a file outside the corpus.
  */
 function keptResolution(
   link: LinkToResolve,
   corpus: Corpus,
   options: LinkResolveOptions,
 ): Record<string, unknown> | undefined {
-  if (ticketOf(corpus) === undefined || Object.keys(options).length > 0) return undefined
-  const from = member(member(link, 'doc'), 'relPath')
+  if (ticketOf(corpus) === undefined || !defaultOptions(options)) return undefined
+  const doc = member(link, 'doc')
+  const sent = typeof doc === 'object' && doc !== null ? engineRef(doc)?.['relPath'] : undefined
+  const from = typeof sent === 'string' ? sent : member(doc, 'relPath')
   const url = member(link, 'url')
   const external = member(link, 'external')
   if (typeof from !== 'string' || typeof url !== 'string' || typeof external !== 'boolean')
     return undefined
-  const key = `${from}\0${String(external)}\0${url}`
-  const known = RESOLVED.get(corpus, key, from)
-  if (known !== undefined || RESOLVED.answered(corpus, from))
-    return known === undefined ? undefined : rec(known)
-  const units = [...documentsByPath(corpus).keys()]
-  if (!units.includes(from)) return undefined
-  const batch = RESOLVED.batch(corpus, from, units)
-  const said = rec(nativeCall('resolveLinksOf', [batch, corpus]))
-  const targets = list(said['targets']).map((t) => JSON.stringify(t))
-  const kept: [string, string][] = []
-  for (const row of list(said['rows'])) {
-    const [doc, u, e, at] = list(row)
-    const text = typeof at === 'number' ? targets[at] : undefined
-    if (
-      typeof doc === 'string' &&
-      typeof u === 'string' &&
-      typeof e === 'boolean' &&
-      text !== undefined
-    )
-      kept.push([`${doc}\0${String(e)}\0${u}`, text])
-  }
-  RESOLVED.keep(corpus, batch, kept)
-  const answered = RESOLVED.get(corpus, key, from)
-  return answered === undefined ? undefined : rec(answered)
+  const known = RESOLVED.answer(
+    corpus,
+    { unit: from, key: [from, external, url] },
+    () => [...documentsByPath(corpus).keys()],
+    (batch) => {
+      const said = rec(nativeCall('resolveLinksOf', [batch, corpus]))
+      const targets = list(said['targets']).map((t) => JSON.stringify(t))
+      return list(said['rows']).flatMap((row) => {
+        const [unit, u, e, at] = list(row)
+        if (typeof unit !== 'string' || typeof u !== 'string' || typeof e !== 'boolean') return []
+        const text = typeof at === 'number' ? targets[at] : undefined
+        return [{ unit, key: [unit, e, u], ...(text === undefined ? {} : { text }) }]
+      })
+    },
+  )
+  return known === undefined ? undefined : rec(known)
 }
 
 /**

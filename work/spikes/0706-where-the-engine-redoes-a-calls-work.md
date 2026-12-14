@@ -98,6 +98,12 @@ What is left of the gap on the adopter's shape is mostly the links select (155 t
 3. `extractCallbacks`' kept oxc tree, and what a report function may cost against the 2× budget
    (`formatViolations*` cannot cross to the engine and back within it), are the maintainer's to decide.
 
+**Decided, 2026-12-14:** `resolveLink`'s kept answers were built ahead of the budget's ADR, the
+maintainer wanting the fix with the adopter
+([bug 0698](../bugs/fixed/0698-each-eess-md-function-called-outside-a-rule-pays-a-round-trip-to-the-engine.md)),
+on the kernel's one mechanism for kept answers; the ADR remains
+[spike 0702](./0702-what-a-function-called-outside-a-rule-costs.md)'s recommendation 1.
+
 ## Not measured
 
 The headings' engine memory (estimated); a Python host; the recorded conformance cases and eess's own
