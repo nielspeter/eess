@@ -1050,7 +1050,7 @@ pub fn of_project(
                 .or_insert(e.resolved_path.as_deref());
         }
     }
-    let resolver = crate::project::resolver(
+    let resolver = crate::judging::resolver(
         &project.custom_conditions,
         project.maps_paths.then_some(project.config_path.as_str()),
     );
@@ -1058,7 +1058,7 @@ pub fn of_project(
     let resolve = |from: &str, specifier: &str| -> Option<String> {
         match edges.get(&(from, specifier)) {
             Some(found) => found.map(str::to_string),
-            None => crate::project::resolve(&resolver, from, specifier, &project.takes_js, &|to| {
+            None => crate::judging::resolve(&resolver, from, specifier, &project.takes_js, &|to| {
                 holds.contains(to)
             }),
         }

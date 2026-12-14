@@ -105,11 +105,11 @@ function fresh(dir: string): string[] {
   )
 }
 
-/** How many times the engine has read the project, as its answer to one `getSourceFiles()` says. */
-function readsOf(dir: string): number | undefined {
+/** The number of the engine's read one `getSourceFiles()` was answered from: one number, one read. */
+function readOf(dir: string): number | undefined {
   const answers = answeredDuring(() => caller(dir)).filter((a) => a.includes('paths'))
   const counts = answers.flatMap((a) =>
-    [...a.matchAll(/\\?"reads\\?":(\d+)/g)].map((m) => Number(m[1])),
+    [...a.matchAll(/\\?"read\\?":(\d+)/g)].map((m) => Number(m[1])),
   )
   return counts.length === 1 ? counts[0] : undefined
 }
@@ -215,10 +215,10 @@ describe("a project's read is kept while it holds, and only while it holds (bugs
   }, 15_000)
 
   it('a second getSourceFiles() of an unchanged project makes no read of it', () => {
-    const first = readsOf(unchanged)
+    const first = readOf(unchanged)
     expect(first).toBeGreaterThan(0)
-    expect(readsOf(unchanged)).toBe(first)
-    expect(readsOf(unchanged)).toBe(first)
+    expect(readOf(unchanged)).toBe(first)
+    expect(readOf(unchanged)).toBe(first)
   })
 
   it('a project file edited at the same length, its time put back, is seen by the next rule', () => {

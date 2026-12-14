@@ -91,6 +91,34 @@ judgement time keeps its caches for the process
   `getSourceFiles()`: none of them is a file of the project's list.
 - The engine's tests share the process's registry: the kept-list test could see its list let go by 32
   parallel reads within one call (not seen; give the bound test a registry of its own if it ever is).
+- From the architect review:
+  - **Every reuse check stats every path again.** `Fingerprint::holds()` re-stats each path the
+    read touched (about three times its files) at each check: `shared_read`, `listed`,
+    `held_read(check)` and the views' kept read, several in one rule; 1.2 to 1.7 ms for 774 files,
+    seconds for a monorepo of tens of thousands of files under 200 rules. A check once a request,
+    as [bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s build checked the link, is the shape to take for the registry too.
+  - **The recorder is dialect-independent.** Apart from `Disk`'s `oxc_resolver` file system,
+    `disk.rs` (what a read asked, how, its stamp or absence, the folder rule, the torn flag,
+    settled against the read's start) is no eess-ts's: the next dialect that keeps a read (eess-py's
+    resolution probes absent paths as importlib's finders do) lifts it into the kernel rather than
+    copying it, with a named "untimed" projection of the kernel's `Stamp` in place of the folder
+    rule's sentinel values (`modified: None` there means "not timed", to `settled` "never").
+  - **The stale-read rule is a candidate for an ADR or a proposal.** A kept read is handed out only
+    while every path it depended on, absences included, holds by the kernel's stamp under the
+    two-second rule; no disk cache outlives a read unless such a stamp keys it; a read reaches the
+    disk through one door the lint gates. It is now derived again in seven records
+    ([bug 0712](./0712-a-markdown-file-outside-the-corpus-is-read-again-for-every-resolvelink.md) to [bug 0722](../0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)); its Enforcement rows would have mechanisms
+    ready (`the_modules_of_a_projects_read_deny_every_way_round_the_door`, the kernel stamp test,
+    the TypeScript fresh-process cases).
+  - **The workspace's one `disallowed-methods` list is eess-ts's.** A second crate that wants the
+    lints for another purpose must keep these entries harmless to it, or split the configuration
+    (clippy reads the nearest `clippy.toml` and does not merge); said in `native/clippy.toml`.
+- The lint refuses, by construction, every helper that reads round the door on purpose (a read whose
+  fingerprint is dropped: `Reading::new`, `tsconfig::read` and `options`, `project::load`,
+  `project::automatic_type_files`; the judgement-time resolution, moved to `crate::judging`; `plain()`
+  and `disk_text`) at each call in the modules of the read, each legitimate call carrying its own
+  `#[expect]`: proved by a build with a call of each from `loading::read_through`, eleven refusals,
+  and one from `tsconfig::read_through` (the architect review's F1).
 - What a fresh process lists is the list's paths: the host hands out a held file's old view inside a
   fresh list ([bug 0722](../0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already).
 - `native-project-read-holds.test.ts`'s oracle runs the built package: run `npm run build` first (CI

@@ -30,7 +30,13 @@ fn configs_of(key: &Value, cwd: &str) -> Result<Option<(Vec<tsconfig::Config>, b
     };
     let configs: Vec<tsconfig::Config> = paths
         .iter()
-        .map(|p| tsconfig::read(p))
+        .map(|p| {
+            #[expect(
+                clippy::disallowed_methods,
+                reason = "a project a rule reads for its matchers, which nothing keeps after the rule"
+            )]
+            tsconfig::read(p)
+        })
         .collect::<Result<_, _>>()?;
     Ok(Some((configs, workspace)))
 }
@@ -83,6 +89,10 @@ pub fn load(
     match configs_of(key, cwd)? {
         // A rule that reads no project (`schemaFromSDL()`, key `null`) is judged against none.
         None => Ok(crate::graphql::no_project()),
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "a project a rule reads for its matchers, which nothing keeps after the rule"
+        )]
         Some((configs, workspace)) => project::load(&configs, workspace, matchers),
     }
 }
@@ -185,16 +195,17 @@ fn shared_read(
 /// The project of the tsconfigs at `tsconfigs` (a workspace's sorted), read for what `matchers`
 /// match, its tsconfigs and its files through one door, with what the read depended on: refused, or
 /// read, its fingerprint is what it touched. Every read of the registry's is this one, so it is
-/// counted here ([`reads`]), whatever keeps it after.
+/// numbered here ([`project::Project::read`], [`READS`]), whatever keeps it after.
 fn read_through(
     tsconfigs: &[String],
     workspace: bool,
     matchers: &reader::Matchers,
 ) -> (Result<project::Project, String>, Fingerprint) {
-    let (lock, _) = registry();
-    lock.lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .counted(&shared_id(tsconfigs.iter().map(String::as_str), workspace));
+    let number = READS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the registry's read: its fingerprint is what the registry keeps it by"
+    )]
     let disk = crate::disk::Reading::new();
     let read = tsconfigs
         .iter()
@@ -205,6 +216,10 @@ fn read_through(
                 return Err("a workspace() call with no tsconfig path".to_string());
             }
             project::load_through(&configs, workspace, matchers, disk.door())
+        })
+        .map(|mut project| {
+            project.read = number;
+            project
         });
     (read, disk.fingerprint())
 }
@@ -225,7 +240,7 @@ pub fn read(
 /// list kept, with no read, while every path the read touched is as it was. The list is checked by
 /// the very fingerprint that decides whether the shared read is handed to a rule, so a rule and its
 /// caller list the same files. Each of the last [`LISTS_AT_MOST`] projects listed is kept.
-pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<Arc<[String]>, String> {
+pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<(Arc<[String]>, u64), String> {
     let id = shared_id(tsconfigs.iter().map(String::as_str), workspace);
     let (lock, _) = registry();
     let kept = {
@@ -234,13 +249,17 @@ pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<Arc<[String]>, 
         let now = registry.clock;
         registry.lists.get_mut(&id).map(|list| {
             list.used = now;
-            (Arc::clone(&list.fingerprint), Arc::clone(&list.paths))
+            (
+                Arc::clone(&list.fingerprint),
+                Arc::clone(&list.paths),
+                list.read,
+            )
         })
     };
-    if let Some((fingerprint, paths)) = kept
+    if let Some((fingerprint, paths, read)) = kept
         && fingerprint.holds()
     {
-        return Ok(paths);
+        return Ok((paths, read));
     }
     let (project, fingerprint) = shared_read(tsconfigs, workspace)?;
     let paths: Arc<[String]> = project.files.iter().map(|f| f.path.clone()).collect();
@@ -253,6 +272,7 @@ pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<Arc<[String]>, 
         Listed {
             fingerprint,
             paths: Arc::clone(&paths),
+            read: project.read,
             used,
         },
     );
@@ -266,7 +286,7 @@ pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<Arc<[String]>, 
         };
         lists.remove(&oldest);
     }
-    Ok(paths)
+    Ok((paths, project.read))
 }
 
 /// How many projects' lists [`listed`] keeps: as many as a handle keeps projects
@@ -364,6 +384,8 @@ struct Slot {
 struct Listed {
     fingerprint: Arc<Fingerprint>,
     paths: Arc<[String]>,
+    /// The number of the read the list came from.
+    read: u64,
     used: u64,
 }
 
@@ -386,45 +408,25 @@ pub fn held_bytes() -> usize {
     usize::try_from(bytes).unwrap_or(usize::MAX)
 }
 
-/// The process's shared projects, by their tsconfig paths, and how often each was read.
+/// How many reads of a project's disk the process has made ([`read_through`]): each read's number
+/// ([`project::Project::read`]) is this count when it began, never reset, so two answers of one
+/// number come from one read, whatever projects were read between them (bug 0705).
+static READS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// The process's shared projects, by their tsconfig paths.
 #[derive(Default)]
 struct Registry {
     slots: HashMap<String, Slot>,
-    /// How many times the registry read each project, by its name ([`reads`]).
-    reads: HashMap<String, u64>,
     /// The lists [`listed`] keeps, by the project's name.
     lists: HashMap<String, Listed>,
     /// Counts each ask of [`listed`]: the list asked for longest ago is let go first.
     clock: u64,
 }
 
-/// How many projects [`Registry::reads`] counts before it starts again.
-const COUNTED_AT_MOST: usize = 1 << 12;
-
-impl Registry {
-    /// One more read of the project named `id`.
-    fn counted(&mut self, id: &str) {
-        if self.reads.len() >= COUNTED_AT_MOST && !self.reads.contains_key(id) {
-            self.reads.clear();
-        }
-        *self.reads.entry(id.to_string()).or_default() += 1;
-    }
-}
-
 /// The process's shared projects, and the signal that a read ended.
 fn registry() -> &'static (Mutex<Registry>, Condvar) {
     static SHARED: OnceLock<(Mutex<Registry>, Condvar)> = OnceLock::new();
     SHARED.get_or_init(Default::default)
-}
-
-/// How many times this process's registry has read the project of these tsconfig paths (a
-/// workspace's sorted) from the disk: what a caller's `getSourceFiles()` is answered with beside its
-/// files, so a host can tell an answer read from one kept (bug 0705).
-pub fn reads(tsconfigs: &[String], workspace: bool) -> u64 {
-    let id = shared_id(tsconfigs.iter().map(String::as_str), workspace);
-    let (lock, _) = registry();
-    let registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
-    registry.reads.get(&id).copied().unwrap_or_default()
 }
 
 /// A read of [`shared`]'s in progress: ended, its slot is open again and the waiters are woken,
@@ -578,32 +580,30 @@ mod tests {
             paths.iter().map(|p| p.replacen(&root, "", 1)).collect()
         };
         // Sorted: the project's order is the compiler's directory cache's, not what is asked here.
+        // With it, the number of the read the list came from (bug 0705).
         let list = || {
-            let mut paths = names(&listed(tsconfigs.clone(), false).unwrap());
+            let (paths, read) = listed(tsconfigs.clone(), false).unwrap();
+            let mut paths = names(&paths);
             paths.sort();
-            paths
+            (paths, read)
         };
-        let count = || reads(&tsconfigs, false);
         // Too new to keep: each call reads.
-        assert_eq!(list(), ["/lib/b.ts", "/lib/e/index.ts", "/src/a.ts"]);
-        let first = count();
-        list();
-        assert_eq!(count(), first + 1, "a read of files just written is kept");
+        let (files, first) = list();
+        assert_eq!(files, ["/lib/b.ts", "/lib/e/index.ts", "/src/a.ts"]);
+        assert_ne!(list().1, first, "a read of files just written is kept");
         crate::disk::settle();
-        list();
-        let settled = count();
-        assert_eq!(list(), ["/lib/b.ts", "/lib/e/index.ts", "/src/a.ts"]);
+        let settled = list().1;
+        let (files, read) = list();
+        assert_eq!(files, ["/lib/b.ts", "/lib/e/index.ts", "/src/a.ts"]);
         assert_eq!(
-            count(),
-            settled,
+            read, settled,
             "a second list of an unchanged project read it again"
         );
         // Bug 0716: only resolution sees it.
         std::fs::write(at("lib/e.ts"), "export const e = 4\n").unwrap();
-        assert_eq!(list(), ["/lib/b.ts", "/lib/e.ts", "/src/a.ts"]);
+        assert_eq!(list().0, ["/lib/b.ts", "/lib/e.ts", "/src/a.ts"]);
         crate::disk::settle();
-        list();
-        let again = count();
+        let again = list().1;
         // Bug 0717: the same length, the time of modification put back.
         let file = at("src/a.ts");
         let modified = std::fs::metadata(&file).unwrap().modified().unwrap();
@@ -615,8 +615,9 @@ mod tests {
             .set_modified(modified)
             .unwrap();
         assert_eq!(std::fs::metadata(&file).unwrap().len(), a.len() as u64);
-        assert_eq!(list(), ["/lib/e.ts", "/lib/x.ts", "/src/a.ts"]);
-        assert_eq!(count(), again + 1);
+        let (files, read) = list();
+        assert_eq!(files, ["/lib/e.ts", "/lib/x.ts", "/src/a.ts"]);
+        assert_ne!(read, again);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -699,8 +700,9 @@ mod tests {
             })
             .collect();
         crate::disk::settle();
+        let mut numbers = Vec::new();
         for tsconfig in &tsconfigs {
-            listed(tsconfig.clone(), false).unwrap();
+            numbers.push(listed(tsconfig.clone(), false).unwrap().1);
             assert!(
                 lists_kept().0 <= LISTS_AT_MOST,
                 "{} lists kept",
@@ -710,15 +712,13 @@ mod tests {
         assert!(lists_kept().1 > 0);
         // The last listed is kept; the first, asked for longest ago, was let go.
         let (first, last) = (&tsconfigs[0], &tsconfigs[LISTS_AT_MOST + 2]);
-        let (first_reads, last_reads) = (reads(first, false), reads(last, false));
-        listed(last.clone(), false).unwrap();
-        assert_eq!(reads(last, false), last_reads, "the last list was let go");
-        listed(first.clone(), false).unwrap();
+        let read = |tsconfig: &Vec<String>| listed(tsconfig.clone(), false).unwrap().1;
         assert_eq!(
-            reads(first, false),
-            first_reads + 1,
-            "the first list was kept"
+            read(last),
+            numbers[LISTS_AT_MOST + 2],
+            "the last list was let go"
         );
+        assert_ne!(read(first), numbers[0], "the first list was kept");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

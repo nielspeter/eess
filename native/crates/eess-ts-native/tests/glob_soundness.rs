@@ -141,6 +141,7 @@ fn ground() -> Ground {
         held: None,
         exports: std::sync::OnceLock::new(),
         type_packages: Some(Vec::new()),
+        read: 0,
     })
 }
 

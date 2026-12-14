@@ -3,9 +3,13 @@
 //! read is asked here, through a [`Reading`], which records it. The modules of a project's read
 //! (`tsconfig`, `project` and its parts, `loading`) are denied `std::fs` and `Path`'s disk calls, the
 //! stamp's own reads and the helpers named in `native/clippy.toml` by clippy's `disallowed-methods`,
-//! so such a call there does not build (a test here keeps each module's `deny`). What the lint cannot
-//! see is a review's: a helper of another module that reads the disk, called from the read, and a
-//! resolver made by `Default::default`, whose file system is the disk outside any read.
+//! so such a call there does not build (a test here keeps each module's `deny`). So are the helpers
+//! that read round the door on purpose, for a caller outside any read: `plain()`, a [`Reading`]
+//! whose fingerprint is dropped (`Reading::new`, `tsconfig::read`, `project::load`, …) and the
+//! judgement-time resolution of `crate::judging`; each call of one there carries an `#[expect]`
+//! saying why it is outside a read. What the lint cannot see is a review's: a helper of another
+//! module that reads the disk, called from the read, and a resolver made by `Default::default`,
+//! whose file system is the disk outside any read.
 //!
 //! No disk cache outlives one read (spike 0714 finding 3): the resolver that reads a package's
 //! `exports` for its types alone and whether a file is a module are kept per [`Reading`]. A
@@ -231,8 +235,9 @@ impl Fingerprint {
     }
 }
 
-/// One project's read: its [`Recorder`], and what the read keeps for itself alone.
-#[derive(Default)]
+/// One project's read: its [`Recorder`], and what the read keeps for itself alone. Made only by
+/// [`Reading::new`], which the modules of a project's read may call only where they say why (a read
+/// whose fingerprint is dropped is a read round the door).
 pub struct Reading {
     recorder: Arc<Recorder>,
     types_only: OnceLock<Resolver>,
@@ -240,8 +245,16 @@ pub struct Reading {
 }
 
 impl Reading {
+    #[expect(
+        clippy::new_without_default,
+        reason = "`Default` would make a reading clippy cannot tell from any other call (bug 0716)"
+    )]
     pub fn new() -> Reading {
-        Reading::default()
+        Reading {
+            recorder: Arc::default(),
+            types_only: OnceLock::new(),
+            modules: Mutex::default(),
+        }
     }
 
     /// The door this read asks the disk through.
@@ -625,6 +638,15 @@ mod tests {
             "eess_ts_native::disk::plain",
             "eess_ts_native::disk::disk_text",
             "oxc_resolver::FileSystemOs",
+            "eess_ts_native::disk::Reading::new",
+            "eess_ts_native::tsconfig::read",
+            "eess_ts_native::tsconfig::options",
+            "eess_ts_native::project::load",
+            "eess_ts_native::project::automatic_type_files",
+            "eess_ts_native::judging::resolver",
+            "eess_ts_native::judging::resolve",
+            "eess_ts_native::judging::resolve_imported",
+            "eess_ts_native::judging::resolve_imported_in",
         ] {
             assert!(
                 config.contains(&format!("path = \"{path}\"")),

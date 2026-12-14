@@ -194,21 +194,14 @@ pub struct Project {
     /// The type packages in `node_modules` the program reads as automatic type directives, which
     /// may declare globals (finding 5858); `None` where it is not known (a project a host holds).
     pub type_packages: Option<Vec<String>>,
+    /// Which of the process's reads of a disk this is ([`crate::loading::read`]'s number, never
+    /// reset): two answers of one number come from one read (bug 0705). 0 for a project read for a
+    /// caller that keeps no read of it, one a host holds, or none.
+    pub read: u64,
 }
 
 /// The resolver of a project on the disk ([`crate::disk::Disk`]).
 pub type Resolver = ResolverGeneric<crate::disk::Disk>;
-
-/// A resolver of the disk outside any project's read (a rule's judgement): [`resolver_through`]
-/// [`crate::disk::plain`].
-pub fn resolver(custom_conditions: &[String], tsconfig: Option<&str>) -> Resolver {
-    #[expect(
-        clippy::disallowed_methods,
-        reason = "a resolver a rule's judgement makes, outside any project's read"
-    )]
-    let door = crate::disk::plain();
-    resolver_through(custom_conditions, tsconfig, door)
-}
 
 /// A resolver whose every read of the disk goes through `door`.
 pub fn resolver_through(
@@ -502,32 +495,6 @@ impl TakesJs {
     }
 }
 
-/// What the compiler resolves a specifier to, or `None` where it resolves to no source file.
-///
-/// A package that ships no types of its own is looked up under `@types`, as the compiler does:
-/// `picomatch` is `@types/picomatch`, and `@scope/name` is `@types/scope__name`.
-///
-/// A JavaScript file with no declaration file for it is the program's only where it takes that
-/// file ([`TakesJs`]) and the file is outside `node_modules` (`processImportedModules`:
-/// `shouldAddFile` needs `getAllowJSCompilerOption`, and a JavaScript file a package search
-/// found past `maxNodeModuleJsDepth`, 0, is elided); it is the last answer, after every
-/// declaration a package or `@types` gives, as the compiler looks for JavaScript last
-/// (finding 5540). A file that waits on `jsx` ([`TakesJs::wants_jsx`]) is the import's only where
-/// the program holds it otherwise (`holds`: the checker's `resolveExternalModule` accepts that one
-/// diagnostic and gives the file the program holds, findings 5580 and 5680), also from a file
-/// outside the project. It is a resolution outside any project's read (a rule's judgement): what it
-/// probes beside the resolver, it probes through [`crate::disk::plain`].
-pub fn resolve<Fs: oxc_resolver::FileSystem + 'static>(
-    resolver: &oxc_resolver::ResolverGeneric<Fs>,
-    file: &str,
-    specifier: &str,
-    takes_js: &TakesJs,
-    holds: &dyn Fn(&str) -> bool,
-) -> Option<String> {
-    resolve_imported(resolver, file, specifier, takes_js)
-        .filter(|path| !takes_js.wants_jsx(path) || holds(path))
-}
-
 /// How TypeScript's program resolves one import (`getModeForUsageLocation`): by the import's form
 /// and its file's module format ([`file_mode`], finding 5745, fixed in the native release; stock
 /// 8595143's ts-morph program gives no file a format, finding 5741). Under `node16` and `nodenext`
@@ -663,41 +630,9 @@ fn conditions_in(
 /// `package.json` with ([`esm`]), as the resolver reads none it can be asked for.
 pub type Texts<'t> = &'t dyn Fn(&str) -> Option<String>;
 
-/// [`resolve`], keeping a file that waits on `jsx` ([`TakesJs::wants_jsx`]): a project's load
-/// follows none, and gives an import one only where its program holds the file
-/// ([`unresolve_unheld_jsx`]).
-pub fn resolve_imported<Fs: oxc_resolver::FileSystem + 'static>(
-    resolver: &oxc_resolver::ResolverGeneric<Fs>,
-    file: &str,
-    specifier: &str,
-    takes_js: &TakesJs,
-) -> Option<String> {
-    resolve_imported_in(resolver, file, specifier, takes_js, Mode::Plain, &|_| None)
-}
-
-/// [`resolve_imported`], in the mode of the import ([`Mode`]); `texts` reads a file of the
-/// resolver's file system, where the mode asks for one. A resolution outside any project's read
-/// (a rule's judgement, a project the host holds): what it probes beside the resolver, it probes
-/// through [`crate::disk::plain`].
-pub fn resolve_imported_in<Fs: oxc_resolver::FileSystem + 'static>(
-    resolver: &oxc_resolver::ResolverGeneric<Fs>,
-    file: &str,
-    specifier: &str,
-    takes_js: &TakesJs,
-    mode: Mode,
-    texts: Texts,
-) -> Option<String> {
-    #[expect(
-        clippy::disallowed_methods,
-        reason = "a resolution outside any project's read: a rule's judgement, a project the host holds"
-    )]
-    let door = crate::disk::plain();
-    resolve_through(resolver, file, specifier, takes_js, mode, texts, door)
-}
-
-/// [`resolve_imported_in`] in a project's read: what it probes beside the resolver goes through the
-/// read's `door`.
-fn resolve_through<Fs: oxc_resolver::FileSystem + 'static>(
+/// [`crate::judging::resolve_imported_in`] in a project's read: what it probes beside the resolver
+/// goes through the read's `door`.
+pub(crate) fn resolve_through<Fs: oxc_resolver::FileSystem + 'static>(
     resolver: &oxc_resolver::ResolverGeneric<Fs>,
     file: &str,
     specifier: &str,
@@ -1166,6 +1101,7 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
         held: project.held.clone(),
         exports: OnceLock::new(),
         type_packages: project.type_packages.clone(),
+        read: project.read,
         files: project
             .files
             .iter()
@@ -1191,7 +1127,12 @@ pub fn load(
     per_root_options: bool,
     matchers: &reader::Matchers,
 ) -> Result<Project, String> {
-    load_through(configs, per_root_options, matchers, Reading::new().door())
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a project read for a caller that keeps no read of it; one kept is read through its read's door"
+    )]
+    let reading = Reading::new();
+    load_through(configs, per_root_options, matchers, reading.door())
 }
 
 /// [`load`], every path the read touches asked through `door` ([`crate::disk`], bug 0716).
@@ -1301,6 +1242,7 @@ pub fn load_through(
                 .cloned()
                 .collect(),
         ),
+        read: 0,
     })
 }
 
@@ -1321,7 +1263,12 @@ fn automatic_of(primary: &Config, door: Door) -> Result<(Vec<String>, Vec<String
 /// The files of the automatic type directives a program of `config` reads
 /// ([`type_directives::automatic`]): a project a host holds over the disk (finding 5910).
 pub(crate) fn automatic_type_files(config: &Config) -> Result<Vec<String>, String> {
-    type_directives::automatic(config, Reading::new().door())
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a project the host holds over the disk, whose type packages are read for it once"
+    )]
+    let reading = Reading::new();
+    type_directives::automatic(config, reading.door())
 }
 
 /// Whether `file`'s imports keep their module request as written (`verbatimModuleSyntax`): its
@@ -1503,7 +1450,11 @@ pub(crate) fn held_through_cache<Fs: oxc_resolver::FileSystem + 'static>(
 ) {
     let raw_takes = takes_js.raw();
     let raw = |file: &str, edge: &ModuleEdge| {
-        resolve_imported_in(
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "a project the host holds is read from its texts, not the disk's"
+        )]
+        crate::judging::resolve_imported_in(
             resolver,
             file,
             &edge.specifier,
@@ -1900,7 +1851,7 @@ mod tests {
             let config =
                 crate::tsconfig::read(&format!("{root}/{}", fixture["tsconfig"].as_str().unwrap()))
                     .unwrap();
-            let resolver = resolver(
+            let resolver = crate::judging::resolver(
                 &config.custom_conditions,
                 config.maps_paths.then_some(config.path.as_str()),
             );
@@ -1910,8 +1861,9 @@ mod tests {
                 let specifier = resolution["specifier"].as_str().unwrap();
                 let texts = |path: &str| crate::disk::plain().text(path);
                 let mode = file_mode(&file, takes_js.resolution, &texts);
-                let found =
-                    resolve_imported_in(&resolver, &file, specifier, &takes_js, mode, &texts);
+                let found = crate::judging::resolve_imported_in(
+                    &resolver, &file, specifier, &takes_js, mode, &texts,
+                );
                 assert_eq!(
                     found.map(|p| p.replace(&root, "<root>")).as_deref(),
                     resolution["resolvedFileName"].as_str(),

@@ -23,6 +23,7 @@ pub mod graphql;
 pub mod held;
 pub mod host_view;
 pub mod hosted;
+pub mod judging;
 /// `JSON.stringify` as JavaScript writes it: the kernel's (`eess_kernel::js_json`).
 pub use eess_kernel::js_json as json_text;
 pub mod loading;

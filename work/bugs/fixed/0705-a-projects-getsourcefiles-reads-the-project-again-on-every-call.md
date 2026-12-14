@@ -57,10 +57,12 @@ drops the read itself (finding 6026); a kept list holds the paths and the finger
 for `packages/ts`. The registry keeps the lists of the last 32 projects listed (`LISTS_AT_MOST`, as many
 as a handle keeps projects), the one asked for longest ago let go first.
 
-The answer carries `reads`, how many times the process has read the project (counted where every read
-of the registry's is made, `read_through`, whatever keeps it after) (named in
-`native/conformance/eess-plan-1.schema.json`): what a host, and the test below, tell a kept list from a
-read by.
+The answer carries `read`, the number of the engine's read the list came from (named in
+`native/conformance/eess-plan-1.schema.json`): every read of the registry's takes the next number of
+one process-wide counter, never reset (`loading::read_through`), so two answers of one number come
+from one read: what the test below tells a kept list from a read again by. (A first build counted
+reads per project in a map cleared at 4,096 projects, which could report "no read" after one; the
+architect review.)
 
 **Measured** on this repository's `packages/ts` (774 files), Linux x64, Node 24, four calls of one
 `project()` a run, three runs each:
@@ -74,6 +76,15 @@ read by.
 (0.16.0 reads the project in `project()`, before the first call is timed.) The kept list and its
 fingerprint, counted in the engine: 0.51 MB, three runs alike; a later call measured there, 1.2 to 1.7 ms.
 
+**The bound** (the architect review). The kept lists are a bound of their own beside the kernel's
+(`bounded::Arrivals`, weighted, first in first out): process-wide, shared by threads and with no
+request to attach a "never trim what the last brought" to, they are let go by least recent ask, 32 of
+them. A list's fingerprint grows with every path its read touched (0.51 MB for 774 files), so 32 lists
+of a large workspace can hold hundreds of MB, which `loading::held_bytes` does not report to the host;
+a weighted bound through the kernel's map, once it has one, would bound the memory. `LISTS_AT_MOST`
+matches the seam's `PROJECTS_AT_MOST` in prose only, and per process where that is per handle. The
+slots and the lists are two maps on one key with two rules; one record per project would leave one.
+
 **Paths, not texts.** The kept list follows the disk by its paths; the host hands out a held file's
 old view inside it ([bug 0722](../0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already).
 
@@ -82,11 +93,11 @@ each call until two seconds have passed (the racy rule, [bug 0716](./0716-eess-t
 
 ## Verification
 
-- [x] Red first, on a count: `packages/ts/tests/native-project-read-holds.test.ts`
+- [x] Red first, through the answer's read number: `packages/ts/tests/native-project-read-holds.test.ts`
       `it('a second getSourceFiles() of an unchanged project makes no read of it')`, the engine's answers
       read by `answeredDuring` (`packages/ts/tests/support/sent-to-engine.ts`): red on 1.0.1's engine
-      (no count) and on the first commit's (`expected 2 to be 1`: the second call read the project),
-      green on the fix. In the engine: `loading.rs` `a_projects_list_is_kept_while_its_read_holds`.
+      (no number) and on the first commit's (then a count: `expected 2 to be 1`, the second call read
+      the project), green on the fix. In the engine: `loading.rs` `a_projects_list_is_kept_while_its_read_holds`.
 - [x] A rule and its caller list the same files after a file is added, after a listed file is deleted,
       and after a file is edited to import a new one, as a fresh process lists them: the three
       `it('after a file added under the include, …')`, `it('after a listed file deleted, …')` and

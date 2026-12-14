@@ -73,7 +73,9 @@ What it showed:
 **To decide.** How a host view is tied to the read it came from: the engine names the read in each
 answer (a read number) and the host drops, or refuses, a view of another read; or the engine names
 the paths whose held version is not the current read's; or the refusal stays, scoped to the rule in
-which a file was re-sent. The engine half above stands as it was built once that is decided.
+which a file was re-sent. The engine half above stands as it was built once that is decided. The registry's own checks (`shared_read`,
+`listed`, `held_read`) re-stat every path at each call, several in one rule; the architect review of
+[bug 0716](./fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md) asks that they take this build's once-a-request cadence too.
 
 **Seen while building it.** On a project read within two seconds of a change the engine reads it
 more than once in one request where more than one part asks the registry, and while the disk is still

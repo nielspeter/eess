@@ -197,9 +197,10 @@ impl Resolving {
         if self.takes_js.leaves_out(file) {
             return None;
         }
-        project::resolve_imported_in(resolver, file, specifier, &self.takes_js, mode, texts).filter(
-            |to| !(self.no_resolve || self.takes_js.wants_jsx(to)) || self.holds.contains(to),
-        )
+        crate::judging::resolve_imported_in(resolver, file, specifier, &self.takes_js, mode, texts)
+            .filter(|to| {
+                !(self.no_resolve || self.takes_js.wants_jsx(to)) || self.holds.contains(to)
+            })
     }
     /// The facts of a file the program reaches outside the files the project selects: read from
     /// the text the host sent, else, for a project over the disk, from the disk; `None` for one
@@ -551,7 +552,7 @@ fn paths_tsconfig(
 }
 
 /// `resolve`, each name asked once per folder and mode (finding 5796): what an import resolves to
-/// is a function of the folder it is written in, never of its file ([`project::resolve_imported_in`]
+/// is a function of the folder it is written in, never of its file ([`crate::judging::resolve_imported_in`]
 /// reads the file's folder alone), as the program's resolution cache keeps it per folder (finding
 /// 5746). In a project in memory a package's or a Node module's name resolves to nothing only after
 /// every ancestor's `node_modules` is looked in, in each of TypeScript's passes: once per folder,
@@ -719,7 +720,7 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
     // With `noResolve` the program gives a specifier only a file it holds, and an import of a file
     // that waits on `jsx` too.
     let resolve = once_per_folder(|path: &str, s: &str, mode: project::Mode| {
-        project::resolve_imported_in(&resolver, path, s, &takes, mode, &texts)
+        crate::judging::resolve_imported_in(&resolver, path, s, &takes, mode, &texts)
             .filter(|t| !((no_resolve || takes.wants_jsx(t)) && !held_paths.contains(t.as_str())))
     });
     let mut read = read_selected(files, matchers, &takes, verbatim, &texts, &resolve);
@@ -759,6 +760,7 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
         // The host's program reads its type packages; which they are is read from its options
         // (finding 5910).
         type_packages: type_packages(options, &all, &takes, disk),
+        read: 0,
     })
 }
 

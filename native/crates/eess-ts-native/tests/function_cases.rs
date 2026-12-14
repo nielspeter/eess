@@ -1013,6 +1013,7 @@ fn apply_filters_through_the_engines_disk() {
         held: None,
         exports: std::sync::OnceLock::new(),
         type_packages: Some(Vec::new()),
+        read: 0,
     };
     let index = std::collections::HashMap::new();
     // The cases answered otherwise on purpose: `known-differences.json`'s `cases`, as `function_cases`

@@ -10,8 +10,9 @@ use serde_json::Value;
 
 use crate::disk::{Door, Reading};
 
-/// Compared whole when a shared project is reused (`loading::shared`, finding 4375).
-#[derive(PartialEq)]
+/// A tsconfig as read: its files, folders and the options the project's read takes from it. A shared
+/// project is reused while its read's fingerprint holds, which covers the tsconfigs it read (bug
+/// 0716), not by comparing these.
 pub struct Config {
     pub path: String,
     /// The directory the tsconfig sits in: a project root.
@@ -543,13 +544,23 @@ fn walk(
 
 /// The compiler options a tsconfig resolves to, `extends` folded in, as written.
 pub fn options(path: &str) -> Result<serde_json::Map<String, Value>, String> {
-    Ok(load(Path::new(path), Reading::new().door())?.options)
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a tsconfig's options read for a caller that keeps no read of them"
+    )]
+    let reading = Reading::new();
+    Ok(load(Path::new(path), reading.door())?.options)
 }
 
 /// The files and directories a tsconfig names; one that cannot be read, or holds a spec this
 /// reader cannot compile, is an error naming it.
 pub fn read(path: &str) -> Result<Config, String> {
-    read_through(path, Reading::new().door())
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a tsconfig read for a caller that keeps no read of it; one kept is read through its read's door"
+    )]
+    let reading = Reading::new();
+    read_through(path, reading.door())
 }
 
 /// [`read`], every path it touches asked through `door`.

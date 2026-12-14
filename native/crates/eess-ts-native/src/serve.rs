@@ -575,25 +575,24 @@ impl Link {
         if plan.get("held").is_some() {
             return self.paths(plan);
         }
+        // The number of the read the list came from (bug 0705): one number, one read, so a host
+        // tells a list kept from one read again.
         if self.projects.contains_key(&kept) {
             let mut answer = self.paths(plan)?;
-            if let Some((tsconfigs, workspace)) = crate::loading::tsconfigs_of(plan, &self.run.cwd)?
-            {
-                answer["reads"] = Value::from(crate::loading::reads(&tsconfigs, workspace));
-            }
+            let read = self.projects.get(&kept).map_or(0, |p| p.read);
+            answer["read"] = Value::from(read);
             return Ok(answer);
         }
         let Some((tsconfigs, workspace)) = crate::loading::tsconfigs_of(plan, &self.run.cwd)?
         else {
             return Ok(listing(&*shared(plan, &self.run.cwd)?));
         };
-        // The list kept while its read holds, judged as a rule's shared read is (bug 0705); how many
-        // times the process read the project, so a host tells a list kept from one read again.
-        let paths = crate::loading::listed(tsconfigs.clone(), workspace)?;
+        // The list kept while its read holds, judged as a rule's shared read is (bug 0705).
+        let (paths, read) = crate::loading::listed(tsconfigs, workspace)?;
         Ok(serde_json::json!({
             "diagnosed": true,
             "paths": *paths,
-            "reads": crate::loading::reads(&tsconfigs, workspace),
+            "read": read,
         }))
     }
 
@@ -2121,11 +2120,20 @@ mod tests {
             "exportedDeclarations": { "file": "src/f/s1.ts", "project": { "tsconfig": tsconfig } } }));
         assert_eq!(exports["judged"], true, "{exports}");
         assert_eq!(link.projects.len(), 1, "kept by the read that judges");
-        // The same files; `reads` counts the read `exportedDeclarations` made too (bug 0705).
+        // The same files, from the read `exportedDeclarations` made and the link keeps: another read,
+        // so another number (bug 0705).
         let again = link.answer(&files);
         assert_eq!(again["paths"], listed["paths"], "from the kept read");
-        assert_eq!(listed["reads"], 1, "{listed}");
-        assert_eq!(again["reads"], 2, "{again}");
+        let number = |answer: &Value| answer["read"].as_u64().unwrap();
+        assert!(
+            number(&listed) > 0 && number(&again) > number(&listed),
+            "{listed} {again}"
+        );
+        assert_eq!(
+            number(&link.answer(&files)),
+            number(&again),
+            "the kept read again"
+        );
         assert_eq!(link.projects.len(), 1);
         std::fs::remove_dir_all(&dir).unwrap();
     }
