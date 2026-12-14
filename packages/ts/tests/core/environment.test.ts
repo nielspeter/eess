@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module'
 import { describe, it, expect, afterEach } from 'vitest'
 import { detectFormat, isCI } from '@nielspeter/eess'
 
@@ -43,6 +44,56 @@ describe('isCI', () => {
 
   it('returns true when CI=true', () => {
     delete process.env['GITHUB_ACTIONS']
+    process.env['CI'] = 'true'
+    expect(isCI()).toBe(true)
+  })
+})
+
+describe('what isCI and detectFormat send (bug 0704)', () => {
+  /** Every request text the library's engines are handed while `run` runs. */
+  function sentDuring(run: () => void): string[] {
+    const loaded: unknown = createRequire(import.meta.url)('@nielspeter/eess-binding')
+    const engine: unknown = Reflect.get(Object(loaded), 'Engine')
+    const proto: unknown = Reflect.get(Object(engine), 'prototype')
+    const sent: string[] = []
+    const methods = ['judge', 'judgeWith', 'judgeTexts', 'judgeTextsWith', 'judgeAsync']
+    const kept = methods.map((m): [string, unknown] => [m, Reflect.get(Object(proto), m)])
+    for (const [m, original] of kept) {
+      if (typeof original !== 'function') continue
+      Reflect.set(Object(proto), m, function (this: unknown, ...args: unknown[]): unknown {
+        if (typeof args[0] === 'string') sent.push(args[0])
+        const answer: unknown = Reflect.apply(original, this, args)
+        return answer
+      })
+    }
+    try {
+      run()
+    } finally {
+      for (const [m, original] of kept) Reflect.set(Object(proto), m, original)
+    }
+    return sent
+  }
+
+  const UNREAD = 'EESS_TEST_UNREAD_0704'
+  afterEach(() => {
+    delete process.env[UNREAD]
+    delete process.env['CI']
+  })
+
+  it('a variable the engine does not read is not sent, however large', () => {
+    const large = 'x'.repeat(64 * 1024)
+    process.env[UNREAD] = large
+    for (const ask of [isCI, detectFormat]) {
+      const sent = sentDuring(() => ask())
+      expect(sent).toHaveLength(1)
+      expect(sent[0]?.includes(large)).toBe(false)
+    }
+  })
+
+  it('reads CI as each call is made', () => {
+    delete process.env['GITHUB_ACTIONS']
+    delete process.env['CI']
+    expect(isCI()).toBe(false)
     process.env['CI'] = 'true'
     expect(isCI()).toBe(true)
   })

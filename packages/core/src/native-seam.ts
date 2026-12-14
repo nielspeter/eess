@@ -635,6 +635,16 @@ const READ_ONCE = new Map(
 )
 
 /**
+ * What of this process's environment the library's engines read (finding 4545), read now: what a
+ * kernel function of the environment is handed (`isCI`, `detectFormat`), as each request's own
+ * envelope carries it. The whole environment, of a library that names none (bug 0704: handed
+ * whole, a call cost about 70 µs).
+ */
+export function engineEnvironment(): Record<string, string> {
+  return binding().environment?.() ?? environmentVariables()
+}
+
+/**
  * The environment a request carries, read as it is made (finding 5958): the variables the library's
  * engines read (finding 4545), or all of it from a loader that does not say which those are; those
  * stock reads once, as of this module's load, not read again (finding 5991: five of the twelve
