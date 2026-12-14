@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use markdown::mdast::Node;
 use serde_json::{Map, Value, json};
@@ -921,9 +922,11 @@ pub struct Corpus<'a> {
     files: &'a [String],
     /// The file index and its folders, as sets.
     sets: FileSets<'a>,
-    documents: HashMap<&'a str, &'a Doc>,
+    documents: Documents<'a>,
     unloaded: RefCell<HashMap<String, Option<Rc<Doc>>>>,
-    anchors: RefCell<HashMap<(Rule, String), Rc<AnchorSet>>>,
+    anchors: RefCell<HashMap<(Rule, String), Arc<AnchorSet>>>,
+    /// The anchor sets the held corpus keeps of its loaded documents for every judgement of it.
+    kept_sets: Option<&'a KeptAnchorSets>,
     /// What eess-md's corpus internals hold (`corpus-internals.ts`): where a file's text is read
     /// (`readCorpusFile`: a text corpus's map, else the disk), and the corpus's `roots` and
     /// `ignore` matchers. Absent, the disk under `root` and the gate's root reader are used.
@@ -931,6 +934,36 @@ pub struct Corpus<'a> {
     /// What a loaded document's anchors are made of, as its held corpus keeps it, by its path;
     /// absent (or `None` for a path), the document's tree is read for them.
     sources: Option<Box<AnchorSources<'a>>>,
+}
+
+/// The anchor sets a held corpus keeps of its loaded documents, by anchor rule and path, for every
+/// judgement of it, as stock kept them (`anchors.ts`' cache by rule and document; bug 0698: building a
+/// document's set again for every call that resolved a link into it cost up to 1.6 ms a call). Only
+/// eess-md's own rules: [`Rule::Host`] names a caller's rule of one judgement.
+#[derive(Default)]
+pub struct KeptAnchorSets(std::sync::Mutex<HashMap<(Rule, String), Arc<AnchorSet>>>);
+
+impl KeptAnchorSets {
+    fn get(&self, key: &(Rule, String)) -> Option<Arc<AnchorSet>> {
+        self.0.lock().ok()?.get(key).cloned()
+    }
+
+    fn keep(&self, key: (Rule, String), set: &Arc<AnchorSet>) {
+        if let Ok(mut kept) = self.0.lock() {
+            kept.insert(key, Arc::clone(set));
+        }
+    }
+}
+
+thread_local! {
+    /// How many anchor sets this thread's resolvers built (bug 0698: stock built one per anchor
+    /// rule and document, once).
+    static ANCHOR_SETS_BUILT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// How many anchor sets this thread's resolvers have built.
+pub fn anchor_sets_built() -> usize {
+    ANCHOR_SETS_BUILT.with(std::cell::Cell::get)
 }
 
 /// A held corpus's [`AnchorSource`] of a loaded document, by its path.
@@ -983,6 +1016,31 @@ impl KeptFileSets {
                 .map(str::to_string)
                 .collect(),
         }
+    }
+}
+
+/// A corpus's documents by their path: made with the corpus, or the index a held corpus keeps of
+/// them, borrowed for every judgement of it, where a call that resolves one link would make it again
+/// for every document of the corpus (bug 0698: stock built it once per corpus, `indexesOf`). On a
+/// path two documents share, the later one, as a map collected from them keeps.
+enum Documents<'a> {
+    Made(HashMap<&'a str, &'a Doc>),
+    Kept {
+        by_rel: &'a HashMap<String, usize>,
+        docs: &'a [Doc],
+    },
+}
+
+impl<'a> Documents<'a> {
+    fn get(&self, path: &str) -> Option<&'a Doc> {
+        match self {
+            Documents::Made(made) => made.get(path).copied(),
+            Documents::Kept { by_rel, docs } => by_rel.get(path).and_then(|&i| docs.get(i)),
+        }
+    }
+
+    fn contains_key(&self, path: &str) -> bool {
+        self.get(path).is_some()
     }
 }
 
@@ -1066,35 +1124,51 @@ impl<'a> Corpus<'a> {
         files: &'a [String],
         docs: &'a [Doc],
     ) -> Corpus<'a> {
-        Corpus::with_sets(root, roots, files, docs, FileSets::of(files))
+        Corpus::with_sets(
+            root,
+            roots,
+            files,
+            FileSets::of(files),
+            Documents::Made(docs.iter().map(|d| (d.rel.as_str(), d)).collect()),
+        )
     }
 
-    /// [`Corpus::new`], with the sets of its file index its holder keeps ([`KeptFileSets`]).
+    /// [`Corpus::new`], with the sets of its file index its holder keeps ([`KeptFileSets`]) and the
+    /// index of its documents by path (`by_rel`, each an index into `docs`), so neither is made
+    /// again for each link resolved (bug 0698).
     pub fn kept(
         root: &'a Path,
         roots: &'a [String],
         files: &'a [String],
         docs: &'a [Doc],
         kept: &'a KeptFileSets,
+        by_rel: &'a HashMap<String, usize>,
     ) -> Corpus<'a> {
-        Corpus::with_sets(root, roots, files, docs, FileSets::Kept(kept))
+        Corpus::with_sets(
+            root,
+            roots,
+            files,
+            FileSets::Kept(kept),
+            Documents::Kept { by_rel, docs },
+        )
     }
 
     fn with_sets(
         root: &'a Path,
         roots: &'a [String],
         files: &'a [String],
-        docs: &'a [Doc],
         sets: FileSets<'a>,
+        documents: Documents<'a>,
     ) -> Corpus<'a> {
         Corpus {
             root,
             roots,
             files,
             sets,
-            documents: docs.iter().map(|d| (d.rel.as_str(), d)).collect(),
+            documents,
             unloaded: RefCell::new(HashMap::new()),
             anchors: RefCell::new(HashMap::new()),
+            kept_sets: None,
             internals: None,
             sources: None,
         }
@@ -1103,6 +1177,12 @@ impl<'a> Corpus<'a> {
     /// The corpus with its loaded documents' anchor sources as its holder keeps them.
     pub fn with_anchor_sources(mut self, sources: Box<AnchorSources<'a>>) -> Corpus<'a> {
         self.sources = Some(sources);
+        self
+    }
+
+    /// The corpus with the anchor sets its holder keeps ([`KeptAnchorSets`]).
+    pub fn with_kept_anchor_sets(mut self, kept: &'a KeptAnchorSets) -> Corpus<'a> {
+        self.kept_sets = Some(kept);
         self
     }
 
@@ -1141,20 +1221,34 @@ impl<'a> Corpus<'a> {
         self.documents.contains_key(path)
     }
 
-    fn anchors(&self, doc: &Doc, rule: Rule) -> Rc<AnchorSet> {
+    fn anchors(&self, doc: &Doc, rule: Rule) -> Arc<AnchorSet> {
         let key = (rule, doc.rel.clone());
         if let Some(known) = self.anchors.borrow().get(&key) {
             return known.clone();
+        }
+        // A loaded document's set, under a rule of eess-md's own, is the held corpus's to keep: the
+        // same for every judgement of it. A caller's rule names a rule of this judgement only, and a
+        // file read from disk may change.
+        let keep = self
+            .kept_sets
+            .filter(|_| !matches!(rule, Rule::Host(_)) && self.is_document(&doc.rel));
+        if let Some(known) = keep.and_then(|kept| kept.get(&key)) {
+            self.anchors.borrow_mut().insert(key, Arc::clone(&known));
+            return known;
         }
         let kept = self
             .sources
             .as_ref()
             .filter(|_| self.is_document(&doc.rel))
             .and_then(|sources| sources(&doc.rel));
-        let built = Rc::new(match kept {
+        ANCHOR_SETS_BUILT.with(|n| n.set(n.get() + 1));
+        let built = Arc::new(match kept {
             Some(source) => anchors_of(&source, &doc.rel, rule),
             None => anchors_of(&anchor_source(doc), &doc.rel, rule),
         });
+        if let Some(kept) = keep {
+            kept.keep(key.clone(), &built);
+        }
         self.anchors.borrow_mut().insert(key, built.clone());
         built
     }
@@ -1285,7 +1379,7 @@ impl<'a> Corpus<'a> {
     }
 
     fn self_target(&self, url: &str, from: &str, options: &Options) -> Target {
-        let doc = self.documents.get(from).copied();
+        let doc = self.documents.get(from);
         if doc.is_none()
             && let Some(fragment) = fragment_of(url)
         {
@@ -1948,7 +2042,12 @@ mod tests {
         let kept = KeptFileSets::of(&files);
         let root = Path::new("/nowhere");
         let made = Corpus::new(root, &[], &files, &docs);
-        let held = Corpus::kept(root, &[], &files, &docs, &kept);
+        let by_rel: std::collections::HashMap<String, usize> = docs
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (d.rel.clone(), i))
+            .collect();
+        let held = Corpus::kept(root, &[], &files, &docs, &kept, &by_rel);
         for url in ["d/g.md", "./d/e/f.txt", "d/e", "d", "missing.md", "d/e/"] {
             assert_eq!(
                 made.resolve(url, "a.md", &REPO_OPTS).json(),

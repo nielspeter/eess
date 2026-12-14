@@ -76,6 +76,8 @@ pub struct MdCorpus {
     anchor_sources: Vec<std::sync::OnceLock<Arc<resolve::AnchorSource>>>,
     /// Its file index and folders as sets, made the first time a link is resolved (finding 5946).
     file_sets: std::sync::OnceLock<resolve::KeptFileSets>,
+    /// The anchor sets of its documents, kept for every judgement of it (bug 0698).
+    anchor_sets: resolve::KeptAnchorSets,
     /// Built of texts (`corpusFromText`, eess-md's `isTextCorpus`): `read` reads them, never the
     /// disk, whatever the root (finding 5596).
     pub text: bool,
@@ -370,6 +372,7 @@ impl MdCorpus {
                 .map(|_| std::sync::OnceLock::new())
                 .collect(),
             file_sets: std::sync::OnceLock::new(),
+            anchor_sets: resolve::KeptAnchorSets::default(),
             text: false,
             read,
             in_roots,
@@ -503,13 +506,21 @@ impl MdCorpus {
         let sets = self
             .file_sets
             .get_or_init(|| resolve::KeptFileSets::of(&self.files));
-        resolve::Corpus::kept(root, &self.roots, &self.files, &self.docs, sets)
-            .with_internals(Internals {
-                read: Box::new(move |p| (self.read)(p)),
-                in_roots: Box::new(move |p| (self.in_roots)(p)),
-                ignored: Box::new(move |p| (self.ignored)(p)),
-            })
-            .with_anchor_sources(Box::new(move |rel| self.anchor_source(rel)))
+        resolve::Corpus::kept(
+            root,
+            &self.roots,
+            &self.files,
+            &self.docs,
+            sets,
+            &self.by_rel,
+        )
+        .with_internals(Internals {
+            read: Box::new(move |p| (self.read)(p)),
+            in_roots: Box::new(move |p| (self.in_roots)(p)),
+            ignored: Box::new(move |p| (self.ignored)(p)),
+        })
+        .with_anchor_sources(Box::new(move |rel| self.anchor_source(rel)))
+        .with_kept_anchor_sets(&self.anchor_sets)
     }
 
     /// What the document `rel` holds of anchors ([`resolve::AnchorSource`]), read once.

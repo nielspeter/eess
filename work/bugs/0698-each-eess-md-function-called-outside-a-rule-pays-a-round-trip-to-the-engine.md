@@ -81,46 +81,45 @@ console.log(
 
 ## Root cause
 
-Each of eess-md's exported functions called outside a rule is one engine call
-(`packages/md/src/native-call.ts:19`): planned as a rule step, judged (`{"op": "judge", "kind":
-"call"}`) and decoded. `resolveLink` is one (`packages/md/src/native-functions.ts:197`), one of 18
-`nativeCall` sites in that file. The time is the engine's work in each call, not the crossing or the
-JavaScript around it. A CPU profile of the reproduction (`node --cpu-prof`, 2,085 ms sampled, the
-corpus's build among it) puts 1,724 ms in `judgedOn` (`packages/core/src/native-seam.ts`), which is the
-call into the library, and under 150 ms in planning, asking and decoding in JavaScript; a call into the
-library that does nothing costs 0.12 µs
-([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s section "A
-caller's combined predicates"). Each call's cost grows with the whole corpus, where it needs one link and one target. Measured on
-a99a07e7's build with `corpusFromText` corpora of one shape (each document two links, one to the next
-document's heading, one to a README), 2,000 calls after 50 to warm:
+Three causes, measured 2026-12-14 by replaying the host's captured requests into the seam's `Engine`
+(no Node) and through the Node binding, and by profiling the reproduction:
 
-| documents in the corpus | µs a call |
-| ----------------------- | --------- |
-| 11                      | 57        |
-| 101                     | 59        |
-| 1,001                   | 123       |
-| 3,001                   | 292       |
+1. After every eess-md request the link walked every parse it keeps, in every corpus:
+   [bug 0699](./fixed/0699-an-eess-md-link-walks-every-parse-it-keeps-after-every-request.md), fixed.
+2. The resolver rebuilt per call the documents index and the anchor sets stock built once per corpus:
+   [bug 0700](./fixed/0700-the-native-resolver-builds-per-call-what-stock-built-once-per-corpus.md), fixed.
+3. **What this record keeps:** each eess-md function called outside a rule is one engine judgement
+   (`packages/md/src/native-call.ts:19`): the call recorded as a plan, encoded, judged
+   (`{"op": "judge", "kind": "call"}`) and decoded, once per call. `resolveLink` is one
+   (`packages/md/src/native-functions.ts:197`), one of 18 `nativeCall` sites in that file. With 0699 and
+   0700 fixed, a call costs, on this repository's 9,640 links, later passes of the loop:
 
-So about 55 µs a call is fixed, and about 0.1 µs a call for every document of the corpus: each call
-does work in proportion to the corpus, which 0.19.0 did once. Which work (the corpus's index, its
-documents, its anchors, read again for each call) is not yet found. That
-section ruled out batching across elements for a caller's own functions, whose every call is
-observable; `resolveLink` is eess's own function, which no record decides.
+   | where the time goes, µs a call            | after 0699 and 0700 |
+   | ----------------------------------------- | ------------------- |
+   | the whole call, from JavaScript           | 29 to 30            |
+   | the engine through the Node binding alone | about 15            |
+   | the engine alone (no binding)             | 12 to 13            |
+   | of it, any `judge` request's handling     | about 8             |
+
+   against 1.5 to 2.3 µs on 0.19.0. A first call on a link costs about 43 µs (work the engine does once
+   per target). [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)'s
+   measurements (its section "A caller's combined predicates") took the bare crossing at 0.12 µs and ruled
+   out batching across elements for a caller's own functions; what a function of eess's own, called in a
+   loop outside a rule, may cost is decided by no record.
 
 ## Fix
 
-Not designed. First measure what each call does again in the engine (reading the corpus's handle, the
-document's links, the index). Then, candidates: keep that work across calls on one corpus (a corpus is a
-snapshot); a memo inside eess-md, keyed by the linking document for a fragment-only link and by its
-folder and URL otherwise; a batched form (`resolveLinks`); or the answer carried with the element a
-selection hands out. Each measured against the tables above. The target is 0.19.0's cost per call (about 1.6 µs), and a cost
-that does not grow with the corpus: the adopter will time its corpus check again on the release that
-fixes it.
+Not designed: a design question, not a defect to patch. A spike measures the cost per call of every
+eess-md function called outside a rule (and the other dialects' like functions) against 0.19.0, and
+weighs, for speed, correctness and memory held: the answer carried with what a selection hands out; an
+index of answers handed to the host per corpus; a cheaper call path for a pure function over held data;
+a batched call form. Its recommendation is reviewed and decided (likely an amendment to [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) setting
+a budget), and built from a plan, accepted against 0.19.0 per function in time and memory.
 
 ## Verification
 
-- [ ] Red first: a bound on the engine's work per call (calls into the engine, or work counted inside
-      it), not on wall-clock time, which flakes in shared CI; red today.
+- [ ] Red first: a bound on the work per call (engine calls, or work counted inside the engine), not on
+      wall-clock time, which flakes in shared CI; red today.
 - [ ] `resolveLink`'s cost per call does not grow with the corpus's size (the table above, 11 to 3,001
       documents), and is near 0.19.0's.
 - [ ] Every answer equals the one call per link gives, compared whole (kind, target, fragment and its

@@ -189,9 +189,18 @@ impl Link {
     /// Keeps the parses of the texts `documents` requests read up to `bytes` of text in all, the
     /// earliest-read going first and never one the last request read (finding 4164). A host's handle
     /// calls it between requests. The corpora handed over stay: a caller holds and drops them by id.
+    ///
+    /// The kept parses only grow between trims (a request inserts the parse of a text it read, keyed
+    /// by the text's hash, and nothing but this removes one), so a request that read no new text is
+    /// not followed by a walk of them all (bug 0698).
     pub fn trim(&mut self, bytes: usize) {
         self.arrivals
-            .trim(&mut self.kept, bytes, |p| p.doc.text.len());
+            .trim_grown(&mut self.kept, bytes, |p| p.doc.text.len());
+    }
+
+    /// How many times [`Link::trim`] has walked what the link keeps (bug 0698).
+    pub fn trim_walks(&self) -> usize {
+        self.arrivals.walks()
     }
 
     /// Run the next requests as `run` says (what the link holds stays).
@@ -444,6 +453,63 @@ mod tests {
             { "name": "should", "args": [] }, { "name": "resolve", "args": [] },
             { "name": "rule", "args": [{ "id": "t/links" }] }, extra,
         ] } })
+    }
+
+    /// A corpus `c1` of `a.md`, which links to `b.md#part`, and `b.md`, handed over to `link`.
+    fn linked_corpus(link: &mut Link) {
+        let (a, b) = ("# A\n\n[part](b.md#part)\n", "# B\n\n## Part\n");
+        let loaded = link.answer(&json!({ "op": "corpus", "id": "c1", "root": "/nowhere",
+            "documents": [["a.md", false, a], ["b.md", false, b]], "fileIndex": ["a.md", "b.md"],
+            "roots": ["a.md", "b.md"], "ignore": [], "texts": { "a.md": a, "b.md": b } }));
+        assert_eq!(loaded["ok"], true, "{loaded}");
+    }
+
+    /// `resolveLink(link, c1)` as eess-md asks it outside a rule.
+    fn resolve_link(url: &str) -> Value {
+        json!({ "op": "judge", "kind": "call", "plan": { "chain": [{ "name": "resolveLink", "args": [
+            { "url": url, "external": false, "doc": { "relPath": "a.md" } }, { "corpus": "c1" }
+        ] }] } })
+    }
+
+    /// Bug 0698: a call that reads no new text (`resolveLink`, `cleanValue`) is not followed by a
+    /// walk of every parse the link keeps; the trim walks again once a parse arrives.
+    #[test]
+    fn a_call_that_reads_no_text_is_not_followed_by_a_walk_of_what_the_link_keeps() {
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        linked_corpus(&mut link);
+        link.trim(1 << 20);
+        let walked = link.trim_walks();
+        for _ in 0..3 {
+            let said = link.answer(&resolve_link("b.md"));
+            assert_eq!(said["judged"], true, "{said}");
+            link.trim(1 << 20);
+        }
+        assert_eq!(
+            link.trim_walks(),
+            walked,
+            "a walk after each call that read no text"
+        );
+    }
+
+    /// Bug 0698: a fragment's anchors are built once per anchor rule and document of a held corpus,
+    /// as stock built them, not again for every call that resolves a link into the document.
+    #[test]
+    fn a_documents_anchors_are_built_once_for_every_call_into_it() {
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        linked_corpus(&mut link);
+        let before = crate::resolve::anchor_sets_built();
+        for _ in 0..3 {
+            let said = link.answer(&resolve_link("b.md#part"));
+            assert_eq!(
+                said["output"]["value"]["fragment"]["kind"], "found",
+                "{said}"
+            );
+        }
+        assert_eq!(
+            crate::resolve::anchor_sets_built() - before,
+            1,
+            "anchor sets built for three calls"
+        );
     }
 
     /// Finding 5206: what a token eess-md exports says it is, asked outside a rule (`judge` kind
