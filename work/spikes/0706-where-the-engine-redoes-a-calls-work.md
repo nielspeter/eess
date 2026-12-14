@@ -87,7 +87,7 @@ What is left of the gap on the adopter's shape is mostly the links select (155 t
 
 1. Record, grouped by root cause, and fix each with a red test:
    [bug 0703](../bugs/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md) (the store,
-   for eess-ts), [bug 0707](../bugs/0707-eess-md-parses-again-a-document-it-holds.md) (eess-md's
+   for eess-ts), [bug 0707](../bugs/fixed/0707-eess-md-parses-again-a-document-it-holds.md) (eess-md's
    headings at load, and `collectMentions`' parse and pattern),
    [bug 0708](../bugs/0708-eess-mermaids-reads-of-a-held-diagram-parse-it-again.md),
    [bug 0709](../bugs/0709-a-links-select-writes-each-links-document-and-block-again.md) and

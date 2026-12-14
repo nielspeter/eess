@@ -556,6 +556,37 @@ mod tests {
         );
     }
 
+    /// Bug 0707: `collectMentions` of a loaded document reads its running text once, however often
+    /// it is asked, and answers alike each time.
+    #[test]
+    fn a_loaded_documents_running_text_is_read_once_for_every_mention_call() {
+        let (mut held, mut kept) = (HashMap::new(), Kept::new());
+        let text = "# A\n\nSee bug 0698 and bug 0699.\n";
+        let loaded = ask(
+            json!({ "op": "load", "root": "/eess-test-root-0707", "options": { "roots": ["a.md"] },
+                "texts": { "a.md": text } }),
+            &mut held,
+            &mut kept,
+        );
+        let ticket = loaded["ticket"]
+            .as_u64()
+            .unwrap_or_else(|| panic!("{loaded}"));
+        let call = json!({ "op": "judge", "kind": "call", "plan": { "chain": [{
+            "name": "collectMentions", "from": "@nielspeter/eess-md",
+            "args": [{ "tree": { "ticket": ticket, "index": 0 } }, { "regex": "bug (\\d{4})", "flags": "g" }]
+        }] } });
+        let one = ask(call.clone(), &mut held, &mut kept);
+        let two = ask(call, &mut held, &mut kept);
+        assert_eq!(
+            one["output"]["value"]["mentions"].as_array().map(Vec::len),
+            Some(2),
+            "{one}"
+        );
+        assert_eq!(one["output"], two["output"]);
+        let corpus = crate::cmd::loaded::loaded(ticket).expect("held");
+        assert_eq!(corpus.phrasings_read(), 1);
+    }
+
     /// Bug 0700: a fragment's anchors are built once per anchor rule and document of a held corpus,
     /// as stock built them, not again for every call that resolves a link into the document.
     #[test]
