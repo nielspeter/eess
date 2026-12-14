@@ -5,17 +5,22 @@
  * A rule's elements are read the same way over the native view's checker (`native-types.ts`), and
  * so is a native view a caller holds (finding 5550).
  */
-import type {
-  Node,
-  SyntaxKind,
-  ExpressionWithTypeArguments,
-  Symbol as TsSymbol,
-  TypeNode,
-} from 'ts-morph'
-import { loadedTsMorph } from './ts-morph-lazy.js'
+import type { Node, ExpressionWithTypeArguments, Symbol as TsSymbol, TypeNode } from 'ts-morph'
+import {
+  isClassDeclaration,
+  isInterfaceDeclaration,
+  isIntersectionTypeNode,
+  isNode,
+  isParenthesizedTypeNode,
+  isPropertyDeclaration,
+  isPropertySignature,
+  isTypeAliasDeclaration,
+  isTypeReference,
+} from './node-kinds.js'
 import { factsOf, viewElementRead, viewPropertyTypes } from './native-types.js'
 import { NodeCore } from './native-view.js'
 import { member, rec, num, list } from './native-read.js'
+import { descendantsNamed } from './native-call.js'
 
 /** The reads of a class or a type. */
 export const ELEMENT_READS = new Set([
@@ -35,12 +40,7 @@ function readonlyOf(prop: TsSymbol): boolean {
   if (
     prop
       .getDeclarations()
-      .some(
-        (d) =>
-          (loadedTsMorph().Node.isPropertySignature(d) ||
-            loadedTsMorph().Node.isPropertyDeclaration(d)) &&
-          d.isReadonly(),
-      )
+      .some((d) => (isPropertySignature(d) || isPropertyDeclaration(d)) && d.isReadonly())
   )
     return true
   const flags = num(rec(member(prop.compilerSymbol, 'links'))['checkFlags'])
@@ -56,7 +56,7 @@ function reached(
   for (const ext of clauses) {
     out.push({ text: ext.getText(), resolved: ext.getType().getSymbol()?.getName() ?? null })
     for (const d of ext.getType().getSymbol()?.getDeclarations() ?? []) {
-      if (!loadedTsMorph().Node.isInterfaceDeclaration(d) || seen.has(d)) continue
+      if (!isInterfaceDeclaration(d) || seen.has(d)) continue
       seen.add(d)
       reached(d.getExtends(), seen, out)
     }
@@ -67,20 +67,17 @@ function reached(
 /** The type references of an alias's intersection, as `intersectionNames` reads them. */
 function intersectionOf(node: TypeNode | undefined, out: unknown[]): unknown[] {
   if (node === undefined) return out
-  if (loadedTsMorph().Node.isParenthesizedTypeNode(node))
-    return intersectionOf(node.getTypeNode(), out)
-  if (!loadedTsMorph().Node.isIntersectionTypeNode(node)) return out
+  if (isParenthesizedTypeNode(node)) return intersectionOf(node.getTypeNode(), out)
+  if (!isIntersectionTypeNode(node)) return out
   for (const part of node.getTypeNodes()) {
-    if (loadedTsMorph().Node.isParenthesizedTypeNode(part)) {
+    if (isParenthesizedTypeNode(part)) {
       intersectionOf(part, out)
       continue
     }
-    if (!loadedTsMorph().Node.isTypeReference(part)) continue
+    if (!isTypeReference(part)) continue
     const symbol = part.getType().getSymbol()
     const clauses = (symbol?.getDeclarations() ?? []).flatMap((d) =>
-      loadedTsMorph().Node.isInterfaceDeclaration(d)
-        ? reached(d.getExtends(), new Set([d]), [])
-        : [],
+      isInterfaceDeclaration(d) ? reached(d.getExtends(), new Set([d]), []) : [],
     )
     out.push({ name: part.getTypeName().getText(), symbol: symbol?.getName() ?? null, clauses })
   }
@@ -91,9 +88,9 @@ function intersectionOf(node: TypeNode | undefined, out: unknown[]): unknown[] {
  * The caller's own node of `kind` under `el` at each span the engine sent (`[start, end]`, UTF-16,
  * as ts-morph counts): what it chose and named (finding 5983); `undefined` where one is not found.
  */
-function nodesAt(el: Node, spans: unknown, kind: SyntaxKind): Node[] | undefined {
+function nodesAt(el: Node, spans: unknown, kind: string): Node[] | undefined {
   if (!Array.isArray(spans)) return undefined
-  const under = el.getDescendantsOfKind(kind)
+  const under = descendantsNamed(el, kind)
   const found: Node[] = []
   for (const p of spans) {
     const [start, end] = list(p)
@@ -111,11 +108,8 @@ function nodesAt(el: Node, spans: unknown, kind: SyntaxKind): Node[] | undefined
  */
 export function propertyTypes(el: unknown, props: unknown): string[] | undefined {
   if (el instanceof NodeCore) return viewPropertyTypes(el, props)
-  if (!loadedTsMorph().Node.isNode(el) || !loadedTsMorph().Node.isClassDeclaration(el))
-    return undefined
-  return nodesAt(el, props, loadedTsMorph().SyntaxKind.PropertyDeclaration)?.map((p) =>
-    p.getType().getText(),
-  )
+  if (!isNode(el) || !isClassDeclaration(el)) return undefined
+  return nodesAt(el, props, 'PropertyDeclaration')?.map((p) => p.getType().getText())
 }
 
 /**
@@ -125,7 +119,7 @@ export function propertyTypes(el: unknown, props: unknown): string[] | undefined
 export function elementRead(read: Record<string, unknown>, el: unknown, params?: unknown): unknown {
   // A native view (`subjects()`' elements): read over the checker as a rule's elements are (finding 5550).
   if (el instanceof NodeCore) return viewElementRead(read, el, params)
-  if (!loadedTsMorph().Node.isNode(el)) return undefined
+  if (!isNode(el)) return undefined
   const depth = num(read['depth']) ?? 0
   switch (read['of']) {
     case 'typeProperties':
@@ -139,14 +133,12 @@ export function elementRead(read: Record<string, unknown>, el: unknown, params?:
       return prop === undefined ? null : factsOf(prop.getTypeAtLocation(el), depth)
     }
     case 'classParameters':
-      if (!loadedTsMorph().Node.isClassDeclaration(el)) return undefined
-      return nodesAt(el, params, loadedTsMorph().SyntaxKind.Parameter)?.map((p) =>
-        factsOf(p.getType(), depth),
-      )
+      if (!isClassDeclaration(el)) return undefined
+      return nodesAt(el, params, 'Parameter')?.map((p) => factsOf(p.getType(), depth))
     case 'heritage':
-      if (loadedTsMorph().Node.isInterfaceDeclaration(el))
+      if (isInterfaceDeclaration(el))
         return { clauses: reached(el.getExtends(), new Set([el]), []) }
-      if (loadedTsMorph().Node.isTypeAliasDeclaration(el))
+      if (isTypeAliasDeclaration(el))
         return { text: el.getType().getText(), intersection: intersectionOf(el.getTypeNode(), []) }
       return undefined
     default:

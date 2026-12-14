@@ -79,7 +79,7 @@ import { basename, dirname, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import type { ts } from 'ts-morph'
-import { loadedTsMorph } from './ts-morph-lazy.js'
+import { viewKinds } from './native-typescript.js'
 import { typeReads } from './native-types.js'
 import { thrownOf, wellFormed } from './native-call.js'
 import {
@@ -869,7 +869,7 @@ function nodesOfKind(sf: object, name: string): KindWalk | undefined {
  */
 function compilerNodesOfKind(sf: object, name: string, by: 'start' | 'pos'): KindWalk | undefined {
   const root: unknown = member(sf, 'compilerNode')
-  const kind: unknown = Reflect.get(loadedTsMorph().ts.SyntaxKind, name)
+  const kind = viewKinds()[name]
   if (typeof kind !== 'number') return undefined
   if (!isCompilerSourceFile(root) || typeof member(sf, '_getNodeFromCompilerNode') !== 'function')
     return descendantsOfKind(sf, kind, by)
@@ -884,9 +884,9 @@ function compilerNodesOfKind(sf: object, name: string, by: 'start' | 'pos'): Kin
       const held: unknown = Reflect.get(k, 'jsDoc')
       if (Array.isArray(held)) for (const d of held) if (isCompilerNode(d)) visit(d)
     }
-    loadedTsMorph().ts.forEachChild(k, visit)
+    childrenOf(k, visit)
   }
-  loadedTsMorph().ts.forEachChild(root, visit)
+  childrenOf(root, visit)
   return (at) => {
     const k = spans.get(at)
     const node: unknown =
@@ -1921,9 +1921,7 @@ function ownNodeAt(sf: object, at: Spanned): object | undefined {
   let found: object | undefined
   let next: ts.Node = root
   for (;;) {
-    const child = loadedTsMorph().ts.forEachChild(next, (k) =>
-      k.pos <= at.start && at.start < k.end ? k : undefined,
-    )
+    const child = childrenOf(next, (k) => (k.pos <= at.start && at.start < k.end ? k : undefined))
     if (child === undefined) break
     next = child
     const start = next.getStart(root)
@@ -1942,13 +1940,29 @@ function ownNodeAt(sf: object, at: Spanned): object | undefined {
   return found
 }
 
-/** Whether `v` is a source file's compiler node, as this module's TypeScript numbers its kind. */
+/**
+ * Whether `v` is a source file's compiler node, its kind numbered as the view numbers kinds (the
+ * adopter's ts-morph's, which made it): one whose kinds are numbered otherwise is walked by its
+ * ts-morph's own methods, which name kinds as it numbers them.
+ */
 function isCompilerSourceFile(v: unknown): v is ts.SourceFile {
   return (
-    member(v, 'kind') === loadedTsMorph().ts.SyntaxKind.SourceFile &&
+    member(v, 'kind') === viewKinds()['SourceFile'] &&
     typeof member(v, 'getStart') === 'function' &&
+    typeof member(v, 'forEachChild') === 'function' &&
     typeof member(v, 'text') === 'string'
   )
+}
+
+/**
+ * TypeScript's `forEachChild` of a compiler node, through the node's own method: its children as the
+ * TypeScript that made it reads them, whatever TypeScript eess-ts loaded (bug 0725).
+ */
+function childrenOf<T>(node: ts.Node, visit: (child: ts.Node) => T | undefined): T | undefined {
+  // The walk stops at the first child `visit` answers for: what it answered last is that answer.
+  let found: T | undefined
+  callMethod(node, 'forEachChild', (k: ts.Node) => (found = visit(k)))
+  return found
 }
 
 /** The source file of `path` in the ts-morph project the call names; refused by name where there is none. */

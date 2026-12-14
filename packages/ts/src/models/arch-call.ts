@@ -1,6 +1,6 @@
 import type { CallExpression, SourceFile, Node, Node as NodeUtils } from 'ts-morph'
 import { nativeDecline } from '@nielspeter/eess/internal'
-import { loadedTsMorph } from '../ts-morph-lazy.js'
+import { isCallExpression } from '../node-kinds.js'
 import {
   askedOfFile,
   askedOfProjectFile,
@@ -231,10 +231,10 @@ export function collectCalls(sourceFile: SourceFile): ArchCall[] {
   const held =
     answered.length === 0
       ? new Map<string, NodeUtils>()
-      : heldNodesOf(sourceFile, [loadedTsMorph().SyntaxKind.CallExpression])
+      : heldNodesOf(sourceFile, ['CallExpression'])
   return placesIn(answered, callWidth).map((at) => {
     const found = held.get(`${String(answered[at])}:${String(answered[at + 1])}`)
-    const call = loadedTsMorph().Node.isCallExpression(found)
+    const call = isCallExpression(found)
       ? found
       : nativeDecline(
           'eess-ts',

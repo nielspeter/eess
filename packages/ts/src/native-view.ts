@@ -15,53 +15,21 @@
  * The file data stays for the handle it was sent to; a node's object lives for one callback only
  * ({@link Views.release}), so identity (`a.getParent() === b.getParent()`) holds within a call.
  */
-import { createRequire } from 'node:module'
-import { join } from 'node:path'
 import type * as tsMorph from 'ts-morph'
-import { loadedTsMorph } from './ts-morph-lazy.js'
+import { scanningTypescript, viewKinds } from './native-typescript.js'
+import { KINDS, NODE, PROTOS } from './ts-morph-shape.js'
 import type { ts } from 'ts-morph'
 import type { Checker, SymbolView, TypeView } from './native-checker.js'
 import { isRecord, nativeAskRead } from '@nielspeter/eess/internal'
 import {
   callMethod,
-  member,
   refusing,
   InvalidOperationError,
   ArgumentOutOfRangeError,
 } from './native-read.js'
 
-/**
- * The kind numbers `getKind()` answers: the adopter's own ts-morph's `SyntaxKind`, which its guards
- * compare with (`Node.isCallExpression(n)`), resolved from the working directory the process had
- * when this module loaded, as its code would resolve it; eess-ts's own where the adopter has none.
- * Resolved on the first view, not when eess-ts is imported: resolving it costs a process that makes
- * no view some 20 ms (finding 5161, every entry `check:bun-load` imports).
- */
-const LOADED_IN = process.cwd()
-let kindsTable: Record<string, number | string | undefined> | undefined
-function kinds(): Record<string, number | string | undefined> {
-  kindsTable ??= (() => {
-    try {
-      const theirs = member(
-        createRequire(join(LOADED_IN, 'package.json'))('ts-morph'),
-        'SyntaxKind',
-      )
-      if (isRecord(theirs)) return kindTable(theirs)
-    } catch (error) {
-      void error // deliberate: no ts-morph of the adopter's, so eess-ts's own
-    }
-    return kindTable(loadedTsMorph().SyntaxKind)
-  })()
-  return kindsTable
-}
-/** An enum of kinds (`SyntaxKind`) as the table it is at run time: each name's number, each number's name. */
-function kindTable(kinds: object): Record<string, number | string | undefined> {
-  return Object.fromEntries(
-    Object.entries(kinds).filter(
-      (e): e is [string, number | string] => typeof e[1] === 'number' || typeof e[1] === 'string',
-    ),
-  )
-}
+/** The kind numbers `getKind()` answers (`native-typescript.ts`): as the adopter's code compares them. */
+const kinds = viewKinds
 const kindNamed = (kind: number): string => {
   const name = kinds()[kind]
   return typeof name === 'string' ? name : String(kind)
@@ -760,7 +728,7 @@ export class NodeCore {
   getLeadingCommentRanges(): CommentRangeView[] {
     if (this.getKindName() === 'SourceFile') return []
     const found =
-      loadedTsMorph().ts.getLeadingCommentRanges(this._file.data.text, this.getFullStart()) ?? []
+      scanningTypescript().getLeadingCommentRanges(this._file.data.text, this.getFullStart()) ?? []
     const own = this.getKindName().endsWith('CommentTrivia')
       ? found.filter((r) => r.pos < this.getPos())
       : found
@@ -770,7 +738,7 @@ export class NodeCore {
   getTrailingCommentRanges(): CommentRangeView[] {
     if (this.getKindName() === 'SourceFile') return []
     return (
-      loadedTsMorph().ts.getTrailingCommentRanges(this._file.data.text, this.getEnd()) ?? []
+      scanningTypescript().getTrailingCommentRanges(this._file.data.text, this.getEnd()) ?? []
     ).map((r) => new CommentRangeView(this._file, r))
   }
   /** ts-morph's `Node.getStartLineNumber()`, as the native view answers it. */
@@ -2000,52 +1968,18 @@ export class NodeView extends NodeDeclarations {
 }
 
 /**
- * The members ts-morph's node of a kind has (finding 5571): the prototype chain of the class
- * eess-ts's own ts-morph wraps a node of that kind in (`createWrappedNode` of a stand-in compiler
- * node, read once per kind), as stock's nodes are eess-ts's ts-morph's.
+ * The members ts-morph's node of a kind has (finding 5571): the own members of each prototype on the
+ * chain of the class ts-morph wraps a node of that kind in, as stock's nodes are ts-morph's. Read from
+ * `ts-morph-shape.ts`, which `scripts/ts-morph-shape.mjs` reads from ts-morph itself (bug 0725:
+ * eess-ts loads no ts-morph); a kind it does not name has `Node`'s members, as ts-morph wraps none.
  */
 const kindMembers = new Map<string, Set<string>>()
-let standInFile: ts.SourceFile | undefined
 function membersOfKind(kindName: string): Set<string> {
   let names = kindMembers.get(kindName)
   if (names === undefined) {
     names = new Set<string>()
-    const kind: unknown = Reflect.get(loadedTsMorph().SyntaxKind, kindName)
-    let made: unknown
-    try {
-      if (typeof kind !== 'number')
-        throw new EessViewError(`the view names a kind this TypeScript does not have: ${kindName}`)
-      standInFile ??= loadedTsMorph().ts.createSourceFile(
-        '/eess-kind.ts',
-        '',
-        loadedTsMorph().ts.ScriptTarget.Latest,
-        true,
-      )
-      const file = standInFile
-      made =
-        kindName === 'SourceFile'
-          ? loadedTsMorph().createWrappedNode(file)
-          : loadedTsMorph().createWrappedNode(
-              Object.assign(loadedTsMorph().ts.factory.createIdentifier(''), {
-                kind,
-                parent: file,
-              }),
-              { sourceFile: file },
-            )
-    } catch (error) {
-      void error // deliberate: a kind ts-morph cannot wrap alone (a syntax list) has its class's members
-      made =
-        kindName === 'SyntaxList'
-          ? Object.create(loadedTsMorph().SyntaxList.prototype)
-          : Object.create(loadedTsMorph().Node.prototype)
-    }
-    for (
-      let p: unknown = Object.getPrototypeOf(made);
-      typeof p === 'object' && p !== null && p !== Object.prototype;
-      p = Object.getPrototypeOf(p)
-    ) {
-      for (const n of Object.getOwnPropertyNames(p)) names.add(n)
-    }
+    for (const p of (KINDS[kindName] ?? NODE).split(' '))
+      for (const n of (PROTOS[Number(p)] ?? '').split(' ')) if (n !== '') names.add(n)
     kindMembers.set(kindName, names)
   }
   return names
@@ -2054,24 +1988,7 @@ function membersOfKind(kindName: string): Set<string> {
 /** Every member of every node class ts-morph exports: a view's member outside it is the host's own helper. */
 let anyNodeMembers: Set<string> | undefined
 function nodeMembers(): Set<string> {
-  anyNodeMembers ??= (() => {
-    const names = new Set<string>()
-    for (const v of Object.values(loadedTsMorph())) {
-      if (
-        typeof v !== 'function' ||
-        !(v === loadedTsMorph().Node || v.prototype instanceof loadedTsMorph().Node)
-      )
-        continue
-      for (
-        let p: unknown = v.prototype;
-        typeof p === 'object' && p !== null && p !== Object.prototype;
-        p = Object.getPrototypeOf(p)
-      ) {
-        for (const n of Object.getOwnPropertyNames(p)) names.add(n)
-      }
-    }
-    return names
-  })()
+  anyNodeMembers ??= new Set(PROTOS.flatMap((p) => p.split(' ')).filter((n) => n !== ''))
   return anyNodeMembers
 }
 

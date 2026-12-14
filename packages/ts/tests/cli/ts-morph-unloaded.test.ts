@@ -6,18 +6,19 @@ import path from 'node:path'
 
 /**
  * Finding 6150: ts-morph, and the TypeScript it carries, take some 150 ms to load, and a run whose
- * rules the engine judges whole reads none of it, so eess-ts loads it on its first use, not when
+ * rules the engine judges whole reads none of it, so eess-ts loaded it on its first use, not when
  * it is imported: a check over a project of no files was slower natively than stock's, which judges
- * nothing in TypeScript, though both loaded ts-morph. These drive the BUILT command line with a
- * preload that writes, as the process exits, whether ts-morph was loaded.
+ * nothing in TypeScript, though both loaded ts-morph. Since bug 0725 eess-ts loads no ts-morph at
+ * all, and TypeScript, which the view and the checker read, on its first use. These drive the BUILT
+ * command line with a preload that writes, as the process exits, which of the two were loaded.
  */
 
 const BIN = path.resolve(import.meta.dirname, '../../dist/cli/bin.js')
 const tmpDirs: string[] = []
 
 const PRELOAD =
-  "process.on('exit', () => require('node:fs').writeFileSync(process.env.LOADED_OUT, " +
-  "String(Object.keys(require.cache).some((k) => k.includes('/node_modules/ts-morph/')))))\n"
+  "process.on('exit', () => { const ks = Object.keys(require.cache); require('node:fs').writeFileSync(process.env.LOADED_OUT, " +
+  "JSON.stringify({ tsMorph: ks.some((k) => k.includes('/node_modules/ts-morph/')), typescript: ks.some((k) => k.includes('/node_modules/typescript/')) })) })\n"
 
 function project(rules: string): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eess-unloaded-'))
@@ -42,7 +43,7 @@ function project(rules: string): string {
 }
 
 /** The check of the project's rule file: its exit, and whether ts-morph was loaded. */
-function checked(dir: string): { status: number | null; loaded: string } {
+function checked(dir: string): { status: number | null; loaded: unknown } {
   const out = path.join(dir, 'loaded.txt')
   const run = spawnSync(
     process.execPath,
@@ -53,27 +54,28 @@ function checked(dir: string): { status: number | null; loaded: string } {
       env: { ...process.env, LOADED_OUT: out },
     },
   )
-  return { status: run.status, loaded: fs.readFileSync(out, 'utf8') }
+  const loaded: unknown = JSON.parse(fs.readFileSync(out, 'utf8'))
+  return { status: run.status, loaded }
 }
 
 afterEach(() => {
   for (const d of tmpDirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
 })
 
-describe('ts-morph is loaded on its first use (finding 6150)', () => {
-  it('a run the engine judges whole loads no ts-morph', () => {
+describe('ts-morph is never loaded, and TypeScript on its first use (finding 6150, bug 0725)', () => {
+  it('a run the engine judges whole loads neither ts-morph nor TypeScript', () => {
     const dir = project(
       "export default [modules(p).that().resideInFolder('**/src/**').should().notImportFrom('**/nothing/**').rule({ id: 'demo/none' })]\n",
     )
-    expect(checked(dir)).toEqual({ status: 0, loaded: 'false' })
+    expect(checked(dir)).toEqual({ status: 0, loaded: { tsMorph: false, typescript: false } })
   })
 
-  it("a run that reads a file's nodes loads it", () => {
+  it("a run that reads a file's nodes loads TypeScript and no ts-morph", () => {
     const dir = project(
       'const kinds = p.getSourceFiles().flatMap((f) => f.getStatements().map((s) => s.getKindName()))\n' +
         "if (kinds.join() !== 'VariableStatement') throw new Error(kinds.join())\n\n" +
         "export default [modules(p).that().resideInFolder('**/src/**').should().notImportFrom('**/nothing/**').rule({ id: 'demo/none' })]\n",
     )
-    expect(checked(dir)).toEqual({ status: 0, loaded: 'true' })
+    expect(checked(dir)).toEqual({ status: 0, loaded: { tsMorph: false, typescript: true } })
   })
 })

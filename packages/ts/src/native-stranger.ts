@@ -38,7 +38,7 @@ import {
 } from './native-collect.js'
 import { nativeIsAsked as isAsked, NativeHostError } from '@nielspeter/eess/internal'
 import type { Node } from 'ts-morph'
-import { loadedTsMorph } from './ts-morph-lazy.js'
+import { isNode } from './node-kinds.js'
 import { thrownOf } from './native-call.js'
 import { getElementName, getElementFile, getElementLine } from './core/violation.js'
 import { rec, list, nums, str, member, callMethod, classNameOf, protoOf } from './native-read.js'
@@ -197,7 +197,7 @@ function indicesOf(v: unknown): number[] {
 
 /** `toNode` (`correspondence-findings.ts`): the subject as a node, or the node it bears. */
 function nodeOf(subject: unknown): Node | undefined {
-  if (loadedTsMorph().Node.isNode(subject)) return subject
+  if (isNode(subject)) return subject
   if (
     typeof subject === 'object' &&
     subject !== null &&
@@ -205,7 +205,7 @@ function nodeOf(subject: unknown): Node | undefined {
     typeof subject.getNode === 'function'
   ) {
     const node = callMethod(subject, 'getNode')
-    if (loadedTsMorph().Node.isNode(node)) return node
+    if (isNode(node)) return node
   }
   return undefined
 }

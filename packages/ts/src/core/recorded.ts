@@ -20,7 +20,7 @@ import {
 import type { DeclaredGlobs } from '@nielspeter/eess'
 import type { NativePlanContext, NativeStep } from '@nielspeter/eess/internal'
 import type { SyntaxKind } from 'ts-morph'
-import { loadedTsMorph } from '../ts-morph-lazy.js'
+import { viewKinds } from '../native-typescript.js'
 import { dirname } from 'node:path'
 import type { TypeMatcher } from './type-matcher.js'
 import { factsOf, type TypeLike } from '../native-types.js'
@@ -498,9 +498,7 @@ export function describedAs(
       })
       const kinds = Array.isArray(line['syntaxKinds'])
         ? line['syntaxKinds']
-            .map((k: unknown): unknown =>
-              typeof k === 'string' ? Reflect.get(loadedTsMorph().SyntaxKind, k) : undefined,
-            )
+            .map((k: unknown): unknown => (typeof k === 'string' ? viewKinds()[k] : undefined))
             .filter((k): k is SyntaxKind => typeof k === 'number')
         : undefined
       if (typeof line['description'] === 'string')

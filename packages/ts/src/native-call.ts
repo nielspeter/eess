@@ -7,8 +7,9 @@
  * declined by name (ADR-025 clause 5).
  */
 import { randomUUID } from 'node:crypto'
-import type { Node, SyntaxKind } from 'ts-morph'
+import type { Node } from 'ts-morph'
 import { isNativeView, viewNodeAt } from './native-view.js'
+import { viewKinds } from './native-typescript.js'
 import {
   NativeHostError,
   nativeAskRead,
@@ -69,12 +70,23 @@ export function heldNodeAt(
  * view answers it as ts-morph's node does), where a descent each ({@link heldNodeAt}) would walk
  * down from the file for every node (finding 5320).
  */
-export function heldNodesOf(root: Node, kinds: readonly SyntaxKind[]): Map<string, Node> {
+export function heldNodesOf(root: Node, kinds: readonly string[]): Map<string, Node> {
   const found = new Map<string, Node>()
-  for (const kind of kinds)
-    for (const n of root.getDescendantsOfKind(kind))
+  for (const name of kinds)
+    for (const n of descendantsNamed(root, name))
       found.set(`${String(n.getStart())}:${String(n.getEnd())}`, n)
   return found
+}
+
+/**
+ * `root.getDescendantsOfKind()` of the kind named `name` (bug 0725), in its order: the kind numbered
+ * as the view numbers kinds (the adopter's ts-morph's), each node's kind read back by its name, so a
+ * node another TypeScript numbered is never taken for one of that kind.
+ */
+export function descendantsNamed(root: Node, name: string): Node[] {
+  const kind = viewKinds()[name]
+  if (typeof kind !== 'number') return []
+  return root.getDescendantsOfKind(kind).filter((n) => n.getKindName() === name)
 }
 
 /** A ts-morph node as the engine reads it: its file's text, its kind and its span. */

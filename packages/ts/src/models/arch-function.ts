@@ -14,7 +14,15 @@ import type {
   Type,
   Node,
 } from 'ts-morph'
-import { loadedTsMorph } from '../ts-morph-lazy.js'
+import {
+  isArrowFunction,
+  isConstructorDeclaration,
+  isFunctionDeclaration,
+  isFunctionExpression,
+  isGetAccessorDeclaration,
+  isMethodDeclaration,
+  isSetAccessorDeclaration,
+} from '../node-kinds.js'
 import { askedOfFile, heldNodeAt } from '../native-call.js'
 import { list, num, rec, str } from '../native-read.js'
 import { nativeDecline } from '@nielspeter/eess/internal'
@@ -302,10 +310,7 @@ function functionValueRead(
   const value = at.get(`${String(node.getStart())}:${String(node.getEnd())}`)
   if (value === undefined) return undefined
   const held = heldNodeAt(node, value.start, value.end, [value.kind])
-  return loadedTsMorph().Node.isArrowFunction(held) ||
-    loadedTsMorph().Node.isFunctionExpression(held)
-    ? held
-    : undefined
+  return isArrowFunction(held) || isFunctionExpression(held) ? held : undefined
 }
 
 /** Each answer of `functionValuesOf`, by span: read once per answer. */
@@ -394,13 +399,13 @@ type FunctionLike =
 
 function isFunctionLike(node: Node | undefined): node is FunctionLike {
   return (
-    loadedTsMorph().Node.isFunctionDeclaration(node) ||
-    loadedTsMorph().Node.isMethodDeclaration(node) ||
-    loadedTsMorph().Node.isConstructorDeclaration(node) ||
-    loadedTsMorph().Node.isGetAccessorDeclaration(node) ||
-    loadedTsMorph().Node.isSetAccessorDeclaration(node) ||
-    loadedTsMorph().Node.isArrowFunction(node) ||
-    loadedTsMorph().Node.isFunctionExpression(node)
+    isFunctionDeclaration(node) ||
+    isMethodDeclaration(node) ||
+    isConstructorDeclaration(node) ||
+    isGetAccessorDeclaration(node) ||
+    isSetAccessorDeclaration(node) ||
+    isArrowFunction(node) ||
+    isFunctionExpression(node)
   )
 }
 
