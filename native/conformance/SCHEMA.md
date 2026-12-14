@@ -913,7 +913,8 @@ pool's order, finding 6129).
   "about": "…",
   "cases": {
     "<key>": {
-      "record": "finding 6086",   // the record that decided the change: `finding NNNN`, a file in work/findings
+      "record": "finding 6086",   // the record that decided the change: `finding NNNN`, a record of the lab,
+                                  // or `bug NNNN`, a bug record of this repository (work/bugs, work/bugs/fixed)
       "cause": "…",               // the known entry's cause, as it was
       "answer": <native's answer, as the runner compares it>
       // or "answers": [ … ] when the runner compares the key more than once, in its order
@@ -921,6 +922,11 @@ pool's order, finding 6129).
   }
 }
 ```
+
+A pinned answer of the host replay may name the folder of the `typescript` the tree's eess-ts
+resolves as `<EESS-TS-TYPESCRIPT>`; the replay fills it in before it compares, and compares native's
+answer whole with the filled pin (`replay/decided.mjs`'s `expand`): native's answer is never
+normalised.
 
 The answer is what the runner compares with stock's, in the runner's own normal form: for a run
 case (`runs.rs`) the fields it read (`exit`, `stdout`, `stderr`, `answer`, `file`; for `rules` each
@@ -937,7 +943,7 @@ pinned one as JSON text does: the same values, each object's keys in the same or
 serde_json's `==` ignores key order, so `replay/decided.rs` compares in order, as
 `replay/decided.mjs` compares `JSON.stringify`). The runner fails a decided entry that:
 
-- has no record (`record` missing, not `finding NNNN`, or naming no record);
+- has no record (`record` missing, not `finding NNNN` or `bug NNNN`, or naming no record);
 - equals stock's answer (native answers as stock did: the pin is no change);
 - no longer matches native's answer (`DECIDED ANSWER CHANGED`, naming the record and the first
   difference);

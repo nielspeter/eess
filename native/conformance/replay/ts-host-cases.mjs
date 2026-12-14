@@ -28,7 +28,7 @@
 // `cases/host/decided.json` pins under `replay/ts-host-cases.mjs` (finding 6127), whose answer must
 // be the pinned one.
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
 import { eessRoot } from '../eess-root.mjs'
@@ -145,8 +145,13 @@ function elementOf(el, project) {
 }
 
 const out = { identical: 0, decided: 0, different: [], unreplayed: [], known: [], stale: [] }
-// The host cases' decided answers, judged across the three files (finding 6127).
-const pinned = decided(join(CASES, 'host'), ['replay/ts-host-cases.mjs'])
+// The host cases' decided answers, judged across the three files (finding 6127). A pin may name the
+// folder of the `typescript` this tree's eess-ts resolves, its own, as `<EESS-TS-TYPESCRIPT>` (bug
+// 0725: a project that resolves no `typescript` is checked with it, its lib files read from there).
+const OWN_TYPESCRIPT = dirname(createRequire(join(PKG, 'package.json')).resolve('typescript/package.json'))
+const pinned = decided(join(CASES, 'host'), ['replay/ts-host-cases.mjs'], (answer) =>
+  JSON.parse(JSON.stringify(answer).replaceAll('<EESS-TS-TYPESCRIPT>', OWN_TYPESCRIPT)),
+)
 const same = (key, a, b) => (a === b ? out.identical++ : out.different.push({ key, recorded: a, replayed: b }))
 
 async function elementCase(file, c) {

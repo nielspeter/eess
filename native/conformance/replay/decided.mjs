@@ -28,10 +28,28 @@ function recordsNear(dir) {
   }
 }
 
-/** Why `record` names no record (`finding NNNN`, a record of the lab), or null. */
-function recordProblem(records, record) {
+/** The folder of this repository's bug records, the nearest `work/bugs` above `dir`, or undefined. */
+function bugsNear(dir) {
+  for (let at = resolve(dir); ; at = dirname(at)) {
+    if (existsSync(join(at, 'work', 'bugs'))) return join(at, 'work', 'bugs')
+    if (dirname(at) === at) return undefined
+  }
+}
+
+/**
+ * Why `record` names no record, or null: `finding NNNN`, a record of the lab, or `bug NNNN`, a bug
+ * record of this repository (`work/bugs/` or `work/bugs/fixed/`), as new work cites this
+ * repository's records (bug 0725).
+ */
+function recordProblem(records, record, dir) {
+  const bug = /^bug (\d{4})$/.exec(record ?? '')
+  if (bug !== null) {
+    const folder = bugsNear(dir)
+    const found = folder !== undefined && [folder, join(folder, 'fixed')].some((d) => existsSync(d) && readdirSync(d).some((n) => n.startsWith(`${bug[1]}-`) && n.endsWith('.md')))
+    return found ? null : `${record} has no record in ${folder ?? 'work/bugs'}`
+  }
   const m = /^finding (\d{4})$/.exec(record ?? '')
-  if (m === null) return `\`record\` is ${JSON.stringify(record)}, not \`finding NNNN\` (the record that decided the change)`
+  if (m === null) return `\`record\` is ${JSON.stringify(record)}, not \`finding NNNN\` or \`bug NNNN\` (the record that decided the change)`
   if (records === undefined) return null
   if (records.index !== undefined) return m[1] in records.states ? null : `${record} has no record in ${records.index}`
   const found = [records.folder, join(records.folder, 'closed')].some((d) => existsSync(d) && readdirSync(d).some((n) => n.startsWith(`${m[1]}-`) && n.endsWith('.md')))
@@ -51,9 +69,11 @@ function firstDifference(want, got, at = 'answer') {
 
 /**
  * The pins under `section` (`[]` for a list keyed at its top, `['replay/ts-host-cases.mjs']`) of
- * `dir`'s `decided.json`.
+ * `dir`'s `decided.json`. `expand` fills a pinned answer's placeholders before it is compared (a
+ * folder only this run knows, such as the `typescript` the tree's eess-ts resolves): the answer
+ * native gives is compared whole with the pin so filled, never normalised itself.
  */
-export function decided(dir, section) {
+export function decided(dir, section, expand = (answer) => answer) {
   const file = join(dir, 'decided.json')
   const pins = new Map()
   const problems = []
@@ -71,9 +91,9 @@ export function decided(dir, section) {
         problems.push(`${key}: DECIDED WITHOUT AN ANSWER: an entry holds \`answer\` (or \`answers\`, two or more)`)
         continue
       }
-      const why = recordProblem(records, entry.record)
+      const why = recordProblem(records, entry.record, dir)
       if (why !== null) problems.push(`${key}: DECIDED WITHOUT A RECORD: ${why}`)
-      pins.set(key, { record: entry.record, answer })
+      pins.set(key, { record: entry.record, answer: expand(answer) })
     }
   }
   return {
