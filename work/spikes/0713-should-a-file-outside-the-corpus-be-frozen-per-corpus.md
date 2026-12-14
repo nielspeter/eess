@@ -26,7 +26,7 @@ So 0.19.0 froze per **corpus object**: a new `corpus()` read the file again.
 ## Variants
 
 - **A, following by stamp ([bug 0712](../bugs/fixed/0712-a-markdown-file-outside-the-corpus-is-read-again-for-every-resolvelink.md) as built).** The engine's held corpus keeps the file's reading by
-  its stamp (length, time of change, inode). The answer is not vouched for, so the host asks the
+  its stamp (length, times of modification and of change, inode, device; at first without the time of change and the device, corrected in finding 3). The answer is not vouched for, so the host asks the
   engine at each call.
 - **B, frozen in the engine.** The held corpus keeps the reading and never reads it again.
 - **C, frozen on the host.** As A in the engine, but an answer from the kept reading is vouched for,
