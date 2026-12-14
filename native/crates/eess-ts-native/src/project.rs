@@ -842,9 +842,8 @@ fn found_in<Fs: oxc_resolver::FileSystem + 'static>(
                 // No package's `exports` where the resolution reads none (finding 5763).
                 let reads_exports = !resolver.options().exports_fields.is_empty();
                 let typed = reads_exports
-                    .then(|| door.types_only().resolve(dir, specifier))
-                    .and_then(Result::ok)
-                    .map(|found| found.path().to_string_lossy().into_owned())
+                    .then(|| door.types_only(dir, specifier))
+                    .flatten()
                     .filter(|p| is_declared(p));
                 typed.or_else(|| root_declaration(path, door))
             })

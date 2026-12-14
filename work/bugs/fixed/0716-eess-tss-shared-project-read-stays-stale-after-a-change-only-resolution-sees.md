@@ -47,7 +47,7 @@ finding 2), and two process-wide caches outlived a read (finding 3).
    entry of the list. What the lint cannot see is left to review: a helper of another module that reads
    the disk, called from the read, and a resolver made by `Default::default`. The types-only resolver
    and whether a file is a module are kept per read (`disk::Reading`); outside a read, for the process,
-   as before ([bug 0721](../0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)). The recorded cases and every crate test answered as before.
+   as before ([bug 0721](./0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)). The recorded cases and every crate test answered as before.
 2. **The fingerprint.** The recorder stamps each path before it is read, with the kernel's stamp
    ([bug 0717](./0717-eess-tss-project-reuse-stamps-a-file-by-its-length-and-time-alone.md)), or
    records its absence; a `stat` answers with its own stamp. A folder the read listed is stamped whole:
@@ -69,7 +69,7 @@ later rules unchecked: a rule's selection stays on the old read after any change
 now fresh ([bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
 measured on 1.0.1 while building this, and by the enforcement review on the fix). A resolution at
 judgement time keeps its caches for the process
-([bug 0721](../0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)).
+([bug 0721](./0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)).
 
 **Residuals.**
 
@@ -136,4 +136,4 @@ judgement time keeps its caches for the process
       above.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
-Deferred: the link's kept read → [bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md); judgement-time caches → [bug 0721](../0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md).
+Deferred: the link's kept read → [bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md); judgement-time caches → [bug 0721](./0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md).

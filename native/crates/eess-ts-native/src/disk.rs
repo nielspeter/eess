@@ -10,7 +10,8 @@
 //! No disk cache outlives one read (spike 0714 finding 3): the resolver that reads a package's
 //! `exports` for its types alone and whether a file is a module are kept per [`Reading`]. A
 //! resolution outside any project's read (a rule's judgement, a project the host holds) goes
-//! through [`plain`], which records nothing and keeps both for the process, as before.
+//! through [`plain`], which records nothing: it makes the types-only resolver for each call, and
+//! keeps whether a file is a module by the file's stamp (bug 0721).
 use std::collections::HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -274,9 +275,9 @@ impl Reading {
     }
 }
 
-/// The door outside any project's read: it records nothing, and keeps the types-only resolver and
-/// whether a file is a module for the process (bounded). Denied to the modules of a project's read,
-/// where each use says why it is outside one.
+/// The door outside any project's read: it records nothing; whether a file is a module it keeps for
+/// the process (bounded) by the file's stamp, and the types-only resolver for no longer than a call.
+/// Denied to the modules of a project's read, where each use says why it is outside one.
 pub fn plain() -> Door<'static> {
     Door(Inner::Plain)
 }
@@ -358,46 +359,84 @@ impl<'a> Door<'a> {
     }
 
     /// Whether the file at `path` is a module, as TypeScript reads it ([`project::is_module_text`]);
-    /// a file that cannot be read is one. Kept by the read, or, outside any, for the process.
+    /// a file that cannot be read is one. Kept by the read; outside any, kept for the process by the
+    /// file's stamp, and asked again once the stamp changed or while it is too new to trust (bug
+    /// 0721).
     pub fn is_module(self, path: &str) -> bool {
-        let known = match self.0 {
-            Inner::Read(reading) => &reading.modules,
-            Inner::Plain => plain_modules(),
+        let answer = |door: Door| {
+            door.source_text(Path::new(path))
+                .map_or(true, |source| project::is_module_text(path, &source))
         };
-        if let Some(answer) = known
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .get(path)
-            .copied()
-        {
-            return answer;
+        match self.0 {
+            Inner::Read(reading) => {
+                if let Some(known) = reading
+                    .modules
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .get(path)
+                    .copied()
+                {
+                    return known;
+                }
+                let module = answer(self);
+                reading
+                    .modules
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .insert(path.to_string(), module);
+                module
+            }
+            Inner::Plain => {
+                // Stamped before it is read, so a change while it is read is seen next time.
+                let stamp =
+                    Stamp::read(Path::new(path)).filter(|stamp| stamp.settled(SystemTime::now()));
+                let known = plain_modules();
+                if let Some(stamp) = &stamp
+                    && let Some((was, module)) = known
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .get(path)
+                    && was == stamp
+                {
+                    return *module;
+                }
+                let module = answer(self);
+                if let Some(stamp) = stamp {
+                    let mut known = known.lock().unwrap_or_else(PoisonError::into_inner);
+                    // Shared by every run and handle of the process: bounded, so a host that judges
+                    // project after project does not keep every path it ever read (finding 4164).
+                    if known.len() >= KNOWN_AT_MOST {
+                        known.clear();
+                    }
+                    known.insert(path.to_string(), (stamp, module));
+                }
+                module
+            }
         }
-        let answer = self
-            .source_text(Path::new(path))
-            .map_or(true, |source| project::is_module_text(path, &source));
-        let mut known = known.lock().unwrap_or_else(PoisonError::into_inner);
-        // Shared by every run and handle of the process outside a read: bounded, so a host that
-        // judges project after project does not keep every path it ever read (finding 4164).
-        if known.len() >= KNOWN_AT_MOST {
-            known.clear();
-        }
-        known.insert(path.to_string(), answer);
-        answer
     }
 
-    /// A resolver that reads a package's `exports` for its types alone: what the compiler falls
-    /// through to when the condition it prefers names a file with no declarations. Built once per
-    /// read, through its door.
-    pub fn types_only(self) -> &'a Resolver {
+    /// What a resolver that reads a package's `exports` for its types alone finds for `specifier`
+    /// from `dir`: what the compiler falls through to when the condition it prefers names a file with
+    /// no declarations. In a read, one resolver for the read, through its door; outside any, a
+    /// resolver made for the call, so no manifest it read outlives it (bug 0721).
+    pub fn types_only(self, dir: &Path, specifier: &str) -> Option<String> {
+        let found = |resolver: &Resolver| {
+            resolver
+                .resolve(dir, specifier)
+                .ok()
+                .map(|found| found.path().to_string_lossy().into_owned())
+        };
         match self.0 {
-            Inner::Read(reading) => reading
-                .types_only
-                .get_or_init(|| project::resolver_through(&["types".to_string()], None, self)),
-            Inner::Plain => {
-                static FALLBACK: OnceLock<Resolver> = OnceLock::new();
-                FALLBACK
-                    .get_or_init(|| project::resolver_through(&["types".to_string()], None, self))
-            }
+            Inner::Read(reading) => found(
+                reading
+                    .types_only
+                    .get_or_init(|| project::resolver_through(&["types".to_string()], None, self)),
+            ),
+            Inner::Plain => found(&project::resolver_through(
+                &["types".to_string()],
+                None,
+                self,
+            )),
         }
     }
 }
@@ -405,8 +444,11 @@ impl<'a> Door<'a> {
 /// How many paths [`Door::is_module`] remembers outside a read before it starts again.
 const KNOWN_AT_MOST: usize = 1 << 16;
 
-fn plain_modules() -> &'static Mutex<HashMap<String, bool>> {
-    static KNOWN: OnceLock<Mutex<HashMap<String, bool>>> = OnceLock::new();
+/// Whether each file is a module, outside any read, with its stamp when it was read.
+type Known = Mutex<HashMap<String, (Stamp, bool)>>;
+
+fn plain_modules() -> &'static Known {
+    static KNOWN: OnceLock<Known> = OnceLock::new();
     KNOWN.get_or_init(Default::default)
 }
 
@@ -479,6 +521,45 @@ pub(crate) fn settle() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Bug 0721: outside any project's read (a rule's judgement), what the door kept of a file is
+    /// used only while the file is as it was: whether a declaration file is a module, and a package's
+    /// `exports` read for its types alone. Each is asked, the file changed, and asked again.
+    #[test]
+    fn the_plain_door_keeps_nothing_a_change_on_the_disk_would_make_stale() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-plain-{}", std::process::id()));
+        let pkg = dir.join("node_modules/pkg");
+        std::fs::create_dir_all(&pkg).unwrap();
+        let script = dir.join("node_modules/pkg/script.d.ts");
+        std::fs::write(&script, "declare const s: number\n").unwrap();
+        std::fs::write(
+            pkg.join("package.json"),
+            r#"{ "name": "pkg", "exports": { ".": { "types": "./one.d.ts" } } }"#,
+        )
+        .unwrap();
+        std::fs::write(pkg.join("one.d.ts"), "export declare const p: 1\n").unwrap();
+        std::fs::write(pkg.join("two.d.ts"), "export declare const p: 2\n").unwrap();
+        settle();
+        let door = plain();
+        let script_path = script.to_string_lossy().into_owned();
+        assert!(!door.is_module(&script_path));
+        let types = |door: Door| door.types_only(&dir, "pkg");
+        assert!(types(door).is_some_and(|p| p.ends_with("one.d.ts")));
+        std::fs::write(&script, "export const s: number\n").unwrap();
+        std::fs::write(
+            pkg.join("package.json"),
+            r#"{ "name": "pkg", "exports": { ".": { "types": "./two.d.ts" } } }"#,
+        )
+        .unwrap();
+        // Settled again, so only the stamp, not its being new, tells the file changed.
+        settle();
+        assert!(door.is_module(&script_path), "a file since made a module");
+        assert!(
+            types(door).is_some_and(|p| p.ends_with("two.d.ts")),
+            "a package's exports since changed"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     /// Bug 0716: the door holds only while the modules of a project's read deny every other way to
     /// the disk. The lint is allowed everywhere else, so taking a module's `deny` away, or an entry
