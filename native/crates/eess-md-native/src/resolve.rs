@@ -1997,6 +1997,18 @@ mod tests {
     use std::path::Path;
     use std::sync::Arc;
 
+    /// A held corpus's index of `docs` by path, as `MdCorpus` keeps it: the later one on a shared path.
+    fn index_of(docs: &[Doc]) -> std::collections::HashMap<String, usize> {
+        docs.iter()
+            .enumerate()
+            .map(|(i, d)| (d.rel.clone(), i))
+            .collect()
+    }
+
+    fn paths(files: &[&str]) -> Vec<String> {
+        files.iter().map(|f| (*f).to_string()).collect()
+    }
+
     fn doc(rel: &str, text: &str) -> Doc {
         let readings = links::Readings {
             picked: links::parse_fresh(text),
@@ -2038,18 +2050,11 @@ mod tests {
     #[test]
     fn kept_file_sets_resolve_as_made_ones() {
         let docs = vec![doc("a.md", "# A\n")];
-        let files: Vec<String> = ["a.md", "d/e/f.txt", "d/g.md"]
-            .iter()
-            .map(|f| (*f).to_string())
-            .collect();
+        let files = paths(&["a.md", "d/e/f.txt", "d/g.md"]);
         let kept = KeptFileSets::of(&files);
         let root = Path::new("/nowhere");
         let made = Corpus::new(root, &[], &files, &docs);
-        let by_rel: std::collections::HashMap<String, usize> = docs
-            .iter()
-            .enumerate()
-            .map(|(i, d)| (d.rel.clone(), i))
-            .collect();
+        let by_rel = index_of(&docs);
         let held = Corpus::kept(root, &[], &files, &docs, &kept, &by_rel);
         for url in ["d/g.md", "./d/e/f.txt", "d/e", "d", "missing.md", "d/e/"] {
             assert_eq!(
@@ -2078,17 +2083,10 @@ mod tests {
             vitepress_ids(&headings),
             "the rules differ here"
         );
-        let files: Vec<String> = ["a.md", "b.md", "c.md"]
-            .iter()
-            .map(|f| (*f).to_string())
-            .collect();
+        let files = paths(&["a.md", "b.md", "c.md"]);
         let root = Path::new("/nowhere");
         let made = Corpus::new(root, &[], &files, &docs);
-        let by_rel: std::collections::HashMap<String, usize> = docs
-            .iter()
-            .enumerate()
-            .map(|(i, d)| (d.rel.clone(), i))
-            .collect();
+        let by_rel = index_of(&docs);
         let (file_sets, anchor_sets) = (KeptFileSets::of(&files), KeptAnchorSets::default());
         let urls = [
             "b.md",
