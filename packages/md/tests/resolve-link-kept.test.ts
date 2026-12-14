@@ -3,7 +3,7 @@
 // every link asks the engine a few times, not once a link. Each answer is the call's, compared whole;
 // an answer read from a file outside the corpus is asked again; each call hands out its own answer.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { corpus, links, resolveLink } from '../src/index.js'
@@ -167,5 +167,53 @@ describe('resolveLink keeps what the engine answered (bug 0698)', () => {
       resolveLink(l, c, { tryExtensions: ['.md'] })
     })
     expect(sent).toHaveLength(2)
+  })
+})
+
+// Bug 0712: a Markdown file outside the corpus a link's fragment reaches is read once while it stays
+// as it was (its length, time of change and inode), kept by the engine's held corpus; it was read and
+// parsed again for every call. A changed file is read again, as bug 0698 has it, and a file changed
+// less than two seconds ago is not kept, since a second change within the clock's grain would leave
+// its stamp as it was.
+describe('a file outside the corpus is kept while it is as it was (bug 0712)', () => {
+  const OLD = new Date('2026-12-01T00:00:00Z')
+  /** Writes `rel` and sets its time of change to `at`, or leaves it now. */
+  const writeAt = (rel: string, text: string, at?: Date): void => {
+    write(rel, text)
+    if (at !== undefined) utimesSync(join(dir, rel), at, at)
+  }
+  const fragmentOf = (c: Corpus, url: string): unknown => {
+    const link = all(c).find((l) => l.url === url)
+    if (link === undefined) throw new Error(`no link ${url}`)
+    return member(resolveLink(link, c), 'fragment', 'kind')
+  }
+
+  it('a file whose stamp is as it was is not read again', () => {
+    write('k1/a.md', '# A\n\n[o](../o1/y.md#old)\n')
+    writeAt('o1/y.md', '# Y\n\n## Old\n', OLD)
+    const c = corpus({ cwd: dir, roots: ['k1/*.md'] })
+    expect(fragmentOf(c, '../o1/y.md#old')).toBe('found')
+    // The same length, its time of change put back: the stamp the engine kept.
+    writeAt('o1/y.md', '# Y\n\n## New\n', OLD)
+    expect(fragmentOf(c, '../o1/y.md#old')).toBe('found')
+  })
+
+  it('a file whose stamp changed is read again, its anchors with it', () => {
+    write('k2/a.md', '# A\n\n[o](../o2/y.md#old)\n')
+    writeAt('o2/y.md', '# Y\n\n## Old\n', OLD)
+    const c = corpus({ cwd: dir, roots: ['k2/*.md'] })
+    expect(fragmentOf(c, '../o2/y.md#old')).toBe('found')
+    writeAt('o2/y.md', '# Y\n\n## New\n', new Date('2026-12-02T00:00:00Z'))
+    expect(fragmentOf(c, '../o2/y.md#old')).toBe('absent')
+  })
+
+  it('a file changed less than two seconds ago is read again however it is stamped', () => {
+    write('k3/a.md', '# A\n\n[o](../o3/y.md#old)\n')
+    const now = new Date()
+    writeAt('o3/y.md', '# Y\n\n## Old\n', now)
+    const c = corpus({ cwd: dir, roots: ['k3/*.md'] })
+    expect(fragmentOf(c, '../o3/y.md#old')).toBe('found')
+    writeAt('o3/y.md', '# Y\n\n## New\n', now)
+    expect(fragmentOf(c, '../o3/y.md#old')).toBe('absent')
   })
 })

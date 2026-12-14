@@ -534,6 +534,13 @@ impl MdCorpus {
         })
         .with_anchor_sources(Box::new(move |rel| self.anchor_source(rel)))
         .with_kept_anchor_sets(&self.anchor_sets)
+        .with_stamps(Box::new(move |rel| {
+            if self.text {
+                Some(resolve::Stamp::Text)
+            } else {
+                resolve::Stamp::of(&root.join(rel))
+            }
+        }))
     }
 
     /// How many of its documents' anchor sources are read (bug 0707: each at load).
