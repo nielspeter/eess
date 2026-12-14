@@ -10,7 +10,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { defineCondition } from '@nielspeter/eess'
 import type { SourceFile } from 'ts-morph'
 import { modules, project } from '../src/index.js'
@@ -143,6 +143,19 @@ function nextRunReadsAsAFreshProcess(cases: typeof IN_RULE): void {
     })
 }
 
+/** Each file `getSourceFiles()` lists outside any rule: its name, text and number of statements. */
+const outside = (dir: string): [string, string, number][] =>
+  project(join(dir, 'tsconfig.json'))
+    .getSourceFiles()
+    .map((f) => [basename(f.getFilePath()), f.getFullText(), f.getStatements().length])
+
+/** What a fresh process's `getSourceFiles()` reads outside any rule: the oracle of {@link outside}. */
+const freshOutside = (dir: string): unknown =>
+  freshly(
+    dir,
+    `process.stdout.write(JSON.stringify(project(dir + '/tsconfig.json').getSourceFiles().map((f) => [f.getFilePath().split('/').pop(), f.getFullText(), f.getStatements().length])))`,
+  )
+
 describe("a rule's next run on one handle reads the project as a fresh process does (bug 0720, spike 0726)", () => {
   nextRunReadsAsAFreshProcess(IN_RULE)
 })
@@ -217,5 +230,47 @@ describe('a file two projects share is read as the later rule reads it (spike 07
     expect(sent).toContain('export const b = 2\n')
     write(dir, 'src/b.ts', 'export const b = 2\nexport const b2 = 3\n')
     expect(inRule(dir, 'text')).toEqual(freshInRule(dir, 'text'))
+  })
+})
+
+describe('getSourceFiles() outside a rule hands each file as the read it lists has it (bug 0722)', () => {
+  let edited = ''
+  let afterRule = ''
+  let listed = ''
+  beforeAll(async () => {
+    edited = fixture('outside-edited')
+    afterRule = fixture('outside-after-a-rule')
+    listed = fixture('unsettled-outside')
+    await wait(GRAIN)
+  }, 15_000)
+  const change = (dir: string): void => {
+    write(dir, 'src/a.ts', 'export const a = 1\nexport const a2 = 2\n')
+    write(dir, 'src/c.ts', 'export const c = 3\n')
+  }
+
+  it("after a file is edited and one added, each file's text is a fresh process's", () => {
+    expect(outside(edited)).toEqual(freshOutside(edited))
+    change(edited)
+    expect(outside(edited)).toEqual(freshOutside(edited))
+  })
+
+  it("a view a rule's call back held of an older read is not handed out", () => {
+    // The rule's call back holds `a.ts` and `b.ts`; the list outside it is read after the edit.
+    expect(inRule(afterRule, 'text')).toEqual('export const b = 2\n')
+    change(afterRule)
+    expect(outside(afterRule)).toEqual(freshOutside(afterRule))
+  })
+
+  // Spike 0726 finding 5: within two seconds of a change, a held view is not asked for again.
+  it('getSourceFiles() outside a rule asks for the changed views once, then none', () => {
+    outside(listed)
+    write(listed, 'src/a.ts', 'export const a = 1\nexport const a2 = 2\n')
+    let after: unknown
+    expect(viewsAsked(() => (after = outside(listed)))).toBeGreaterThan(0)
+    expect(after).toEqual(freshOutside(listed))
+    // Still within two seconds of the change: the engine reads the project again on each call, and
+    // each read has the content of the last.
+    expect(viewsAsked(() => outside(listed))).toBe(0)
+    expect(viewsAsked(() => outside(listed))).toBe(0)
   })
 })

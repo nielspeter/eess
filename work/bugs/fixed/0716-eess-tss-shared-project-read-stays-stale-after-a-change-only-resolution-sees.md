@@ -107,7 +107,7 @@ judgement time keeps its caches for the process
     while every path it depended on, absences included, holds by the kernel's stamp under the
     two-second rule; no disk cache outlives a read unless such a stamp keys it; a read reaches the
     disk through one door the lint gates. It is now derived again in seven records
-    ([bug 0712](./0712-a-markdown-file-outside-the-corpus-is-read-again-for-every-resolvelink.md) to [bug 0722](../0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)); its Enforcement rows would have mechanisms
+    ([bug 0712](./0712-a-markdown-file-outside-the-corpus-is-read-again-for-every-resolvelink.md) to [bug 0722](./0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)); its Enforcement rows would have mechanisms
     ready (`the_modules_of_a_projects_read_deny_every_way_round_the_door`, the kernel stamp test,
     the TypeScript fresh-process cases).
   - **The workspace's one `disallowed-methods` list is eess-ts's.** A second crate that wants the
@@ -120,7 +120,7 @@ judgement time keeps its caches for the process
   `#[expect]`: proved by a build with a call of each from `loading::read_through`, eleven refusals,
   and one from `tsconfig::read_through` (the architect review's F1).
 - What a fresh process lists is the list's paths: the host hands out a held file's old view inside a
-  fresh list ([bug 0722](../0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already).
+  fresh list ([bug 0722](./0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already).
 - `native-project-read-holds.test.ts`'s oracle runs the built package: run `npm run build` first (CI
   does).
 

@@ -2432,6 +2432,14 @@ class ViewsState {
    * content it names; either way the content of the read it came from.
    */
   protected readonly readOf = new Map<string, { content: string | undefined; sent: boolean }>()
+  protected outsideRule = false
+  /** Whether these are the views of a project's files outside any rule (`getSourceFiles()`). */
+  get outside(): boolean {
+    return this.outsideRule
+  }
+  set outside(on: boolean) {
+    this.outsideRule = on
+  }
   protected callProject: ProjectData
   /** The project of the call in progress. */
   get project(): ProjectData {
@@ -2516,6 +2524,8 @@ export class Views extends ViewsState {
   }
   /** Why an answer of another read is refused: the project changed since the views in hand were read. */
   private otherRead(): string {
+    if (this.outsideRule)
+      return 'the project changed on the disk since getSourceFiles() listed it: list its files again'
     return this.inCall
       ? 'the project changed while the rule ran'
       : "the project changed on the disk since the engine read this rule's elements: ask for them again"
@@ -2599,11 +2609,14 @@ export class Views extends ViewsState {
   }
   /**
    * The view of `path` that `other` holds (a handle's, sent for a rule's functions), held here too
-   * without asking the engine again (finding 4345), where this holds none.
+   * without asking the engine again (finding 4345), where this holds none and `other`'s came from
+   * the read whose content is `content` (spike 0726).
    */
-  takeFrom(other: Views, path: string): void {
-    const f = this.files.has(path) ? undefined : other.file(path)
-    if (f !== undefined) this.add(f.data, other.readOf.get(path))
+  takeFrom(other: Views, path: string, content: string | undefined): void {
+    if (content === undefined || this.files.has(path)) return
+    const f = other.file(path)
+    if (f !== undefined && other.readOf.get(path)?.content === content)
+      this.add(f.data, { content, sent: false })
   }
   /** The view's text, the program's own where its file there has the same: held once (finding 4523). */
   private share(view: FileView, c: Checker): void {

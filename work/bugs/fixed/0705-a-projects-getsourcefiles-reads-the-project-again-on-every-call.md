@@ -86,7 +86,7 @@ matches the seam's `PROJECTS_AT_MOST` in prose only, and per process where that 
 slots and the lists are two maps on one key with two rules; one record per project would leave one.
 
 **Paths, not texts.** The kept list follows the disk by its paths; the host hands out a held file's
-old view inside it ([bug 0722](../0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already).
+old view inside it ([bug 0722](./0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already).
 
 **Residual.** A project whose read touched a path changed less than two seconds before is read again at
 each call until two seconds have passed (the racy rule, [bug 0716](./0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md)).

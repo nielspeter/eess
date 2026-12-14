@@ -2159,6 +2159,17 @@ interface OutsideViews {
   listed: Map<string, object>
 }
 
+/** A project's new record of views outside any rule, of the read whose content is `content`. */
+function outsideRecord(
+  project: { tsconfig: string } | { tsconfigs: string[] },
+  content: string | undefined,
+): OutsideViews {
+  const views = asking(new Views())
+  views.project = project
+  views.outside = true
+  views.content = content
+  return { views, unviewed: new Map(), listed: new Map() }
+}
 /** How many files' views one request outside a rule asks for. */
 const OUTSIDE_BATCH = 64
 export function nativeProjectFiles(
@@ -2171,19 +2182,17 @@ export function nativeProjectFiles(
       `getSourceFiles() of ${'tsconfig' in project ? `project(${project.tsconfig})` : `workspace(${project.tsconfigs.join(', ')})`}: ${why}`,
     )
   }
-  let held = outsideViews.get(key)
-  if (held === undefined) {
-    const views = asking(new Views())
-    views.project = project
-    held = { views, unviewed: new Map(), listed: new Map() }
-    outsideViews.set(key, held)
-  }
-  const { views, unviewed, listed } = held
+  let held = outsideViews.get(key) ?? outsideRecord(project, undefined)
   const { paths, content } =
-    views.native?.files(project, refuse) ?? refuse('the engine is not asked here')
-  // What the handle was already sent for a rule's functions is not asked again.
+    held.views.native?.files(project, refuse) ?? refuse('the engine is not asked here')
+  // The record of another read is not handed out: the views, and the stand-ins a list handed, are
+  // of the read the engine answers now, or made again (bug 0722).
+  if (held.views.content !== content) held = outsideRecord(project, content)
+  outsideViews.set(key, held)
+  const { views, unviewed, listed } = held
+  // What the handle was already sent for a rule's functions, of this read, is not asked again.
   const sent = viewsOf(nativeHandle())
-  for (const path of paths) views.takeFrom(sent, path)
+  for (const path of paths) views.takeFrom(sent, path, content)
   const unviewedOf = (path: string): object => {
     let own = unviewed.get(path)
     if (own === undefined) {

@@ -4,7 +4,7 @@ Run 2026-12-14, time-boxed to an hour (it used about 15 minutes of wall clock), 
 `fix/0716-0705-project-fingerprint` at a9392960. It decides the host half that stopped
 [bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s engine
 fix (set aside at e23c2e2a on `wip/0720-kept-reads`), and with it
-[bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md). The engine
+[bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md). The engine
 can now tell whether a kept read still holds
 ([bug 0716](../bugs/fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md));
 eess-ts keeps each file's view for a handle's whole life and asks only for views it does not hold. The
@@ -30,7 +30,7 @@ changed: the prototype lived in this spike's own worktree and is not committed.
   condition reads its element's text, and `b.ts` through `getProject().getSourceFiles()`: its text and
   its `getExportedDeclarations()`. Outside a rule: `p.getSourceFiles()` and each file's text and
   statements (the reproduction of
-  [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)).
+  [bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)).
 - **Prototype.** Option (a) on the host alone, outside a rule: the views a project's
   `getSourceFiles()` hands out were tagged with the `reads` the engine already answers with its list,
   and dropped when it differed. In-rule, (a) needs the engine to name its read in a rule's answer,
@@ -46,14 +46,14 @@ Linux x64, Node 24; load average 2 to 3 for the costs, 3 to 21 for the cases.
 
 ### Where the host keeps views, and how a stale one reaches a caller
 
-| #   | holder                                                                                                                        | path to the caller                                                                                                                          | today                                                                                  |
-| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 1   | a handle's `Views` (`viewsByHandle`, `native-collect.ts:2116`), for the handle's life                                         | `getProject().getSourceFiles()` in a rule: `nativeProjectFiles` fetches only the paths it holds none of (`native-view.ts:2479`, `:2711`)    | a held view whatever the engine read since                                             |
-| 2   | the same                                                                                                                      | `getExportedDeclarations()`: the engine's spans, from the disk now (`exported.rs:621`), mapped onto the held view (`native-view.ts:2681`)   | a declaration named by the new text, its node from the old                             |
-| 3   | the same                                                                                                                      | a rule's elements: the engine re-sends a file only when its text's hash differs from what it sent this handle (`Sent`, `host_view.rs:1604`) | current, by the hash                                                                   |
-| 4   | the views outside a rule (`outsideViews`, `native-collect.ts:2134`), per project, until `resetProjectCache()`, across handles | `p.getSourceFiles()`: held paths handed again (`:2189`), and a handle's views copied in (`takeFrom`, `:2168`)                               | [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md) |
-| 5   | views fetched by path (`fileViews`)                                                                                           | read from the disk now (`serve.rs:510`), not from the read the list and the rule came from                                                  | agree only while the disk does                                                         |
-| 6   | the handle's checkers, by tsconfig                                                                                            | a type read: dropped only when a file is re-sent with another text (`native-view.ts:2507`)                                                  | a program older than the read, unless a view was re-sent                               |
+| #   | holder                                                                                                                        | path to the caller                                                                                                                          | today                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 1   | a handle's `Views` (`viewsByHandle`, `native-collect.ts:2116`), for the handle's life                                         | `getProject().getSourceFiles()` in a rule: `nativeProjectFiles` fetches only the paths it holds none of (`native-view.ts:2479`, `:2711`)    | a held view whatever the engine read since                                                   |
+| 2   | the same                                                                                                                      | `getExportedDeclarations()`: the engine's spans, from the disk now (`exported.rs:621`), mapped onto the held view (`native-view.ts:2681`)   | a declaration named by the new text, its node from the old                                   |
+| 3   | the same                                                                                                                      | a rule's elements: the engine re-sends a file only when its text's hash differs from what it sent this handle (`Sent`, `host_view.rs:1604`) | current, by the hash                                                                         |
+| 4   | the views outside a rule (`outsideViews`, `native-collect.ts:2134`), per project, until `resetProjectCache()`, across handles | `p.getSourceFiles()`: held paths handed again (`:2189`), and a handle's views copied in (`takeFrom`, `:2168`)                               | [bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md) |
+| 5   | views fetched by path (`fileViews`)                                                                                           | read from the disk now (`serve.rs:510`), not from the read the list and the rule came from                                                  | agree only while the disk does                                                               |
+| 6   | the handle's checkers, by tsconfig                                                                                            | a type read: dropped only when a file is re-sent with another text (`native-view.ts:2507`)                                                  | a program older than the read, unless a view was re-sent                                     |
 
 The 1.0.1 refusal ("a file of the project changed since the engine read it", `native-view.ts:2475`)
 fires only on path 3's re-send. Nothing ties paths 1, 2, 4, 5 or 6 to a read.
@@ -98,7 +98,7 @@ reads the project, which costs 22 to 27 ms here (the "after an edit" row of toda
    at the moment of a request (`fileViews`, exports) and the host's held views. "One rule is judged
    on one read" needs all three to be one: the engine must answer a view and an export of a file its
    read holds from that read, not from the disk.
-4. **A read number closes [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md).**
+4. **A read number closes [bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md).**
    The prototype, on the host alone with the `reads` the list already carries, turned row 5 into a
    fresh process's answer on both the 0716 and the 0720 engine, at no cost to a held call.
 5. **A read number must name content, not a read.** Within two seconds of a change the engine reads
@@ -129,7 +129,7 @@ reads the project, which costs 22 to 27 ms here (the "after an edit" row of toda
 
 Option (a), with the read named by its content, built with
 [bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s engine
-half and closing [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)
+half and closing [bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)
 (one cause: a view not tied to a read).
 
 - **The engine.** Each project read carries a content id (its paths, each file's text hash and its
@@ -150,7 +150,7 @@ half and closing [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-vi
   already pays (about 1.7 ms, [bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s measurement), and one id compared.
 - **The tests.** Red first through `@nielspeter/eess-ts`, each against a fresh process's answer: the
   table's rows 1, 2 (only `b.ts` edited), 3 (renamed in place, the exports) and 5
-  ([bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)), and a
+  ([bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)), and a
   held call within the unsettled window that fetches no view again (finding 5's sabotage: an id by read
   count goes red on a fetch counter).
 
@@ -162,7 +162,7 @@ handing out no view of another read, and refusing only a change during a rule. I
 correct by construction on every path measured: keeping the refusal, and (c), leave `b.ts`'s old text
 silent on the 0720 engine; (b) cannot tell an older rule's view from a change during this rule. It
 costs nothing on a held call, about 70 to 85 ms once per change on `packages/ts/src`, and 0.77 ms per
-read. It closes [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)
+read. It closes [bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)
 and the silent export mix of finding 2. A read count in place of a content id was measured to fetch
 every view on every call within two seconds of a change, and is not the design.
 
