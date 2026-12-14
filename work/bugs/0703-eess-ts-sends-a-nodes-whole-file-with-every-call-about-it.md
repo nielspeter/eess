@@ -1,4 +1,4 @@
-# Bug 0703: eess-ts sends a node's whole file with every call about it
+# [Bug 0703](./0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md): eess-ts sends a node's whole file with every call about it
 
 ## Status
 
@@ -51,16 +51,20 @@ the engine's walk of each file to the host once per handle; these six were left 
 
 ## Fix
 
-A performance design, so a time-boxed spike first. Not sending the text again is half of it: the
-engine also parses the whole file for every call (`Held`, `native/crates/eess-ts-native/src/called.rs:749`;
-`element_name` reads the file's syntax tree whole), so the cost grows with the file however the text
-arrives. The spike measures the split (encoding, crossing, parse, the function itself) and designs
-where a file's parse is kept, its memory bound, and a reference whose life is the handle's (a handle
-dropped on a fault, a project evicted). Candidates, both of the family's: the file's text held once
-per handle and named by reference (the kernel's `heldData`), its parse kept by the text's hash under a
-bound (as eess-md's link keeps parses, finding 4164); or each function answered once per file
-(`askedOfFile`, `packages/ts/src/native-call.ts:117`), which fits a question asked of every node of a
-file but not one asked of any node of any kind.
+Designed and prototyped by [spike 0706](../spikes/0706-where-the-engine-redoes-a-calls-work.md): parsing
+and walking the file is 85 to 98% of the engine's time for a node in a 137 kB file, and sending it again
+another 0.5 to 1.5 ms of the host's. Each handle keeps a store of the files the host names: the `$node`
+names its file by an id per ts-morph file object and a version that rises when the file's text changes;
+the text travels once per handle and version; the engine answers `heldMissing` for a file it no longer
+keeps and the host sends it again, as eess-ts's `heldProjects` does (finding 5616). Each reading of a
+file (its walk, its facts, a name table per node kind, an index of its line breaks and wide characters)
+is made once and kept beside its text; the store is trimmed by `Arrivals::trim_grown` under a bound,
+each file weighed at what its readings hold (about 21 bytes per byte of text, measured). The prototype's
+answers equal today's on 25,103 of 25,103; a call costs 20 to 70 times less, flat in the file's size.
+
+`extractCallbacks` is left out: it parses the file again with oxc, whose tree borrows its allocator, and
+keeping it needs a new crate, `unsafe`, or a table of every call's callbacks per file; a decision of its
+own.
 
 ## Verification
 
