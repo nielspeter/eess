@@ -3,7 +3,8 @@
 ## Status
 
 - **State:** Draft — measured 2026-12-14 on 1.0.1's engine (8aac9a81), while fixing
-  [bug 0716](./fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md).
+  [bug 0716](./fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md). An engine fix was built and measured (2026-12-14, below), and stopped at a design
+  question on the host: back for a decision.
 - **Severity:** High — a rule judges a project as it was before a file was added, deleted or edited,
   where a fresh process judges it as it is: a deleted file is still selected, an added one is not.
 - **Origin:** self-found · building [bug 0716](./fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md)'s fix.
@@ -47,11 +48,37 @@ read that one project; here the selection is the link's read and the list the re
 
 ## Fix
 
-To decide. [Bug 0716](./fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md)'s fingerprint (`crate::disk::Fingerprint`) can judge the link's kept read as it
-judges the registry's, once for each rule begun, as the views' kept reads are checked
-([finding 5646's cadence](../../native/crates/eess-ts-native/src/elements_only.rs)); or the link
-keeps no read across requests and takes the registry's each time. Either must keep one rule on one
-read.
+**Built, not merged** (commit e23c2e2a on the local branch `wip/0720-kept-reads`, 2026-12-14). Every
+read a handle keeps across requests (the link's projects and their unused exports, a preset's
+discovery, a check run's projects, eess-crossvalidate's) kept the fingerprint of its read
+(`loading::Holding`) and was handed to a later request only while it held, checked once a request.
+What it showed:
+
+- **It works in the engine.** On one handle, after each of the record's three changes, the second
+  rule's selection, its list and the caller's list were a fresh process's; a preset's discovery, a
+  check run and a crossvalidate binding on a reused handle each followed the disk; each check,
+  sabotaged by hand, went red. A reused handle's later rule paid about 1.7 ms for the check on this
+  repository's `packages/ts` (rule 2: 1.5 to 2.2 ms on 1.0.1 and on [bug 0716](./fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md)'s fix, 3.2 to 3.3 ms;
+  machine under load); [bug 0703](./fixed/0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md)'s `getElementName` and [bug 0705](./fixed/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md)'s kept list were as before.
+- **The host keeps views across reads** (the design question). A handle's views (`Views`,
+  `packages/ts/src/native-view.ts`) are kept for the handle's life, each replaced only when the engine
+  sends that file again; `getSourceFiles()` in a rule asks only for the views it holds none of. Once
+  the engine judged a later rule on a new read, the host refused the project's files ("a file of the
+  project changed since the engine read it", set for good the first time a file came with another
+  text). Taking that refusal away, as the build did, let one rule read two versions of the project:
+  its element's new text and another file's old text through `getProject()` (the enforcement review,
+  `rev-enf/rule-texts2.mjs`): a silent mix where there had been a loud refusal. So the build was set
+  aside. The same holding outside a rule is [bug 0722](./0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already.
+
+**To decide.** How a host view is tied to the read it came from: the engine names the read in each
+answer (a read number) and the host drops, or refuses, a view of another read; or the engine names
+the paths whose held version is not the current read's; or the refusal stays, scoped to the rule in
+which a file was re-sent. The engine half above stands as it was built once that is decided.
+
+**Seen while building it.** On a project read within two seconds of a change the engine reads it
+more than once in one request where more than one part asks the registry, and while the disk is still
+changing those reads can differ; and eess-seam's tests failed once in seven runs on that build, on a
+test the kept output did not name.
 
 ## Verification
 

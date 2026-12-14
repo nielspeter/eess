@@ -74,6 +74,9 @@ read by.
 (0.16.0 reads the project in `project()`, before the first call is timed.) The kept list and its
 fingerprint, counted in the engine: 0.51 MB, three runs alike; a later call measured there, 1.2 to 1.7 ms.
 
+**Paths, not texts.** The kept list follows the disk by its paths; the host hands out a held file's
+old view inside it ([bug 0722](../0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already).
+
 **Residual.** A project whose read touched a path changed less than two seconds before is read again at
 each call until two seconds have passed (the racy rule, [bug 0716](./0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md)).
 

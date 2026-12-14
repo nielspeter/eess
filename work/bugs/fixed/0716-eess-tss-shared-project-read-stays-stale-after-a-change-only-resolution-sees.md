@@ -91,6 +91,8 @@ judgement time keeps its caches for the process
   `getSourceFiles()`: none of them is a file of the project's list.
 - The engine's tests share the process's registry: the kept-list test could see its list let go by 32
   parallel reads within one call (not seen; give the bound test a registry of its own if it ever is).
+- What a fresh process lists is the list's paths: the host hands out a held file's old view inside a
+  fresh list ([bug 0722](../0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md), on 1.0.1 already).
 - `native-project-read-holds.test.ts`'s oracle runs the built package: run `npm run build` first (CI
   does).
 
