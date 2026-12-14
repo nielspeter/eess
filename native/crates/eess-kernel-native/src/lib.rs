@@ -50,6 +50,7 @@ pub mod report;
 pub mod rows;
 pub mod session;
 pub mod source_roots;
+pub mod stamp;
 pub mod terminal;
 pub mod undecided;
 pub mod unique_by;

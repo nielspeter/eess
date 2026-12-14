@@ -1218,15 +1218,7 @@ pub fn load_through(
     let mut before: HashMap<String, Vec<String>> = HashMap::new();
     let verbatim_for = |file: &str| verbatim_of(configs, per_root_options, file);
 
-    // The type packages the program reads after the root files (automatic type directives,
-    // which `noResolve` does not stop): those outside `node_modules` are files of the project.
-    let automatic = type_directives::automatic(primary, door)
-        .map_err(|why| format!("{}: {why}", primary.path))?;
-    let automatic_files: Vec<String> = automatic
-        .iter()
-        .filter(|file| !file.contains("/node_modules/"))
-        .cloned()
-        .collect();
+    let (automatic, automatic_files) = automatic_of(primary, door)?;
     follows.extend(automatic_files.iter().cloned());
     let mut seen_frontier: HashSet<String> = HashSet::new();
     let mut frontier: Vec<String> = Vec::new();
@@ -1311,6 +1303,20 @@ pub fn load_through(
                 .collect(),
         ),
     })
+}
+
+/// The type packages the program reads after the root files (automatic type directives, which
+/// `noResolve` does not stop), and those of them outside `node_modules`, which are files of the
+/// project.
+fn automatic_of(primary: &Config, door: Door) -> Result<(Vec<String>, Vec<String>), String> {
+    let automatic = type_directives::automatic(primary, door)
+        .map_err(|why| format!("{}: {why}", primary.path))?;
+    let files = automatic
+        .iter()
+        .filter(|file| !file.contains("/node_modules/"))
+        .cloned()
+        .collect();
+    Ok((automatic, files))
 }
 
 /// The files of the automatic type directives a program of `config` reads

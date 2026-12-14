@@ -9,50 +9,78 @@
 //! `exports` for its types alone and whether a file is a module are kept per [`Reading`]. A
 //! resolution outside any project's read (a rule's judgement, a project the host holds) goes
 //! through [`plain`], which records nothing and keeps both for the process, as before.
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::time::SystemTime;
 
+use eess_kernel::stamp::Stamp;
 use oxc_resolver::{FileMetadata, FileSystem, ResolveError};
 
 use crate::project::{self, Resolver};
 
 /// What a read asked of a path: about the file it names, links followed, or about the path itself.
-#[derive(Clone, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 struct Asked {
     path: PathBuf,
     follow: bool,
 }
 
-/// Every path one project's read touched, as it asked it.
-#[derive(Default)]
+impl Asked {
+    /// The path's stamp as the disk has it now, asked as the read asked it; `None` where nothing is
+    /// there.
+    fn stamp(&self) -> Option<Stamp> {
+        if self.follow {
+            Stamp::read(&self.path)
+        } else {
+            Stamp::read_unfollowed(&self.path)
+        }
+    }
+}
+
+/// Every path one project's read touched, as it asked it, with its stamp when it was first asked,
+/// or its absence (bug 0716). A path is stamped before it is read, so a change while it is read
+/// leaves the stamp older than the text, never the other way round.
 pub struct Recorder {
-    asked: Mutex<HashSet<Asked>>,
+    /// When the read began: a stamp that changed less than [`eess_kernel::stamp::RACY`] before is not
+    /// trusted ([`Fingerprint`]).
+    started: SystemTime,
+    asked: Mutex<HashMap<Asked, Option<Stamp>>>,
+}
+
+impl Default for Recorder {
+    fn default() -> Recorder {
+        Recorder {
+            started: SystemTime::now(),
+            asked: Mutex::default(),
+        }
+    }
 }
 
 impl Recorder {
-    fn note(&self, path: &Path, follow: bool) {
+    /// `path`, asked as `follow` says, was `stamp`: kept the first time it is asked. The stamp is
+    /// taken only when the path was not asked before, and outside the lock, so the read's parallel
+    /// parts do not wait on each other's `stat`.
+    fn note(&self, path: &Path, follow: bool, stamp: impl FnOnce(&Asked) -> Option<Stamp>) {
+        let asked = Asked {
+            path: path.to_path_buf(),
+            follow,
+        };
+        if self
+            .asked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .contains_key(&asked)
+        {
+            return;
+        }
+        let stamp = stamp(&asked);
         self.asked
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .insert(Asked {
-                path: path.to_path_buf(),
-                follow,
-            });
-    }
-
-    /// How many paths the read touched, each as it asked it.
-    pub fn len(&self) -> usize {
-        self.asked
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .len()
-    }
-
-    /// Whether the read touched no path.
-    pub fn is_empty(&self) -> bool {
-        self.len() == 0
+            .entry(asked)
+            .or_insert(stamp);
     }
 }
 
@@ -64,45 +92,100 @@ enum Through<'a> {
 }
 
 impl Through<'_> {
-    fn note(self, path: &Path, follow: bool) {
+    /// `path` is about to be read as `follow` says: stamped now.
+    fn stamp(self, path: &Path, follow: bool) {
         if let Through::Recorded(recorder) = self {
-            recorder.note(path, follow);
+            recorder.note(path, follow, Asked::stamp);
         }
     }
 
+    /// `path`'s `meta`, as one `stat` answered it: the stamp is the answer's.
+    fn answered(
+        self,
+        path: &Path,
+        follow: bool,
+        meta: io::Result<std::fs::Metadata>,
+    ) -> io::Result<std::fs::Metadata> {
+        if let Through::Recorded(recorder) = self {
+            recorder.note(path, follow, |_| meta.as_ref().ok().map(Stamp::of));
+        }
+        meta
+    }
+
     fn metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.note(path, true);
-        std::fs::metadata(path)
+        self.answered(path, true, std::fs::metadata(path))
     }
 
     fn symlink_metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.note(path, false);
-        std::fs::symlink_metadata(path)
+        self.answered(path, false, std::fs::symlink_metadata(path))
     }
 
     fn read(self, path: &Path) -> io::Result<Vec<u8>> {
-        self.note(path, true);
+        self.stamp(path, true);
         std::fs::read(path)
     }
 
     fn read_link(self, path: &Path) -> io::Result<PathBuf> {
-        self.note(path, false);
+        self.stamp(path, false);
         std::fs::read_link(path)
     }
 
+    /// `realpath`: the stamp of what the path names, links followed. A link along it retargeted
+    /// names another file, so another inode.
     fn canonicalize(self, path: &Path) -> io::Result<PathBuf> {
-        self.note(path, true);
+        self.stamp(path, true);
         std::fs::canonicalize(path)
     }
 
     /// The entries of the folder at `path`, each by its path, those that cannot be read left out
-    /// (as `read_dir(…).flatten()` leaves them).
+    /// (as `read_dir(…).flatten()` leaves them). The folder's stamp is its list's: an entry added,
+    /// removed or renamed moves its times.
     fn read_dir(self, path: &Path) -> io::Result<Vec<PathBuf>> {
-        self.note(path, true);
+        self.stamp(path, true);
         Ok(std::fs::read_dir(path)?
             .flatten()
             .map(|entry| entry.path())
             .collect())
+    }
+}
+
+/// What one project's read depended on (bug 0716): every path it touched, each with its stamp then
+/// or its absence, every folder it listed among them. The read holds while each is as it was.
+#[derive(Debug)]
+pub struct Fingerprint {
+    asked: Vec<(Asked, Option<Stamp>)>,
+    /// Whether every stamp changed at least [`eess_kernel::stamp::RACY`] before the read began: a read
+    /// of a path changed within a coarse clock's grain is never trusted, and the next one reads
+    /// again (git's "racily clean" entries, bug 0712's rule).
+    settled: bool,
+}
+
+impl Fingerprint {
+    /// Whether the read still holds: it was settled, and every path it touched has the stamp it had,
+    /// or is still absent.
+    pub fn holds(&self) -> bool {
+        self.settled && self.asked.iter().all(|(asked, was)| asked.stamp() == *was)
+    }
+
+    /// How many paths the read touched.
+    pub fn len(&self) -> usize {
+        self.asked.len()
+    }
+
+    /// Whether the read touched no path.
+    pub fn is_empty(&self) -> bool {
+        self.asked.is_empty()
+    }
+
+    /// About what the fingerprint keeps, in bytes: each path's text and its stamp.
+    pub fn bytes(&self) -> usize {
+        self.asked
+            .iter()
+            .map(|(asked, _)| {
+                asked.path.as_os_str().len() + std::mem::size_of::<(Asked, Option<Stamp>)>()
+            })
+            .sum::<usize>()
+            + std::mem::size_of::<Fingerprint>()
     }
 }
 
@@ -124,9 +207,21 @@ impl Reading {
         Door(Inner::Read(self))
     }
 
-    /// What the read touched.
-    pub fn recorder(&self) -> &Recorder {
-        &self.recorder
+    /// What the read depended on, as the disk was when it was read.
+    pub fn fingerprint(&self) -> Fingerprint {
+        let kept = self
+            .recorder
+            .asked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let started = self.recorder.started;
+        Fingerprint {
+            settled: kept.values().flatten().all(|stamp| stamp.settled(started)),
+            asked: kept
+                .iter()
+                .map(|(asked, stamp)| (asked.clone(), stamp.clone()))
+                .collect(),
+        }
     }
 }
 
@@ -323,4 +418,62 @@ impl FileSystem for Disk {
 /// cannot be read.
 pub fn disk_text(path: &str) -> Option<String> {
     plain().text(path)
+}
+
+/// Waits until what a test just wrote is settled ([`eess_kernel::stamp::RACY`]): a read made before
+/// that is never kept.
+#[cfg(test)]
+pub(crate) fn settle() {
+    std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(100));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Bug 0716: a fingerprint holds while every path its read touched is as it was. A path it
+    /// probed and found absent is part of it, apart from its folder; a same-length edit with the time
+    /// of modification put back is a change (bug 0717); a read of a path changed less than two
+    /// seconds before it began never holds.
+    #[test]
+    fn a_fingerprint_holds_while_every_path_its_read_touched_is_as_it_was() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-fingerprint-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("a.ts");
+        std::fs::write(&file, "export const a = 1\n").unwrap();
+        let fresh = Reading::new();
+        assert!(fresh.door().read_to_string(&file).is_ok());
+        assert!(
+            !fresh.fingerprint().holds(),
+            "a path written just before the read"
+        );
+        settle();
+        // Only the absent path is asked: its folder is not.
+        let probed = Reading::new();
+        assert!(!probed.door().is_file(&dir.join("b.ts")));
+        let absent = probed.fingerprint();
+        assert_eq!(absent.len(), 1);
+        let read = Reading::new();
+        assert_eq!(
+            read.door().text(&file.to_string_lossy()).as_deref(),
+            Some("export const a = 1\n")
+        );
+        let text = read.fingerprint();
+        assert!(absent.holds() && text.holds());
+        std::fs::write(dir.join("b.ts"), "export const b = 2\n").unwrap();
+        assert!(!absent.holds(), "a path found absent now exists");
+        let modified = std::fs::metadata(&file).unwrap().modified().unwrap();
+        std::fs::write(&file, "export const a = 2\n").unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(&file)
+            .unwrap()
+            .set_modified(modified)
+            .unwrap();
+        assert!(
+            !text.holds(),
+            "the same length, the time of modification put back"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

@@ -5,10 +5,10 @@
 #![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex, OnceLock, PoisonError, Weak};
-use std::time::SystemTime;
 
 use serde_json::Value;
 
+use crate::disk::Fingerprint;
 use crate::{project, reader, tsconfig, unused};
 
 /// A project's unused exports, by file: each `(name, line)`.
@@ -90,9 +90,11 @@ pub fn load(
 /// The project a rule with no matcher reads, as [`load`] reads it, shared by every link of the
 /// process that reads it while one holds it (finding 4375): a test runner's worker threads each
 /// judge on a handle of their own, and each held the same project before. A project is shared
-/// while its tsconfigs read the same and none of its files changed size or time since it was read;
-/// otherwise it is read again. A link that asks while the project is being read waits for that
-/// read instead of reading it too.
+/// while its read holds: every path the read touched, its tsconfigs and the folders their include
+/// walk listed among them, has the stamp it had, and each one it found absent is still absent
+/// ([`crate::disk::Fingerprint`], bugs 0716 and 0717); otherwise it is read again, its tsconfigs
+/// too. A link that asks while the project is being read waits for that read instead of reading it
+/// too.
 ///
 /// A host library's request, judged on the calling thread, reads it there, its parts asking the
 /// handle's pool for threads by their work ([`crate::pool::map`], finding 6026): no thread of a
@@ -107,29 +109,34 @@ pub fn shared(key: &Value, cwd: &str) -> Result<Arc<project::Project>, String> {
     if let Some(held) = key.get("held") {
         return crate::held::load(held).map(Arc::new);
     }
-    let Some((configs, workspace)) = configs_of(key, cwd)? else {
+    let Some((tsconfigs, workspace)) = tsconfigs_of(key, cwd)? else {
         return Ok(Arc::new(crate::graphql::no_project()));
     };
-    shared_of(configs, workspace)
+    shared_of(tsconfigs, workspace)
 }
 
-/// The project of `configs` (a `workspace()`'s when `workspace`, its tsconfigs sorted), read with
-/// no matcher and shared as [`shared`] shares it: a predicate or a condition a caller asks of
+/// The project of the tsconfigs at `tsconfigs` (a `workspace()`'s when `workspace`, sorted), read
+/// with no matcher and shared as [`shared`] shares it: a predicate or a condition a caller asks of
 /// elements of a project some link holds is judged on that link's read (finding 5531).
-pub fn shared_of(
-    configs: Vec<tsconfig::Config>,
+pub fn shared_of(tsconfigs: Vec<String>, workspace: bool) -> Result<Arc<project::Project>, String> {
+    Ok(shared_read(tsconfigs, workspace)?.0)
+}
+
+/// [`shared_of`], with what its read depended on.
+fn shared_read(
+    tsconfigs: Vec<String>,
     workspace: bool,
-) -> Result<Arc<project::Project>, String> {
-    let id = shared_id(configs.iter().map(|c| c.path.as_str()), workspace);
+) -> Result<(Arc<project::Project>, Arc<Fingerprint>), String> {
+    let id = shared_id(tsconfigs.iter().map(String::as_str), workspace);
     let (lock, ready) = registry();
     let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
     loop {
         let slot = registry.slots.entry(id.clone()).or_default();
         if let Some(project) = slot.held.upgrade()
-            && slot.configs == configs
-            && slot.stamps == stamps(&project)
+            && let Some(fingerprint) = &slot.fingerprint
+            && fingerprint.holds()
         {
-            return Ok(project);
+            return Ok((project, Arc::clone(fingerprint)));
         }
         if !slot.loading {
             slot.loading = true;
@@ -142,32 +149,30 @@ pub fn shared_of(
         // Whatever happens while reading, the slot is open again after, and every waiter woken.
         let reading = Loading { id: &id };
         // A project refused (finding 3850) is refused to this caller; the slot is open again.
-        let disk = crate::disk::Reading::new();
-        let project = Arc::new(project::load_through(
-            &configs,
-            workspace,
-            &reader::Matchers::none(),
-            disk.door(),
-        )?);
-        let read = stamps(&project);
+        let (project, fingerprint) = read_through(&tsconfigs, workspace, &reader::Matchers::none());
         let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
         registry.counted(&id);
+        let project = Arc::new(project?);
+        let fingerprint = Arc::new(fingerprint);
         let slots = &mut registry.slots;
         slots.retain(|_, s| s.loading || s.held.strong_count() > 0);
-        let bytes = read.iter().flatten().map(|(len, _)| len).sum();
+        let bytes = project
+            .files
+            .iter()
+            .map(|f| f.facts.source.len() as u64)
+            .sum();
         slots.insert(
             id.clone(),
             Slot {
                 held: Arc::downgrade(&project),
-                configs,
-                stamps: read,
+                fingerprint: Some(Arc::clone(&fingerprint)),
                 loading: true,
                 bytes,
             },
         );
         drop(registry);
         drop(reading);
-        Ok(project)
+        Ok((project, fingerprint))
     };
     if crate::pool::named() {
         return read();
@@ -176,6 +181,111 @@ pub fn shared_of(
         Some(pool) => pool.install(read),
         None => read(),
     }
+}
+
+/// The project of the tsconfigs at `tsconfigs` (a workspace's sorted), read for what `matchers`
+/// match, its tsconfigs and its files through one door, with what the read depended on: refused, or
+/// read, its fingerprint is what it touched.
+fn read_through(
+    tsconfigs: &[String],
+    workspace: bool,
+    matchers: &reader::Matchers,
+) -> (Result<project::Project, String>, Fingerprint) {
+    let disk = crate::disk::Reading::new();
+    let read = tsconfigs
+        .iter()
+        .map(|p| tsconfig::read_through(p, disk.door()))
+        .collect::<Result<Vec<_>, _>>()
+        .and_then(|configs| {
+            if configs.is_empty() {
+                return Err("a workspace() call with no tsconfig path".to_string());
+            }
+            project::load_through(&configs, workspace, matchers, disk.door())
+        });
+    (read, disk.fingerprint())
+}
+
+/// A project read for a rule's matchers, outside the registry (a view's read kept by a handle,
+/// `elements_only`), with what it depended on: the handle uses it only while it holds.
+pub fn read(
+    tsconfigs: &[String],
+    workspace: bool,
+    matchers: &reader::Matchers,
+) -> Result<(project::Project, Arc<Fingerprint>), String> {
+    let (read, fingerprint) = read_through(tsconfigs, workspace, matchers);
+    Ok((read?, Arc::new(fingerprint)))
+}
+
+/// The files of the project of the tsconfigs at `tsconfigs` (a workspace's sorted), in its order,
+/// as [`shared_of`] reads it, kept while its read holds (bug 0705): a later call answers from the
+/// list kept, with no read, while every path the read touched is as it was. The list is checked by
+/// the very fingerprint that decides whether the shared read is handed to a rule, so a rule and its
+/// caller list the same files. Each of the last [`LISTS_AT_MOST`] projects listed is kept.
+pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<Arc<[String]>, String> {
+    let id = shared_id(tsconfigs.iter().map(String::as_str), workspace);
+    let (lock, _) = registry();
+    let kept = {
+        let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
+        registry.clock += 1;
+        let now = registry.clock;
+        registry.lists.get_mut(&id).map(|list| {
+            list.used = now;
+            (Arc::clone(&list.fingerprint), Arc::clone(&list.paths))
+        })
+    };
+    if let Some((fingerprint, paths)) = kept
+        && fingerprint.holds()
+    {
+        return Ok(paths);
+    }
+    let (project, fingerprint) = shared_read(tsconfigs, workspace)?;
+    let paths: Arc<[String]> = project.files.iter().map(|f| f.path.clone()).collect();
+    let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
+    registry.clock += 1;
+    let used = registry.clock;
+    let lists = &mut registry.lists;
+    lists.insert(
+        id,
+        Listed {
+            fingerprint,
+            paths: Arc::clone(&paths),
+            used,
+        },
+    );
+    while lists.len() > LISTS_AT_MOST {
+        let Some(oldest) = lists
+            .iter()
+            .min_by_key(|(_, list)| list.used)
+            .map(|(id, _)| id.clone())
+        else {
+            break;
+        };
+        lists.remove(&oldest);
+    }
+    Ok(paths)
+}
+
+/// How many projects' lists [`listed`] keeps: as many as a handle keeps projects
+/// (`PROJECTS_AT_MOST`, `eess-seam`).
+pub const LISTS_AT_MOST: usize = 32;
+
+/// How many lists the registry keeps now, and about how many bytes they and their fingerprints hold.
+pub fn lists_kept() -> (usize, usize) {
+    let (lock, _) = registry();
+    let registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
+    let bytes = registry
+        .lists
+        .values()
+        .map(|list| {
+            list.fingerprint.bytes()
+                + list
+                    .paths
+                    .iter()
+                    .map(|p| p.len() + std::mem::size_of::<String>())
+                    .sum::<usize>()
+        })
+        .sum();
+    (registry.lists.len(), bytes)
 }
 
 /// A shared project's name in the registry: its tsconfig paths, as read (a workspace's sorted).
@@ -188,7 +298,7 @@ fn shared_id<'a>(paths: impl Iterator<Item = &'a str>, workspace: bool) -> Strin
 
 /// The project of these tsconfig paths (a workspace's sorted) that some link holds now, as
 /// [`shared_of`] read it, its tsconfigs not read again; `None` when none holds one, one is being
-/// read, or, asked to `check`, a file of it changed on the disk since (finding 5646). What a rule's call back is handed is a view of the read the rule
+/// read, or, asked to `check`, it no longer holds (finding 5646, [`crate::disk::Fingerprint`]). What a rule's call back is handed is a view of the read the rule
 /// judges (decision record 4340), so a predicate or a condition the caller asks of those views is
 /// judged on that read, as eess-ts judges it on the ts-morph project the rule ran on (finding 5531).
 pub fn held_read(
@@ -204,10 +314,10 @@ pub fn held_read(
         return None;
     }
     let project = slot.held.upgrade()?;
-    // With `check`, a read a file of which changed on the disk since is not handed out, so it is read
-    // again (`shared_of`), as a rule's own read is: its sizes and times checked as the registry
-    // checks them (finding 5646).
-    (!check || slot.stamps == stamps(&project)).then_some(project)
+    // With `check`, a read that no longer holds is not handed out, so it is read again
+    // (`shared_of`), as a rule's own read is: judged by its fingerprint, as the registry judges it
+    // (finding 5646, bug 0716).
+    (!check || slot.fingerprint.as_ref().is_some_and(|f| f.holds())).then_some(project)
 }
 
 /// The pool [`shared`] reads projects in for a caller judging on a pool's thread, `threads` of
@@ -234,16 +344,23 @@ fn read_pool(threads: usize) -> Option<Arc<rayon::ThreadPool>> {
     Some(pool)
 }
 
-/// A project of [`shared`]'s: the one some link holds, what it was read from, and whether it is
-/// being read now.
+/// A project of [`shared`]'s: the one some link holds, what its read depended on, and whether it
+/// is being read now.
 #[derive(Default)]
 struct Slot {
     held: Weak<project::Project>,
-    configs: Vec<tsconfig::Config>,
-    stamps: Vec<Option<(u64, Option<SystemTime>)>>,
+    fingerprint: Option<Arc<Fingerprint>>,
     loading: bool,
-    /// Its files' bytes, as `stamps` read them.
+    /// Its files' bytes.
     bytes: u64,
+}
+
+/// A project's list [`listed`] keeps: its files, what the read they came from depended on, and when
+/// it was last asked for (the registry's clock).
+struct Listed {
+    fingerprint: Arc<Fingerprint>,
+    paths: Arc<[String]>,
+    used: u64,
 }
 
 /// What a held project weighs per byte of its files: the adopter's api project (1,140 files, 13.0 MB)
@@ -271,6 +388,10 @@ struct Registry {
     slots: HashMap<String, Slot>,
     /// How many times the registry read each project, by its name ([`reads`]).
     reads: HashMap<String, u64>,
+    /// The lists [`listed`] keeps, by the project's name.
+    lists: HashMap<String, Listed>,
+    /// Counts each ask of [`listed`]: the list asked for longest ago is let go first.
+    clock: u64,
 }
 
 /// How many projects [`Registry::reads`] counts before it starts again.
@@ -300,27 +421,6 @@ pub fn reads(tsconfigs: &[String], workspace: bool) -> u64 {
     let (lock, _) = registry();
     let registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
     registry.reads.get(&id).copied().unwrap_or_default()
-}
-
-/// Each file's size and last change, where the file system has the file.
-pub(crate) type Stamps = Vec<Option<(u64, Option<SystemTime>)>>;
-
-/// Each file of `project`: its size and its last change, as the file system says now.
-pub(crate) fn stamps(project: &project::Project) -> Stamps {
-    #[expect(
-        clippy::disallowed_methods,
-        reason = "the registry's check of a read's files, which bug 0716's fingerprint replaces"
-    )]
-    let door = crate::disk::plain();
-    project
-        .files
-        .iter()
-        .map(|f| {
-            door.metadata(std::path::Path::new(&f.path))
-                .ok()
-                .map(|m| (m.len(), m.modified().ok()))
-        })
-        .collect()
 }
 
 /// A read of [`shared`]'s in progress: ended, its slot is open again and the waiters are woken,
@@ -425,6 +525,8 @@ mod tests {
     fn a_project_is_shared_while_held_and_read_again_when_a_file_changed() {
         let dir = std::env::temp_dir().join(format!("eess-ts-shared-{}", std::process::id()));
         let cwd = fixture(&dir, "a", 3);
+        // A read of files written less than two seconds before is never kept (bug 0716).
+        crate::disk::settle();
         let first = shared(&key(), &cwd).unwrap();
         let second = shared(&key(), &cwd).unwrap();
         assert!(Arc::ptr_eq(&first, &second));
@@ -442,6 +544,89 @@ mod tests {
         assert_eq!(texts(&changed), texts(&fresh));
         std::fs::write(format!("{cwd}/src/f3.ts"), "export const x3 = 3\n").unwrap();
         assert_eq!(shared(&key(), &cwd).unwrap().files.len(), 4);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bugs 0716, 0705 and 0717: a project's list is kept while every path its read touched is as it
+    /// was, and read again when one is not. A file created where resolution probed and found
+    /// nothing (`lib/e.ts` before `lib/e/index.ts`) is a change; so is a same-length edit with its
+    /// time of modification put back; a read of files changed less than two seconds before is never
+    /// kept.
+    #[test]
+    fn a_projects_list_is_kept_while_its_read_holds() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-holds-{}", std::process::id()));
+        let at = |rel: &str| dir.join(rel);
+        std::fs::create_dir_all(at("src")).unwrap();
+        std::fs::create_dir_all(at("lib/e")).unwrap();
+        std::fs::write(at("tsconfig.json"), r#"{ "include": ["src"] }"#).unwrap();
+        let a =
+            "import { e } from '../lib/e'\nimport { b } from '../lib/b'\nexport const a = e + b\n";
+        std::fs::write(at("src/a.ts"), a).unwrap();
+        std::fs::write(at("lib/b.ts"), "export const b = 1\n").unwrap();
+        std::fs::write(at("lib/x.ts"), "export const b = 2\n").unwrap();
+        std::fs::write(at("lib/e/index.ts"), "export const e = 3\n").unwrap();
+        let tsconfigs = vec![at("tsconfig.json").to_string_lossy().into_owned()];
+        let names = |paths: &[String]| -> Vec<String> {
+            let root = dir.to_string_lossy().into_owned();
+            paths.iter().map(|p| p.replacen(&root, "", 1)).collect()
+        };
+        // Sorted: the project's order is the compiler's directory cache's, not what is asked here.
+        let list = || {
+            let mut paths = names(&listed(tsconfigs.clone(), false).unwrap());
+            paths.sort();
+            paths
+        };
+        let count = || reads(&tsconfigs, false);
+        // Too new to keep: each call reads.
+        assert_eq!(list(), ["/lib/b.ts", "/lib/e/index.ts", "/src/a.ts"]);
+        let first = count();
+        list();
+        assert_eq!(count(), first + 1, "a read of files just written is kept");
+        crate::disk::settle();
+        list();
+        let settled = count();
+        assert_eq!(list(), ["/lib/b.ts", "/lib/e/index.ts", "/src/a.ts"]);
+        assert_eq!(
+            count(),
+            settled,
+            "a second list of an unchanged project read it again"
+        );
+        // Bug 0716: only resolution sees it.
+        std::fs::write(at("lib/e.ts"), "export const e = 4\n").unwrap();
+        assert_eq!(list(), ["/lib/b.ts", "/lib/e.ts", "/src/a.ts"]);
+        crate::disk::settle();
+        list();
+        let again = count();
+        // Bug 0717: the same length, the time of modification put back.
+        let file = at("src/a.ts");
+        let modified = std::fs::metadata(&file).unwrap().modified().unwrap();
+        std::fs::write(&file, a.replace("lib/b'", "lib/x'")).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(&file)
+            .unwrap()
+            .set_modified(modified)
+            .unwrap();
+        assert_eq!(std::fs::metadata(&file).unwrap().len(), a.len() as u64);
+        assert_eq!(list(), ["/lib/e.ts", "/lib/x.ts", "/src/a.ts"]);
+        assert_eq!(count(), again + 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bug 0705: the registry keeps the lists of the last [`LISTS_AT_MOST`] projects listed, no more.
+    #[test]
+    fn the_kept_lists_are_bounded() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-lists-{}", std::process::id()));
+        for i in 0..LISTS_AT_MOST + 3 {
+            let cwd = fixture(&dir, &format!("p{i}"), 1);
+            listed(vec![format!("{cwd}/tsconfig.json")], false).unwrap();
+            assert!(
+                lists_kept().0 <= LISTS_AT_MOST,
+                "{} lists kept",
+                lists_kept().0
+            );
+        }
+        assert!(lists_kept().1 > 0);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

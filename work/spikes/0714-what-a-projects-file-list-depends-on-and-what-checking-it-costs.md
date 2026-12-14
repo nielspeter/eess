@@ -2,7 +2,7 @@
 
 Run 2026-12-14, time-boxed to an hour (it used about 12 minutes of wall clock, builds included), on
 `bugs/after-1.0.1` at d4297091. It decides the open design of
-[bug 0705](../bugs/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md): eess-ts's
+[bug 0705](../bugs/fixed/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md): eess-ts's
 `project(tsconfig).getSourceFiles()` reads the project again on every call (`Link::listed`,
 `native/crates/eess-ts-native/src/serve.rs:572`), and the first fix, the list kept on the host until
 `resetProjectCache()`, was withdrawn because a rule and its caller then listed different files. The
@@ -25,7 +25,7 @@ and are not committed.
   inode, or absence) of each listed file and, from a file, each path the trace recorded, checked on each
   call and read again on any change. This measures what a complete fingerprint costs to check; the trace
   stands in for a recorder the engine does not have (finding 2). Timed with the reproduction of
-  [bug 0705](../bugs/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md), four calls a run, three runs.
+  [bug 0705](../bugs/fixed/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md), four calls a run, three runs.
 - **Cases.** A fixture (`include: ["src"]`, `src/a.ts` importing `../lib/b` and `../lib/e`, the latter
   found as `lib/e/index.ts`), each case on a fresh copy: the caller's list, a rule's list (a
   `defineCondition` over `modules(p)` reading `getProject().getSourceFiles()`), the change, both again,
@@ -47,7 +47,7 @@ Linux x64, Node 24, 12 threads, the `binding-quick` and `quick` profiles.
 | the traced fingerprint (2,625 paths)  | 146.6 to 148.3 ms | 1.6 to 2.6 ms |
 
 The first call reads the project as 1.0.1 does. eess-ts 0.16.0 took 0.4 to 1.3 ms a call
-([bug 0705](../bugs/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md)).
+([bug 0705](../bugs/fixed/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md)).
 
 ### Where a read's time goes (the Rust example, three runs)
 
@@ -122,7 +122,7 @@ equalled the caller's in every cell:
    `native/crates/eess-ts-native/src/loading.rs:108`) is handed out again while some link holds it, its tsconfigs read the same and its listed files keep their stamps. Once a rule has run, a change only resolution sees
    (case 4) leaves both the rule and the caller on the old read; a fresh process lists `lib/e.ts`.
    That is a defect of 1.0.1 apart from
-   [bug 0705](../bugs/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md), and it
+   [bug 0705](../bugs/fixed/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md), and it
    blocks this fix: the prototype's own fingerprint saw case 4 (last row) and read again, and the read
    it got back was the registry's stale one. A kept list can agree with a rule only if both are judged
    fresh by the same test.
@@ -164,7 +164,7 @@ input: cases 1 to 4, a `package.json`'s `exports` changed, a `node_modules` link
 list and the shared read alike. It is the one design measured to follow the disk in every case, at
 1.6 to 2.6 ms a call against 147 to 187 ms. Folders and files miss 53 of this repository's files
 after a build. A kept read weighs 36 MB and needs the same check. Fixing finding 4, the registry's
-test, widens [bug 0705](../bugs/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md)
+test, widens [bug 0705](../bugs/fixed/0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md)
 to a defect 1.0.1 already has, and the owner is asked before it is built.
 
 ## Not measured

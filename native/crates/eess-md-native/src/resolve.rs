@@ -1093,53 +1093,22 @@ impl Outside {
 }
 
 /// What a file outside the corpus was when it was read, as a held corpus keeps its reading (bug
-/// 0712): a text corpus's file never changes; a file on disk is the same while its length, its time
-/// of modification, its time of change (which no caller can set back: a write, a `chmod`, a rename
-/// each move it), its inode and its device are, as git's index stamps a file. Off Unix there is no
-/// time of change, inode or device: the length and the time of modification alone.
+/// 0712): a text corpus's file never changes; a file on disk is the same while its kernel stamp is
+/// ([`eess_kernel::stamp::Stamp`]: its kind, length, both times, inode and device, as git's index
+/// stamps a file; bug 0717 made it the family's one stamp).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Stamp {
     Text,
-    Disk {
-        len: u64,
-        modified: std::time::SystemTime,
-        changed: (i64, i64),
-        inode: u64,
-        device: u64,
-    },
+    Disk(eess_kernel::stamp::Stamp),
 }
-
-/// How recently a file may have changed and still be kept: a change within the clock's grain of the
-/// time it was read would leave its stamp as it was (git's "racily clean" entries); 2 s is the
-/// coarsest grain a file system in use keeps (FAT).
-const RACY: std::time::Duration = std::time::Duration::from_secs(2);
 
 impl Stamp {
     /// The stamp of the file at `path` on disk; `None`, so not kept, where it cannot be read or was
-    /// modified or changed less than [`RACY`] ago.
+    /// modified or changed less than [`eess_kernel::stamp::RACY`] ago.
     pub fn of(path: &Path) -> Option<Stamp> {
-        let meta = std::fs::metadata(path).ok()?;
-        let modified = meta.modified().ok()?;
-        #[cfg(unix)]
-        let (changed, inode, device) = {
-            use std::os::unix::fs::MetadataExt;
-            ((meta.ctime(), meta.ctime_nsec()), meta.ino(), meta.dev())
-        };
-        #[cfg(not(unix))]
-        let (changed, inode, device) = ((0, 0), 0, 0);
-        let changed_at = u64::try_from(changed.0).ok().and_then(|secs| {
-            let nanos = u32::try_from(changed.1).unwrap_or(0);
-            std::time::UNIX_EPOCH.checked_add(std::time::Duration::new(secs, nanos))
-        });
-        let latest = changed_at.map_or(modified, |at| at.max(modified));
-        let age = std::time::SystemTime::now().duration_since(latest).ok()?;
-        (age >= RACY).then_some(Stamp::Disk {
-            len: meta.len(),
-            modified,
-            changed,
-            inode,
-            device,
-        })
+        eess_kernel::stamp::Stamp::read(path)
+            .filter(|stamp| stamp.settled(std::time::SystemTime::now()))
+            .map(Stamp::Disk)
     }
 }
 

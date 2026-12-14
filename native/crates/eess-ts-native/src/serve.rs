@@ -568,23 +568,33 @@ impl Link {
     /// `{"projectFiles": project}`'s files: [`Link::paths`] of a project this link keeps (or the
     /// host holds); any other is read, or another link's read shared, listed and not kept
     /// (finding 6026): a rule file that asks only for its project's files does not hold the whole
-    /// read to the end of its run.
+    /// read to the end of its run. Its list is kept, while the read it came from holds
+    /// ([`crate::loading::listed`], bug 0705).
     fn listed(&mut self, plan: &Value) -> Result<Value, String> {
         let kept = format!("{}\u{0}{plan}", self.run.cwd);
         if plan.get("held").is_some() {
             return self.paths(plan);
         }
-        let mut answer = if self.projects.contains_key(&kept) {
-            self.paths(plan)?
-        } else {
-            listing(&*shared(plan, &self.run.cwd)?)
-        };
-        // How many times the process read the project: a host tells a list read from one kept by it
-        // (bug 0705).
-        if let Some((tsconfigs, workspace)) = crate::loading::tsconfigs_of(plan, &self.run.cwd)? {
-            answer["reads"] = Value::from(crate::loading::reads(&tsconfigs, workspace));
+        if self.projects.contains_key(&kept) {
+            let mut answer = self.paths(plan)?;
+            if let Some((tsconfigs, workspace)) = crate::loading::tsconfigs_of(plan, &self.run.cwd)?
+            {
+                answer["reads"] = Value::from(crate::loading::reads(&tsconfigs, workspace));
+            }
+            return Ok(answer);
         }
-        Ok(answer)
+        let Some((tsconfigs, workspace)) = crate::loading::tsconfigs_of(plan, &self.run.cwd)?
+        else {
+            return Ok(listing(&*shared(plan, &self.run.cwd)?));
+        };
+        // The list kept while its read holds, judged as a rule's shared read is (bug 0705); how many
+        // times the process read the project, so a host tells a list kept from one read again.
+        let paths = crate::loading::listed(tsconfigs.clone(), workspace)?;
+        Ok(serde_json::json!({
+            "diagnosed": true,
+            "paths": *paths,
+            "reads": crate::loading::reads(&tsconfigs, workspace),
+        }))
     }
 
     /// What a host's view reads of the disk and of a call back's project, outside the rule: `None`
