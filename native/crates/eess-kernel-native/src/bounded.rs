@@ -73,16 +73,25 @@ impl Arrivals {
         }
         self.trim(map, cap, weight)
     }
+
+    /// Forgets that `keys` arrived: each arrives again at the next walk, which a map with fewer keys
+    /// known than it holds makes ([`Arrivals::trim_grown`]).
+    fn forget(&mut self, keys: &HashSet<String>) {
+        if !keys.is_empty() {
+            self.order.retain(|key| !keys.contains(key));
+        }
+    }
 }
 
 /// A map a link or a handle keeps between its requests, bounded by weight (bug 0718): an entry is
 /// read, kept where its key is absent, or replaced, and none leaves but by [`BoundedMap::trim`], the
 /// earliest-arrived going first, as [`Arrivals::trim`] trims. A replaced entry arrives again, so the
 /// request that brought it in does not lose it, and the next trim walks the whole map: the map did
-/// not only grow, and the replacement may weigh more. A trim after keeps alone is
-/// [`Arrivals::trim_grown`]'s: no walk where none can remove anything (bug 0699).
+/// not only grow, and the replacement may weigh more. A trim after keeps alone walks only where an
+/// entry arrived or the last walk left the map over its bound (bug 0699): where no walk can remove
+/// anything, none is made.
 ///
-/// Nothing else removes an entry:
+/// A replaced entry is kept by the trim after it, and goes at the next:
 ///
 /// ```
 /// use eess_kernel::bounded::BoundedMap;
@@ -92,6 +101,11 @@ impl Arrivals {
 /// assert_eq!(m.trim(0), 0);
 /// assert_eq!(m.trim(0), 1);
 /// ```
+///
+/// Its fields are private, it hands out no `&mut` to an entry, and its only `&mut self` methods are
+/// `keep`, `replace` and `trim`. These, written from the lines above, do not compile (a
+/// `compile_fail` passes on any error, so each names one door: a `remove`, the map's field, a
+/// `get_mut`, and the skipping trim of [`Arrivals`], which is the map's alone):
 ///
 /// ```compile_fail
 /// use eess_kernel::bounded::BoundedMap;
@@ -106,6 +120,29 @@ impl Arrivals {
 /// m.keep("a".to_string(), || 1);
 /// m.map.remove("a");
 /// ```
+///
+/// ```compile_fail
+/// use eess_kernel::bounded::BoundedMap;
+/// let mut m: BoundedMap<usize> = BoundedMap::new(|w| *w);
+/// m.keep("a".to_string(), || 1);
+/// *m.get_mut("a").unwrap() = 9;
+/// ```
+///
+/// ```compile_fail
+/// use std::collections::HashMap;
+/// use eess_kernel::bounded::Arrivals;
+/// let mut m: HashMap<String, usize> = HashMap::new();
+/// Arrivals::default().trim_grown(&mut m, 0, |w| *w);
+/// ```
+///
+/// [`Arrivals::trim`], which walks every time, is anyone's:
+///
+/// ```
+/// use std::collections::HashMap;
+/// use eess_kernel::bounded::Arrivals;
+/// let mut m: HashMap<String, usize> = HashMap::new();
+/// Arrivals::default().trim(&mut m, 0, |w| *w);
+/// ```
 pub struct BoundedMap<V> {
     map: HashMap<String, V>,
     arrivals: Arrivals,
@@ -117,7 +154,10 @@ pub struct BoundedMap<V> {
 }
 
 impl<V> BoundedMap<V> {
-    /// An empty map whose entries weigh what `weight` says.
+    /// An empty map whose entries weigh what `weight` says. An entry must weigh the same for as long
+    /// as it is kept: a trim after keeps alone trusts the weight its last walk measured, so an entry
+    /// that grew inside the map (a reading made lazily) would keep the map over its bound. Weigh what
+    /// an entry holds once complete, as eess-ts's `HeldFile::weight` does.
     pub fn new(weight: fn(&V) -> usize) -> Self {
         Self {
             map: HashMap::new(),
@@ -139,7 +179,8 @@ impl<V> BoundedMap<V> {
     }
 
     /// Keeps `value` under `key`, in place of the entry kept there: that key arrives again at the
-    /// next trim, which walks the whole map.
+    /// next trim, which walks the whole map. (A `HashMap::insert` over a kept key, trimmed by
+    /// [`Arrivals::trim`], keeps the key where it first arrived instead.)
     pub fn replace(&mut self, key: String, value: V) {
         if self.map.contains_key(&key) {
             self.replaced.insert(key.clone());
@@ -150,12 +191,9 @@ impl<V> BoundedMap<V> {
     /// Trims the map to `cap` of weight, the entries that arrived first going first and never one
     /// that arrived, or was replaced, since the last trim. Answers how many it removed.
     pub fn trim(&mut self, cap: usize) -> usize {
-        if self.replaced.is_empty() {
-            return self.arrivals.trim_grown(&mut self.map, cap, self.weight);
-        }
         let replaced = std::mem::take(&mut self.replaced);
-        self.arrivals.order.retain(|key| !replaced.contains(key));
-        self.arrivals.trim(&mut self.map, cap, self.weight)
+        self.arrivals.forget(&replaced);
+        self.arrivals.trim_grown(&mut self.map, cap, self.weight)
     }
 
     /// How many entries are kept.
@@ -327,11 +365,13 @@ mod tests {
         assert_eq!(m.trim(10), 0);
         assert_eq!(m.walks(), 1, "nothing arrived, within the bound: no walk");
         m.keep("c".into(), || 1);
-        assert_eq!(m.trim(1), 2, "the earliest go, the arrival stays");
-        assert_eq!(m.walks(), 2);
+        assert_eq!(m.trim(10), 0);
+        assert_eq!(m.walks(), 2, "an arrival, within the bound: a walk");
+        assert_eq!(m.trim(1), 2, "over a lowered bound: the earliest go");
+        assert_eq!(m.walks(), 3);
         assert_eq!(keys(&m), ["c"]);
         assert_eq!(m.trim(1), 0);
-        assert_eq!(m.walks(), 2, "within the bound again: no walk");
+        assert_eq!(m.walks(), 3, "within the bound again: no walk");
     }
 
     /// Bug 0718: a replace makes the next trim walk the whole map, though no key arrived, so a
@@ -352,9 +392,24 @@ mod tests {
             "the replacement, alone over the bound, goes next"
         );
         assert!(m.is_empty());
-        // A replace of a key not kept keeps it, as a keep would.
+        // A replace of a key not kept keeps it, as a keep would: it arrives, and stays that trim.
         m.replace("c".into(), 1);
-        assert_eq!((m.len(), m.trim(2), m.walks()), (1, 0, 4));
+        assert_eq!((m.len(), m.trim(0), m.walks()), (1, 0, 4));
+        assert_eq!(m.trim(0), 1);
+    }
+
+    /// Bug 0718: a replaced key arrives again after every key kept before it, so the earliest of
+    /// those goes first and it goes last.
+    #[test]
+    fn a_replaced_key_arrives_after_the_keys_kept_before_it() {
+        let mut m = bounded(&[("a", 1), ("b", 1), ("c", 1)]);
+        assert_eq!(m.trim(10), 0);
+        m.replace("a".into(), 1);
+        assert_eq!(m.trim(10), 0);
+        assert_eq!(m.trim(2), 1);
+        assert_eq!(keys(&m), ["a", "c"], "b, the earliest, goes");
+        assert_eq!(m.trim(1), 1);
+        assert_eq!(keys(&m), ["a"], "then c: a arrived last");
     }
 
     #[test]
