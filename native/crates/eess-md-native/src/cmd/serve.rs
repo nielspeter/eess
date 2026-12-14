@@ -169,8 +169,6 @@ pub struct Link {
     run: eess_kernel::Invocation,
     held: HashMap<String, Held>,
     kept: Kept,
-    /// The order in which the kept parses arrived, for [`Link::trim`].
-    arrivals: eess_kernel::bounded::Arrivals,
     /// The lines for stderr the requests answered so far said, until taken.
     stderr: Vec<String>,
 }
@@ -181,7 +179,6 @@ impl Link {
             run,
             held: HashMap::new(),
             kept: Kept::new(),
-            arrivals: eess_kernel::bounded::Arrivals::default(),
             stderr: Vec::new(),
         }
     }
@@ -190,16 +187,16 @@ impl Link {
     /// earliest-read going first and never one the last request read (finding 4164). A host's handle
     /// calls it between requests. The corpora handed over stay: a caller holds and drops them by id.
     ///
-    /// The kept parses only grow between trims (a request inserts the parse of a text it read, keyed
-    /// by the text's hash, and nothing but this removes one), so a request that read no new text is
-    /// not followed by a walk of them all (bug 0699).
+    /// The kept parses only grow between trims (a request keeps the parse of a text it read, keyed
+    /// by the text's hash, and nothing but this removes one: the kernel's map allows nothing else,
+    /// bug 0718), so a request that read no new text is not followed by a walk of them all (bug 0699).
     pub fn trim(&mut self, bytes: usize) {
-        self.kept.trim(&mut self.arrivals, bytes);
+        self.kept.trim(bytes);
     }
 
     /// How many times [`Link::trim`] has walked what the link keeps (bug 0699).
     pub fn trim_walks(&self) -> usize {
-        self.arrivals.walks()
+        self.kept.walks()
     }
 
     /// Run the next requests as `run` says (what the link holds stays).
