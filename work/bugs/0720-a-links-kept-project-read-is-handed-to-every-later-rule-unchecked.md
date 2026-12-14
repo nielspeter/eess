@@ -1,4 +1,4 @@
-# Bug 0719: a link's kept project read is handed to every later rule unchecked
+# Bug 0720: a link's kept project read is handed to every later rule unchecked
 
 ## Status
 

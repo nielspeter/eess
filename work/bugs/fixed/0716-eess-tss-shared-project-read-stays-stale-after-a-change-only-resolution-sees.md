@@ -6,7 +6,7 @@
   read goes through one recorder, and the shared read and the list kept of it are handed out only while
   the fingerprint the recorder took still holds. On a handle that ran a rule before the change, the
   next rule's own selection is still the old read, the link's: that half of the harm is
-  [bug 0719](../0719-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s, which carries this severity on.
+  [bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s, which carries this severity on.
 - **Severity:** High — a rule and its caller both judged a project as it was before a file appeared that
   changes how an import resolves, where a fresh process sees the new file: a rule could pass on a
   project it no longer describes.
@@ -47,7 +47,7 @@ finding 2), and two process-wide caches outlived a read (finding 3).
    entry of the list. What the lint cannot see is left to review: a helper of another module that reads
    the disk, called from the read, and a resolver made by `Default::default`. The types-only resolver
    and whether a file is a module are kept per read (`disk::Reading`); outside a read, for the process,
-   as before ([bug 0720](../0720-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)). The recorded cases and every crate test answered as before.
+   as before ([bug 0721](../0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)). The recorded cases and every crate test answered as before.
 2. **The fingerprint.** The recorder stamps each path before it is read, with the kernel's stamp
    ([bug 0717](./0717-eess-tss-project-reuse-stamps-a-file-by-its-length-and-time-alone.md)), or
    records its absence; a `stat` answers with its own stamp. A folder the read listed is stamped whole:
@@ -66,10 +66,10 @@ finding 2), and two process-wide caches outlived a read (finding 3).
 
 **Not fixed here, recorded.** A link keeps the reads its rules judged across requests and hands them to
 later rules unchecked: a rule's selection stays on the old read after any change, though its list is
-now fresh ([bug 0719](../0719-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
+now fresh ([bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
 measured on 1.0.1 while building this, and by the enforcement review on the fix). A resolution at
 judgement time keeps its caches for the process
-([bug 0720](../0720-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)).
+([bug 0721](../0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)).
 
 **Residuals.**
 
@@ -136,4 +136,4 @@ judgement time keeps its caches for the process
       above.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
-Deferred: the link's kept read → [bug 0719](../0719-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md); judgement-time caches → [bug 0720](../0720-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md).
+Deferred: the link's kept read → [bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md); judgement-time caches → [bug 0721](../0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md).
