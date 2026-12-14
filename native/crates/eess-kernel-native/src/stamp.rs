@@ -106,8 +106,9 @@ mod tests {
     use super::*;
 
     /// Bugs 0712 and 0717: a file modified or changed less than two seconds ago is not settled; its
-    /// time of change counts even when its time of modification is set far back. Each part of the
-    /// stamp tells two files apart, and a folder and a link are told from a file.
+    /// time of change counts even when its time of modification is set far back. A folder and a link
+    /// are told from a file. (A time of modification put back exactly is told by the time of change:
+    /// eess-ts's `disk.rs` and `loading.rs` tests.)
     #[test]
     fn a_stamp_changed_less_than_two_seconds_ago_is_not_settled() {
         let dir = std::env::temp_dir().join(format!("eess-kernel-stamp-{}", std::process::id()));
@@ -131,7 +132,7 @@ mod tests {
             !back.settled(SystemTime::now()),
             "modified long ago, changed just now"
         );
-        assert_ne!(back, stamp, "the time of modification put back");
+        assert_ne!(back, stamp, "the time of modification moved");
         assert_eq!(Stamp::read(&dir).unwrap().kind, Kind::Folder);
         assert_eq!(Stamp::read(&dir.join("missing.md")), None, "missing");
         #[cfg(unix)]

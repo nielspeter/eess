@@ -11,7 +11,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
 import { defineCondition } from '@nielspeter/eess'
 import type { SourceFile } from 'ts-morph'
 import { modules, project } from '../src/index.js'
@@ -20,9 +20,12 @@ import { answeredDuring } from './support/sent-to-engine.js'
 
 const GRAIN = 2100
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
+// The oracle runs the built package (`npm run build` first; CI builds before it tests).
 const DIST = resolve(import.meta.dirname, '../dist/index.js')
 
-const REFERENCE = '/// <reference path="../types/g" />\n'
+/** The reference directive of `dir`'s `src/a.ts`: into `<dir>-outside`, a folder beside the project. */
+const reference = (dir: string): string =>
+  `/// <reference path="../../${basename(dir)}-outside/g" />\n`
 let root = ''
 beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'eess-project-read-holds-'))
@@ -31,8 +34,9 @@ afterAll(() => rmSync(root, { recursive: true, force: true }))
 
 /**
  * A project under `root/<name>`: `src/a.ts` imports `../lib/b` and `../lib/e`, found as
- * `lib/e/index.ts`, and references `../types/g`, which names no file yet: the read probes
- * `types/g.ts`, `types/g.tsx` and `types/g.d.ts`, in a folder nothing else reads.
+ * `lib/e/index.ts`, and references `g` in a folder beside the project, which names no file yet: the
+ * read probes `g.ts`, `g.tsx` and `g.d.ts` there, and never stats that folder. Its tsconfig takes `include` from the base it
+ * extends; `extra/z.ts` is outside it.
  */
 function fixture(name: string): string {
   const dir = join(root, name)
@@ -40,12 +44,14 @@ function fixture(name: string): string {
     mkdirSync(join(dir, rel, '..'), { recursive: true })
     writeFileSync(join(dir, rel), text)
   }
-  write('tsconfig.json', JSON.stringify({ include: ['src'] }))
+  write('tsconfig.json', JSON.stringify({ extends: './base.json' }))
+  write('base.json', JSON.stringify({ include: ['src'] }))
+  write('extra/z.ts', 'export const z = 26\n')
   write(
     'src/a.ts',
-    `${REFERENCE}import { b } from '../lib/b'\nimport { e } from '../lib/e'\nexport const a = b + e\n`,
+    `${reference(dir)}import { b } from '../lib/b'\nimport { e } from '../lib/e'\nexport const a = b + e\n`,
   )
-  write('types/other.d.ts', 'declare const other: number\n')
+  write(`../${name}-outside/other.d.ts`, 'declare const other: number\n')
   write('lib/b.ts', 'export const b = 1\n')
   write('lib/x.ts', 'export const b = 9\n')
   write('lib/e/index.ts', 'export const e = 2\n')
@@ -53,7 +59,7 @@ function fixture(name: string): string {
 }
 
 /** The paths of `files`, from `dir`. */
-const short = (dir: string, paths: string[]): string[] => paths.map((p) => p.slice(dir.length + 1))
+const short = (dir: string, paths: string[]): string[] => paths.map((p) => relative(dir, p))
 
 /** What the caller's `getSourceFiles()` lists. */
 const caller = (dir: string): string[] =>
@@ -114,14 +120,24 @@ const CHANGES: Record<string, (dir: string) => void> = {
   'a file created where resolution probed': (dir) => {
     writeFileSync(join(dir, 'lib/e.ts'), 'export const e = 5\n')
   },
-  // Bug 0716: a path the read found absent, in a folder it never stat'd: only the absence recorded
-  // tells it changed.
+  // Bug 0716: a path the reader probed, in a folder the read never stats: only the absence it
+  // recorded tells the file appeared.
   'a file created where a reference directive probed': (dir) => {
-    writeFileSync(join(dir, 'types/g.d.ts'), 'declare const g: number\n')
+    writeFileSync(`${dir}-outside/g.d.ts`, 'declare const g: number\n')
   },
   // The withdrawn fix of bug 0705: a list kept on the host missed each of these three.
   'a file added under the include': (dir) => {
     writeFileSync(join(dir, 'src/c.ts'), 'export const c = 3\n')
+  },
+  // The fingerprint holds the tsconfigs too: they are no longer read again at each call.
+  "the tsconfig's include widened": (dir) => {
+    writeFileSync(
+      join(dir, 'tsconfig.json'),
+      JSON.stringify({ extends: './base.json', include: ['src', 'extra'] }),
+    )
+  },
+  'a tsconfig it extends edited': (dir) => {
+    writeFileSync(join(dir, 'base.json'), JSON.stringify({ include: ['src', 'extra'] }))
   },
   'a listed file deleted': (dir) => {
     rmSync(join(dir, 'lib/b.ts'))
@@ -130,9 +146,25 @@ const CHANGES: Record<string, (dir: string) => void> = {
     writeFileSync(join(dir, 'lib/d.ts'), 'export const d = 4\n')
     writeFileSync(
       join(dir, 'src/a.ts'),
-      `${REFERENCE}import { b } from '../lib/b'\nimport { d } from '../lib/d'\nexport const a = b + d\n`,
+      `${reference(dir)}import { b } from '../lib/b'\nimport { d } from '../lib/d'\nexport const a = b + d\n`,
     )
   },
+}
+
+/** What a fresh process lists after each change: the oracle's own answer, pinned. */
+const LISTED_AFTER: Record<string, string[]> = {
+  'a file created where resolution probed': ['src/a.ts', 'lib/b.ts', 'lib/e.ts'],
+  'a file created where a reference directive probed': [
+    `../${'a file created where a reference directive probed'.replaceAll(' ', '-')}-outside/g.d.ts`,
+    'src/a.ts',
+    'lib/b.ts',
+    'lib/e/index.ts',
+  ],
+  'a file added under the include': ['src/a.ts', 'src/c.ts', 'lib/b.ts', 'lib/e/index.ts'],
+  "the tsconfig's include widened": ['src/a.ts', 'extra/z.ts', 'lib/b.ts', 'lib/e/index.ts'],
+  'a tsconfig it extends edited': ['src/a.ts', 'extra/z.ts', 'lib/b.ts', 'lib/e/index.ts'],
+  'a listed file deleted': ['src/a.ts', 'lib/e/index.ts'],
+  'a file edited to import a new one': ['src/a.ts', 'lib/b.ts', 'lib/d.ts'],
 }
 
 describe('a rule and its caller list a changed project as a fresh process does (bugs 0716, 0705)', () => {
@@ -145,13 +177,14 @@ describe('a rule and its caller list a changed project as a fresh process does (
   for (const [name, change] of Object.entries(CHANGES))
     it(`after ${name}, the next rule and getSourceFiles() list what a fresh process lists`, () => {
       const dir = dirs.get(name) ?? ''
+      expect(LISTED_AFTER[name]).toBeDefined()
       const before = { rule: rule(dir), caller: caller(dir) }
       expect(before.rule).toEqual(['src/a.ts', 'lib/b.ts', 'lib/e/index.ts'])
       expect(before.caller).toEqual(before.rule)
       change(dir)
       const after = { rule: rule(dir), caller: caller(dir) }
       const oracle = fresh(dir)
-      expect(oracle).not.toEqual(before.rule)
+      expect(oracle).toEqual(LISTED_AFTER[name])
       expect(after).toEqual({ rule: oracle, caller: oracle })
     })
 })
@@ -174,7 +207,7 @@ describe("a project's read is kept while it holds, and only while it holds (bugs
     const length = statSync(a).size
     writeFileSync(
       a,
-      `${REFERENCE}import { b } from '../lib/x'\nimport { e } from '../lib/e'\nexport const a = b + e\n`,
+      `${reference(edited)}import { b } from '../lib/x'\nimport { e } from '../lib/e'\nexport const a = b + e\n`,
     )
     utimesSync(a, OLD, OLD)
     if (statSync(a).size !== length || statSync(a).mtimeMs !== OLD.getTime())

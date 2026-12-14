@@ -34,6 +34,14 @@ request that names the same project, with no check of the disk. `Link::listed` a
 `exportedDeclarations` call of the same project). `resetProjectCache()` has no native counterpart
 (`NO_STATE_HERE`, `native/crates/eess-ts-native/tests/function_cases.rs`), so nothing lets it go.
 
+Two more per-handle reads are of the same class (the enforcement review of
+[bug 0716](./fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md)): a preset's discovery read a link keeps (`Link::discovered`, filled by
+`presets::expand_loading`), so which rules a preset builds can stay on an old read; and
+eess-crossvalidate's per-handle projects (`native/crates/eess-crossvalidate-native/src/ts.rs`, kept
+by `eess-seam`'s `crossvalidate.rs`). `Link::unused` is keyed as `Link::projects` and goes with it.
+On the link-kept branch of `Link::listed` the answer's `reads` is the registry's count beside the
+link's unchecked paths, so a host reading `reads` as "kept, not read again" is misled exactly here.
+
 eess-ts 0.16.0 kept its ts-morph project until `resetProjectCache()` too, but its rule and its caller
 read that one project; here the selection is the link's read and the list the registry's.
 
@@ -49,6 +57,7 @@ read.
 
 - [ ] Red first, through `@nielspeter/eess-ts`: after a file is deleted, the next rule over the project
       selects what a fresh process selects.
+- [ ] A preset's discovery and crossvalidate's projects judged the same way, or recorded apart.
 - [ ] `npm run validate` green.
 
 Deferred: none

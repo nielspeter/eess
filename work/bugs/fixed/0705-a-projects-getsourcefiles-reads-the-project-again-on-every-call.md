@@ -53,11 +53,12 @@ absence), and answers a later `projectFiles` from it while that fingerprint hold
 (`loading::listed`, `native/crates/eess-ts-native/src/loading.rs`). On any change the project is read
 again, through the shared read, which the same fingerprint judges: a rule's list and its caller's are
 judged by one test, so they agree by construction, and a deleted file drops out. The engine still
-drops the read itself (finding 6026); a kept list holds the paths and the fingerprint, about 0.47 MB
+drops the read itself (finding 6026); a kept list holds the paths and the fingerprint, about 0.51 MB
 for `packages/ts`. The registry keeps the lists of the last 32 projects listed (`LISTS_AT_MOST`, as many
 as a handle keeps projects), the one asked for longest ago let go first.
 
-The answer carries `reads`, how many times the process has read the project (named in
+The answer carries `reads`, how many times the process has read the project (counted where every read
+of the registry's is made, `read_through`, whatever keeps it after) (named in
 `native/conformance/eess-plan-1.schema.json`): what a host, and the test below, tell a kept list from a
 read by.
 
@@ -68,11 +69,10 @@ read by.
 | -------- | ------------- | -------------- | ------------------------ |
 | 0.16.0   | 1.0 to 4.8 ms | 0.36 to 5.5 ms | +0 to +19 MB             |
 | 1.0.1    | 136 to 163 ms | 134 to 180 ms  | +13 to +14 MB            |
-| this fix | 140 to 168 ms | 1.4 to 2.7 ms  | +13 to +14 MB            |
+| this fix | 162 to 227 ms | 1.9 to 2.6 ms  | +13 MB                   |
 
 (0.16.0 reads the project in `project()`, before the first call is timed.) The kept list and its
-fingerprint, counted in the engine: 0.47 MB, three runs alike; a later call measured there, 1.2 to
-1.6 ms.
+fingerprint, counted in the engine: 0.51 MB, three runs alike; a later call measured there, 1.2 to 1.7 ms.
 
 **Residual.** A project whose read touched a path changed less than two seconds before is read again at
 each call until two seconds have passed (the racy rule, [bug 0716](./0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md)).
@@ -90,7 +90,9 @@ each call until two seconds have passed (the racy rule, [bug 0716](./0716-eess-t
       `it('after a file edited to import a new one, …')` cases of that file (each also green on 1.0.1;
       they are the cases the withdrawn fix broke). Sabotaged by hand: the kept list answered without
       its fingerprint, and six of the file's seven cases went red.
-- [x] The bound: `loading.rs` `the_kept_lists_are_bounded`, red with the eviction left out.
+- [x] The bound and its order: `loading.rs` `the_kept_lists_are_bounded` (35 projects listed: never more
+      than 32 kept; the last listed answered with no read, the first read again), red with the eviction
+      left out.
 - [x] The time per call measured before and after, above.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 

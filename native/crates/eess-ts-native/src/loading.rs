@@ -151,7 +151,6 @@ fn shared_read(
         // A project refused (finding 3850) is refused to this caller; the slot is open again.
         let (project, fingerprint) = read_through(&tsconfigs, workspace, &reader::Matchers::none());
         let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
-        registry.counted(&id);
         let project = Arc::new(project?);
         let fingerprint = Arc::new(fingerprint);
         let slots = &mut registry.slots;
@@ -185,12 +184,17 @@ fn shared_read(
 
 /// The project of the tsconfigs at `tsconfigs` (a workspace's sorted), read for what `matchers`
 /// match, its tsconfigs and its files through one door, with what the read depended on: refused, or
-/// read, its fingerprint is what it touched.
+/// read, its fingerprint is what it touched. Every read of the registry's is this one, so it is
+/// counted here ([`reads`]), whatever keeps it after.
 fn read_through(
     tsconfigs: &[String],
     workspace: bool,
     matchers: &reader::Matchers,
 ) -> (Result<project::Project, String>, Fingerprint) {
+    let (lock, _) = registry();
+    lock.lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .counted(&shared_id(tsconfigs.iter().map(String::as_str), workspace));
     let disk = crate::disk::Reading::new();
     let read = tsconfigs
         .iter()
@@ -532,7 +536,10 @@ mod tests {
         assert!(Arc::ptr_eq(&first, &second));
         assert_eq!(first.files.len(), 3);
         std::fs::write(format!("{cwd}/src/f2.ts"), "export const x2 = 22222222\n").unwrap();
+        // Settled again, so the next step is judged by the fingerprint, not by the read's being new.
+        crate::disk::settle();
         let changed = shared(&key(), &cwd).unwrap();
+        assert!(Arc::ptr_eq(&changed, &shared(&key(), &cwd).unwrap()));
         assert!(!Arc::ptr_eq(&first, &changed));
         let fresh = load(&key(), &reader::Matchers::none(), &cwd).unwrap();
         let texts = |p: &project::Project| {
@@ -613,13 +620,87 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// Bug 0705: the registry keeps the lists of the last [`LISTS_AT_MOST`] projects listed, no more.
+    /// Spike 0714 finding 1: a read's fingerprint sees each input module resolution reads outside the
+    /// project's own files: a package's `exports`, a link in `node_modules` retargeted, an `@types`
+    /// package added (an automatic type directive).
+    #[cfg(unix)]
+    #[test]
+    fn a_reads_fingerprint_sees_what_resolution_read_outside_the_project() {
+        let dir = std::env::temp_dir().join(format!("eess-ts-inputs-{}", std::process::id()));
+        let project = |name: &str| -> (std::path::PathBuf, Vec<String>) {
+            let at = dir.join(name);
+            let write = |rel: &str, text: &str| {
+                let file = at.join(rel);
+                std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                std::fs::write(file, text).unwrap();
+            };
+            write("tsconfig.json", r#"{ "include": ["src"] }"#);
+            write(
+                "src/a.ts",
+                "import { p } from 'pkg'\nimport { l } from 'linked'\nexport const a = p + l\n",
+            );
+            write(
+                "node_modules/pkg/package.json",
+                r#"{ "name": "pkg", "exports": { ".": { "types": "./one.d.ts" } } }"#,
+            );
+            write("node_modules/pkg/one.d.ts", "export declare const p: 1\n");
+            write("node_modules/pkg/two.d.ts", "export declare const p: 2\n");
+            write("packages/l1/index.d.ts", "export declare const l: 1\n");
+            write("packages/l2/index.d.ts", "export declare const l: 2\n");
+            std::fs::create_dir_all(at.join("node_modules/@types")).unwrap();
+            std::os::unix::fs::symlink("../packages/l1", at.join("node_modules/linked")).unwrap();
+            (
+                at.clone(),
+                vec![at.join("tsconfig.json").to_string_lossy().into_owned()],
+            )
+        };
+        let projects = [project("exports"), project("link"), project("types")];
+        crate::disk::settle();
+        let fingerprints: Vec<Fingerprint> = projects
+            .iter()
+            .map(|(_, tsconfigs)| {
+                let (read, fingerprint) = read_through(tsconfigs, false, &reader::Matchers::none());
+                assert!(read.is_ok());
+                assert!(fingerprint.holds());
+                fingerprint
+            })
+            .collect();
+        let [(exports, _), (link, _), (types, _)] = &projects;
+        std::fs::write(
+            exports.join("node_modules/pkg/package.json"),
+            r#"{ "name": "pkg", "exports": { ".": { "types": "./two.d.ts" } } }"#,
+        )
+        .unwrap();
+        std::fs::remove_file(link.join("node_modules/linked")).unwrap();
+        std::os::unix::fs::symlink("../packages/l2", link.join("node_modules/linked")).unwrap();
+        std::fs::create_dir_all(types.join("node_modules/@types/node")).unwrap();
+        std::fs::write(
+            types.join("node_modules/@types/node/index.d.ts"),
+            "declare const n: 1\n",
+        )
+        .unwrap();
+        for (fingerprint, change) in fingerprints.iter().zip(["exports", "link", "@types"]) {
+            assert!(!fingerprint.holds(), "{change}: the read still holds");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bug 0705: the registry keeps the lists of the last [`LISTS_AT_MOST`] projects listed, no more,
+    /// the one asked for longest ago let go first.
     #[test]
     fn the_kept_lists_are_bounded() {
         let dir = std::env::temp_dir().join(format!("eess-ts-lists-{}", std::process::id()));
-        for i in 0..LISTS_AT_MOST + 3 {
-            let cwd = fixture(&dir, &format!("p{i}"), 1);
-            listed(vec![format!("{cwd}/tsconfig.json")], false).unwrap();
+        let tsconfigs: Vec<Vec<String>> = (0..LISTS_AT_MOST + 3)
+            .map(|i| {
+                vec![format!(
+                    "{}/tsconfig.json",
+                    fixture(&dir, &format!("p{i}"), 1)
+                )]
+            })
+            .collect();
+        crate::disk::settle();
+        for tsconfig in &tsconfigs {
+            listed(tsconfig.clone(), false).unwrap();
             assert!(
                 lists_kept().0 <= LISTS_AT_MOST,
                 "{} lists kept",
@@ -627,6 +708,17 @@ mod tests {
             );
         }
         assert!(lists_kept().1 > 0);
+        // The last listed is kept; the first, asked for longest ago, was let go.
+        let (first, last) = (&tsconfigs[0], &tsconfigs[LISTS_AT_MOST + 2]);
+        let (first_reads, last_reads) = (reads(first, false), reads(last, false));
+        listed(last.clone(), false).unwrap();
+        assert_eq!(reads(last, false), last_reads, "the last list was let go");
+        listed(first.clone(), false).unwrap();
+        assert_eq!(
+            reads(first, false),
+            first_reads + 1,
+            "the first list was kept"
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

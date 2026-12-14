@@ -1,9 +1,11 @@
 //! The one door of a project's read to the disk (bug 0716, spike 0714 finding 2): every path the
 //! tsconfig read, the include walk, the module resolution and the reader touch while a project is
 //! read is asked here, through a [`Reading`], which records it. The modules of a project's read
-//! (`tsconfig`, `project` and its parts, `loading`) are denied `std::fs` and `Path`'s disk calls by
-//! clippy's `disallowed-methods` (`native/clippy.toml`), so a call that would go round the door does
-//! not build.
+//! (`tsconfig`, `project` and its parts, `loading`) are denied `std::fs` and `Path`'s disk calls, the
+//! stamp's own reads and the helpers named in `native/clippy.toml` by clippy's `disallowed-methods`,
+//! so such a call there does not build (a test here keeps each module's `deny`). What the lint cannot
+//! see is a review's: a helper of another module that reads the disk, called from the read, and a
+//! resolver made by `Default::default`, whose file system is the disk outside any read.
 //!
 //! No disk cache outlives one read (spike 0714 finding 3): the resolver that reads a package's
 //! `exports` for its types alone and whether a file is a module are kept per [`Reading`]. A
@@ -20,33 +22,71 @@ use oxc_resolver::{FileMetadata, FileSystem, ResolveError};
 
 use crate::project::{self, Resolver};
 
-/// What a read asked of a path: about the file it names, links followed, or about the path itself.
+/// How a read asked of a path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum How {
+    /// About what it names, links followed: its kind, or its text.
+    Follow,
+    /// About the path itself, a link not followed.
+    Unfollowed,
+    /// For a folder's entries.
+    Listed,
+}
+
+/// What a read asked of a path.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 struct Asked {
     path: PathBuf,
-    follow: bool,
+    how: How,
 }
 
 impl Asked {
     /// The path's stamp as the disk has it now, asked as the read asked it; `None` where nothing is
     /// there.
     fn stamp(&self) -> Option<Stamp> {
-        if self.follow {
-            Stamp::read(&self.path)
-        } else {
+        let stamp = if self.how == How::Unfollowed {
             Stamp::read_unfollowed(&self.path)
+        } else {
+            Stamp::read(&self.path)
+        };
+        stamp.map(|stamp| self.seen(stamp))
+    }
+
+    /// What of `stamp` the read depended on. A folder asked of anything but its entries is asked
+    /// what it is: its kind, inode and device; its times move with every entry added or removed in
+    /// it, which such an answer does not read (each file the read probed in it has a stamp, or an
+    /// absence, of its own). A folder such as `/tmp` or a home folder above a project changes all the
+    /// time, and its times would let no read of the project be kept.
+    fn seen(&self, stamp: Stamp) -> Stamp {
+        if self.how == How::Listed || stamp.kind != eess_kernel::stamp::Kind::Folder {
+            return stamp;
         }
+        Stamp {
+            len: 0,
+            modified: None,
+            changed: (0, 0),
+            ..stamp
+        }
+    }
+
+    /// Whether the stamp's times are part of what the read depended on.
+    fn timed(&self, stamp: &Stamp) -> bool {
+        self.how == How::Listed || stamp.kind != eess_kernel::stamp::Kind::Folder
     }
 }
 
 /// Every path one project's read touched, as it asked it, with its stamp when it was first asked,
 /// or its absence (bug 0716). A path is stamped before it is read, so a change while it is read
-/// leaves the stamp older than the text, never the other way round.
+/// leaves the stamp older than the text, never the other way round; a path two parts of the read
+/// stamped differently leaves the read never kept.
 pub struct Recorder {
     /// When the read began: a stamp that changed less than [`eess_kernel::stamp::RACY`] before is not
     /// trusted ([`Fingerprint`]).
     started: SystemTime,
     asked: Mutex<HashMap<Asked, Option<Stamp>>>,
+    /// Whether two parts of the read stamped one path differently (it changed while it was read):
+    /// the read is then never kept.
+    torn: std::sync::atomic::AtomicBool,
 }
 
 impl Default for Recorder {
@@ -54,18 +94,19 @@ impl Default for Recorder {
         Recorder {
             started: SystemTime::now(),
             asked: Mutex::default(),
+            torn: std::sync::atomic::AtomicBool::new(false),
         }
     }
 }
 
 impl Recorder {
-    /// `path`, asked as `follow` says, was `stamp`: kept the first time it is asked. The stamp is
+    /// `path`, asked as `how` says, was `stamp`: kept the first time it is asked. The stamp is
     /// taken only when the path was not asked before, and outside the lock, so the read's parallel
     /// parts do not wait on each other's `stat`.
-    fn note(&self, path: &Path, follow: bool, stamp: impl FnOnce(&Asked) -> Option<Stamp>) {
+    fn note(&self, path: &Path, how: How, stamp: impl FnOnce(&Asked) -> Option<Stamp>) {
         let asked = Asked {
             path: path.to_path_buf(),
-            follow,
+            how,
         };
         if self
             .asked
@@ -75,12 +116,12 @@ impl Recorder {
         {
             return;
         }
-        let stamp = stamp(&asked);
-        self.asked
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .entry(asked)
-            .or_insert(stamp);
+        let stamp = stamp(&asked).map(|stamp| asked.seen(stamp));
+        let mut kept = self.asked.lock().unwrap_or_else(PoisonError::into_inner);
+        let first = kept.entry(asked).or_insert_with(|| stamp.clone());
+        if *first != stamp {
+            self.torn.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
     }
 }
 
@@ -92,10 +133,10 @@ enum Through<'a> {
 }
 
 impl Through<'_> {
-    /// `path` is about to be read as `follow` says: stamped now.
-    fn stamp(self, path: &Path, follow: bool) {
+    /// `path` is about to be read as `how` says: stamped now.
+    fn stamp(self, path: &Path, how: How) {
         if let Through::Recorded(recorder) = self {
-            recorder.note(path, follow, Asked::stamp);
+            recorder.note(path, how, Asked::stamp);
         }
     }
 
@@ -103,37 +144,37 @@ impl Through<'_> {
     fn answered(
         self,
         path: &Path,
-        follow: bool,
+        how: How,
         meta: io::Result<std::fs::Metadata>,
     ) -> io::Result<std::fs::Metadata> {
         if let Through::Recorded(recorder) = self {
-            recorder.note(path, follow, |_| meta.as_ref().ok().map(Stamp::of));
+            recorder.note(path, how, |_| meta.as_ref().ok().map(Stamp::of));
         }
         meta
     }
 
     fn metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.answered(path, true, std::fs::metadata(path))
+        self.answered(path, How::Follow, std::fs::metadata(path))
     }
 
     fn symlink_metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.answered(path, false, std::fs::symlink_metadata(path))
+        self.answered(path, How::Unfollowed, std::fs::symlink_metadata(path))
     }
 
     fn read(self, path: &Path) -> io::Result<Vec<u8>> {
-        self.stamp(path, true);
+        self.stamp(path, How::Follow);
         std::fs::read(path)
     }
 
     fn read_link(self, path: &Path) -> io::Result<PathBuf> {
-        self.stamp(path, false);
+        self.stamp(path, How::Unfollowed);
         std::fs::read_link(path)
     }
 
     /// `realpath`: the stamp of what the path names, links followed. A link along it retargeted
     /// names another file, so another inode.
     fn canonicalize(self, path: &Path) -> io::Result<PathBuf> {
-        self.stamp(path, true);
+        self.stamp(path, How::Follow);
         std::fs::canonicalize(path)
     }
 
@@ -141,7 +182,7 @@ impl Through<'_> {
     /// (as `read_dir(…).flatten()` leaves them). The folder's stamp is its list's: an entry added,
     /// removed or renamed moves its times.
     fn read_dir(self, path: &Path) -> io::Result<Vec<PathBuf>> {
-        self.stamp(path, true);
+        self.stamp(path, How::Listed);
         Ok(std::fs::read_dir(path)?
             .flatten()
             .map(|entry| entry.path())
@@ -216,7 +257,15 @@ impl Reading {
             .unwrap_or_else(PoisonError::into_inner);
         let started = self.recorder.started;
         Fingerprint {
-            settled: kept.values().flatten().all(|stamp| stamp.settled(started)),
+            settled: !self
+                .recorder
+                .torn
+                .load(std::sync::atomic::Ordering::Relaxed)
+                && kept.iter().all(|(asked, stamp)| {
+                    stamp
+                        .as_ref()
+                        .is_none_or(|stamp| !asked.timed(stamp) || stamp.settled(started))
+                }),
             asked: kept
                 .iter()
                 .map(|(asked, stamp)| (asked.clone(), stamp.clone()))
@@ -430,6 +479,78 @@ pub(crate) fn settle() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Bug 0716: the door holds only while the modules of a project's read deny every other way to
+    /// the disk. The lint is allowed everywhere else, so taking a module's `deny` away, or an entry
+    /// of `clippy.toml`'s list, would build green: this keeps both. (`project`'s parts are its child
+    /// modules, so its `deny` is theirs.)
+    #[test]
+    fn the_modules_of_a_projects_read_deny_every_way_round_the_door() {
+        let deny =
+            "#![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]";
+        for (module, text) in [
+            ("tsconfig.rs", include_str!("tsconfig.rs")),
+            ("project.rs", include_str!("project.rs")),
+            ("loading.rs", include_str!("loading.rs")),
+        ] {
+            assert!(
+                text.contains(deny),
+                "{module} no longer denies the ways round the door"
+            );
+        }
+        let project = include_str!("project.rs");
+        for part in [
+            "cache",
+            "classic",
+            "esm",
+            "type_directives",
+            "typescript_first",
+        ] {
+            assert!(
+                project.contains(&format!("\nmod {part};\n")),
+                "project::{part} is not a child module"
+            );
+        }
+        let config = include_str!("../../../clippy.toml");
+        for path in [
+            "std::fs::read",
+            "std::fs::read_to_string",
+            "std::fs::read_dir",
+            "std::fs::read_link",
+            "std::fs::metadata",
+            "std::fs::symlink_metadata",
+            "std::fs::canonicalize",
+            "std::fs::exists",
+            "std::fs::File::open",
+            "std::fs::OpenOptions::open",
+            "std::fs::DirEntry::metadata",
+            "std::fs::DirEntry::file_type",
+            "std::path::Path::is_file",
+            "std::path::Path::is_dir",
+            "std::path::Path::is_symlink",
+            "std::path::Path::exists",
+            "std::path::Path::try_exists",
+            "std::path::Path::metadata",
+            "std::path::Path::symlink_metadata",
+            "std::path::Path::canonicalize",
+            "std::path::Path::read_dir",
+            "std::path::Path::read_link",
+            "oxc_resolver::FileSystem::new",
+            "eess_kernel::stamp::Stamp::read",
+            "eess_kernel::stamp::Stamp::read_unfollowed",
+            "oxc_resolver::ResolverGeneric::new",
+            "eess_ts_native::reader::read",
+            "eess_ts_native::reader::source_text",
+            "eess_ts_native::disk::plain",
+            "eess_ts_native::disk::disk_text",
+            "oxc_resolver::FileSystemOs",
+        ] {
+            assert!(
+                config.contains(&format!("path = \"{path}\"")),
+                "clippy.toml no longer names {path}"
+            );
+        }
+    }
 
     /// Bug 0716: a fingerprint holds while every path its read touched is as it was. A path it
     /// probed and found absent is part of it, apart from its folder; a same-length edit with the time
