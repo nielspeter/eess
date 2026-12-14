@@ -19,7 +19,16 @@ describe("test()'s refusal names what to write instead (bug 0696)", () => {
     const c = corpusFromText({ 'a.md': '# A\n\n## Received\n\ntext\n' })
     const [section] = c.documents()[0]?.sections ?? []
     if (section === undefined) throw new Error('no section')
-    expect(refusal(() => sectionsNamed('Received').test(section))).toMatch(
+    // A document's own section is not the element type `test()` takes; a caller writing JavaScript
+    // hands it all the same, so the call is made as theirs is, without the type.
+    const named = sectionsNamed('Received')
+    const test: unknown = Reflect.get(named, 'test')
+    const ask = (): unknown => {
+      const answer: unknown =
+        typeof test === 'function' ? Reflect.apply(test, named, [section]) : undefined
+      return answer
+    }
+    expect(refusal(ask)).toMatch(
       /Put it in the rule instead \(`sections\(c\)\.that\(\)\.satisfy\(sectionsNamed\(…\)\)`/,
     )
   })
