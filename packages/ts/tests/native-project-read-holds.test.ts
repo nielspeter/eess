@@ -13,6 +13,7 @@ import { mkdirSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } f
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { defineCondition } from '@nielspeter/eess'
+import type { SourceFile } from 'ts-morph'
 import { modules, project } from '../src/index.js'
 import { createViolation } from '../src/core/violation.js'
 import { answeredDuring } from './support/sent-to-engine.js'
@@ -66,7 +67,7 @@ const caller = (dir: string): string[] =>
 /** What a rule's `node.getProject().getSourceFiles()` lists, the rule judged over `modules(p)`. */
 function rule(dir: string): string[] {
   let seen: string[] = []
-  const lists = defineCondition('lists its project', (ms, ctx) => {
+  const lists = defineCondition<SourceFile>('lists its project', (ms, ctx) => {
     const [first] = ms
     if (first === undefined) return []
     seen = first
