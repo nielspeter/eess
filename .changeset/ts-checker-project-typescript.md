@@ -12,12 +12,12 @@ ts-morph bundles (5.9.2). What you may notice:
   TypeScript, npm installs this one under eess-ts. `EESS_VIEW_CHECKER_LOG=1` writes which TypeScript
   each checker used.
 - **Type answers follow your TypeScript.** On TypeScript 5.9 nothing changes but the lib files (below).
-  On another version, a type's text, a lib declaration and a tsconfig's options are that version's, so
-  a message that holds a type text may differ, and a `withBaseline` entry for it then reads as new:
-  regenerate the baseline.
+  On another version, a type's text, a lib declaration and a tsconfig's options are that version's. A
+  message that holds a type text, or (on 5.9 too) a lib declaration's file, text or line, may differ,
+  and a `withBaseline` entry for it then reads as new: regenerate the baseline.
 - **Lib files are your TypeScript's.** A declaration your function reads from a lib file names the
   real file: `<your project>/node_modules/typescript/lib/lib.es5.d.ts`, its text as written, at its
-  line (`push` at 1347), where it named ts-morph's copy in memory,
+  line (`push` at 1347 in TypeScript 5.9.3; another version, another line), where it named ts-morph's copy in memory,
   `/node_modules/typescript/lib/lib.es5.d.ts` (compacted, `push` at line 4). A check written against
   that path (`getFilePath().startsWith('/node_modules/typescript/lib')`) matches nothing now: use
   `getSourceFile().isDeclarationFile()` and the file's name (`lib.es5.d.ts`).

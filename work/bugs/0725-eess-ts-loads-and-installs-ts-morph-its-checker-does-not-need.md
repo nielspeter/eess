@@ -4,8 +4,8 @@
 
 - **State:** Ready — 2026-12-15, on `fix/0725-eess-ts-without-ts-morph`: the runtime half is built
   and its recorded lib-file answer pinned as the owner decided (Fix, "Decided"). The types half
-  (ts-morph out of eess-ts's `dependencies`) was built two ways and measured on the adopters, and
-  stopped: each needs an adopter edit (Fix, "The types half, measured"). It is not committed.
+  (ts-morph out of eess-ts's `dependencies`) was built two ways, measured on the adopters and
+  stopped (Fix, "The types half, measured"); it is not committed, and moves to [bug 0732](./0732-eess-ts-installs-ts-morph-for-its-types.md).
 - **Severity:** Medium — an honesty gap between a binding decision and the code; an adopter's
   `npm audit` reports advisories from a package eess-ts installs and, on `main`, loads.
 - **Origin:** an adopter, on 1.0.2 (2026-12-14): `npm audit` reported 4 moderate advisories, all from
@@ -157,14 +157,19 @@ theirs that imports an eess package; the baseline is the 1.0.2 release, 0 errors
   - The first adopter imports ts-morph in 20 places without declaring it (it came with eess-ts): 20
     "Cannot find module 'ts-morph'" errors and 33 implicit-any errors that follow from them, in 16
     files. With `ts-morph ^27.0.2` added to its devDependencies, and no code edited: 0 errors, 2.8 s.
-  - The second adopter's rule file imports eess-md only: 0 errors; `eess-ts check` answered byte
-    for byte as on 1.0.2; `npm audit` went from 4 moderate advisories, all through eess-ts →
-    ts-morph → `@ts-morph/common` → `minimatch`, to none.
-  - An edit, of the first adopter's `package.json`, not of its code, as the original brief's
-    changeset anticipated ("If they import ts-morph's types themselves, they install ts-morph
-    themselves"). The decision said to stop on any adopter edit: stopped.
+  - The second adopter's rule file imports eess-md only: 0 errors; `eess-ts check` gave the same
+    output as on 1.0.2 apart from the time, a configuration finding in both and 0 rules judged (so it
+    shows eess-ts loads and its command line runs without ts-morph, not that rules judge the same);
+    `npm audit` went from 4 moderate advisories, all through eess-ts → ts-morph → `@ts-morph/common`
+    → `minimatch`, to none.
+  - The decision reads "stop if any adopter code needs an edit"; B needs no code edit, only a
+    `package.json` one, so that reading is the owner's. What holds either way: without the edit B
+    fails the first adopter's typecheck on upgrade (53 errors), and RELEASING.md says "From 1.0
+    every break is a `major`", so B cannot ship as this patch. Stopped.
 
-Both builds are kept outside the repository as patches, for the owner's choice:
+The types half moves to its own record, [bug 0732](./0732-eess-ts-installs-ts-morph-for-its-types.md), with both reviews' conditions on B (a major
+release; the view's kind numbers kept on the adopter's ts-morph, which both builds dropped). Both
+builds are kept outside the repository as patches, for the owner's choice:
 `step2-A-own-types.patch` and `step2-B-optional-peer.patch`, beside the build folder. B includes an
 amendment of [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
 (Status, clauses 6 and 10, and two Enforcement rows) and of
@@ -183,7 +188,7 @@ whole API. The rule that should confine the raw API cannot see a `require`:
 ## Verification
 
 - [x] Red first, through the built command line: `packages/ts/tests/cli/checker-typescript.test.ts`,
-      `it('a type read is answered by the typescript package the rule's project resolves')` (a project
+      `it('a type read is answered by the typescript package the project of the rule resolves')` (a project
       whose `typescript` reports `5.9.3-eess-0725`) and
       `it('a project that resolves no typescript is answered by eess-ts its own')`: both reported
       5.9.2, ts-morph's, before the fix. Sabotaged by hand once (the checker always eess-ts's own):
@@ -221,12 +226,12 @@ whole API. The rule that should confine the raw API cannot see a `require`:
       are of `native-checker.ts` and `native-view.ts`, which this change edits, and one temporary
       folder's name. The four dogfood rule files' `--format json` reports are the same (they read no
       type).
-- [x] The recorded cases: `node native/conformance/replay/ts-host-cases.mjs packages/ts` 366 of 367
-      identical, the one above different (60 s); `node native/conformance/replay/ts-rule-files.mjs`
+- [x] The recorded cases: `node native/conformance/replay/ts-host-cases.mjs packages/ts`, before the
+      pin 366 of 367 identical and the one above different (60 s); with the pin, 366 identical, 6
+      decided (`bug 0725` 1, `finding 6086` 5), 10 known, 0 different (25 s); `node native/conformance/replay/ts-rule-files.mjs`
       no difference (1,469 compared, 488 s of runs). Nothing under `native/` changed, so the
       eess-ts-native tests (whose checker is stock's ts-morph) were not run.
 - [ ] `npm run validate`: validation-owed, after the types half is decided.
 
-Deferred: the types half (A, B, or neither) → this record, by the owner's decision on the
-measurement above; the confining rule →
+Deferred: the types half → [bug 0732](./0732-eess-ts-installs-ts-morph-for-its-types.md); the confining rule →
 [bug 0731](./0731-the-raw-typescript-rule-cannot-see-a-typescript-loaded-by-require.md).

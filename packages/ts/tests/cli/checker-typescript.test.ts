@@ -92,7 +92,7 @@ afterEach(() => {
 })
 
 describe("the checker reads with the project's own TypeScript (bug 0725)", () => {
-  it("a type read is answered by the typescript package the rule's project resolves", () => {
+  it('a type read is answered by the typescript package the project of the rule resolves', () => {
     const dir = project('readable')
     const lines = checkers(dir)
     expect(lines).toHaveLength(1)
