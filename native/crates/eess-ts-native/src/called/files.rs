@@ -298,8 +298,8 @@ impl Offsets {
 }
 
 /// The files one handle keeps for the calls about their nodes, by the host's realm and number of
-/// each, with the version kept, trimmed by weight as a link's projects are (finding 4164). A later
-/// version replaces the one kept, which the kernel's map trims by a whole walk (bug 0718).
+/// each, with the version kept, trimmed by weight as a link's projects are (finding 4164). Another
+/// version sent replaces the one kept, which the kernel's map trims by a whole walk (bug 0718).
 pub struct HeldFiles {
     files: BoundedMap<Versioned>,
     parses: Arc<AtomicUsize>,
@@ -354,7 +354,7 @@ impl Named {
 }
 
 impl HeldFiles {
-    /// Keeps the file each node of `args` names and sends (`{"$node": {"held", "text"}}`), a later
+    /// Keeps the file each node of `args` names and sends (`{"$node": {"held", "text"}}`), another
     /// version replacing the one kept; answers `{"realm", "id", "version"}` of each file a node
     /// names that this handle does not keep and the node does not send (`heldMissing`).
     pub fn receive(&mut self, args: &[Value]) -> Result<Vec<Value>, String> {
@@ -638,6 +638,23 @@ mod tests {
         assert_eq!(files.trim(cap), 1);
         assert_eq!(files.receive(&[sent(1, 1, None)]).unwrap().len(), 1);
         assert!(files.receive(&[sent(2, 2, None)]).unwrap().is_empty());
+    }
+
+    /// Bug 0718: an older version sent after a later one in one call replaces it and arrived with
+    /// that call, so the trim after it keeps it; before, it took back its first arrival and could go.
+    #[test]
+    fn a_version_sent_again_after_a_later_one_is_kept_by_the_next_trim() {
+        let mut files = HeldFiles::default();
+        files.receive(&[sent(1, 1, Some(TEXT))]).unwrap();
+        files.receive(&[sent(2, 1, Some(TEXT))]).unwrap();
+        let cap = weight_of("/m/1.ts".len(), TEXT.len());
+        assert_eq!(files.trim(cap), 0, "both arrived");
+        files
+            .receive(&[sent(1, 2, Some("const a = 1\n")), sent(1, 1, Some(TEXT))])
+            .unwrap();
+        assert_eq!(files.trim(cap), 1, "file 2 goes");
+        assert!(files.receive(&[sent(1, 1, None)]).unwrap().is_empty());
+        assert_eq!(files.receive(&[sent(2, 1, None)]).unwrap().len(), 1);
     }
 
     /// Bug 0703: each reading of a file's version is made once for a handle, however many calls

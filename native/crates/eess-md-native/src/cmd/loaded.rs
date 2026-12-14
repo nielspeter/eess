@@ -412,7 +412,7 @@ fn request_texts(request: &Value) -> Result<Option<HashMap<String, String>>, Str
 }
 
 /// The parses a link keeps of the texts its requests read, by the text's hash (bug 0701): each is
-/// read, or kept where none of its text is kept yet; none is removed or replaced but by
+/// read, or kept where none of its text is kept yet; none is replaced, and none removed but by
 /// [`KeptParses::trim`]. The kernel's [`BoundedMap`] holds that by its type (bug 0718), and its
 /// trim skips the walk that would remove nothing.
 pub struct KeptParses(BoundedMap<Parsed>);
