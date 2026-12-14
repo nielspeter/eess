@@ -1,5 +1,28 @@
 # @nielspeter/eess
 
+## 1.0.2
+
+### Patch Changes
+
+- c2f904d: eess's exported formatters (`formatViolations`, `formatViolationsPlain`, `formatViolationsJson`,
+  `formatViolationsGitHub`) cost less than half of what they cost on 1.0.1 (over 100 findings,
+  `formatViolationsJson` from about 510 µs to about 120 µs, bug 0710): the engine reads the findings once,
+  straight from the request, writes the JSON report as it makes it, and hands the report back beside its
+  answer line rather than escaped into it. Every report is the same.
+- c2f904d: A predicate's `test()` asked of an element eess-md cannot name (an element of a document's own lists,
+  such as `doc.sections`, or one whose selection holds another just like it) is refused, as in 1.0.0, and
+  the refusal now says what to write instead: put the predicate in a rule over the elements meant, on
+  a builder that judges it (`<builder>(c).that().satisfy(p)`, such as `sections(c)` for a section), or
+  ask `test()` of an element that builder's `select()` returned (bug 0696). `Predicate.test()`'s doc
+  says a dialect may refuse an element it cannot name, and that its own docs say which. The 1.0 migration page names
+  both, and files a change 1.0.0 left unnamed: in a document that opens with a byte order mark, every
+  offset of `doc.root`'s nodes counts the mark, one more than 0.22's (bug 0697).
+- Updated dependencies [c2f904d]
+- Updated dependencies [c2f904d]
+- Updated dependencies [c2f904d]
+- Updated dependencies [c2f904d]
+  - @nielspeter/eess-binding@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes

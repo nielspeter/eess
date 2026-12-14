@@ -1,5 +1,26 @@
 # @nielspeter/eess-binding
 
+## 1.0.2
+
+### Patch Changes
+
+- c2f904d: eess's exported formatters (`formatViolations`, `formatViolationsPlain`, `formatViolationsJson`,
+  `formatViolationsGitHub`) cost less than half of what they cost on 1.0.1 (over 100 findings,
+  `formatViolationsJson` from about 510 µs to about 120 µs, bug 0710): the engine reads the findings once,
+  straight from the request, writes the JSON report as it makes it, and hands the report back beside its
+  answer line rather than escaped into it. Every report is the same.
+- c2f904d: `resolveLink` on a link whose fragment reaches a Markdown file outside the corpus no longer reads and
+  parses that file at every call (up to 5 ms a call on 1.0.1, bug 0712): the engine keeps its reading
+  while the file stays as it was (its length, times of modification and of change, inode and device),
+  and reads it again when it changes, even when an edit puts its time of modification back. The answer still follows the file, as in 1.0.0 and 1.0.1.
+- c2f904d: A call about one node the caller holds (`getElementName`, `createViolation`, `cyclomaticComplexity`,
+  `linesOfCode`, `buildFingerprint`) no longer sends the node's whole file with it, and the engine no
+  longer parses and walks that file again on every call (bug 0703). The file's text crosses once per
+  engine handle and version of its text, and the engine keeps what it reads of it, bounded by weight;
+  a file edited or moved in memory is sent again, and a handle that let a file go asks for it again. A call
+  costs what its node does, flat in its file's size. Answers do not change. `extractCallbacks` still
+  sends its file with every call.
+
 ## 1.0.1
 
 ### Patch Changes
