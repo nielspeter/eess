@@ -28,7 +28,7 @@ Both pass the whole process environment as the call's own argument:
 `kernelCall('isCI', [environmentVariables()])` and the same for `detectFormat`
 (`packages/core/src/environment.ts:14`, `:26`). The engine reads two variables of it, `CI` and
 `GITHUB_ACTIONS` (`native/crates/eess-kernel-native/src/report.rs:65`). The request's own envelope
-already carries only the variables the engine reads (`envOf`, `packages/core/src/native-seam.ts:643`,
+already carries only the variables the engine reads (`envOf`, `packages/core/src/native-seam.ts:653`,
 finding 4545), each read as the request is made (finding 5958).
 
 ## Fix

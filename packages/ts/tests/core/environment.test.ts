@@ -51,9 +51,13 @@ describe('isCI', () => {
 
 describe('what isCI and detectFormat send (bug 0704)', () => {
   const UNREAD = 'EESS_TEST_UNREAD_0704'
+  const before = { CI: process.env['CI'], GITHUB_ACTIONS: process.env['GITHUB_ACTIONS'] }
   afterEach(() => {
     delete process.env[UNREAD]
-    delete process.env['CI']
+    for (const [name, value] of Object.entries(before)) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
   })
 
   it('a variable the engine does not read is not sent, however large', () => {

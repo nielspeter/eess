@@ -2141,12 +2141,6 @@ interface OutsideViews {
   views: Views
   unviewed: Map<string, object>
   listed: Map<string, object>
-  /**
-   * The project's files as the engine first listed them: a project is listed once, as ts-morph read
-   * it once, until `resetProjectCache()` (bug 0705: listed again, each call read the whole project,
-   * whose read is not kept, finding 6026).
-   */
-  paths?: readonly string[]
 }
 /** How many files' views one request outside a rule asks for. */
 const OUTSIDE_BATCH = 64
@@ -2168,8 +2162,7 @@ export function nativeProjectFiles(
       `getSourceFiles() of ${'tsconfig' in project ? `project(${project.tsconfig})` : `workspace(${project.tsconfigs.join(', ')})`}: ${why}`,
     )
   }
-  const paths = (held.paths ??=
-    views.native?.files(project, refuse) ?? refuse('the engine is not asked here'))
+  const paths = views.native?.files(project, refuse) ?? refuse('the engine is not asked here')
   // What the handle was already sent for a rule's functions is not asked again.
   const sent = viewsOf(nativeHandle())
   for (const path of paths) views.takeFrom(sent, path)

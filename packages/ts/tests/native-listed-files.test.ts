@@ -13,7 +13,6 @@ import { project } from '../src/index.js'
 import { resetProjectCache } from '../src/core/project.js'
 import { Views } from '../src/native-view.js'
 import type { SourceFile } from 'ts-morph'
-import { sentDuring } from './support/sent-to-engine.js'
 
 // A directive in a namespace inside a function: a form the engine's walk does not rebuild, so the
 // engine sends no view of the file (as in `native-unbuilt-view.test.ts`).
@@ -73,31 +72,5 @@ describe("a project's files, listed outside any rule (finding 6149)", () => {
     const again = p.getSourceFiles()
     expect(at(again, '/src/a.ts')).toBe(a)
     expect(at(again, '/src/n.ts')).toBe(n)
-  })
-})
-
-describe("a project's files are listed once, as ts-morph read a project once (bug 0705)", () => {
-  /** The requests of `run` that ask for a project's files. */
-  const listings = (run: () => void): number =>
-    sentDuring(run).filter((r) => r.includes('"projectFiles"')).length
-
-  it('a second getSourceFiles() of one project asks the engine for no listing', () => {
-    const p = project(join(dir, 'tsconfig.json'))
-    expect(listings(() => p.getSourceFiles())).toBe(1)
-    expect(listings(() => p.getSourceFiles())).toBe(0)
-  })
-
-  it('a file added after project() is listed after resetProjectCache(), not before', () => {
-    const added = join(dir, 'src/added.ts')
-    const p = project(join(dir, 'tsconfig.json'))
-    const before = p.getSourceFiles().length
-    writeFileSync(added, 'export const added = 1\n')
-    try {
-      expect(p.getSourceFiles()).toHaveLength(before)
-      resetProjectCache()
-      expect(project(join(dir, 'tsconfig.json')).getSourceFiles()).toHaveLength(before + 1)
-    } finally {
-      rmSync(added)
-    }
   })
 })
