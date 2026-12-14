@@ -800,7 +800,11 @@
             "op": { "const": "call" },
             "function": { "enum": ["formatViolations", "formatViolationsPlain", "formatViolationsJson", "formatViolationsGitHub", "generateCodeFrame", "parseExclusionComments", "isExcludedByComment", "withBaseline", "Baseline.isKnown", "Baseline.filterNew", "generateBaseline", "diffAware", "DiffFilter.filterToChanged", "discoverIdentityRoot", "toPortablePath", "normalizeIdentityText", "discoverNamedRepository", "portableTokens", "severityFor", "subjectOf", "portableSubjectOf", "isEmitterFinding", "dedupeConfigFindings", "globTextFault", "repoRelativeCorrection", "viewsFor", "assertionAdviceFor", "undecidedViolations", "refuseUndecided", "mergeCollectResults", "withSourceEmpty", "noReceiptViolation", "sourceEmptyViolation", "passWithoutEvidenceViolation", "contradictoryEvidenceViolation", "membership", "partition", "matchSelections", "UNSUPPRESSABLE", "DECLARE_INSTEAD"] },
             "args": { "type": "array" },
-            "stdoutIsTerminal": { "type": "boolean" }
+            "stdoutIsTerminal": { "type": "boolean" },
+            "beside": {
+              "description": "A formatter's report is handed beside the answer line rather than in it (bug 0710), as a terminal's writes are: the line `{\"value\": {\"beside\": <its length in UTF-16 code units>}}`, its line break, then the report as it is. Read by `formatViolations`, `formatViolationsPlain`, `formatViolationsJson` and `formatViolationsGitHub`; no other function's answer changes.",
+              "type": "boolean"
+            }
           }
         }
       ]

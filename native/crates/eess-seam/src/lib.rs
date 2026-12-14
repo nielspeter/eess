@@ -818,6 +818,10 @@ impl Kept {
         if let Some((envelope, receipt)) = kernel::plain_terminal(request) {
             return self.answer(envelope, false, Some(receipt), host);
         }
+        // A formatter's call of plain findings: its findings read straight (bug 0710).
+        if let Some((envelope, read)) = kernel::plain_formatter_call(request) {
+            return self.answer(envelope, false, Some(read), host);
+        }
         match Kept::read(request) {
             Read::Answered(answer) => answer,
             Read::Envelope(envelope, carried) => self.answer(envelope, carried, None, host),
@@ -1080,6 +1084,71 @@ mod tests {
 
     fn parsed(answer: &str) -> Value {
         serde_json::from_str(answer).expect("an answer is JSON")
+    }
+
+    /// Bug 0710: a formatter's call whose findings are plain is read with them read straight
+    /// ([`kernel::plain_formatter_call`]), and answers, whole, as the same request read as a value:
+    /// each formatter, a list and a receipt, each argument it reads, its answer beside the line or in
+    /// it, framed or not; a request it cannot read is read as a value and refused as before.
+    #[test]
+    fn a_formatter_call_read_straight_answers_as_read_as_a_value() {
+        let findings = [
+            r#"{"rule":"r","element":"e","file":"src/a.ts","line":3,"message":"m"}"#,
+            r#"{"rule":"r","element":"e","file":"","line":0,"message":"no place"}"#,
+            r#"{"rule":"r2","ruleId":"x/y","element":"é😀","file":"/abs/b.ts","line":7,"message":"m \"q\"","because":"b","suggestion":"s","docs":"d","codeFrame":"  1 | a","severity":"warn","relatedFiles":["c.ts"],"measured":2.5,"measuredUnit":"lines","identity":"i"}"#,
+        ]
+        .join(",");
+        let request = |function: &str, args: &str, tail: &str| {
+            format!(
+                r#"{{"version":"eess-plan/1","dialect":"eess","cwd":"/","env":{{}},"stdoutIsTerminal":false,{tail}"op":"call","function":"{function}","args":{args}}}"#
+            )
+        };
+        let list = format!("[{findings}]");
+        let receipt = format!(r#"{{"violations":[{findings}],"evidence":{{"examined":3}}}}"#);
+        let mut read = Vec::new();
+        for function in [
+            "formatViolations",
+            "formatViolationsPlain",
+            "formatViolationsJson",
+            "formatViolationsGitHub",
+        ] {
+            for first in [&list, &receipt] {
+                for rest in [
+                    "",
+                    r#","why""#,
+                    r#","why",{"cwd":"/abs","codeFrames":false}"#,
+                    r#",null,[{"rule":"r","subjects":2,"edges":1}]"#,
+                    r#","warning""#,
+                ] {
+                    for tail in ["", r#""beside":true,"#, r#""framed":true,"beside":true,"#] {
+                        read.push(request(function, &format!("[{first}{rest}]"), tail));
+                    }
+                }
+            }
+        }
+        for request in &read {
+            assert!(
+                kernel::plain_formatter_call(request).is_some(),
+                "not read straight: {request}"
+            );
+        }
+        let refused = [
+            request("formatViolationsPlain", r#"[{"violations":3}]"#, ""),
+            request("formatViolationsPlain", "[null]", ""),
+            request("formatViolationsPlain", r#"[{"no":1}]"#, ""),
+            request("formatViolationsPlain", r#"[[{"rule":1}]]"#, ""),
+            request("formatViolationsPlain", "[]", ""),
+        ];
+        for request in read.iter().chain(&refused) {
+            let straight = Kept::default().dispatch(request, None);
+            let as_value = match Kept::read(request) {
+                Read::Envelope(envelope, carried) => {
+                    Kept::default().answer(envelope, carried, None, None)
+                }
+                Read::Answered(answer) => answer,
+            };
+            assert_eq!(straight, as_value, "{request}");
+        }
     }
 
     #[test]

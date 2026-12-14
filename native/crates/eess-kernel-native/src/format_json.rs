@@ -130,12 +130,14 @@ pub fn format_shown_json(
         .iter()
         .map(|c| suppression_json(c, writer))
         .collect::<Result<Vec<_>, _>>()?;
-    // A finding the kernel holds is its value, its members the host holds written there; a row is
-    // written from its columns.
+    // A finding whose members the host wrote is its value, those members written there; any other
+    // is written as it is read, as a row is from its columns, with no value made of it first (bug
+    // 0710: a value of each finding was most of the report's time).
     let found = shown
         .iter()
         .map(|v| {
             v.found()
+                .filter(|v| v.written.is_some())
                 .map(|v| json_violation_with(v, writer))
                 .transpose()
         })
@@ -203,8 +205,9 @@ impl Serialize for Findings<'_, '_> {
     }
 }
 
-/// A row's object, as [`json_violation`] writes a finding's: all fourteen report fields, absent
-/// ones `null`, the rule's stamps where the row has none.
+/// A row's object, or a finding's whose members the host did not write, as [`json_violation`]
+/// writes a finding's: all fourteen report fields, absent ones `null`, the rule's stamps where the
+/// row has none.
 struct Row<'v>(Shown<'v>);
 
 impl Serialize for Row<'_> {
@@ -233,5 +236,70 @@ impl Serialize for Row<'_> {
         map.serialize_entry("measured", &v.measured().map(js::json_number))?;
         map.serialize_entry("relatedFiles", &v.related_files())?;
         map.end()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Row, json_violation};
+    use crate::js;
+    use crate::rows::Shown;
+    use crate::violation::{Severity, Violation};
+
+    /// Bug 0710: a finding whose members the host did not write is written as [`Row`] writes it,
+    /// with no value made of it first; the text is [`json_violation`]'s, whole, for each shape of
+    /// finding the report writes.
+    #[test]
+    fn a_plain_finding_is_written_as_its_value_is() {
+        let plain = Violation {
+            rule: "r".into(),
+            element: "e".into(),
+            file: "src/a.ts".into(),
+            line: 3,
+            message: "m \"quoted\" \u{1F600}".into(),
+            ..Violation::default()
+        };
+        let findings = [
+            plain.clone(),
+            Violation {
+                file: String::new(),
+                line: 0,
+                ..plain.clone()
+            },
+            Violation {
+                rule_id: Some("x/y".into()),
+                because: Some("b".into()),
+                suggestion: Some("s".into()),
+                docs: Some("d".into()),
+                code_frame: Some("  1 | a\n> 2 | b".into()),
+                severity: Some(Severity::Warn),
+                related_files: Some(vec!["b.ts".into(), "c.ts".into()]),
+                ..plain.clone()
+            },
+            Violation {
+                measured: Some(2.5),
+                ..plain.clone()
+            },
+            Violation {
+                measured: Some(7.0),
+                ..plain.clone()
+            },
+            Violation {
+                measured: Some(f64::NAN),
+                ..plain.clone()
+            },
+            Violation {
+                bypass_filters: true,
+                related_files: Some(Vec::new()),
+                ..plain
+            },
+        ];
+        for v in &findings {
+            assert_eq!(
+                js::json_pretty_of(&Row(Shown::Found(v))),
+                js::json_pretty_of(&json_violation(v)),
+                "{v:?}"
+            );
+        }
     }
 }

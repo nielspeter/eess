@@ -71,12 +71,19 @@ impl CollectResult {
     /// receipt is not one, or one of its findings bypasses the filters (which the terminal reads as
     /// the host wrote it): such a request is read as any is.
     pub fn in_request(text: &str) -> Option<(serde_json::Map<String, serde_json::Value>, Self)> {
-        let read: WithReceipt = serde_json::from_str(text).ok()?;
-        let receipt = read.receipt?.receipt().ok()?;
+        let read: WithOne<Received> = serde_json::from_str(text).ok()?;
+        let receipt = read.one?.receipt().ok()?;
         if receipt.violations.iter().any(|v| v.bypass_filters) {
             return None;
         }
         Some((read.members, receipt))
+    }
+    /// A list of findings read from `list` where it lies, as a receipt's are read (bug 0710: a
+    /// formatter wrapped the list in a receipt first, which copied it whole).
+    pub fn violations_of_json(
+        list: &serde_json::Value,
+    ) -> Result<Vec<Violation>, serde_json::Error> {
+        Vec::<Violation>::deserialize(list)
     }
     /// A hand-assembled array: no receipt.
     pub fn bare(violations: Vec<Violation>) -> Self {
@@ -215,10 +222,24 @@ pub fn columns_answered(text: &str) -> Result<Columns<'_>, String> {
     answer.columns.checked()
 }
 
-/// A request read by [`CollectResult::in_request`]: its members but `receipt`, and its receipt.
-struct WithReceipt<'a> {
+/// A request read with its member [`OneMember::KEY`] read as `T` and every other as a value
+/// ([`CollectResult::in_request`]: its receipt; [`in_formatter_call`]: its arguments).
+struct WithOne<T> {
     members: serde_json::Map<String, serde_json::Value>,
-    receipt: Option<Received<'a>>,
+    one: Option<T>,
+}
+
+/// The member of a request [`WithOne`] reads as its own type.
+trait OneMember {
+    const KEY: &'static str;
+}
+
+impl OneMember for Received<'_> {
+    const KEY: &'static str = "receipt";
+}
+
+impl OneMember for Args {
+    const KEY: &'static str = "args";
 }
 
 /// A receipt as a host hands one: its findings as objects (`violations`), each read as a
@@ -589,28 +610,31 @@ impl<'de, T: Deserialize<'de>> Deserialize<'de> for Column<T> {
     }
 }
 
-impl<'de> Deserialize<'de> for WithReceipt<'de> {
+impl<'de, T: Deserialize<'de> + OneMember> Deserialize<'de> for WithOne<T> {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        struct Members;
-        impl<'de> serde::de::Visitor<'de> for Members {
-            type Value = WithReceipt<'de>;
+        struct Members<T>(std::marker::PhantomData<T>);
+        impl<'de, T: Deserialize<'de> + OneMember> serde::de::Visitor<'de> for Members<T> {
+            type Value = WithOne<T>;
             fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
                 f.write_str("a request")
             }
             fn visit_map<A: serde::de::MapAccess<'de>>(
                 self,
                 mut members: A,
-            ) -> Result<WithReceipt<'de>, A::Error> {
-                let mut read = WithReceipt {
+            ) -> Result<WithOne<T>, A::Error> {
+                let mut read = WithOne {
                     members: serde_json::Map::new(),
-                    receipt: None,
+                    one: None,
                 };
                 while let Some(key) = members.next_key::<String>()? {
-                    if key == "receipt" {
-                        if read.receipt.is_some() {
-                            return Err(serde::de::Error::custom("a request with two receipts"));
+                    if key == T::KEY {
+                        if read.one.is_some() {
+                            return Err(serde::de::Error::custom(format!(
+                                "a request with two {}",
+                                T::KEY
+                            )));
                         }
-                        read.receipt = Some(members.next_value()?);
+                        read.one = Some(members.next_value()?);
                     } else {
                         // As `serde_json`'s own reading of an object: a key given twice keeps its
                         // place and takes its last value.
@@ -621,7 +645,106 @@ impl<'de> Deserialize<'de> for WithReceipt<'de> {
                 Ok(read)
             }
         }
-        d.deserialize_map(Members)
+        d.deserialize_map(Members(std::marker::PhantomData))
+    }
+}
+
+/// A formatter's call read with the findings it is handed read straight into [`Violation`]s (bug
+/// 0710: read into `Value`s first, then into findings, they were most of the call's time): the
+/// request's members, its `args` with the first written in place of what was read of it (`null` for
+/// a list; a receipt's other members, `evidence` among them, as values), and the findings. `None`
+/// where `text` is not such a request, or one of its findings does not read as one: such a request
+/// is read as any is.
+pub fn in_formatter_call(
+    text: &str,
+) -> Option<(serde_json::Map<String, serde_json::Value>, Vec<Violation>)> {
+    let read: WithOne<Args> = serde_json::from_str(text).ok()?;
+    let Args(first, mut rest) = read.one?;
+    let (violations, place) = match first {
+        Handed::List(list) => (list, serde_json::Value::Null),
+        Handed::Receipt(list, members) => (list, serde_json::Value::Object(members)),
+    };
+    rest.insert(0, place);
+    let mut members = read.members;
+    members.insert("args".to_string(), serde_json::Value::Array(rest));
+    Some((members, violations))
+}
+
+/// What a formatter is handed: a list of findings, or a receipt's findings and its other members.
+enum Handed {
+    List(Vec<Violation>),
+    Receipt(Vec<Violation>, serde_json::Map<String, serde_json::Value>),
+}
+
+impl<'de> Deserialize<'de> for Handed {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Read;
+        impl<'de> serde::de::Visitor<'de> for Read {
+            type Value = Handed;
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("a list of findings or a receipt")
+            }
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                mut items: A,
+            ) -> Result<Handed, A::Error> {
+                let mut list = Vec::new();
+                while let Some(v) = items.next_element::<Violation>()? {
+                    list.push(v);
+                }
+                Ok(Handed::List(list))
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut members: A,
+            ) -> Result<Handed, A::Error> {
+                let (mut list, mut rest) = (None, serde_json::Map::new());
+                while let Some(key) = members.next_key::<String>()? {
+                    if key == "violations" {
+                        if list.is_some() {
+                            return Err(serde::de::Error::custom("a receipt with two lists"));
+                        }
+                        list = Some(members.next_value::<Vec<Violation>>()?);
+                    } else {
+                        let value = members.next_value()?;
+                        rest.insert(key, value);
+                    }
+                }
+                let list =
+                    list.ok_or_else(|| serde::de::Error::custom("a receipt with no list"))?;
+                Ok(Handed::Receipt(list, rest))
+            }
+        }
+        d.deserialize_any(Read)
+    }
+}
+
+/// A call's arguments: the first [`Handed`], the rest as values.
+struct Args(Handed, Vec<serde_json::Value>);
+
+impl<'de> Deserialize<'de> for Args {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Read;
+        impl<'de> serde::de::Visitor<'de> for Read {
+            type Value = Args;
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("a call's arguments")
+            }
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                mut items: A,
+            ) -> Result<Args, A::Error> {
+                let first = items
+                    .next_element::<Handed>()?
+                    .ok_or_else(|| serde::de::Error::custom("a call with no arguments"))?;
+                let mut rest = Vec::new();
+                while let Some(v) = items.next_element()? {
+                    rest.push(v);
+                }
+                Ok(Args(first, rest))
+            }
+        }
+        d.deserialize_seq(Read)
     }
 }
 
