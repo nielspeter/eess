@@ -1,6 +1,6 @@
 import type { Node, SyntaxKind } from 'ts-morph'
 import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
-import { nativeTsCall, nativeTsNumber, nodeArg } from '../native-call.js'
+import { nativeTsCallOn, nativeTsNumber } from '../native-call.js'
 
 /**
  * A function body's shape, as the duplicate-bodies smell compares bodies: each descendant's kind,
@@ -18,7 +18,7 @@ export interface Fingerprint {
 /** The fingerprint of `body` (`body.getDescendants()`, as the engine walks it). */
 export function buildFingerprint(body: Node): Fingerprint {
   return nativeCalled('buildFingerprint', '@nielspeter/eess-ts', nativePassed([body]), () => {
-    const v: unknown = nativeTsCall('buildFingerprint', [nodeArg(body)])
+    const v: unknown = nativeTsCallOn('buildFingerprint', body)
     const field = (k: string): unknown[] => {
       const f: unknown = typeof v === 'object' && v !== null ? Reflect.get(v, k) : undefined
       return Array.isArray(f) ? f : []

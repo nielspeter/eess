@@ -227,10 +227,52 @@ pub fn element_name(
 ) -> Result<String, String> {
     with_tree(path, source, |nodes| {
         let id = find(nodes, kind, start, end)?;
-        Ok(node_name(nodes, id, source)
-            .or_else(|| enclosing_scope_name(nodes, id, source))
-            .unwrap_or_else(|| kind.to_string()))
+        Ok(element_name_of(nodes, id, source, kind))
     })
+}
+
+/// `getElementName` of the node `id` of `kind`: its own name, else the scope's around it, else
+/// its kind.
+fn element_name_of(nodes: &AstNodes, id: NodeId, source: &str, kind: &str) -> String {
+    node_name(nodes, id, source)
+        .or_else(|| enclosing_scope_name(nodes, id, source))
+        .unwrap_or_else(|| kind.to_string())
+}
+
+/// What [`element_name`] names each node of one kind in a file, read in one parse for every node
+/// of that kind a caller names (bug 0703): by each node's end, its start and its name, in the
+/// tree's order.
+pub type NameTable = std::collections::HashMap<u32, Vec<(u32, String)>>;
+
+/// The [`NameTable`] of the nodes of `kind` in the file.
+pub fn name_table(path: &str, source: &str, kind: &str) -> NameTable {
+    let named = with_tree(path, source, |nodes| {
+        let mut table = NameTable::new();
+        for n in nodes.iter() {
+            if ts_kind(nodes, n.id()) == Some(kind) {
+                let span = n.kind().span();
+                let name = element_name_of(nodes, n.id(), source, kind);
+                table.entry(span.end).or_default().push((span.start, name));
+            }
+        }
+        Ok::<_, String>(table)
+    });
+    named.unwrap_or_default()
+}
+
+/// [`element_name`] of the node of the table's kind at `start..end`, read off its [`NameTable`]:
+/// the node [`find`] finds (the least start at or after `start` of those ending at `end`, the first
+/// of them in the tree), its name.
+pub fn name_in(table: &NameTable, kind: &str, start: u32, end: u32) -> Result<String, String> {
+    table
+        .get(&end)
+        .and_then(|at| {
+            at.iter()
+                .filter(|(s, _)| *s >= start)
+                .min_by_key(|(s, _)| *s)
+                .map(|(_, name)| name.clone())
+        })
+        .ok_or_else(|| format!("no {kind} at {start}..{end} in the native tree"))
 }
 
 /// `throughWrappers`: an expression with its parentheses and type wrappers taken off.

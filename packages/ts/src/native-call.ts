@@ -6,9 +6,15 @@
  * written here; what it throws is thrown as eess-ts threw it; what the engine cannot answer is
  * declined by name (ADR-025 clause 5).
  */
+import { randomUUID } from 'node:crypto'
 import type { Node, SyntaxKind } from 'ts-morph'
 import { isNativeView, viewNodeAt } from './native-view.js'
-import { nativeAskRead, nativeThrownOf } from '@nielspeter/eess/internal'
+import {
+  NativeHostError,
+  nativeAskRead,
+  nativeHandle,
+  nativeThrownOf,
+} from '@nielspeter/eess/internal'
 
 const DIALECT = 'eess-ts'
 
@@ -84,6 +90,84 @@ export function nodeArg(node: NodeLike): Record<string, unknown> {
     },
   }
 }
+
+/**
+ * `fn(node, ...rest)` answered by the engine, `node`'s file named by the version of its text the
+ * handle keeps (bug 0703): its text crosses the first time this handle is asked about that version
+ * of the file object, and only its number and version after, so a call costs what its node does,
+ * not what its file does, and the engine reads the file once a version. A handle that does not keep
+ * the version (one cleared, or one that let it go under its bound) answers `heldMissing`, and the
+ * text is sent again. A new version is named when the file object's text changes (an edit in
+ * memory). A text holding half of a surrogate pair alone, which cannot cross beside the request,
+ * is sent inside it with every call, as {@link nodeArg} sends it.
+ */
+export function nativeTsCallOn(fn: string, node: NodeLike, rest: readonly unknown[] = []): unknown {
+  const sf = node.getSourceFile()
+  const text = sf.getFullText()
+  let held = heldVersions.get(sf)
+  // Read once a version: whether the text is well formed is a walk of it.
+  if (held === undefined || held.text !== text) {
+    held = {
+      id: held?.id ?? nextHeldId++,
+      version: (held?.version ?? 0) + 1,
+      text,
+      wellFormed: wellFormed(text),
+      keptBy: new WeakSet(),
+    }
+    heldVersions.set(sf, held)
+  }
+  if (!held.wellFormed) return nativeTsCall(fn, [nodeArg(node), ...rest])
+  const { id, version, keptBy } = held
+  const $node = {
+    file: sf.getFilePath(),
+    held: { realm: HELD_REALM, id, version },
+    kind: node.getKindName(),
+    start: node.getStart(),
+    end: node.getEnd(),
+  }
+  const ask = (send: boolean): Record<string, unknown> =>
+    nativeAskRead(
+      DIALECT,
+      `${fn}()`,
+      {
+        op: 'call',
+        function: fn,
+        args: [send ? { $node: { ...$node, text: { $text: 0 } } } : { $node }, ...rest],
+      },
+      undefined,
+      send ? [text] : [],
+    )
+  const handle = nativeHandle()
+  let line = ask(!keptBy.has(handle))
+  if (Array.isArray(line['heldMissing'])) {
+    line = ask(true)
+    // The handle keeps what the request it answers sent: missing again is a defect, never a value.
+    if (Array.isArray(line['heldMissing']))
+      throw new NativeHostError(
+        `the engine was sent ${sf.getFilePath()} for ${fn}() and answered that it does not keep it`,
+      )
+  }
+  keptBy.add(handle)
+  const threw: unknown = line['threw']
+  if (typeof threw === 'object' && threw !== null) throw thrownOf(threw)
+  return line['value']
+}
+
+/**
+ * Each ts-morph source file object's number, the version of its text the engine is named, that
+ * text, whether it is well formed, and the handles sent that version (bug 0703): kept with the file object, as eess-ts keeps a
+ * file's answers ({@link askedOfFile}).
+ */
+const heldVersions = new WeakMap<
+  object,
+  { id: number; version: number; text: string; wellFormed: boolean; keptBy: WeakSet<object> }
+>()
+let nextHeldId = 1
+/**
+ * This module's realm: the files it numbers are named with it, as two copies of eess-ts in one
+ * process share the library's handles and each numbers its own files from one.
+ */
+const HELD_REALM = randomUUID()
 
 /**
  * What a function the engine answered threw, or a rule it judged (finding 5513), as eess-ts threw it:

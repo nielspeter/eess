@@ -21,7 +21,7 @@ use super::{Called, models::source_file};
 /// `forEachChildVisits(sourceFile)`: one `1` or `0` a node of the file's walk.
 pub(super) fn for_each_child_visits(args: &[Value]) -> Result<Called, String> {
     let held = source_file("forEachChildVisits", args, 0)?;
-    let tree = crate::ts_kinds::file_tree(&held.file, &held.text)?;
+    let tree = crate::ts_kinds::file_tree(&held.file.path, &held.file.text)?;
     Ok(Called::Value(json!(visits(&tree)), String::new()))
 }
 
@@ -168,10 +168,10 @@ pub(super) fn type_only_imports(args: &[Value]) -> Result<Called, String> {
         imports.visit_program(program);
         Ok(imports.0)
     })?;
-    let at = crate::host_view::Utf16At::of(&held.text);
+    let at = crate::host_view::Utf16At::of(&held.file.text);
     let utf16 = |b: u32| {
         at.at(b)
-            .ok_or_else(|| format!("{}: an offset past its text", held.file))
+            .ok_or_else(|| format!("{}: an offset past its text", held.file.path))
     };
     let mut out = Vec::with_capacity(found.len());
     for (start, end, type_only) in found {

@@ -11,6 +11,7 @@ mod disk_sets;
 mod elements;
 mod env_read;
 mod faulted;
+mod held_files;
 mod host_callback;
 mod kernel;
 mod kernel_cases;

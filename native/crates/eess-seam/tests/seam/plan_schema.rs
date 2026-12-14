@@ -238,6 +238,30 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         Some(&loose),
         json!({ "plans": [{ "file": "a.rules.ts", "plan": [{ "id": "t/strict", "plan": strict_plan() }] }], "matchers": null }),
     ));
+    // eess-ts's calls about a node: its file sent with it, named by the version the handle keeps
+    // and sent once (bug 0703), and named without having been sent (`heldMissing`).
+    let text = "export function f() {}\n";
+    let node = |held: bool, text: Option<&str>| {
+        let mut n =
+            json!({ "file": "/m/a.ts", "kind": "FunctionDeclaration", "start": 0, "end": 22 });
+        if held {
+            n["held"] = json!({ "realm": "r", "id": 1, "version": 1 });
+        }
+        if let Some(text) = text {
+            n["text"] = json!(text);
+        }
+        json!({ "function": "getElementName", "args": [{ "$node": n }] })
+    };
+    requests.extend([
+        request("eess-ts", "call", Some(&loose), node(false, Some(text))),
+        request("eess-ts", "call", Some(&loose), node(true, Some(text))),
+        request("eess-ts", "call", Some(&loose), node(true, None)),
+    ]);
+    requests.push({
+        let mut missing = node(true, None);
+        missing["args"][0]["$node"]["held"]["id"] = json!(2);
+        request("eess-ts", "call", Some(&loose), missing)
+    });
     let answers = judge_and_check(&schema, &requests, &mut checked);
 
     // What the answers say, where the shape alone does not show it.
@@ -265,6 +289,18 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
             json!("eess-crossvalidate-native: the cases are not a list\n")
         ),
         "{not_a_list}"
+    );
+    let calls: Vec<Value> = (requests.len() - 4..requests.len())
+        .map(|i| serde_json::from_str(said(i)["stdout"].as_str().unwrap()).unwrap())
+        .collect();
+    assert_eq!(
+        calls,
+        [
+            json!({ "value": "f" }),
+            json!({ "value": "f" }),
+            json!({ "value": "f" }),
+            json!({ "heldMissing": [{ "realm": "r", "id": 2, "version": 1 }] })
+        ]
     );
     // The planted panics, and the handle that faulted (finding 4159).
     let panics = judge_and_check(
@@ -301,7 +337,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (15, 13, 3),
+        (19, 13, 3),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();

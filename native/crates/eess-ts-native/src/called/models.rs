@@ -27,15 +27,16 @@ fn parsed_with<T>(
     read: impl FnOnce(&oxc_ast::ast::Program, &[u32]) -> Result<T, String>,
 ) -> Result<T, String> {
     let allocator = oxc_allocator::Allocator::default();
-    let source_type = crate::reader::json::source_type(&held.file);
+    let source_type = crate::reader::json::source_type(&held.file.path);
     let parsed = if jsx && source_type.is_javascript() {
-        oxc_parser::Parser::new(&allocator, &held.text, source_type.with_jsx(true)).parse()
+        oxc_parser::Parser::new(&allocator, &held.file.text, source_type.with_jsx(true)).parse()
     } else {
-        crate::reader::json::parse(&allocator, &held.text, &held.file)
+        crate::reader::json::parse(&allocator, &held.file.text, &held.file.path)
     };
     let mut line_starts = vec![0u32];
     line_starts.extend(
-        held.text
+        held.file
+            .text
             .match_indices('\n')
             .filter_map(|(i, _)| u32::try_from(i + 1).ok()),
     );
@@ -93,19 +94,19 @@ pub(super) fn collect_functions(args: &[Value]) -> Result<Called, String> {
     let facts = parsed(&held, |program, line_starts| {
         Ok(crate::functions::collect(
             program,
-            &held.text,
+            &held.file.text,
             line_starts,
-            held.file.ends_with(".d.ts"),
+            held.file.path.ends_with(".d.ts"),
             &[],
         ))
     })?;
-    let utf16 = crate::host_view::utf16_offsets(&held.text);
+    let utf16 = crate::host_view::utf16_offsets(&held.file.text);
     let found = facts
         .iter()
         .filter(|f| (methods || !f.member) && (literals || !f.objlit))
         .map(|f| {
-            let marker = crate::host_view::function_element(&held.file, f);
-            crate::host_view::spanned_element(&held.file, &marker, &utf16, "")
+            let marker = crate::host_view::function_element(&held.file.path, f);
+            crate::host_view::spanned_element(&held.file.path, &marker, &utf16, "")
         })
         .collect::<Result<Vec<Value>, String>>()?;
     Ok(Called::Value(Value::Array(found), String::new()))
@@ -128,16 +129,16 @@ pub(super) fn collect_calls(args: &[Value]) -> Result<Called, String> {
         method: &'s str,
         args: Vec<Option<(String, String)>>,
     }
-    let utf16 = Utf16::of(&held.text);
+    let utf16 = Utf16::of(&held.file.text);
     let found: Vec<Entry<'_>> = facts
         .iter()
         .map(|call| Entry {
             kind: "CallExpression",
             start: utf16.at(call.start),
             end: utf16.at(call.end),
-            object: call.object(&held.text),
-            method: call.method(&held.text),
-            args: call.folded_args(&held.text),
+            object: call.object(&held.file.text),
+            method: call.method(&held.file.text),
+            args: call.folded_args(&held.file.text),
         })
         .collect();
     written(&found)
@@ -164,7 +165,7 @@ fn calls_of(held: &Held) -> Result<Vec<crate::calls::CallFact>, String> {
     }
     parsed(held, |program, _| {
         let mut calls = Calls {
-            source: &held.text,
+            source: &held.file.text,
             out: Vec::new(),
         };
         calls.visit_program(program);
@@ -209,7 +210,7 @@ pub(super) fn collect_calls_of_files(args: &[Value]) -> Result<Called, String> {
 /// A file's calls as [`collect_calls_of_files`] writes them: one flat JSON list.
 fn flat_calls(held: &Held, facts: &[crate::calls::CallFact]) -> Result<String, String> {
     use std::io::Write;
-    let utf16 = Utf16::of(&held.text);
+    let utf16 = Utf16::of(&held.file.text);
     let mut out: Vec<u8> = Vec::with_capacity(facts.len() * 40 + 2);
     let failed = |e: &dyn std::fmt::Display| e.to_string();
     out.push(b'[');
@@ -218,7 +219,7 @@ fn flat_calls(held: &Held, facts: &[crate::calls::CallFact]) -> Result<String, S
             out.push(b',');
         }
         write!(out, "{},{},", utf16.at(call.start), utf16.at(call.end)).map_err(|e| failed(&e))?;
-        call.write_flat(&mut out, &held.text)?;
+        call.write_flat(&mut out, &held.file.text)?;
     }
     out.push(b']');
     String::from_utf8(out).map_err(|e| e.to_string())
@@ -232,7 +233,7 @@ fn flat_calls(held: &Held, facts: &[crate::calls::CallFact]) -> Result<String, S
 pub(super) fn collect_jsx_elements(args: &[Value]) -> Result<Called, String> {
     let held = source_file("collectJsxElements", args, 0)?;
     let any_file = arg(args, 1)["anyFile"].as_bool() == Some(true);
-    if !any_file && !held.file.ends_with(".tsx") && !held.file.ends_with(".jsx") {
+    if !any_file && !held.file.path.ends_with(".tsx") && !held.file.path.ends_with(".jsx") {
         return Ok(Called::Value(json!([]), String::new()));
     }
     /// Each JSX element, in the order a pre-order walk meets it.
@@ -249,7 +250,7 @@ pub(super) fn collect_jsx_elements(args: &[Value]) -> Result<Called, String> {
     }
     let facts = parsed_with(&held, any_file, |program, _| {
         let mut jsx = Jsx {
-            source: &held.text,
+            source: &held.file.text,
             out: Vec::new(),
         };
         oxc_ast_visit::Visit::visit_program(&mut jsx, program);
@@ -266,7 +267,7 @@ pub(super) fn collect_jsx_elements(args: &[Value]) -> Result<Called, String> {
         attributes: &'f [(String, Option<String>)],
         children: bool,
     }
-    let utf16 = Utf16::of(&held.text);
+    let utf16 = Utf16::of(&held.file.text);
     let found: Vec<Entry<'_>> = facts
         .iter()
         .map(|e| Entry {
@@ -329,7 +330,7 @@ pub(super) fn function_values(args: &[Value]) -> Result<Called, String> {
         values.visit_program(program);
         Ok(values.out)
     })?;
-    let utf16 = crate::host_view::utf16_offsets(&held.text);
+    let utf16 = crate::host_view::utf16_offsets(&held.file.text);
     let at = |byte: u32| utf16.get(byte as usize).copied().unwrap_or_default();
     let list: Vec<Value> = found
         .iter()

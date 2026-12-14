@@ -114,6 +114,14 @@ pub const ENV_READ: &[&str] = &[
 /// eight, the earliest-read going first, and reads each once at 32 (finding 4541).
 pub const PROJECTS_AT_MOST: usize = 32;
 
+/// What the files eess-ts's calls about their nodes name may weigh on one handle between requests
+/// (bug 0703), each at what its readings hold once all are made
+/// (`eess_ts_native::called::HeldFile::weight`, 40 bytes a byte of its text): 128 MB, about 3 MB
+/// of text, eess-ts's own sources (1.3 MB) twice over. A caller who comes back to the files of a
+/// project that size finds each kept; one who sweeps a larger project sends each file once a sweep,
+/// the earliest-sent going first.
+pub const HELD_FILES_AT_MOST: usize = 128 << 20;
+
 /// How many threads a handle judges on unless it asks for another number (finding 4286): two, or
 /// one on a machine of one core. On the adopter's shared CI runner, capping at two changed no step's
 /// wall or CPU time beyond noise and cut the threads of a process by a third. A property of the

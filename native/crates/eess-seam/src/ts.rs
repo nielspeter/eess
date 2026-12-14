@@ -48,7 +48,12 @@
 //!                                                     reads or judges, called by its caller
 //!                                                     (`eess_ts_native::called`, finding 5209):
 //!                                                     `{"value"}` or `{"threw": {"name",
-//!                                                     "message"}}`, what it writes on stderr apart
+//!                                                     "message"}}`, what it writes on stderr apart;
+//!                                                     a node naming its file by `"held": {"realm",
+//!                                                     "id", "version"}`, the file the handle keeps,
+//!                                                     its text sent once per handle and version,
+//!                                                     else asked again by `{"heldMissing":
+//!                                                     [{"realm", "id", "version"}]}` (bug 0703)
 //!   {"op":"diskSet","tsconfig"}                       `diskSet(project)`'s walk, held for the host:
 //!                                                     `{"diskSet": <its number>, "exhaustion"}`;
 //!                                                     each later `call` of `diskSet` names the
@@ -59,7 +64,8 @@
 //!                                                     held now>}`
 //!
 //! On a handle, projects stay loaded between requests as `serve` keeps them, by working directory,
-//! at most [`crate::PROJECTS_AT_MOST`] in each map (finding 4164). The disk sets' walks are the
+//! at most [`crate::PROJECTS_AT_MOST`] in each map (finding 4164); the files calls name, at most
+//! [`crate::HELD_FILES_AT_MOST`] of their readings' weight (bug 0703). The disk sets' walks are the
 //! process's, not a handle's: a host's function the engine calls back asks through the next handle,
 //! and `clear()` keeps them, as eess-ts's `clearRegisteredCaches` kept its disk sets (finding 5350).
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
@@ -69,7 +75,7 @@ use eess_ts_native::vacuity::{DiskSet, DiskSets};
 use eess_ts_native::{check, serve};
 use serde_json::{Map, Value, json};
 
-use crate::{PROJECTS_AT_MOST, Refused, Said, needed};
+use crate::{HELD_FILES_AT_MOST, PROJECTS_AT_MOST, Refused, Said, needed};
 
 #[derive(Default)]
 pub struct State {
@@ -80,6 +86,8 @@ pub struct State {
     held: check::Held,
     /// The read the last views a caller asked a token of were judged on (finding 5531).
     viewed: eess_ts_native::elements_only::ViewedRead,
+    /// The files the calls about their nodes name, each read once while kept (bug 0703).
+    files: eess_ts_native::called::HeldFiles,
 }
 
 /// `diskSet(project)`'s walks, one per disk set the host holds, until it gives each back (findings
@@ -119,7 +127,7 @@ pub fn answer(
     };
     Some(match op {
         "elements" => elements_op(request, host, &mut state.viewed),
-        "call" => call_op(request, run, carried),
+        "call" => call_op(request, run, carried, &mut state.files),
         "check" => {
             eess_ts_native::elements_only::a_rule_begins();
             let said = check_op(request, state, run);
@@ -295,8 +303,15 @@ fn release_op(request: &Map<String, Value>) -> Result<Said, Refused> {
 /// `{"op":"call","function","args"}`: `eess_ts_native::called`'s answer, its stderr the answer's.
 /// `diskSet` of a project the host numbers is answered from the walk held by that number.
 /// `{"op":"call"}`; `carried`: its texts carry half of a surrogate pair alone as stand-ins
-/// (finding 5401), answered by `called::answer_carrying`.
-fn call_op(request: &Map<String, Value>, run: &Invocation, carried: bool) -> Result<Said, Refused> {
+/// (finding 5401), answered by `called::answer_carrying`. A node naming a file the handle keeps is
+/// read from `files`; one naming a file it does not keep and does not send is answered
+/// `{"heldMissing"}`, and the host sends it again (bug 0703).
+fn call_op(
+    request: &Map<String, Value>,
+    run: &Invocation,
+    carried: bool,
+    files: &mut eess_ts_native::called::HeldFiles,
+) -> Result<Said, Refused> {
     let function = request
         .get("function")
         .and_then(Value::as_str)
@@ -311,7 +326,16 @@ fn call_op(request: &Map<String, Value>, run: &Invocation, carried: bool) -> Res
     } else if function == "diskSet" {
         eess_ts_native::called::disk_set_held(args, &mut disks())?
     } else {
-        eess_ts_native::called::answer_written(function, args, run)?
+        let missing = files.receive(args)?;
+        if !missing.is_empty() {
+            return Ok(Said::out(format!(
+                "{}\n",
+                json!({ "heldMissing": missing })
+            )));
+        }
+        let called = eess_ts_native::called::answer_held(function, args, run, Some(files));
+        files.trim(HELD_FILES_AT_MOST);
+        called?
     };
     let (line, stderr) = eess_ts_native::called::line(called);
     Ok(Said::of(format!("{line}\n"), stderr, 0))

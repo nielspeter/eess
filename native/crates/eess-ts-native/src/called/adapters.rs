@@ -340,7 +340,7 @@ impl Facts<'_> {
 pub(super) fn function_facts(held: &Held) -> Result<Called, String> {
     let facts = super::models::parsed(held, |program, _| {
         let mut facts = Facts {
-            source: &held.text,
+            source: &held.file.text,
             exported_names: HashSet::new(),
             top: HashSet::new(),
             keyword: HashMap::new(),
@@ -351,7 +351,7 @@ pub(super) fn function_facts(held: &Held) -> Result<Called, String> {
         facts.visit_program(program);
         Ok(facts.out)
     })?;
-    let utf16 = crate::host_view::utf16_offsets(&held.text);
+    let utf16 = crate::host_view::utf16_offsets(&held.file.text);
     let at = |byte: u32| utf16.get(byte as usize).copied().unwrap_or_default();
     let found: Vec<Value> = facts
         .iter()
