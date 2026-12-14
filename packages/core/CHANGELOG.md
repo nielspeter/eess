@@ -1,5 +1,29 @@
 # @nielspeter/eess
 
+## 1.0.1
+
+### Patch Changes
+
+- 4c0393e: `isCI()` and `detectFormat()` hand the engine only the environment variables it reads, as every request
+  already does, not the whole environment (bug 0704): about 13 µs a call where they took about 70. They
+  still read the environment as each call is made.
+- 4c0393e: `resolveLink(link, corpus)` with the default options, on a corpus `corpus()` loaded, answers from what
+  the engine answered for every link of the link's document and kept with the corpus (bug 0698): after the
+  first call into a document a call costs about 2 µs (eess-md 1.0.0: about 95 µs; 0.19.0: about 2), flat in
+  the corpus's size. The engine answers a batch of documents in one request; a pass over every link asks a
+  few batches, however few documents hold links. Answers do not change, and each call hands out its own: an
+  answer read from a file outside the corpus is asked again every time, as before; other options, and a
+  corpus assembled by hand, are asked as before, and options the engine refuses are still refused. The
+  kernel's `@nielspeter/eess/internal` gains the one mechanism dialects keep such answers with
+  (`NativeKeptAnswers`, one method, `answer`).
+- Updated dependencies [4c0393e]
+- Updated dependencies [d269d40]
+- Updated dependencies [4c0393e]
+- Updated dependencies [4c0393e]
+- Updated dependencies [4c0393e]
+- Updated dependencies [4c0393e]
+  - @nielspeter/eess-binding@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

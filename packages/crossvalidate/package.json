@@ -1,6 +1,6 @@
 {
   "name": "@nielspeter/eess-crossvalidate",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cross-validation presets for the eess family — bind two dialects' artifacts and fail when they drift.",
   "type": "module",
   "exports": {
@@ -63,12 +63,12 @@
     "markdown"
   ],
   "dependencies": {
-    "@nielspeter/eess": "^1.0.0"
+    "@nielspeter/eess": "^1.0.1"
   },
   "peerDependencies": {
-    "@nielspeter/eess-ts": ">=1.0.0",
-    "@nielspeter/eess-mermaid": ">=1.0.0",
-    "@nielspeter/eess-md": ">=1.0.0",
+    "@nielspeter/eess-ts": ">=1.0.1",
+    "@nielspeter/eess-mermaid": ">=1.0.1",
+    "@nielspeter/eess-md": ">=1.0.1",
     "@nielspeter/eess-gherkin": ">=1.0.0"
   },
   "peerDependenciesMeta": {
