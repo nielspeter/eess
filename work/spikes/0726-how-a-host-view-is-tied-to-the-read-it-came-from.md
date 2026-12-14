@@ -2,7 +2,7 @@
 
 Run 2026-12-14, time-boxed to an hour (it used about 15 minutes of wall clock), on
 `fix/0716-0705-project-fingerprint` at a9392960. It decides the host half that stopped
-[bug 0720](../bugs/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s engine
+[bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s engine
 fix (set aside at e23c2e2a on `wip/0720-kept-reads`), and with it
 [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md). The engine
 can now tell whether a kept read still holds
@@ -128,7 +128,7 @@ reads the project, which costs 22 to 27 ms here (the "after an edit" row of toda
 ## Recommended
 
 Option (a), with the read named by its content, built with
-[bug 0720](../bugs/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s engine
+[bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s engine
 half and closing [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)
 (one cause: a view not tied to a read).
 
@@ -147,7 +147,7 @@ half and closing [bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-vi
 - **What it costs.** A held call: nothing measurable (0.6 to 2.0 ms either way). After a change: the
   views a caller reads again, about 70 to 85 ms for all of `packages/ts/src`, once per change. Per
   read: 0.77 ms for the id. Per rule on a settled project: the fingerprint check the engine half
-  already pays (about 1.7 ms, [bug 0720](../bugs/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s measurement), and one id compared.
+  already pays (about 1.7 ms, [bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s measurement), and one id compared.
 - **The tests.** Red first through `@nielspeter/eess-ts`, each against a fresh process's answer: the
   table's rows 1, 2 (only `b.ts` edited), 3 (renamed in place, the exports) and 5
   ([bug 0722](../bugs/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md)), and a
@@ -171,7 +171,7 @@ every view on every call within two seconds of a change, and is not the design.
 - The in-rule half. No engine here names its read in a rule's answer, so the rule rows were measured
   as defects, not as fixed; the prototype covered the views outside a rule only.
 - The refused-during-a-rule case: how often a callback meets another read on a real build that writes
-  inside the window ([bug 0720](../bugs/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s
+  inside the window ([bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s
   "seen while building it").
 - The cost on the full `packages/ts` project (773 files with its tests,
   [spike 0714](./0714-what-a-projects-file-list-depends-on-and-what-checking-it-costs.md)) and on a larger

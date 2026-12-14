@@ -1887,7 +1887,7 @@ export class NodeView extends NodeDeclarations {
     if (this.getKindName() !== 'SourceFile')
       return this.refuse('getExportedDeclarations', `not a method of a ${this.getKindName()}`)
     const views = this._file.owner
-    const native = views?.natively((why) => this.refuse('getExportedDeclarations', why))
+    const native = views?.natively()
     if (views !== undefined && native !== undefined)
       return nativeExportedDeclarations(views, this._file.data.path, native, (why) =>
         this.refuse('getExportedDeclarations', why),
@@ -2408,8 +2408,30 @@ class ViewsState {
   protected heldCheckers = new WeakMap<object, Map<number, Checker>>()
   /** Each project view a node's `getProject()` answered for a project built by hand, by the caller's ts-morph project, then its number (finding 6014). */
   protected readonly heldViews = new WeakMap<object, Map<number, object>>()
-  /** Whether a file was sent again with another text: a program read before may hold the old one. */
+  /**
+   * Whether a file was sent again with another text, or every view forgotten ({@link Views.forget}):
+   * a program read before may hold the old text.
+   */
   protected changed = false
+  /**
+   * The engine's read the views in hand are of, by its content (spike 0726): a call back's or a
+   * selection's (the engine's `content`), or the list's outside any rule. An answer about the
+   * project of another read is refused ({@link Views.sameRead}); `undefined` where the engine names
+   * none (a project built by hand).
+   */
+  protected readContent: string | undefined
+  get content(): string | undefined {
+    return this.readContent
+  }
+  set content(c: string | undefined) {
+    this.readContent = c
+  }
+  /**
+   * How each view came: `sent` by the engine with a call back or a selection (it then holds the
+   * text the engine judged the call's project on, `Sent::meet`), or asked for, of the read whose
+   * content it names; either way the content of the read it came from.
+   */
+  protected readonly readOf = new Map<string, { content: string | undefined; sent: boolean }>()
   protected callProject: ProjectData
   /** The project of the call in progress. */
   get project(): ProjectData {
@@ -2421,9 +2443,7 @@ class ViewsState {
   /** The files a checker named in this call that this handle holds no view of, each with the program's text: asked of the engine. */
   readonly wanted = new Map<string, string>()
   protected inCall = false
-  protected fetcher:
-    | ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[])
-    | undefined
+  protected fetcher: Fetcher | undefined
   /** Whether a call back is in progress: a file a checker names then is asked for with `wants` unless {@link fetched} has it. */
   get calling(): boolean {
     return this.inCall
@@ -2443,17 +2463,23 @@ class ViewsState {
    * How the views a checker names are asked of the engine now (`{"fileViews"}`: read from the disk,
    * or from `texts`, the program's text of a file the disk does not hold, finding 5610).
    */
-  get fetch():
-    | ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[])
-    | undefined {
+  get fetch(): Fetcher | undefined {
     return this.fetcher
   }
-  set fetch(
-    f: ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[]) | undefined,
-  ) {
+  set fetch(f: Fetcher | undefined) {
     this.fetcher = f
   }
 }
+
+/**
+ * How views are asked of the engine (`{"fileViews"}`), with the call's project where it reads one:
+ * the views, the content of the read that served them (a file the read holds is its read's text,
+ * spike 0726), and why the engine refused the project, if it did.
+ */
+type Fetcher = (
+  paths: readonly string[],
+  texts?: ReadonlyMap<string, string>,
+) => { files: FileData[]; content: string | undefined; refused?: string }
 
 /**
  * Each file's view, by path, for the handle that sent it: a file sent again replaces its view. The
@@ -2467,19 +2493,54 @@ export class Views extends ViewsState {
    * (a `project()`'s or a `workspace()`'s, with no TypeScript program); none for a project built by
    * hand, whose own program answers.
    */
-  natively(
-    refuse: (why: string) => never,
-  ): { tsconfig: string } | { tsconfigs: string[] } | undefined {
+  natively(): { tsconfig: string } | { tsconfigs: string[] } | undefined {
     const p = this.project
     if (this.native === undefined || p === undefined || p === null || 'held' in p) return undefined
-    if (this.changed) return refuse('a file of the project changed since the engine read it')
     return p
   }
-  /** The views of the files at `paths` this handle does not hold, asked of the engine now, as it reads them from the disk. */
-  fetchPaths(paths: readonly string[]): void {
-    const missing = paths.filter((p) => !this.files.has(p))
+  /**
+   * Forget every view, and the checkers built beside them (spike 0726): the engine says so first,
+   * with a call or a selection (`"forget": true`), where the project it judges holds another text of
+   * a file it sent these views, and sends again what it hands after.
+   */
+  forget(): void {
+    this.files.clear()
+    this.readOf.clear()
+    this.checkers.clear()
+    this.heldCheckers = new WeakMap()
+    this.changed = true
+  }
+  /** Refuse an answer of the read whose content is `content` where the views in hand are of another. */
+  sameRead(content: string | undefined, refuse: (why: string) => never): void {
+    if (this.readContent !== undefined && content !== this.readContent) refuse(this.otherRead())
+  }
+  /** Why an answer of another read is refused: the project changed since the views in hand were read. */
+  private otherRead(): string {
+    return this.inCall
+      ? 'the project changed while the rule ran'
+      : "the project changed on the disk since the engine read this rule's elements: ask for them again"
+  }
+  /**
+   * The views of the files at `paths` that this handle holds none of, or holds one asked for of
+   * another read than `content`'s, asked of the engine now, as the read of the call's project holds
+   * them; an answer of another read is refused. A view the engine sent is kept: it is of a text the
+   * read holds (`Sent::meet`).
+   */
+  fetchPaths(
+    paths: readonly string[],
+    content: string | undefined,
+    refuse: (why: string) => never,
+  ): void {
+    const missing = paths.filter((p) => {
+      if (!this.files.has(p)) return true
+      const from = this.readOf.get(p)
+      return from !== undefined && !from.sent && from.content !== content
+    })
     if (this.fetcher === undefined || missing.length === 0) return
-    for (const data of this.fetcher(missing)) this.add(data)
+    const got = this.fetcher(missing)
+    if (got.refused !== undefined) refuse(got.refused)
+    if (got.content !== content) refuse(this.otherRead())
+    for (const data of got.files) this.add(data, { content: got.content, sent: false })
   }
   /** The view of `path` asked of the engine now, as {@link fetchAll} asks it. */
   fetched(path: string, text: string): FileView | undefined {
@@ -2495,11 +2556,25 @@ export class Views extends ViewsState {
   fetchAll(files: readonly { fileName: string; text: string }[]): void {
     if (this.fetcher === undefined || files.length === 0) return
     const texts = new Map(files.map((f) => [f.fileName, f.text]))
-    for (const data of this.fetcher([...texts.keys()], texts))
-      if (!this.inCall || texts.get(data.path) === data.text) this.add(data)
+    const got = this.fetcher([...texts.keys()], texts)
+    if (got.refused !== undefined) throw new EessViewError(got.refused)
+    if (
+      this.readContent !== undefined &&
+      got.content !== undefined &&
+      got.content !== this.readContent
+    )
+      throw new EessViewError(this.otherRead())
+    for (const data of got.files)
+      if (!this.inCall || texts.get(data.path) === data.text)
+        this.add(data, { content: got.content, sent: false })
   }
-  /** Hold a file's view as the engine sent it; a file sent again with another text drops the checkers. */
-  add(data: FileData | HeldData): void {
+  /**
+   * Hold a file's view: as the engine sent it with a call or a selection (`from` left out, of the
+   * views' read), or asked for, of the read `from` names; a file sent again with another text drops
+   * the checkers.
+   */
+  add(data: FileData | HeldData, from?: { content: string | undefined; sent: boolean }): void {
+    this.readOf.set(data.path, from ?? { content: this.readContent, sent: true })
     const before = this.files.get(data.path)
     if (before !== undefined && before.data.text !== data.text) {
       this.checkers.clear()
@@ -2528,7 +2603,7 @@ export class Views extends ViewsState {
    */
   takeFrom(other: Views, path: string): void {
     const f = this.files.has(path) ? undefined : other.file(path)
-    if (f !== undefined) this.add(f.data)
+    if (f !== undefined) this.add(f.data, other.readOf.get(path))
   }
   /** The view's text, the program's own where its file there has the same: held once (finding 4523). */
   private share(view: FileView, c: Checker): void {
@@ -2664,8 +2739,11 @@ interface NativeProjectReads {
     path: string,
     project: object,
     refuse: (why: string) => never,
-  ) => [string, [string, string, number, number][]][]
-  files: (project: object, refuse: (why: string) => never) => string[]
+  ) => { exports: [string, [string, string, number, number][]][]; content: string | undefined }
+  files: (
+    project: object,
+    refuse: (why: string) => never,
+  ) => { paths: string[]; content: string | undefined }
 }
 
 /** ts-morph's `getExportedDeclarations()` of the file at `path`, as the engine answers it for `views`' handle, each declaration as its view. */
@@ -2677,8 +2755,8 @@ function nativeExportedDeclarations(
 ): Map<string, NodeView[]> {
   const reads = views.native
   if (reads === undefined) return refuse('the engine is not asked here')
-  const exports = reads.exports(path, project, refuse)
-  views.fetchPaths([...new Set(exports.flatMap(([, ds]) => ds.map((d) => d[0])))])
+  const { exports, content } = reads.exports(path, project, refuse)
+  views.fetchPaths([...new Set(exports.flatMap(([, ds]) => ds.map((d) => d[0])))], content, refuse)
   const out = new Map<string, NodeView[]>()
   for (const [name, ds] of exports) {
     out.set(
@@ -2707,8 +2785,10 @@ function nativeProjectFiles(
 ): NodeView[] {
   const reads = views.native
   if (reads === undefined) return refuse('the engine is not asked here')
-  const paths = reads.files(project, refuse)
-  views.fetchPaths(paths)
+  // The files of the read the views in hand are of, each as that read holds it (bug 0720).
+  const { paths, content } = reads.files(project, refuse)
+  views.sameRead(content, refuse)
+  views.fetchPaths(paths, content, refuse)
   return paths.map((path) =>
     (views.file(path) ?? refuse(`the engine did not send the view of ${path}`)).node(0),
   )
@@ -2760,7 +2840,7 @@ function projectViewOf(
       const refuse = (why: string): never => {
         throw new EessViewError(`getSourceFiles() on the project of a native view: ${why}`)
       }
-      const native = views.natively(refuse)
+      const native = views.natively()
       return native === undefined
         ? ofChecker().sourceFiles('getSourceFiles')
         : nativeProjectFiles(views, native, refuse)

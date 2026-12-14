@@ -63,6 +63,10 @@ pub struct Config {
     pub arbitrary_extensions: bool,
     /// The library the program reads (finding 5858).
     pub libraries: Libraries,
+    /// The compiler options as written, `extends` folded in, hashed: part of what names a read by
+    /// its content ([`crate::project::name_by_content`]), so a host's checker built over other
+    /// options is not handed out after they change (spike 0726).
+    pub options_key: u64,
 }
 
 /// The library a program reads (finding 5858): `target` and `lib` as written, lower-cased (a host
@@ -631,6 +635,7 @@ pub fn read_through(path: &str, door: Door) -> Result<Config, String> {
         no_lib: flag("noLib").unwrap_or(false),
         arbitrary_extensions: flag("allowArbitraryExtensions").unwrap_or(false),
         libraries: Libraries::of(&raw.options),
+        options_key: crate::host_view::text_key(&Value::Object(raw.options.clone()).to_string()),
         custom_conditions: custom_conditions(&raw.options),
         verbatim_module_syntax: raw
             .options

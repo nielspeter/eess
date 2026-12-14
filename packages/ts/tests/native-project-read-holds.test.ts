@@ -15,6 +15,7 @@ import { basename, join, relative, resolve } from 'node:path'
 import { defineCondition } from '@nielspeter/eess'
 import type { SourceFile } from 'ts-morph'
 import { modules, project } from '../src/index.js'
+import { strictBoundaries } from '../src/presets/boundaries.js'
 import { createViolation } from '../src/core/violation.js'
 import { answeredDuring } from './support/sent-to-engine.js'
 
@@ -87,6 +88,21 @@ function rule(dir: string): string[] {
     .satisfy(lists)
     .violations()
   return short(dir, seen)
+}
+
+/** What a rule over `modules(p)` selects: each module it judged, by the finding made of it. */
+function selected(dir: string): string[] {
+  const each = defineCondition<SourceFile>('names each module', (ms, ctx) =>
+    ms.map((m) => createViolation(m, 'selected', ctx)),
+  )
+  return short(
+    dir,
+    modules(project(join(dir, 'tsconfig.json')))
+      .should()
+      .satisfy(each)
+      .violations()
+      .map((v) => v.file),
+  )
 }
 
 /** What a fresh process lists: the oracle, which never saw the project before. */
@@ -187,6 +203,85 @@ describe('a rule and its caller list a changed project as a fresh process does (
       expect(oracle).toEqual(LISTED_AFTER[name])
       expect(after).toEqual({ rule: oracle, caller: oracle })
     })
+})
+
+// Bug 0720: a handle keeps the read its rules judged across requests; a later rule is judged on it
+// only while it holds. The record's three cases, on the handle that judged the first rule.
+describe('the next rule on one handle selects what a fresh process lists (bug 0720)', () => {
+  const ONE_HANDLE = [
+    'a file added under the include',
+    'a listed file deleted',
+    'a file edited to import a new one',
+  ]
+  const dirs = new Map<string, string>()
+  beforeAll(async () => {
+    for (const name of ONE_HANDLE) dirs.set(name, fixture(`handle-${name.replaceAll(' ', '-')}`))
+    await wait(GRAIN)
+  }, 15_000)
+
+  for (const name of ONE_HANDLE)
+    it(`after ${name}, the next rule's selection, its list and the caller's are a fresh process's`, () => {
+      const dir = dirs.get(name) ?? ''
+      const change = CHANGES[name]
+      if (change === undefined) throw new Error(`no change ${name}`)
+      expect(selected(dir)).toEqual(['src/a.ts', 'lib/b.ts', 'lib/e/index.ts'])
+      expect(rule(dir)).toEqual(['src/a.ts', 'lib/b.ts', 'lib/e/index.ts'])
+      change(dir)
+      const after = { selected: selected(dir), rule: rule(dir), caller: caller(dir) }
+      const oracle = fresh(dir)
+      expect(oracle).toEqual(LISTED_AFTER[name])
+      expect(after).toEqual({ selected: oracle, rule: oracle, caller: oracle })
+    })
+})
+
+// Bug 0720: a preset that discovers its rules in the project (`strictBoundaries`'s folders) reads its
+// discovery again once the project changed, on the handle that expanded it before.
+describe("a preset's discovery follows the project on one handle (bug 0720)", () => {
+  const FOLDERS = '**/src/features/*'
+  const PRESETS = resolve(import.meta.dirname, '../dist/presets/index.js')
+  let dir = ''
+  beforeAll(async () => {
+    dir = join(root, 'preset')
+    mkdirSync(join(dir, 'src/features/a'), { recursive: true })
+    mkdirSync(join(dir, 'src/features/b'), { recursive: true })
+    writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({ include: ['src'] }))
+    writeFileSync(join(dir, 'src/features/a/x.ts'), 'export const x = 1\n')
+    writeFileSync(
+      join(dir, 'src/features/b/y.ts'),
+      "import { x } from '../a/x'\nexport const y = x\n",
+    )
+    await wait(GRAIN)
+  }, 15_000)
+  /** The preset's findings, each its rule and message, from `dir`. */
+  const findings = (): string[] =>
+    strictBoundaries(project(join(dir, 'tsconfig.json')), { folders: FOLDERS, report: 'builders' })
+      .flatMap((rule) => rule.violations())
+      .map((v) => `${String(v.ruleId)} ${v.message.replaceAll(dir, '')}`)
+      .sort()
+  const freshFindings = (): string[] => {
+    const script = `const { project } = await import(${JSON.stringify(DIST)}); const { strictBoundaries } = await import(${JSON.stringify(PRESETS)}); const dir = process.env.EESS_TEST_DIR; process.stdout.write(JSON.stringify(strictBoundaries(project(dir + '/tsconfig.json'), { folders: ${JSON.stringify(FOLDERS)}, report: 'builders' }).flatMap((r) => r.violations()).map((v) => String(v.ruleId) + ' ' + v.message.replaceAll(dir, '')).sort()))`
+    const ran = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+      env: { ...process.env, EESS_TEST_DIR: dir },
+      encoding: 'utf8',
+    })
+    if (ran.status !== 0) throw new Error(`the fresh process failed: ${ran.stderr}`)
+    const found: unknown = JSON.parse(ran.stdout)
+    if (!Array.isArray(found)) throw new Error(`the fresh process found no array: ${ran.stdout}`)
+    return found.map((f) => String(f))
+  }
+
+  it('a boundary folder added after an expansion is discovered by the next', () => {
+    const before = findings()
+    expect(before.filter((f) => f.includes('cross-boundary'))).toHaveLength(1)
+    mkdirSync(join(dir, 'src/features/c'), { recursive: true })
+    writeFileSync(
+      join(dir, 'src/features/c/z.ts'),
+      "import { y } from '../b/y'\nexport const z = y\n",
+    )
+    const oracle = freshFindings()
+    expect(oracle.filter((f) => f.includes('cross-boundary'))).toHaveLength(2)
+    expect(findings()).toEqual(oracle)
+  })
 })
 
 describe("a project's read is kept while it holds, and only while it holds (bugs 0705, 0717)", () => {

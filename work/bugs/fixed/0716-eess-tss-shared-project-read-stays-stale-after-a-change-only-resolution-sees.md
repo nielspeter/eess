@@ -6,7 +6,7 @@
   read goes through one recorder, and the shared read and the list kept of it are handed out only while
   the fingerprint the recorder took still holds. On a handle that ran a rule before the change, the
   next rule's own selection is still the old read, the link's: that half of the harm is
-  [bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s, which carries this severity on.
+  [bug 0720](./0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s, which carries this severity on.
 - **Severity:** High — a rule and its caller both judged a project as it was before a file appeared that
   changes how an import resolves, where a fresh process sees the new file: a rule could pass on a
   project it no longer describes.
@@ -66,7 +66,7 @@ finding 2), and two process-wide caches outlived a read (finding 3).
 
 **Not fixed here, recorded.** A link keeps the reads its rules judged across requests and hands them to
 later rules unchecked: a rule's selection stays on the old read after any change, though its list is
-now fresh ([bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
+now fresh ([bug 0720](./0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
 measured on 1.0.1 while building this, and by the enforcement review on the fix). A resolution at
 judgement time keeps its caches for the process
 ([bug 0721](./0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md)).
@@ -96,7 +96,7 @@ judgement time keeps its caches for the process
     read touched (about three times its files) at each check: `shared_read`, `listed`,
     `held_read(check)` and the views' kept read, several in one rule; 1.2 to 1.7 ms for 774 files,
     seconds for a monorepo of tens of thousands of files under 200 rules. A check once a request,
-    as [bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s build checked the link, is the shape to take for the registry too.
+    as [bug 0720](./0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md)'s build checked the link, is the shape to take for the registry too.
   - **The recorder is dialect-independent.** Apart from `Disk`'s `oxc_resolver` file system,
     `disk.rs` (what a read asked, how, its stamp or absence, the folder rule, the torn flag,
     settled against the read's start) is no eess-ts's: the next dialect that keeps a read (eess-py's
@@ -166,4 +166,4 @@ judgement time keeps its caches for the process
       above.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
-Deferred: the link's kept read → [bug 0720](../0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md); judgement-time caches → [bug 0721](./0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md).
+Deferred: the link's kept read → [bug 0720](./0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md); judgement-time caches → [bug 0721](./0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md).

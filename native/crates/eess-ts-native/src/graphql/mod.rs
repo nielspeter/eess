@@ -41,6 +41,8 @@ pub fn no_project() -> Project {
         exports: std::sync::OnceLock::new(),
         type_packages: Some(Vec::new()),
         read: 0,
+        content: String::new(),
+        text_keys: Vec::new(),
     }
 }
 

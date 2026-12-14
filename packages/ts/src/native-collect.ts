@@ -1700,6 +1700,7 @@ function subjectsNatively(builder: object): unknown[] {
   // The project a node's `getProject()` names: the one the engine read the selection from, named
   // before its views are held, so each is shared with that project's checker alone (finding 6022).
   views.project = held === undefined ? projectDataOf(line['project']) : { held }
+  heldAsOf(views, line)
   // The plan's project built by hand in hand while its elements are found (finding 6028).
   const elements = withHeld(handsOf(heldRefs(plan)), () => {
     for (const data of filesOf(line['files'])) views.add(data)
@@ -2112,6 +2113,21 @@ function heldIdOf(plan: unknown): number | undefined {
   return heldIdOf(Object.values(plan))
 }
 
+/**
+ * The views of a call or a selection the engine hands with `said` are of its read (`content`, spike
+ * 0726): where it says to forget (`"forget": true`, the project it judges holds another text of a
+ * file it sent before), every view held goes first, and the checkers built beside them.
+ */
+function heldAsOf(views: Views, said: Record<string, unknown>): void {
+  if (said['forget'] === true) views.forget()
+  views.content = contentOf(said['content'])
+}
+
+/** The content of the read an engine's answer names, if it names one. */
+function contentOf(v: unknown): string | undefined {
+  return typeof v === 'string' ? v : undefined
+}
+
 /** The views each handle was sent: dropped with the handle (`clearNative()`), as the engine drops its record of them. */
 const viewsByHandle = new WeakMap<object, Views>()
 function viewsOf(handle: object): Views {
@@ -2142,6 +2158,7 @@ interface OutsideViews {
   unviewed: Map<string, object>
   listed: Map<string, object>
 }
+
 /** How many files' views one request outside a rule asks for. */
 const OUTSIDE_BATCH = 64
 export function nativeProjectFiles(
@@ -2149,6 +2166,11 @@ export function nativeProjectFiles(
 ): object[] {
   const key =
     'tsconfig' in project ? project.tsconfig : `(workspace ${project.tsconfigs.join(', ')})`
+  const refuse = (why: string): never => {
+    throw new EessViewError(
+      `getSourceFiles() of ${'tsconfig' in project ? `project(${project.tsconfig})` : `workspace(${project.tsconfigs.join(', ')})`}: ${why}`,
+    )
+  }
   let held = outsideViews.get(key)
   if (held === undefined) {
     const views = asking(new Views())
@@ -2157,12 +2179,8 @@ export function nativeProjectFiles(
     outsideViews.set(key, held)
   }
   const { views, unviewed, listed } = held
-  const refuse = (why: string): never => {
-    throw new EessViewError(
-      `getSourceFiles() of ${'tsconfig' in project ? `project(${project.tsconfig})` : `workspace(${project.tsconfigs.join(', ')})`}: ${why}`,
-    )
-  }
-  const paths = views.native?.files(project, refuse) ?? refuse('the engine is not asked here')
+  const { paths, content } =
+    views.native?.files(project, refuse) ?? refuse('the engine is not asked here')
   // What the handle was already sent for a rule's functions is not asked again.
   const sent = viewsOf(nativeHandle())
   for (const path of paths) views.takeFrom(sent, path)
@@ -2186,7 +2204,7 @@ export function nativeProjectFiles(
     // Asked in batches, so a project of thousands of files is never one answer of hundreds of
     // megabytes held as text and as objects at once.
     for (let at = 0; at < paths.length; at += OUTSIDE_BATCH)
-      views.fetchPaths(paths.slice(at, at + OUTSIDE_BATCH))
+      views.fetchPaths(paths.slice(at, at + OUTSIDE_BATCH), content, refuse)
     // Each file of the list is its `SourceFile` from now on, so a node's `getSourceFile()` hands the
     // list's object whichever of them the caller reads first.
     for (const resolve of resolvers) resolve()
@@ -2304,16 +2322,24 @@ function offDisk(
 function asking(v: Views): Views {
   // The views a checker names (a node's declaration read after `subjects()`, finding 4674; inside
   // a call back, on a handle of their own, finding 5152): asked of the engine at once.
-  v.fetch = (paths, texts) =>
-    filesOf(
-      nativeAskRead(DIALECT, "a file's view", {
-        op: 'rule',
-        id: '(view)',
-        plan: {},
-        fileViews: paths,
-        ...offDisk(paths, texts),
-      })['files'],
-    )
+  // A file the read of the call's project holds is its read's view (spike 0726).
+  v.fetch = (paths, texts) => {
+    const p = v.project
+    const answer = nativeAskRead(DIALECT, "a file's view", {
+      op: 'rule',
+      id: '(view)',
+      plan: {},
+      fileViews: paths,
+      ...(p === undefined || p === null || 'held' in p ? {} : { project: p }),
+      ...offDisk(paths, texts),
+    })
+    const refused = answer['refused']
+    return {
+      files: filesOf(answer['files']),
+      content: contentOf(answer['content']),
+      ...(typeof refused === 'string' ? { refused } : {}),
+    }
+  }
   // A file's exported declarations and a project's files, as the engine reads them (finding 5160).
   v.native = {
     exports: (path, project, refuse) => {
@@ -2330,16 +2356,19 @@ function asking(v: Views): Views {
           : refuse('the engine answered an export with no name, file or kind')
       const at = (x: unknown): number =>
         typeof x === 'number' ? x : refuse('the engine answered an export with no span')
-      return list(answer['exports']).map((e): [string, [string, string, number, number][]] => {
-        const [name, ds] = list(e)
-        return [
-          text(name),
-          list(ds).map((d): [string, string, number, number] => {
-            const [file, kind, start, end] = list(d)
-            return [text(file), text(kind), at(start), at(end)]
-          }),
-        ]
-      })
+      const exports = list(answer['exports']).map(
+        (e): [string, [string, string, number, number][]] => {
+          const [name, ds] = list(e)
+          return [
+            text(name),
+            list(ds).map((d): [string, string, number, number] => {
+              const [file, kind, start, end] = list(d)
+              return [text(file), text(kind), at(start), at(end)]
+            }),
+          ]
+        },
+      )
+      return { exports, content: contentOf(answer['content']) }
     },
     files: (project, refuse) => {
       const answer = nativeAskRead(DIALECT, "a project's files", {
@@ -2349,9 +2378,10 @@ function asking(v: Views): Views {
         projectFiles: project,
       })
       if (typeof answer['refused'] === 'string') return refuse(answer['refused'])
-      return list(answer['paths']).map((p) =>
+      const paths = list(answer['paths']).map((p) =>
         typeof p === 'string' ? p : refuse('the engine answered a file with no path'),
       )
+      return { paths, content: contentOf(answer['content']) }
     },
   }
   return v
@@ -2369,6 +2399,7 @@ function answerHost(
 ): Record<string, unknown> {
   const files = filesOf(call['files'])
   views.project = projectDataOf(call['project'])
+  heldAsOf(views, call)
   for (const data of files) views.add(data)
   views.wanted.clear()
   views.calling = true
@@ -2608,6 +2639,7 @@ function selectedNatively<T>(
   // The project a node's `getProject()` names: the one the engine read the selection from, named
   // before its views are held, so each is shared with that project's checker alone (finding 6022).
   views.project = held === undefined ? projectDataOf(line['project']) : { held }
+  heldAsOf(views, line)
   // The plan's project built by hand in hand while its elements are found (finding 6028).
   const elements = withHeld(handsOf(heldRefs(plan)), () => {
     for (const data of filesOf(line['files'])) views.add(data)

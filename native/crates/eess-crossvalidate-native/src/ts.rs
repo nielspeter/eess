@@ -1,12 +1,12 @@
 //! The TypeScript side of a binding: the project a tsconfig loads (eess-ts's `project()`), with the
 //! calls and the classes of each source file, in the loaded project's order.
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use eess_kernel::bounded::Arrivals;
 use eess_kernel::path_universe::{PathGlob, name_under};
 use eess_kernel::paths;
-use eess_ts_native::{project, reader, tsconfig};
+use eess_ts_native::{loading, reader};
 
 pub struct Call {
     pub line: u32,
@@ -91,39 +91,52 @@ impl Project {
 /// handle, which trims them between requests (findings 4164, 4175).
 #[derive(Default)]
 pub struct Projects {
-    read: HashMap<String, Arc<Project>>,
+    /// Each project, with what its read depended on: handed out again only while that holds,
+    /// checked once a request (eess-ts bug 0720).
+    read: HashMap<String, (Arc<Project>, loading::Holding<()>)>,
+    /// The projects checked since the last request ended.
+    checked: HashSet<String>,
     arrivals: Arrivals,
 }
 
 impl Projects {
-    /// `project(tsConfigPath)` in the working directory `cwd`, read once per resolved path; `Err` is
-    /// the `ArchConfigError`'s message.
+    /// `project(tsConfigPath)` in the working directory `cwd`, read once per resolved path while
+    /// its read holds; `Err` is the `ArchConfigError`'s message.
     pub fn load(&mut self, tsconfig_path: &str, cwd: &str) -> Result<Arc<Project>, String> {
         let resolved = paths::resolve(cwd, tsconfig_path);
-        if let Some(found) = self.read.get(&resolved) {
-            return Ok(found.clone());
+        if let Some((found, holding)) = self.read.get(&resolved) {
+            if !self.checked.insert(resolved.clone()) || holding.holds() {
+                return Ok(found.clone());
+            }
+            self.read.remove(&resolved);
         }
-        let project = read(resolved.clone())?;
-        self.read.insert(resolved, project.clone());
+        let (project, holding) = read(resolved.clone())?;
+        self.read
+            .insert(resolved.clone(), (project.clone(), holding));
+        self.checked.insert(resolved);
         Ok(project)
     }
 
     /// Keeps at most `cap` projects, the earliest-read going first and never one the last request
-    /// read (finding 4164).
+    /// read (finding 4164); the next request checks each against the disk again.
     pub fn trim(&mut self, cap: usize) {
         self.arrivals.trim(&mut self.read, cap, |_| 1);
+        self.checked.clear();
     }
 }
 
-/// The project of the tsconfig at `resolved`, read now.
-fn read(resolved: String) -> Result<Arc<Project>, String> {
+/// The project of the tsconfig at `resolved`, read now, with what the read depended on.
+fn read(resolved: String) -> Result<(Arc<Project>, loading::Holding<()>), String> {
     if !std::path::Path::new(&resolved).exists() {
         return Err(format!(
             "tsconfig not found: {resolved}\nProvide a valid path to tsconfig.json, e.g. project('tsconfig.json') or project('./packages/app/tsconfig.json')"
         ));
     }
-    let config = tsconfig::read(&resolved)?;
-    let loaded = project::load(&[config], false, &reader::Matchers::none())?;
+    let (loaded, fingerprint) = loading::read(
+        std::slice::from_ref(&resolved),
+        false,
+        &reader::Matchers::none(),
+    )?;
     let roots = loaded.roots.clone();
     let files = loaded
         .files
@@ -157,11 +170,16 @@ fn read(resolved: String) -> Result<Arc<Project>, String> {
         })
         .collect();
     let root = roots.first().cloned().unwrap_or_default();
-    Ok(Arc::new(Project {
-        tsconfig: resolved,
-        root,
-        files,
-    }))
+    let (project, holding) = loading::Holding::read(
+        Project {
+            tsconfig: resolved,
+            root,
+            files,
+        },
+        fingerprint,
+    )
+    .split();
+    Ok((Arc::new(project), holding))
 }
 
 #[cfg(test)]

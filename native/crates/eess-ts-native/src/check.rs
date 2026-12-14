@@ -21,7 +21,7 @@ use eess_kernel::Invocation;
 use eess_kernel::fail::{Context, Fail};
 use serde_json::Value;
 
-use crate::loading::{Unused, key_value, load, unused_by_file};
+use crate::loading::{Unused, key_value, load_held, unused_by_file};
 use crate::{at_import, eval, presets, project, reader, rest};
 
 /// Set on each check a `check --watch` runs (the command line's `cli/watch.rs`): a run that stops
@@ -78,7 +78,10 @@ impl Ran {
 #[derive(Default)]
 pub struct Held {
     projects: HashMap<String, (project::Project, Option<Unused>)>,
-    discovered: HashMap<String, project::Project>,
+    /// What each project's read depended on: a later run reads it again once it no longer holds
+    /// (bug 0720).
+    holdings: HashMap<String, crate::loading::Holding<()>>,
+    discovered: HashMap<String, crate::loading::Holding<project::Project>>,
     /// The order in which each map's entries arrived, for [`Held::trim`].
     arrivals: [eess_kernel::bounded::Arrivals; 2],
     /// The command line's TypeScript checker, where the process names one ([`checker::CHECKER`]):
@@ -93,6 +96,8 @@ impl Held {
         let [projects, discovered] = &mut self.arrivals;
         projects.trim(&mut self.projects, cap, |_| 1);
         discovered.trim(&mut self.discovered, cap, |_| 1);
+        let kept = &self.projects;
+        self.holdings.retain(|key, _| kept.contains_key(key));
     }
 }
 
@@ -312,7 +317,7 @@ struct Reading<'r> {
     sidecar: &'r HashMap<String, usize>,
     registry: &'r mut eval::Registry,
     /// The projects a preset discovered its rules in.
-    discovered: &'r mut HashMap<String, project::Project>,
+    discovered: &'r mut HashMap<String, crate::loading::Holding<project::Project>>,
     /// Whether the command prints eess-ts's report (`baseline`, a `--format`, `--fix`).
     cli: bool,
     /// `callerAggregates()`: `check` reports once for every rule file; `--fix` and `baseline` do not.
@@ -658,7 +663,13 @@ fn judge(
     let read_rules = started.elapsed();
     // Each rule's project, by its key, as held: read once with this run's matchers.
     let held_key = |rule: &eval::Rule| format!("{reading}\u{0}{}", eval::project_key(rule));
-    let keys = load_projects(&plans.rules, &held_key, &mut held.projects, &matchers, run)?;
+    let keys = load_projects(
+        &plans.rules,
+        &held_key,
+        (&mut held.projects, &mut held.holdings),
+        &matchers,
+        run,
+    )?;
     let loaded = started.elapsed();
     let projects = &held.projects;
     let none = HashMap::new();
@@ -828,12 +839,19 @@ fn findings_of(
     Ok(findings)
 }
 
+/// A run's projects by key, each with its unused exports once a rule asked.
+type HeldProjects = HashMap<String, (project::Project, Option<Unused>)>;
+
+/// What each of a run's projects depended on, by key.
+type Holdings = HashMap<String, crate::loading::Holding<()>>;
+
 /// Each rule's project read once with this run's matchers, kept in `held` by its key (`held_key`),
-/// with its unused exports where a rule asks; the keys, in the rules' order.
+/// with its unused exports where a rule asks; the keys, in the rules' order. A project an earlier
+/// run read is used only while its read holds, checked once a run (bug 0720).
 fn load_projects(
     rules: &[eval::Rule],
     held_key: &dyn Fn(&eval::Rule) -> String,
-    held: &mut HashMap<String, (project::Project, Option<Unused>)>,
+    (held, holdings): (&mut HeldProjects, &mut Holdings),
     matchers: &reader::Matchers,
     run: &Invocation,
 ) -> Result<Vec<String>, Fail> {
@@ -841,10 +859,19 @@ fn load_projects(
     for rule in rules {
         let key = held_key(rule);
         if !keys.contains(&key) {
+            if held.contains_key(&key)
+                && !holdings
+                    .get(&key)
+                    .is_none_or(crate::loading::Holding::holds)
+            {
+                held.remove(&key);
+                holdings.remove(&key);
+            }
             if !held.contains_key(&key) {
                 let value = key_value(eval::project_key(rule));
-                let project = load(&value, matchers, &run.cwd)?;
+                let (project, holding) = load_held(&value, matchers, &run.cwd)?.split();
                 held.insert(key.clone(), (project, None));
+                holdings.insert(key.clone(), holding);
             }
             keys.push(key);
         }

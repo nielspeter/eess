@@ -97,6 +97,82 @@ pub fn load(
     }
 }
 
+/// [`load`], with what its read depended on: `None` for a project the host holds (its texts never
+/// change) or none at all. A handle that keeps it across requests uses it only while it holds
+/// ([`Holding`], bug 0720).
+pub fn load_held(
+    key: &Value,
+    matchers: &reader::Matchers,
+    cwd: &str,
+) -> Result<Holding<project::Project>, String> {
+    if key.get("held").is_some() {
+        return load(key, matchers, cwd).map(Holding::unchanging);
+    }
+    match tsconfigs_of(key, cwd)? {
+        None => Ok(Holding::unchanging(crate::graphql::no_project())),
+        Some((tsconfigs, workspace)) => {
+            let (read, fingerprint) = read(&tsconfigs, workspace, matchers)?;
+            Ok(Holding::read(read, fingerprint))
+        }
+    }
+}
+
+/// [`shared`], with what its read depended on ([`load_held`]).
+pub fn shared_held(key: &Value, cwd: &str) -> Result<Holding<Arc<project::Project>>, String> {
+    if key.get("held").is_some() {
+        return shared(key, cwd).map(Holding::unchanging);
+    }
+    match tsconfigs_of(key, cwd)? {
+        None => Ok(Holding::unchanging(Arc::new(crate::graphql::no_project()))),
+        Some((tsconfigs, workspace)) => {
+            let (read, fingerprint) = shared_read(tsconfigs, workspace)?;
+            Ok(Holding::read(read, fingerprint))
+        }
+    }
+}
+
+/// A read a handle keeps across requests (a link's projects, a preset's discovery, a check run's
+/// projects, eess-crossvalidate's), with what it depended on: handed out again only while it holds,
+/// otherwise read again (bug 0720).
+pub struct Holding<T> {
+    pub read: T,
+    fingerprint: Option<Arc<Fingerprint>>,
+}
+
+impl<T> Holding<T> {
+    /// A read of the disk, kept while `fingerprint` holds.
+    pub fn read(read: T, fingerprint: Arc<Fingerprint>) -> Holding<T> {
+        Holding {
+            read,
+            fingerprint: Some(fingerprint),
+        }
+    }
+
+    /// A read of texts that never change (a project the host holds), or of nothing.
+    pub fn unchanging(read: T) -> Holding<T> {
+        Holding {
+            read,
+            fingerprint: None,
+        }
+    }
+
+    /// Whether the read still holds.
+    pub fn holds(&self) -> bool {
+        self.fingerprint.as_ref().is_none_or(|f| f.holds())
+    }
+
+    /// The read, and what it depended on apart: for a handle whose map keeps the read itself.
+    pub fn split(self) -> (T, Holding<()>) {
+        (
+            self.read,
+            Holding {
+                read: (),
+                fingerprint: self.fingerprint,
+            },
+        )
+    }
+}
+
 /// The project a rule with no matcher reads, as [`load`] reads it, shared by every link of the
 /// process that reads it while one holds it (finding 4375): a test runner's worker threads each
 /// judge on a handle of their own, and each held the same project before. A project is shared
@@ -215,11 +291,11 @@ fn read_through(
             if configs.is_empty() {
                 return Err("a workspace() call with no tsconfig path".to_string());
             }
-            project::load_through(&configs, workspace, matchers, disk.door())
-        })
-        .map(|mut project| {
+            let mut project = project::load_through(&configs, workspace, matchers, disk.door())?;
             project.read = number;
-            project
+            // Named by its content, for every answer about its files (spike 0726).
+            project::name_by_content(&mut project, configs.iter().map(|c| c.options_key));
+            Ok(project)
         });
     (read, disk.fingerprint())
 }
@@ -240,7 +316,7 @@ pub fn read(
 /// list kept, with no read, while every path the read touched is as it was. The list is checked by
 /// the very fingerprint that decides whether the shared read is handed to a rule, so a rule and its
 /// caller list the same files. Each of the last [`LISTS_AT_MOST`] projects listed is kept.
-pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<(Arc<[String]>, u64), String> {
+pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<List, String> {
     let id = shared_id(tsconfigs.iter().map(String::as_str), workspace);
     let (lock, _) = registry();
     let kept = {
@@ -249,20 +325,20 @@ pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<(Arc<[String]>,
         let now = registry.clock;
         registry.lists.get_mut(&id).map(|list| {
             list.used = now;
-            (
-                Arc::clone(&list.fingerprint),
-                Arc::clone(&list.paths),
-                list.read,
-            )
+            (Arc::clone(&list.fingerprint), list.list.clone())
         })
     };
-    if let Some((fingerprint, paths, read)) = kept
+    if let Some((fingerprint, list)) = kept
         && fingerprint.holds()
     {
-        return Ok((paths, read));
+        return Ok(list);
     }
     let (project, fingerprint) = shared_read(tsconfigs, workspace)?;
-    let paths: Arc<[String]> = project.files.iter().map(|f| f.path.clone()).collect();
+    let list = List {
+        paths: project.files.iter().map(|f| f.path.clone()).collect(),
+        read: project.read,
+        content: project.content.clone(),
+    };
     let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
     registry.clock += 1;
     let used = registry.clock;
@@ -271,8 +347,7 @@ pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<(Arc<[String]>,
         id,
         Listed {
             fingerprint,
-            paths: Arc::clone(&paths),
-            read: project.read,
+            list: list.clone(),
             used,
         },
     );
@@ -286,7 +361,16 @@ pub fn listed(tsconfigs: Vec<String>, workspace: bool) -> Result<(Arc<[String]>,
         };
         lists.remove(&oldest);
     }
-    Ok((paths, project.read))
+    Ok(list)
+}
+
+/// A project's files as [`listed`] answers them: in its order, with the number of the read they
+/// came from ([`project::Project::read`]) and its content ([`project::Project::content`]).
+#[derive(Clone)]
+pub struct List {
+    pub paths: Arc<[String]>,
+    pub read: u64,
+    pub content: String,
 }
 
 /// How many projects' lists [`listed`] keeps: as many as a handle keeps projects
@@ -303,6 +387,7 @@ pub fn lists_kept() -> (usize, usize) {
         .map(|list| {
             list.fingerprint.bytes()
                 + list
+                    .list
                     .paths
                     .iter()
                     .map(|p| p.len() + std::mem::size_of::<String>())
@@ -383,9 +468,7 @@ struct Slot {
 /// it was last asked for (the registry's clock).
 struct Listed {
     fingerprint: Arc<Fingerprint>,
-    paths: Arc<[String]>,
-    /// The number of the read the list came from.
-    read: u64,
+    list: List,
     used: u64,
 }
 
@@ -582,7 +665,8 @@ mod tests {
         // Sorted: the project's order is the compiler's directory cache's, not what is asked here.
         // With it, the number of the read the list came from (bug 0705).
         let list = || {
-            let (paths, read) = listed(tsconfigs.clone(), false).unwrap();
+            let crate::loading::List { paths, read, .. } =
+                listed(tsconfigs.clone(), false).unwrap();
             let mut paths = names(&paths);
             paths.sort();
             (paths, read)
@@ -702,7 +786,7 @@ mod tests {
         crate::disk::settle();
         let mut numbers = Vec::new();
         for tsconfig in &tsconfigs {
-            numbers.push(listed(tsconfig.clone(), false).unwrap().1);
+            numbers.push(listed(tsconfig.clone(), false).unwrap().read);
             assert!(
                 lists_kept().0 <= LISTS_AT_MOST,
                 "{} lists kept",
@@ -712,7 +796,7 @@ mod tests {
         assert!(lists_kept().1 > 0);
         // The last listed is kept; the first, asked for longest ago, was let go.
         let (first, last) = (&tsconfigs[0], &tsconfigs[LISTS_AT_MOST + 2]);
-        let read = |tsconfig: &Vec<String>| listed(tsconfig.clone(), false).unwrap().1;
+        let read = |tsconfig: &Vec<String>| listed(tsconfig.clone(), false).unwrap().read;
         assert_eq!(
             read(last),
             numbers[LISTS_AT_MOST + 2],

@@ -198,6 +198,46 @@ pub struct Project {
     /// reset): two answers of one number come from one read (bug 0705). 0 for a project read for a
     /// caller that keeps no read of it, one a host holds, or none.
     pub read: u64,
+    /// What the read holds, by its content ([`name_by_content`]): two reads of the same paths, texts
+    /// and options have the same, however many reads apart. Every answer about the project's files
+    /// names it, and the host hands out no view of another (spike 0726). Empty for a project read
+    /// for a caller that keeps no read of it, one a host holds, or none.
+    pub content: String,
+    /// Each file's text, hashed as the views sent to a host are keyed ([`crate::host_view::text_key`]),
+    /// in the order of [`Project::files`]; empty where [`Project::content`] is.
+    pub text_keys: Vec<u64>,
+}
+
+impl Project {
+    /// Each file's text as the read holds it, by its path.
+    pub fn texts(&self) -> std::collections::HashMap<&str, &str> {
+        self.files
+            .iter()
+            .map(|f| (f.path.as_str(), f.facts.source.as_str()))
+            .collect()
+    }
+}
+
+/// Name `project`'s read by its content: its files' paths in order, each file's text, and
+/// `options`, each tsconfig's compiler options as read ([`crate::tsconfig::Config::options_key`]).
+/// 0.77 ms for 133 files (spike 0726), paid once per read.
+pub fn name_by_content(project: &mut Project, options: impl Iterator<Item = u64>) {
+    use std::hash::{Hash, Hasher};
+    project.text_keys = project
+        .files
+        .iter()
+        .map(|f| crate::host_view::text_key(&f.facts.source))
+        .collect();
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    project.config_path.hash(&mut h);
+    for (file, key) in project.files.iter().zip(&project.text_keys) {
+        file.path.hash(&mut h);
+        key.hash(&mut h);
+    }
+    for key in options {
+        key.hash(&mut h);
+    }
+    project.content = format!("{:016x}", h.finish());
 }
 
 /// The resolver of a project on the disk ([`crate::disk::Disk`]).
@@ -1102,6 +1142,8 @@ pub fn with_matchers(project: &Project, matchers: reader::Matchers) -> Project {
         exports: OnceLock::new(),
         type_packages: project.type_packages.clone(),
         read: project.read,
+        content: project.content.clone(),
+        text_keys: project.text_keys.clone(),
         files: project
             .files
             .iter()
@@ -1243,6 +1285,8 @@ pub fn load_through(
                 .collect(),
         ),
         read: 0,
+        content: String::new(),
+        text_keys: Vec::new(),
     })
 }
 

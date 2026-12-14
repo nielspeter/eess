@@ -761,6 +761,8 @@ pub fn load_with(held: &Value, matchers: &reader::Matchers) -> Result<Project, S
         // (finding 5910).
         type_packages: type_packages(options, &all, &takes, disk),
         read: 0,
+        content: String::new(),
+        text_keys: Vec::new(),
     })
 }
 
@@ -814,6 +816,7 @@ fn type_packages(
         no_lib: takes.no_lib,
         arbitrary_extensions: takes.arbitrary_extensions,
         libraries: takes.libraries.clone(),
+        options_key: 0,
     };
     project::automatic_type_files(&config).ok()
 }
