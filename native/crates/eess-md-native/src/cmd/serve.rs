@@ -37,7 +37,7 @@ use crate::link_rule::Parsed;
 
 /// What the link keeps of each text a `documents` request read: its parse (which holds the text), by
 /// hash.
-type Kept = HashMap<String, Parsed>;
+type Kept = crate::cmd::loaded::KeptParses;
 
 fn strings(v: &Value) -> Result<Vec<String>, String> {
     match v {
@@ -127,7 +127,7 @@ fn given(request: &Value, kept: &mut Kept) -> Result<(Given, Vec<Parsed>), Strin
         eess_kernel::pool::map_owned(pairs, |(p, d)| p.unwrap_or_else(|| Parsed::of(&d.text)));
     for (hash, p) in new.into_iter().zip(&parsed) {
         if let Some(hash) = hash {
-            kept.entry(hash).or_insert_with(|| p.clone());
+            kept.keep(hash, || p.clone());
         }
     }
     let given = Given {
@@ -194,8 +194,7 @@ impl Link {
     /// by the text's hash, and nothing but this removes one), so a request that read no new text is
     /// not followed by a walk of them all (bug 0699).
     pub fn trim(&mut self, bytes: usize) {
-        self.arrivals
-            .trim_grown(&mut self.kept, bytes, |p| p.doc.text.len());
+        self.kept.trim(&mut self.arrivals, bytes);
     }
 
     /// How many times [`Link::trim`] has walked what the link keeps (bug 0699).
@@ -275,7 +274,7 @@ fn answer(
             Ok(read) => {
                 stderr.extend(read.timings);
                 for (hash, p) in read.kept {
-                    kept.entry(hash).or_insert(p);
+                    kept.keep(hash, || p);
                 }
                 read.head
             }
@@ -1491,7 +1490,7 @@ mod tests {
         let text = "# A\n\nSee [b](b.md) and [a](a.md).\n";
         let p = Parsed::of(text);
         let hash = crate::cmd::documents::text_hash(text);
-        kept.insert(hash.clone(), p);
+        kept.keep(hash.clone(), || p);
         let corpus = |id: &str, document: Value| {
             json!({ "op": "corpus", "id": id, "take": true, "root": "/__eess_text_corpus__/s",
                 "documents": [document], "fileIndex": ["a.md"], "roots": ["a.md"],
