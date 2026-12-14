@@ -9,6 +9,7 @@ pub mod class_params;
 pub mod cli_args;
 pub mod cross_project;
 pub mod deferred;
+pub mod disk;
 pub mod element_at;
 pub mod element_reads;
 pub mod elements_only;

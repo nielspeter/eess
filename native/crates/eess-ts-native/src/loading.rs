@@ -1,6 +1,8 @@
 //! A rule's project, read from its project key in a run's working directory: what `serve`, `check`
 //! and `doctor` share (finding 4152). A relative tsconfig path is read from the run's working
-//! directory, never the process's (finding 4153).
+//! directory, never the process's (finding 4153). Every path a project's read touches is asked
+//! through its door ([`crate::disk`], bug 0716).
+#![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex, OnceLock, PoisonError, Weak};
 use std::time::SystemTime;
@@ -23,6 +25,19 @@ pub fn absolute(cwd: &str, path: &str) -> String {
 /// The tsconfigs a rule's key names, read from `cwd`, and whether it is a `workspace([…])`;
 /// `None` for a rule that reads no project.
 fn configs_of(key: &Value, cwd: &str) -> Result<Option<(Vec<tsconfig::Config>, bool)>, String> {
+    let Some((paths, workspace)) = tsconfigs_of(key, cwd)? else {
+        return Ok(None);
+    };
+    let configs: Vec<tsconfig::Config> = paths
+        .iter()
+        .map(|p| tsconfig::read(p))
+        .collect::<Result<_, _>>()?;
+    Ok(Some((configs, workspace)))
+}
+
+/// The paths of the tsconfigs a rule's key names, from `cwd` (a workspace's sorted), and whether
+/// it is a `workspace([…])`, none of them read; `None` for a rule that reads no project.
+pub fn tsconfigs_of(key: &Value, cwd: &str) -> Result<Option<(Vec<String>, bool)>, String> {
     if key.is_null() {
         return Ok(None);
     }
@@ -52,11 +67,7 @@ fn configs_of(key: &Value, cwd: &str) -> Result<Option<(Vec<tsconfig::Config>, b
     if workspace {
         paths.sort();
     }
-    let configs: Vec<tsconfig::Config> = paths
-        .iter()
-        .map(|p| tsconfig::read(p))
-        .collect::<Result<_, _>>()?;
-    Ok(Some((configs, workspace)))
+    Ok(Some((paths, workspace)))
 }
 
 /// The project a rule's key names (`project(…)` or `workspace([…])`), read for what `matchers`
@@ -111,9 +122,9 @@ pub fn shared_of(
 ) -> Result<Arc<project::Project>, String> {
     let id = shared_id(configs.iter().map(|c| c.path.as_str()), workspace);
     let (lock, ready) = registry();
-    let mut slots = lock.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
     loop {
-        let slot = slots.entry(id.clone()).or_default();
+        let slot = registry.slots.entry(id.clone()).or_default();
         if let Some(project) = slot.held.upgrade()
             && slot.configs == configs
             && slot.stamps == stamps(&project)
@@ -124,20 +135,24 @@ pub fn shared_of(
             slot.loading = true;
             break;
         }
-        slots = ready.wait(slots).unwrap_or_else(PoisonError::into_inner);
+        registry = ready.wait(registry).unwrap_or_else(PoisonError::into_inner);
     }
-    drop(slots);
+    drop(registry);
     let read = move || {
         // Whatever happens while reading, the slot is open again after, and every waiter woken.
-        let reading = Reading { id: &id };
+        let reading = Loading { id: &id };
         // A project refused (finding 3850) is refused to this caller; the slot is open again.
-        let project = Arc::new(project::load(
+        let disk = crate::disk::Reading::new();
+        let project = Arc::new(project::load_through(
             &configs,
             workspace,
             &reader::Matchers::none(),
+            disk.door(),
         )?);
         let read = stamps(&project);
-        let mut slots = lock.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
+        registry.counted(&id);
+        let slots = &mut registry.slots;
         slots.retain(|_, s| s.loading || s.held.strong_count() > 0);
         let bytes = read.iter().flatten().map(|(len, _)| len).sum();
         slots.insert(
@@ -150,7 +165,7 @@ pub fn shared_of(
                 bytes,
             },
         );
-        drop(slots);
+        drop(registry);
         drop(reading);
         Ok(project)
     };
@@ -183,8 +198,8 @@ pub fn held_read(
 ) -> Option<Arc<project::Project>> {
     let id = shared_id(tsconfigs.iter().map(String::as_str), workspace);
     let (lock, _) = registry();
-    let slots = lock.lock().unwrap_or_else(PoisonError::into_inner);
-    let slot = slots.get(&id)?;
+    let registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
+    let slot = registry.slots.get(&id)?;
     if slot.loading {
         return None;
     }
@@ -240,8 +255,9 @@ const HELD_PER_FILE_BYTE: u64 = 7;
 /// hold it.
 pub fn held_bytes() -> usize {
     let (lock, _) = registry();
-    let slots = lock.lock().unwrap_or_else(PoisonError::into_inner);
-    let bytes: u64 = slots
+    let registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
+    let bytes: u64 = registry
+        .slots
         .values()
         .filter(|s| s.held.strong_count() > 0)
         .map(|s| s.bytes.saturating_mul(HELD_PER_FILE_BYTE))
@@ -249,10 +265,41 @@ pub fn held_bytes() -> usize {
     usize::try_from(bytes).unwrap_or(usize::MAX)
 }
 
-/// The process's shared projects, by their tsconfig paths, and the signal that a read ended.
-fn registry() -> &'static (Mutex<HashMap<String, Slot>>, Condvar) {
-    static SHARED: OnceLock<(Mutex<HashMap<String, Slot>>, Condvar)> = OnceLock::new();
+/// The process's shared projects, by their tsconfig paths, and how often each was read.
+#[derive(Default)]
+struct Registry {
+    slots: HashMap<String, Slot>,
+    /// How many times the registry read each project, by its name ([`reads`]).
+    reads: HashMap<String, u64>,
+}
+
+/// How many projects [`Registry::reads`] counts before it starts again.
+const COUNTED_AT_MOST: usize = 1 << 12;
+
+impl Registry {
+    /// One more read of the project named `id`.
+    fn counted(&mut self, id: &str) {
+        if self.reads.len() >= COUNTED_AT_MOST && !self.reads.contains_key(id) {
+            self.reads.clear();
+        }
+        *self.reads.entry(id.to_string()).or_default() += 1;
+    }
+}
+
+/// The process's shared projects, and the signal that a read ended.
+fn registry() -> &'static (Mutex<Registry>, Condvar) {
+    static SHARED: OnceLock<(Mutex<Registry>, Condvar)> = OnceLock::new();
     SHARED.get_or_init(Default::default)
+}
+
+/// How many times this process's registry has read the project of these tsconfig paths (a
+/// workspace's sorted) from the disk: what a caller's `getSourceFiles()` is answered with beside its
+/// files, so a host can tell an answer read from one kept (bug 0705).
+pub fn reads(tsconfigs: &[String], workspace: bool) -> u64 {
+    let id = shared_id(tsconfigs.iter().map(String::as_str), workspace);
+    let (lock, _) = registry();
+    let registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
+    registry.reads.get(&id).copied().unwrap_or_default()
 }
 
 /// Each file's size and last change, where the file system has the file.
@@ -260,11 +307,16 @@ pub(crate) type Stamps = Vec<Option<(u64, Option<SystemTime>)>>;
 
 /// Each file of `project`: its size and its last change, as the file system says now.
 pub(crate) fn stamps(project: &project::Project) -> Stamps {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the registry's check of a read's files, which bug 0716's fingerprint replaces"
+    )]
+    let door = crate::disk::plain();
     project
         .files
         .iter()
         .map(|f| {
-            std::fs::metadata(&f.path)
+            door.metadata(std::path::Path::new(&f.path))
                 .ok()
                 .map(|m| (m.len(), m.modified().ok()))
         })
@@ -273,18 +325,18 @@ pub(crate) fn stamps(project: &project::Project) -> Stamps {
 
 /// A read of [`shared`]'s in progress: ended, its slot is open again and the waiters are woken,
 /// also when the read unwinds.
-struct Reading<'a> {
+struct Loading<'a> {
     id: &'a str,
 }
 
-impl Drop for Reading<'_> {
+impl Drop for Loading<'_> {
     fn drop(&mut self) {
         let (lock, ready) = registry();
-        let mut slots = lock.lock().unwrap_or_else(PoisonError::into_inner);
-        if let Some(slot) = slots.get_mut(self.id) {
+        let mut registry = lock.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(slot) = registry.slots.get_mut(self.id) {
             slot.loading = false;
         }
-        drop(slots);
+        drop(registry);
         ready.notify_all();
     }
 }

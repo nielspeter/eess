@@ -32,6 +32,10 @@ license = "MIT"
 unsafe_code = "deny"
 
 [workspace.lints.clippy]
+# Configured in clippy.toml for the modules of eess-ts's project read, which deny them there; nowhere
+# else is a call of these a defect (bug 0716).
+disallowed_methods = "allow"
+disallowed_types = "allow"
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"

@@ -571,11 +571,20 @@ impl Link {
     /// read to the end of its run.
     fn listed(&mut self, plan: &Value) -> Result<Value, String> {
         let kept = format!("{}\u{0}{plan}", self.run.cwd);
-        if plan.get("held").is_some() || self.projects.contains_key(&kept) {
+        if plan.get("held").is_some() {
             return self.paths(plan);
         }
-        let project = shared(plan, &self.run.cwd)?;
-        Ok(listing(&project))
+        let mut answer = if self.projects.contains_key(&kept) {
+            self.paths(plan)?
+        } else {
+            listing(&*shared(plan, &self.run.cwd)?)
+        };
+        // How many times the process read the project: a host tells a list read from one kept by it
+        // (bug 0705).
+        if let Some((tsconfigs, workspace)) = crate::loading::tsconfigs_of(plan, &self.run.cwd)? {
+            answer["reads"] = Value::from(crate::loading::reads(&tsconfigs, workspace));
+        }
+        Ok(answer)
     }
 
     /// What a host's view reads of the disk and of a call back's project, outside the rule: `None`
@@ -2102,7 +2111,11 @@ mod tests {
             "exportedDeclarations": { "file": "src/f/s1.ts", "project": { "tsconfig": tsconfig } } }));
         assert_eq!(exports["judged"], true, "{exports}");
         assert_eq!(link.projects.len(), 1, "kept by the read that judges");
-        assert_eq!(link.answer(&files), listed, "from the kept read");
+        // The same files; `reads` counts the read `exportedDeclarations` made too (bug 0705).
+        let again = link.answer(&files);
+        assert_eq!(again["paths"], listed["paths"], "from the kept read");
+        assert_eq!(listed["reads"], 1, "{listed}");
+        assert_eq!(again["reads"], 2, "{again}");
         assert_eq!(link.projects.len(), 1);
         std::fs::remove_dir_all(&dir).unwrap();
     }

@@ -6,3 +6,39 @@ allow-panic-in-tests = true
 # `[workspace.lints]`, so the gate's `-D warnings` is unchanged; these set what they count.
 too-many-lines-threshold = 100
 cognitive-complexity-threshold = 25
+# The modules of eess-ts's project read (`tsconfig`, `project` and its parts, `loading`) reach the
+# disk only through the read's door, `eess_ts_native::disk`, which records every path the read
+# touched (bug 0716): these are denied there (`#![cfg_attr(not(test), deny(…))]` in each), and allowed
+# everywhere else (`[workspace.lints.clippy]` in Cargo.toml). `disk::plain()` is the door outside any
+# read, so each use of it there says why it is outside one (`#[expect(…, reason = …)]`).
+disallowed-methods = [
+  { path = "std::fs::read", reason = "read through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::read_to_string", reason = "read through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::read_dir", reason = "list through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::read_link", reason = "follow a link through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::metadata", reason = "stat through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::symlink_metadata", reason = "stat through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::canonicalize", reason = "resolve through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::exists", reason = "probe through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::File::open", reason = "read through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::DirEntry::metadata", reason = "stat through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::fs::DirEntry::file_type", reason = "stat through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::is_file", reason = "probe through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::is_dir", reason = "probe through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::is_symlink", reason = "probe through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::exists", reason = "probe through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::try_exists", reason = "probe through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::metadata", reason = "stat through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::symlink_metadata", reason = "stat through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::canonicalize", reason = "resolve through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::read_dir", reason = "list through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "std::path::Path::read_link", reason = "follow a link through the project read's door (`crate::disk`, bug 0716)" },
+  { path = "oxc_resolver::ResolverGeneric::new", reason = "its file system would be the disk outside the read: `project::resolver_through` (bug 0716)" },
+  { path = "eess_ts_native::reader::read", reason = "it reads the file round the door: `reader::read_source` of the door's text (bug 0716)" },
+  { path = "eess_ts_native::reader::source_text", reason = "it reads the file round the door: `Door::source_text` (bug 0716)" },
+  { path = "eess_ts_native::disk::plain", reason = "the door outside any read records nothing: say why this is outside one (bug 0716)" },
+  { path = "eess_ts_native::disk::disk_text", reason = "the door outside any read records nothing: `Door::text` (bug 0716)" },
+]
+disallowed-types = [
+  { path = "oxc_resolver::FileSystemOs", reason = "the disk round the project read's door: `crate::disk::Disk` (bug 0716)" },
+]

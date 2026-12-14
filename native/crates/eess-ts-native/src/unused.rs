@@ -939,7 +939,7 @@ fn program_of(project: &Project) -> Program<'_> {
                 // The file's module format (finding 5745), from the texts its program reads.
                 let texts = |p: &str| match &project.held {
                     Some(program) => program.text(project, p),
-                    None => project::disk_text(p),
+                    None => crate::disk::disk_text(p),
                 };
                 let file = project::file_mode(path, resolution, &texts);
                 let map = specifiers(&source)
@@ -1048,7 +1048,7 @@ fn resolve_one(
             specifier,
             &project.takes_js,
             mode,
-            &project::disk_text,
+            &crate::disk::disk_text,
         ),
     }
 }

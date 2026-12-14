@@ -7,6 +7,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use crate::disk::Door;
 use crate::tsconfig::{Config, absolute};
 
 /// The extensions `removeFileExtension` takes off a name.
@@ -58,6 +59,7 @@ struct Lookup<'c> {
     name: &'c str,
     config: &'c Config,
     esm: bool,
+    door: Door<'c>,
 }
 
 impl Lookup<'_> {
@@ -72,7 +74,7 @@ impl Lookup<'_> {
     /// that extension implies (`loadModuleFromFileNoImplicitExtensions`), then, not in ES module
     /// mode, the candidate with `.d.ts` added.
     fn file(&self, candidate: &str) -> Option<String> {
-        let exists = |file: String| Path::new(&file).is_file().then_some(file);
+        let exists = |file: String| self.door.is_file(Path::new(&file)).then_some(file);
         let base = candidate.rsplit('/').next().unwrap_or_default();
         if base.contains('.') {
             let extensionless = REMOVED
@@ -108,13 +110,15 @@ impl Lookup<'_> {
     /// `loadNodeModuleFromDirectory` for declarations: the file the folder's `package.json`
     /// names in `typings` or `types`, else its `index.d.ts`.
     fn directory(&self, candidate: &str) -> Result<Option<String>, String> {
-        if !Path::new(candidate).is_dir() {
+        if !self.door.is_dir(Path::new(candidate)) {
             return Ok(None);
         }
         let outside = !in_node_modules(candidate);
         let manifest = Path::new(candidate).join("package.json");
-        if manifest.is_file() {
-            let read = std::fs::read_to_string(&manifest)
+        if self.door.is_file(&manifest) {
+            let read = self
+                .door
+                .read_to_string(&manifest)
                 .ok()
                 .and_then(|text| serde_json::from_str::<Value>(&text).ok());
             let Some(json) = read else {
@@ -134,7 +138,7 @@ impl Lookup<'_> {
                 let declared = [".d.ts", ".d.mts", ".d.cts"]
                     .iter()
                     .any(|e| named.ends_with(e));
-                if declared && Path::new(&named).is_file() {
+                if declared && self.door.is_file(Path::new(&named)) {
                     return Ok(Some(named));
                 }
                 if outside {
@@ -154,7 +158,7 @@ impl Lookup<'_> {
         let custom = self.config.type_roots.is_some();
         for root in type_roots(self.config) {
             // A root that does not exist is looked into for nothing (`onlyRecordFailures`).
-            if !Path::new(&root).is_dir() {
+            if !self.door.is_dir(Path::new(&root)) {
                 continue;
             }
             let name = if root.ends_with("/node_modules/@types") {
@@ -202,9 +206,9 @@ impl Lookup<'_> {
                 modules.join("@types").join(mangled(self.name)),
             ]
             .into_iter()
-            .find(|p| p.exists());
+            .find(|p| self.door.exists(p));
             if let Some(found) = found {
-                let real = std::fs::canonicalize(&found).unwrap_or(found);
+                let real = self.door.canonicalize(&found).unwrap_or(found);
                 let real = real.to_string_lossy();
                 if in_node_modules(&real) {
                     return Ok(None);
@@ -217,11 +221,12 @@ impl Lookup<'_> {
 }
 
 /// A resolved file as the program holds it: its real path, unless `preserveSymlinks`.
-fn real(config: &Config, found: String) -> String {
+fn real(config: &Config, found: String, door: Door) -> String {
     if config.preserve_symlinks {
         return found;
     }
-    std::fs::canonicalize(&found).map_or(found, |p| p.to_string_lossy().into_owned())
+    door.canonicalize(Path::new(&found))
+        .map_or(found, |p| p.to_string_lossy().into_owned())
 }
 
 /// The file a `/// <reference types="name">` of `file` names, as the program finds it: in ES module
@@ -233,33 +238,40 @@ pub(super) fn referenced(
     file: &str,
     name: &str,
     mode: Option<&str>,
+    door: Door,
 ) -> Result<Option<String>, String> {
     let esm = config.node_resolution && mode == Some("import");
-    let lookup = Lookup { name, config, esm };
-    Ok(lookup.resolve(file)?.map(|found| real(config, found)))
+    let lookup = Lookup {
+        name,
+        config,
+        esm,
+        door,
+    };
+    Ok(lookup.resolve(file)?.map(|found| real(config, found, door)))
 }
 
 /// The files of the automatic type directives (`getAutomaticTypeDirectiveNames`), in the order
 /// the program reads them after the root files: each name of `types`, else each folder of each
 /// type root that exists, not hidden and not marked `"typings": null`.
-pub(super) fn automatic(config: &Config) -> Result<Vec<String>, String> {
+pub(super) fn automatic(config: &Config, door: Door) -> Result<Vec<String>, String> {
     let names: Vec<String> = match &config.types {
         Some(types) => types.clone(),
         None => {
             let mut names = Vec::new();
             for root in type_roots(config) {
-                let Ok(entries) = std::fs::read_dir(&root) else {
+                let Ok(entries) = door.read_dir(Path::new(&root)) else {
                     continue;
                 };
                 let mut folders: Vec<String> = entries
-                    .flatten()
-                    .filter(|e| e.path().is_dir())
-                    .map(|e| e.file_name().to_string_lossy().into_owned())
+                    .iter()
+                    .filter(|e| door.is_dir(e))
+                    .filter_map(|e| Some(e.file_name()?.to_string_lossy().into_owned()))
                     .collect();
                 folders.sort();
                 for folder in folders {
                     let manifest = Path::new(&root).join(&folder).join("package.json");
-                    let not_needed = std::fs::read_to_string(&manifest)
+                    let not_needed = door
+                        .read_to_string(&manifest)
                         .ok()
                         .and_then(|text| serde_json::from_str::<Value>(&text).ok())
                         .is_some_and(|json| json.get("typings") == Some(&Value::Null));
@@ -278,9 +290,10 @@ pub(super) fn automatic(config: &Config) -> Result<Vec<String>, String> {
             name,
             config,
             esm: false,
+            door,
         };
         if let Some(found) = lookup.resolve(&containing)? {
-            let found = real(config, found);
+            let found = real(config, found, door);
             if !files.contains(&found) {
                 files.push(found);
             }

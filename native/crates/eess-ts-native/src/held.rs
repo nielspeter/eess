@@ -65,7 +65,7 @@ impl FileSystem for Held {
             None => Err(Held::not_here(path)),
         }
     }
-    /// A `package.json` as TypeScript reads it ([`project::Disk`], finding 6055).
+    /// A `package.json` as TypeScript reads it ([`crate::disk::Disk`], finding 6055).
     fn read_to_string(&self, path: &Path) -> io::Result<String> {
         let text = match self.files.get(path) {
             Some(text) => text.clone(),
@@ -184,7 +184,7 @@ impl Resolving {
             .find(|f| f.path == path)
             .map(|f| f.facts.source.clone())
             .or_else(|| self.also.get(path).cloned())
-            .or_else(|| self.disk.then(|| project::disk_text(path)).flatten())
+            .or_else(|| self.disk.then(|| crate::disk::disk_text(path)).flatten())
     }
     fn resolved(
         &self,
@@ -314,7 +314,7 @@ fn sent_texts(all: &[(String, String)], disk: bool) -> impl Fn(&str) -> Option<S
     let sent: HashMap<&str, &str> = all.iter().map(|(p, t)| (p.as_str(), t.as_str())).collect();
     move |path| match sent.get(path) {
         Some(text) => Some((*text).to_string()),
-        None if disk => project::disk_text(path),
+        None if disk => crate::disk::disk_text(path),
         None => None,
     }
 }
