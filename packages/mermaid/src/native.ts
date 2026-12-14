@@ -78,8 +78,30 @@ function engineData(_what: string, v: object): unknown {
   return v
 }
 
-/** The text and grammar each tree the engine handed back was parsed from. */
-const trees = new WeakMap<object, { grammar: 'class' | 'er'; text: string }>()
+/**
+ * The text and grammar each tree the engine handed back was parsed from, and, once a read of it was
+ * asked, what every read of its grammar answers (bug 0708: each read parsed the diagram again).
+ */
+const trees = new WeakMap<
+  object,
+  { grammar: 'class' | 'er'; text: string; reads?: Record<string, unknown> }
+>()
+
+/**
+ * What the read `what` answers of `ast`, a tree the engine parsed: every read of its grammar asked
+ * of the engine at its first read, in one request, and kept with the tree; `undefined` for any other
+ * tree. `copy`: hand back a copy no other call shares, where the caller hands the value out as it is.
+ */
+function keptRead(what: string, ast: object, subject: string, copy: boolean): unknown {
+  const tree = trees.get(ast)
+  if (tree === undefined) return undefined
+  if (tree.reads === undefined) {
+    const all = read(tree.grammar === 'er' ? 'erReads' : 'classReads', tree.text, subject)
+    tree.reads = isRecord(all) ? all : {}
+  }
+  const kept = tree.reads[what]
+  return copy && kept !== undefined ? structuredClone(kept) : kept
+}
 
 /** `parseClassDiagram(text)` / `parseErDiagram(text)`: the engine's tree, as data. */
 export function nativeParse(grammar: 'class', text: string): Diagram
@@ -127,7 +149,8 @@ export function nativeRead(
   subject: string,
 ): DirectiveParseResult | ReferenceDiagnostic[] | ErEntityInfo[] | ErRelationshipInfo[] {
   const grammar = what === 'entities' || what === 'erRelationships' ? 'er' : 'class'
-  const value = read(what, textOf(ast, grammar, subject), subject)
+  const text = textOf(ast, grammar, subject)
+  const value = keptRead(what, ast, subject, true) ?? read(what, text, subject)
   if (what === 'directives')
     return isRecord(value) ? engineData(what, value) : lacking(subject, what)
   if (!Array.isArray(value)) return lacking(subject, what)
@@ -155,7 +178,9 @@ function classData(
 export function nativeCollectClasses(project: ArchProject): ArchClass[] {
   const subject = 'collectClasses()'
   const nodes = project.ast.classes
-  return list(read('classes', project.source, subject)).map((v, i) => {
+  return list(
+    keptRead('classes', project.ast, subject, false) ?? read('classes', project.source, subject),
+  ).map((v, i) => {
     const c = classData(v)
     const node = nodes[i]
     if (c === undefined || node === undefined)
@@ -174,7 +199,10 @@ export function nativeCollectClasses(project: ArchProject): ArchClass[] {
 /** `collectRelationships(project)`, `label` written whatever its value, as eess writes it. */
 export function nativeCollectRelationships(project: ArchProject): ArchRelationship[] {
   const subject = 'collectRelationships()'
-  return list(read('relationships', project.source, subject)).map((r) => {
+  return list(
+    keptRead('relationships', project.ast, subject, false) ??
+      read('relationships', project.source, subject),
+  ).map((r) => {
     const source = member(r, 'source')
     const target = member(r, 'target')
     const arrow = member(r, 'arrow')

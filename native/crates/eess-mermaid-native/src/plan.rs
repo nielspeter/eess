@@ -98,11 +98,54 @@ pub fn parse_answer(grammar: &str, text: &str) -> Value {
     }
 }
 
+/// The reads of a class diagram, by `what`.
+fn class_reads(d: &model::Diagram) -> Value {
+    json!({
+        "classes": classes_of(d),
+        "relationships": relationships_of(d),
+        "directives": model::parse_directives(d),
+        "references": model::validate_references(d),
+    })
+}
+
+/// The reads of an ER diagram, by `what`.
+fn er_reads(d: &model::ErDiagram) -> Value {
+    json!({
+        "entities": model::collect_entities(d),
+        "erRelationships": model::collect_er_relationships(d),
+    })
+}
+
+/// `collectClasses`' reading, less each class's node and project, which the host has.
+fn classes_of(d: &model::Diagram) -> Value {
+    Value::Array(
+        model::collect_classes(d)
+            .into_iter()
+            .map(|c| json!({ "name": c.name, "stereotypes": c.stereotypes, "memberNames": c.member_names, "methodNames": c.method_names }))
+            .collect(),
+    )
+}
+
+/// `collectRelationships`' reading.
+fn relationships_of(d: &model::Diagram) -> Value {
+    Value::Array(
+        d.relationships
+            .iter()
+            .map(
+                |r| json!({ "source": r.lhs, "target": r.rhs, "arrow": r.arrow, "label": r.label }),
+            )
+            .collect(),
+    )
+}
+
 /// The seam's answer to `{"op":"read","what","text"}`: what a function of the package reads of a
 /// diagram's text (finding 4591): `classes` (`collectClasses`, less each class's node and project,
 /// which the host has), `relationships` (`collectRelationships`), `directives`
 /// (`parseDirectives`), `references` (`validateReferences`), `entities` (`collectEntities`),
-/// `erRelationships` (`collectErRelationships`). `{"ok": true, "value"}`, or the parse errors.
+/// `erRelationships` (`collectErRelationships`); and every read of one grammar at once,
+/// `classReads` and `erReads`, by `what`, which the host keeps with its tree so a read after the
+/// first asks nothing (bug 0708: each read parsed the diagram again). `{"ok": true, "value"}`, or the
+/// parse errors.
 pub fn read_answer(what: &str, text: &str) -> Value {
     let class = |read: &dyn Fn(&model::Diagram) -> Value| match model::parse_class(text) {
         Ok(d) => json!({ "ok": true, "value": read(&d) }),
@@ -113,24 +156,12 @@ pub fn read_answer(what: &str, text: &str) -> Value {
         Err(errors) => json!({ "ok": false, "errors": errors }),
     };
     match what {
-        "classes" => class(&|d| {
-            Value::Array(
-                model::collect_classes(d)
-                    .into_iter()
-                    .map(|c| json!({ "name": c.name, "stereotypes": c.stereotypes, "memberNames": c.member_names, "methodNames": c.method_names }))
-                    .collect(),
-            )
-        }),
-        "relationships" => class(&|d| {
-            Value::Array(
-                d.relationships
-                    .iter()
-                    .map(|r| json!({ "source": r.lhs, "target": r.rhs, "arrow": r.arrow, "label": r.label }))
-                    .collect(),
-            )
-        }),
+        "classes" => class(&classes_of),
+        "relationships" => class(&relationships_of),
         "directives" => class(&model::parse_directives),
         "references" => class(&model::validate_references),
+        "classReads" => class(&class_reads),
+        "erReads" => er(&er_reads),
         "entities" => er(&model::collect_entities),
         "erRelationships" => er(&model::collect_er_relationships),
         other => json!({ "ok": false, "refused": format!("{other} is not read natively") }),
@@ -370,5 +401,38 @@ mod tests {
             json!(["service"])
         );
         assert_eq!(parse_answer("class", "classDiagram\nclass {")["ok"], false);
+    }
+
+    /// Bug 0708: a grammar's reads at once answer each read as the read itself answers it.
+    #[test]
+    fn a_grammars_reads_answer_each_read_as_the_read_does() {
+        let class = "%%{init: {'theme':'dark'}}%%\nclassDiagram\nFoo <|-- Bar : extends\nclass Foo {\n  +int x\n  +run() void\n}\n<<service>> Foo\nBaz --> Qux\n";
+        let a = read_answer("classReads", class);
+        for what in ["classes", "relationships", "directives", "references"] {
+            assert_eq!(
+                a["value"][what],
+                read_answer(what, class)["value"],
+                "{what}"
+            );
+        }
+        let er = "erDiagram\nCUSTOMER ||--o{ ORDER : places\nCUSTOMER {\n  string name PK\n}\n";
+        let e = read_answer("erReads", er);
+        for what in ["entities", "erRelationships"] {
+            assert_eq!(e["value"][what], read_answer(what, er)["value"], "{what}");
+        }
+        assert!(
+            a["value"]["classes"]
+                .as_array()
+                .is_some_and(|c| !c.is_empty())
+        );
+        assert!(
+            e["value"]["entities"]
+                .as_array()
+                .is_some_and(|c| !c.is_empty())
+        );
+        assert_eq!(
+            read_answer("classReads", "classDiagram\nclass {")["ok"],
+            false
+        );
     }
 }
