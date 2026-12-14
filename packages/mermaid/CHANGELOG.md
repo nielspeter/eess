@@ -1,5 +1,18 @@
 # @nielspeter/eess-mermaid
 
+## 1.0.1
+
+### Patch Changes
+
+- 4c0393e: eess-mermaid's reads of a parsed diagram (`parseDirectives`, `validateReferences`, `collectClasses`,
+  `collectRelationships`, `collectEntities`, `collectErRelationships`) ask the engine once per diagram,
+  at the first read, and answer every later read from what it kept (bug 0708): about 1 to 4 µs a read
+  where each parsed the diagram again (47 to 72 µs). A parse costs what it did. Answers do not change, and
+  each read hands back its own copy.
+- Updated dependencies [4c0393e]
+- Updated dependencies [4c0393e]
+  - @nielspeter/eess@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

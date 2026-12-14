@@ -1,5 +1,16 @@
 # @nielspeter/eess-ts
 
+## 1.0.1
+
+### Patch Changes
+
+- ef82640: eess-ts now depends on `@nielspeter/eess` `^1.0.1`, and eess-crossvalidate's peer floors on eess-md,
+  eess-mermaid and eess-ts are `>=1.0.1`, the versions that carry this release's fixes (bugs 0698 to
+  0709), so neither resolves beside a sibling without them.
+- Updated dependencies [4c0393e]
+- Updated dependencies [4c0393e]
+  - @nielspeter/eess@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
