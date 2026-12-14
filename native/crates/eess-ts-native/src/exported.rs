@@ -580,6 +580,9 @@ const ALIASES: [&str; 6] = [
 /// The questions of one answer: files read once, each module's exports computed once.
 pub struct Reader<'r> {
     resolve: &'r Resolve<'r>,
+    /// The text of a file the project's read holds, as it read it: such a file is read from its read,
+    /// not the disk, so its exports are the read's (bug 0727).
+    held: &'r dyn Fn(&str) -> Option<&'r str>,
     cache: &'r mut Cache,
     exports: HashMap<String, Arc<Vec<(String, Sym)>>>,
     /// The files read in this question, whose augmentations are checked at its end.
@@ -596,11 +599,13 @@ impl<'r> Reader<'r> {
     /// of the project that may augment a module (`declare module "x"`), read for that alone.
     pub fn new(
         resolve: &'r Resolve<'r>,
+        held: &'r dyn Fn(&str) -> Option<&'r str>,
         cache: &'r mut Cache,
         augmenting: Vec<String>,
     ) -> Reader<'r> {
         Reader {
             resolve,
+            held,
             cache,
             exports: HashMap::new(),
             read: Vec::new(),
@@ -608,7 +613,8 @@ impl<'r> Reader<'r> {
         }
     }
 
-    /// The file at `path`, read now (or kept, while its text is the same).
+    /// The file at `path`: as the project's read holds it, else read now (or kept, while its text is
+    /// the same).
     fn file(&mut self, path: &str) -> Result<Arc<ModuleFile>, String> {
         if [".js", ".jsx", ".mjs", ".cjs", ".json"]
             .iter()
@@ -618,7 +624,14 @@ impl<'r> Reader<'r> {
                 "{path}: a JavaScript or JSON module's exports are not read natively"
             ));
         }
-        let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+        let read;
+        let text = match (self.held)(path) {
+            Some(text) => text,
+            None => {
+                read = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+                read.as_str()
+            }
+        };
         if let Some(kept) = self.cache.get(path)
             && kept.tree.source() == text
         {
@@ -626,7 +639,7 @@ impl<'r> Reader<'r> {
             self.read.push(Arc::clone(&kept));
             return Ok(kept);
         }
-        let file = Arc::new(ModuleFile::read(path, &text)?);
+        let file = Arc::new(ModuleFile::read(path, text)?);
         self.cache.insert(path.to_string(), Arc::clone(&file));
         self.read.push(Arc::clone(&file));
         Ok(file)
@@ -1069,7 +1082,9 @@ pub fn of_project(
         .filter(|f| f.facts.source.contains("declare module"))
         .map(|f| f.path.clone())
         .collect();
-    Reader::new(&resolve, cache, augmenting).exported_declarations(path)
+    let texts = project.texts();
+    let held = |path: &str| texts.get(path).copied();
+    Reader::new(&resolve, &held, cache, augmenting).exported_declarations(path)
 }
 
 /// The import or export declaration a specifier, a clause or `* as ns` lies in.

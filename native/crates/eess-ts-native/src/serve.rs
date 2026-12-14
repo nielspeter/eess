@@ -2326,6 +2326,18 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
+    /// Bug 0727: a file the read holds is answered its exports as the read holds it, whatever the
+    /// disk holds now: an export renamed in place on the disk after the read is not the answer.
+    #[test]
+    fn a_files_exports_are_the_reads_not_the_disks() {
+        let (dir, project, s1) = read_then_renamed("exports-from-the-read");
+        let mut cache = crate::exported::Cache::new();
+        let exported = crate::exported::of_project(&project, &s1, &mut cache).unwrap();
+        let names: Vec<&str> = exported.iter().map(|(name, _)| name.as_str()).collect();
+        assert_eq!(names, ["S1"], "the read's export, not the disk's");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     /// `{"exportedDeclarations"}` and `{"projectFiles"}` (finding 5160): a file's exported
     /// declarations and a project's files, of the project a call back names; what the engine does
     /// not read is refused by its reason, for the view to refuse.

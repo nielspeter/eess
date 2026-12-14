@@ -166,6 +166,11 @@ read. It closes [bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-o
 and the silent export mix of finding 2. A read count in place of a content id was measured to fetch
 every view on every call within two seconds of a change, and is not the design.
 
+**Built** (2026-12-14) in [bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
+[bug 0722](../bugs/fixed/0722-getsourcefiles-hands-out-a-files-old-view-after-it-changed.md) and
+[bug 0727](../bugs/fixed/0727-getexporteddeclarations-maps-the-disks-exports-onto-an-old-view.md), as
+decided; the in-rule half measured there.
+
 ## Not measured
 
 - The in-rule half. No engine here names its read in a rule's answer, so the rule rows were measured

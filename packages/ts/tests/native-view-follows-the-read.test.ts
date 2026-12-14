@@ -156,6 +156,34 @@ const freshOutside = (dir: string): unknown =>
     `process.stdout.write(JSON.stringify(project(dir + '/tsconfig.json').getSourceFiles().map((f) => [f.getFilePath().split('/').pop(), f.getFullText(), f.getStatements().length])))`,
   )
 
+/** What `getSourceFiles()` reads of `b.ts` outside any rule. */
+function outsideB(dir: string, read: Read): unknown {
+  const b = project(join(dir, 'tsconfig.json'))
+    .getSourceFiles()
+    .find((f) => f.getFilePath().endsWith('/b.ts'))
+  return b === undefined ? 'no b.ts' : READS[read](b)
+}
+
+/** What a fresh process reads of `b.ts` outside any rule: the oracle of {@link outsideB}. */
+const freshOutsideB = (dir: string, read: Read): unknown =>
+  freshly(
+    dir,
+    `const b = project(dir + '/tsconfig.json').getSourceFiles().find((f) => f.getFilePath().endsWith('/b.ts')); process.stdout.write(JSON.stringify((${READ_SOURCES[read]})(b)))`,
+  )
+
+// Bug 0727: the same, the rule reading `b.ts`'s exports.
+const EXPORTS_IN_RULE: typeof IN_RULE = {
+  // The same spans, so the old view has a node where the new export is.
+  'b renamed q in place, the rule reading b.ts exports': {
+    read: 'exports',
+    change: (dir) => write(dir, 'src/b.ts', 'export const q = 2\n'),
+  },
+  'b2 added to b.ts, the rule reading b.ts exports': {
+    read: 'exports',
+    change: (dir) => write(dir, 'src/b.ts', 'export const b = 2\nexport const b2 = 3\n'),
+  },
+}
+
 describe("a rule's next run on one handle reads the project as a fresh process does (bug 0720, spike 0726)", () => {
   nextRunReadsAsAFreshProcess(IN_RULE)
 })
@@ -272,5 +300,24 @@ describe('getSourceFiles() outside a rule hands each file as the read it lists h
     // each read has the content of the last.
     expect(viewsAsked(() => outside(listed))).toBe(0)
     expect(viewsAsked(() => outside(listed))).toBe(0)
+  })
+})
+
+describe("a rule's next run reads a file's exports as a fresh process does (bug 0727)", () => {
+  nextRunReadsAsAFreshProcess(EXPORTS_IN_RULE)
+})
+
+describe("getSourceFiles()'s file exports what a fresh process's does (bug 0727)", () => {
+  let renamed = ''
+  beforeAll(async () => {
+    renamed = fixture('outside-renamed')
+    await wait(GRAIN)
+  }, 15_000)
+
+  // The exports of the read the list came from, mapped onto that read's views.
+  it("after an export is renamed in place, a new list's file exports what a fresh process's does", () => {
+    expect(outsideB(renamed, 'exports')).toEqual([['b', ['b = 2']]])
+    write(renamed, 'src/b.ts', 'export const q = 2\n')
+    expect(outsideB(renamed, 'exports')).toEqual(freshOutsideB(renamed, 'exports'))
   })
 })

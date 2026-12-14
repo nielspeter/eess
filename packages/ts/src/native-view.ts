@@ -2768,7 +2768,9 @@ function nativeExportedDeclarations(
 ): Map<string, NodeView[]> {
   const reads = views.native
   if (reads === undefined) return refuse('the engine is not asked here')
+  // The exports of the read the views in hand are of, mapped onto that read's views (bug 0727).
   const { exports, content } = reads.exports(path, project, refuse)
+  views.sameRead(content, refuse)
   views.fetchPaths([...new Set(exports.flatMap(([, ds]) => ds.map((d) => d[0])))], content, refuse)
   const out = new Map<string, NodeView[]>()
   for (const [name, ds] of exports) {
