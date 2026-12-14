@@ -212,6 +212,9 @@ pub struct Parsed {
     pub boxes: KeptBoxes,
     /// What each mention scan found in it, while a held corpus that holds it asked.
     pub scans: ScansSlot,
+    /// What its anchors are made of, read from its tree before the tree is dropped (bug 0707: read
+    /// after, the first fragment link into it parsed the whole document again).
+    pub anchor: Arc<resolve::AnchorSource>,
 }
 
 impl Parsed {
@@ -244,6 +247,7 @@ impl Parsed {
         let text = Arc::clone(&doc.text);
         let links = Arc::new(links::links_of(&doc));
         let pointers = crate::pointers::pointers_of(&doc);
+        let anchor = Arc::new(resolve::anchor_source(&doc));
         doc.lighten();
         let lines: Vec<Vec<u16>> = text
             .split('\n')
@@ -267,7 +271,8 @@ impl Parsed {
             weight::of_doc(&doc)
                 + weight::of_model(&model)
                 + weight::of_links(&links)
-                + weight::of_facts(&facts, &list_items, &pointers),
+                + weight::of_facts(&facts, &list_items, &pointers)
+                + anchor.weight(),
         );
         Parsed {
             doc,
@@ -280,6 +285,7 @@ impl Parsed {
             weight,
             boxes: KeptBoxes::default(),
             scans: ScansSlot::default(),
+            anchor,
         }
     }
 }
@@ -324,7 +330,9 @@ impl MdCorpus {
         let mut weights = Vec::new();
         let mut boxes = Vec::new();
         let mut scans = Vec::new();
+        let mut anchor_sources = Vec::new();
         for (d, p) in c.documents.iter().zip(parsed) {
+            anchor_sources.push(std::sync::OnceLock::from(p.anchor));
             weights.push(p.weight);
             boxes.push(p.boxes);
             scans.push(scans_of(&p.scans));
@@ -368,9 +376,7 @@ impl MdCorpus {
             ds: std::sync::OnceLock::new(),
             grammar: std::sync::OnceLock::new(),
             held: std::sync::OnceLock::new(),
-            anchor_sources: (0..c.documents.len())
-                .map(|_| std::sync::OnceLock::new())
-                .collect(),
+            anchor_sources,
             file_sets: std::sync::OnceLock::new(),
             anchor_sets: resolve::KeptAnchorSets::default(),
             text: false,
@@ -521,6 +527,15 @@ impl MdCorpus {
         })
         .with_anchor_sources(Box::new(move |rel| self.anchor_source(rel)))
         .with_kept_anchor_sets(&self.anchor_sets)
+    }
+
+    /// How many of its documents' anchor sources are read (bug 0707: each at load).
+    #[cfg(test)]
+    pub fn anchor_sources_read(&self) -> usize {
+        self.anchor_sources
+            .iter()
+            .filter(|a| a.get().is_some())
+            .count()
     }
 
     /// What the document `rel` holds of anchors ([`resolve::AnchorSource`]), read once.

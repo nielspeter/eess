@@ -537,6 +537,25 @@ mod tests {
         assert_eq!(after, "absent", "the file as it is now");
     }
 
+    /// Bug 0707: a held corpus reads each document's anchors at load, while its tree exists; the
+    /// first fragment link into a document does not parse it again.
+    #[test]
+    fn a_documents_anchors_are_read_at_load() {
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        linked_corpus(&mut link);
+        let held = link.held("c1").expect("held");
+        assert_eq!(
+            held.md.anchor_sources_read(),
+            2,
+            "both documents' anchors, at load"
+        );
+        let said = link.answer(&resolve_link("b.md#part"));
+        assert_eq!(
+            said["output"]["value"]["fragment"]["kind"], "found",
+            "{said}"
+        );
+    }
+
     /// Bug 0700: a fragment's anchors are built once per anchor rule and document of a held corpus,
     /// as stock built them, not again for every call that resolves a link into the document.
     #[test]

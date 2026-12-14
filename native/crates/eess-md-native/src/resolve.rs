@@ -615,6 +615,22 @@ pub struct AnchorSource {
     html: Vec<(String, &'static str, String)>,
 }
 
+impl AnchorSource {
+    /// What it allocates, in bytes, as the parse that keeps it counts it (finding 4391).
+    pub fn weight(&self) -> usize {
+        let html = self.html.iter().map(|(element, _, value)| {
+            std::mem::size_of::<(String, &str, String)>() + element.capacity() + value.capacity()
+        });
+        std::mem::size_of::<AnchorSource>()
+            + self
+                .headings
+                .iter()
+                .map(|h| std::mem::size_of::<String>() + h.capacity())
+                .sum::<usize>()
+            + html.sum::<usize>()
+    }
+}
+
 /// [`AnchorSource`] of `doc`, read from its tree.
 pub fn anchor_source(doc: &Doc) -> AnchorSource {
     fn walk(node: &Node, source: &mut AnchorSource) {

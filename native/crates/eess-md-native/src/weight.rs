@@ -223,7 +223,9 @@ mod tests {
         let parts = of_doc(&p.doc)
             + of_model(&p.model)
             + of_links(&p.links)
-            + of_facts(&p.facts, &p.list_items, &p.pointers);
+            + of_facts(&p.facts, &p.list_items, &p.pointers)
+            + p.anchor.weight();
+        assert!(p.anchor.weight() > 0, "its heading, counted");
         assert_eq!(p.weight.bytes(), parts);
         assert!(parts > text.len(), "{parts}");
         let copy = p.clone();
