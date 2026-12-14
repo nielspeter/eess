@@ -76,6 +76,17 @@ content, the host hands out no view of another read, and a change during a rule 
   project of another content refuses the view: "the project changed while the rule ran". The 1.0.1
   refusal ("a file of the project changed since the engine read it") is gone: it covered only a
   re-sent element and left a change to any other file silent ([spike 0726](../../spikes/0726-how-a-host-view-is-tied-to-the-read-it-came-from.md) finding 1).
+  The refusal names its remedy: "the project changed while the rule ran: run the rule again".
+- **A project's checker is of the read it was built under** ([spike 0726](../../spikes/0726-how-a-host-view-is-tied-to-the-read-it-came-from.md) finding 9): another
+  content of the project drops that project's checker (`Views.content`, per project, so a handle that
+  judges two projects in turn keeps each one's), and the next reads the disk again. Without it, a
+  type read from a file the engine never sent (an import of the element's file) stayed the old
+  program's beside the new read's texts (the enforcement review).
+- **An element held across a change is refused by name.** Its `getProject()` and
+  `getExportedDeclarations()` refuse once the handle no longer holds its view, forgotten or sent again
+  with another text (`Views.stillHolds`): "… ask for the rule's elements again", inside a call back too. Without it, a later rule on the
+  handle moved the read an element from `subjects()` was answered under, and it was handed the new
+  read's files beside its own old text (the enforcement review).
 
 What it costs (`packages/ts/src` copied, 133 files, `getSourceFiles()` and every file's text, three
 runs each, load 4 to 6): a held call 0.6 to 1.3 ms, as before; the first call after a change 94 to 98
@@ -86,13 +97,32 @@ after a list that kept no read reads the project again). A reused handle's later
 (775 files) 3.2 to 4.3 ms against 1.6 to 2.8 (the fingerprint check). [Bug 0703](./0703-eess-ts-sends-a-nodes-whole-file-with-every-call-about-it.md)'s `getElementName` (21 to 23 and 28 to 30 µs) and
 [bug 0705](./0705-a-projects-getsourcefiles-reads-the-project-again-on-every-call.md)'s kept list (1.7 to 2.4 ms, first call 151 to 154 ms) are as before.
 
-**Left, recorded here.** The files the engine sends no view of are handed as ts-morph's own source
-files from a ts-morph project eess-ts keeps (`unviewedFile`, `packages/ts/src/native-collect.ts`), not
-tied to a read. A program a checker builds from the disk can still differ from the read within two
-seconds of a change ([spike 0726](../../spikes/0726-how-a-host-view-is-tied-to-the-read-it-came-from.md) finding 9), as on 1.0.1. The once-only `forget` in a call asked again
-for views (`{"wants"}`) is held by construction (`forgetting`, the first round only); no test drives a
-`wants` round after a `forget`. Each request inside a call back checks its link's kept read again, and
-so does each batch of views outside a rule.
+**Left, recorded here** (the reviews' residuals). A program a checker builds from the disk can still
+differ from the read within two seconds of a change ([spike 0726](../../spikes/0726-how-a-host-view-is-tied-to-the-read-it-came-from.md) finding 9), as on 1.0.1.
+
+- **Held by construction only, no test drives them:**
+  - The once-only `forget` in a call asked again for views (`{"wants"}`): `forgetting`, the first
+    round only.
+  - A lost `forget`, where the host call fails after `take_forget`, is not set again. Only a failure
+    inside eess can lose it.
+- **`Sent::meet` passes a project with no content** (one built by hand, whose texts the host owns)
+  without comparing: a door that judged a disk project with no content would skip it silently.
+- **With an engine before this one** (which names no content), the host's same-read checks are off,
+  as on 1.0.1 but without 1.0.1's refusal.
+- **The `elements` operation** judges an element given to `condition.evaluate()` on the views' read,
+  checked once a rule, whatever read the element came from (as before).
+- **Checked by review only, no sabotage row** (each guards a race between two requests, or a door no
+  test reaches alone):
+  - `fetchAll`'s check of the read its views came from;
+  - the `fileViews` call site that names the project (`a_files_view_is_the_reads_not_the_disks` calls
+    `view_in` directly);
+  - `forget` dropping the checkers;
+  - the link dropping a stale read's unused exports.
+- **Each request inside a call back checks its link's kept read again,** and so does each batch of
+  views outside a rule.
+- **The files the engine sends no view of** are not tied to a read: [bug 0729](../0729-a-file-the-engine-sends-no-view-of-is-handed-from-before-it-changed.md).
+- **The eess-seam run that failed once in seven** while the first build was measured was not seen in
+  the four runs since (2026-12-14).
 
 ## Verification
 
@@ -104,11 +134,18 @@ so does each batch of views outside a rule.
       again; a file two projects share). eess-crossvalidate:
       `packages/crossvalidate/tests/ts-project-follows-the-disk.test.ts`; a check run:
       `native/crates/eess-seam/tests/seam/two_handles.rs`
-      `a_check_on_a_reused_handle_reads_a_changed_project_again`.
+      `a_check_on_a_reused_handle_reads_a_changed_project_again`. The crossvalidate case was red on
+      both engines (`expected [] to deeply equal [ StringMatching{…} ]`); the check run's red is the
+      sabotage row that removes its check, which restores the code before the fix, not a run on the
+      old engine.
+- [x] Added after the testing and enforcement reviews, each red with its guard removed: a type read
+      from a file only the program read, after it changed; an element from `subjects()` held across
+      a change and a later rule, refused, then asked for again and agreeing.
 - [x] A preset's discovery and crossvalidate's projects judged the same way (above).
 - [x] Each guard broken by hand and seen red: the link's, a preset's, a check run's and
       crossvalidate's checks; the content made a read number; `Sent::meet` made a no-op; the host's
-      forget, its same-read check, its fetch of a view of another read; the view served from the disk
+      forget, its same-read check at `getSourceFiles()`, its fetch of a view of another read, the
+      checker kept across reads, the held element's check; the view served from the disk
       (`a_files_view_is_the_reads_not_the_disks`).
 - [x] `npm run validate`'s parts as recorded in the build report; recorded cases unchanged.
 

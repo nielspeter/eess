@@ -55,8 +55,11 @@ rest.
       added file after the list, as a fresh process reads them; a view a rule's call back held of an
       older read not handed out; within two seconds of a change, the changed views asked for once,
       then none.
+- [x] The refusal of a file of an older list read after a change ("… list its files again"), and a
+      file of a list read with no change answered, both tested (added after the reviews).
 - [x] Each guard broken by hand and seen red: the record kept across reads, the view taken from the
-      handle whatever its read.
+      handle whatever its read, `fetchPaths`' check of the read its views came from.
 - [x] `npm run validate`'s parts as recorded in the build report.
 
-Deferred: none
+Deferred: a file the engine sends no view of, handed from a ts-morph project kept until
+`resetProjectCache()` → [bug 0729](../0729-a-file-the-engine-sends-no-view-of-is-handed-from-before-it-changed.md) (the enforcement review).

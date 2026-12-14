@@ -5,7 +5,8 @@
 - **State:** Fixed — 2026-12-14, on `fix/0716-0705-project-fingerprint`, by the design
   [spike 0726](../../spikes/0726-how-a-host-view-is-tied-to-the-read-it-came-from.md) decided: a file
   the read holds is answered as the read holds it, its exports and its view alike, and the host maps
-  an answer only onto views of the same read.
+  an answer only onto views of the same read. A file the read does not hold (a package's
+  declarations) is still answered from the disk onto a view the host may hold from before: [bug 0728](../0728-a-packages-declarations-are-held-from-before-they-changed.md).
 - **Severity:** High — a declaration named by one text and read from another: `export q` whose node
   reads `b = 2`, with no error. A rule over exports judges code that is not there.
 - **Origin:** self-found · [spike 0726](../../spikes/0726-how-a-host-view-is-tied-to-the-read-it-came-from.md)
@@ -51,6 +52,11 @@ two texts of one file in one answer. It is the second path of the holding
 - [x] The engine half alone: `native/crates/eess-ts-native/src/serve.rs`
       `a_files_exports_are_the_reads_not_the_disks` (a file renamed on the disk after the
       read: the read's export), red with the reader made to read the disk.
+- [x] The host guard broken by hand and seen red: `Views.sameRead` in `nativeExportedDeclarations`
+      removed, `it('an export renamed in place by the rule\'s own condition, then read, is refused')`
+      in `packages/ts/tests/native-view-follows-the-read.test.ts` (added after the testing and
+      enforcement reviews found the guard could be removed with every test green).
 - [x] Recorded cases unchanged; the gates as recorded in the build report.
 
-Deferred: none
+Deferred: a package's declarations changed after a view of them was held → [bug 0728](../0728-a-packages-declarations-are-held-from-before-they-changed.md) (the
+enforcement review).

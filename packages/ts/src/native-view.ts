@@ -1071,7 +1071,9 @@ class NodeTree extends NodeImports {
     const views = this._file.owner
     if (views === undefined)
       return this.refuse('getProject', 'a view outside any handle names no project')
-    return views.projectView((why) => this.refuse('getProject', why))
+    const refuse = (why: string): never => this.refuse('getProject', why)
+    views.stillHolds(this._file, refuse)
+    return views.projectView(refuse)
   }
   /**
    * ts-morph's `onModified()`: a view never changes (the engine sends a changed file as another
@@ -1888,10 +1890,11 @@ export class NodeView extends NodeDeclarations {
       return this.refuse('getExportedDeclarations', `not a method of a ${this.getKindName()}`)
     const views = this._file.owner
     const native = views?.natively()
-    if (views !== undefined && native !== undefined)
-      return nativeExportedDeclarations(views, this._file.data.path, native, (why) =>
-        this.refuse('getExportedDeclarations', why),
-      )
+    if (views !== undefined && native !== undefined) {
+      const refuse = (why: string): never => this.refuse('getExportedDeclarations', why)
+      views.stillHolds(this._file, refuse)
+      return nativeExportedDeclarations(views, this._file.data.path, native, refuse)
+    }
     return this.checked('getExportedDeclarations', (c, n) =>
       checkers().exported(c, n, 'getExportedDeclarations'),
     )
@@ -2424,8 +2427,23 @@ class ViewsState {
     return this.readContent
   }
   set content(c: string | undefined) {
+    // A project's checker is of the read it was built under: another read of the project drops it,
+    // and the next reads the disk again (spike 0726 finding 9). Per project, so a handle that judges
+    // two projects in turn keeps each one's.
+    const p = this.callProject
+    if (c !== undefined && p !== undefined && p !== null && !('held' in p)) {
+      const key = projectKey(p)
+      const was = this.readByProject.get(key)
+      if (was !== undefined && was !== c) {
+        this.checkers.delete(key)
+        this.changed = true
+      }
+      this.readByProject.set(key, c)
+    }
     this.readContent = c
   }
+  /** The content each project's views and checker were last of, by the project's key. */
+  protected readonly readByProject = new Map<string, string>()
   /**
    * How each view came: `sent` by the engine with a call back or a selection (it then holds the
    * text the engine judged the call's project on, `Sent::meet`), or asked for, of the read whose
@@ -2477,6 +2495,30 @@ class ViewsState {
   set fetch(f: Fetcher | undefined) {
     this.fetcher = f
   }
+  /**
+   * Forget every view, and the checkers built beside them (spike 0726): the engine says so first,
+   * with a call or a selection (`"forget": true`), where the project it judges holds another text of
+   * a file it sent these views, and sends again what it hands after.
+   */
+  forget(): void {
+    this.files.clear()
+    this.readOf.clear()
+    this.checkers.clear()
+    this.heldCheckers = new WeakMap()
+    this.changed = true
+  }
+  /** Refuse an answer of the read whose content is `content` where the views in hand are of another. */
+  sameRead(content: string | undefined, refuse: (why: string) => never): void {
+    if (this.readContent !== undefined && content !== this.readContent) refuse(this.otherRead())
+  }
+  /** Why an answer of another read is refused: the project changed since the views in hand were read. */
+  protected otherRead(): string {
+    if (this.outsideRule)
+      return 'the project changed on the disk since getSourceFiles() listed it: list its files again'
+    return this.inCall
+      ? 'the project changed while the rule ran: run the rule again'
+      : "the project changed on the disk since the engine read this rule's elements: ask for them again"
+  }
 }
 
 /**
@@ -2507,28 +2549,15 @@ export class Views extends ViewsState {
     return p
   }
   /**
-   * Forget every view, and the checkers built beside them (spike 0726): the engine says so first,
-   * with a call or a selection (`"forget": true`), where the project it judges holds another text of
-   * a file it sent these views, and sends again what it hands after.
+   * Refuse an element whose view the handle no longer holds (forgotten, or sent again with another
+   * text): it is of an older read than any answer about its project now (spike 0726).
    */
-  forget(): void {
-    this.files.clear()
-    this.readOf.clear()
-    this.checkers.clear()
-    this.heldCheckers = new WeakMap()
-    this.changed = true
-  }
-  /** Refuse an answer of the read whose content is `content` where the views in hand are of another. */
-  sameRead(content: string | undefined, refuse: (why: string) => never): void {
-    if (this.readContent !== undefined && content !== this.readContent) refuse(this.otherRead())
-  }
-  /** Why an answer of another read is refused: the project changed since the views in hand were read. */
-  private otherRead(): string {
-    if (this.outsideRule)
-      return 'the project changed on the disk since getSourceFiles() listed it: list its files again'
-    return this.inCall
-      ? 'the project changed while the rule ran'
-      : "the project changed on the disk since the engine read this rule's elements: ask for them again"
+  stillHolds(file: FileView, refuse: (why: string) => never): void {
+    // Named for the element, inside a call back too: running the rule again does not renew it.
+    if (this.natively() !== undefined && this.files.get(file.data.path) !== file)
+      refuse(
+        "the project changed on the disk since the engine read this element: ask for the rule's elements again",
+      )
   }
   /**
    * The views of the files at `paths` that this handle holds none of, or holds one asked for of

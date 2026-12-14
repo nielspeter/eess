@@ -93,6 +93,7 @@ function freshly(dir: string, script: string): unknown {
   const ran = spawnSync(process.execPath, ['--input-type=module', '-e', `${head}${script}`], {
     env: { ...process.env, EESS_TEST_DIR: dir },
     encoding: 'utf8',
+    timeout: 60_000,
   })
   if (ran.status !== 0) throw new Error(`the fresh process failed: ${ran.stderr}`)
   return JSON.parse(ran.stdout)
@@ -104,6 +105,18 @@ const freshInRule = (dir: string, read: Read): unknown =>
     dir,
     `let seen = 'not called'; const read = ${READ_SOURCES[read]}; const c = defineCondition('r', (ms, ctx) => { const b = ms[0].getProject().getSourceFiles().find((f) => f.getFilePath().endsWith('/b.ts')); seen = read(b); return [createViolation(ms[0], 'read', ctx)] }); modules(project(dir + '/tsconfig.json')).that().resideInFile('**/a.ts').should().satisfy(c).violations(); process.stdout.write(JSON.stringify(seen))`,
   )
+
+/**
+ * What the engine answered during `run`: how many answers carry files' views (`{"fileViews"}`), and
+ * the numbers of the reads its lists came from (a list's `read`).
+ */
+function answered(run: () => unknown): { views: number; reads: number[] } {
+  const answers = answeredDuring(run)
+  return {
+    views: answers.filter((a) => /\\?"files\\?":\[\{/.test(a)).length,
+    reads: answers.flatMap((a) => [...a.matchAll(/\\?"read\\?":(\d+)/g)].map((m) => Number(m[1]))),
+  }
+}
 
 /** How many of the engine's answers during `run` carry files' views (`{"fileViews"}`). */
 const viewsAsked = (run: () => unknown): number =>
@@ -220,6 +233,118 @@ describe('a project changed while a rule runs is refused by name (spike 0726)', 
   })
 })
 
+describe('a project changed while a rule runs is refused by name for its exports too (bug 0727)', () => {
+  let dir = ''
+  beforeAll(async () => {
+    dir = fixture('changed-during-exports')
+    await wait(GRAIN)
+  }, 15_000)
+
+  it("an export renamed in place by the rule's own condition, then read, is refused", () => {
+    let seen: unknown = 'not called'
+    const renames = defineCondition<SourceFile>(
+      'renames b in place, then reads its exports',
+      (ms, ctx) => {
+        const b = ms.find((m) => m.getFilePath().endsWith('/b.ts'))
+        if (b === undefined) return []
+        write(dir, 'src/b.ts', 'export const q = 2\n')
+        seen = READS.exports(b)
+        return [createViolation(b, 'read', ctx)]
+      },
+    )
+    expect(() =>
+      modules(project(join(dir, 'tsconfig.json')))
+        .should()
+        .satisfy(renames)
+        .violations(),
+    ).toThrow(/the project changed while the rule ran: run the rule again/)
+    expect(seen).toBe('not called')
+  })
+})
+
+describe('a type a rule reads is of the read its files are (bug 0720, spike 0726 finding 9)', () => {
+  let dir = ''
+  beforeAll(async () => {
+    dir = fixture('types', {
+      'src/a.ts': "import { b } from './b'\nexport const x = b\n",
+      'src/b.ts': 'export const b = 2 as const\n',
+    })
+    await wait(GRAIN)
+  }, 15_000)
+  const TYPES =
+    "(a) => [...a.getVariableDeclarations().map((d) => d.getType().getText()), a.getProject().getSourceFiles().find((f) => f.getFilePath().endsWith('/b.ts')).getFullText()]"
+  /** The type of `a.ts`'s `x` and `b.ts`'s text, read in one rule over `a.ts`. */
+  function typesInRule(): unknown {
+    let seen: unknown = 'not called'
+    const reads = defineCondition<SourceFile>("reads x's type and b.ts", (ms, ctx) => {
+      const [a] = ms
+      if (a === undefined) return []
+      seen = [
+        ...a.getVariableDeclarations().map((d) => d.getType().getText()),
+        a
+          .getProject()
+          .getSourceFiles()
+          .find((f) => f.getFilePath().endsWith('/b.ts'))
+          ?.getFullText(),
+      ]
+      return [createViolation(a, 'read', ctx)]
+    })
+    modules(project(join(dir, 'tsconfig.json')))
+      .that()
+      .resideInFile('**/a.ts')
+      .should()
+      .satisfy(reads)
+      .violations()
+    return seen
+  }
+  const freshTypes = (): unknown =>
+    freshly(
+      dir,
+      `let seen = 'not called'; const c = defineCondition('r', (ms, ctx) => { seen = (${TYPES})(ms[0]); return [createViolation(ms[0], 'read', ctx)] }); modules(project(dir + '/tsconfig.json')).that().resideInFile('**/a.ts').should().satisfy(c).violations(); process.stdout.write(JSON.stringify(seen))`,
+    )
+
+  it('after only the file a type comes from changed, the next run reads the new type', () => {
+    expect(typesInRule()).toEqual(['2', 'export const b = 2 as const\n'])
+    write(dir, 'src/b.ts', "export const b = 'q' as const\n")
+    const oracle = freshTypes()
+    expect(oracle).toEqual(['"q"', "export const b = 'q' as const\n"])
+    expect(typesInRule()).toEqual(oracle)
+  })
+})
+
+describe("an element held across a change is refused by name; asked for again, it is the read's (bug 0720)", () => {
+  let dir = ''
+  beforeAll(async () => {
+    dir = fixture('held-element')
+    await wait(GRAIN)
+  }, 15_000)
+  const subjects = (): readonly SourceFile[] =>
+    modules(project(join(dir, 'tsconfig.json')))
+      .that()
+      .resideInFile('**/a.ts')
+      .subjects()
+  const nothing = defineCondition<SourceFile>('finds nothing', () => [])
+
+  it('after another rule on the handle, the held element refuses its project and its exports', () => {
+    const [a] = subjects()
+    expect(a?.getProject().getSourceFiles()).toHaveLength(2)
+    write(dir, 'src/a.ts', 'export const q = 1\n')
+    write(dir, 'src/b.ts', 'export const b = 2\nexport const b2 = 3\n')
+    modules(project(join(dir, 'tsconfig.json')))
+      .that()
+      .resideInFile('**/b.ts')
+      .should()
+      .satisfy(nothing)
+      .violations()
+    expect(() => a?.getProject()).toThrow(/ask for the rule's elements again/)
+    expect(() => a?.getExportedDeclarations()).toThrow(/ask for the rule's elements again/)
+    const [again] = subjects()
+    expect(again?.getFullText()).toBe('export const q = 1\n')
+    expect(again === undefined ? 'no element' : READS.exports(again)).toEqual([['q', ['q = 1']]])
+    expect(again?.getProject().getSourceFiles()).toContain(again)
+  })
+})
+
 describe('within two seconds of a change, a held view is not asked for again (spike 0726 finding 5)', () => {
   let ruled = ''
   beforeAll(async () => {
@@ -265,10 +390,14 @@ describe('getSourceFiles() outside a rule hands each file as the read it lists h
   let edited = ''
   let afterRule = ''
   let listed = ''
+  let stale = ''
+  let unchanged = ''
   beforeAll(async () => {
     edited = fixture('outside-edited')
     afterRule = fixture('outside-after-a-rule')
     listed = fixture('unsettled-outside')
+    stale = fixture('outside-older-list')
+    unchanged = fixture('outside-unchanged-list')
     await wait(GRAIN)
   }, 15_000)
   const change = (dir: string): void => {
@@ -295,11 +424,32 @@ describe('getSourceFiles() outside a rule hands each file as the read it lists h
     write(listed, 'src/a.ts', 'export const a = 1\nexport const a2 = 2\n')
     let after: unknown
     expect(viewsAsked(() => (after = outside(listed)))).toBeGreaterThan(0)
+    // Within two seconds of the change the engine reads the project again on each call (two lists,
+    // two reads), and each read has the content of the last: no view is asked for again.
+    const [second, third] = [answered(() => outside(listed)), answered(() => outside(listed))]
+    expect(second.reads).toHaveLength(1)
+    expect(third.reads).toHaveLength(1)
+    expect(third.reads[0]).not.toBe(second.reads[0])
+    expect([second.views, third.views]).toEqual([0, 0])
     expect(after).toEqual(freshOutside(listed))
-    // Still within two seconds of the change: the engine reads the project again on each call, and
-    // each read has the content of the last.
-    expect(viewsAsked(() => outside(listed))).toBe(0)
-    expect(viewsAsked(() => outside(listed))).toBe(0)
+  })
+
+  it("a file of an older list, read after a change, is refused by name; a new list's is the read's", () => {
+    // Listed, its paths only read: no view is asked yet.
+    const older = project(join(stale, 'tsconfig.json')).getSourceFiles()
+    const a = older.find((f) => f.getFilePath().endsWith('/a.ts'))
+    write(stale, 'src/a.ts', 'export const a = 1\nexport const a2 = 2\n')
+    expect(() => a?.getFullText()).toThrow(
+      /the project changed on the disk since getSourceFiles\(\) listed it: list its files again/,
+    )
+    expect(outside(stale)).toEqual(freshOutside(stale))
+  })
+
+  it('a file of the list read with no change between is answered', () => {
+    const listed = project(join(unchanged, 'tsconfig.json')).getSourceFiles()
+    expect(listed.find((f) => f.getFilePath().endsWith('/a.ts'))?.getFullText()).toBe(
+      'export const a = 1\n',
+    )
   })
 })
 
