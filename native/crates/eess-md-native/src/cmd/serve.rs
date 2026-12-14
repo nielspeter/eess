@@ -189,9 +189,18 @@ impl Link {
     /// Keeps the parses of the texts `documents` requests read up to `bytes` of text in all, the
     /// earliest-read going first and never one the last request read (finding 4164). A host's handle
     /// calls it between requests. The corpora handed over stay: a caller holds and drops them by id.
+    ///
+    /// The kept parses only grow between trims (a request inserts the parse of a text it read, keyed
+    /// by the text's hash, and nothing but this removes one), so a request that read no new text is
+    /// not followed by a walk of them all (bug 0699).
     pub fn trim(&mut self, bytes: usize) {
         self.arrivals
-            .trim(&mut self.kept, bytes, |p| p.doc.text.len());
+            .trim_grown(&mut self.kept, bytes, |p| p.doc.text.len());
+    }
+
+    /// How many times [`Link::trim`] has walked what the link keeps (bug 0699).
+    pub fn trim_walks(&self) -> usize {
+        self.arrivals.walks()
     }
 
     /// Run the next requests as `run` says (what the link holds stays).
@@ -444,6 +453,394 @@ mod tests {
             { "name": "should", "args": [] }, { "name": "resolve", "args": [] },
             { "name": "rule", "args": [{ "id": "t/links" }] }, extra,
         ] } })
+    }
+
+    /// A corpus `c1` of `a.md`, which links to `b.md#part`, and `b.md`, handed over to `link`.
+    fn linked_corpus(link: &mut Link) {
+        two_documents(link, "# A\n\n[part](b.md#part)\n", "# B\n\n## Part\n");
+    }
+
+    /// A corpus `c1` of `a.md` and `b.md`, their texts `a` and `b`, handed over to `link`.
+    fn two_documents(link: &mut Link, a: &str, b: &str) {
+        let loaded = link.answer(&json!({ "op": "corpus", "id": "c1", "root": "/nowhere",
+            "documents": [["a.md", false, a], ["b.md", false, b]], "fileIndex": ["a.md", "b.md"],
+            "roots": ["a.md", "b.md"], "ignore": [], "texts": { "a.md": a, "b.md": b } }));
+        assert_eq!(loaded["ok"], true, "{loaded}");
+    }
+
+    /// `resolveLink(link, c1)` as eess-md asks it outside a rule.
+    fn resolve_link(url: &str) -> Value {
+        json!({ "op": "judge", "kind": "call", "plan": { "chain": [{ "name": "resolveLink", "args": [
+            { "url": url, "external": false, "doc": { "relPath": "a.md" } }, { "corpus": "c1" }
+        ] }] } })
+    }
+
+    /// Bug 0699: a call that reads no new text (`resolveLink`, `cleanValue`) is not followed by a
+    /// walk of every parse the link keeps; the trim walks again once a parse arrives, and keeps its
+    /// bound: what came before goes, and what arrived goes at the next trim if it alone is over it.
+    #[test]
+    fn a_call_that_reads_no_text_is_not_followed_by_a_walk_of_what_the_link_keeps() {
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        linked_corpus(&mut link);
+        link.trim(1 << 20);
+        let walked = link.trim_walks();
+        assert_eq!(link.kept.len(), 2, "the two texts handed over");
+        for _ in 0..3 {
+            let said = link.answer(&resolve_link("b.md"));
+            assert_eq!(said["judged"], true, "{said}");
+            link.trim(1 << 20);
+        }
+        assert_eq!(
+            link.trim_walks(),
+            walked,
+            "a walk after each call that read no text"
+        );
+        let c = "# C\n";
+        let loaded = link.answer(&json!({ "op": "corpus", "id": "c2", "root": "/nowhere",
+            "documents": [["c.md", false, c]], "fileIndex": ["c.md"], "roots": ["c.md"],
+            "ignore": [], "texts": { "c.md": c } }));
+        assert_eq!(loaded["ok"], true, "{loaded}");
+        assert_eq!(link.kept.len(), 3);
+        link.trim(0);
+        assert_eq!(link.trim_walks(), walked + 1, "an arrival: a walk");
+        assert_eq!(
+            link.kept.len(),
+            1,
+            "what came before goes; the arrival stays"
+        );
+        link.trim(0);
+        assert_eq!(link.trim_walks(), walked + 2, "left over its bound: a walk");
+        assert!(link.kept.is_empty(), "the arrival goes at the next trim");
+    }
+
+    /// Bug 0700: a target read from disk, a file of the corpus that is not one of its documents, is
+    /// read again for every call; its anchors are not kept with the held corpus, so a change to the
+    /// file is seen.
+    #[test]
+    fn a_target_read_from_disk_is_not_kept_with_the_corpus() {
+        let dir = std::env::temp_dir().join(format!("eess-md-native-0700-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("b.md"), "# B\n\n## Part\n").unwrap();
+        let root = dir.to_string_lossy().into_owned();
+        // A corpus read from disk (`texts: null`): a file that is not one of its documents is read
+        // from the disk; one handed over with its texts reads only those.
+        let a = "# A\n\n[part](b.md#part)\n";
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        let loaded = link.answer(&json!({ "op": "corpus", "id": "c1", "root": root,
+            "documents": [["a.md", false, a]], "fileIndex": ["a.md", "b.md"],
+            "roots": ["a.md"], "ignore": [], "texts": null }));
+        assert_eq!(loaded["ok"], true, "{loaded}");
+        let kind = |link: &mut Link| {
+            let said = link.answer(&resolve_link("b.md#part"));
+            said["output"]["value"]["fragment"]["kind"].clone()
+        };
+        assert_eq!(kind(&mut link), "found");
+        std::fs::write(dir.join("b.md"), "# B\n").unwrap();
+        let after = kind(&mut link);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(after, "absent", "the file as it is now");
+    }
+
+    /// Bug 0707: a held corpus reads each document's anchors at load, while its tree exists; the
+    /// first fragment link into a document does not parse it again.
+    #[test]
+    fn a_documents_anchors_are_read_at_load() {
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        linked_corpus(&mut link);
+        let held = link.held("c1").expect("held");
+        assert_eq!(
+            held.md.anchor_sources_read(),
+            2,
+            "both documents' anchors, at load"
+        );
+        let said = link.answer(&resolve_link("b.md#part"));
+        assert_eq!(
+            said["output"]["value"]["fragment"]["kind"], "found",
+            "{said}"
+        );
+    }
+
+    /// Bug 0707: `collectMentions` of a loaded document reads its running text once, however often
+    /// it is asked, and answers alike each time.
+    #[test]
+    fn a_loaded_documents_running_text_is_read_once_for_every_mention_call() {
+        let (mut held, mut kept) = (HashMap::new(), Kept::new());
+        let text = "# A\n\nSee bug 0698 and bug 0699.\n";
+        let loaded = ask(
+            json!({ "op": "load", "root": "/eess-test-root-0707", "options": { "roots": ["a.md"] },
+                "texts": { "a.md": text } }),
+            &mut held,
+            &mut kept,
+        );
+        let ticket = loaded["ticket"]
+            .as_u64()
+            .unwrap_or_else(|| panic!("{loaded}"));
+        let call = json!({ "op": "judge", "kind": "call", "plan": { "chain": [{
+            "name": "collectMentions", "from": "@nielspeter/eess-md",
+            "args": [{ "tree": { "ticket": ticket, "index": 0 } }, { "regex": "bug (\\d{4})", "flags": "g" }]
+        }] } });
+        let one = ask(call.clone(), &mut held, &mut kept);
+        let two = ask(call, &mut held, &mut kept);
+        assert_eq!(
+            one["output"]["value"]["mentions"].as_array().map(Vec::len),
+            Some(2),
+            "{one}"
+        );
+        assert_eq!(one["output"], two["output"]);
+        let corpus = crate::cmd::loaded::loaded(ticket).expect("held");
+        assert_eq!(corpus.phrasings_read(), 1);
+    }
+
+    /// Bug 0698: `resolveLinksOf` answers each distinct link of the named documents as
+    /// `resolveLink` answers it, and vouches for none read from a file outside the corpus, read
+    /// first or read again.
+    #[test]
+    fn resolve_links_of_answers_as_resolve_link_and_vouches_for_no_disk_read() {
+        let dir = std::env::temp_dir().join(format!("eess-md-native-0698-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("out.md"), "# Out\n\n## Part\n").unwrap();
+        std::fs::write(dir.join("out.txt"), "one\n").unwrap();
+        let root = dir.to_string_lossy().into_owned();
+        let a = "# A\n\n[o](out.md#part) [p](out.md#gone) [c](c.md) [s](#a) [m](missing.md) [x](https://x.y) [t](out.txt#L1)\n";
+        let c = "# C\n\n[a](a.md#a) [a](a.md#a)\n";
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        let loaded = link.answer(&json!({ "op": "corpus", "id": "c1", "root": root,
+            "documents": [["a.md", false, a], ["c.md", false, c]],
+            "fileIndex": ["a.md", "c.md", "out.md", "out.txt"], "roots": ["a.md", "c.md"], "ignore": [],
+            "texts": null }));
+        assert_eq!(loaded["ok"], true, "{loaded}");
+        let said = link.answer(&json!({ "op": "judge", "kind": "call", "plan": { "chain": [{
+            "name": "resolveLinksOf", "args": [["a.md", "c.md", "nowhere.md"], { "corpus": "c1" }] }] } }));
+        let out = &said["output"]["value"];
+        let rows = out["rows"].as_array().unwrap_or_else(|| panic!("{said}"));
+        assert_eq!(rows.len(), 8, "each distinct link once: {said}");
+        for row in rows {
+            let (from, url, external) = (
+                row[0].as_str().unwrap(),
+                row[1].as_str().unwrap(),
+                row[2] == true,
+            );
+            let one = link.answer(&json!({ "op": "judge", "kind": "call", "plan": { "chain": [{
+                "name": "resolveLink", "args": [
+                    { "url": url, "external": external, "doc": { "relPath": from } }, { "corpus": "c1" }
+                ] }] } }));
+            let read_outside = url.starts_with("out.");
+            match row[3].as_u64() {
+                Some(i) => {
+                    assert!(!read_outside, "{url}: read outside the corpus, vouched for");
+                    assert_eq!(
+                        out["targets"][usize::try_from(i).unwrap()],
+                        one["output"]["value"],
+                        "{url}"
+                    );
+                }
+                None => assert!(
+                    read_outside,
+                    "{url}: from the corpus alone, not vouched for"
+                ),
+            }
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bug 0709: a links selection written as tables is today's selection: each row, its document,
+    /// block path and section path read back from the tables, is the view `select` writes, in order;
+    /// each document, block and section path is written once; two rows are counted alike exactly
+    /// where their views are equal; and a row's identity is its document's place and its own among
+    /// that document's links.
+    #[test]
+    fn a_links_selection_as_tables_is_the_selection_written_whole() {
+        let a = "# A\n\n## One\n\n- [b](b.md) and [b](b.md)\n- > [x](https://x.y)\n\n[r][ref] [r][ref]\n\n[ref]: b.md#part\n";
+        let b = "# B\n\n## Part\n\n[a](a.md) [up](../)\n";
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        two_documents(&mut link, a, b);
+        let plan = json!({ "chain": [{ "name": "links", "args": [{ "corpus": "c1" }] }] });
+        let whole = link.answer(&json!({ "op": "judge", "kind": "select", "plan": plan }));
+        let tables = link.answer(&json!({ "op": "judge", "kind": "selectTables", "plan": plan }));
+        let views = whole["output"]["elements"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{whole}"));
+        let out = &tables["output"];
+        let rows = out["rows"].as_array().unwrap_or_else(|| panic!("{tables}"));
+        assert_eq!(rows.len(), views.len());
+        let docs = out["docs"].as_array().unwrap();
+        let block = |i: &Value| {
+            let b = &out["blocks"][usize::try_from(i.as_u64().unwrap()).unwrap()];
+            json!({ "line": b[0], "text": b[1] })
+        };
+        let mut seen: Vec<(String, u64)> = Vec::new();
+        for (row, view) in rows.iter().zip(views) {
+            let doc = &docs[usize::try_from(row[1].as_u64().unwrap()).unwrap()];
+            let mut e = serde_json::Map::new();
+            for (k, at) in [("url", 2), ("text", 3), ("line", 4), ("external", 5)] {
+                e.insert(k.into(), row[at].clone());
+            }
+            if !row[6].is_null() {
+                e.insert("urlStart".into(), row[6].clone());
+                e.insert("urlEnd".into(), row[7].clone());
+            }
+            if !row[8].is_null() {
+                e.insert(
+                    "definition".into(),
+                    json!({ "label": row[8][0], "line": row[8][1] }),
+                );
+            }
+            if !row[9].is_null() {
+                let path: Vec<Value> = out["blockPaths"]
+                    [usize::try_from(row[9].as_u64().unwrap()).unwrap()]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(block)
+                .collect();
+                e.insert("block".into(), path.last().cloned().unwrap());
+                e.insert("blockPath".into(), Value::Array(path));
+            }
+            e.insert(
+                "sectionPath".into(),
+                out["sectionPaths"][usize::try_from(row[10].as_u64().unwrap()).unwrap()].clone(),
+            );
+            let mut expected = view.clone();
+            expected["doc"] = view["doc"]["$document"].clone();
+            e.insert("doc".into(), doc[1].clone());
+            assert_eq!(Value::Object(e), expected);
+            seen.push((
+                doc[1].as_str().unwrap().to_string(),
+                row[0].as_u64().unwrap(),
+            ));
+        }
+        let ids: std::collections::HashSet<&(String, u64)> = seen.iter().collect();
+        assert_eq!(ids.len(), seen.len(), "each row its own identity: {seen:?}");
+        assert_eq!(docs.len(), 2, "each document once");
+        let texts: Vec<&Value> = out["blocks"].as_array().unwrap().iter().collect();
+        assert!(
+            texts
+                .iter()
+                .enumerate()
+                .all(|(i, b)| !texts[..i].contains(b)),
+            "each block once"
+        );
+        let alike = |v: &Value| views.iter().filter(|w| *w == v).count();
+        let counted: std::collections::HashMap<u64, u64> = out["alike"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| (x[0].as_u64().unwrap(), x[1].as_u64().unwrap()))
+            .collect();
+        for (k, v) in views.iter().enumerate() {
+            let n = u64::try_from(alike(v)).unwrap();
+            assert_eq!(
+                counted
+                    .get(&u64::try_from(k).unwrap())
+                    .copied()
+                    .unwrap_or(1),
+                n,
+                "row {k}"
+            );
+        }
+        assert!(
+            counted.values().any(|&n| n > 1),
+            "the fixture has alike links"
+        );
+    }
+
+    /// Bug 0709: a row's identity is its document's place in the corpus and its own among that
+    /// document's links, the same in a narrower selection, where neither the row's place nor the
+    /// document's place in the answer's table is; a link in a table cell has no block path; a span
+    /// after a two-byte character is counted in UTF-16 units; links on two lines are not alike.
+    #[test]
+    fn a_rows_identity_is_the_same_in_a_narrower_selection() {
+        let a = "# A\n\né [x](b.md) [y](b.md)\n\n[r][ref]\n[r][ref]\n\n[ref]: b.md\n";
+        let b = "# B\n\n## Part\n\n[a](a.md) [c](a.md#x)\n\n| x |\n|---|\n| [t](a.md) |\n";
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        two_documents(&mut link, a, b);
+        let mut ask = |chain: Value| {
+            link.answer(
+                &json!({ "op": "judge", "kind": "selectTables", "plan": { "chain": chain } }),
+            )
+        };
+        let ids = |answer: &Value| -> Vec<(u64, String, u64)> {
+            let out = &answer["output"];
+            out["rows"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{answer}"))
+                .iter()
+                .map(|row| {
+                    let doc = &out["docs"][usize::try_from(row[1].as_u64().unwrap()).unwrap()];
+                    (
+                        doc[0].as_u64().unwrap(),
+                        doc[1].as_str().unwrap().to_string(),
+                        row[0].as_u64().unwrap(),
+                    )
+                })
+                .collect()
+        };
+        let id = |d: u64, rel: &str, o: u64| (d, rel.to_string(), o);
+        let whole = ask(json!([{ "name": "links", "args": [{ "corpus": "c1" }] }]));
+        assert_eq!(
+            ids(&whole),
+            vec![
+                id(0, "a.md", 0),
+                id(0, "a.md", 1),
+                id(0, "a.md", 2),
+                id(0, "a.md", 3),
+                id(1, "b.md", 0),
+                id(1, "b.md", 1),
+                id(1, "b.md", 2)
+            ]
+        );
+        let part = ask(json!([{ "name": "links", "args": [{ "corpus": "c1" }] },
+            { "name": "that", "args": [] }, { "name": "areInSection", "args": ["Part"] }]));
+        assert_eq!(
+            ids(&part),
+            vec![id(1, "b.md", 0), id(1, "b.md", 1), id(1, "b.md", 2)]
+        );
+        let out = &whole["output"];
+        assert_eq!(
+            out["rows"][6][9],
+            Value::Null,
+            "a table cell's link: no block path"
+        );
+        assert_eq!(out["sourceEmpty"], json!(false));
+        assert_eq!(
+            out["rows"][0][6],
+            json!(11),
+            "after `é`, 2 bytes and 1 UTF-16 unit"
+        );
+        assert_eq!(out["alike"], json!([]), "[r][ref] on two lines: not alike");
+        let none = link.answer(&json!({ "op": "corpus", "id": "c2", "root": "/nowhere",
+            "documents": [], "fileIndex": [], "roots": [], "ignore": [], "texts": {} }));
+        assert_eq!(none["ok"], true, "{none}");
+        let empty = link.answer(
+            &json!({ "op": "judge", "kind": "selectTables", "plan": { "chain": [
+            { "name": "links", "args": [{ "corpus": "c2" }] }] } }),
+        );
+        assert_eq!(
+            empty["output"]["sourceEmpty"],
+            json!(true),
+            "a corpus that loaded nothing: {empty}"
+        );
+    }
+
+    /// Bug 0700: a fragment's anchors are built once per anchor rule and document of a held corpus,
+    /// as stock built them, not again for every call that resolves a link into the document.
+    #[test]
+    fn a_documents_anchors_are_built_once_for_every_call_into_it() {
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        linked_corpus(&mut link);
+        let before = crate::resolve::anchor_sets_built();
+        for _ in 0..3 {
+            let said = link.answer(&resolve_link("b.md#part"));
+            assert_eq!(
+                said["output"]["value"]["fragment"]["kind"], "found",
+                "{said}"
+            );
+        }
+        assert_eq!(
+            crate::resolve::anchor_sets_built() - before,
+            1,
+            "anchor sets built for three calls"
+        );
     }
 
     /// Finding 5206: what a token eess-md exports says it is, asked outside a rule (`judge` kind

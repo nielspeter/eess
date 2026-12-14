@@ -410,6 +410,63 @@ fn hand_built_of(made: &Value, held: &Held) -> Result<(), String> {
     }
 }
 
+/// A query's answer as a call's: its value; what it threw or declined, the call's error.
+fn answered(answer: crate::queries::Answer) -> Result<Judgement, String> {
+    match answer {
+        crate::queries::Answer::Output(v) => Ok(value(v)),
+        crate::queries::Answer::Threw(t) => Err(format!("it threw {t}")),
+        crate::queries::Answer::Declined(why) => Err(why),
+    }
+}
+
+/// Patterns compiled, by source and flags: a call is asked again with the same pattern, and
+/// compiling it cost each call 61 to 70 µs (bug 0707). At most [`PATTERNS_KEPT`]; past that the
+/// kept ones go and are compiled again when asked.
+static PATTERNS: std::sync::LazyLock<std::sync::Mutex<KeptPatterns>> =
+    std::sync::LazyLock::new(Default::default);
+type KeptPatterns = HashMap<(String, String), std::sync::Arc<crate::handoff::mentions::Pattern>>;
+const PATTERNS_KEPT: usize = 256;
+
+/// The pattern of `source` and `flags`, compiled once ([`PATTERNS`]); one that does not compile is
+/// an error each time, never kept.
+fn compiled(
+    source: &str,
+    flags: &str,
+) -> Result<std::sync::Arc<crate::handoff::mentions::Pattern>, String> {
+    compiled_in(&PATTERNS, source, flags)
+}
+
+/// Drops the compiled patterns: what a handle keeps goes with `clear()` (ADR-025 clause 12).
+pub fn forget_patterns() {
+    if let Ok(mut kept) = PATTERNS.lock() {
+        kept.clear();
+    }
+}
+
+/// [`compiled`], in the map `patterns`.
+fn compiled_in(
+    patterns: &std::sync::Mutex<KeptPatterns>,
+    source: &str,
+    flags: &str,
+) -> Result<std::sync::Arc<crate::handoff::mentions::Pattern>, String> {
+    let key = (source.to_string(), flags.to_string());
+    if let Some(p) = patterns
+        .lock()
+        .ok()
+        .and_then(|kept| kept.get(&key).cloned())
+    {
+        return Ok(p);
+    }
+    let made = std::sync::Arc::new(crate::handoff::mentions::Pattern::new(source, flags)?);
+    if let Ok(mut kept) = patterns.lock() {
+        if kept.len() >= PATTERNS_KEPT {
+            kept.clear();
+        }
+        kept.insert(key, std::sync::Arc::clone(&made));
+    }
+    Ok(made)
+}
+
 /// `collectMentions(root, pattern, reading)`: every mention of `pattern` in one document, read and
 /// unread, as `mentions()` finds them, without where each sits in the source.
 fn collect_mentions(args: &[Value]) -> Result<Judgement, String> {
@@ -425,10 +482,17 @@ fn collect_mentions(args: &[Value]) -> Result<Judgement, String> {
         return Err(format!("the reading option `{k}`"));
     }
     let keep = reading["keepBackticks"] == true;
-    let pattern = crate::handoff::mentions::Pattern::new(source, flags)?;
+    let pattern = compiled(source, flags)?;
     // eess-md reads the tree alone (`findMentions(root, pattern, undefined)`): no source text.
     let arg = at(args, 0);
-    let scanned = if arg.get("tree").is_some() {
+    let held = arg
+        .get("tree")
+        .filter(|r| r.get("text").is_none())
+        .and_then(|r| loaded_of(r).ok())
+        .and_then(|(loaded, index)| loaded.phrasing(index));
+    let scanned = if let Some(phrasing) = held {
+        crate::handoff::mentions::scan_phrasing(&phrasing, "", &pattern, keep)
+    } else if arg.get("tree").is_some() {
         crate::parse::with_root!(&crate::cmd::corpus::tree_once(&text_of(arg)?), |root| {
             crate::handoff::mentions::scan(root, "", &pattern, keep)
         })
@@ -729,13 +793,16 @@ pub fn call(step: &Value, corpora: &HashMap<String, Held>) -> Judgement {
                 None => held_of(args, 1, corpora),
             };
             held.and_then(|held| {
-                match crate::queries::resolve_link_with(args, &held.md, hand_built.is_none()) {
-                    crate::queries::Answer::Output(v) => Ok(value(v)),
-                    crate::queries::Answer::Threw(t) => Err(format!("it threw {t}")),
-                    crate::queries::Answer::Declined(why) => Err(why),
-                }
+                answered(crate::queries::resolve_link_with(
+                    args,
+                    &held.md,
+                    hand_built.is_none(),
+                ))
             })
         }
+        // Every link of the named documents at once, for the host's kept answers (bug 0698).
+        "resolveLinksOf" => held_of(args, 1, corpora)
+            .and_then(|held| answered(crate::queries::resolve_links_of(args, &held.md))),
         "matchTableRows" => match_table_rows(args),
         "githubAnchors" => at(args, 0)
             .as_str()
@@ -752,4 +819,30 @@ pub fn call(step: &Value, corpora: &HashMap<String, Held>) -> Judgement {
         )),
     };
     answer.unwrap_or_else(|why| Judgement::Declined(format!("{name}(): {why}")))
+}
+
+#[cfg(test)]
+mod tests {
+    /// Bug 0707: a pattern asked again is the one compiled before; one that does not compile is an
+    /// error each time.
+    #[test]
+    fn a_pattern_is_compiled_once() {
+        let one = super::compiled("bug (\\d{4})", "g").unwrap();
+        let two = super::compiled("bug (\\d{4})", "g").unwrap();
+        assert!(std::sync::Arc::ptr_eq(&one, &two));
+        assert!(super::compiled("(", "g").is_err());
+        assert!(super::compiled("(", "g").is_err());
+    }
+
+    /// Bug 0707: past [`super::PATTERNS_KEPT`] the kept patterns go, and the one asked is kept.
+    #[test]
+    fn the_kept_patterns_are_bounded() {
+        let patterns = std::sync::Mutex::default();
+        for i in 0..=super::PATTERNS_KEPT {
+            super::compiled_in(&patterns, &format!("bug {i}"), "g").unwrap();
+        }
+        let kept = patterns.lock().unwrap();
+        assert!(kept.len() <= super::PATTERNS_KEPT, "{}", kept.len());
+        assert!(kept.contains_key(&(format!("bug {}", super::PATTERNS_KEPT), "g".to_string())));
+    }
 }

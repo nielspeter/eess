@@ -539,7 +539,10 @@ impl Engine {
         kept.kernel = run;
         // A corpus loaded from now on shares no parse with one loaded before (finding 4882).
         #[cfg(feature = "md")]
-        eess_md_native::cmd::loaded::forget();
+        {
+            eess_md_native::cmd::loaded::forget();
+            eess_md_native::calls::forget_patterns();
+        }
         Ok(())
     }
 
@@ -735,9 +738,11 @@ enum Place<'e> {
 /// relayed across it, cost more than the reading: `resolveLink`, asked once per link (finding
 /// 5946), and the rest, asked once per document or field (finding 5992: the second adopter's
 /// `eess:check` asks `resolveFieldValue` 1,557 times and `cut` 1,546 times, each hop about 2 ms on a
-/// loaded machine). `ledgerStats`, `vocabulary` and `parseCodeBlocks` read the whole corpus, in the
-/// pool.
-const MD_CALLS_ON_ONE_THREAD: [&str; 18] = [
+/// loaded machine). `resolveLinksOf` reads a batch of documents for `resolveLink`'s kept answers (bug
+/// 0698), asked a few times a pass, its first batches one or two documents, where a hop to the pool
+/// and back cost a batch of one about 64 to 75 µs (spike 0702). `ledgerStats`, `vocabulary` and
+/// `parseCodeBlocks` read the whole corpus, in the pool.
+const MD_CALLS_ON_ONE_THREAD: [&str; 19] = [
     "cleanValue",
     "collectMentions",
     "collectTaskItems",
@@ -750,6 +755,7 @@ const MD_CALLS_ON_ONE_THREAD: [&str; 18] = [
     "readCodeBlockVerdicts",
     "resolveFieldValue",
     "resolveLink",
+    "resolveLinksOf",
     "tagIsLanguage",
     "testDocument",
     "testInSections",

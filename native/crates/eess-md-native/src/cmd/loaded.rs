@@ -72,6 +72,15 @@ pub struct Loaded {
     /// The store's [`forget`] count when it was loaded: its parses are shared only with a load
     /// made since the same one.
     generation: u64,
+    /// Each document's running text as `collectMentions` scans it, read from its tree the first
+    /// time a call asks and kept while the corpus is held (bug 0707: read again, each call parsed
+    /// the whole document).
+    phrasings: Vec<
+        std::sync::OnceLock<(
+            Arc<crate::handoff::mentions::Phrasing>,
+            Arc<crate::weight::Weight>,
+        )>,
+    >,
 }
 
 /// Which of a document's two readings a tree is: front matter read (`fm`) or not (`plain`).
@@ -226,6 +235,27 @@ pub struct LoadedDocument<'l> {
 
 impl Loaded {
     /// Document `i`: its root, path, frozen flag and text.
+    /// Document `i`'s running text as a call outside a rule scans it (`findMentions(root, pattern,
+    /// undefined)`: its tree, no source text), read once.
+    pub fn phrasing(&self, i: usize) -> Option<Arc<crate::handoff::mentions::Phrasing>> {
+        let slot = self.phrasings.get(i)?;
+        let text = &self.parsed.get(i)?.doc.text;
+        let (phrasing, _) = slot.get_or_init(|| {
+            let read = crate::parse::with_root!(&crate::cmd::corpus::tree_once(text), |root| {
+                crate::handoff::mentions::phrasing(root, "")
+            });
+            let weight = crate::weight::Weight::of(read.weight());
+            (Arc::new(read), weight)
+        });
+        Some(Arc::clone(phrasing))
+    }
+
+    /// How many of its documents' running texts are read (bug 0707).
+    #[cfg(test)]
+    pub fn phrasings_read(&self) -> usize {
+        self.phrasings.iter().filter(|p| p.get().is_some()).count()
+    }
+
     pub fn document(&self, i: usize) -> Option<LoadedDocument<'_>> {
         let d = self.corpus.documents.get(i)?;
         let parsed = self.parsed.get(i)?;
@@ -535,6 +565,7 @@ fn load_or_why(
             text: String::new(),
         })
         .collect();
+    let phrasings = parsed.iter().map(|_| std::sync::OnceLock::new()).collect();
     let made = Loaded {
         corpus: Corpus {
             root: root.clone(),
@@ -550,6 +581,7 @@ fn load_or_why(
         boxes: crate::judge::Boxes::default(),
         ahead: Mutex::default(),
         generation: 0,
+        phrasings,
     };
     let mut store = store();
     let generation = store.generation;

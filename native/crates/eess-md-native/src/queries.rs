@@ -251,6 +251,55 @@ pub(crate) fn resolve_link_with(args: &[Value], c: &MdCorpus, internals: bool) -
     Answer::Output(target_json(c, &target))
 }
 
+/// `resolveLinksOf(documents, corpus)`: what `resolveLink(link, corpus)` answers, with the default
+/// options, for every distinct link (`url`, `external`) each named document of the held corpus
+/// holds, in one request and from one resolver (bug 0698: a call per link cost about 30 µs where
+/// eess-md 0.19.0 took 1.5 to 2.3). `{"targets": [answer…], "rows": [[document, url, external,
+/// target]…]}`: each distinct answer once, as [`resolve_link_with`] writes it; `target` its place, or
+/// `null` for an answer read from a file outside the corpus, which may change and is not kept
+/// ([`crate::resolve::Corpus::resolve_vouched`]). A document the corpus does not hold has no rows.
+pub(crate) fn resolve_links_of(args: &[Value], c: &MdCorpus) -> Answer {
+    let Some(named) = args.first().and_then(Value::as_array) else {
+        return Answer::Declined("resolveLinksOf(): no list of documents".into());
+    };
+    let native = judge::resolve_options(&[]).map(|o| o.native());
+    let Ok(native) = native else {
+        return Answer::Declined("resolveLinksOf(): the default options".into());
+    };
+    let root = std::path::PathBuf::from(&c.root);
+    let resolver = c.resolver(&root);
+    let mut targets: Vec<Value> = Vec::new();
+    let mut placed: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut rows: Vec<Value> = Vec::new();
+    for rel in named.iter().filter_map(Value::as_str) {
+        let Some(d) = c.docs.iter().position(|x| x.rel == rel) else {
+            continue;
+        };
+        let mut seen: std::collections::HashSet<(&str, bool)> = std::collections::HashSet::new();
+        for l in &c.links[d].links {
+            if !seen.insert((l.url.as_str(), l.external)) {
+                continue;
+            }
+            let (answer, vouched) = if l.external {
+                (json!({ "kind": "external" }), true)
+            } else {
+                let (target, vouched) = resolver.resolve_vouched(&l.url, rel, &native);
+                (target_json(c, &target), vouched)
+            };
+            let place = vouched.then(|| {
+                let n = targets.len();
+                let at = *placed.entry(answer.to_string()).or_insert(n);
+                if at == n {
+                    targets.push(answer);
+                }
+                at
+            });
+            rows.push(json!([rel, l.url, l.external, place]));
+        }
+    }
+    Answer::Output(json!({ "targets": targets, "rows": rows }))
+}
+
 /// A question asked of no corpus: a predicate's `test(element)` (the seam `condition or predicate on
 /// elements`), the element as the recorder wrote it, whole.
 pub fn answer_element(function: &str, plan: &Value, args: &[Value]) -> Answer {
@@ -932,13 +981,7 @@ pub fn select_views(
             "{entry}().select(): no view a host makes its elements from"
         )));
     }
-    let stopped = |a: Answer| match a {
-        Answer::Declined(why) => Selected::Declined(why),
-        Answer::Threw(t) => Selected::Declined(format!(
-            "{entry}().select() throws natively where eess built the rule: {t}"
-        )),
-        Answer::Output(_) => Selected::Declined("an answer that is not a selection".into()),
-    };
+    let stopped = |a: Answer| stopped_select(entry, a);
     built(chain, c).map_err(stopped)?;
     match elements(entry, chain, held, host) {
         Ok(e) => Ok((e, c.docs.is_empty())),
@@ -1109,6 +1152,218 @@ fn elements(
             "a builder rule, {other}(): no native builder layer"
         ))
         .into()),
+    }
+}
+
+/// `links(…).select()` for the seam's host, written once per part (bug 0709): each document,
+/// block, block path and section path the selected links name once, in tables, and each link as a
+/// row naming them by place. A row is `[ordinal, doc, url, text, line, external, urlStart, urlEnd,
+/// definition, blockPath, sectionPath]`: `ordinal` the link's place among its document's links
+/// (with the document's place in the corpus, its identity in every answer over the held corpus),
+/// `doc` a place in `docs` (`[corpus place, relPath]`), `blockPath` in `blockPaths` (places in
+/// `blocks`) or `null`, `sectionPath` in `sectionPaths`. Tables are interned by value, so two rows
+/// are equal but for their ordinal exactly where their views are equal: `alike` lists each row
+/// whose view another row shares, with how many share it. Written whole, a selection of 9,640 links
+/// was 7.1 MB, each link's document, block and paths again; as tables, 2.3 MB.
+pub fn select_tables(
+    chain: &[Value],
+    held: &Held,
+    host: Option<&crate::host::Host>,
+) -> Result<Value, Selected> {
+    let kept = selected_links(chain, held, host)?;
+    link_tables(&held.md, &kept)
+}
+
+/// A selection's answer that stands for no selection, as `select()` says it.
+fn stopped_select(entry: &str, a: Answer) -> Selected {
+    match a {
+        Answer::Declined(why) => Selected::Declined(why),
+        Answer::Threw(t) => Selected::Declined(format!(
+            "{entry}().select() throws natively where eess built the rule: {t}"
+        )),
+        Answer::Output(_) => Selected::Declined("an answer that is not a selection".into()),
+    }
+}
+
+/// The links a `links(…)` chain selects, each by its document and itself, or what stands instead.
+fn selected_links<'c>(
+    chain: &[Value],
+    held: &'c Held,
+    host: Option<&crate::host::Host>,
+) -> Result<Vec<(usize, &'c crate::links::Link)>, Selected> {
+    let c = &held.md;
+    let entry = chain[0]["name"].as_str().unwrap_or("");
+    if entry != "links" {
+        return Err(Selected::Declined(format!(
+            "{entry}().select(): no tables written for it"
+        )));
+    }
+    let stopped = |a: Answer| stopped_select(entry, a);
+    built(chain, c).map_err(stopped)?;
+    let stop = |s: Stop| match s {
+        Stop::Refused(m) => Selected::Refused(m),
+        Stop::Answer(a) => stopped(a),
+    };
+    let r = judge::link_rule_of(chain).map_err(|why| stopped(unsupported("links", &why)))?;
+    r.bind_hosts(c, host)
+        .map_err(|why| stopped(unsupported("links", &why)))?;
+    let (kept, causes) = r.select(c).map_err(|u| stop(refusal(&u)))?;
+    door(kept, &causes).map_err(stop)
+}
+
+/// [`select_tables`]' answer for the links `kept`, in their order.
+fn link_tables(c: &MdCorpus, kept: &[(usize, &crate::links::Link)]) -> Result<Value, Selected> {
+    let mut t = Tables::default();
+    let mut alike: std::collections::HashMap<RowKey<'_>, Vec<usize>> =
+        std::collections::HashMap::new();
+    let mut rows: Vec<Value> = Vec::with_capacity(kept.len());
+    let mut cursor = (usize::MAX, 0usize);
+    for (k, &(d, l)) in kept.iter().enumerate() {
+        let ordinal = ordinal_of(&c.links[d].links, l, d, &mut cursor).ok_or_else(|| {
+            Selected::Declined("a selected link its document does not hold".into())
+        })?;
+        let doc = t.doc(d, &c.docs[d].rel);
+        let path = t.block_path(&l.block_path);
+        let section = t.section(&crate::piece::strs(&l.section_path));
+        let span = l.span.map(|(s, e)| (c.docs[d].unit(s), c.docs[d].unit(e)));
+        let definition = l.definition.as_ref().map(|(lb, ln)| (lb.as_str(), *ln));
+        let key = (
+            doc,
+            l.url.as_str(),
+            l.text.as_str(),
+            l.line,
+            l.external,
+            span,
+            definition,
+            path,
+            section,
+        );
+        alike.entry(key).or_default().push(k);
+        rows.push(json!([
+            ordinal,
+            doc,
+            l.url,
+            l.text,
+            l.line,
+            l.external,
+            span.map(|s| s.0),
+            span.map(|s| s.1),
+            definition.map(|(lb, ln)| json!([lb, ln])),
+            path,
+            section
+        ]));
+    }
+    let mut shared: Vec<Value> = alike
+        .values()
+        .filter(|ks| ks.len() > 1)
+        .flat_map(|ks| ks.iter().map(|&k| json!([k, ks.len()])))
+        .collect();
+    shared.sort_by_key(|v| v[0].as_u64());
+    Ok(json!({
+        "tables": true,
+        "rows": rows,
+        "docs": t.docs,
+        "blocks": t.blocks,
+        "blockPaths": t.paths,
+        "sectionPaths": t.sections,
+        "alike": shared,
+        "sourceEmpty": c.docs.is_empty(),
+    }))
+}
+
+/// What a row is written from, but its identity: two rows are alike where their keys are equal.
+type RowKey<'a> = (
+    usize,
+    &'a str,
+    &'a str,
+    usize,
+    bool,
+    Option<(usize, usize)>,
+    Option<(&'a str, usize)>,
+    Option<usize>,
+    usize,
+);
+
+/// `l`'s place among `list`, its document's links, read on from `cursor` (the document it last read
+/// and where): the selection keeps each document's links in their order, so a pass reads each once.
+fn ordinal_of(
+    list: &[crate::links::Link],
+    l: &crate::links::Link,
+    d: usize,
+    cursor: &mut (usize, usize),
+) -> Option<usize> {
+    if cursor.0 != d {
+        *cursor = (d, 0);
+    }
+    while cursor.1 < list.len() && !std::ptr::eq(&list[cursor.1], l) {
+        cursor.1 += 1;
+    }
+    if cursor.1 < list.len() {
+        return Some(cursor.1);
+    }
+    let i = list.iter().position(|x| std::ptr::eq(x, l))?;
+    cursor.1 = i;
+    Some(i)
+}
+
+/// The tables of a links selection: each document, block, block path and section path once, by
+/// value, each named by its place.
+#[derive(Default)]
+struct Tables<'a> {
+    docs: Vec<Value>,
+    doc_at: std::collections::HashMap<usize, usize>,
+    blocks: Vec<Value>,
+    block_at: std::collections::HashMap<(usize, &'a str), usize>,
+    paths: Vec<Value>,
+    path_at: std::collections::HashMap<Vec<usize>, usize>,
+    sections: Vec<Value>,
+    section_at: std::collections::HashMap<Vec<&'a str>, usize>,
+}
+
+impl<'a> Tables<'a> {
+    /// The place of document `d` (its place in the corpus and its path).
+    fn doc(&mut self, d: usize, rel: &str) -> usize {
+        let docs = &mut self.docs;
+        *self.doc_at.entry(d).or_insert_with(|| {
+            docs.push(json!([d, rel]));
+            docs.len() - 1
+        })
+    }
+
+    /// The place of a link's block path, its blocks each once; `None` for a link in no block.
+    fn block_path(&mut self, path: &'a [std::sync::Arc<crate::links::Block>]) -> Option<usize> {
+        if path.is_empty() {
+            return None;
+        }
+        let ids: Vec<usize> = path
+            .iter()
+            .map(|b| {
+                let blocks = &mut self.blocks;
+                *self
+                    .block_at
+                    .entry((b.line, b.text.as_str()))
+                    .or_insert_with(|| {
+                        blocks.push(json!([b.line, b.text.as_str()]));
+                        blocks.len() - 1
+                    })
+            })
+            .collect();
+        let n = self.paths.len();
+        let at = *self.path_at.entry(ids.clone()).or_insert(n);
+        if at == n {
+            self.paths.push(json!(ids));
+        }
+        Some(at)
+    }
+
+    /// The place of a section path.
+    fn section(&mut self, strs: &[&'a str]) -> usize {
+        let n = self.sections.len();
+        let at = *self.section_at.entry(strs.to_vec()).or_insert(n);
+        if at == n {
+            self.sections.push(json!(strs));
+        }
+        at
     }
 }
 

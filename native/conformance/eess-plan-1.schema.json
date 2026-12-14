@@ -235,7 +235,7 @@
           "properties": {
             "dialect": { "const": "eess-md" },
             "op": { "const": "judge" },
-            "kind": { "enum": ["rule", "preset", "validate", "describe"] },
+            "kind": { "enum": ["rule", "preset", "validate", "describe", "selectTables"] },
             "plan": { "type": "object" },
             "unfiltered": { "type": "boolean" }
           }
@@ -321,7 +321,7 @@
           "properties": {
             "dialect": { "const": "eess-mermaid" },
             "op": { "const": "read" },
-            "what": { "enum": ["classes", "relationships", "directives", "references", "entities", "erRelationships"] },
+            "what": { "enum": ["classes", "relationships", "directives", "references", "entities", "erRelationships", "classReads", "erReads"] },
             "text": { "type": "string" }
           }
         }

@@ -221,6 +221,14 @@ describe('the anchor rule is the caller’s to pass (spike 0574 decision 1)', ()
     expect(under(upper)).toEqual(['"#real-heading"'])
     expect(under(githubAnchors)).toEqual(['"#REAL_HEADING"'])
     expect(under(upper)).toEqual(['"#real-heading"'])
+    // Another caller's rule, the first of its judgement as `upper` was of each before: its own answer,
+    // never the anchors an earlier judgement's rule gave this corpus (bug 0700).
+    const lower: AnchorRule = {
+      ...upper,
+      name: 'Lower',
+      ids: (hs) => hs.map((h) => h.toLowerCase()),
+    }
+    expect(under(lower)).toEqual(['"#REAL_HEADING"', '"#real-heading"'])
   })
 
   it('a rule that gives another number of ids than headings is a configuration error', () => {

@@ -1,5 +1,5 @@
 import type { OutputFormat } from './check-options.js'
-import { called as nativeCalled, kernelCall } from './native-seam.js'
+import { called as nativeCalled, engineEnvironment, kernelCall } from './native-seam.js'
 
 /**
  * Detect the current CI environment and return the appropriate output format: the kernel's reading
@@ -11,7 +11,7 @@ import { called as nativeCalled, kernelCall } from './native-seam.js'
  */
 export function detectFormat(): OutputFormat {
   return nativeCalled('detectFormat', '@nielspeter/eess', [], () =>
-    kernelCall('detectFormat', [environmentVariables()]) === 'github' ? 'github' : 'terminal',
+    kernelCall('detectFormat', [engineEnvironment()]) === 'github' ? 'github' : 'terminal',
   )
 }
 
@@ -23,7 +23,7 @@ export function isCI(): boolean {
     'isCI',
     '@nielspeter/eess',
     [],
-    () => kernelCall('isCI', [environmentVariables()]) === true,
+    () => kernelCall('isCI', [engineEnvironment()]) === true,
   )
 }
 

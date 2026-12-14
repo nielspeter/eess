@@ -213,6 +213,28 @@ struct View<'p> {
 }
 
 impl Phrasing {
+    /// What it allocates as the system allocator sizes it ([`crate::weight::chunk`]): its text, its
+    /// segments and runs, its links' handles (the links are the document's) and its unread mentions
+    /// (finding 4391).
+    pub fn weight(&self) -> usize {
+        use crate::weight::chunk;
+        use std::mem::size_of;
+        size_of::<Phrasing>()
+            + chunk(self.units.capacity() * 2)
+            + chunk(self.segments.capacity() * size_of::<Packed>())
+            + chunk(self.runs.capacity() * 4)
+            + chunk(self.links.capacity() * size_of::<Arc<Link>>())
+            + chunk(self.unread.capacity() * size_of::<Unread>())
+            + self
+                .unread
+                .iter()
+                .map(|u| {
+                    chunk(u.text.capacity() * 2)
+                        + u.delimited.as_ref().map_or(0, |d| chunk(d.capacity() * 2))
+                })
+                .sum::<usize>()
+    }
+
     /// What `walk` read of the tree of `source` (UTF-16), packed.
     fn packed(walk: Walk, source: &[u16]) -> Phrasing {
         let mut p = Phrasing {

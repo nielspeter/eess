@@ -46,6 +46,12 @@ class RunScheduler {
   <<kernel>>
 }
 
+%% The family's one mechanism for answers the engine computed and a dialect keeps with what they are
+%% about (packages/core/src/kept-answers.ts, bug 0698).
+class KeptAnswers {
+  <<kernel>>
+}
+
 class NativeSignalError {
   <<kernel>>
 }

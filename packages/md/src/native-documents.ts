@@ -542,3 +542,16 @@ export function nativeDocuments(
     return engineDocument(doc)
   })
 }
+
+/** A corpus's documents by their path, made once per corpus (finding 5939; bug 0698: `resolveLink` found its document by a scan). */
+const byPathOf = new WeakMap<object, Map<string, MdDocument>>()
+export function documentsByPath(corpus: {
+  documents(): readonly MdDocument[]
+}): Map<string, MdDocument> {
+  let map = byPathOf.get(corpus)
+  if (map === undefined) {
+    map = new Map(corpus.documents().map((d) => [d.relPath, d]))
+    byPathOf.set(corpus, map)
+  }
+  return map
+}

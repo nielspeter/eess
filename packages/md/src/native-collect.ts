@@ -44,7 +44,13 @@ import { RowsRuleBuilder } from './builders/rows.js'
 import { TaskItemRuleBuilder } from './builders/task-items.js'
 import type { Corpus } from './corpus.js'
 import type { MdDocument } from './model/document.js'
-import { corpusOfDocument, documentOf, engineRef, ticketOf } from './native-documents.js'
+import {
+  corpusOfDocument,
+  documentOf,
+  documentsByPath,
+  engineRef,
+  ticketOf,
+} from './native-documents.js'
 import { registerNativeCall } from './native-call.js'
 import { registerRefusedAtCall } from './native-record.js'
 import { registerSelectedTest, registerDescriber, registerUndecided } from './recorded.js'
@@ -679,16 +685,6 @@ function valueOf(
   return v
 }
 
-const byPathOf = new WeakMap<Corpus, Map<string, MdDocument>>()
-function documentsByPath(corpus: Corpus): Map<string, MdDocument> {
-  let map = byPathOf.get(corpus)
-  if (map === undefined) {
-    map = new Map(corpus.documents().map((d) => [d.relPath, d]))
-    byPathOf.set(corpus, map)
-  }
-  return map
-}
-
 /**
  * The element a view names, as eess-md's builder makes it, with this corpus's own document in
  * place: a document by its path (`docs()`); a box as `taskItems()` hands it to a rule (`ReadBox`);
@@ -839,6 +835,7 @@ function selectNatively<T>(
   const corpus = planned.corpus
   if (corpus === undefined)
     return nativeDecline(SELECT_TALLY, subject, 'rule-kind-not-ported', 'a rule over no corpus')
+  if (builder instanceof LinkRuleBuilder) return selectByTables(builder, opts, planned, corpus)
   const answer = askWithHost(subject, { op: 'judge', kind: 'select', plan: planned.plan }, planned)
   if (answer['judged'] !== true) {
     return nativeDecline(SELECT_TALLY, subject, 'rule-kind-not-ported', String(answer['reason']))
@@ -883,12 +880,128 @@ function selectNatively<T>(
   }
 }
 
+/** The identities (`<document's place in the corpus>:<link's place among its links>`) of a tables answer's rows. */
+function tableIdentities(output: unknown): Set<string> {
+  const docs = list(member(output, 'docs')).map((d) => String(list(d)[0]))
+  const ids = new Set<string>()
+  for (const r of list(member(output, 'rows'))) {
+    const row = list(r)
+    ids.add(`${docs[Number(row[1])] ?? ''}:${String(row[0])}`)
+  }
+  return ids
+}
+
+/** A tables row's link, in eess-md's key order, its block, block path and section path its own copies. */
+function linkOfRow(
+  row: readonly unknown[],
+  doc: MdDocument,
+  blocks: readonly (readonly unknown[])[],
+  paths: readonly (readonly number[])[],
+  sections: readonly (readonly unknown[])[],
+): Record<string, unknown> {
+  const [, , url, text, line, external, urlStart, urlEnd, definition, bp, sp] = row
+  const e: Record<string, unknown> = { url, text, line, external }
+  if (urlStart !== null && urlStart !== undefined) {
+    e['urlStart'] = urlStart
+    e['urlEnd'] = urlEnd
+  }
+  if (definition !== null && definition !== undefined) {
+    const [label, at] = list(definition)
+    e['definition'] = { label, line: at }
+  }
+  if (bp !== null && bp !== undefined) {
+    const path = (paths[Number(bp)] ?? []).map((i) => {
+      const [bl, bt] = blocks[i] ?? []
+      return { line: bl, text: bt }
+    })
+    const last = path[path.length - 1]
+    e['block'] = last === undefined ? undefined : { line: last.line, text: last.text }
+    e['blockPath'] = path
+  }
+  e['sectionPath'] = [...(sections[Number(sp)] ?? [])]
+  e['doc'] = doc
+  return e
+}
+
+/**
+ * `links(…).select()` asked as tables (`selectTables`, bug 0709): each document, block and path once,
+ * each link a row naming them, rebuilt here in eess-md's key order with copies of its own. Its
+ * identity is its document's place in the corpus and its own among that document's links, the same
+ * in every answer over the held corpus, and its alike count the engine's, so no view is written back
+ * to text (finding 5939's membership reads the identity).
+ */
+function selectByTables<T>(
+  builder: object,
+  opts: { label: string; identify: (element: T) => ElementInfo },
+  planned: Planned,
+  corpus: Corpus,
+): Selection<T> {
+  const subject = 'select()'
+  const answer = askWithHost(
+    subject,
+    { op: 'judge', kind: 'selectTables', plan: planned.plan },
+    planned,
+  )
+  if (answer['judged'] !== true)
+    return nativeDecline(SELECT_TALLY, subject, 'rule-kind-not-ported', String(answer['reason']))
+  if (answer['refused'] !== undefined && answer['refused'] !== null) {
+    nativeJudged(SELECT_TALLY)
+    throw new ArchConfigError(subject, answerText(answer['refused']))
+  }
+  const output = answer['output']
+  const byPath = documentsByPath(corpus)
+  const docs = list(member(output, 'docs')).map((d) => {
+    const [at, rel] = list(d)
+    return { at: String(at), doc: typeof rel === 'string' ? byPath.get(rel) : undefined }
+  })
+  const blocks = list(member(output, 'blocks')).map((b) => list(b))
+  const paths = list(member(output, 'blockPaths')).map((p) => list(p).map(Number))
+  const sections = list(member(output, 'sectionPaths')).map((p) => list(p))
+  const ids: string[] = []
+  const elements: unknown[] = list(member(output, 'rows')).map((r) => {
+    const row = list(r)
+    const at = docs[Number(row[1])]
+    ids.push(`${at?.at ?? ''}:${String(row[0])}`)
+    return at?.doc === undefined ? undefined : linkOfRow(row, at.doc, blocks, paths, sections)
+  })
+  if (elements.some((e) => e === undefined)) {
+    return nativeDecline(
+      SELECT_TALLY,
+      subject,
+      'rule-kind-not-ported',
+      'the engine selected an element this corpus does not hold',
+    )
+  }
+  const steps = nativeRecipes.get(builder)
+  if (steps !== undefined) {
+    const alike = new Map<number, number>()
+    for (const a of list(member(output, 'alike'))) {
+      const [k, n] = list(a)
+      alike.set(Number(k), Number(n))
+    }
+    const selection: Selected = { tables: true, steps, byToken: new WeakMap(), byPlan: new Map() }
+    elements.forEach((e, i) => {
+      if (typeof e === 'object' && e !== null)
+        selectedFrom.set(e, { selection, view: ids[i] ?? '', alike: alike.get(i) ?? 1 })
+    })
+  }
+  nativeJudged(SELECT_TALLY)
+  return {
+    elements: engineElements<T>(elements),
+    label: opts.label,
+    identify: opts.identify,
+    ...(member(output, 'sourceEmpty') === true ? { sourceEmpty: true as const } : {}),
+  }
+}
+
 /**
  * One `select()`'s answer, shared by its elements: its builder's steps, and each token asked of its
  * elements, by the token and by its plan, with the views the selection holds with the token as one
  * more predicate (finding 5939).
  */
 interface Selected {
+  /** Asked as tables (bug 0709): its elements' views are their identities (`doc:ordinal`). */
+  readonly tables?: boolean
   readonly steps: readonly NativeStep[]
   readonly byToken: WeakMap<object, ReadonlySet<string>>
   readonly byPlan: Map<string, { readonly planned: Planned; readonly views: ReadonlySet<string> }[]>
@@ -927,12 +1040,16 @@ function selectedWith(selection: Selected, token: object, subject: string): Read
     selection.byToken.set(token, same.views)
     return same.views
   }
-  const answer = askWithHost(subject, { op: 'judge', kind: 'select', plan: planned.plan }, planned)
+  const kind = selection.tables === true ? 'selectTables' : 'select'
+  const answer = askWithHost(subject, { op: 'judge', kind, plan: planned.plan }, planned)
   if (answer['judged'] !== true)
     return nativeDecline(DIALECT, subject, 'rule-kind-not-ported', String(answer['reason']))
   if (answer['refused'] !== undefined && answer['refused'] !== null)
     throw new ArchConfigError(subject, answerText(answer['refused']))
-  const views = new Set(list(member(answer['output'], 'elements')).map((v) => JSON.stringify(v)))
+  const views =
+    selection.tables === true
+      ? tableIdentities(answer['output'])
+      : new Set(list(member(answer['output'], 'elements')).map((v) => JSON.stringify(v)))
   selection.byToken.set(token, views)
   selection.byPlan.set(text, [...(selection.byPlan.get(text) ?? []), { planned, views }])
   return views
