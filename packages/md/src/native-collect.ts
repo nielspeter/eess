@@ -1081,14 +1081,14 @@ function testOfSelected(name: string, token: object, element: unknown): boolean 
       DIALECT,
       subject,
       'rule-kind-not-ported',
-      `${name}() asked of an element no select() of eess-md handed out: the engine judges it in a rule's plan`,
+      `${name}() asked of an element no select() of eess-md handed out: the engine judges it in a rule's plan. Put it in the rule instead (\`sections(c).that().satisfy(${name}(…))\`, or the builder of the elements you mean), or ask test() of an element a select() of eess-md returned`,
     )
   if (from.alike > 1)
     return nativeDecline(
       DIALECT,
       subject,
       'rule-kind-not-ported',
-      `${name}() asked of an element whose selection holds another just like it`,
+      `${name}() asked of an element whose selection holds another just like it, so which of them is meant cannot be told: put it in the rule instead (\`.that().satisfy(${name}(…))\` on the builder that selected it)`,
     )
   return selectedWith(from.selection, token, subject).has(from.view)
 }

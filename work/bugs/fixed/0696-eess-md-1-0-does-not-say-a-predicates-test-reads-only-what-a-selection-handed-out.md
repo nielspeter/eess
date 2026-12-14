@@ -2,16 +2,16 @@
 
 ## Status
 
-- **State:** Draft — reproduced 2026-12-14 on `main` at a99a07e7 through the public eess-md entry, and on the
-  published 0.19.0 and 1.0.0; no red test yet. Record only.
+- **State:** Fixed — 2026-12-14, on `bugs/after-1.0.1`: the refusal says what to write instead, and the
+  migration page and `Predicate.test()`'s doc say which elements `test()` reads.
 - **Severity:** Medium — fails closed (the call is refused by name, never answered wrongly), but it
-  contradicts two stated claims: the refusal names nothing to write instead, which [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5 and
+  contradicts two stated claims: the refusal names nothing to write instead, which [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5 and
   the 1.0 migration page both promise, and the migration page's "Not changed" covers `test()` by naming
   nothing of it.
 - **Origin:** inbound · an adopter upgrading from eess-md 0.19.0 to 1.0.0 (2026-12-14), reporting 11 of its
   tests broken (as reported, not measured here); verified against this repository's build and re-sourced
   to its own example before filing.
-- **Reported:** 2026-12-14
+- **Reported:** 2026-12-14 · **Fixed:** 2026-12-14
 
 ## Symptom
 
@@ -44,7 +44,7 @@ What the release says:
   `test()`.
 
 The reason's code, `rule-kind-not-ported`, is
-[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5's
+[ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5's
 reason "a rule kind or option the engine does not judge"; no record plans to judge this call.
 
 ## Reproduction
@@ -80,27 +80,29 @@ console.log(
 Two defects. Since the native cutover a predicate is judged in a rule's plan, and a direct `test()` is
 answered by asking a selection again with the predicate added (`packages/md/src/native-collect.ts:948`,
 `testOfSelected`; lab finding 5206). An element no selection handed out has no selection to ask, so it
-is refused by name (`packages/md/src/native-collect.ts:967`). That much is [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5. But the
+is refused by name (`packages/md/src/native-collect.ts:967`). That much is [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5. But the
 clause also requires that "each refusal also says what to do instead", and this one says only "the
 engine judges it in a rule's plan": the refusal falls short of the clause, as
-[bug 0617](./0617-a-select-refusal-names-no-remedy-its-caller-can-take.md) found for `select()`'s. And the
+[bug 0617](../0617-a-select-refusal-names-no-remedy-its-caller-can-take.md) found for `select()`'s. And the
 release's documents say nothing of it: the changelog's break and the migration page name neither the
 refusal nor what to write.
 
 ## Fix
 
-Not designed. Make the refusal name what to write instead (`sections(c).that().satisfy(predicate)
-.select(…)`, or `test()` on an element a `select()` returned, where that answers), as
-[ADR-009](../../adr/009-agent-first-failure-surfaces.md) rule 3 and [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 5 require; and say
-which elements `test()` reads where an adopter reads it: the migration page, the next release's
-changelog and `Predicate<T>`'s `test()` doc. Answering `test()` on an element of a document's own lists
-would be a new capability: proposal input, not this bug.
+Both refusals name what to write instead (`testOfSelected`, `packages/md/src/native-collect.ts`): an
+element no `select()` handed out is told to put the predicate in the rule
+(`sections(c).that().satisfy(p)`, or the builder of the elements meant) or to ask `test()` of a selected
+element; an element whose selection holds another just like it is told to put the predicate in the rule.
+The migration page gains "A predicate's `test()` answers only elements eess-md can name"
+(`docs/migrating-to-1.0.md`), and `Predicate.test()`'s doc says which elements a dialect whose engine
+judges its predicates answers (`packages/core/src/predicate.ts`). Answering `test()` on an element of a
+document's own lists stays proposal input.
 
 ## Verification
 
-- [ ] Red first: a test that reads the refusal's text for an element of `doc.sections` and requires it to
-      name the form to write instead; red today, as the text names none.
-- [ ] The migration page and the next eess-md release's changelog say which elements `test()` reads.
-- [ ] `npm run validate` green.
+- [x] Red first, through `@nielspeter/eess-md`'s entry: `packages/md/tests/test-refusal-names-a-remedy.test.ts`
+      (both refusals name what to write; red against the old texts, run on this branch).
+- [x] The migration page's section, and its code fences, checked by `check:corpus` and `check:docs-code`.
+- [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
 Deferred: none
