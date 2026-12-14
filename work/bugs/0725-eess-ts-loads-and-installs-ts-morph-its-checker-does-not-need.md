@@ -2,12 +2,10 @@
 
 ## Status
 
-- **State:** Ready — 2026-12-14, on `fix/0725-eess-ts-without-ts-morph`: the red tests are written and
-  the runtime half is built (a type read is answered by the project's own `typescript`; eess-ts loads
-  ts-morph only for a caller who asks for a ts-morph project). It stops at two decisions for the
-  owner (Fix, "Stopped at"): one recorded host case answers otherwise, because the project's
-  TypeScript reads its own lib files where ts-morph served copies of its own; and taking ts-morph out
-  of `dependencies` (the types half, not built) reverses a clause of [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md).
+- **State:** Ready — 2026-12-15, on `fix/0725-eess-ts-without-ts-morph`: the runtime half is built
+  and its recorded lib-file answer pinned as the owner decided (Fix, "Decided"). The types half
+  (ts-morph out of eess-ts's `dependencies`) was built two ways and measured on the adopters, and
+  stopped: each needs an adopter edit (Fix, "The types half, measured"). It is not committed.
 - **Severity:** Medium — an honesty gap between a binding decision and the code; an adopter's
   `npm audit` reports advisories from a package eess-ts installs and, on `main`, loads.
 - **Origin:** an adopter, on 1.0.2 (2026-12-14): `npm audit` reported 4 moderate advisories, all from
@@ -102,47 +100,76 @@ recipe onto the project's TypeScript.
   `lib.es5.d.ts`, line 1077, to ts-morph's copy, line 4, once one was made). A caller who holds the project
   reads ts-morph's world, as its nodes are ts-morph's.
 
-**Stopped at (decisions for the owner).**
+**Decided** (the owner, 2026-12-14):
 
-1. **The lib files.** With the project's own TypeScript, one recorded host case answers otherwise:
+1. **The lib files: the project's own** (A). One recorded host case answered otherwise:
    `native/conformance/cases/host/eess-ts.json#a-lib-declaration-read-by-hand` (a caller's function
    reads the declaration of `Array.push` and `Error.message` through the checker). Stock recorded
    ts-morph's in-memory copies of the lib files; the project's TypeScript reads its own:
 
-   | field            | recorded (ts-morph 27's lib copies)         | replayed (the project's `typescript` 5.9.3)           |
-   | ---------------- | ------------------------------------------- | ----------------------------------------------------- |
-   | declaration file | `/node_modules/typescript/lib/lib.es5.d.ts` | `<checkout>/node_modules/typescript/lib/lib.es5.d.ts` |
-   | text             | `push(...items:T[]):number;`                | `push(...items: T[]): number;`                        |
-   | line             | 4                                           | 1347 (`message: string;`: 1077)                       |
+   | field            | recorded (ts-morph 27's lib copies)         | answered now (eess-ts's own `typescript` 5.9.3) |
+   | ---------------- | ------------------------------------------- | ----------------------------------------------- |
+   | declaration file | `/node_modules/typescript/lib/lib.es5.d.ts` | `<its folder>/lib/lib.es5.d.ts`                 |
+   | text             | `push(...items:T[]):number;`                | `push(...items: T[]): number;`                  |
+   | line             | 4                                           | 1347 (`message: string;`: 1077)                 |
 
-   That is the only difference measured: the host replay compared 367 cases, 366 identical (10
-   known, 5 decided, as before); the rule-file replay compared 1,469, every one identical or decided
-   as before; eess-ts's own suite gave every one of its 9,735 type answers as before. A spike served
-   ts-morph's lib copies at its path through the same program, with the project's TypeScript, and
-   the host replay was then identical (367 of 367): the lib files are the whole of the difference.
-   This record edits no recorded answer and pins no decided one. The options:
-   - **A. The project's lib files (built).** Pin the case's new answer as decided
-     (`cases/host/decided.json`, naming this record), normalising only the resolved `typescript`
-     package's `lib/` prefix in the replay, the answer pinned to the repository's TypeScript version
-     (a lockfile bump of `typescript` moves its lines). Both reviews favour it: clause 6's package
-     includes its lib files.
-   - **B. ts-morph 27's lib copies**, generated into eess-ts as data (2.4 MB) and served at
-     `/node_modules/typescript/lib`, as the spike did: every recorded answer as before, and a
-     project on another TypeScript checked against 5.9's libs.
-   - **C. Keep ts-morph's TypeScript and lib files**, as on `main`: clause 6 stays unmet.
+   It was the only difference measured: the host replay compared 367 cases, 366 identical; the
+   rule-file replay compared 1,469, every one identical or decided as before; eess-ts's own suite
+   gave every one of its 9,735 type answers as before. A spike served ts-morph's lib copies at its
+   path through the same program, and the host replay was then identical (367 of 367): the lib
+   files were the whole of the difference. The new answer is pinned in `cases/host/decided.json`
+   under this record, stock's left as recorded. The case's tsconfig is in a temporary folder that
+   resolves no `typescript`, so eess-ts's own answers, and the pin names its folder
+   `<EESS-TS-TYPESCRIPT>`, which the replay fills in with the folder this tree's eess-ts resolves
+   before it compares native's answer whole; the text and lines are TypeScript 5.9.3's and move with
+   a bump of the repository's `typescript`, as the pin's cause says. `replay/decided.mjs` now accepts
+   a bug record of this repository as a pin's record. Sabotaged by hand once each: a pinned line off
+   by one, and a record that does not exist, failed the replay.
 
-   And with it, the bump: a type answer now follows the adopter's TypeScript. The two adopters
-   measured are on 5.9 (one pins `typescript ^5.9.3`, locked at 5.9.3; the other has none, so eess-ts's
-   own 5.9.3 answers), where only the lib files change; an adopter on another version can see a type
-   text, and so a message and its baseline entry, change. The changeset declares `patch` and says so;
-   whether that is a break under RELEASING.md's "from 1.0 every break is a major" is the owner's.
+2. **The bump: patch.** Type answers following the project's TypeScript is what
+   [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) promised
+   for 1.0: a defect fixed against the documented contract. The two adopters measured are on 5.9,
+   where only lib declarations change.
+3. **The types half: build it, and stop if adopter code needs an edit.** Built twice, measured, and
+   stopped, as that decision says (below). Nothing of it is committed.
 
-2. **The types half.** eess-ts still imports ts-morph's types in 62 source files and keeps `ts-morph`
-   in `dependencies`. Removing it reverses clause 10 ("ts-morph stays a dependency of eess-ts for that
-   runtime only") and [ADR-002](../../adr/002-ts-morph-ast-engine.md)'s status line, so it needs an
-   amendment of [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) before it is built; its measurement on the adopters' custom conditions is
-   not made. Until then `npm audit` still reports the advisories: the change takes them off every
-   path eess-ts runs unless a caller asks for a ts-morph project, not out of the install.
+**The types half, measured.** Two builds, each with ts-morph out of `dependencies` and the view's
+kind numbers from the project's `typescript` (else eess-ts's own), packed and installed into
+throwaway worktrees of the two adopters (their own `npm ci`, the release they pin replaced by the
+tarball through overrides, their libraries built as their CI builds them, `tsc` over every file of
+theirs that imports an eess package; the baseline is the 1.0.2 release, 0 errors, 2.8 s):
+
+- **A. eess-ts ships its own view types**, ts-morph 27's declarations generated into
+  `src/ts-morph-types.ts` with every `#private` brand and private or protected member left out, so
+  that a ts-morph node compares by its public members.
+  - eess-ts's own tests no longer typecheck: 4 errors in `tests/archunit/dogfood.test.ts` and
+    `tests/builders/call-rule-builder.test.ts` (an `ArchProject` built by hand from a ts-morph
+    `Project`: `Project` is not assignable to eess-ts's `Project`, through
+    `getDirectory().isAncestorOf`, whose parameter is ts-morph's own `Directory`, `#private` and all);
+    eess-ts's typecheck went from about 30 s to several minutes, and a three-line probe of the same
+    assignment took 13 minutes.
+  - The first adopter, with `ts-morph` added to its own devDependencies: 64 errors in 14 of its
+    files, and its typecheck went from 2.8 s to 12 min 25 s. They are its own ts-morph nodes passed to eess-ts's functions (22, such as `createViolation(classDecl, …)`: a ts-morph `ClassDeclaration`, `MethodDeclaration`, `SourceFile` or `CallExpression` is not assignable to eess-ts's `Node`), its conditions over ts-morph types passed to builders (22, `.satisfy(condition)`: `Condition<SourceFile>` and `Condition<ClassDeclaration>`), eess-ts's nodes passed to its ts-morph-typed helpers (18), and one guard that no longer narrows, with the implicit `any` that follows. Without
+    `ts-morph` in its devDependencies, 60.
+  - A break, as decided: stopped.
+- **B. ts-morph an optional peer for its types only** (eess-ts's declarations still import its types;
+  `peerDependencies: { "ts-morph": ">=27.0.0" }`, optional; not in `dependencies`).
+  - The first adopter imports ts-morph in 20 places without declaring it (it came with eess-ts): 20
+    "Cannot find module 'ts-morph'" errors and 33 implicit-any errors that follow from them, in 16
+    files. With `ts-morph ^27.0.2` added to its devDependencies, and no code edited: 0 errors, 2.8 s.
+  - The second adopter's rule file imports eess-md only: 0 errors; `eess-ts check` answered byte
+    for byte as on 1.0.2; `npm audit` went from 4 moderate advisories, all through eess-ts →
+    ts-morph → `@ts-morph/common` → `minimatch`, to none.
+  - An edit, of the first adopter's `package.json`, not of its code, as the original brief's
+    changeset anticipated ("If they import ts-morph's types themselves, they install ts-morph
+    themselves"). The decision said to stop on any adopter edit: stopped.
+
+Both builds are kept outside the repository as patches, for the owner's choice:
+`step2-A-own-types.patch` and `step2-B-optional-peer.patch`, beside the build folder. B includes an
+amendment of [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+(Status, clauses 6 and 10, and two Enforcement rows) and of
+[ADR-002](../../adr/002-ts-morph-ast-engine.md)'s status line; its clause-10 text still says eess-ts
+ships its own view types, which only A does, and needs rewording if B is chosen.
 
 **Left as they are** (residual, each a decision or pre-existing): no supported range of `typescript`
 is declared (a project on a TypeScript older than a kind the view names refuses that kind by name; a
@@ -198,8 +225,8 @@ whole API. The rule that should confine the raw API cannot see a `require`:
       identical, the one above different (60 s); `node native/conformance/replay/ts-rule-files.mjs`
       no difference (1,469 compared, 488 s of runs). Nothing under `native/` changed, so the
       eess-ts-native tests (whose checker is stock's ts-morph) were not run.
-- [ ] `npm run validate`: validation-owed, after the decisions.
+- [ ] `npm run validate`: validation-owed, after the types half is decided.
 
-Deferred: the choice of lib files, the bump, and the types half → this record, by the owner's
-decisions above; the confining rule →
+Deferred: the types half (A, B, or neither) → this record, by the owner's decision on the
+measurement above; the confining rule →
 [bug 0731](./0731-the-raw-typescript-rule-cannot-see-a-typescript-loaded-by-require.md).
