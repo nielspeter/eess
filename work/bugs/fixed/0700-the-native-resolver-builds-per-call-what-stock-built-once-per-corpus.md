@@ -55,11 +55,28 @@ held corpus kept only its file sets (`file_sets`, finding 5946).
 
 - [x] Red first, through the link: `a_documents_anchors_are_built_once_for_every_call_into_it` built three
       sets where one belongs; green after the fix.
-- [x] A kept resolver answers as one made for the call: the existing resolve test that compares them
-      (`resolve.rs`, the made and the held corpus on six URLs) now builds its held one with the kept
-      documents index too.
+- [x] A held corpus answers as one made for the call:
+      `resolve::tests::a_held_corpus_resolves_as_one_made_for_the_call` resolves links into its
+      documents, with and without a fragment, on a path two documents share, under GitHub's rule and
+      VitePress', twice over one set of kept anchor sets.
+- [x] Each guard the fix relies on has a test that goes red without it (a review found three had none),
+      each sabotaged by hand on this branch:
+  - the kept index answering nothing, and the kept sets keyed by path alone (not by rule):
+    `a_held_corpus_resolves_as_one_made_for_the_call` red;
+  - a target read from disk kept with the corpus:
+    `cmd::serve::tests::a_target_read_from_disk_is_not_kept_with_the_corpus` red (the file is changed
+    between two calls; the second answers it as it is now);
+  - a caller's rule (`Rule::Host`) kept across judgements: `packages/md/tests/link-fragments.test.ts`
+    · `it('one corpus judged under two rules gives each its own answer')` red, through the binding,
+    after a second, different caller rule was added to it.
 - [x] The suites of `eess-md-native` and `eess-seam` pass but for their tests that need stock eess,
-      which fail the same way on `main` at a99a07e7.
+      which fail the same way on `main` at a99a07e7; `eess-md-native`'s unit tests (121) again after the
+      review's tests, built in a target of their own.
 - [x] The time per call measured before and after (above).
+
+Residual, not deferred: a hand-built corpus (`Corpus::new`, eess-md's functions over data the caller
+made) keeps neither, as before; the kept sets are freed with their corpus and not counted in its weight
+(a held corpus is the caller's to hold and drop, finding 4391); no mutant of the engine changes anchors,
+so a probe run cannot read a set a plain run kept.
 
 Deferred: none

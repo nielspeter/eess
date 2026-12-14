@@ -26,14 +26,21 @@ build:
 | `resolveLink` once per link (9,640 calls) | 15–25 ms | 901–1,044 ms | 891–1,095 ms |
 
 The corpus is built ten times faster on 1.0.0, which hides the loss in a run that does little else. A
-caller can resolve each link once rather than once per use, but a memo keyed by the link's folder and
-URL is not sound: a link that is only a fragment resolves against its own document, so two documents of
-one folder share the key and differ in the answer. Measured on a99a07e7's build:
+caller can resolve each link once rather than once per use, but only with a key that holds the linking
+document: a link that is only a fragment resolves against its own document, and a URL naming the
+linking document itself (`a.md`, `a.md#x`, or `a` with `tryExtensions`, written in `d/a.md`) is a link
+to itself there and to a document from its sibling `d/b.md`. Measured on a99a07e7's build:
 
 ```js
 corpusFromText({ 'd/a.md': '# A\n\n## X\n\n[x](#x)\n', 'd/b.md': '# B\n\n[x](#x)\n' })
-// resolveLink: d/a.md's #x is found; d/b.md's #x is absent: one key, two answers
+// resolveLink: d/a.md's #x is found; d/b.md's #x is absent: one folder and URL, two answers
 ```
+
+On a two-document corpus of 10 links, a memo keyed by folder and URL gave 3 wrong answers, one keyed by
+document for a fragment-only link and by folder and URL otherwise 2, and one keyed by the linking
+document, `external` and the URL 0 (measured by a spike on 000a3f50). On this repository's 9,640 links
+that last key has 4,835 distinct values and every answer equal to a call per link: 501 to 541 ms on
+1.0.0 against 11 to 13 ms on 0.19.0.
 
 **As the adopter measured it** (reported 2026-12-14, not measured here). Medians of three runs on one
 idle machine (Apple M4 Max, macOS, Node 24.14.0), eess-md 0.19.0 with eess 0.12.0 against eess-md 1.0.0
@@ -123,7 +130,8 @@ a budget), and built from a plan, accepted against 0.19.0 per function in time a
 - [ ] `resolveLink`'s cost per call does not grow with the corpus's size (the table above, 11 to 3,001
       documents), and is near 0.19.0's.
 - [ ] Every answer equals the one call per link gives, compared whole (kind, target, fragment and its
-      verdict), on this repository's links and on a fragment-only link in two documents of one folder.
+      verdict), on this repository's links, on a fragment-only link in two documents of one folder, and
+      on a link to a sibling's name (`a.md` in `d/a.md` and in `d/b.md`).
 - [ ] `npm run validate` green.
 
 Deferred: none

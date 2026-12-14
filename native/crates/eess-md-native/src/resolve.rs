@@ -937,7 +937,7 @@ pub struct Corpus<'a> {
 }
 
 /// The anchor sets a held corpus keeps of its loaded documents, by anchor rule and path, for every
-/// judgement of it, as stock kept them (`anchors.ts`' cache by rule and document; bug 0698: building a
+/// judgement of it, as stock kept them (`anchors.ts`' cache by rule and document; bug 0700: building a
 /// document's set again for every call that resolved a link into it cost up to 1.6 ms a call). Only
 /// eess-md's own rules: [`Rule::Host`] names a caller's rule of one judgement.
 #[derive(Default)]
@@ -956,7 +956,7 @@ impl KeptAnchorSets {
 }
 
 thread_local! {
-    /// How many anchor sets this thread's resolvers built (bug 0698: stock built one per anchor
+    /// How many anchor sets this thread's resolvers built (bug 0700: stock built one per anchor
     /// rule and document, once).
     static ANCHOR_SETS_BUILT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
@@ -1021,7 +1021,7 @@ impl KeptFileSets {
 
 /// A corpus's documents by their path: made with the corpus, or the index a held corpus keeps of
 /// them, borrowed for every judgement of it, where a call that resolves one link would make it again
-/// for every document of the corpus (bug 0698: stock built it once per corpus, `indexesOf`). On a
+/// for every document of the corpus (bug 0700: stock built it once per corpus, `indexesOf`). On a
 /// path two documents share, the later one, as a map collected from them keeps.
 enum Documents<'a> {
     Made(HashMap<&'a str, &'a Doc>),
@@ -1135,7 +1135,7 @@ impl<'a> Corpus<'a> {
 
     /// [`Corpus::new`], with the sets of its file index its holder keeps ([`KeptFileSets`]) and the
     /// index of its documents by path (`by_rel`, each an index into `docs`), so neither is made
-    /// again for each link resolved (bug 0698).
+    /// again for each link resolved (bug 0700).
     pub fn kept(
         root: &'a Path,
         roots: &'a [String],
@@ -1989,7 +1989,10 @@ pub fn judge(
 
 #[cfg(test)]
 mod tests {
-    use super::{AnchorSource, Corpus, KeptFileSets, REPO_OPTS, Target, alias_base, anchor_source};
+    use super::{
+        AnchorSource, Corpus, KeptAnchorSets, KeptFileSets, REPO_OPTS, SITE_OPTS, Target,
+        alias_base, anchor_source, github_ids, vitepress_ids,
+    };
     use crate::links::{self, Doc};
     use std::path::Path;
     use std::sync::Arc;
@@ -2054,6 +2057,62 @@ mod tests {
                 held.resolve(url, "a.md", &REPO_OPTS).json(),
                 "{url}"
             );
+        }
+    }
+
+    /// Bug 0700: a held corpus, its documents read through its kept index and its anchor sets kept
+    /// across resolvers, answers as a corpus made for one call: links into its documents, with and
+    /// without a fragment, under either built-in rule (the kept sets are keyed by rule as well as by
+    /// document), and on a path two documents share (the later one, in both).
+    #[test]
+    fn a_held_corpus_resolves_as_one_made_for_the_call() {
+        let docs = vec![
+            doc("a.md", "# A\n\n## One\n"),
+            doc("b.md", "# B\n\n## Snake_Case\n"),
+            doc("c.md", "# C\n\n## First\n"),
+            doc("c.md", "# C\n\n## Second\n"),
+        ];
+        let headings = ["Snake_Case".to_string()];
+        assert_ne!(
+            github_ids(&headings),
+            vitepress_ids(&headings),
+            "the rules differ here"
+        );
+        let files: Vec<String> = ["a.md", "b.md", "c.md"]
+            .iter()
+            .map(|f| (*f).to_string())
+            .collect();
+        let root = Path::new("/nowhere");
+        let made = Corpus::new(root, &[], &files, &docs);
+        let by_rel: std::collections::HashMap<String, usize> = docs
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (d.rel.clone(), i))
+            .collect();
+        let (file_sets, anchor_sets) = (KeptFileSets::of(&files), KeptAnchorSets::default());
+        let urls = [
+            "b.md",
+            "b.md#snake_case",
+            "b.md#snake-case",
+            "#one",
+            "#two",
+            "c.md#first",
+            "c.md#second",
+            "./a.md#one",
+        ];
+        for pass in 0..2 {
+            for opts in [&REPO_OPTS, &SITE_OPTS] {
+                let held = Corpus::kept(root, &[], &files, &docs, &file_sets, &by_rel)
+                    .with_kept_anchor_sets(&anchor_sets);
+                for url in urls {
+                    assert_eq!(
+                        made.resolve(url, "a.md", opts).json(),
+                        held.resolve(url, "a.md", opts).json(),
+                        "pass {pass}, {:?}, {url}",
+                        opts.rule
+                    );
+                }
+            }
         }
     }
 

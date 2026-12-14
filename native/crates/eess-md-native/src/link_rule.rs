@@ -76,7 +76,7 @@ pub struct MdCorpus {
     anchor_sources: Vec<std::sync::OnceLock<Arc<resolve::AnchorSource>>>,
     /// Its file index and folders as sets, made the first time a link is resolved (finding 5946).
     file_sets: std::sync::OnceLock<resolve::KeptFileSets>,
-    /// The anchor sets of its documents, kept for every judgement of it (bug 0698).
+    /// The anchor sets of its documents, kept for every judgement of it (bug 0700).
     anchor_sets: resolve::KeptAnchorSets,
     /// Built of texts (`corpusFromText`, eess-md's `isTextCorpus`): `read` reads them, never the
     /// disk, whatever the root (finding 5596).

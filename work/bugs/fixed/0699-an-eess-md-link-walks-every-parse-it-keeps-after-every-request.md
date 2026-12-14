@@ -59,13 +59,24 @@ bound is still walked at the next trim.
 ## Verification
 
 - [x] Red first, through the link: `a_call_that_reads_no_text_is_not_followed_by_a_walk_of_what_the_link_keeps`
-      walked four times where one belongs; green after the fix.
-- [x] The kernel's own test, `bounded::tests::a_grown_map_is_walked_only_when_it_changed_or_is_over_its_bound`:
-      no walk when nothing arrived within the bound, a walk on an arrival, a walk and a removal over the
-      bound, then none.
+      walked four times where one belongs; green after the fix. After a review it goes on: a new text
+      arrives and is walked, what came before goes, and the arrival, over the bound alone, goes at the
+      next trim. Sabotaged by hand: an emptied `Link::trim` and a `Link::trim` that walks every time are
+      each red.
+- [x] The kernel's own tests (`native/crates/eess-kernel-native/src/bounded.rs`):
+      `a_grown_map_is_walked_only_when_it_changed_or_is_over_its_bound` (no walk when nothing arrived
+      within the bound, a walk on an arrival or a lowered bound);
+      `a_map_left_over_its_bound_by_its_arrivals_is_walked_again` (an arrival kept over the bound goes at
+      the next trim, though nothing arrives); `a_grown_map_is_trimmed_as_trim_trims_it` (over one
+      sequence of arrivals and bounds, the map and the count removed equal `trim`'s at every step, with
+      fewer walks).
 - [x] The suites of `eess-kernel-native`, `eess-md-native`, `eess-seam`, `eess-ts-native` and
       `eess-crossvalidate-native` pass but for their tests that need stock eess (`native/eess-stock`,
       absent on the machine), which fail the same way on `main` at a99a07e7, checked in a worktree of it.
 - [x] The time per call measured before and after (the table above).
+
+The invariant the skip relies on, that the link's kept parses are only inserted between trims, holds at
+every site that writes them today (checked by the review) and is stated in `Link::trim`'s comment; a
+type that allows nothing else is [bug 0701](../0701-the-links-kept-parses-are-insert-only-by-comment-not-by-type.md).
 
 Deferred: none

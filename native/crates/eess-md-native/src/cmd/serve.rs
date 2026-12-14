@@ -192,13 +192,13 @@ impl Link {
     ///
     /// The kept parses only grow between trims (a request inserts the parse of a text it read, keyed
     /// by the text's hash, and nothing but this removes one), so a request that read no new text is
-    /// not followed by a walk of them all (bug 0698).
+    /// not followed by a walk of them all (bug 0699).
     pub fn trim(&mut self, bytes: usize) {
         self.arrivals
             .trim_grown(&mut self.kept, bytes, |p| p.doc.text.len());
     }
 
-    /// How many times [`Link::trim`] has walked what the link keeps (bug 0698).
+    /// How many times [`Link::trim`] has walked what the link keeps (bug 0699).
     pub fn trim_walks(&self) -> usize {
         self.arrivals.walks()
     }
@@ -471,14 +471,16 @@ mod tests {
         ] }] } })
     }
 
-    /// Bug 0698: a call that reads no new text (`resolveLink`, `cleanValue`) is not followed by a
-    /// walk of every parse the link keeps; the trim walks again once a parse arrives.
+    /// Bug 0699: a call that reads no new text (`resolveLink`, `cleanValue`) is not followed by a
+    /// walk of every parse the link keeps; the trim walks again once a parse arrives, and keeps its
+    /// bound: what came before goes, and what arrived goes at the next trim if it alone is over it.
     #[test]
     fn a_call_that_reads_no_text_is_not_followed_by_a_walk_of_what_the_link_keeps() {
         let mut link = Link::new(eess_kernel::Invocation::default());
         linked_corpus(&mut link);
         link.trim(1 << 20);
         let walked = link.trim_walks();
+        assert_eq!(link.kept.len(), 2, "the two texts handed over");
         for _ in 0..3 {
             let said = link.answer(&resolve_link("b.md"));
             assert_eq!(said["judged"], true, "{said}");
@@ -489,9 +491,53 @@ mod tests {
             walked,
             "a walk after each call that read no text"
         );
+        let c = "# C\n";
+        let loaded = link.answer(&json!({ "op": "corpus", "id": "c2", "root": "/nowhere",
+            "documents": [["c.md", false, c]], "fileIndex": ["c.md"], "roots": ["c.md"],
+            "ignore": [], "texts": { "c.md": c } }));
+        assert_eq!(loaded["ok"], true, "{loaded}");
+        assert_eq!(link.kept.len(), 3);
+        link.trim(0);
+        assert_eq!(link.trim_walks(), walked + 1, "an arrival: a walk");
+        assert_eq!(
+            link.kept.len(),
+            1,
+            "what came before goes; the arrival stays"
+        );
+        link.trim(0);
+        assert_eq!(link.trim_walks(), walked + 2, "left over its bound: a walk");
+        assert!(link.kept.is_empty(), "the arrival goes at the next trim");
     }
 
-    /// Bug 0698: a fragment's anchors are built once per anchor rule and document of a held corpus,
+    /// Bug 0700: a target read from disk, a file of the corpus that is not one of its documents, is
+    /// read again for every call; its anchors are not kept with the held corpus, so a change to the
+    /// file is seen.
+    #[test]
+    fn a_target_read_from_disk_is_not_kept_with_the_corpus() {
+        let dir = std::env::temp_dir().join(format!("eess-md-native-0700-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("b.md"), "# B\n\n## Part\n").unwrap();
+        let root = dir.to_string_lossy().into_owned();
+        // A corpus read from disk (`texts: null`): a file that is not one of its documents is read
+        // from the disk; one handed over with its texts reads only those.
+        let a = "# A\n\n[part](b.md#part)\n";
+        let mut link = Link::new(eess_kernel::Invocation::default());
+        let loaded = link.answer(&json!({ "op": "corpus", "id": "c1", "root": root,
+            "documents": [["a.md", false, a]], "fileIndex": ["a.md", "b.md"],
+            "roots": ["a.md"], "ignore": [], "texts": null }));
+        assert_eq!(loaded["ok"], true, "{loaded}");
+        let kind = |link: &mut Link| {
+            let said = link.answer(&resolve_link("b.md#part"));
+            said["output"]["value"]["fragment"]["kind"].clone()
+        };
+        assert_eq!(kind(&mut link), "found");
+        std::fs::write(dir.join("b.md"), "# B\n").unwrap();
+        let after = kind(&mut link);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(after, "absent", "the file as it is now");
+    }
+
+    /// Bug 0700: a fragment's anchors are built once per anchor rule and document of a held corpus,
     /// as stock built them, not again for every call that resolves a link into the document.
     #[test]
     fn a_documents_anchors_are_built_once_for_every_call_into_it() {
