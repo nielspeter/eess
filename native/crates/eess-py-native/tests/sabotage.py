@@ -330,6 +330,7 @@ ROWS = [
     ('binds: a `*` import binds nothing', BINDINGS, 'import.name.as_deref() == Some("*")) {', 'import.name.as_deref() == Some("*") && false) {'),
     ('binds: a `*` import binds what `__all__` leaves out', BINDINGS, '                true => Binds::No,\n                false => Binds::Unknown,', '                _ => Binds::Yes,'),
     ('binds: a `*` import that is not read binds nothing', BINDINGS, 'return Binds::Unknown;\n        };\n        if !facts.all', 'return Binds::No;\n        };\n        if !facts.all'),
+    ('binds: a `*` import gives no module its package may hold', BINDINGS, 'matches!(found, Found::File { .. } | Found::Namespace { .. })\n    }\n\n    /// Whether `from module import *` binds', 'matches!(found, Found::Frozen)\n    }\n\n    /// Whether `from module import *` binds'),
     ("binds: a module's `__getattr__` gives nothing", BINDINGS, '        if is_symbol(&facts, "__getattr__") {', '        if false {'),
     ('binds: an import of the submodule itself is another name', BINDINGS, '                itself = true;', '                return Binds::Yes;'),
     ("binds: a package's own import sees what it binds below", BINDINGS, 'let above = running.then_some(written.import.line);', 'let above = (running && written.import.line == 0).then_some(written.import.line);'),

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "6707c836dec9bdb7d2b771430f59860fee33c3cfed48a087f82e68496baf7aa9",
-  "fixture": "b76c7c2710772caf7eea5c6cdd4723d28e2d8110f48fe7fd7a270cd3cdd51bcc"
+  "rules.json": "505e35a7fb2cb7ce22099bc0d1553f8a584863700f19172217fc7a3b06840057",
+  "fixture": "5ae4cfd7138d1561c279051e288fa39934b9fb000f42221adc4d5f78786284ad"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -30,6 +30,8 @@
   "a package holds no such module or name, forbidden by its name",
   "whether an installed star import brings the name is not read",
   "the same, a name forbidden",
+  "a name a star import gives only where its module was loaded: of_room",
+  "a name a star import gives only where its module was loaded: of_house",
   "a package imports from itself what it binds below",
   "the same, from outside it",
   "what a package binds is no module of it",
@@ -987,6 +989,50 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name a star import gives only where its module was loaded: of_room": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/of_room.py' should not import files 'src/myapp/**'",
+       "ruleId": null,
+       "file": "attribute/src/importers/of_room.py",
+       "element": "importers.of_room",
+       "line": 1,
+       "message": "what `from of_room import held` imports is not known: no folder holds `of_room.held`, and whether `of_room` binds `held` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a star import gives only where its module was loaded: of_house": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/of_house.py' should not import files 'src/myapp/**'",
+       "ruleId": null,
+       "file": "attribute/src/importers/of_house.py",
+       "element": "importers.of_house",
+       "line": 1,
+       "message": "what `from of_house import held` imports is not known: no folder holds `of_house.held`, and whether `of_house` binds `held` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a package imports from itself what it binds below": {
@@ -6989,6 +7035,50 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name a star import gives only where its module was loaded: of_room": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/of_room.py' should not import files 'src/myapp/**'",
+       "ruleId": null,
+       "file": "attribute/src/importers/of_room.py",
+       "element": "importers.of_room",
+       "line": 1,
+       "message": "what `from of_room import held` imports is not known: no folder holds `of_room.held`, and whether `of_room` binds `held` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a star import gives only where its module was loaded: of_house": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/of_house.py' should not import files 'src/myapp/**'",
+       "ruleId": null,
+       "file": "attribute/src/importers/of_house.py",
+       "element": "importers.of_house",
+       "line": 1,
+       "message": "what `from of_house import held` imports is not known: no folder holds `of_house.held`, and whether `of_house` binds `held` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a package imports from itself what it binds below": {
@@ -13013,6 +13103,50 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name a star import gives only where its module was loaded: of_room": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/of_room.py' should not import files 'src/myapp/**'",
+       "ruleId": null,
+       "file": "attribute/src/importers/of_room.py",
+       "element": "importers.of_room",
+       "line": 1,
+       "message": "what `from of_room import held` imports is not known: no folder holds `of_room.held`, and whether `of_room` binds `held` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a star import gives only where its module was loaded: of_house": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/of_house.py' should not import files 'src/myapp/**'",
+       "ruleId": null,
+       "file": "attribute/src/importers/of_house.py",
+       "element": "importers.of_house",
+       "line": 1,
+       "message": "what `from of_house import held` imports is not known: no folder holds `of_house.held`, and whether `of_house` binds `held` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a package imports from itself what it binds below": {
@@ -19041,6 +19175,50 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name a star import gives only where its module was loaded: of_room": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/of_room.py' should not import files 'src/myapp/**'",
+       "ruleId": null,
+       "file": "attribute/src/importers/of_room.py",
+       "element": "importers.of_room",
+       "line": 1,
+       "message": "what `from of_room import held` imports is not known: no folder holds `of_room.held`, and whether `of_room` binds `held` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a star import gives only where its module was loaded: of_house": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/of_house.py' should not import files 'src/myapp/**'",
+       "ruleId": null,
+       "file": "attribute/src/importers/of_house.py",
+       "element": "importers.of_house",
+       "line": 1,
+       "message": "what `from of_house import held` imports is not known: no folder holds `of_house.held`, and whether `of_house` binds `held` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a package imports from itself what it binds below": {

@@ -254,7 +254,11 @@ impl Modules<'_> {
                         held => return held,
                     }
                 }
-                (_, Found::Namespace { .. }) => {}
+                (Some(module), Found::Namespace { .. }) => {
+                    if self.may_be_loaded(module, name, order) {
+                        return Binds::Unknown;
+                    }
+                }
                 _ => return Binds::Unknown,
             }
         }
@@ -270,6 +274,13 @@ impl Modules<'_> {
         } else {
             Binds::No
         }
+    }
+
+    /// Whether the package `module` holds a module `name`: Python binds it in the package once anything loads
+    /// it, so a `*` import may take it, and whether it does is not known.
+    fn may_be_loaded(&self, module: &str, name: &str, order: Order) -> bool {
+        let found = self.resolver.find_in(&format!("{module}.{name}"), order);
+        matches!(found, Found::File { .. } | Found::Namespace { .. })
     }
 
     /// Whether `from module import *` binds `name`.
@@ -297,6 +308,7 @@ impl Modules<'_> {
         }
         match self.binds_past(written, module, path, name, starred) {
             Binds::Itself => Binds::Yes,
+            Binds::No if self.may_be_loaded(module, name, written.order) => Binds::Unknown,
             held => held,
         }
     }

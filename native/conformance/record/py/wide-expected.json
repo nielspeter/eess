@@ -169,7 +169,7 @@
      "findings": 181
     },
     "the drivers stay in their backends": {
-     "causes": 49,
+     "causes": 52,
      "examined": 813,
      "findings": 6
     },
@@ -201,7 +201,7 @@
      "findings": 0
     },
     "no partner imported": {
-     "causes": 9,
+     "causes": 18,
      "examined": 188,
      "findings": 21
     }
@@ -241,7 +241,7 @@
      "findings": 2
     },
     "pydantic-core has one reader": {
-     "causes": 132,
+     "causes": 142,
      "examined": 76,
      "findings": 63
     },
@@ -273,7 +273,7 @@
      "findings": 181
     },
     "the drivers stay in their backends": {
-     "causes": 48,
+     "causes": 51,
      "examined": 813,
      "findings": 6
     },
@@ -301,11 +301,12 @@
      "findings": 0
     },
     "deprecated functions hinted": {
+     "causes": 1,
      "examined": 13,
      "findings": 0
     },
     "no partner imported": {
-     "causes": 315,
+     "causes": 334,
      "examined": 188,
      "findings": 21
     }
@@ -345,7 +346,7 @@
      "findings": 2
     },
     "pydantic-core has one reader": {
-     "causes": 129,
+     "causes": 139,
      "examined": 76,
      "findings": 63
     },

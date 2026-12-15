@@ -814,6 +814,8 @@ class Project:
                 held = self.star_binds(answer, name, reading, running, (*seen, answer["path"]))
                 if held != NO:
                     return held
+            elif answer["found"] == "namespace" and self.loaded(answer, name, reading) == UNKNOWN:
+                return UNKNOWN
             elif answer["found"] not in ("file", "namespace"):
                 return UNKNOWN
         if any(s["name"] == "__getattr__" and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"]):
@@ -830,7 +832,16 @@ class Project:
             if any(name in (change["names"] or []) for change in read["all"]):
                 return YES
             return UNKNOWN if any(change["names"] is None for change in read["all"]) else NO
-        return NO if name.startswith("_") else YES if held == "itself" else held
+        if name.startswith("_"):
+            return NO
+        return YES if held == "itself" else self.loaded(module, name, reading) if held == NO else held
+
+    @staticmethod
+    def loaded(package: dict, name: str, reading: "Reading") -> str:
+        """Whether a package's scope holds a module of it of this name: Python binds each there once anything
+        loads it, so it is not known of one there is."""
+        there = reading.finds.get(f"{package['module']}.{name}", {"found": "not-found"})
+        return UNKNOWN if there["found"] in ("file", "namespace") else NO
 
     def children(self, package: dict) -> list:
         """Every module a package's folders hold, by importlib's answer for each."""
@@ -1777,9 +1788,17 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
         while new := {(answer["module"], answer["path"]) for answer in finds.values()
                       if answer["found"] == "file" and os.path.realpath(answer["path"]) in by_file} - asked_of:
             asked_of |= new
-            inside = {name for module, at in new for row in by_file[os.path.realpath(at)]["imports"] for name in inside_names(module, at, row)}
+            rows_in = [(module, at, row) for module, at in new for row in by_file[os.path.realpath(at)]["imports"]]
+            inside = {name for module, at, row in rows_in for name in inside_names(module, at, row)}
             if inside - set(finds):
                 names |= inside
+                finds = probed(names, python, order, path, str(fixture))
+            # And each module a `*` import there may find loaded.
+            for star in {name for module, at, row in rows_in if row["name"] == "*" for name in inside_names(module, at, row)}:
+                answer = finds.get(star, {"found": "not-found"})
+                folders = answer["portions"] if answer["found"] == "namespace" else [os.path.dirname(answer["path"])] if answer.get("package") else []
+                names |= {f"{star}.{child}" for child in child_names(folders, environment["extension_suffixes"])}
+            if names - set(finds):
                 finds = probed(names, python, order, path, str(fixture))
         readings.append(Reading(found, finds))
     dotted_names = sorted({name for name in readings[0].finds if "." in name and name.partition(".")[0] in environment["stdlib_module_names"]})
@@ -1814,7 +1833,9 @@ def run(own, package, statement, module, name, asname):
         around = own.rpartition(".")[0] if package else parent
         if around:
             importlib.import_module(around)
-        if package and own not in sys.modules:
+        for ran in [m for m in sys.modules if package and f"{m}.".startswith(own + ".")]:
+            del sys.modules[ran]
+        if package:
             sys.modules[own] = importlib.util.module_from_spec(importlib.util.find_spec(own))
     except BaseException as error:
         return {"parent": type(error).__name__}
