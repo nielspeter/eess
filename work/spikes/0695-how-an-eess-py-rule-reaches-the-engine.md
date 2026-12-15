@@ -127,7 +127,7 @@ says which finding it settles.
    (point 9). A condition's target that names nothing is a finding too, for it is the fail-open
    [spike 0418](../spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) measured in the tools eess-py replaces: a `files()` glob that matches no walked file
    (saying so when it matches files the walk left out); a `modulesNamed()` name the resolver finds
-   no module for, in the roots, on `sys_path` or among the standard library's names; a `notCall()`
+   no module for, in the roots, on `sys_path` or among the standard library's names (a dotted name of the standard library's only where a folder or Python itself has it: the review of tasks 33 to 37); a `notCall()`
    or `notRead()` name whose module does not resolve, or whose first attribute is no top-level binding of that module where its file is read (`os.gettenv`); past the first attribute, disclosed. A name another module re-exports (`app.settings.getenv`, `settings` importing it from `os`) is followed one `from` import, or is a cause where an origin could match (task 39). Each is a finding of its own message, never the kernel's "examined zero units" (the rule examined): eess-py fails closed here by [ADR-009](../../adr/009-agent-first-failure-surfaces.md) while [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) is Proposed, and the kernel's reading of a condition's glob as an answer stands for the other dialects until the owner settles [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md). Forbidding a module on purpose while no
    environment holds it is declared by `expectMissing(name)`, which expires as the family's declarations do: a declared name that resolves is a finding ("`expectMissing('x')`: x resolves to <path>; remove the declaration"), and a declared name that is no target of the rule is refused as stale. A name the resolver declines is
    disclosed, not refused (built by task 37 as a cause, the one disclosure a reader cannot miss: setuptools
@@ -166,6 +166,19 @@ says which finding it settles.
     the parents it runs are not counted as imported. `stdlib()`, `thirdParty()` and a project's
     `files()` split every resolved import by its origin (task 25's `project`, `stdlib`,
     `third-party`); an import with no origin is a cause, never a member of a split.
+    **Amended by [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s review of tasks 33 to 37** (2026-12-15, the entry of that review says why and how
+    each was measured):
+    - _Origin_ is of the file, where it lies, never of the module's first name; a namespace package's is its
+      folders', and not known where they are not all one's.
+    - _A file's names_ are every one its real path has, so a `modulesNamed`, a `files()` and a
+      `haveDecorator` name hold of it whichever link or root an import reaches it by.
+    - _`from m import x`_ names for `onlyImport` the submodule `m.x` alone where `m` binds no other `x`, and `m`
+      beside it where it does or is not read; `notImport` asks both. An `x` that `m` neither binds nor holds resolves
+      to nothing. `from m import *` names the submodules it takes.
+    - _An order of the roots_ is the runner's to choose, so an answer that turns on it is a cause.
+    - _A name settles an import that resolves to nothing_ only against a `modulesNamed` whose every name lies
+      outside the project or is declared missing, and only where nothing in the project or in what is
+      named could be imported by its first part. `except ImportError` settles nothing more under `notImport`.
 12. **The proof** (enforcement I1). The rule cases are plans written as the builder will write them,
     committed with a fixture project and the environment and roots of each interpreter. The
     reference evaluator (`record/py/rules.py`, task 31) reads each plan over CPython's facts and

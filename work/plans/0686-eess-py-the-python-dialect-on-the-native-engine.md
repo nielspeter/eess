@@ -20,8 +20,8 @@
   and E; B, D and F were rejected on its promotion, each with its reason there.
 - **Priority:** Medium — extends reach: Python code joins the family. A green run means the same; there
   is more of it.
-- **Effort:** Large — 88 tasks of about an hour each (the 74 accepted, 3 of them replaced, and 17
-  added by the amendment), two of them spikes time-boxed at two hours: about 90 hours of building
+- **Effort:** Large — 89 tasks of about an hour each (the 74 accepted, 3 of them replaced, 17
+  added by the amendment, and task 92 by a review), two of them spikes time-boxed at two hours: about 91 hours of building
   (Tasks, below).
 - **Created:** 2026-12-12
 - **Context:** the eess-py spike, lab finding 4125 (cited as "finding NNNN" as
@@ -486,7 +486,7 @@ before task 58.
 | 28  | resolution in the wide job, both oracles                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 33,151 imports agree up to the named causes                                                                          |
 | 29  | Django's executing oracle with its settings and optional drivers (finding 4135)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | the 446 imports it could not answer are answered                                                                     |
 
-### D. Rules on the facts (16 tasks; finding 4125 estimated 1 week)
+### D. Rules on the facts (17 tasks, task 92 added after the review of tasks 33 to 37; finding 4125 estimated 1 week)
 
 | #   | task                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | proves                                                                                                                                                                                                                                                                                                                                                             |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -506,6 +506,7 @@ before task 58.
 | 43  | the kernel's formats (`plain`, `json`, `github`) and code frames for Python files, a call's span among them (task 19's)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | the report cases                                                                                                                                                                                                                                                                                                                                                   |
 | 44  | waivers: `# eess-exclude` read from the comments fact through the kernel's one exclusion parser ([ADR-012](../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md))                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | a waiver inside a string is no waiver; `.excluding()` and `.expectAllExcluded()` judged in the rule cases, the runner handing the rule's exclusions to the kernel's filters: an exclusion that waives every finding, with and without the declaration (no eess-py finding an exclusion can remove exists before a condition gives one; the reviews of tasks 30–32) |
 | 45  | baselines, as the kernel keeps them                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | rule 1's 328 findings behind a baseline; a new one fails                                                                                                                                                                                                                                                                                                           |
+| 92  | `expectMissing(…)` naming an import that resolves to nothing (`expect_missing("MySQLdb")`), not only a target: its causes go, it is refused as stale where neither a target nor an import of the rule has the name, and it expires once the name has a module; built before task 42, whose report prints what is left (the enforcement review of tasks 33 to 37, its question 1)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | a declared import is no cause; a stale and an expired declaration are each a finding; the causes of the seven packages counted again                                                                                                                                                                                                                               |
 
 ### E. The Python packages (17 tasks, 3 of them replaced by section H; finding 4125 estimated 1.5 to 2 weeks)
 
@@ -583,8 +584,8 @@ comes before task 58, whose callbacks it carries.
 
 ### The total
 
-88 tasks, about 90 hours of building (the two spikes are two-hour boxes): the 74 accepted, less tasks
-53 to 55, which tasks 81 and 82 replace, plus the 17 of sections G and H. Six of them (section G)
+89 tasks, about 91 hours of building (the two spikes are two-hour boxes): the 74 accepted, less tasks
+53 to 55, which tasks 81 and 82 replace, plus the 17 of sections G and H and task 92. Six of them (section G)
 are eess's once, for every host: the eess-rs plan's Rust builders stand on them. Finding 4125
 estimated five to six weeks of one person's calendar for the 74. The hour per task is the owner's sizing rule, not a measured
 rate: with review, CI round trips (a native pull request takes 26 minutes at its longest job) and the
@@ -1271,7 +1272,8 @@ Every expected answer is recorded from Python (The proof). By kind:
         nearly all of it walking and parsing every file again for each rule, task 42's to weigh.
         Residual: a method made static by an assignment (`f = staticmethod(f)`) is read as having a
         receiver; a `lambda` is no element.
-  - [x] Task 34: `haveTypeHints()`'s four options, each a flag, `false` the same as leaving it out:
+  - [x] Task 34 (its fourth option, `publicOnly`, taken out again by the review below: `arePublic()` of
+        task 35 says it): `haveTypeHints()`'s four options, each a flag, `false` the same as leaving it out:
         `ignoreStarArgs` (`*args` and `**kwargs` are not asked for a hint), `ignoreInitReturn` (a
         method `__init__`'s return is not), `refuseAny` (an annotation that is `Any` and nothing else
         is no hint: by its last part, read through the module's imports, a string annotation's text
@@ -1346,7 +1348,8 @@ Every expected answer is recorded from Python (The proof). By kind:
 functools.cache`, `from app.compat import cache`) is named where the project binds it, not
         followed: whether a plain alias is followed is task 39's, for every name alike.
 
-  - [x] Task 36: `modules()` with `notImport` and `onlyImport`, and their targets `files(…)`,
+  - [x] Task 36 (what an import names and whose a file is were decided again by the review below):
+        `modules()` with `notImport` and `onlyImport`, and their targets `files(…)`,
         `modulesNamed(…)`, `stdlib()` and `thirdParty()`, one or more of them, each read and refused
         by name (`src/targets.rs`; a negated `files` glob and a glob given to `modulesNamed` among the
         refusals), and all in the rule's sentence. What an import names (`src/imports.rs`) follows
@@ -1383,7 +1386,9 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         from, not followed (task 39's).
 
   - [x] Task 37: what a rule cannot judge is a cause: a finding nothing suppresses, made by the
-        kernel's constructor for undecided subjects, one for each cause in a rule. The refusals tasks
+        kernel's constructor for undecided subjects, one for each cause in a rule. What an import names, whose
+        a file is, how an optional import is settled and the recommendation brought back are as the review
+        below left them, not as this entry has them. The refusals tasks
         33 to 36 gave in its place are gone; a commit for each task was enough, since until this one an
         import that could not be placed refused its rule.
         Subjects, which the receipt's `undecided` counts: a file with no facts (a syntax error on its
@@ -1446,6 +1451,96 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         whose link led there, and back into itself, until it was stopped at 19 GB. The test's link leads
         to a folder of its own now, and the row ends in seconds. The rows the fix touched, run again on it:
         each red.
+
+  - [x] Tasks 33 to 37 after their review (2026-12-15: the architecture lens blocked on one finding, the
+        enforcement lens on four, the testing lens on two). Six of the seven were false greens of one
+        class: an import or a target the engine believed it had resolved, wrongly, never became a cause, and the
+        evaluator shared the belief, so the comparison could not see it. So the oracle came first.
+
+        **The evaluator asks CPython.** `record/py/rules.py` reads a package's bindings from CPython's symbol table,
+        what an import is found as from importlib under every order of the roots, and a dotted name of the standard
+        library from the interpreter's own; and it runs each import statement of a fixture in each interpreter,
+        stopping the recording where Python does otherwise than it reads (1,557 runs on each, over the sets
+        `imports`, `identity`, `breaks` and `filters`). Against the engine as it stood, 107 of 432 rules differed
+        on 3.12, 51 of them green where the evaluator was red; every blocking finding was among them.
+
+        **The modules have one owner** (`src/modules.rs`, with `src/bindings.rs`: what a module's source binds).
+        A file is its real path: every path and every name the roots, the interpreter's path and the project's
+        links give it are its own, for an import, a decorator's name and a rule's name alike, so a decorator
+        imported through a link or another root is no longer dropped. Whose it is is asked of where it lies (the longest root
+        or path entry that holds it), never of its first name: a third party's module in a namespace package the
+        project shares, or beside a folder of the project's with the same name, is the third party's. What is behind a link the walk does
+        not read is a cause for `thirdParty()` and `stdlib()` too (decided 2026-12-15); a file the project's
+        `ignore` leaves out is the project's, whoever finds it; what a venv in the project holds is installed.
+
+        **What is not resolved is said.** `from m import x` is an import of nothing where `m` is a namespace
+        package with no module `x`, or the project's own package that neither binds `x` nor holds it (an
+        annotation alone, a stub, and a failed `from . import x` bind nothing; what a module's `__getattr__` or a `*`
+        import that is not read may give is a cause where it decides). `from m import *` names the submodules
+        `__all__` lists or the `__init__` imports, and is a cause where which is not read. A folder with no Python in it,
+        under the name of a package that is not installed, is no answer to whose the import is. `importlib.__import__` is
+        an import made by name. A dotted target under the standard library's name is dead where no folder holds
+        it and Python itself puts none there (measured on the four: `os.path`, `collections.abc`,
+        `pyexpat`'s and `xml.parsers.expat`'s two, `typing.io` and `typing.re` on 3.12, `math.integer` on 3.15).
+        An import is resolved under each order of the roots that loads its own file, so a relative import, and an
+        absolute one of its own package, is its own root's whichever is given first; where the answers differ it
+        is a cause naming the files. Measured before it was kept: none of the seven packages below has one, nor do
+        their whole projects (5,324 modules).
+
+        **Question 1, decided: the narrow version.** An import that nothing holds is none of what
+        `notImport(modulesNamed(…))` forbids, under the enforcement review's six conditions, each with a case that
+        is a false green without it (`identity`, "a name nothing has" and after): each name forbidden lies
+        outside the project or is declared missing; the import is absolute and no finder or `.pth` line may serve it;
+        nothing in the project's folder (ignored, left out, a link, a stub, an extension) could be imported by its
+        first part, and every folder was read; nor could anything in what is forbidden; `onlyImport` settles nothing; and the
+        namespace package's missing module is a cause first. Every other unresolved import stays a cause, one under
+        `except ImportError` among them, which its name settled before: the code handles the absence, and says
+        nothing of what the module is. Measured again on the seven packages (1,353 modules, 3.12), counted as the
+        entry of task 37 counts them: forbidding the tests gives 251 causes, as it did, and forbidding a name 215, where
+        it gave 202. Of those 251 a name settled 49 before, each under `except ImportError`; it settles 36 now, every
+        one in the three environments with no finder and no `.pth` line that runs code, and none in the other four
+        (coverage's and setuptools' lines, Django's editable install), where condition 2 keeps each. So the narrow version
+        helps little where the environment holds one of those, and declaring an import is task 92's.
+
+        **Question 2, decided: the submodule alone.** `from m import x`, where `m.x` is a submodule and `m` binds no
+        other `x`, names `m.x` alone for `onlyImport`; where `m` binds one (a definition, an assignment, an import of
+        something else, a `*` import that gives one, a module's `__getattr__`) or is not read, it asks for both, and
+        `notImport` always does. A `*` import is read through to what it gives, so one that does not bind `x` is none. This
+        changed the recorded answers of four rules of `imports` and one of `breaks` (`onlyImport` names the submodule,
+        or passes where only the package was not allowed); `docs/python.md` (task 71) says it, with the forms.
+
+        **The vocabulary.** `publicOnly` is gone (`arePublic()` is the filter; a condition no longer selects
+        its own subjects, so `examined` is what the filters selected). `steps.json` says the four made values,
+        `project()`'s options, which made values each condition admits, and what a step's names name, each read by
+        the reader from the same table ([ADR-027](../../adr/027-every-host-language-writes-every-dialect.md) clause 2).
+
+        Proven: the set `identity` (190 rules over 8 projects and what they have installed: each blocking finding's shapes, a
+        namespace package shared with what is installed, a link from there into the project, a link to a link, to an `__init__` and
+        of the project's root, the six conditions, the bindings); 119 verdicts written by hand, each red one now
+        with the file, the line and the words of every finding (they told a colour and a kind before); the finding's
+        advice, reason and documentation compared; `tests/rule_laws.rs`, six laws asked of the engine alone over the
+        recorded projects (two conditions apart and together, the order of targets and of roots, a target nothing
+        imported is, modules one at a time, two imports of one file), which caught one fault of this round's own, a file
+        a linked folder of the project holds; `record/py/random_rules.py`, projects and rules made at random, the
+        engine against the evaluator, the evaluator against Python and the laws again, in CI's `py` job: it found
+        eleven faults of this round's while it was written, none of which a recorded case held. 127 sabotage rows
+        written, 54 gone with their code (325 now). A fixture holds no empty folder any more (one, untracked, was in the recorded
+        digest, so a fresh checkout was red), and the recorder refuses one; the folder that cannot be read is made by
+        the crate's own tests.
+
+        **Documented, and its limits:** a name a file has by a link, or under any root, allows it as it forbids it
+        (`onlyImport(modulesNamed('app'))` allows what `app/vendored` links to), and so does a path: one reading for
+        both. A linked file is judged as two modules. `from m import *` with no `__all__` also takes what another
+        module loaded before it. A module that puts a folder on `sys.path` itself, and an import of a misspelt module of the
+        standard library (its by name, [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 4), are read as if nothing were wrong. A module's `for` or `with` that binds the name of a submodule its `__init__` imports
+        is not seen. What a module re-exports is still not followed (task 39).
+
+        Residual, each with its task: a dead name in `haveDecorator` is silent (39); subjects dispatched by their text with a
+        default (38, with `beFreeOfCycles`); one finding for a file judged under two paths (42); a brace with one dead
+        half (42); `select` beside `expectNonEmpty`, and over no Python at all (56); the selection's schema, its two lists in
+        one (56); a digest of the findings beside each wide count, and `wide_rules.py` and the random comparison in `py-wide` (65); `getattr(importlib,
+        'import_module')` and a module's own alias of it (39). The assertion gate [bug 0738](../bugs/0738-the-family-reads-the-shared-rule-steps-six-ways.md) names is in
+        `src/judge.rs`.
 
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
