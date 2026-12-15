@@ -1490,6 +1490,276 @@
     "kind": "violation",
     "note": "one hinted parameter is a hint"
    }
+  },
+  {
+   "name": "a parameter hinted Any where Any is refused",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/any.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "refuseAny": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`url: Any` says nothing of what it takes"
+   }
+  },
+  {
+   "name": "a bare parameter beside star args passed over",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreStarArgs": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "only `*args` is passed over"
+   }
+  },
+  {
+   "name": "an __init__'s bare parameter, its return passed over",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/init.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreInitReturn": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "only the return is passed over"
+   }
+  },
+  {
+   "name": "a public function under public only",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/public.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "publicOnly": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`fetch` is public; `_parse` is passed over"
+   }
+  },
+  {
+   "name": "private functions alone under public only",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "options/private.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "publicOnly": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "no function is judged, so the rule examined nothing"
+   }
   }
  ]
 }

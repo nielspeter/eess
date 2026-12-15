@@ -561,40 +561,6 @@
    }
   },
   {
-   "name": "an option not judged yet",
-   "plan": {
-    "chain": [
-     {
-      "name": "functions",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "project",
-          "args": [
-           {}
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "should",
-      "args": []
-     },
-     {
-      "name": "haveTypeHints",
-      "args": [
-       {
-        "publicOnly": true
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
    "name": "a staticmethod of the project's own, which makes no static method",
    "plan": {
     "chain": [
@@ -686,6 +652,518 @@
    "roots": [
     "app"
    ]
+  },
+  {
+   "name": "star args passed over",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreStarArgs": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an __init__'s return passed over",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreInitReturn": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "exactly Any no hint",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "refuseAny": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "public functions only",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "publicOnly": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the four options",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreStarArgs": true,
+        "ignoreInitReturn": true,
+        "refuseAny": true,
+        "publicOnly": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an option given as false",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/options.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "publicOnly": false,
+        "refuseAny": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "no option given",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/options.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {}
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "public only over private functions alone",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/private.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "publicOnly": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "public only over private functions alone, declared",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/private.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "publicOnly": true
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "public only beside a condition that judges each",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/private.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "publicOnly": true
+       }
+      ]
+     },
+     {
+      "name": "notHaveTypeHints",
+      "args": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "an option the step does not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "public": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an option given as a text",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "publicOnly": "yes"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an option given as null",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "refuseAny": null
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

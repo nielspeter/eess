@@ -1,0 +1,157 @@
+"""The wide comparison's rules (plan 0686, task 34 on): rules of eess-py judged over the pinned projects
+by the engine, through the seam's own `judge`, and by the reference evaluator (`rules.py`) over
+CPython's facts of the same files, each receipt compared whole. The projects and their venvs are
+`wide_resolve.py`'s; nothing is committed but the counts.
+
+    python3 -I wide_rules.py compare <python> [<python> ...] [--update] [--only <project>]
+
+It prints, for each project and rule, what was examined, the findings, how many differ, and how long
+the engine took, and holds the counts to `wide-expected.json`'s `rules`: any change is red until
+`--update` records it on purpose. A file CPython's compiler refuses where `ast.parse` reads it (bug
+0694) has no facts to compare: a rule that selects one is red, naming it. `--only` is for iterating:
+it holds nothing, and is refused where `CI` is set. `cargo` must be on the PATH.
+"""
+
+import argparse
+import collections
+import importlib.util
+import json
+import os
+import pathlib
+import sys
+import tempfile
+import time
+
+# The other recorders are loaded from here: no bytecode written beside them.
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).resolve().parent
+EXPECTED = HERE / "wide-expected.json"
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+wide, wide_resolve, rules = load("wide"), load("wide_resolve"), load("rules")
+
+
+def chain(subject: str, *steps: tuple) -> dict:
+    """A plan as the host's builder writes one, over the project as a whole."""
+    project = {"chain": [{"name": "project", "args": [{}]}]}
+    return {"chain": [{"name": subject, "args": [project]}, *({"name": name, "args": list(args)} for name, *args in steps)]}
+
+
+def hints(glob: str, **options) -> dict:
+    """The functions under `glob` are hinted, as the options read that."""
+    return chain("functions", ("that",), ("resideIn", glob), ("should",), ("haveTypeHints", *([options] if options else [])))
+
+
+# project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
+# project's package is its own source, its tests and docs left out.
+RULES = {
+    "pydantic": {
+        "hints": hints("pydantic/**"),
+        "hints, star args ignored": hints("pydantic/**", ignoreStarArgs=True),
+        "hints, __init__'s return ignored": hints("pydantic/**", ignoreInitReturn=True),
+        "hints, Any refused": hints("pydantic/**", refuseAny=True),
+        "hints, public only": hints("pydantic/**", publicOnly=True),
+        "hints, the four options": hints("pydantic/**", ignoreStarArgs=True, ignoreInitReturn=True, refuseAny=True, publicOnly=True),
+        "no hints in the tests": chain("functions", ("that",), ("resideIn", "tests/**"), ("should",), ("notHaveTypeHints",)),
+    },
+    "django": {"hints": hints("django/**")},
+}
+
+
+def view(findings: list) -> collections.Counter:
+    """Findings as the rule cases' runner identifies them, however the host's object is written."""
+    return collections.Counter(tuple(f.get(key) for key in ("rule", "ruleId", "file", "element", "line", "message")) for f in findings)
+
+
+def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dict:
+    """Each project's folder, roots, environment, and CPython's facts of its files."""
+    found = {}
+    for project, spec in wide_resolve.projects(cache).items():
+        if project not in RULES or (only and project not in only):
+            continue
+        corpus, folder, roots, _ = spec
+        where = (cache / corpus / folder).resolve()
+        venv = wide_resolve.python_of(wide_resolve.venv_of(cache, project, minor))
+        every = sorted(rules.python_paths(where))
+        reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
+        with tempfile.TemporaryDirectory(prefix="eess-py-wide-rules-") as tmp:
+            facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
+        # Refused by the compiler alone: no facts, so the evaluator refuses a rule that selects one.
+        reads.update({path: "compiler" for path, answer in facts.items() if "defs" not in answer})
+        found[project] = {"where": where, "roots": roots, "environment": wide_resolve.environment_of(venv),
+                          "reads": reads, "facts": facts}
+    return found
+
+
+def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int:
+    wide.check_pins(cache)
+    unknown = sorted(set(only) - set(RULES))
+    if unknown:
+        sys.exit(f"no rule is judged over {', '.join(unknown)}: the projects are {', '.join(RULES)}")
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    failed = False
+    for python in pythons:
+        minor = ".".join(wide.interpreter_version(python).split(".")[:2])
+        started = time.time()
+        found = projects_of(cache, python, minor, only)
+        print(f"\nCPython {minor}: {len(found)} projects' facts recorded in {time.time() - started:.0f} s")
+        now = {}
+        for project, at in found.items():
+            for name, plan in RULES[project].items():
+                request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(at["where"]), "plan": plan,
+                           "environment": at["environment"], "roots": [{"path": r, "reason": "wide"} for r in at["roots"]]}
+                started = time.time()
+                said = wide_resolve.native([request])[0]
+                took = time.time() - started
+                rule, refused = rules.read_rule(plan)
+                want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"])
+                if "refusedFor" in want or "notJudged" in want or not said["judged"]:
+                    print(f"  {project}, {name}: the evaluator {json.dumps(want)[:200]}, the engine {json.dumps(said)[:200]}")
+                    failed = True
+                    continue
+                mine, theirs = view(said["findings"]), view(want["findings"])
+                same = mine == theirs and said["examined"] == want["examined"]
+                now.setdefault(project, {})[name] = {"examined": said["examined"], "findings": sum(mine.values())}
+                print(f"  {project:10} {name:34} {said['examined']:6} examined {sum(mine.values()):6} findings"
+                      f"  {'agree' if same else 'DIFFER'}  {took:5.1f} s")
+                if not same:
+                    failed = True
+                    for side, rows in (("the evaluator's alone", theirs - mine), ("the engine's alone", mine - theirs)):
+                        for row in list(rows)[:3]:
+                            print(f"      {side}: {row[2]}:{row[4]} {row[5]}")
+        held = expected.setdefault("rules", {})
+        if only:
+            print("  not every project: the counts are not held")
+        elif update:
+            held[minor] = now
+        elif held.get(minor) != now:
+            print(f"  the counts differ from {EXPECTED.name}:\n    recorded {json.dumps(held.get(minor))}\n    now      {json.dumps(now)}")
+            failed = True
+    if update and not failed:
+        EXPECTED.write_text(json.dumps(expected, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        print(f"\n{EXPECTED.name} written")
+    return 1 if failed else 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--cache", type=pathlib.Path, default=pathlib.Path.home() / ".cache" / "eess-py-wide")
+    parser.add_argument("command", choices=["compare"])
+    parser.add_argument("pythons", nargs="+")
+    parser.add_argument("--update", action="store_true", help="record the counts in wide-expected.json")
+    parser.add_argument("--only", action="append", default=[], help="while iterating: this project only (repeatable), nothing held")
+    args = parser.parse_args()
+    if args.only and (args.update or os.environ.get("CI")):
+        parser.error("--only holds nothing: not with --update, nor where CI is set")
+    return compare(args.cache, args.pythons, args.update, args.only)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

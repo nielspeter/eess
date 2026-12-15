@@ -1156,7 +1156,8 @@ of the rule's shape; `none`) and, while the engine refuses it,
 "findings", "red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor", "path"}`: refused, the reason
 naming what (`task 37` for a file or folder with no facts, `the walk cannot enter it` for a folder
 the rule names behind a link, `no folder` for a root under the project's that is not there, `written
-before .should()` for a condition there) and the path, written from the working directory, or the
+before .should()` for a condition there, the step or `not true or false` for an option it does not
+read or take) and the path, written from the working directory, or the
 step, in backticks. `findings` holds each condition's finding: `rule` (the rule as a sentence),
 `ruleId`, `file`, `element`, `line`, `message`.
 
@@ -1169,7 +1170,10 @@ writes from spike 0695 and the kernel's rules for a rule's shape, apart from the
 whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder), the
 filters, the conditions and what each finding says (`functions()`: a function partly hinted fails
 both `haveTypeHints` and `notHaveTypeHints`; a method's first positional parameter is its receiver,
-which needs no hint, but for a `staticmethod`'s), `examined`, `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
+which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, `ignoreInitReturn`,
+`refuseAny`, an annotation that is `Any` and nothing else being no hint, and `publicOnly`, a function
+with a name on its path that starts with an underscore, but a dunder's, or defined in a function, not
+judged), `examined` (the elements some condition judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
 zero examined, the `expect*` declarations, a rule that asserts nothing and why). The recorder and the
 engine share those semantics, so the cases check that the two agree, not that the semantics are right:
 for that, the break classes of

@@ -101,7 +101,26 @@
         "functions",
         "variables"
       ],
-      "args": "options"
+      "args": {
+        "options": [
+          {
+            "name": "ignoreStarArgs",
+            "takes": "flag"
+          },
+          {
+            "name": "ignoreInitReturn",
+            "takes": "flag"
+          },
+          {
+            "name": "refuseAny",
+            "takes": "flag"
+          },
+          {
+            "name": "publicOnly",
+            "takes": "flag"
+          }
+        ]
+      }
     },
     {
       "name": "notHaveTypeHints",
@@ -110,7 +129,7 @@
         "functions",
         "variables"
       ],
-      "args": "options"
+      "args": "none"
     },
     {
       "name": "notImport",
@@ -134,7 +153,18 @@
       "subjects": [
         "modules"
       ],
-      "args": "options"
+      "args": {
+        "options": [
+          {
+            "name": "ignoring",
+            "takes": {
+              "oneOf": [
+                "deferred-imports"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "name": "notCall",

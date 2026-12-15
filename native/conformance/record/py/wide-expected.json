@@ -145,5 +145,83 @@
     "not UTF-8 (task 8)": 1
    }
   }
+ },
+ "rules": {
+  "3.12": {
+   "django": {
+    "hints": {
+     "examined": 9622,
+     "findings": 9622
+    }
+   },
+   "pydantic": {
+    "hints": {
+     "examined": 1908,
+     "findings": 57
+    },
+    "hints, Any refused": {
+     "examined": 1908,
+     "findings": 586
+    },
+    "hints, __init__'s return ignored": {
+     "examined": 1908,
+     "findings": 31
+    },
+    "hints, public only": {
+     "examined": 1361,
+     "findings": 44
+    },
+    "hints, star args ignored": {
+     "examined": 1908,
+     "findings": 54
+    },
+    "hints, the four options": {
+     "examined": 1361,
+     "findings": 339
+    },
+    "no hints in the tests": {
+     "examined": 4652,
+     "findings": 2230
+    }
+   }
+  },
+  "3.15": {
+   "django": {
+    "hints": {
+     "examined": 9622,
+     "findings": 9622
+    }
+   },
+   "pydantic": {
+    "hints": {
+     "examined": 1908,
+     "findings": 57
+    },
+    "hints, Any refused": {
+     "examined": 1908,
+     "findings": 586
+    },
+    "hints, __init__'s return ignored": {
+     "examined": 1908,
+     "findings": 31
+    },
+    "hints, public only": {
+     "examined": 1361,
+     "findings": 44
+    },
+    "hints, star args ignored": {
+     "examined": 1908,
+     "findings": 54
+    },
+    "hints, the four options": {
+     "examined": 1361,
+     "findings": 339
+    },
+    "no hints in the tests": {
+     "examined": 4652,
+     "findings": 2230
+    }
+   }
+  }
  }
 }

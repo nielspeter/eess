@@ -24,6 +24,7 @@ outcome for the rule's shape. A rule this evaluator does not judge yet is writte
 step, and the engine must refuse it by name.
 """
 
+import ast
 import hashlib
 import importlib.util
 import json
@@ -46,7 +47,7 @@ def load(name: str):
     return module
 
 
-# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30 and 33).
+# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30, 33 and 34).
 JUDGED = {
     "functions": {"resideIn", "doNotResideIn", "haveTypeHints", "notHaveTypeHints"},
     "modules": {"resideIn", "doNotResideIn"},
@@ -340,8 +341,9 @@ def read_rule(plan):
             elif name == "rule":
                 rule["id"] = step["args"][0].get("id")
         elif name in JUDGED[subject]:
-            if any(isinstance(arg, dict) for arg in step["args"]):
-                return None, {"notJudged": f"{name}()"}
+            refused = misread_options(name, step["args"])
+            if refused:
+                return None, refused
             # A condition asserts, so it is written after `.should()`: before it, it is refused.
             if name not in FILTERS and not asserting:
                 return None, {"refusedFor": "written before .should()", "path": f"`{name}()`"}
@@ -349,6 +351,30 @@ def read_rule(plan):
         else:
             return None, {"notJudged": f"{name}()"}
     return rule, None
+
+
+# The options each step reads (plan 0686, task 34), in the order a rule's sentence lists them; each is
+# true or false, false being the same as leaving it out.
+OPTIONS = {"haveTypeHints": ["ignoreStarArgs", "ignoreInitReturn", "refuseAny", "publicOnly"]}
+
+
+def misread_options(name: str, args: list):
+    """Why a step given an options object is refused, if it is: an option it does not read, or a value
+    the option does not take."""
+    for options in args:
+        if not isinstance(options, dict):
+            continue
+        for option, value in options.items():
+            if option not in OPTIONS.get(name, []):
+                return {"refusedFor": f"{name}()", "path": f"`{option}`"}
+            if not isinstance(value, bool):
+                return {"refusedFor": "not true or false", "path": f"`{option}`"}
+    return None
+
+
+def given(name: str, args: list) -> set:
+    """The options a step was given."""
+    return {option for options in args for option, value in options.items() if value}
 
 
 def words(name: str) -> str:
@@ -363,7 +389,9 @@ def sentence(rule) -> str:
         if name in ("that", "should"):
             asserting = name == "should"
         else:
-            said[asserting].append(" ".join([words(name), *(f"'{arg}'" for arg in args)]))
+            options = [words(o) for o in OPTIONS.get(name, []) if o in given(name, args)] if name in OPTIONS else []
+            texts = [f"'{arg}'" for arg in args if isinstance(arg, str)]
+            said[asserting].append(" ".join([words(name), *texts, *([f"({', '.join(options)})"] if options else [])]))
     out = rule["subject"]
     if said[False]:
         out += " that " + " and ".join(said[False])
@@ -399,13 +427,54 @@ def listed(places) -> str:
     return ", ".join(p if p == "its return" else f"`{p}`" for p in places)
 
 
-def have_type_hints(function, facts):
+def is_public(qualname: str) -> bool:
+    """No name on the way to the function starts with an underscore, but a dunder's, and it is defined in
+    no function."""
+    return all(part != "<locals>" and (re.fullmatch(r"__.+__", part) or not part.startswith("_"))
+               for part in qualname.split("."))
+
+
+def is_any(annotation: str, facts) -> bool:
+    """Whether an annotation is `Any` and nothing else, whatever the module calls it: by the tree of the
+    annotation (a string's, of what it holds) and the names the module's imports bind; an `Any` the
+    module defines is its own."""
+    # In parentheses, as one written over several lines is read where it stands.
+    tree = ast.parse(f"({annotation}\n)", mode="eval").body
+    if isinstance(tree, ast.Constant) and isinstance(tree.value, str):
+        try:
+            tree = ast.parse(f"({tree.value}\n)", mode="eval").body
+        except SyntaxError:
+            return False
+    if isinstance(tree, ast.Attribute):
+        while isinstance(tree.value, ast.Attribute):
+            tree = ast.Attribute(tree.value.value, tree.attr)
+        return isinstance(tree.value, ast.Name) and tree.attr == "Any"
+    if not isinstance(tree, ast.Name):
+        return False
+    for row in facts["imports"]:
+        if row["kind"] == "from" and (row["asname"] or row["name"]) == tree.id:
+            return row["name"] == "Any"
+    own = {d["qualname"] for d in facts["defs"]} | {v["qualname"] for v in facts["variables"]} | {a["name"] for a in facts["type_aliases"]}
+    return tree.id == "Any" and "Any" not in own
+
+
+def have_type_hints(function, facts, options):
+    """What the function lacks; `None` where the condition does not judge it."""
+    if "publicOnly" in options and not is_public(function["qualname"]):
+        return None
     places, returns, receiver = hints(function, facts)
-    lacking = [place for place, annotation in [*places[receiver:], returns] if annotation is None]
-    return [f"`{function['qualname']}` has no type hint for {listed(lacking)}"] if lacking else []
+    asked = places[receiver:]
+    if "ignoreStarArgs" in options:
+        asked = [place for place in asked if not place[0].startswith("*")]
+    if not ("ignoreInitReturn" in options and function["in_class"] and function["name"] == "__init__"):
+        asked.append(returns)
+    lacking = [place for place, annotation in asked if annotation is None]
+    vague = [place for place, annotation in asked if "refuseAny" in options and annotation is not None and is_any(annotation, facts)]
+    said = ([f"no type hint for {listed(lacking)}"] if lacking else []) + ([f"only `Any` for {listed(vague)}"] if vague else [])
+    return [f"`{function['qualname']}` has {', and '.join(said)}"] if said else []
 
 
-def not_have_type_hints(function, facts):
+def not_have_type_hints(function, facts, _options):
     places, returns, _ = hints(function, facts)
     hinted = [place for place, annotation in [*places, returns] if annotation is not None]
     return [f"`{function['qualname']}` has a type hint for {listed(hinted)}"] if hinted else []
@@ -442,7 +511,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict):
         elif name == "that":
             asserting = False
         elif name not in FILTERS:
-            conditions.append(CONDITIONS[name])
+            conditions.append((CONDITIONS[name], given(name, args)))
         elif asserting:
             misplaced.append(name)
     # What the conditions run over: each element its file's path from the working directory, its facts
@@ -456,9 +525,21 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict):
         read = facts[str(root / path)]
         elements = [d for d in read["defs"] if d["kind"] == "function"] if rule["subject"] == "functions" else [None]
         selected += [(from_cwd(project, path), read, element) for element in elements]
-    examined = len(selected)
-    outcome, findings = [], []
+    outcome, findings, examined = [], [], len(selected)
     source_empty = not files
+    asserts_nothing = bool(selected) and rule["expect"] is None and (not conditions or misplaced)
+    if not asserts_nothing and conditions:
+        said = sentence(rule)
+        answers = [[condition(element, read, options) for condition, options in conditions] for _, read, element in selected]
+        # What a condition judged is what was examined: an element each of them passes over is not.
+        examined = sum(any(found is not None for found in answer) for answer in answers)
+        findings = [
+            {"rule": said, "ruleId": rule["id"], "file": file, "element": element["qualname"], "line": element["first_line"],
+             "message": message}
+            for (file, _, element), answer in zip(selected, answers)
+            for found in answer
+            for message in found or []
+        ]
     if examined == 0:
         if source_empty:
             outcome.append("zero-loaded")
@@ -466,18 +547,10 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict):
             outcome.append("unmet-expect-non-empty")
         elif rule["expect"] is None:
             outcome.append("zero-examined")
-    elif rule["expect"] is None and (not conditions or misplaced):
+    elif asserts_nothing:
         outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
-    else:
-        said = sentence(rule)
-        findings = [
-            {"rule": said, "ruleId": rule["id"], "file": file, "element": element["qualname"], "line": element["first_line"], "message": message}
-            for condition in conditions
-            for file, read, element in selected
-            for message in condition(element, read)
-        ]
-        if rule["expect"] == "expectEmpty":
-            outcome.append("expired-expect-empty")
+    elif rule["expect"] == "expectEmpty":
+        outcome.append("expired-expect-empty")
     return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "findings": findings,
             "red": bool(outcome or findings), "leftOut": left_out}
 

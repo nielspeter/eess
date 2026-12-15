@@ -1,5 +1,5 @@
 """The sabotage matrix of eess-py's scopes, names, resolution and rules (plan 0686, tasks 17 to 19,
-24 to 27 and 30 to 33; spikes 0693 and 0695).
+24 to 27 and 30 to 34; spikes 0693 and 0695).
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs` or `src/facts.rs`, or of the kernel's walk and rule reader that eess-py is the first to use, by one
@@ -197,7 +197,29 @@ ROWS = [
     ("hints: the return not asked for", HINTS, "            annotation: returns.as_deref(),", "            annotation: returns.as_deref().or(Some(\"\")),"),
     ("hints: a receiver's hint passed over", HINTS, "    let hinted: Vec<&Place<'_>> = places\n        .iter()", "    let hinted: Vec<&Place<'_>> = places\n        .iter()\n        .skip(1)"),
     ("hints: a class read as a function", JUDGE, "                    .filter(|def| matches!(def.kind, DefKind::Function { .. }))\n", ""),
-    ("hints: a finding on the `def`, not the first decorator", JUDGE, "def.first_line, message, fix", "def.line, message, fix"),
+    ("hints: a finding on the `def`, not the first decorator", JUDGE, "            def.first_line,\n", "            def.line,\n"),
+    # The four options of `haveTypeHints()` (task 34).
+    ("options: one the step does not read passed over", PLAN, "        .find(|key| !defs.iter().any(|d| d.name == *key))", "        .find(|_| false)"),
+    ("options: any value taken for a flag", PLAN, "(OptionKind::Flag, Some(value @ Value::Bool(true)))", "(OptionKind::Flag, Some(value))"),
+    ("options: a false flag read as given", PLAN, "            (_, None) | (OptionKind::Flag, Some(Value::Bool(false))) => {}\n            (OptionKind::Flag, Some(value @ Value::Bool(true)))", "            (_, None) => {}\n            (OptionKind::Flag, Some(value @ Value::Bool(_)))"),
+    ("options: not in the rule's sentence", PLAN, "            PyArgs::Options(given) if !given.is_empty() => {", "            PyArgs::Options(given) if given.len() > 9 => {"),
+    ("options: ignoreStarArgs not read", HINTS, 'step.flag("ignoreStarArgs")', "false"),
+    ("options: ignoreStarArgs ignores every parameter", HINTS, "place.star && step.flag", "step.flag"),
+    ("options: ignoreInitReturn not read", HINTS, 'is_init && step.flag("ignoreInitReturn")', "false"),
+    ("options: ignoreInitReturn for a function outside a class", HINTS, 'def.in_class && def.name == "__init__"', 'def.name == "__init__"'),
+    ("options: refuseAny not read", HINTS, 'step.flag("refuseAny")', "false"),
+    ("options: an alias of Any taken for a hint", HINTS, 'Some(import) => import.name.as_deref() == Some("Any"),', 'Some(import) => import.name.as_deref() == Some("Any") && import.asname.is_none(),'),
+    ("options: a name imported as another read as Any", HINTS, 'Some(import) => import.name.as_deref() == Some("Any"),', "Some(_) => true,"),
+    ("options: a quoted Any taken for a hint", HINTS, "unquoted(annotation.trim())", "annotation.trim()"),
+    ("options: `typing.Any` taken for a hint", HINTS, "        return path.split('.').all(crate::resolve::is_name);", "        return path.is_empty();"),
+    ("options: an attribute of a call read as Any", HINTS, "        return path.split('.').all(crate::resolve::is_name);", "        return !path.is_empty();"),
+    ("options: the module's own Any refused", HINTS, '                && !facts.defs.iter().any(|def| def.qualname == "Any")\n', ""),
+    ("options: the module's own assigned Any refused", HINTS, '                && !facts.variables.iter().any(|v| v.qualname == "Any")\n', ""),
+    ("options: the module's own aliased Any refused", HINTS, '                && !facts.type_aliases.iter().any(|alias| alias.name == "Any")', ""),
+    ("options: publicOnly not read", HINTS, 'step.flag("publicOnly")', "false"),
+    ("options: a dunder read as private", HINTS, "(dunder || !name.starts_with('_'))", "(!dunder && !name.starts_with('_'))"),
+    ("options: a nested function read as public", HINTS, '        name != "<locals>" && (', "        ("),
+    ("options: an element no condition judges counted as examined", JUDGE, "judged.into_iter().filter(|judged| *judged).count()", "judged.len()"),
     ("facts: a definition's first line its keyword's", FACTS, "            |first| self.line(first.expression.start()),", "            |_| self.keyword_line(stmt, decorators),"),
     ("facts: a decorator's name after one call taken off", FACTS, "                    named = &call.func;\n", "                    named = &call.func;\n                    break;\n"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),

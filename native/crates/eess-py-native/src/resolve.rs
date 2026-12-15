@@ -564,7 +564,7 @@ fn locations(found: &Found) -> Option<Vec<PathBuf>> {
 }
 
 /// Whether `part` can be a module's name: an identifier.
-fn is_name(part: &str) -> bool {
+pub(crate) fn is_name(part: &str) -> bool {
     let mut chars = part.chars();
     chars
         .next()

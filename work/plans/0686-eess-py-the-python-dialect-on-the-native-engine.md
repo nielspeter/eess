@@ -1271,6 +1271,41 @@ Every expected answer is recorded from Python (The proof). By kind:
         nearly all of it walking and parsing every file again for each rule, task 42's to weigh.
         Residual: a method made static by an assignment (`f = staticmethod(f)`) is read as having a
         receiver; a `lambda` is no element.
+  - [x] Task 34: `haveTypeHints()`'s four options, each a flag, `false` the same as leaving it out:
+        `ignoreStarArgs` (`*args` and `**kwargs` are not asked for a hint), `ignoreInitReturn` (a
+        method `__init__`'s return is not), `refuseAny` (an annotation that is `Any` and nothing else
+        is no hint: by its last part, read through the module's imports, a string annotation's text
+        among them; an `Any` the module defines is its own), and `publicOnly` (only a function no name
+        of whose path starts with an underscore, a dunder's excepted, and defined in no function).
+        With none given the reading is the strict one, every annotation a hint. The names are the
+        build's decision ([spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) left them open), after the family's `ignoreTypeImports`; in
+        Python they are `ignore_star_args` and so on. `notHaveTypeHints` takes no option: none of the
+        four makes it stricter, and `arePublic()` filters. `Args::Options` names each step's options
+        and what each takes (a flag, or one of given texts: `beFreeOfCycles`'s `ignoring`, read now,
+        judged by task 38), so an unknown option and a value it does not take are refused by name, and
+        `steps.json` lists them; the options given are in the rule's sentence. `examined` counts the
+        elements some condition judged, so `publicOnly` over private functions alone examined nothing,
+        which is the kernel's finding and not a pass. Proven: 13 rules added to `hints`, 5 `breaks`
+        verdicts (one planted violation beside each option), the table's unit tests; each red on the
+        commit before; 21 sabotage rows (`options:`), each red.
+        The counts, on pydantic 2.14.4's package (`record/py/wide_rules.py`, new: each rule judged by
+        the engine through the seam's own `judge` and by the evaluator over CPython's facts, the
+        receipts compared whole and the counts held in `wide-expected.json`'s `rules`), the same on
+        3.12 and 3.15, with no finding differing:
+
+        | rule over `pydantic/**` | examined | findings |
+        | ----------------------- | -------- | -------- |
+        | no option               | 1,908    | 57       |
+        | `ignoreStarArgs`        | 1,908    | 54       |
+        | `ignoreInitReturn`      | 1,908    | 31       |
+        | `refuseAny`             | 1,908    | 586      |
+        | `publicOnly`            | 1,361    | 44       |
+        | the four                | 1,361    | 339      |
+
+        Its tests under `notHaveTypeHints`: 4,652 examined, 2,230 findings; Django's package under
+        `haveTypeHints`: 9,622 and 9,622. The lab's own counts went with it (tasks 31 and 32's
+        entry), so these are the first held. The run takes 48 s for both interpreters.
+
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).

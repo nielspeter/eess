@@ -10,11 +10,12 @@ use eess_kernel::undecided::{Predicate, Undecided, partition};
 use eess_kernel::violation::{Violation, written_keys};
 use serde_json::{Value, json};
 
+use crate::PyVersion;
 use crate::facts::{Def, DefKind, Facts};
+use crate::hints::{self, Hinted};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::resolve::Root;
-use crate::{PyVersion, hints};
 
 /// One thing a rule's filters and conditions read: an element of its subject, or a file with no
 /// facts, which holds an unknown number of them.
@@ -71,6 +72,10 @@ impl<'p> Predicate<Element<'p>> for Path {
     fn undecided(&self, _: &Element<'p>) -> Vec<Undecided> {
         Vec::new()
     }
+}
+
+fn counted(n: usize) -> Result<i64, String> {
+    i64::try_from(n).map_err(|error| error.to_string())
 }
 
 /// The keys of a condition's finding, in order.
@@ -151,33 +156,37 @@ impl PyRule {
         violation
     }
 
-    /// What `condition` finds wrong with `element`.
+    /// What `condition` finds wrong with `element`; `None` where it does not judge it.
     fn evaluate(
         &self,
         condition: &PyStep,
         element: &Element<'_>,
-    ) -> Result<Vec<Violation>, String> {
+    ) -> Result<Option<Vec<Violation>>, String> {
         let What::Function(def, facts) = element.what else {
             return Err(format!("{}() is judged on no such element", condition.name));
         };
-        let found = match condition.name {
-            "haveTypeHints" => hints::lacking(def, facts).map(|message| {
-                (
+        let (message, fix) = match condition.name {
+            "haveTypeHints" => match hints::hinted_by(condition, def, facts) {
+                Hinted::NotJudged => return Ok(None),
+                Hinted::Yes => return Ok(Some(Vec::new())),
+                Hinted::No(message) => (
                     message,
-                    "Annotate each place named; a return of nothing is `-> None`.",
-                )
-            }),
-            "notHaveTypeHints" => {
-                hints::hinted(def).map(|message| (message, "Remove the annotations named."))
-            }
+                    "Annotate each place named with its type; a function that returns nothing returns `None`.",
+                ),
+            },
+            "notHaveTypeHints" => match hints::hinted(def) {
+                Some(message) => (message, "Remove the annotations named."),
+                None => return Ok(Some(Vec::new())),
+            },
             name => return Err(format!("{name}() is judged by no condition")),
         };
-        Ok(found
-            .map(|(message, fix)| {
-                self.found(&def.qualname, element.file, def.first_line, message, fix)
-            })
-            .into_iter()
-            .collect())
+        Ok(Some(vec![self.found(
+            &def.qualname,
+            element.file,
+            def.first_line,
+            message,
+            fix,
+        )]))
     }
 
     /// The kernel's finding for a rule that asserts nothing, where it does and declares nothing of
@@ -219,7 +228,6 @@ impl PyRule {
                 cause.message
             ));
         }
-        let examined = i64::try_from(selected.len()).map_err(|e| e.to_string())?;
         if selected.is_empty() {
             return Ok(CollectResult::new(
                 Vec::new(),
@@ -232,15 +240,23 @@ impl PyRule {
         if let Some(finding) = self.asserts_nothing() {
             return Ok(CollectResult::new(
                 vec![finding],
-                Evidence::examined(examined),
+                Evidence::examined(counted(selected.len())?),
             ));
         }
+        // `examined` is the elements a condition judged (spike 0695, point 10): one every condition
+        // passes over is evidence of nothing.
+        let conditions: Vec<&PyStep> = self.of_kind(Kind::Condition).collect();
+        let mut judged = vec![conditions.is_empty(); selected.len()];
         let mut violations = Vec::new();
-        for condition in self.of_kind(Kind::Condition) {
-            for element in &selected {
-                violations.extend(self.evaluate(condition, element)?);
+        for condition in conditions {
+            for (element, judged) in selected.iter().zip(&mut judged) {
+                if let Some(found) = self.evaluate(condition, element)? {
+                    *judged = true;
+                    violations.extend(found);
+                }
             }
         }
+        let examined = counted(judged.into_iter().filter(|judged| *judged).count())?;
         Ok(CollectResult::new(violations, Evidence::examined(examined)))
     }
 }

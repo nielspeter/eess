@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "5de1fe14b05d7b71723f11edc2a16e113cc5445b801bb6e1fdc967d12544a39f",
-  "fixture": "b7917f8d89245d08d65c2b6528f9960b0d93f305f151de1659e3d12b766ddb53"
+  "rules.json": "93ac9d3852934b5438b4c2cca3786e2cd05ecc4d96016c91e02ced4ef02df735",
+  "fixture": "e42dacdc79fcd58a3bc0a32dcc8390a6f2e2493be0d395d1d1547285e1b98195"
  },
  "rules": [
   "clean",
@@ -37,7 +37,12 @@
   "a function with no hint",
   "a method's receiver with no hint",
   "a static method's first parameter with no hint",
-  "a test with a hint"
+  "a test with a hint",
+  "a parameter hinted Any where Any is refused",
+  "a bare parameter beside star args passed over",
+  "an __init__'s bare parameter, its return passed over",
+  "a public function under public only",
+  "private functions alone under public only"
  ],
  "answers": {
   "3.12": {
@@ -615,6 +620,84 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a parameter hinted Any where Any is refused": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/any.py' should have type hints (refuse any)",
+       "ruleId": null,
+       "file": "hints/options/any.py",
+       "element": "fetch",
+       "line": 4,
+       "message": "`fetch` has only `Any` for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a bare parameter beside star args passed over": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/star.py' should have type hints (ignore star args)",
+       "ruleId": null,
+       "file": "hints/options/star.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an __init__'s bare parameter, its return passed over": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/init.py' should have type hints (ignore init return)",
+       "ruleId": null,
+       "file": "hints/options/init.py",
+       "element": "Model.__init__",
+       "line": 2,
+       "message": "`Model.__init__` has no type hint for `name`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a public function under public only": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/public.py' should have type hints (public only)",
+       "ruleId": null,
+       "file": "hints/options/public.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "private functions alone under public only": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "zero-examined"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -1180,6 +1263,84 @@
        "message": "`test_fetch` has a type hint for `url`"
       }
      ],
+     "red": true,
+     "leftOut": []
+    },
+    "a parameter hinted Any where Any is refused": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/any.py' should have type hints (refuse any)",
+       "ruleId": null,
+       "file": "hints/options/any.py",
+       "element": "fetch",
+       "line": 4,
+       "message": "`fetch` has only `Any` for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a bare parameter beside star args passed over": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/star.py' should have type hints (ignore star args)",
+       "ruleId": null,
+       "file": "hints/options/star.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an __init__'s bare parameter, its return passed over": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/init.py' should have type hints (ignore init return)",
+       "ruleId": null,
+       "file": "hints/options/init.py",
+       "element": "Model.__init__",
+       "line": 2,
+       "message": "`Model.__init__` has no type hint for `name`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a public function under public only": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/public.py' should have type hints (public only)",
+       "ruleId": null,
+       "file": "hints/options/public.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "private functions alone under public only": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "zero-examined"
+     ],
+     "findings": [],
      "red": true,
      "leftOut": []
     }
@@ -1757,6 +1918,84 @@
        "message": "`test_fetch` has a type hint for `url`"
       }
      ],
+     "red": true,
+     "leftOut": []
+    },
+    "a parameter hinted Any where Any is refused": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/any.py' should have type hints (refuse any)",
+       "ruleId": null,
+       "file": "hints/options/any.py",
+       "element": "fetch",
+       "line": 4,
+       "message": "`fetch` has only `Any` for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a bare parameter beside star args passed over": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/star.py' should have type hints (ignore star args)",
+       "ruleId": null,
+       "file": "hints/options/star.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an __init__'s bare parameter, its return passed over": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/init.py' should have type hints (ignore init return)",
+       "ruleId": null,
+       "file": "hints/options/init.py",
+       "element": "Model.__init__",
+       "line": 2,
+       "message": "`Model.__init__` has no type hint for `name`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a public function under public only": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/public.py' should have type hints (public only)",
+       "ruleId": null,
+       "file": "hints/options/public.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "private functions alone under public only": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "zero-examined"
+     ],
+     "findings": [],
      "red": true,
      "leftOut": []
     }
@@ -2338,6 +2577,84 @@
        "message": "`test_fetch` has a type hint for `url`"
       }
      ],
+     "red": true,
+     "leftOut": []
+    },
+    "a parameter hinted Any where Any is refused": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/any.py' should have type hints (refuse any)",
+       "ruleId": null,
+       "file": "hints/options/any.py",
+       "element": "fetch",
+       "line": 4,
+       "message": "`fetch` has only `Any` for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a bare parameter beside star args passed over": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/star.py' should have type hints (ignore star args)",
+       "ruleId": null,
+       "file": "hints/options/star.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an __init__'s bare parameter, its return passed over": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/init.py' should have type hints (ignore init return)",
+       "ruleId": null,
+       "file": "hints/options/init.py",
+       "element": "Model.__init__",
+       "line": 2,
+       "message": "`Model.__init__` has no type hint for `name`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a public function under public only": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'options/public.py' should have type hints (public only)",
+       "ruleId": null,
+       "file": "hints/options/public.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "private functions alone under public only": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "zero-examined"
+     ],
+     "findings": [],
      "red": true,
      "leftOut": []
     }

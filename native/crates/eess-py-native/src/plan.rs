@@ -49,9 +49,52 @@ pub enum Args {
     Names,
     /// One made value: `files(…)`, `modulesNamed(…)`, `stdlib()`, `thirdParty()`.
     MadeValue,
-    /// At most one options object, each key absent when not given.
-    Options,
+    /// At most one options object, each key one of these and absent when not given.
+    Options(&'static [OptionDef]),
 }
+
+/// One option of a step, as the plan writes it: its key and what it takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct OptionDef {
+    pub name: &'static str,
+    pub takes: OptionKind,
+}
+
+/// What an option takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum OptionKind {
+    /// `true` or `false`; `false` reads as not given.
+    Flag,
+    /// One of these texts.
+    OneOf(&'static [&'static str]),
+}
+
+/// `haveTypeHints()`'s options (plan 0686, task 34), each a way a project reads "hinted" otherwise
+/// than the strict reading, which asks every parameter but the receiver, and the return, for an
+/// annotation and takes any annotation for a hint.
+const HINT_OPTIONS: &[OptionDef] = &[
+    // `*args` and `**kwargs` are not asked for a hint.
+    OptionDef {
+        name: "ignoreStarArgs",
+        takes: OptionKind::Flag,
+    },
+    // `__init__`'s return is not asked for one: it can only be `None`.
+    OptionDef {
+        name: "ignoreInitReturn",
+        takes: OptionKind::Flag,
+    },
+    // An annotation that is exactly `Any` is no hint.
+    OptionDef {
+        name: "refuseAny",
+        takes: OptionKind::Flag,
+    },
+    // Only a public function is judged: one no name of whose path starts with one underscore.
+    OptionDef {
+        name: "publicOnly",
+        takes: OptionKind::Flag,
+    },
+];
 
 /// One of eess-py's own steps: its name as the plan writes it (TypeScript's spelling, ADR-027
 /// clause 2), its kind, the subjects that read it, what it takes, and the subjects it is not judged
@@ -156,14 +199,14 @@ pub const STEPS: &[StepDef] = &[
         name: "haveTypeHints",
         kind: Kind::Condition,
         subjects: &["functions", "variables"],
-        args: Args::Options,
+        args: Args::Options(HINT_OPTIONS),
         pending: &[("variables", 41)],
     },
     StepDef {
         name: "notHaveTypeHints",
         kind: Kind::Condition,
         subjects: &["functions", "variables"],
-        args: Args::Options,
+        args: Args::None,
         pending: &[("variables", 41)],
     },
     StepDef {
@@ -184,7 +227,10 @@ pub const STEPS: &[StepDef] = &[
         name: "beFreeOfCycles",
         kind: Kind::Condition,
         subjects: &["modules"],
-        args: Args::Options,
+        args: Args::Options(&[OptionDef {
+            name: "ignoring",
+            takes: OptionKind::OneOf(&["deferred-imports"]),
+        }]),
         pending: &[("modules", 38)],
     },
     StepDef {
@@ -231,7 +277,9 @@ pub enum PyArgs {
     Glob(String),
     Names(Vec<String>),
     MadeValue(Value),
-    Options(Option<serde_json::Map<String, Value>>),
+    /// The options given, in the table's order, each with its value; a flag that is `false` is not
+    /// given.
+    Options(Vec<(&'static str, Value)>),
 }
 
 /// A step of eess-py's own, as read: its definition and its arguments.
@@ -277,8 +325,23 @@ impl PyStep {
                     .collect::<Vec<_>>()
                     .join(", ")
             ),
+            PyArgs::Options(given) if !given.is_empty() => {
+                let given: Vec<String> = given
+                    .iter()
+                    .map(|(name, value)| match value {
+                        Value::String(text) => format!("{} '{text}'", words(name)),
+                        _ => words(name),
+                    })
+                    .collect();
+                format!("{} ({})", words(self.name), given.join(", "))
+            }
             PyArgs::None | PyArgs::MadeValue(_) | PyArgs::Options(_) => words(self.name),
         }
+    }
+
+    /// Whether the step was given the flag `name`.
+    pub(crate) fn flag(&self, name: &str) -> bool {
+        matches!(&self.args, PyArgs::Options(given) if given.iter().any(|(given, _)| *given == name))
     }
 }
 
@@ -310,13 +373,62 @@ fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> 
             "{name}() takes one of files(), modulesNamed(), stdlib() or thirdParty(); it was given {}",
             given()
         )),
-        (Args::Options, []) => Ok(PyArgs::Options(None)),
-        (Args::Options, [Value::Object(options)]) => Ok(PyArgs::Options(Some(options.clone()))),
-        (Args::Options, _) => Err(format!(
+        (Args::Options(_), []) => Ok(PyArgs::Options(Vec::new())),
+        (Args::Options(defs), [Value::Object(given)]) => {
+            read_options(name, defs, given).map(PyArgs::Options)
+        }
+        (Args::Options(_), _) => Err(format!(
             "{name}() takes at most one options object; it was given {}",
             given()
         )),
     }
+}
+
+/// A step's options read by the table: each key one of `defs`, its value what that option takes; any
+/// other is refused by name, with the options the step reads (ADR-025 clause 5).
+fn read_options(
+    step: &str,
+    defs: &[OptionDef],
+    given: &serde_json::Map<String, Value>,
+) -> Result<Vec<(&'static str, Value)>, String> {
+    if let Some(unknown) = given
+        .keys()
+        .find(|key| !defs.iter().any(|d| d.name == *key))
+    {
+        let reads: Vec<&str> = defs.iter().map(|d| d.name).collect();
+        return Err(format!(
+            "{step}() has no option `{unknown}`: it reads {}",
+            reads.join(", ")
+        ));
+    }
+    let mut read = Vec::new();
+    for def in defs {
+        match (def.takes, given.get(def.name)) {
+            (_, None) | (OptionKind::Flag, Some(Value::Bool(false))) => {}
+            (OptionKind::Flag, Some(value @ Value::Bool(true))) => {
+                read.push((def.name, value.clone()));
+            }
+            (OptionKind::OneOf(texts), Some(value @ Value::String(text)))
+                if texts.contains(&text.as_str()) =>
+            {
+                read.push((def.name, value.clone()));
+            }
+            (OptionKind::Flag, Some(other)) => {
+                return Err(format!(
+                    "{step}()'s option `{}` is {other}, not true or false",
+                    def.name
+                ));
+            }
+            (OptionKind::OneOf(texts), Some(other)) => {
+                return Err(format!(
+                    "{step}()'s option `{}` is {other}, not one of '{}'",
+                    def.name,
+                    texts.join("', '")
+                ));
+            }
+        }
+    }
+    Ok(read)
 }
 
 /// One of eess-py's steps on `subject`, read or refused by name.
@@ -344,13 +456,6 @@ fn read_step(subject: &'static str, name: &str, args: &[Value]) -> Result<PyStep
     if let Some((_, task)) = def.pending.iter().find(|(pending, _)| *pending == subject) {
         return Err(format!(
             "{name}() on {subject}() is not judged yet: plan 0686's task {task} judges it"
-        ));
-    }
-    if let PyArgs::Options(Some(options)) = &args
-        && let Some(option) = options.keys().next()
-    {
-        return Err(format!(
-            "{name}() with the option `{option}` is not judged yet: plan 0686's task 34 judges it"
         ));
     }
     Ok(PyStep {
@@ -708,15 +813,51 @@ pub(crate) mod tests {
                 .unwrap_err()
                 .contains("modulesNamed()")
         );
+        let options = Args::Options(HINT_OPTIONS);
         assert_eq!(
-            read_args("haveTypeHints", Args::Options, &[]),
-            Ok(PyArgs::Options(None))
+            read_args("haveTypeHints", options, &[]),
+            Ok(PyArgs::Options(Vec::new()))
         );
+        // Read in the table's order, a `false` flag as one not given.
+        assert_eq!(
+            read_args(
+                "haveTypeHints",
+                options,
+                &[json!({ "publicOnly": true, "refuseAny": false, "ignoreStarArgs": true })]
+            ),
+            Ok(PyArgs::Options(vec![
+                ("ignoreStarArgs", json!(true)),
+                ("publicOnly", json!(true))
+            ]))
+        );
+        let refused = |takes, given: Value| read_args("step", takes, &[given]).unwrap_err();
         assert!(
-            read_args("haveTypeHints", Args::Options, &[json!(1), json!(2)])
+            read_args("haveTypeHints", options, &[json!({}), json!({})])
                 .unwrap_err()
                 .contains("at most one")
         );
+        assert_eq!(
+            refused(options, json!({ "public": true })),
+            "step() has no option `public`: it reads ignoreStarArgs, ignoreInitReturn, refuseAny, publicOnly"
+        );
+        for not_a_flag in [json!(null), json!("yes"), json!(1)] {
+            assert!(
+                refused(options, json!({ "publicOnly": not_a_flag })).contains("not true or false")
+            );
+        }
+        let one_of = Args::Options(&[OptionDef {
+            name: "ignoring",
+            takes: OptionKind::OneOf(&["a", "b"]),
+        }]);
+        assert_eq!(
+            read_args("step", one_of, &[json!({ "ignoring": "b" })]),
+            Ok(PyArgs::Options(vec![("ignoring", json!("b"))]))
+        );
+        for not_one in [json!("c"), json!(true)] {
+            assert!(
+                refused(one_of, json!({ "ignoring": not_one })).contains("not one of 'a', 'b'")
+            );
+        }
     }
 
     #[test]
@@ -736,5 +877,20 @@ pub(crate) mod tests {
             "modules that reside in 'app/**' and do not reside in 'app/db.py'"
         );
         assert_eq!(rule.describe()["id"], "r1");
+        let rule = read(&chain(
+            "functions",
+            json!([
+                step("should", json!([])),
+                step(
+                    "haveTypeHints",
+                    json!([{ "publicOnly": true, "ignoreStarArgs": true }])
+                )
+            ]),
+        ))
+        .unwrap();
+        assert_eq!(
+            rule.description(),
+            "functions should have type hints (ignore star args, public only)"
+        );
     }
 }
