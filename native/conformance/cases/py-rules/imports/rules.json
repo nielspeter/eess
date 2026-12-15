@@ -7166,6 +7166,130 @@
      "proj/src/vend"
     ]
    }
+  },
+  {
+   "name": "one file by either name, the third party's asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/twofold.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "thing"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/src/vend"
+    ]
+   }
+  },
+  {
+   "name": "one file by either name, the project's asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/twofold.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vend.thing"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "proj/src/vend"
+    ]
+   }
   }
  ]
 }

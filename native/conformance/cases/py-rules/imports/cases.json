@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "9fc6526e88c30f25953e03bfa29382da99595a9dda8715f7a0c50688f9eadc9c",
+  "rules.json": "16f035dc4e847e6e1aa0990c27e71575f58d519d4a7c39a5c43db2f627f24ffe",
   "fixture": "a0f069df08dd7cae434f494b09de2bab1145ae566350d48884f195c208286ddd"
  },
  "rules": [
@@ -124,7 +124,9 @@
   "a package installed inside the project's folder is a third party's",
   "the same, beside a target that names it",
   "the same, as a file of the project",
-  "one file, the project's by one name and a third party's by another"
+  "one file, the project's by one name and a third party's by another",
+  "one file by either name, the third party's asked for",
+  "one file by either name, the project's asked for"
  ],
  "answers": {
   "3.12": {
@@ -6856,6 +6858,124 @@
        "files": 1
       }
      ]
+    },
+    "one file by either name, the third party's asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'thing'"
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 2,
+       "message": "`import thing` imports `thing`, which the rule forbids: modules named 'thing'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "one file by either name, the project's asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'vend.thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'vend.thing'"
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'vend.thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 2,
+       "message": "`import thing` imports `thing`, which the rule forbids: modules named 'vend.thing'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     }
    }
   },
@@ -13540,6 +13660,124 @@
        "element": "app.importers.twofold",
        "line": 2,
        "message": "`import thing` imports `thing`, which the rule forbids: third-party modules"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "one file by either name, the third party's asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'thing'"
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 2,
+       "message": "`import thing` imports `thing`, which the rule forbids: modules named 'thing'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "one file by either name, the project's asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'vend.thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'vend.thing'"
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'vend.thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 2,
+       "message": "`import thing` imports `thing`, which the rule forbids: modules named 'vend.thing'"
       }
      ],
      "red": true,
@@ -20308,6 +20546,124 @@
        "files": 1
       }
      ]
+    },
+    "one file by either name, the third party's asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'thing'"
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 2,
+       "message": "`import thing` imports `thing`, which the rule forbids: modules named 'thing'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "one file by either name, the project's asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'vend.thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'vend.thing'"
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'vend.thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 2,
+       "message": "`import thing` imports `thing`, which the rule forbids: modules named 'vend.thing'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     }
    }
   },
@@ -27006,6 +27362,124 @@
        "element": "app.importers.twofold",
        "line": 2,
        "message": "`import thing` imports `thing`, which the rule forbids: third-party modules"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "one file by either name, the third party's asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'thing'"
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 2,
+       "message": "`import thing` imports `thing`, which the rule forbids: modules named 'thing'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "one file by either name, the project's asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'vend.thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'vend.thing'"
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import modules named 'vend.thing'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
+       "line": 2,
+       "message": "`import thing` imports `thing`, which the rule forbids: modules named 'vend.thing'"
       }
      ],
      "red": true,

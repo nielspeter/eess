@@ -54,6 +54,8 @@ struct Place {
     paths: Vec<String>,
     /// A path that reaches, through a link, what the walk does not read.
     behind: Option<String>,
+    /// Every name the project's roots give the files, whoever holds them.
+    names: BTreeSet<String>,
 }
 
 /// A target as it is compared: its globs read, its names with the others the same modules have.
@@ -121,8 +123,6 @@ fn dynamic(file: &Path, module: Option<&str>, facts: &Facts, resolver: &Resolver
 enum Thing {
     Module {
         name: String,
-        /// Every name the project's roots and links give it, `name` among them.
-        names: BTreeSet<String>,
         origin: Option<ModuleOrigin>,
         place: Place,
     },
@@ -187,21 +187,39 @@ impl<'p> Modules<'p> {
         }
     }
 
-    /// Where `path`, a module's file or a portion's folder, lies in the project.
-    fn place_of(&self, path: &Path, origin: Option<ModuleOrigin>) -> Place {
+    /// Where `path`, a module's file or a namespace package's `folder`, lies in the project, and its
+    /// names.
+    fn place_of(&self, path: &Path, folder: bool, origin: Option<ModuleOrigin>) -> Place {
         let own = origin == Some(ModuleOrigin::Project);
         let key = (path.to_path_buf(), own);
         if let Some(place) = self.places.borrow().get(&key) {
             return place.clone();
         }
-        let place = self.placed(path, own);
+        // As the import reaches it, and as the file it is.
+        let written = project::normal(path);
+        let real = std::fs::canonicalize(path).unwrap_or_else(|_| written.clone());
+        let real = match real.strip_prefix(&self.real_root) {
+            Ok(relative) => self.root.join(relative),
+            Err(_) => real,
+        };
+        let mut place = self.placed(&written, &real, own);
+        for file in [&written, &real] {
+            // A folder's module is the one its `__init__` would be.
+            let names = if folder {
+                self.resolver.modules_of(&file.join("__init__.py"))
+            } else {
+                self.resolver.modules_of(file)
+            };
+            place.names.extend(names);
+        }
         self.places.borrow_mut().insert(key, place.clone());
         place
     }
 
-    fn placed(&self, path: &Path, own: bool) -> Place {
-        let from = |path: &Path, root: &Path| {
-            path.strip_prefix(root).ok().map(|relative| {
+    /// Which of the project's files `written`, a found path, and `real`, the file it is, are.
+    fn placed(&self, written: &Path, real: &Path, own: bool) -> Place {
+        let from_root = |path: &Path| {
+            path.strip_prefix(&self.root).ok().map(|relative| {
                 let parts: Vec<String> = relative
                     .components()
                     .map(|part| part.as_os_str().to_string_lossy().into_owned())
@@ -209,79 +227,45 @@ impl<'p> Modules<'p> {
                 parts.join("/")
             })
         };
-        let written = from(&project::normal(path), &self.root);
-        let real = std::fs::canonicalize(path)
-            .ok()
-            .and_then(|path| from(&path, &self.real_root));
-        let is_walked = |path: &Option<String>| {
-            path.as_deref()
-                .filter(|path| self.walked.contains(path))
-                .map(str::to_owned)
-        };
+        let (written, real) = (from_root(written), from_root(real));
         // The file as the import reaches it, where the walk read that path too (a link to a file is
         // read as a file of its own), and the file it is.
-        let mut paths: Vec<String> = is_walked(&written).into_iter().collect();
-        if let Some(real) = is_walked(&real)
-            && !paths.contains(&real)
-        {
-            paths.push(real);
-        }
-        if !paths.is_empty() {
-            return Place {
-                paths,
-                behind: None,
-            };
+        let mut place = Place::default();
+        for path in [&written, &real].into_iter().flatten() {
+            if self.walked.contains(path.as_str()) && !place.paths.contains(path) {
+                place.paths.push(path.clone());
+            }
         }
         // Not walked: what the interpreter's path holds is no file of the project, and a file of the
         // project that the walk left out is where it is written, but behind a link.
-        match written {
-            Some(written) if own => {
-                if real.as_ref() == Some(&written) {
-                    Place {
-                        paths: vec![written],
-                        behind: None,
-                    }
-                } else {
-                    Place {
-                        paths: Vec::new(),
-                        behind: Some(written),
-                    }
-                }
+        if let Some(path) = written.clone().filter(|_| own && place.paths.is_empty()) {
+            if real == written {
+                place.paths.push(path);
+            } else {
+                place.behind = Some(path);
             }
-            _ => Place::default(),
         }
+        place
     }
 
-    /// Where `found` lies, and every name its files have from the project's roots.
-    fn located(
-        &self,
-        name: &str,
-        found: &Found,
-        origin: Option<ModuleOrigin>,
-    ) -> (Place, BTreeSet<String>) {
-        let mut place = Place::default();
-        let mut names = BTreeSet::from([name.to_owned()]);
-        let (files, is_folder): (Vec<&PathBuf>, bool) = match found {
+    /// Where `found` lies, and every name it has, `name` among them.
+    fn located(&self, name: &str, found: &Found, origin: Option<ModuleOrigin>) -> Place {
+        let (files, folder): (Vec<&PathBuf>, bool) = match found {
             Found::File { path, .. } => (vec![path], false),
             Found::Namespace { portions } => (portions.iter().collect(), true),
             _ => (Vec::new(), false),
         };
+        let mut place = Place {
+            names: BTreeSet::from([name.to_owned()]),
+            ..Place::default()
+        };
         for file in files {
-            let at = self.place_of(file, origin);
-            for path in &at.paths {
-                let path = self.root.join(path);
-                // A folder's module is the one its `__init__` would be.
-                let module = if is_folder {
-                    path.join("__init__.py")
-                } else {
-                    path
-                };
-                names.extend(self.resolver.modules_of(&module));
-            }
+            let at = self.place_of(file, folder, origin);
             place.paths.extend(at.paths);
             place.behind = place.behind.or(at.behind);
+            place.names.extend(at.names);
         }
-        (place, names)
+        place
     }
 
     fn thing(&self, resolution: &ImportResolution, submodule: Option<&str>) -> Thing {
@@ -308,15 +292,11 @@ impl<'p> Modules<'p> {
                 names: names(),
                 why: reason.why(name, by),
             },
-            found => {
-                let (place, names) = self.located(name, found, resolution.origin);
-                Thing::Module {
-                    name: name.clone(),
-                    names,
-                    origin: resolution.origin,
-                    place,
-                }
-            }
+            found => Thing::Module {
+                name: name.clone(),
+                origin: resolution.origin,
+                place: self.located(name, found, resolution.origin),
+            },
         }
     }
 
@@ -423,10 +403,7 @@ impl<'p> Modules<'p> {
     /// The names a `modulesNamed` name has: itself, and where it is reached through a link or under
     /// another root, the names of the files it is.
     fn names_of(&self, name: &str) -> BTreeSet<String> {
-        let resolution = self
-            .resolver
-            .resolve_import(&self.root, 0, Some(name), None);
-        self.located(name, &resolution.found, resolution.origin).1
+        self.located(name, &self.resolver.find(name), None).names
     }
 
     /// Whether `target` names `thing`. `every`: all a namespace package's portions must be among a
@@ -434,12 +411,7 @@ impl<'p> Modules<'p> {
     fn named(&self, target: &Asked, thing: &Thing, every: bool, optional: bool) -> Named {
         let of = |named: bool| if named { Named::Yes } else { Named::No };
         match thing {
-            Thing::Module {
-                names,
-                origin,
-                place,
-                ..
-            } => {
+            Thing::Module { origin, place, .. } => {
                 let named = match target {
                     Asked::Files(globs) => {
                         let matched = |path: &String| globs.iter().any(|glob| glob.is_match(path));
@@ -449,7 +421,7 @@ impl<'p> Modules<'p> {
                             place.paths.iter().any(matched)
                         }
                     }
-                    Asked::Modules(asked) => names.iter().any(|name| under(name, asked)),
+                    Asked::Modules(asked) => place.names.iter().any(|name| under(name, asked)),
                     // What the walk read is the project's, whichever path the interpreter found it by.
                     Asked::Origin(asked) => {
                         return of(*origin == Some(*asked) && place.paths.is_empty());

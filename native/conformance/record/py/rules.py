@@ -571,8 +571,12 @@ class Project:
         return ([rel], None) if rel == real_rel else ([], rel)
 
     def every_name(self, path: str, folder: bool) -> set:
-        file = self.root / path / "__init__.py" if folder else self.root / path
-        return {name for root in self.roots for name in [module_name(file, [root])[0]] if name}
+        """The names the project's roots give a found file, as the import reaches it and as the file it is."""
+        written = pathlib.Path(path)
+        real = written.resolve()
+        real = self.root / real.relative_to(self.real) if real.is_relative_to(self.real) else real
+        files = [at / "__init__.py" if folder else at for at in (written, real)]
+        return {name for file in files for root in self.roots for name in [module_name(file, [root])[0]] if name}
 
     def why_declined(self, module: str):
         """Why a module importlib's finders do not find is not known to be missing (ADR-026 clause 3)."""
@@ -611,8 +615,7 @@ class Project:
             at, hidden = self.in_project(path, answer["origin"])
             paths += at
             behind = behind or hidden
-            for each in at:
-                names |= self.every_name(each, answer["found"] == "namespace")
+            names |= self.every_name(path, answer["found"] == "namespace")
         return {"module": module, "names": names, "origin": answer["origin"], "paths": paths, "behind": behind}
 
     def asked(self, texts: list) -> set:

@@ -1437,9 +1437,15 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         compiler refuses is judged ([bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md)).
         Fixed on reading it again, before any review: where a found file lies was kept by its path alone,
         and a `modulesNamed` target was placed as the project's whoever's it was, so a package installed
-        inside the project's folder, or a file the project and the interpreter's path each hold by a name
-        of its own, passed `notImport(thirdParty())` once the other had been asked of. Four rules added to
-        `imports`, two of them red before the fix (108 rules were there, 112 are), and two sabotage rows.
+        inside the project's folder passed `notImport(thirdParty())` once a target had named it. The
+        place is kept for whose the file is now, and a file's names come from the file alone: one the
+        project and the interpreter's path each hold by a name of its own answers to both. Six rules added
+        to `imports` (114 now), four of them red before, and two sabotage rows.
+        The whole matrix was run on the commit of this task: 249 of 249 rows red in 33 min, 12 of them one
+        row, "a link to a folder followed", which walked the machine's temporary folder from a unit test
+        whose link led there, and back into itself, until it was stopped at 19 GB. The test's link leads
+        to a folder of its own now, and the row ends in seconds. The rows the fix touched, run again on it:
+        each red.
 
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).

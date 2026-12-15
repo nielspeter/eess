@@ -664,7 +664,12 @@ mod tests {
         }
         std::os::unix::fs::symlink(dir.join("elsewhere/pkg"), dir.join("app/linked")).unwrap();
         std::os::unix::fs::symlink(dir.join(".old/pkg"), dir.join("app/old")).unwrap();
-        std::os::unix::fs::symlink(std::env::temp_dir(), dir.join("app/outside")).unwrap();
+        // A folder of its own, never one that holds this project: a walk that followed the link would
+        // then never end.
+        let beyond =
+            std::env::temp_dir().join(format!("eess-py-named-beyond-{}", std::process::id()));
+        std::fs::create_dir_all(&beyond).unwrap();
+        std::os::unix::fs::symlink(&beyond, dir.join("app/outside")).unwrap();
         let cwd = dir.to_string_lossy().into_owned();
         let root = |path: &str| Root {
             path: dir.join(path),
@@ -739,6 +744,7 @@ mod tests {
         );
         let _ = std::fs::remove_file(&through);
         let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&beyond);
         let paths = |p: &Project| p.files.iter().map(|f| f.path.clone()).collect::<Vec<_>>();
         let left = |p: &Project| {
             p.left_out
