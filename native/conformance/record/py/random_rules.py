@@ -1,0 +1,298 @@
+"""eess-py's import rules over projects made at random (the testing review of plan 0686's tasks 33 to 37):
+each rule judged by the engine, through the seam's own `judge`, and by the reference evaluator
+(`rules.py`), their findings compared whole; each import of each project run by Python itself, which the
+evaluator must read as Python ran it; and the laws of `crates/eess-py-native/tests/rule_laws.rs` asked of the
+engine on the same rules. The rule cases hold the shapes somebody thought of; this looks for the others.
+
+    python3 -I random_rules.py <python> [--projects 80] [--rules 6] [--seed <n>] [--keep <folder>]
+
+A project is a few packages and modules of few names under several folders, so that names collide: with and
+without an `__init__`, which binds what the package's modules are named, or lists them; links of files and
+of folders, into what is installed and from it; folders the walk leaves out; one to three roots in any order;
+a path that may hold folders of the project; an `ignore`. The seed is printed, and where something
+differs, the project it was and how to run it again: `--seed` makes the same projects, `--keep` leaves them.
+`cargo` must be on the PATH.
+"""
+
+import argparse
+import collections
+import concurrent.futures
+import importlib.util
+import json
+import os
+import pathlib
+import random
+import sys
+import tempfile
+import time
+
+# The other recorders are loaded from here: no bytecode written beside them.
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+rules, wide_rules, wide_resolve = load("rules"), load("wide_rules"), load("wide_resolve")
+
+TOPS, SUBS, MODULES = ("app", "lib", "space", "yaml"), ("core", "db"), ("db", "util", "core")
+# The folders of a project that hold packages: the first three are ordinary, the others a marker leaves out
+# or a runner makes a root of.
+FOLDERS = ("src", "libs", ".", "tests/a", "tests/b", ".gen", "env")
+# What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
+INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
+         '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
+         "def {m}() -> None: ...\n", "def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n",
+         "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n")
+
+
+class Made:
+    """One project made at random, and the rules asked of it."""
+
+    def __init__(self, base: pathlib.Path, seed: str, count: int):
+        self.rnd, self.base, self.seed = random.Random(seed), base, seed
+        self.files, self.links = {}, {}
+        rnd = self.rnd
+        folders = [f for f in FOLDERS if rnd.random() < 0.55] or ["src"]
+        for folder in folders:
+            for top in rnd.sample(TOPS, rnd.choice((1, 2, 2))):
+                self.package(f"proj/{folder}/{top}", 0)
+            if rnd.random() < 0.3:
+                self.add(f"proj/{folder}/{rnd.choice(MODULES)}.py", "X = 1\n")
+        self.package("site/yaml", 1)
+        for top in rnd.sample(TOPS[:3], rnd.choice((0, 1, 1))):
+            self.package(f"site/{top}", 1)
+        if "env" in folders and rnd.random() < 0.7:
+            self.add("proj/env/pyvenv.cfg", "home = /usr/bin\n")
+        if rnd.random() < 0.3:
+            self.add(f"proj/{rnd.choice(TOPS)}/settings.yaml", "a: 1\n")
+        importers = {f"proj/{rnd.choice(folders)}/uses_{n}.py" for n in range(2)}
+        importers |= {os.path.dirname(path) + "/uses.py" for path in rnd.sample([p for p in self.files if p.startswith("proj/")] * 2, 2)}
+        for path in sorted(importers):
+            self.files[os.path.normpath(path)] = "".join(self.statement() for _ in range(5))
+        for _ in range(rnd.choice((0, 1, 1, 2))):
+            self.link(folders)
+        self.root_link = rnd.random() < 0.15
+        self.write()
+        self.roots = [os.path.normpath(f"{self.project}/{f}") for f in rnd.sample(folders, min(len(folders), rnd.choice((1, 2, 2, 3))))]
+        self.sys_path = ["site"] + [os.path.normpath(f"proj/{f}") for f in rnd.sample(folders, 1) if rnd.random() < 0.35]
+        rnd.shuffle(self.sys_path)
+        self.ignore = [rnd.choice(self.globs())] if rnd.random() < 0.25 else []
+        self.rules = [self.rule() for _ in range(count)]
+
+    def add(self, path: str, text: str) -> None:
+        self.files.setdefault(os.path.normpath(path), text)
+
+    def package(self, at: str, depth: int) -> None:
+        rnd = self.rnd
+        # An extension or a compiled file is found and never read; a stub is neither.
+        for module in rnd.sample(MODULES, rnd.choice((1, 2))):
+            self.add(f"{at}/{module}{rnd.choice(('.py', '.py', '.py', '.py', '.so', '.pyi'))}", "X = 1\n")
+        if rnd.random() < 0.65:
+            self.add(f"{at}/__init__.py", rnd.choice(INITS).format(m=rnd.choice(MODULES), t=rnd.choice(TOPS)))
+        if depth < 1 and rnd.random() < 0.5:
+            self.package(f"{at}/{rnd.choice(SUBS)}", depth + 1)
+
+    def statement(self) -> str:
+        rnd = self.rnd
+        top, parts = rnd.choice((*TOPS, *TOPS, "tests", "src", "util")), [rnd.choice(MODULES) for _ in range(rnd.choice((0, 1, 1, 2)))]
+        module = ".".join([top, *parts])
+        name = rnd.choice((*MODULES, "X", "missing", "*"))
+        written = rnd.choice((f"import {module}", f"from {module} import {name}", f"from {module} import {name}",
+                              f"from {'.' * rnd.choice((1, 1, 2))}{rnd.choice(('', rnd.choice(MODULES)))} import {name}"))
+        return f"try:\n    {written}\nexcept ImportError:\n    pass\n" if rnd.random() < 0.15 and name != "*" else written + "\n"
+
+    def link(self, folders: list) -> None:
+        rnd = self.rnd
+        held = sorted({os.path.dirname(path) for path in self.files})
+        into = os.path.normpath(f"{rnd.choice([f'proj/{f}' for f in folders] + ['site'])}/{rnd.choice((*TOPS, 'linked', 'linked/db'))}")
+        at, to = (into, rnd.choice(held)) if rnd.random() < 0.6 else (into + ".py", rnd.choice(sorted(p for p in self.files if p.endswith(".py"))))
+        # Nothing is there, no folder on the way is a file or a link, and it leads to no folder around itself.
+        around = [os.path.dirname(at)]
+        while os.path.dirname(around[-1]):
+            around.append(os.path.dirname(around[-1]))
+        taken = any(path == at or path.startswith(at + "/") for path in (*self.files, *self.links))
+        if not taken and to not in around and to != "proj" and not any(folder in self.files or folder in self.links for folder in around):
+            self.links[at] = os.path.relpath(to, os.path.dirname(at))
+
+    def write(self) -> None:
+        for path, text in self.files.items():
+            (self.base / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.base / path).write_text(text, encoding="utf-8")
+        for path, to in self.links.items():
+            (self.base / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.base / path).symlink_to(to)
+        self.project = "proj"
+        if self.root_link:
+            (self.base / "rooted").symlink_to("proj")
+            self.project = "rooted"
+
+    def globs(self) -> list:
+        """A glob for each folder of the project that holds Python, and for some of its files."""
+        kept = [path.removeprefix("proj/") for path in self.files if path.startswith("proj/") and path.endswith(".py")]
+        folders = {os.path.dirname(path) for path in kept} - {""}
+        return sorted({f"{folder}/**" for folder in folders} | set(kept)) + ["**"]
+
+    def target(self) -> dict:
+        rnd = self.rnd
+        kind = rnd.choice(("files", "files", "modulesNamed", "modulesNamed", "modulesNamed", "stdlib", "thirdParty"))
+        if kind == "files":
+            return wide_rules.made(kind, *rnd.sample(self.globs(), rnd.choice((1, 1, 2)) if len(self.globs()) > 1 else 1))
+        if kind == "modulesNamed":
+            names = [*TOPS, *(f"{t}.{m}" for t in TOPS for m in MODULES), "src.app", "libs.lib.db", "tests.a", "os", "gone"]
+            return wide_rules.made(kind, *rnd.sample(names, rnd.choice((1, 1, 2))))
+        return wide_rules.made(kind)
+
+    def rule(self) -> tuple:
+        """The conditions of one rule, the names it declares missing, and the modules it selects: three times in
+        four one module, so that rules pass as well as fail."""
+        rnd = self.rnd
+        conditions = [(rnd.choice(("notImport", "notImport", "onlyImport")), [self.target() for _ in range(rnd.choice((1, 1, 2)))])
+                      for _ in range(rnd.choice((1, 2)))]
+        named = sorted({name for _, targets in conditions for t in targets if t["chain"][0]["name"] == "modulesNamed" for name in t["chain"][0]["args"]})
+        kept = [path.removeprefix("proj/") for path in sorted(self.files) if path.startswith("proj/") and path.endswith(".py")]
+        return conditions, [name for name in named if rnd.random() < 0.4], rnd.choice(("**", *[rnd.choice(kept) for _ in range(3)]))
+
+    def plan(self, conditions: list, missing: list, reside: str) -> dict:
+        options = {"root": self.project, **({"ignore": self.ignore} if self.ignore else {})}
+        named = {name for _, targets in conditions for t in targets if t["chain"][0]["name"] == "modulesNamed" for name in t["chain"][0]["args"]}
+        missing = [name for name in missing if name in named]
+        steps = [("that",), ("resideIn", reside), ("should",), *((name, *targets) for name, targets in conditions),
+                 *([("expectMissing", *missing)] if missing else [])]
+        return {"chain": [{"name": "modules", "args": [{"chain": [{"name": "project", "args": [options]}]}]},
+                          *({"name": name, "args": list(args)} for name, *args in steps)]}
+
+    def request(self, plan: dict, environment: dict, roots: list) -> dict:
+        return {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(self.base), "plan": plan,
+                "environment": {**environment, "sys_path": self.sys_path}, "roots": [{"path": r, "reason": "random"} for r in roots]}
+
+
+def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: str) -> tuple:
+    """The evaluator's receipt of each rule of a project; the imports Python ran; and the imports that reach one
+    real file, each by its file and line."""
+    base = made.base
+    every = sorted({*rules.python_paths(base), *(rules.python_paths(base / "rooted") if made.root_link else ())})
+    reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
+    facts = rules.facts_of(python, oracle, driver, [path for path in every if reads[path] == "facts"])
+    named = sorted({name for rule in made.rules for name in rules.named_modules(made.plan(*rule))})
+    resolved = rules.resolutions(python, base, made.roots, {**environment, "sys_path": made.sys_path}, facts, named)
+    ran = rules.ran_as_found(python, base, made.roots, resolved, facts)
+    receipts = []
+    for asked in made.rules:
+        rule, refused = rules.read_rule(made.plan(*asked))
+        receipts.append(refused or rules.judge(rule, base, made.roots, reads, facts, resolved))
+    return receipts, ran
+
+
+def places(findings: list) -> set:
+    """Findings of modules by their place and kind."""
+    return {(f["file"], f["line"], bool(f.get("bypassFilters"))) for f in findings if f["file"]}
+
+
+def said(findings: list) -> set:
+    return {(f["file"], f["line"], f["message"], bool(f.get("bypassFilters"))) for f in findings if f["file"]}
+
+
+def laws(made: Made, environment: dict) -> list:
+    """The requests of the laws on a project's rules, and, of their answers, what breaks one."""
+    asked = []
+    for conditions, missing, reside in made.rules:
+        ask = lambda some, roots=None: made.request(made.plan(some, missing, reside), environment, roots or made.roots)  # noqa: E731
+        # A name a condition names is declared missing in each rule that names it, so each stands alone as it does together.
+        asked.append({
+            "whole": ask(conditions), "reversed": ask(conditions[::-1]), "apart": [ask([one]) for one in conditions],
+            "targets": ask([(name, targets[::-1]) for name, targets in conditions]), "roots": ask(conditions, made.roots[::-1]),
+            "conditions": conditions,
+        })
+    return asked
+
+
+def broken(asked: dict, answers: dict) -> list:
+    """Which laws the engine's answers break."""
+    whole, out = answers["whole"], []
+    if not whole["judged"]:
+        return []
+    apart = set().union(*(said(answer["findings"]) for answer in answers["apart"]))
+    if said(whole["findings"]) != apart:
+        out.append(f"together is not apart: {said(whole['findings']) ^ apart}")
+    if said(answers["reversed"]["findings"]) != said(whole["findings"]):
+        out.append("the order of the conditions changes what is found")
+    if places(answers["targets"]["findings"]) != places(whole["findings"]):
+        out.append("the order of the targets changes what is found")
+    if places(answers["roots"]["findings"]) != places(whole["findings"]):
+        out.append(f"the order of the roots changes what is found: {places(answers['roots']['findings']) ^ places(whole['findings'])}")
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("python")
+    parser.add_argument("--projects", type=int, default=80)
+    parser.add_argument("--rules", type=int, default=6)
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--keep", type=pathlib.Path, default=None, help="make the projects here and leave them")
+    args = parser.parse_args()
+    seed = args.seed if args.seed is not None else random.SystemRandom().randrange(10**9)
+    started = time.time()
+    print(f"random rules: seed {seed}", flush=True)
+    environment = json.loads(rules.interpreter(args.python, rules.ENVIRONMENT))
+    oracle, driver = load("facts").ORACLE, load("wide").DRIVER
+    failures, counted = [], collections.Counter()
+    with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
+        base = (args.keep or pathlib.Path(tmp)).resolve()
+        projects = [Made(base / str(n), f"{seed}-{n}", args.rules) for n in range(args.projects)]
+
+        def evaluate(made: Made):
+            try:
+                return evaluated(made, args.python, environment, oracle, driver)
+            except SystemExit as stopped:
+                return stopped
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+            theirs = list(pool.map(evaluate, projects))
+        asked = [laws(made, environment) for made in projects]
+        flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"])]
+        answers = iter(wide_resolve.native(flat))
+        for number, (made, want, of) in enumerate(zip(projects, theirs, asked)):
+            at = f"project {number} (roots {made.roots}, path {made.sys_path}, ignore {made.ignore})"
+            if isinstance(want, SystemExit):
+                failures.append(f"{at}: {want}")
+            else:
+                counted["imports"] += want[1]
+            for index, rule in enumerate(of):
+                mine = {key: next(answers) for key in ("whole", "reversed", "targets", "roots")}
+                mine["apart"] = [next(answers) for _ in rule["apart"]]
+                counted["rules"] += 1
+                name = f"{at}: {json.dumps(made.plan(*made.rules[index])['chain'][3:])}"
+                failures += [f"{name}: {law}" for law in broken(rule, mine)]
+                if isinstance(want, SystemExit):
+                    continue
+                receipt, whole = want[0][index], mine["whole"]
+                if "refusedFor" in receipt or not whole["judged"]:
+                    if ("refusedFor" in receipt) == whole["judged"]:
+                        failures.append(f"{name}: the evaluator {json.dumps(receipt)[:200]}, the engine {json.dumps(whole)[:200]}")
+                    continue
+                counted["red"] += receipt["red"]
+                engine = wide_rules.view([f for f in whole["findings"] if f["file"] or f["message"].startswith(("this rule's target", "this rule's .expect", "whether"))])
+                evaluator = wide_rules.view(receipt["findings"])
+                if engine != evaluator or whole["examined"] != receipt["examined"]:
+                    failures.append(f"{name}:\n    the engine's alone: {list((engine - evaluator))[:3]}\n    the evaluator's alone: {list((evaluator - engine))[:3]}")
+    print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red; "
+          f"{counted['imports']} imports run by Python · {len(failures)} differ ({time.time() - started:.0f} s)")
+    for failure in failures[:8]:
+        print("  " + failure)
+    if failures:
+        print(f"  again: random_rules.py {args.python} --projects {args.projects} --rules {args.rules} --seed {seed} --keep <folder>")
+    if counted["red"] * 4 < counted["rules"]:
+        print("  fewer than one rule in four is red: the projects say too little")
+        return 1
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

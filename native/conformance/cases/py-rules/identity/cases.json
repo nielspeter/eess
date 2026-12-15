@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "e97bd2ddceb8ff6754b38cef3beda077ea09e7055634623889cbda1ba2f0efba",
-  "fixture": "d6c9e158ec4d30df2fc215988aa141cf164d8e6739de496a673af5cafd4d820d"
+  "rules.json": "6707c836dec9bdb7d2b771430f59860fee33c3cfed48a087f82e68496baf7aa9",
+  "fixture": "b76c7c2710772caf7eea5c6cdd4723d28e2d8110f48fe7fd7a270cd3cdd51bcc"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -64,6 +64,7 @@
   "a module only its own package has",
   "a name two roots have, a module only one has",
   "a file no order of the roots loads",
+  "a file an installed package of its name is found before",
   "a module two roots hold, the second forbidden",
   "a module two roots hold, the second forbidden, the roots the other way",
   "a module two roots hold, both forbidden",
@@ -122,6 +123,8 @@
   "a file a linked folder holds, forbidden by its own name",
   "a file a linked folder holds, forbidden by its file",
   "only the module a package of the project installed by a link imports of its own",
+  "an extension module behind a linked folder of the project, third parties forbidden",
+  "an extension module behind a linked folder of the project, by the folder it lies in",
   "a file a link names in another package, that package forbidden",
   "an installed package a link names, the name of what it leads to forbidden",
   "only the module a package behind a linked folder imports of its own",
@@ -1798,6 +1801,28 @@
      "red": true,
      "leftOut": []
     },
+    "a file an installed package of its name is found before": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'tests/b/yaml/uses.py' should not import files 'tests/b/yaml/side.py'",
+       "ruleId": null,
+       "file": "two/tests/b/yaml/uses.py",
+       "element": "yaml.uses",
+       "line": 1,
+       "message": "what `from . import side` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first; give its package a name of its own, or set project(root=…) to a folder that holds one of them",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a module two roots hold, the second forbidden": {
      "examined": 1,
      "sourceEmpty": false,
@@ -3431,6 +3456,50 @@
      ]
     },
     "only the module a package of the project installed by a link imports of its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/app/shared",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/linked",
+       "reason": "a symbolic link to `packs/pack`, which the walk enters there"
+      }
+     ]
+    },
+    "an extension module behind a linked folder of the project, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/app/shared",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/linked",
+       "reason": "a symbolic link to `packs/pack`, which the walk enters there"
+      }
+     ]
+    },
+    "an extension module behind a linked folder of the project, by the folder it lies in": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -7734,6 +7803,28 @@
      "red": true,
      "leftOut": []
     },
+    "a file an installed package of its name is found before": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'tests/b/yaml/uses.py' should not import files 'tests/b/yaml/side.py'",
+       "ruleId": null,
+       "file": "two/tests/b/yaml/uses.py",
+       "element": "yaml.uses",
+       "line": 1,
+       "message": "what `from . import side` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first; give its package a name of its own, or set project(root=…) to a folder that holds one of them",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a module two roots hold, the second forbidden": {
      "examined": 1,
      "sourceEmpty": false,
@@ -9367,6 +9458,50 @@
      ]
     },
     "only the module a package of the project installed by a link imports of its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/app/shared",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/linked",
+       "reason": "a symbolic link to `packs/pack`, which the walk enters there"
+      }
+     ]
+    },
+    "an extension module behind a linked folder of the project, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/app/shared",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/linked",
+       "reason": "a symbolic link to `packs/pack`, which the walk enters there"
+      }
+     ]
+    },
+    "an extension module behind a linked folder of the project, by the folder it lies in": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -13692,6 +13827,28 @@
      "red": true,
      "leftOut": []
     },
+    "a file an installed package of its name is found before": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'tests/b/yaml/uses.py' should not import files 'tests/b/yaml/side.py'",
+       "ruleId": null,
+       "file": "two/tests/b/yaml/uses.py",
+       "element": "yaml.uses",
+       "line": 1,
+       "message": "what `from . import side` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first; give its package a name of its own, or set project(root=…) to a folder that holds one of them",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a module two roots hold, the second forbidden": {
      "examined": 1,
      "sourceEmpty": false,
@@ -15325,6 +15482,50 @@
      ]
     },
     "only the module a package of the project installed by a link imports of its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/app/shared",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/linked",
+       "reason": "a symbolic link to `packs/pack`, which the walk enters there"
+      }
+     ]
+    },
+    "an extension module behind a linked folder of the project, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/app/shared",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/linked",
+       "reason": "a symbolic link to `packs/pack`, which the walk enters there"
+      }
+     ]
+    },
+    "an extension module behind a linked folder of the project, by the folder it lies in": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -19654,6 +19855,28 @@
      "red": true,
      "leftOut": []
     },
+    "a file an installed package of its name is found before": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'tests/b/yaml/uses.py' should not import files 'tests/b/yaml/side.py'",
+       "ruleId": null,
+       "file": "two/tests/b/yaml/uses.py",
+       "element": "yaml.uses",
+       "line": 1,
+       "message": "what `from . import side` imports is not known: no order of the roots loads this file as the module it is, for another of its name is found first; give its package a name of its own, or set project(root=…) to a folder that holds one of them",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a module two roots hold, the second forbidden": {
      "examined": 1,
      "sourceEmpty": false,
@@ -21287,6 +21510,50 @@
      ]
     },
     "only the module a package of the project installed by a link imports of its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/app/shared",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/linked",
+       "reason": "a symbolic link to `packs/pack`, which the walk enters there"
+      }
+     ]
+    },
+    "an extension module behind a linked folder of the project, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/app/shared",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/linked",
+       "reason": "a symbolic link to `packs/pack`, which the walk enters there"
+      }
+     ]
+    },
+    "an extension module behind a linked folder of the project, by the folder it lies in": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
