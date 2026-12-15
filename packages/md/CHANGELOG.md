@@ -1,5 +1,15 @@
 # @nielspeter/eess-md
 
+## 1.0.3
+
+### Patch Changes
+
+- 5130a08: `tagIsLanguage`, `proseText` and `unclosedFences` from `@nielspeter/eess-md/internal` work when that
+  subpath is the only thing a caller imports (bug 0715); they threw "called before eess-md's seam loaded"
+  unless the package root had been imported first, as `rules/ledger`'s `findState` did before 1.0.2.
+- Updated dependencies [ced88de]
+  - @nielspeter/eess@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

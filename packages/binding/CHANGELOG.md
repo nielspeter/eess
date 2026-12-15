@@ -1,5 +1,39 @@
 # @nielspeter/eess-binding
 
+## 1.0.3
+
+### Patch Changes
+
+- 2785b17: `getExportedDeclarations()` answers a file's exports from the read its view came from (bug 0727): on
+  1.0.1 an export renamed in place was answered by its new name with its old declaration (`q`, whose
+  node read `b = 2`).
+- 2785b17: A resolution eess-ts makes while it judges a rule no longer answers from a package's manifest or a
+  module check read earlier in the process (bug 0721): the resolver that reads a package's `exports` for
+  its types alone is made for each call, and whether a declaration file is a module is kept by the file's
+  stamp and asked again once the file changed.
+- 2785b17: A rule judged on a handle that judged the same project before now sees the project as it is (bug
+  0720): after a file was added, deleted or edited, the next rule's selection was the first rule's read on
+  1.0.1, though its `getSourceFiles()` was fresh. Every read a handle keeps between requests (a rule's
+  project, a preset's discovery of its rules, a check run's projects, eess-crossvalidate's projects) is
+  handed out again only while every path it touched is as it was, checked once a request. The engine
+  names each answer's read by its content, and a hand-written function's `getProject().getSourceFiles()`
+  hands each file as the read the rule was judged on holds it: no longer one file's new text beside
+  another's old, and a type it reads is of that read too. A project that changes while a rule runs
+  is refused by name ("the project changed while the rule ran: run the rule again"), and an element a
+  caller kept from before a change and a later rule refuses its project and its exports ("… ask for the rule's elements
+  again"); 1.0.1's refusal "a file of the project changed since the engine read it" is gone. A reused
+  handle's later rule pays the check, about 1.7 ms on a project of 775 files.
+- 2785b17: A project's read is handed out again, to a rule and to `project(tsconfig).getSourceFiles()`, only
+  while every path it touched is as it was: each file, folder and `package.json` it read, each folder its
+  include walk listed, and each path module resolution probed and found absent, by its length, times of
+  modification and of change, inode and device (bugs 0716 and 0717). A file created where an import now
+  resolves (`lib/e.ts` beside the `lib/e/index.ts` it found), or a same-length edit that puts the time of
+  modification back, is now seen by the next rule and by `getSourceFiles()`, as a fresh process sees it;
+  1.0.1 kept the old read. `getSourceFiles()` of a project that has not changed answers from the list it
+  kept, with no read: about 2 ms a call on this repository's `packages/ts`, where 1.0.1 read the whole
+  project each time, about 150 ms (bug 0705). A path changed less than two seconds before it was read is
+  not trusted, so a project read just after a build is read again until then.
+
 ## 1.0.2
 
 ### Patch Changes
