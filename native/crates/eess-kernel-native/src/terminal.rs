@@ -11,8 +11,8 @@ use crate::report::{OutputFormat, RuleError, report_violations_with};
 use crate::rows::Shown;
 use crate::session::Session;
 use crate::vacuity::{
-    RuleFacts, expired_expect_empty_violation, unmet_expect_non_empty_violation,
-    zero_examined_violation, zero_loaded_source_violation,
+    RuleFacts, dead_glob_violation, expired_expect_empty_violation,
+    unmet_expect_non_empty_violation, zero_examined_violation, zero_loaded_source_violation,
 };
 use crate::violation::{MemberWriter, Severity, UNSUPPRESSABLE, Violation, severity_for};
 
@@ -34,7 +34,7 @@ pub struct TerminalRule {
 
 impl TerminalRule {
     /// `described.id ?? described.rule`: an empty description is still a string, so `??` keeps it.
-    fn facts(&self) -> RuleFacts<'_> {
+    pub fn facts(&self) -> RuleFacts<'_> {
         RuleFacts {
             rule: Some(&self.description),
             id: self.id.as_deref(),
@@ -44,8 +44,10 @@ impl TerminalRule {
     }
 }
 
-/// `TerminalBuilder.evidencedViolations()`, for a rule whose selector cannot be at fault and that
-/// has no dead-glob diagnosis. A receipt with no evidence is read as one that examined nothing.
+/// `TerminalBuilder.evidencedViolations()`, for a rule whose selector cannot be at fault. A receipt's
+/// `dead_glob`, the diagnosis of a selector that matches nothing, is what a rule that examined
+/// nothing says instead of the generic finding, as a host's `deadGlob()` is
+/// ([`crate::host_rule`]). A receipt with no evidence is read as one that examined nothing.
 pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult {
     let evidence = collected.evidence.unwrap_or_default();
     let examined = evidence.examined;
@@ -57,6 +59,7 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
         declared_empty: !undecided
             && (rule.expect_empty == Some(true) || (examined == 0 && rule.asserts_cardinality)),
         undecided: evidence.undecided,
+        dead_glob: evidence.dead_glob,
         ..Evidence::default()
     };
     let facts = rule.facts();
@@ -66,7 +69,10 @@ pub fn evidenced(rule: &TerminalRule, collected: CollectResult) -> CollectResult
         } else if rule.expect_empty == Some(true) {
         } else if rule.expect_empty == Some(false) {
             violations.push(unmet_expect_non_empty_violation(&facts));
-        } else if !rule.asserts_cardinality && !undecided {
+        } else if rule.asserts_cardinality {
+        } else if let Some(dead) = &out.dead_glob {
+            violations.push(dead_glob_violation(&facts, dead));
+        } else if !undecided {
             violations.push(zero_examined_violation(&facts));
         }
     } else if rule.expect_empty == Some(true) {
@@ -603,6 +609,45 @@ mod tests {
         let evidence = out.evidence.unwrap();
         assert_eq!((evidence.examined, evidence.undecided), (0, 0));
         assert!(!evidence.declared_empty);
+    }
+
+    /// The diagnosis of a dead selector is said instead of the generic finding, and is kept in the
+    /// evidence; a declaration, a source with no units and a rule that examined something each come
+    /// before it, as in `host_rule`'s.
+    #[test]
+    fn a_dead_glob_is_said_for_the_generic_finding_of_nothing_examined() {
+        let dead = |examined, undecided, source_empty| {
+            let mut receipt = receipt(examined, undecided, source_empty);
+            receipt.evidence.as_mut().unwrap().dead_glob = Some("`x/**` matches no file".into());
+            receipt
+        };
+        for undecided in [0, 1] {
+            let out = evidenced(&rule(), dead(0, undecided, false));
+            assert_eq!(
+                messages(&out),
+                ["this rule examined zero units — `x/**` matches no file"]
+            );
+            assert_eq!(
+                out.evidence.unwrap().dead_glob.as_deref(),
+                Some("`x/**` matches no file")
+            );
+        }
+        let out = evidenced(&rule(), dead(0, 0, true));
+        assert!(messages(&out)[0].starts_with("this rule's source loaded zero units"));
+        assert!(messages(&evidenced(&rule(), dead(2, 0, false))).is_empty());
+        let declared = |expect_empty| TerminalRule {
+            expect_empty: Some(expect_empty),
+            ..rule()
+        };
+        assert!(messages(&evidenced(&declared(true), dead(0, 0, false))).is_empty());
+        let unmet = evidenced(&declared(false), dead(0, 0, false));
+        assert_eq!(messages(&unmet).len(), 1);
+        assert!(messages(&unmet)[0].starts_with("this rule declared .expectNonEmpty()"));
+        let asserting = TerminalRule {
+            asserts_cardinality: true,
+            ..rule()
+        };
+        assert!(messages(&evidenced(&asserting, dead(0, 0, false))).is_empty());
     }
 
     #[test]

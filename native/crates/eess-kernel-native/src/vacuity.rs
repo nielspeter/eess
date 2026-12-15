@@ -54,6 +54,21 @@ pub fn dead_glob_violation(facts: &RuleFacts, dead_glob: &str) -> Violation {
     )
 }
 
+/// A glob that leaves files out, named where the rule writes it (`site`), and that matches no file,
+/// with why (`diagnosis`): the dead glob of a rule that may well have examined something, so it says
+/// what the glob does not do, where [`dead_glob_violation`] says the rule examined nothing. eess-py
+/// is its one user so far (plan 0686, task 35; spike 0695 point 7).
+pub fn dead_exclusion_violation(facts: &RuleFacts, site: &str, diagnosis: &str) -> Violation {
+    config_finding(
+        facts,
+        format!("this rule's {site} matches no file, so it leaves nothing out — {diagnosis}"),
+        Some(format!(
+            "Correct the glob, or remove it. {}",
+            crate::violation::UNSUPPRESSABLE
+        )),
+    )
+}
+
 /// `unmetExpectNonEmptyViolation`
 pub fn unmet_expect_non_empty_violation(facts: &RuleFacts) -> Violation {
     config_finding(facts, "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().".to_string(), None)

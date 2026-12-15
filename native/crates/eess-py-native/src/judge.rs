@@ -7,15 +7,18 @@ use eess_kernel::glob::Glob;
 use eess_kernel::recorded_rule::{RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
 use eess_kernel::undecided::{Predicate, Undecided, partition};
+use eess_kernel::vacuity::dead_exclusion_violation;
 use eess_kernel::violation::{Violation, written_keys};
 use serde_json::{Value, json};
 
 use crate::PyVersion;
-use crate::facts::{Def, DefKind, Facts};
+use crate::facts::{Def, DefKind, Facts, Variable};
+use crate::globs;
 use crate::hints::{self, Hinted};
+use crate::names::{self, Names};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
-use crate::resolve::Root;
+use crate::resolve::{Environment, Resolver, Root};
 
 /// One thing a rule's filters and conditions read: an element of its subject, or a file with no
 /// facts, which holds an unknown number of them.
@@ -32,6 +35,7 @@ enum What<'p> {
     /// The file itself, as a module.
     Module,
     Function(&'p Def, &'p Facts),
+    Variable(&'p Variable),
 }
 
 /// A file with no facts cannot be judged, whatever the rule asks of what it holds.
@@ -56,6 +60,104 @@ impl<'p> Predicate<Element<'p>> for Readable {
             message: format!("`{}` has no facts ({why})", file.file),
         }]
     }
+}
+
+/// A filter that reads what an element is: whether it holds, of a subject's element. A file with no
+/// facts holds whatever it holds ([`Readable`] says so).
+struct Is(fn(&What<'_>) -> bool);
+
+impl<'p> Predicate<Element<'p>> for Is {
+    fn test(&self, element: &Element<'p>) -> bool {
+        matches!(element.what, What::Unread) || (self.0)(&element.what)
+    }
+
+    fn undecided(&self, _: &Element<'p>) -> Vec<Undecided> {
+        Vec::new()
+    }
+}
+
+fn is_public(what: &What<'_>) -> bool {
+    match what {
+        What::Function(def, _) => hints::is_public(&def.qualname),
+        What::Variable(variable) => hints::is_public(&variable.qualname),
+        What::Unread | What::Module => false,
+    }
+}
+
+fn is_method(what: &What<'_>) -> bool {
+    matches!(what, What::Function(def, _) if def.in_class)
+}
+
+fn is_async(what: &What<'_>) -> bool {
+    matches!(what, What::Function(def, _) if matches!(def.kind, DefKind::Function { is_async: true, .. }))
+}
+
+fn is_class_field(what: &What<'_>) -> bool {
+    matches!(what, What::Variable(variable) if variable.in_class)
+}
+
+/// `haveDecorator(...names)`: some decorator of the function is one of `names`, as the scopes and the
+/// imports name it. One that may be, and one that names nothing (`@decorators[0]`), leaves the
+/// function undecided, where no other decorator decides it.
+struct Decorated<'r> {
+    names: &'r [String],
+    resolver: &'r Resolver,
+}
+
+impl Decorated<'_> {
+    fn judge(&self, element: &Element<'_>) -> Names {
+        let What::Function(def, facts) = element.what else {
+            return Names::Yes;
+        };
+        let path = &element.file.absolute;
+        let module = self.resolver.module_of(path).map(|(module, _)| module);
+        let mut open = None;
+        for (name, written) in def.decorator_names.iter().zip(&def.decorators) {
+            let read = name
+                .as_ref()
+                .and_then(|name| hints::reference_at(facts, name));
+            let answer = match read {
+                Some(read) => {
+                    names::candidates(read, facts, path, module.as_deref(), self.resolver)
+                        .names_one_of(self.names)
+                }
+                None => Names::Open(format!("`@{written}` is no name")),
+            };
+            match answer {
+                Names::Yes => return Names::Yes,
+                Names::No => {}
+                Names::Open(why) => open = open.or(Some(why)),
+            }
+        }
+        open.map_or(Names::No, Names::Open)
+    }
+}
+
+impl<'p> Predicate<Element<'p>> for Decorated<'_> {
+    fn test(&self, element: &Element<'p>) -> bool {
+        self.judge(element) == Names::Yes
+    }
+
+    fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
+        let (What::Function(def, _), Names::Open(why)) = (element.what, self.judge(element)) else {
+            return Vec::new();
+        };
+        vec![Undecided {
+            file: element.file.file.clone(),
+            line: u32::try_from(def.first_line).unwrap_or(u32::MAX),
+            element: def.qualname.clone(),
+            message: format!(
+                "whether a decorator of `{}` is {} is not known: {why}",
+                def.qualname,
+                listed(self.names)
+            ),
+        }]
+    }
+}
+
+fn listed(names: &[String]) -> String {
+    let quoted: Vec<String> = names.iter().map(|name| format!("`{name}`")).collect();
+    quoted.join(" or ")
 }
 
 /// `resideIn` and `doNotResideIn`: the file's path from the project's root.
@@ -94,14 +196,22 @@ const FOUND: [&str; 9] = [
 impl PyRule {
     /// The rule's filters as predicates, in the order written: a filter after `.should()` narrows
     /// the selection too, as `recordPredicate` does.
-    fn predicates<'p>(&self) -> Result<Vec<Box<dyn Predicate<Element<'p>> + 'p>>, String> {
-        let mut predicates: Vec<Box<dyn Predicate<Element<'p>> + 'p>> = vec![Box::new(Readable)];
+    fn predicates<'s, 'p>(
+        &'s self,
+        resolver: &'s Resolver,
+    ) -> Result<Vec<Box<dyn Predicate<Element<'p>> + 's>>, String> {
+        let mut predicates: Vec<Box<dyn Predicate<Element<'p>> + 's>> = vec![Box::new(Readable)];
         for step in self.of_kind(Kind::Filter) {
             predicates.push(match (step.name, &step.args) {
                 ("resideIn" | "doNotResideIn", PyArgs::Glob(glob)) => Box::new(Path {
                     glob: Glob::negatable(glob, false)?,
                     inside: step.name == "resideIn",
                 }),
+                ("arePublic", _) => Box::new(Is(is_public)),
+                ("areMethods", _) => Box::new(Is(is_method)),
+                ("areAsync", _) => Box::new(Is(is_async)),
+                ("areClassFields", _) => Box::new(Is(is_class_field)),
+                ("haveDecorator", PyArgs::Names(names)) => Box::new(Decorated { names, resolver }),
                 (name, _) => return Err(format!("{name}() is judged by no filter")),
             });
         }
@@ -121,6 +231,9 @@ impl PyRule {
                     .iter()
                     .filter(|def| matches!(def.kind, DefKind::Function { .. }))
                     .for_each(|def| add(What::Function(def, facts))),
+                (Read::Facts(facts), "variables") => {
+                    facts.variables.iter().for_each(|v| add(What::Variable(v)));
+                }
                 (Read::Facts(_), _) => add(What::Module),
             }
         }
@@ -212,34 +325,50 @@ impl PyRule {
     /// `RuleBuilder.collectViolations()` over `project`: the selected elements, `examined`, the
     /// kernel's assertion-less finding and the conditions' own; a file eess-py has no facts for, or
     /// a folder it cannot read, refuses the rule until task 37 reports each as a cause (fail closed).
-    fn collect(&self, project: &Project) -> Result<CollectResult, String> {
+    fn collect(&self, project: &Project, resolver: &Resolver) -> Result<CollectResult, String> {
         if let Some((path, error)) = project.unreadable.first() {
             return Err(format!(
                 "the folder `{path}` cannot be read ({error}), which leaves the rule's subjects undecided; the rule is not judged yet: plan 0686's task 37 judges it, with each such folder a cause"
             ));
         }
-        let predicates = self.predicates()?;
+        let dead = globs::dead(self.of_kind(Kind::Filter), &self.project.ignore, project)?;
+        let predicates = self.predicates(resolver)?;
         let predicates: Vec<&dyn Predicate<Element<'_>>> =
             predicates.iter().map(|p| &**p as _).collect();
         let (selected, undecided) = partition(&self.elements(project), &predicates);
         if let Some(cause) = undecided.first() {
             return Err(format!(
-                "{}, which leaves the rule's subjects undecided; the rule is not judged yet: plan 0686's task 37 judges it, with each such file a cause",
-                cause.message
+                "in `{}`, {}, which leaves the rule's subjects undecided; the rule is not judged yet: plan 0686's task 37 judges it, with each such file and element a cause",
+                cause.file, cause.message
             ));
         }
+        // A glob that leaves nothing out is said whatever the rule examined; one that selects nothing
+        // is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
+        let rule = self.terminal();
+        let mut violations: Vec<Violation> = dead
+            .iter()
+            .filter(|glob| !glob.selects)
+            .map(|glob| dead_exclusion_violation(&rule.facts(), &glob.site, &glob.diagnosis))
+            .collect();
+        let selecting: Vec<String> = dead
+            .iter()
+            .filter(|glob| glob.selects)
+            .map(|glob| format!("{} matches no file: {}", glob.site, glob.diagnosis))
+            .collect();
         if selected.is_empty() {
             return Ok(CollectResult::new(
-                Vec::new(),
+                violations,
                 Evidence {
                     source_empty: project.source_empty(),
+                    dead_glob: (!selecting.is_empty()).then(|| selecting.join("; ")),
                     ..Evidence::default()
                 },
             ));
         }
         if let Some(finding) = self.asserts_nothing() {
+            violations.push(finding);
             return Ok(CollectResult::new(
-                vec![finding],
+                violations,
                 Evidence::examined(counted(selected.len())?),
             ));
         }
@@ -247,7 +376,6 @@ impl PyRule {
         // passes over is evidence of nothing.
         let conditions: Vec<&PyStep> = self.of_kind(Kind::Condition).collect();
         let mut judged = vec![conditions.is_empty(); selected.len()];
-        let mut violations = Vec::new();
         for condition in conditions {
             for (element, judged) in selected.iter().zip(&mut judged) {
                 if let Some(found) = self.evaluate(condition, element)? {
@@ -285,13 +413,23 @@ pub fn judge(
     plan: &Value,
     cwd: &str,
     version: PyVersion,
+    environment: &Environment,
     roots: &[Root],
 ) -> Result<(PyRule, CollectResult, Project), String> {
     let chain = plan["chain"].as_array().ok_or("a plan with no chain")?;
     let rule = read(chain)?;
     script_dirs_in_roots(&rule.project, roots, cwd)?;
     let project = project::load(cwd, &rule.project, roots, version)?;
-    let collected = rule.collect(&project)?;
+    // Compared with the files' paths, so `.` and `..` are applied to both.
+    let roots = roots
+        .iter()
+        .map(|root| Root {
+            path: project::normal(&root.path),
+            reason: root.reason.clone(),
+        })
+        .collect();
+    let resolver = Resolver::new(environment.clone(), roots);
+    let collected = rule.collect(&project, &resolver)?;
     Ok((rule, collected, project))
 }
 
@@ -314,11 +452,11 @@ pub fn rule_request(
     select: bool,
     cwd: &str,
 ) -> Result<RuleAnswer, String> {
-    crate::request::environment(request.get("environment"), cwd)?;
+    let environment = crate::request::environment(request.get("environment"), cwd)?;
     let roots = crate::request::roots(request.get("roots"), std::path::Path::new(cwd))?;
     let plan = request.get("plan").unwrap_or(&Value::Null);
     Ok(match crate::request::version(request.get("environment"))? {
-        Ok(version) => answered(plan, select, cwd, version, &roots),
+        Ok(version) => answered(plan, select, cwd, version, &environment, &roots),
         Err(refused) => RuleAnswer {
             said: stopped_answer(Stopped::Refused(refused)),
             judged: None,
@@ -335,13 +473,14 @@ fn answered(
     select: bool,
     cwd: &str,
     version: PyVersion,
+    environment: &Environment,
     roots: &[Root],
 ) -> RuleAnswer {
     let judged = || -> Result<(Value, PyRule, CollectResult), String> {
         if select {
             return Err("select() is not judged for eess-py yet: it cannot yet refuse a subject left undecided (ADR-021 clause 6); plan 0686's task 37 judges it, with the causes that leave a subject undecided".to_owned());
         }
-        let (rule, collected, project) = judge(plan, cwd, version, roots)?;
+        let (rule, collected, project) = judge(plan, cwd, version, environment, roots)?;
         let receipt = terminal::evidenced(&rule.terminal(), collected.clone());
         let mut said = receipt_answer(&receipt);
         if !project.left_out.is_empty() {
@@ -359,11 +498,6 @@ fn answered(
             judged: None,
         },
     }
-}
-
-/// [`answered`]'s answer line alone.
-pub fn answer(plan: &Value, select: bool, cwd: &str, version: PyVersion, roots: &[Root]) -> Value {
-    answered(plan, select, cwd, version, roots).said
 }
 
 #[cfg(test)]
@@ -395,7 +529,13 @@ mod tests {
             path: dir.clone(),
             reason: "the test's".to_owned(),
         }];
-        let judged = judge(&plan, &dir.to_string_lossy(), PyVersion::Py312, &roots);
+        let judged = judge(
+            &plan,
+            &dir.to_string_lossy(),
+            PyVersion::Py312,
+            &Environment::default(),
+            &roots,
+        );
         std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
         assert!(

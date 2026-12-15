@@ -871,7 +871,7 @@
      "examined": 0,
      "sourceEmpty": false,
      "kernel": [
-      "zero-examined"
+      "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
      "findings": [],
      "red": true,
@@ -1614,7 +1614,8 @@
      "examined": 10,
      "sourceEmpty": false,
      "kernel": [
-      "asserts-nothing: no condition"
+      "asserts-nothing: no condition",
+      "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
      ],
      "findings": [],
      "red": true,
@@ -2483,7 +2484,7 @@
      "examined": 0,
      "sourceEmpty": false,
      "kernel": [
-      "zero-examined"
+      "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
      "findings": [],
      "red": true,
@@ -3226,7 +3227,8 @@
      "examined": 10,
      "sourceEmpty": false,
      "kernel": [
-      "asserts-nothing: no condition"
+      "asserts-nothing: no condition",
+      "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
      ],
      "findings": [],
      "red": true,
@@ -4105,7 +4107,7 @@
      "examined": 0,
      "sourceEmpty": false,
      "kernel": [
-      "zero-examined"
+      "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
      "findings": [],
      "red": true,
@@ -4848,7 +4850,8 @@
      "examined": 10,
      "sourceEmpty": false,
      "kernel": [
-      "asserts-nothing: no condition"
+      "asserts-nothing: no condition",
+      "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
      ],
      "findings": [],
      "red": true,
@@ -5731,7 +5734,7 @@
      "examined": 0,
      "sourceEmpty": false,
      "kernel": [
-      "zero-examined"
+      "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
      "findings": [],
      "red": true,
@@ -6474,7 +6477,8 @@
      "examined": 10,
      "sourceEmpty": false,
      "kernel": [
-      "asserts-nothing: no condition"
+      "asserts-nothing: no condition",
+      "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
      ],
      "findings": [],
      "red": true,

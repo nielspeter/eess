@@ -113,16 +113,25 @@ pub fn evaluated(
 }
 
 /// The seam's answer for a judged rule: its evidenced receipt before the filters, each finding the
-/// host's object with `keys`, and the evidence beside them.
+/// host's object with `keys`, and the evidence beside them: `undecided` and `deadGlob` only where the
+/// receipt has them, as [`Evidence`](crate::collect_result::Evidence) writes them (spike 0695,
+/// point 9).
 pub fn receipt_answer(receipt: &CollectResult) -> Value {
     let evidence = receipt.evidence.clone().unwrap_or_default();
-    json!({
+    let mut answer = json!({
         "judged": true,
         "findings": receipt.violations.iter().map(host_answer).collect::<Vec<_>>(),
         "examined": evidence.examined,
         "sourceEmpty": evidence.source_empty,
         "declaredEmpty": evidence.declared_empty,
-    })
+    });
+    if evidence.undecided != 0 {
+        answer["undecided"] = evidence.undecided.into();
+    }
+    if let Some(dead_glob) = evidence.dead_glob {
+        answer["deadGlob"] = dead_glob.into();
+    }
+    answer
 }
 
 /// The seam's answer for `.select()`: the indices of the elements every predicate admits, and
@@ -558,6 +567,18 @@ mod tests {
             (&json!(true), &json!(2), &json!(false), &json!(true))
         );
         assert_eq!(a["findings"][0]["rule"], "r", "{a}");
+        // What a receipt has none of is left out, so no other dialect's answer changes.
+        assert!(a.get("undecided").is_none() && a.get("deadGlob").is_none());
+        let evidence = Evidence {
+            undecided: 2,
+            dead_glob: Some("`x/**` matches no file".into()),
+            ..Evidence::default()
+        };
+        let a = receipt_answer(&CollectResult::new(Vec::new(), evidence));
+        assert_eq!(
+            (&a["undecided"], &a["deadGlob"]),
+            (&json!(2), &json!("`x/**` matches no file"))
+        );
         assert_eq!(
             receipt_answer(&CollectResult::bare(Vec::new()))["examined"],
             0,

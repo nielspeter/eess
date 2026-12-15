@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "93ac9d3852934b5438b4c2cca3786e2cd05ecc4d96016c91e02ced4ef02df735",
-  "fixture": "e42dacdc79fcd58a3bc0a32dcc8390a6f2e2493be0d395d1d1547285e1b98195"
+  "rules.json": "fd94723e6c5f7685c9f2462ce8fec5ba8fcee5b229ac79b1731006e80835d150",
+  "fixture": "d76549c79bb42286780e6d49521a6876238d46b321ed12a064faec3fd6e06891"
  },
  "rules": [
   "clean",
@@ -42,7 +42,11 @@
   "a bare parameter beside star args passed over",
   "an __init__'s bare parameter, its return passed over",
   "a public function under public only",
-  "private functions alone under public only"
+  "private functions alone under public only",
+  "a dead selector glob",
+  "a dead exclusion glob",
+  "a dead ignore glob",
+  "a decorator a star import may bind"
  ],
  "answers": {
   "3.12": {
@@ -698,6 +702,40 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a dead selector glob": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-glob: resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead exclusion glob": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-exclusion: doNotResideIn('generated/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead ignore glob": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-exclusion: project({ ignore }) glob 'generated/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator a star import may bind": {
+     "refusedFor": "task 37",
+     "path": "`hints/app/starred.py`"
     }
    }
   },
@@ -1343,6 +1381,40 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a dead selector glob": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-glob: resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead exclusion glob": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-exclusion: doNotResideIn('generated/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead ignore glob": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-exclusion: project({ ignore }) glob 'generated/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator a star import may bind": {
+     "refusedFor": "task 37",
+     "path": "`hints/app/starred.py`"
     }
    }
   },
@@ -1998,6 +2070,40 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a dead selector glob": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-glob: resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead exclusion glob": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-exclusion: doNotResideIn('generated/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead ignore glob": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-exclusion: project({ ignore }) glob 'generated/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator a star import may bind": {
+     "refusedFor": "task 37",
+     "path": "`hints/app/starred.py`"
     }
    }
   },
@@ -2657,6 +2763,40 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a dead selector glob": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-glob: resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead exclusion glob": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-exclusion: doNotResideIn('generated/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a dead ignore glob": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-exclusion: project({ ignore }) glob 'generated/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
+    },
+    "a decorator a star import may bind": {
+     "refusedFor": "task 37",
+     "path": "`hints/app/starred.py`"
     }
    }
   }

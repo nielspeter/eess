@@ -47,10 +47,12 @@ def load(name: str):
     return module
 
 
-# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30, 33 and 34).
+# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30 and 33 to 35).
 JUDGED = {
-    "functions": {"resideIn", "doNotResideIn", "haveTypeHints", "notHaveTypeHints"},
+    "functions": {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator",
+                  "haveTypeHints", "notHaveTypeHints"},
     "modules": {"resideIn", "doNotResideIn"},
+    "variables": {"resideIn", "doNotResideIn", "arePublic", "areClassFields"},
 }
 SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments")
 SHARED = {"that", "and", "should", "andShould", "because", "rule", "excluding", "expectEmpty",
@@ -119,24 +121,25 @@ print(json.dumps({
 """
 
 
-def glob_regex(glob: str) -> re.Pattern:
-    """A glob as picomatch reads one, `dot: false`: `**` any number of whole folders, `*` and `?` within
-    one name, neither matching a name that starts with a dot; `{a,b}` alternatives."""
+def glob_regex(glob: str, dot: bool = False) -> re.Pattern:
+    """A glob as picomatch reads one: `**` any number of whole folders, `*` and `?` within one name,
+    neither matching a name that starts with a dot but with `dot`; `{a,b}` alternatives."""
     out, i = "", 0
+    name = r"(?!\.{1,2}(?:/|\Z))" if dot else r"(?!\.)"
     while i < len(glob):
         c = glob[i]
         if glob.startswith("**/", i):
-            out += r"(?:(?!\.)[^/]*/)*"
+            out += rf"(?:{name}[^/]*/)*"
             i += 3
         elif glob.startswith("/**", i) and i + 3 == len(glob):
-            out += r"(?:/(?!\.)[^/]*)*"
+            out += rf"(?:/{name}[^/]*)*"
             i += 3
         elif glob.startswith("**", i):
-            out += r"(?:(?!\.)[^/]*(?:/(?!\.)[^/]*)*)?"
+            out += rf"(?:{name}[^/]*(?:/{name}[^/]*)*)?"
             i += 2
         elif c == "*":
             # A `*` that begins a name never matches one that starts with a dot.
-            out += r"(?!\.)[^/]*" if i == 0 or glob[i - 1] == "/" else r"[^/]*"
+            out += rf"{name}[^/]*" if i == 0 or glob[i - 1] == "/" else r"[^/]*"
             i += 1
         elif c == "?":
             out += r"[^/]"
@@ -298,6 +301,7 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
             if name == gone["path"] or name.startswith(gone["path"] + "/"):
                 return None, {"refusedFor": "the walk cannot enter it", "path": f"`{from_cwd(project, name)}`"}
     kept, passed, ignored = [], {}, {}
+    seen = {"ignored": [], "others": [path for path in files if not path.endswith(".py")], "beside": {}}
     for path in files:
         if not path.endswith(".py"):
             continue
@@ -309,15 +313,17 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
                       else f"in `{ancestor}`, {marker}, which the walk enters only toward a folder the rule names")
             entry = passed.setdefault(parent, {"path": parent, "reason": reason, "files": 0})
             entry["files"] += 1
+            seen["beside"].setdefault(parent, []).append(path)
             continue
         glob = next((g for g in ignore if matches(g, path)), None)
         if glob is None:
             kept.append(path)
         else:
             ignored[glob] = ignored.get(glob, 0) + 1
+            seen["ignored"].append(path)
     left_out += list(passed.values())
     left_out += [{"path": g, "reason": "the project's ignore", "files": n} for g, n in ignored.items()]
-    return (kept, left_out, unreadable), None
+    return (kept, left_out, unreadable, seen), None
 
 
 def read_rule(plan):
@@ -344,6 +350,10 @@ def read_rule(plan):
             refused = misread_options(name, step["args"])
             if refused:
                 return None, refused
+            # A name is compared with the project's own, so it is one.
+            misnamed = [arg for arg in step["args"] if name == "haveDecorator" and not all(p.isidentifier() for p in arg.split("."))]
+            if misnamed:
+                return None, {"refusedFor": "takes dotted names", "path": f'"{misnamed[0]}"'}
             # A condition asserts, so it is written after `.should()`: before it, it is refused.
             if name not in FILTERS and not asserting:
                 return None, {"refusedFor": "written before .should()", "path": f"`{name}()`"}
@@ -391,7 +401,7 @@ def sentence(rule) -> str:
         else:
             options = [words(o) for o in OPTIONS.get(name, []) if o in given(name, args)] if name in OPTIONS else []
             texts = [f"'{arg}'" for arg in args if isinstance(arg, str)]
-            said[asserting].append(" ".join([words(name), *texts, *([f"({', '.join(options)})"] if options else [])]))
+            said[asserting].append(" ".join([words(name), *([", ".join(texts)] if texts else []), *([f"({', '.join(options)})"] if options else [])]))
     out = rule["subject"]
     if said[False]:
         out += " that " + " and ".join(said[False])
@@ -483,6 +493,166 @@ def not_have_type_hints(function, facts, _options):
 CONDITIONS = {"haveTypeHints": have_type_hints, "notHaveTypeHints": not_have_type_hints}
 
 
+def module_name(path: pathlib.Path, roots: list):
+    """The module a file is, by the longest root that holds it, and whether it is a package's `__init__`;
+    none where no root holds it or a part of its path is no name."""
+    held = [root for root in roots if path.is_relative_to(root)]
+    if not held:
+        return None, False
+    parts = list(path.relative_to(max(held, key=lambda root: len(root.parts))).with_suffix("").parts)
+    package = parts[-1] == "__init__"
+    parts = parts[:-1] if package else parts
+    return (".".join(parts) if parts and all(part.isidentifier() for part in parts) else None), package
+
+
+def absolute_module(row, own, package):
+    """The absolute name of the module an import names, as importlib resolves a relative one."""
+    if not row["level"]:
+        return row["module"]
+    if own is None:
+        return None
+    base = own if package else own.rpartition(".")[0]
+    try:
+        return importlib.util.resolve_name("." * row["level"] + (row["module"] or ""), base)
+    except ImportError:
+        return None
+
+
+def named_by(read, facts, own, package):
+    """What a name the module reads may name: the names, and why which of them is not known (none where it
+    is known)."""
+    written = ".".join(read["parts"])
+    if read["qualified"] is not None:
+        return {read["qualified"]}, None, False
+    if read["declined"] is None:
+        # Bound by the module itself: as written, or by the module's name.
+        return {written, f"{own}.{written}"}, None, False
+    if read["declined"] == "star-import":
+        stars = [absolute_module(row, own, package) for row in facts["imports"] if row["name"] == "*"]
+        return {written, *(f"{star}.{written}" for star in stars if star)}, f"a `*` import may bind `{written}`", False
+    names, past = set(), False
+    for row in (facts["imports"][at] for at in read["imports"]):
+        module = absolute_module(row, own, package)
+        if module is None:
+            past = True
+            continue
+        if row["kind"] == "from":
+            module += "." + row["name"]
+        elif row["asname"] is None:
+            module = module.partition(".")[0]
+        names.add(".".join([module, *read["parts"][1:]]))
+    if past:
+        return names, f"`{written}` is imported past the top-level package", True
+    if len(names) > 1:
+        return names, f"`{written}` is imported as " + " and ".join(f"`{name}`" for name in sorted(names)), False
+    return names, None, False
+
+
+def have_decorator(function, facts, asked, own, package):
+    """Whether one of the function's decorators is one of `asked`: true, false, or why it is not known."""
+    def plain(name):
+        return name.removeprefix("builtins.")
+
+    asked, why_not = {plain(name) for name in asked}, None
+    reads = {(read["line"], read["col"], tuple(read["parts"])): read for read in facts["references"]}
+    for name, written in zip(function["decorator_names"], function["decorators"]):
+        if name is None:
+            why_not = why_not or f"`@{written}` is no name"
+            continue
+        names, why, past = named_by(reads[(name["line"], name["col"], tuple(name["parts"]))], facts, own, package)
+        named = any(plain(candidate) in asked for candidate in names)
+        if named and why is None:
+            return True
+        if why is not None and (named or past):
+            why_not = why_not or why
+    return why_not if why_not else False
+
+
+def admitted(rule, element, facts, own, package):
+    """Whether the filters that read an element hold of it: true, false, or why it is not known."""
+    unknown = None
+    for name, args in rule["steps"]:
+        if name == "arePublic":
+            holds = is_public(element["qualname"])
+        elif name in ("areMethods", "areClassFields"):
+            holds = element["in_class"]
+        elif name == "areAsync":
+            holds = element["async"]
+        elif name == "haveDecorator":
+            holds = have_decorator(element, facts, args, own, package)
+        else:
+            continue
+        if holds is False:
+            return False
+        if holds is not True:
+            unknown = unknown or holds
+    return True if unknown is None else unknown
+
+
+def plural(n: int) -> str:
+    return f"{n} Python file" + ("" if n == 1 else "s")
+
+
+def diagnose(glob: str, root: pathlib.Path, project: dict, files: list, left_out: list, seen: dict) -> str:
+    """Why a glob that matches no kept Python file matches none: what it matches of what was not kept, or
+    how it is written otherwise than a glob is read."""
+    read = glob_regex(glob)
+    ignored = sum(bool(read.match(path)) for path in seen["ignored"])
+    if ignored:
+        return f"it matches {plural(ignored)} the project's ignore leaves out"
+    for left in left_out:
+        at, reason = left["path"], left["reason"]
+        if "a symbolic link" in reason or reason == "the project's ignore":
+            if glob == at or glob.startswith(at + "/"):
+                return f"it names `{at}`, {reason}"
+            continue
+        inside = [p.relative_to(root).as_posix() for p in map(pathlib.Path, python_paths(root / at))]
+        matched = sum(bool(read.match(path)) for path in inside)
+        if matched:
+            return f"it matches {plural(matched)} in `{at}`, which the walk leaves out: {reason}"
+    others = [path for path in seen["others"] if read.match(path)]
+    if others:
+        more = f" and {len(others) - 1} more" if len(others) > 1 else ""
+        return f"it matches no Python file, only others (`{others[0]}`{more})"
+    folder = glob.rstrip("/")
+    if folder and any(path.startswith(folder + "/") for path in files):
+        return f"it names a folder, and a glob matches files: write '{folder}/**'"
+    hidden = glob_regex(glob, dot=True)
+    for path in files:
+        if hidden.match(path):
+            return f"`*` and `**` pass over a name that starts with a dot (`{path}`): write that name out"
+    at = project.get("root", ".").rstrip("/")
+    if glob.startswith(at + "/") and any(matches(glob[len(at) + 1:], path) for path in files):
+        return f"a glob is read from the project's root `{at}`: write '{glob[len(at) + 1:]}'"
+    return "no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+
+
+def dead_globs(rule, root: pathlib.Path, files: list, left_out: list, seen: dict):
+    """The kernel's finding for each glob that leaves nothing out, and the diagnosis of those that select
+    nothing."""
+    selecting, excluding = [], []
+    if not files:
+        return selecting, excluding
+    project = rule["project"]
+    for name, args in rule["steps"]:
+        if name not in ("resideIn", "doNotResideIn"):
+            continue
+        glob = args[0].lstrip("!")
+        if any(matches(glob, path) for path in files):
+            continue
+        why = diagnose(glob, root, project, files, left_out, seen)
+        negated = (len(args[0]) - len(glob)) % 2 == 1
+        if (name == "resideIn") != negated:
+            selecting.append(f"{name}('{args[0]}') matches no file: {why}")
+        else:
+            excluding.append(f"{name}('{args[0]}') matches no file, so it leaves nothing out — {why}")
+    for glob in project.get("ignore", []):
+        if not any(matches(glob, path) for path in files + seen["ignored"]):
+            why = diagnose(glob, root, project, files, left_out, seen)
+            excluding.append(f"project({{ ignore }}) glob '{glob}' matches no file, so it leaves nothing out — {why}")
+    return selecting, excluding
+
+
 def admitted_path(rule, path: str) -> bool:
     return all(
         matches(args[0], path) if name == "resideIn" else not matches(args[0], path)
@@ -501,7 +671,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict):
     walked, refused = walk(root, project.get("ignore", []), named, project)
     if refused:
         return refused
-    files, left_out, unreadable = walked
+    files, left_out, unreadable, seen = walked
     if unreadable:
         return {"refusedFor": "task 37", "path": f"`{from_cwd(project, unreadable[0])}`"}
     asserting, should, misplaced, conditions = False, False, [], []
@@ -523,10 +693,22 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict):
         if reads[str(root / path)] != "facts":
             return {"refusedFor": "task 37", "path": f"`{from_cwd(project, path)}`"}
         read = facts[str(root / path)]
-        elements = [d for d in read["defs"] if d["kind"] == "function"] if rule["subject"] == "functions" else [None]
-        selected += [(from_cwd(project, path), read, element) for element in elements]
+        if rule["subject"] == "functions":
+            elements = [d for d in read["defs"] if d["kind"] == "function"]
+        elif rule["subject"] == "variables":
+            elements = read["variables"]
+        else:
+            elements = [None]
+        own, package = module_name(root / path, [pathlib.Path(os.path.normpath(fixture / r)) for r in roots])
+        for element in elements:
+            holds = admitted(rule, element, read, own, package)
+            if holds is True:
+                selected.append((from_cwd(project, path), read, element))
+            elif holds is not False:
+                return {"refusedFor": "task 37", "path": f"`{from_cwd(project, path)}`"}
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
+    selecting, excluding = dead_globs(rule, root, files, left_out, seen)
     asserts_nothing = bool(selected) and rule["expect"] is None and (not conditions or misplaced)
     if not asserts_nothing and conditions:
         said = sentence(rule)
@@ -546,11 +728,12 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict):
         elif rule["expect"] == "expectNonEmpty":
             outcome.append("unmet-expect-non-empty")
         elif rule["expect"] is None:
-            outcome.append("zero-examined")
+            outcome.append("dead-glob: " + "; ".join(selecting) if selecting and not selected else "zero-examined")
     elif asserts_nothing:
         outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
     elif rule["expect"] == "expectEmpty":
         outcome.append("expired-expect-empty")
+    outcome += [f"dead-exclusion: {site}" for site in excluding]
     return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "findings": findings,
             "red": bool(outcome or findings), "leftOut": left_out}
 

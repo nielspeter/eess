@@ -149,9 +149,27 @@
  "rules": {
   "3.12": {
    "django": {
+    "cached properties hinted": {
+     "examined": 281,
+     "findings": 281
+    },
     "hints": {
      "examined": 9622,
      "findings": 9622
+    },
+    "public async methods hinted": {
+     "examined": 181,
+     "findings": 181
+    }
+   },
+   "langchain/core": {
+    "abstract methods hinted": {
+     "examined": 71,
+     "findings": 0
+    },
+    "deprecated functions hinted": {
+     "examined": 13,
+     "findings": 0
     }
    },
    "pydantic": {
@@ -187,9 +205,27 @@
   },
   "3.15": {
    "django": {
+    "cached properties hinted": {
+     "examined": 281,
+     "findings": 281
+    },
     "hints": {
      "examined": 9622,
      "findings": 9622
+    },
+    "public async methods hinted": {
+     "examined": 181,
+     "findings": 181
+    }
+   },
+   "langchain/core": {
+    "abstract methods hinted": {
+     "examined": 71,
+     "findings": 0
+    },
+    "deprecated functions hinted": {
+     "examined": 13,
+     "findings": 0
     }
    },
    "pydantic": {

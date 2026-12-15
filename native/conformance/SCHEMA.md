@@ -1167,14 +1167,20 @@ on top: bytes not UTF-8 with no cookie, a cookie of another codec but an ASCII c
 its facts (`eess-py-facts/1`, by the same oracle). **What is eess-py's rule semantics**, which the recorder
 writes from spike 0695 and the kernel's rules for a rule's shape, apart from the engine's code: the walk
 (a folder left out only by a marker; a folder the rule names, a `scriptDirs` entry or a root, walked
-whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder), the
-filters, the conditions and what each finding says (`functions()`: a function partly hinted fails
+whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder) and
+why one matches no file (what it matches of what the walk left out or is not Python, or how it is
+written otherwise than a glob is read), the filters (`haveDecorator` by the name the scopes and
+imports give a decorator once its calls are taken off, `builtins.x` and `x` one name, a name the
+module binds as written or after the module's own; a name a `*` import may bind, one imported from two
+places and a decorator that is no name are not known, and the rule is undecided where that decides
+it), the conditions and what each finding says (`functions()`: a function partly hinted fails
 both `haveTypeHints` and `notHaveTypeHints`; a method's first positional parameter is its receiver,
 which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, `ignoreInitReturn`,
 `refuseAny`, an annotation that is `Any` and nothing else being no hint, and `publicOnly`, a function
 with a name on its path that starts with an underscore, but a dunder's, or defined in a function, not
 judged), `examined` (the elements some condition judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
-zero examined, the `expect*` declarations, a rule that asserts nothing and why). The recorder and the
+zero examined, the `expect*` declarations, a rule that asserts nothing and why, `dead-glob: …` for a
+selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis). The recorder and the
 engine share those semantics, so the cases check that the two agree, not that the semantics are right:
 for that, the break classes of
 [spike 0418](../../work/spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) and [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) (`cases/py-rules/breaks`) carry a verdict written by hand and reviewed, new behaviour decided
@@ -1184,7 +1190,7 @@ The runner, `crates/eess-py-native/tests/rule_cases.rs`, sends each rule as the 
 request (`eess_py_native::judge::rule_request`: the plan, each interpreter's recorded `environment`,
 the case's roots), on a thread of 512 KiB, and compares the answer and the verdict of the kernel's
 `terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
-of its messages (an assertion-less finding whose advice is none of the three is `unrecognised`), any
+of its messages, a dead glob's whole (an assertion-less finding whose advice is none of the three is `unrecognised`), any
 other finding by its rule, rule id, file, element, line and message against `findings`. A rule the recorder does not judge
 must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
 refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is

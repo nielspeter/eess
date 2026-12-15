@@ -48,6 +48,13 @@ fn kernel_kind(finding: &Value) -> Option<String> {
             "unmet-expect-non-empty".to_owned()
         } else if message.starts_with("this rule declared .expectEmpty()") {
             "expired-expect-empty".to_owned()
+        } else if let Some(dead) = message.strip_prefix("this rule examined zero units — ") {
+            format!("dead-glob: {dead}")
+        } else if let Some((site, why)) = message
+            .strip_prefix("this rule's ")
+            .and_then(|rest| rest.split_once(" matches no file, so it leaves nothing out — "))
+        {
+            format!("dead-exclusion: {site} matches no file, so it leaves nothing out — {why}")
         } else if message.starts_with("this rule examined zero units") {
             "zero-examined".to_owned()
         } else if message.contains("selects subjects but asserts nothing") {

@@ -104,6 +104,8 @@ pub struct PyFile {
     pub file: String,
     /// Its path from the project's root: what a glob matches.
     pub path: String,
+    /// Its path as it is read.
+    pub absolute: std::path::PathBuf,
     pub read: Read,
 }
 
@@ -114,6 +116,10 @@ pub struct LeftOut {
     pub reason: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub files: Option<usize>,
+    /// Whether its files can be read to say what a dead glob matches there: a folder left out by its
+    /// marker, under the project's root. Never serialised.
+    #[serde(skip)]
+    pub folder: bool,
 }
 
 /// A project read: its Python files, what the walk left out (disclosed), and the folders it could
@@ -123,6 +129,13 @@ pub struct Project {
     pub files: Vec<PyFile>,
     pub left_out: Vec<LeftOut>,
     pub unreadable: Vec<(String, String)>,
+    /// The project's root, as the request gives it and as a path to read.
+    pub root: String,
+    pub root_path: std::path::PathBuf,
+    /// What the walk read and did not keep, each path from the root: the Python files the caller's
+    /// `ignore` leaves out, and every file that is not Python (what a dead glob may match).
+    pub ignored: Vec<String>,
+    pub others: Vec<String>,
 }
 
 impl Project {
@@ -151,16 +164,19 @@ pub fn leave_out(folder: &Path, relative: &str) -> Option<String> {
     }
 }
 
-/// How many Python files a folder not walked holds, as the run's explanation names it: each `.py`
-/// file under it, a link to a file among them, as the walk would keep them were nothing left out
-/// (no link to a folder followed, so the count is bounded).
+/// The Python files a folder not walked holds, each path from `root`: each `.py` file under it, a
+/// link to a file among them, as the walk would keep them were nothing left out (no link to a folder
+/// followed, so the list is bounded).
+pub(crate) fn python_files_under(folder: &Path, root: &Path) -> Vec<String> {
+    let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
+    let mut files = walk_marked("", &dir, &root, &|_, _| None).files;
+    files.retain(|f| f.ends_with(".py"));
+    files
+}
+
+/// How many Python files a folder not walked holds, as the run's explanation names it.
 fn python_files_in(folder: &Path) -> usize {
-    let dir = folder.to_string_lossy();
-    walk_marked("", &dir, &dir, &|_, _| None)
-        .files
-        .iter()
-        .filter(|f| f.ends_with(".py"))
-        .count()
+    python_files_under(folder, folder).len()
 }
 
 /// How a symbolic link to a folder is disclosed (spike 0695, point 3: not followed): a link whose
@@ -191,6 +207,7 @@ fn folder_link(root: &Path, path: &str, not_walked: &[(String, NotWalked)]) -> L
             path: path.to_owned(),
             reason: format!("a symbolic link to {what} outside the project, not followed"),
             files: None,
+            folder: false,
         };
     };
     let left_out = not_walked
@@ -201,6 +218,7 @@ fn folder_link(root: &Path, path: &str, not_walked: &[(String, NotWalked)]) -> L
             path: path.to_owned(),
             reason: format!("a symbolic link to {what}, not followed"),
             files: Some(python_files_in(&link)),
+            folder: false,
         }
     } else {
         let target = if target.is_empty() {
@@ -212,12 +230,13 @@ fn folder_link(root: &Path, path: &str, not_walked: &[(String, NotWalked)]) -> L
             path: path.to_owned(),
             reason: format!("a symbolic link to `{target}`, which the walk enters there"),
             files: None,
+            folder: false,
         }
     }
 }
 
 /// A path from `root` written from the working directory, with `/`.
-fn from_cwd(root: &str, path: &str) -> String {
+pub(crate) fn from_cwd(root: &str, path: &str) -> String {
     if root == "." || root.is_empty() {
         return path.to_owned();
     }
@@ -407,7 +426,11 @@ pub fn load(
         named.decide(&root_path, folder, relative)
     });
     named.reached(&walked, &call.root)?;
-    let mut project = Project::default();
+    let mut project = Project {
+        root: call.root.clone(),
+        root_path: root_path.clone(),
+        ..Project::default()
+    };
     let not_walked = walked.not_walked.clone();
     for (path, why) in walked.not_walked {
         match why {
@@ -417,6 +440,7 @@ pub fn load(
                     path,
                     reason,
                     files: Some(files),
+                    folder: true,
                 });
             }
             NotWalked::FolderLink => {
@@ -428,6 +452,7 @@ pub fn load(
                 path,
                 reason: "a symbolic link to nothing".to_owned(),
                 files: None,
+                folder: false,
             }),
             NotWalked::Unreadable(error) => project
                 .unreadable
@@ -436,7 +461,11 @@ pub fn load(
     }
     let mut passed: Vec<LeftOut> = Vec::new();
     let mut ignored: Vec<(String, usize)> = Vec::new();
-    for path in walked.files.into_iter().filter(|p| p.ends_with(".py")) {
+    for path in walked.files {
+        if !path.ends_with(".py") {
+            project.others.push(path);
+            continue;
+        }
         let parent = path.rsplit_once('/').map_or("", |(parent, _)| parent);
         if let Some((ancestor, marker)) = named.beside_the_way(&root_path, &path) {
             match passed.iter_mut().find(|l| l.path == parent) {
@@ -451,6 +480,7 @@ pub fn load(
                         )
                     },
                     files: Some(1),
+                    folder: true,
                 }),
             }
             continue;
@@ -460,11 +490,14 @@ pub fn load(
                 Some((_, n)) => *n += 1,
                 None => ignored.push((glob.clone(), 1)),
             }
+            project.ignored.push(path);
             continue;
         }
-        let read = read_file(&root_path.join(&path), version);
+        let absolute = normal(&root_path.join(&path));
+        let read = read_file(&absolute, version);
         project.files.push(PyFile {
             file: from_cwd(&call.root, &path),
+            absolute,
             path,
             read,
         });
@@ -476,6 +509,7 @@ pub fn load(
             path: glob,
             reason: "the project's ignore".to_owned(),
             files: Some(files),
+            folder: false,
         }));
     Ok(project)
 }

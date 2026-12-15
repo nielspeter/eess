@@ -553,6 +553,46 @@ fn a_functions_type_hints_are_judged_through_the_seam() {
     );
 }
 
+/// A dead selector's diagnosis is the kernel's finding and is carried in the answer (spike 0695,
+/// point 9); an ignore glob that matches nothing reds a rule that examined something.
+#[test]
+fn a_dead_glob_is_a_finding_carried_with_its_diagnosis() {
+    let dir = scratch("py-rule-dead-glob");
+    project_files(&dir, &[("app/a.py", b"def f() -> None: ...\n")]);
+    let hinted = |options: Value, glob: &str| {
+        said(&rule_request(
+            &dir,
+            "functions",
+            options,
+            json!([
+                step("resideIn", json!([glob])),
+                step("should", json!([])),
+                step("haveTypeHints", json!([]))
+            ]),
+            12,
+        ))
+    };
+    let dead = hinted(json!({}), "app");
+    let why = "resideIn('app') matches no file: it names a folder, and a glob matches files: write 'app/**'";
+    assert_eq!(dead["deadGlob"], why, "{dead}");
+    assert_eq!(
+        dead["findings"][0]["message"],
+        format!("this rule examined zero units — {why}"),
+        "{dead}"
+    );
+    let ignored = hinted(json!({ "ignore": ["gen/**"] }), "app/**");
+    assert_eq!(ignored["examined"], 1, "{ignored}");
+    assert!(ignored.get("deadGlob").is_none(), "{ignored}");
+    let found = &ignored["findings"][0];
+    assert!(
+        found["message"].as_str().unwrap().contains(
+            "project({ ignore }) glob 'gen/**' matches no file, so it leaves nothing out"
+        ),
+        "{ignored}"
+    );
+    assert_eq!(found["bypassFilters"], true, "{ignored}");
+}
+
 /// What a rule cannot be judged on is refused by name, never judged in part (ADR-025 clause 5): a
 /// file with no facts (task 37's cause, until it is built), a subject or step not judged yet, a step
 /// on a subject that does not read it, a function the caller wrote, `select`, a script folder the

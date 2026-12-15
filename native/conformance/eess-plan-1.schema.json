@@ -441,6 +441,15 @@
             "examined": { "type": "integer", "minimum": 0 },
             "sourceEmpty": { "type": "boolean" },
             "declaredEmpty": { "type": "boolean" },
+            "undecided": {
+              "description": "How many subjects the rule's filters could not judge (ADR-021), each a finding beside the others; absent where there is none.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "deadGlob": {
+              "description": "Why the rule's selector matches nothing, where a glob of it matches no file: what the kernel's finding for a rule that examined nothing says (spike 0695, point 9); absent otherwise.",
+              "type": "string"
+            },
             "leftOut": {
               "description": "eess-py's: each path its walk did not walk, with why, and how many Python files a folder left out holds (spike 0695, point 3).",
               "type": "array",

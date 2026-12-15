@@ -231,7 +231,7 @@
       },
       {
         "name": "variables",
-        "task": 41
+        "task": null
       },
       {
         "name": "comments",
@@ -255,10 +255,6 @@
             "task": 40
           },
           {
-            "subject": "variables",
-            "task": 41
-          },
-          {
             "subject": "comments",
             "task": 41
           }
@@ -280,61 +276,8 @@
             "task": 40
           },
           {
-            "subject": "variables",
-            "task": 41
-          },
-          {
             "subject": "comments",
             "task": 41
-          }
-        ]
-      },
-      {
-        "name": "arePublic",
-        "pending": [
-          {
-            "subject": "functions",
-            "task": 35
-          },
-          {
-            "subject": "variables",
-            "task": 35
-          }
-        ]
-      },
-      {
-        "name": "areMethods",
-        "pending": [
-          {
-            "subject": "functions",
-            "task": 35
-          }
-        ]
-      },
-      {
-        "name": "areAsync",
-        "pending": [
-          {
-            "subject": "functions",
-            "task": 35
-          }
-        ]
-      },
-      {
-        "name": "haveDecorator",
-        "pending": [
-          {
-            "subject": "functions",
-            "task": 35
-          }
-        ]
-      },
-      {
-        "name": "areClassFields",
-        "pending": [
-          {
-            "subject": "variables",
-            "task": 35
           }
         ]
       },

@@ -1760,6 +1760,222 @@
     "kind": "config",
     "note": "no function is judged, so the rule examined nothing"
    }
+  },
+  {
+   "name": "a dead selector glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "api/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "the folder is `app`: the rule examines nothing, and says why"
+   }
+  },
+  {
+   "name": "a dead exclusion glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/model.py"
+      ]
+     },
+     {
+      "name": "doNotResideIn",
+      "args": [
+       "generated/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "every function selected is hinted; the glob that leaves nothing out is what reds the rule"
+   }
+  },
+  {
+   "name": "a dead ignore glob",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints",
+            "ignore": [
+             "generated/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/model.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "every function selected is hinted; the project's ignore that matches nothing is what reds the rule"
+   }
+  },
+  {
+   "name": "a decorator a star import may bind",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/starred.py"
+      ]
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "staticmethod"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the `*` import may bind `staticmethod`, so whether the function is selected is not known"
+   },
+   "pending": "task 37"
   }
  ]
 }

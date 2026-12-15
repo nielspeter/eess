@@ -9,8 +9,10 @@
 
 mod checks;
 pub mod facts;
+mod globs;
 mod hints;
 pub mod judge;
+mod names;
 pub mod plan;
 pub mod project;
 pub mod request;

@@ -49,6 +49,11 @@ def hints(glob: str, **options) -> dict:
     return chain("functions", ("that",), ("resideIn", glob), ("should",), ("haveTypeHints", *([options] if options else [])))
 
 
+def hinted_where(glob: str, *filters: tuple) -> dict:
+    """The functions under `glob` that each of `filters` holds of are hinted."""
+    return chain("functions", ("that",), ("resideIn", glob), *filters, ("should",), ("haveTypeHints",))
+
+
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
 # project's package is its own source, its tests and docs left out.
 RULES = {
@@ -61,7 +66,18 @@ RULES = {
         "hints, the four options": hints("pydantic/**", ignoreStarArgs=True, ignoreInitReturn=True, refuseAny=True, publicOnly=True),
         "no hints in the tests": chain("functions", ("that",), ("resideIn", "tests/**"), ("should",), ("notHaveTypeHints",)),
     },
-    "django": {"hints": hints("django/**")},
+    # Task 35's filters, on projects that use what they ask for.
+    "django": {
+        "hints": hints("django/**"),
+        "cached properties hinted": hinted_where(
+            "django/**", ("haveDecorator", "django.utils.functional.cached_property", "functools.cached_property")),
+        "public async methods hinted": hinted_where("django/**", ("arePublic",), ("areAsync",), ("areMethods",)),
+    },
+    "langchain/core": {
+        "abstract methods hinted": hinted_where("langchain_core/**", ("haveDecorator", "abc.abstractmethod")),
+        "deprecated functions hinted": hinted_where(
+            "langchain_core/**", ("haveDecorator", "langchain_core._api.deprecation.deprecated", "langchain_core._api.deprecated")),
+    },
 }
 
 

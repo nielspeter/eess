@@ -1,21 +1,22 @@
 """The sabotage matrix of eess-py's scopes, names, resolution and rules (plan 0686, tasks 17 to 19,
-24 to 27 and 30 to 34; spikes 0693 and 0695).
+24 to 27 and 30 to 35; spikes 0693 and 0695).
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
-`src/project.rs`, `src/judge.rs`, `src/hints.rs` or `src/facts.rs`, or of the kernel's walk and rule reader that eess-py is the first to use, by one
-text replacement, and the crate's unit tests, its facts, resolution and rule cases
+`src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs` or `src/names.rs`, or
+of the kernel's walk, rule reader and terminal where eess-py is the first to use them, by one text
+replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`)
-or the kernel's `file_walk` and `recorded_rule` tests must go red under it: a row that stays green
-names a rule
-no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
+or the kernel's `file_walk`, `recorded_rule` and `terminal` tests must go red under it: a row that
+stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
     python3 -I native/crates/eess-py-native/tests/sabotage.py [--target <dir>] [row substring]
 
 The copy builds in a target folder of its own (`--target`, `native/target/sabotage` by default),
 never the checkout's: Cargo shares a build between two copies of one workspace, and a sabotaged
-build left in the checkout's folder would be taken for the checkout's own. About a second a row
-once the first build is done (a few minutes cold); about a minute and a quarter for every row.
+build left in the checkout's folder would be taken for the checkout's own. Two to
+six seconds a row once the first build is done (a few minutes cold): about a quarter of an hour for
+every row.
 `cargo` must be on the PATH.
 """
 
@@ -39,6 +40,9 @@ PROJECT = f"{CRATE}/src/project.rs"
 JUDGE = f"{CRATE}/src/judge.rs"
 HINTS = f"{CRATE}/src/hints.rs"
 FACTS = f"{CRATE}/src/facts.rs"
+GLOBS = f"{CRATE}/src/globs.rs"
+NAMED = f"{CRATE}/src/names.rs"
+TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 
@@ -166,7 +170,7 @@ ROWS = [
     ("rule: a named folder behind a link judged", PROJECT, "            if let Some((path, _)) = blocked {", "            if let Some((path, _)) = blocked.filter(|_| false) {"),
     ("rule: a link to a package read as a folder", PROJECT, '    let what = if link.join("__init__.py").is_file() || link.join("__init__.pyi").is_file() {', "    let what = if false {"),
     ("rule: a link whose target is walked disclosed as left out", PROJECT, "    if left_out {\n        LeftOut {", "    if true {\n        LeftOut {"),
-    ("rule: a left-out count passes links over", PROJECT, '    walk_marked("", &dir, &dir, &|_, _| None)\n        .files\n        .iter()', '    eess_kernel::file_walk::walk_files("", &dir, &dir, &|_| false)\n        .iter()'),
+    ("rule: a left-out count passes links over", PROJECT, 'walk_marked("", &dir, &root, &|_, _| None).files;', 'eess_kernel::file_walk::walk_files("", &dir, &root, &|_| false);'),
     ("rule: doNotResideIn read as resideIn", JUDGE, '                    inside: step.name == "resideIn",', "                    inside: true,"),
     ("rule: sourceEmpty never set", JUDGE, "                    source_empty: project.source_empty(),", "                    source_empty: false,"),
     ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args)?;", "    let args = read_args(name, Args::Glob, args)?;"),
@@ -220,6 +224,39 @@ ROWS = [
     ("options: a dunder read as private", HINTS, "(dunder || !name.starts_with('_'))", "(!dunder && !name.starts_with('_'))"),
     ("options: a nested function read as public", HINTS, '        name != "<locals>" && (', "        ("),
     ("options: an element no condition judges counted as examined", JUDGE, "judged.into_iter().filter(|judged| *judged).count()", "judged.len()"),
+    # The filters (task 35).
+    ("filters: arePublic holds of every element", JUDGE, '("arePublic", _) => Box::new(Is(is_public)),', '("arePublic", _) => Box::new(Is(|_| true)),'),
+    ("filters: a variable never public", JUDGE, "        What::Variable(variable) => hints::is_public(&variable.qualname),", "        What::Variable(_) => false,"),
+    ("filters: areMethods holds of every function", JUDGE, "matches!(what, What::Function(def, _) if def.in_class)", "matches!(what, What::Function(..))"),
+    ("filters: areAsync holds of every function", JUDGE, "is_async: true, ..", ".."),
+    ("filters: areClassFields holds of every variable", JUDGE, "matches!(what, What::Variable(variable) if variable.in_class)", "matches!(what, What::Variable(_))"),
+    ("filters: only the first name asked for", JUDGE, "names_one_of(self.names)", "names_one_of(&self.names[..1])"),
+    ("filters: the first decorator decides", JUDGE, "                Names::No => {}\n                Names::Open(why) => open", "                Names::No => return Names::No,\n                Names::Open(why) => open"),
+    ("filters: a decorator that names nothing passed over", JUDGE, 'None => Names::Open(format!("`@{written}` is no name")),', "None => Names::No,"),
+    ("filters: an undecided decorator passed over", JUDGE, "open.map_or(Names::No, Names::Open)", "Names::No"),
+    ("filters: `builtins.x` another name than `x`", NAMED, 'name.strip_prefix("builtins.").unwrap_or(name).to_owned()', "name.to_owned()"),
+    ("filters: a decorator the module defines only as written", NAMED, "            names: module\n                .map(|module| format!(\"{module}.{written}\"))\n                .into_iter()\n                .chain([written])\n                .collect(),", "            names: BTreeSet::from([written]),"),
+    ("filters: a `*` import's names taken as certain", NAMED, 'open: Some(format!("a `*` import may bind `{written}`")),', "open: None,"),
+    ("filters: a `*` import's module not named", NAMED, '                .map(|module| format!("{module}.{written}"))\n                .chain([written.clone()])', "                .take(0)\n                .chain([written.clone()])"),
+    ("filters: a name imported from two places taken as certain", NAMED, "(names.len() > 1).then(|| {", "(names.len() > 9).then(|| {"),
+    ("filters: an import past the top-level package named nothing", NAMED, "let unnamed = origins.iter().any(Option::is_none);", "let unnamed = false;"),
+    ("filters: a name that is none taken", PLAN, "        .all(crate::resolve::is_name)\n", "        .all(|_| true)\n"),
+    # The dead globs (task 35).
+    ("globs: a dead glob passed over", GLOBS, "        if !matches_any(glob, &kept)? {", "        if !matches_any(glob, &kept)? && false {"),
+    ("globs: a dead ignore passed over", GLOBS, "        if !matches_any(glob, &walked)? {", "        if !matches_any(glob, &walked)? && false {"),
+    ("globs: a dead exclusion taken for a selector", GLOBS, 'selects: (step.name == "resideIn") != negated,', "selects: true,"),
+    ("globs: a negated glob read as it is written", GLOBS, 'selects: (step.name == "resideIn") != negated,', 'selects: step.name == "resideIn",'),
+    ("globs: an ignored file kept from the ignore's own globs", GLOBS, "        .chain(project.ignored.iter().map(String::as_str))\n", ""),
+    ("globs: a dead glob beside a project with no Python", GLOBS, "    if project.source_empty() {\n        return Ok(dead);\n    }\n", ""),
+    ("globs: ignored files not named", GLOBS, "    if ignored > 0 {", "    if false {"),
+    ("globs: a link not named", GLOBS, 'if glob == left.path || glob.starts_with(&format!("{}/", left.path)) {', "if false {"),
+    ("globs: left-out files not named", GLOBS, "        if matched > 0 {", "        if false {"),
+    ("globs: files that are not Python not named", GLOBS, "    if let Some(first) = other.first() {", "    if let Some(first) = other.first().filter(|_| false) {"),
+    ("globs: a folder not named", GLOBS, "    if !folder.is_empty() && kept()", "    if false && kept()"),
+    ("globs: a hidden name not named", GLOBS, "    let hidden = Glob::new(glob, true)?;", "    let hidden = Glob::new(glob, false)?;"),
+    ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
+    ("globs: the kernel drops the diagnosis", TERMINAL, "        dead_glob: evidence.dead_glob,\n", ""),
+    ("globs: the kernel says a dead glob after the undecided", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {", "        } else if let Some(dead) = out.dead_glob.as_ref().filter(|_| !undecided) {"),
     ("facts: a definition's first line its keyword's", FACTS, "            |first| self.line(first.expression.start()),", "            |_| self.keyword_line(stmt, decorators),"),
     ("facts: a decorator's name after one call taken off", FACTS, "                    named = &call.func;\n", "                    named = &call.func;\n                    break;\n"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
@@ -252,7 +289,7 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     if crate.returncode != 0:
         return crate
     return subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule"],
+        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal"],
         cwd=tree, env=env, capture_output=True, text=True,
     )
 

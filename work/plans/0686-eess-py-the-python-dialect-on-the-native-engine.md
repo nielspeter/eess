@@ -1306,6 +1306,46 @@ Every expected answer is recorded from Python (The proof). By kind:
         `haveTypeHints`: 9,622 and 9,622. The lab's own counts went with it (tasks 31 and 32's
         entry), so these are the first held. The run takes 48 s for both interpreters.
 
+  - [x] Task 35: the filters, and the dead globs. `arePublic` (task 34's reading of public, variables
+        too), `areMethods` (every function in a class's scope, a static method among them),
+        `areAsync`, `areClassFields`, and `haveDecorator(...names)`: a decorator, its calls taken
+        off, is named as the scopes and imports name it (`src/names.rs`, which task 39 reads names
+        through too): `functools.cache` holds of `@cache`, `@memo` imported as it and
+        `@functools.cache`; `property` and `builtins.property` are one name; a name the module binds
+        itself is read as written (`name.setter`) and after the module's own (`app.deco.login`). A
+        name a `*` import may bind, one imported from two places, one imported past the top-level
+        package and a decorator that is no name (`@decorators[0]`) leave the function undecided
+        ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)), only where what they may name is asked for and no other filter decides: refused
+        until task 37. A name that is no dotted name (`'@cache'`) is refused by name, for every step
+        that takes names. `variables()` is a subject now, with its filters and no condition (task
+        41's), so `areClassFields` has its cases.
+        The dead globs ([spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) points 7 and 9; `src/globs.rs`): a `resideIn` glob that matches no
+        Python file the walk kept is why the rule examined nothing, the kernel's dead-glob finding,
+        which `terminal::evidenced` now makes from the receipt's `dead_glob`, carried in the answer
+        (`deadGlob`; `undecided` too, for task 37); a `doNotResideIn` or `project({ ignore })` glob
+        that matches none leaves nothing out, whatever the rule examined, so it has a kernel finding of
+        its own words (`vacuity::dead_exclusion_violation`: the dead-glob one says "examined zero
+        units", which would be false). A negated glob is read as the other filter's. Each says why:
+        files the project's `ignore` or a left-out folder holds, with their count and the folder's
+        reason; a link it names; files that are not Python; a folder named where files are matched,
+        with the glob to write; a hidden name `*` passes over; a glob written from the working
+        directory; or no such path. `.expectEmpty()` declares a selector that matches nothing, as in
+        the family, and never a dead exclusion; a project with no Python file is the kernel's
+        zero-loaded finding alone. No other dialect's answer changes: none sends a `dead_glob`
+        through `evidenced`, and the two fields are left out where a receipt has neither.
+        Proven: the `filters` set (59 rules: each filter, each way a decorator is named, each
+        diagnosis), 4 `breaks` verdicts (a dead selector; a dead `doNotResideIn` and a dead `ignore`,
+        each the only thing that reds its rule; a decorator a `*` import may bind, pending on task
+        37), the kernel's `a_dead_glob_is_said_for_the_generic_finding_of_nothing_examined`, the
+        seam's `a_dead_glob_is_a_finding_carried_with_its_diagnosis`; each new case red on the commit
+        before, but the four that hold what does not change (a dead selector declared empty or
+        non-empty, a negated selector that matches files, a project with no Python). Sabotage: 31 rows (`filters:`, `globs:`), each red. On the wide job's projects
+        (`wide_rules.py`), 4 rules of the filters over Django and LangChain's core agree with the
+        evaluator on 3.12 and 3.15, examining 281, 181, 71 and 13 functions.
+        Residual: a decorator reached through an assignment or a re-export (`cached =
+functools.cache`, `from app.compat import cache`) is named where the project binds it, not
+        followed: whether a plain alias is followed is task 39's, for every name alike.
+
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).

@@ -21,7 +21,7 @@ pub const SUBJECTS: &[(&str, Option<u32>)] = &[
     ("calls", Some(39)),
     ("references", Some(39)),
     ("exceptHandlers", Some(40)),
-    ("variables", Some(41)),
+    ("variables", None),
     ("comments", Some(41)),
 ];
 
@@ -125,7 +125,6 @@ const PATH_FILTERS_PENDING: &[(&str, u32)] = &[
     ("calls", 39),
     ("references", 39),
     ("exceptHandlers", 40),
-    ("variables", 41),
     ("comments", 41),
 ];
 
@@ -151,35 +150,35 @@ pub const STEPS: &[StepDef] = &[
         kind: Kind::Filter,
         subjects: &["functions", "variables"],
         args: Args::None,
-        pending: &[("functions", 35), ("variables", 35)],
+        pending: &[],
     },
     StepDef {
         name: "areMethods",
         kind: Kind::Filter,
         subjects: &["functions"],
         args: Args::None,
-        pending: &[("functions", 35)],
+        pending: &[],
     },
     StepDef {
         name: "areAsync",
         kind: Kind::Filter,
         subjects: &["functions"],
         args: Args::None,
-        pending: &[("functions", 35)],
+        pending: &[],
     },
     StepDef {
         name: "haveDecorator",
         kind: Kind::Filter,
         subjects: &["functions"],
         args: Args::Names,
-        pending: &[("functions", 35)],
+        pending: &[],
     },
     StepDef {
         name: "areClassFields",
         kind: Kind::Filter,
         subjects: &["variables"],
         args: Args::None,
-        pending: &[("variables", 35)],
+        pending: &[],
     },
     StepDef {
         name: "catchBroadly",
@@ -345,6 +344,13 @@ impl PyStep {
     }
 }
 
+/// `text`, where it is a name or a dotted name: what a name of the project's code is compared with.
+fn dotted(text: &str) -> Option<String> {
+    text.split('.')
+        .all(crate::resolve::is_name)
+        .then(|| text.to_owned())
+}
+
 /// A step's arguments read by what the table says it takes, or refused by name.
 fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> {
     let given = || Value::from(args.to_vec());
@@ -361,10 +367,12 @@ fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> 
         )),
         (Args::Names, [_, ..]) => args
             .iter()
-            .map(|a| a.as_str().map(str::to_owned))
-            .collect::<Option<Vec<_>>>()
+            .map(|a| a.as_str().ok_or(a).and_then(|text| dotted(text).ok_or(a)))
+            .collect::<Result<Vec<_>, _>>()
             .map(PyArgs::Names)
-            .ok_or_else(|| format!("{name}() takes names, as texts; it was given {}", given())),
+            .map_err(|not| {
+                format!("{name}() takes dotted names (`os.environ`), as texts; {not} is none")
+            }),
         (Args::Names, []) => Err(format!("{name}() takes at least one name")),
         (Args::MadeValue, [value]) if value["chain"].is_array() => {
             Ok(PyArgs::MadeValue(value.clone()))
@@ -802,8 +810,20 @@ pub(crate) mod tests {
         assert!(
             read_args("notCall", Args::Names, &[json!(1)])
                 .unwrap_err()
-                .contains("as texts")
+                .contains("1 is none")
         );
+        for not_a_name in ["", "@cache", "os.", "a b", "os.*"] {
+            assert!(
+                read_args(
+                    "notCall",
+                    Args::Names,
+                    &[json!("os.getenv"), json!(not_a_name)]
+                )
+                .unwrap_err()
+                .contains("takes dotted names"),
+                "{not_a_name}"
+            );
+        }
         assert_eq!(
             read_args("notImport", Args::MadeValue, &[json!({ "chain": [] })]),
             Ok(PyArgs::MadeValue(json!({ "chain": [] })))
