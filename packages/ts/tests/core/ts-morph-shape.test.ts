@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import * as tsMorph from 'ts-morph'
-import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { KINDS, NODE, PROTOS } from '../../src/ts-morph-shape.js'
 import { shapeOf } from '../../scripts/ts-morph-shape.mjs'
@@ -15,11 +14,16 @@ describe("the view's ts-morph shape is ts-morph's own (bug 0725)", () => {
   it('the shape file is the one ts-morph gives', () => {
     const live: unknown = shapeOf(tsMorph)
     expect({ protos: PROTOS, kinds: KINDS, node: NODE }).toEqual(live)
-    const manifest: unknown = createRequire(import.meta.url)('ts-morph/package.json')
-    const version =
-      typeof manifest === 'object' && manifest !== null && 'version' in manifest
-        ? String(manifest.version)
-        : ''
+    // The file names the ts-morph the lockfile pins for eess-ts's tests; the shape above is the one the
+    // installed ts-morph gives, which CI also runs as 28 (bug 0734: their shapes are equal).
+    const lock: unknown = JSON.parse(
+      readFileSync(new URL('../../../../package-lock.json', import.meta.url), 'utf8'),
+    )
+    const pinned: unknown = Reflect.get(
+      Object(Reflect.get(Object(lock), 'packages')),
+      'node_modules/ts-morph',
+    )
+    const version = String(Reflect.get(Object(pinned), 'version'))
     const file = readFileSync(new URL('../../src/ts-morph-shape.ts', import.meta.url), 'utf8')
     expect(file.split('\n')[0]).toContain(`from ts-morph ${version} `)
   })

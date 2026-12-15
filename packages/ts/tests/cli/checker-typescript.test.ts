@@ -65,7 +65,12 @@ function project(ownTypescript: 'readable' | 'unreadable' | 'none', rules = RULE
       path.join(ts, 'index.cjs'),
       ownTypescript === 'readable'
         ? `module.exports = { ...require(${JSON.stringify(OWN)}), version: ${JSON.stringify(FIXTURE_VERSION)} }\n`
-        : `const real = require(${JSON.stringify(OWN)})\nmodule.exports = { version: '7.0.0-eess-0725', versionMajorMinor: '7.0', SyntaxKind: real.SyntaxKind }\n`,
+        : // Its kinds are its own numbers (each 1000 past eess-ts's), so a kind written in another
+          // TypeScript's numbering shows (bug 0734, the audit's E1).
+          `const real = require(${JSON.stringify(OWN)})\n` +
+            `const SyntaxKind = {}\n` +
+            `for (const [k, v] of Object.entries(real.SyntaxKind)) if (typeof v === 'number') { SyntaxKind[k] = v + 1000; SyntaxKind[v + 1000] = k }\n` +
+            `module.exports = { version: '7.0.0-eess-0725', versionMajorMinor: '7.0', SyntaxKind }\n`,
     )
   }
   return dir
@@ -120,11 +125,15 @@ describe("the checker reads with the project's own TypeScript (bug 0725)", () =>
   it("a rule that reads only nodes runs where the project's typescript cannot be read", () => {
     const nodes = RULES.replace(
       "c.getName() + ' ' + c.getProperties().map((x) => x.getType().getText()).join(',')",
-      "c.getName() + ' ' + c.getKindName()",
+      "c.getName() + ' ' + c.getKindName() + ' ' + String(c.getKind() === ts.SyntaxKind.ClassDeclaration)",
+    ).replace(
+      "from '@nielspeter/eess-ts'\n",
+      "from '@nielspeter/eess-ts'\nimport ts from 'typescript'\n",
     )
     expect(nodes).not.toBe(RULES)
     const r = checked(project('unreadable', nodes))
-    expect(r.stdout).toContain('A ClassDeclaration')
+    // The kind is the project's TypeScript's number, with no ts-morph to number it, never eess-ts's.
+    expect(r.stdout).toContain('A ClassDeclaration true')
     expect(r.status).toBe(1)
   })
 })

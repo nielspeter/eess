@@ -23,13 +23,16 @@ ts-morph bundles (5.9.2). What you may notice:
   `getSourceFile().isDeclarationFile()` and the file's name (`lib.es5.d.ts`).
 - **A `typescript` eess-ts cannot read** (one without TypeScript's JavaScript compiler API) refuses each
   rule that reads a type, by name, with the remedy; a rule that reads only nodes still runs.
-- **ts-morph is no longer loaded** to judge, to scan comments or to check types. `getKind()` answers
-  the numbers of the TypeScript your ts-morph carries, read without loading ts-morph (its TypeScript
-  alone is loaded where its version differs from your project's), or your `typescript`'s where no
-  ts-morph resolves from the working directory. ts-morph itself is loaded only when your code asks for
-  a ts-morph project (`project()._project`), or for a file the engine builds no view of (its nodes are
-  ts-morph's own); where none resolves, that is refused, and the remedy is to add `ts-morph` to your
-  devDependencies.
-- **A type's flags** (`getFlags()`, `getObjectFlags()`) are your project's TypeScript's numbers. On
-  TypeScript 6, compare them with that TypeScript's `TypeFlags`, not with ts-morph 27's (bug 0734).
+- **ts-morph is no longer loaded** to judge, to scan comments or to check types. ts-morph itself is
+  loaded only when your code asks for a ts-morph project (`project()._project`), or for a file the
+  engine builds no view of (its nodes are ts-morph's own); where none resolves, that is refused, and
+  the remedy is to add `ts-morph` to your devDependencies.
+- **Every number the view hands you is in your ts-morph's numbering, exactly as in 1.0.2** (bug
+  0734): a node's `getKind()`, a type's `getFlags()` and `getObjectFlags()`, a symbol's `getFlags()`,
+  a comment's kind and the program's numbered compiler options, and the flags you pass to
+  `hasFlags()` and `getText()`. Nothing to edit: keep comparing with the enums you import from
+  `ts-morph`. The ts-morph is the one your rule's project resolves (in a monorepo, the package's, not
+  the root's), and where it carries your project's TypeScript version nothing is translated. A value
+  your ts-morph's TypeScript has no name for (a TypeScript 6 project's `target: es2025` with ts-morph 27) is refused by name with the remedy; the named checks (`type.isUnion()`, `Node.isClassDeclaration()`)
+  never depend on numbering.
 - **ts-morph is a peer dependency now**: see the changeset of bug 0732 in this release.

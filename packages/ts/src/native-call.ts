@@ -8,8 +8,8 @@
  */
 import { randomUUID } from 'node:crypto'
 import type { Node } from 'ts-morph'
-import { isNativeView, viewNodeAt } from './native-view.js'
-import { viewKinds } from './native-typescript.js'
+import { isNativeView, NodeCore, viewNodeAt } from './native-view.js'
+import { tsMorphKinds } from './native-typescript.js'
 import {
   NativeHostError,
   nativeAskRead,
@@ -84,7 +84,9 @@ export function heldNodesOf(root: Node, kinds: readonly string[]): Map<string, N
  * node another TypeScript numbered is never taken for one of that kind.
  */
 export function descendantsNamed(root: Node, name: string): Node[] {
-  const kind = viewKinds()[name]
+  // A view's kinds are numbered as its file's project's ts-morph numbers them; a caller's own ts-morph
+  // node as the TypeScript of its ts-morph does (bug 0734).
+  const kind = (root instanceof NodeCore ? root._file.kinds : tsMorphKinds())[name]
   if (typeof kind !== 'number') return []
   return root.getDescendantsOfKind(kind).filter((n) => n.getKindName() === name)
 }

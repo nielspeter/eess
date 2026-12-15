@@ -79,7 +79,7 @@ import { basename, dirname, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import type { ts } from 'ts-morph'
-import { viewKinds } from './native-typescript.js'
+import { tsMorphKinds } from './native-typescript.js'
 import { typeReads } from './native-types.js'
 import { thrownOf, wellFormed } from './native-call.js'
 import {
@@ -869,7 +869,7 @@ function nodesOfKind(sf: object, name: string): KindWalk | undefined {
  */
 function compilerNodesOfKind(sf: object, name: string, by: 'start' | 'pos'): KindWalk | undefined {
   const root: unknown = member(sf, 'compilerNode')
-  const kind = viewKinds()[name]
+  const kind = tsMorphKinds()[name]
   if (typeof kind !== 'number') return undefined
   if (!isCompilerSourceFile(root) || typeof member(sf, '_getNodeFromCompilerNode') !== 'function')
     return descendantsOfKind(sf, kind, by)
@@ -1941,13 +1941,13 @@ function ownNodeAt(sf: object, at: Spanned): object | undefined {
 }
 
 /**
- * Whether `v` is a source file's compiler node, its kind numbered as the view numbers kinds (the
- * adopter's ts-morph's, which made it): one whose kinds are numbered otherwise is walked by its
- * ts-morph's own methods, which name kinds as it numbers them.
+ * Whether `v` is a source file's compiler node, its kind numbered as the caller's ts-morph numbers
+ * kinds (the TypeScript it carries, which made it): one numbered otherwise is walked by its ts-morph's
+ * own methods, which name kinds as it numbers them.
  */
 function isCompilerSourceFile(v: unknown): v is ts.SourceFile {
   return (
-    member(v, 'kind') === viewKinds()['SourceFile'] &&
+    member(v, 'kind') === tsMorphKinds()['SourceFile'] &&
     typeof member(v, 'getStart') === 'function' &&
     typeof member(v, 'forEachChild') === 'function' &&
     typeof member(v, 'text') === 'string'

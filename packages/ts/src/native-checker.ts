@@ -30,6 +30,12 @@ import { dirname, join, resolve } from 'node:path'
 import type { ts as tsm } from 'ts-morph'
 import {
   described,
+  WORKING_DIRECTORY,
+  type Producer,
+  type Refuse,
+  flagsIn,
+  flagsOut,
+  optionsOut,
   tsMorphTypescript,
   typescriptFor,
   TypescriptUnreadable,
@@ -64,6 +70,12 @@ function kindNames(ts: Ts): Map<number, string> {
   return names
 }
 
+/** The TypeScript a checker reads with, and where the adopter's ts-morph is resolved from for its numbers. */
+interface Numbering {
+  readonly typescript: LoadedTypescript
+  readonly anchor: string
+}
+
 /**
  * A checker's program and its reads of nodes ({@link Checker}'s first half, split off so each class
  * stays within eess's class-length rule): the program, its type checker, and the nodes and views of
@@ -78,14 +90,23 @@ class CheckerProgram {
   protected projectFiles: (() => readonly tsm.SourceFile[]) | undefined
 
   readonly ts: Ts
+  readonly typescript: LoadedTypescript
+  /**
+   * Where the adopter's ts-morph is resolved from for this checker's numbers (bug 0734): the rule's
+   * tsconfig (a workspace's first); the working directory for a project built by hand.
+   */
+  readonly anchor: string
 
   protected constructor(
-    readonly typescript: LoadedTypescript,
+    numbering: Numbering,
     readonly tsconfig: string,
     readonly views: Views,
     shared?: tsm.Program,
   ) {
     const started = performance.now()
+    const typescript = numbering.typescript
+    this.typescript = typescript
+    this.anchor = numbering.anchor
     this.ts = typescript.ts
     this.program = shared ?? stockProgramOf([tsconfig], typescript.ts)
     this.checker = this.program.getTypeChecker()
@@ -186,17 +207,38 @@ class CheckerProgram {
       )
     return file.node(i)
   }
+
+  /** ts-morph's `ReturnTypedNode.getReturnType()`: the return type of the node's signature. */
+  returnType(node: tsm.Node): tsm.Type {
+    if (node.kind === this.ts.SyntaxKind.CallExpression) return this.checker.getTypeAtLocation(node)
+    const signature = this.ts.isFunctionLike(node)
+      ? this.checker.getSignatureFromDeclaration(node)
+      : undefined
+    if (signature === undefined)
+      throw new InvalidOperationError('Expected the node to have a signature.')
+    return signature.getReturnType()
+  }
+
+  /** ts-morph's `TypeChecker.getTypeText()`: its default format when none is given. */
+  text(t: tsm.Type, enclosing?: tsm.Node, flags?: number): string {
+    const F = this.ts.TypeFormatFlags
+    let format = flags
+    if (format === undefined) {
+      format =
+        F.UseTypeOfFunction |
+        F.NoTruncation |
+        F.UseFullyQualifiedType |
+        F.WriteTypeArgumentsOfSignature
+      if (enclosing?.kind === this.ts.SyntaxKind.TypeAliasDeclaration) format |= F.InTypeAlias
+    }
+    return this.checker.typeToString(t, enclosing, format)
+  }
 }
 
 /** A TypeScript program's checker, as the views read it: its program and nodes ({@link CheckerProgram}), and its types and symbols. */
 export class Checker extends CheckerProgram {
-  private constructor(
-    typescript: LoadedTypescript,
-    tsconfig: string,
-    views: Views,
-    shared?: tsm.Program,
-  ) {
-    super(typescript, tsconfig, views, shared)
+  private constructor(numbering: Numbering, tsconfig: string, views: Views, shared?: tsm.Program) {
+    super(numbering, tsconfig, views, shared)
   }
 
   /**
@@ -210,7 +252,7 @@ export class Checker extends CheckerProgram {
       // The TypeScript of the adopter's ts-morph that made the project, as ts-morph itself reads it.
       return Checker.over(
         new Checker(
-          readable(() => tsMorphTypescript(tsconfig)),
+          { typescript: readable(() => tsMorphTypescript(tsconfig)), anchor: tsconfig },
           tsconfig,
           views,
           shared.getProgram().compilerObject,
@@ -220,7 +262,7 @@ export class Checker extends CheckerProgram {
     }
     const typescript = readable(() => typescriptFor(tsconfig))
     return new Checker(
-      typescript,
+      { typescript, anchor: tsconfig },
       tsconfig,
       views,
       ownProgram
@@ -243,7 +285,7 @@ export class Checker extends CheckerProgram {
     if (shared !== undefined)
       return Checker.over(
         new Checker(
-          readable(() => tsMorphTypescript(primary)),
+          { typescript: readable(() => tsMorphTypescript(primary)), anchor: primary },
           name,
           views,
           shared.getProgram().compilerObject,
@@ -253,7 +295,12 @@ export class Checker extends CheckerProgram {
     // The workspace's TypeScript is its first tsconfig's project's, whose options it reads with.
     const typescript = readable(() => typescriptFor(primary))
     const make = (): tsm.Program => stockProgramOf(tsconfigs, typescript.ts)
-    return new Checker(typescript, name, views, ownProgram ? make() : keptProgram(name, make))
+    return new Checker(
+      { typescript, anchor: primary },
+      name,
+      views,
+      ownProgram ? make() : keptProgram(name, make),
+    )
   }
 
   /** The checker of a project the caller built by hand (`held`): over that ts-morph project's own program. */
@@ -265,7 +312,7 @@ export class Checker extends CheckerProgram {
       )
     return Checker.over(
       new Checker(
-        readable(() => tsMorphTypescript()),
+        { typescript: readable(() => tsMorphTypescript()), anchor: WORKING_DIRECTORY },
         name,
         views,
         program,
@@ -347,32 +394,31 @@ export class Checker extends CheckerProgram {
         ((e.flags & this.ts.SymbolFlags.Alias) !== 0 && this.checker.getAliasedSymbol(e) === own),
     )
   }
+}
 
-  /** ts-morph's `ReturnTypedNode.getReturnType()`: the return type of the node's signature. */
-  returnType(node: tsm.Node): tsm.Type {
-    if (node.kind === this.ts.SyntaxKind.CallExpression) return this.checker.getTypeAtLocation(node)
-    const signature = this.ts.isFunctionLike(node)
-      ? this.checker.getSignatureFromDeclaration(node)
-      : undefined
-    if (signature === undefined)
-      throw new InvalidOperationError('Expected the node to have a signature.')
-    return signature.getReturnType()
+/** A refusal of `method()` on the view, by name (`EessViewError`). */
+function refusingFor(method: string): Refuse {
+  return (why) => {
+    throw new EessViewError(`${method}(): ${why}`)
   }
+}
 
-  /** ts-morph's `TypeChecker.getTypeText()`: its default format when none is given. */
-  text(t: tsm.Type, enclosing?: tsm.Node, flags?: number): string {
-    const F = this.ts.TypeFormatFlags
-    let format = flags
-    if (format === undefined) {
-      format =
-        F.UseTypeOfFunction |
-        F.NoTruncation |
-        F.UseFullyQualifiedType |
-        F.WriteTypeArgumentsOfSignature
-      if (enclosing?.kind === this.ts.SyntaxKind.TypeAliasDeclaration) format |= F.InTypeAlias
-    }
-    return this.checker.typeToString(t, enclosing, format)
-  }
+/**
+ * A flags value `c` answers (`TypeFlags`, `ObjectFlags`, `SymbolFlags`) in the numbering of the
+ * adopter's ts-morph, as 1.0.2 answered it (bug 0734); refused by name where it has no counterpart.
+ */
+function numberedOut(c: Producer, name: string, value: number, method: string): number {
+  return flagsOut(c, name, value, refusingFor(method))
+}
+
+/** A flags value the adopter passes, from its ts-morph's numbering into `c`'s. */
+function numberedIn(c: Producer, name: string, value: number, method: string): number {
+  return flagsIn(c, name, value, refusingFor(method))
+}
+
+/** A checker's program's options in the numbering of the adopter's ts-morph (bug 0734). */
+function optionsAnswered(c: Producer, options: tsm.CompilerOptions): tsm.CompilerOptions {
+  return optionsOut(c, options, refusingFor('getCompilerOptions'))
 }
 
 /**
@@ -710,7 +756,7 @@ const optionsByTsconfig = new Map<string, tsm.CompilerOptions>()
  * (`TsConfigResolver`, finding 5572), once per tsconfig, without a program or a ts-morph project;
  * each call a copy, as ts-morph's is.
  */
-export function compilerOptionsOf(tsconfigs: readonly string[]): tsm.CompilerOptions {
+function compilerOptionsOf(tsconfigs: readonly string[]): tsm.CompilerOptions {
   const [primary] = sortedOf(tsconfigs)
   if (primary === undefined)
     throw new EessViewError('the compiler options of a workspace of no tsconfig')
@@ -729,6 +775,24 @@ export function compilerOptionsOf(tsconfigs: readonly string[]): tsm.CompilerOpt
     optionsByTsconfig.set(key, options)
   }
   return { ...options }
+}
+
+/**
+ * {@link compilerOptionsOf} as a caller reads it (`project()`'s and a view's `getCompilerOptions()`):
+ * each option TypeScript numbers in the numbering of the adopter's ts-morph (bug 0734), as 1.0.2
+ * answered them.
+ */
+export function compilerOptionsAnswered(tsconfigs: readonly string[]): tsm.CompilerOptions {
+  const [primary] = sortedOf(tsconfigs)
+  const options = compilerOptionsOf(tsconfigs)
+  if (primary === undefined) return options
+  return optionsOut(
+    { ts: readable(() => typescriptFor(primary)).ts, anchor: primary },
+    options,
+    (why) => {
+      throw new EessViewError(`getCompilerOptions(): ${why}`)
+    },
+  )
 }
 
 /** The innermost node of `sf` with this span (`getStart()` to its end) that `wanted` holds for (the last the walk reaches). */
@@ -796,22 +860,30 @@ class TypeCore {
   protected flag(f: number): boolean {
     return has(this._t.flags, f)
   }
-  /** Whether the type has the object flag `f`. */
+  /** Whether the type has the object flag `f` (the checker's own number). */
   protected objectFlag(f: number): boolean {
-    return has(this.getObjectFlags(), f)
+    return has(this.ownObjectFlags(), f)
   }
-  /** ts-morph's `Type.getText()`, as the native view answers it. */
+  /** ts-morph's `Type.getText()`, as the native view answers it; the format flags are the adopter's numbers. */
   getText(enclosingNode?: NodeView, typeFormatFlags?: number): string {
     const enclosing =
       enclosingNode === undefined ? undefined : this._c.nodeOf(enclosingNode, 'getText')
-    return this._c.text(this._t, enclosing, typeFormatFlags)
+    const format =
+      typeFormatFlags === undefined
+        ? undefined
+        : numberedIn(this._c, 'TypeFormatFlags', typeFormatFlags, 'getText')
+    return this._c.text(this._t, enclosing, format)
   }
-  /** ts-morph's `Type.getFlags()`, as the native view answers it. */
+  /** ts-morph's `Type.getFlags()`, in the numbering of the adopter's ts-morph (bug 0734). */
   getFlags(): number {
-    return this._t.flags
+    return numberedOut(this._c, 'TypeFlags', this._t.flags, 'getFlags')
   }
-  /** ts-morph's `Type.getObjectFlags()`, as the native view answers it. */
+  /** ts-morph's `Type.getObjectFlags()`, in the numbering of the adopter's ts-morph (bug 0734). */
   getObjectFlags(): number {
+    return numberedOut(this._c, 'ObjectFlags', this.ownObjectFlags(), 'getObjectFlags')
+  }
+  /** The type's object flags in the checker's own numbering, as its own reads test them. */
+  protected ownObjectFlags(): number {
     return this.flag(this._c.ts.TypeFlags.Object) ? objectFlagsOf(this._t) : 0
   }
   /** ts-morph's `Type.isUnion()`, as the native view answers it. */
@@ -1041,13 +1113,13 @@ export class SymbolView {
   getEscapedName(): string {
     return String(this._s.getEscapedName())
   }
-  /** ts-morph's `Symbol.getFlags()`, as the native view answers it. */
+  /** ts-morph's `Symbol.getFlags()`, in the numbering of the adopter's ts-morph (bug 0734). */
   getFlags(): number {
-    return this._s.getFlags()
+    return numberedOut(this._c, 'SymbolFlags', this._s.getFlags(), 'getFlags')
   }
-  /** ts-morph's `Symbol.hasFlags()`, as the native view answers it. */
+  /** ts-morph's `Symbol.hasFlags()`; `flags` in the numbering of the adopter's ts-morph (bug 0734). */
   hasFlags(flags: number): boolean {
-    return has(this._s.flags, flags)
+    return has(this._s.flags, numberedIn(this._c, 'SymbolFlags', flags, 'hasFlags'))
   }
   /** ts-morph's `Symbol.isAlias()`, as the native view answers it. */
   isAlias(): boolean {
@@ -1080,5 +1152,6 @@ registerCheckers({
   build: (tsconfig, views, ownProgram) => Checker.build(tsconfig, views, ownProgram),
   workspace: (tsconfigs, views, ownProgram) => Checker.workspace(tsconfigs, views, ownProgram),
   held: (name, views, project) => Checker.held(name, views, project),
-  options: (tsconfigs) => compilerOptionsOf(tsconfigs),
+  options: (tsconfigs) => compilerOptionsAnswered(tsconfigs),
+  programOptions: (c) => optionsAnswered(c, c.program.getCompilerOptions()),
 })

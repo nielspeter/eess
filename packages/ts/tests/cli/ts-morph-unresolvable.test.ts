@@ -126,15 +126,16 @@ describe('eess-ts runs with ts-morph unresolvable (bug 0725)', () => {
   it('the eess-ts manifest declares ts-morph as a peer and no dependency', () => {
     // Bug 0732: ts-morph's types are part of eess-ts's public API (the nodes an adopter's own
     // predicates and conditions receive), so it is a peer the adopter shares, installed by default
-    // (npm 7+), not an optional one; its range is 27's alone, since ts-morph 28's TypeScript numbers
-    // a type's flags otherwise (bug 0734); and its tests pin the version they run as a devDependency.
+    // (npm 7+), not an optional one; its range admits 28 since the view writes every enum in the
+    // numbering of the adopter's ts-morph (bug 0734); and its tests pin 27 as a devDependency, CI
+    // running them on 28 too.
     const manifest: unknown = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'))
     const field = (name: string): unknown =>
       typeof manifest === 'object' && manifest !== null && name in manifest
         ? Reflect.get(manifest, name)
         : undefined
     expect(field('dependencies')).not.toHaveProperty('ts-morph')
-    expect(field('peerDependencies')).toHaveProperty('ts-morph', '^27.0.2')
+    expect(field('peerDependencies')).toHaveProperty('ts-morph', '^27.0.2 || ^28.0.0')
     expect(field('peerDependenciesMeta')).not.toHaveProperty('ts-morph')
     expect(field('devDependencies')).toHaveProperty('ts-morph', '^27.0.2')
   })

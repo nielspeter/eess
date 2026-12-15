@@ -112,6 +112,31 @@ jobs:
       # including the one ADR-011 row 2 names as its `gated` mechanism.
       - run: npm run check:surface
 
+  # eess-ts's suite on ts-morph 28 as well (bug 0734). ts-morph is a peer of eess-ts with the range
+  # `^27.0.2 || ^28.0.0`, and the view writes every enum value in the adopter's ts-morph's numbering,
+  # which differs between the two (28 carries TypeScript 6.0, whose TypeFlags are renumbered). The
+  # `test` job runs the suite on 27, the version eess-ts's devDependency and the lockfile pin; this
+  # job swaps in 28 without touching the lockfile, so both majors of the range are run.
+  ts-morph-28:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: ./.github/actions/library
+      # The diff-aware tests ask git for `main...HEAD`, as in the `test` job.
+      - run: git branch --force main origin/main
+      - run: npm ci
+      - run: npm install --no-save ts-morph@^28.0.0 --workspace @nielspeter/eess-ts
+      - run: node -e "const v = require('ts-morph/package.json').version; if (!v.startsWith('28.')) throw new Error('ts-morph ' + v + ', not 28'); console.log('ts-morph ' + v)"
+      - run: npm run build
+      - run: npm run test --workspace packages/ts
+
   # Every gate is proven non-vacuous: violating fixtures must make it exit 1.
   # Also proves every step of `validate` runs in this file — that list and the
   # chain in package.json are two lists of one thing, and were allowed to drift

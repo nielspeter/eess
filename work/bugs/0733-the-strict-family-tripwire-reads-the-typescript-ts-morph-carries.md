@@ -34,9 +34,9 @@ judged by the 5.9 list; what that does to `tsconfig().requires(…)` there is no
 
 ## Fix
 
-Not built. Pin the tripwire to the TypeScript eess-ts's checker reads with (its own `typescript`
-dependency, and the version range a project may bring), and measure `tsconfig()` on a project on
-TypeScript 6.
+Half built, on the same branch, because it kept eess-ts's suite from running on ts-morph 28
+([bug 0734](./fixed/0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md)'s record): the tripwire now reads eess-ts's own `typescript`, the one its checker falls back to, not the
+one ts-morph carries. Not built: the version range a project may bring, and `tsconfig()` measured on a project on TypeScript 6.
 
 ## Verification
 

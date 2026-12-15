@@ -140,61 +140,72 @@ export function described(t: LoadedTypescript): string {
 }
 
 /**
- * The working directory the process had when this module loaded: where the adopter's own code resolves
- * its packages from, for the kinds (below) and for a ts-morph project made for a caller.
+ * The working directory the process had when this module loaded: the anchor of a read that names no
+ * project (a project the caller built by hand, a matcher described outside a rule). A read that names
+ * a project is anchored at its tsconfig (bug 0734, the product review's monorepo finding).
  */
 const LOADED_IN = process.cwd()
+export const WORKING_DIRECTORY = join(LOADED_IN, 'package.json')
 
-/** The folder of the ts-morph that resolves from the working directory, found without loading it. */
-let tsMorphFolder: { dir: string | undefined } | undefined
-function adopterTsMorphDir(): string | undefined {
-  if (tsMorphFolder === undefined) {
-    tsMorphFolder = { dir: undefined }
-    try {
-      const manifest = createRequire(join(LOADED_IN, 'package.json')).resolve(
-        'ts-morph/package.json',
-      )
-      tsMorphFolder = { dir: dirname(manifest) }
-    } catch (error) {
-      if (!notFound(error)) throw error
+// ─── The adopter's ts-morph: one resolver for every number the view writes (bug 0734) ─────────────
+
+/**
+ * The adopter's ts-morph, as an anchor (a tsconfig, or a file of the project) resolves it: its folder,
+ * the major and minor version of the TypeScript it carries (its `@ts-morph/common`'s manifest, read
+ * without loading anything), and that TypeScript, loaded on demand and once per folder.
+ */
+interface AdopterTsMorph {
+  readonly dir: string
+  readonly carried: string | undefined
+  typescript(): LoadedTypescript
+}
+const tsMorphByFolder = new Map<string, AdopterTsMorph>()
+const tsMorphByAnchor = new Map<string, AdopterTsMorph | null>()
+
+function adopterTsMorphAt(anchor: string): AdopterTsMorph | undefined {
+  const at = dirname(anchor)
+  const kept = tsMorphByAnchor.get(at)
+  if (kept !== undefined) return kept ?? undefined
+  let dir: string | undefined
+  try {
+    dir = dirname(createRequire(anchor).resolve('ts-morph/package.json'))
+  } catch (error) {
+    if (!notFound(error)) throw error
+  }
+  let found: AdopterTsMorph | undefined
+  if (dir !== undefined) {
+    const folder = dir
+    found = tsMorphByFolder.get(folder)
+    if (found === undefined) {
+      let loaded: LoadedTypescript | undefined
+      found = {
+        dir: folder,
+        carried: carriedVersion(folder),
+        typescript: () => {
+          if (loaded === undefined) {
+            const common = commonOf(folder)
+            loaded = load(join(common, 'dist', 'typescript.js'), common, 'ts-morph')
+          }
+          return loaded
+        },
+      }
+      tsMorphByFolder.set(folder, found)
     }
   }
-  return tsMorphFolder.dir
+  tsMorphByAnchor.set(at, found ?? null)
+  return found
 }
 
 /**
  * The adopter's own ts-morph module, loaded only for a caller who asks for a ts-morph project
- * (`project()`'s `_project`, or an element of a file the engine builds no view of, finding 4923);
- * `undefined` where none resolves from the working directory. eess-ts never loads it otherwise.
+ * (`project()`'s `_project`, or an element of a file the engine builds no view of, finding 4923), as
+ * `anchor` resolves it; `undefined` where none does. eess-ts never loads it otherwise.
  */
-let adopters: { module: unknown } | undefined
-export function adopterTsMorph(): unknown {
-  if (adopters === undefined) {
-    const dir = adopterTsMorphDir()
-    adopters = {
-      module: dir === undefined ? undefined : createRequire(join(dir, 'package.json'))('ts-morph'),
-    }
-  }
-  return adopters.module
-}
-
-/**
- * The TypeScript the adopter's ts-morph carries (`@ts-morph/common`'s own `typescript.js`), loaded
- * without loading ts-morph, or its `@ts-morph/common` and the packages they depend on;
- * `undefined` where no ts-morph resolves from the working directory. A ts-morph whose TypeScript
- * cannot be found so is refused by name, never replaced by another TypeScript.
- */
-let carried: { t: LoadedTypescript | undefined } | undefined
-function tsMorphsOwnTypescript(): LoadedTypescript | undefined {
-  if (carried === undefined) {
-    const dir = adopterTsMorphDir()
-    if (dir === undefined) carried = { t: undefined }
-    else {
-      const common = commonOf(dir)
-      carried = { t: load(join(common, 'dist', 'typescript.js'), common, 'ts-morph') }
-    }
-  }
-  return carried.t
+export function adopterTsMorph(anchor: string = WORKING_DIRECTORY): unknown {
+  const found = adopterTsMorphAt(anchor)
+  return found === undefined
+    ? undefined
+    : createRequire(join(found.dir, 'package.json'))('ts-morph')
 }
 
 /** The folder of the `@ts-morph/common` the ts-morph in `dir` resolves; refused by name where it resolves none. */
@@ -206,7 +217,7 @@ function commonOf(dir: string): string {
   } catch (error) {
     if (!notFound(error)) throw error
     throw new TypescriptUnreadable(
-      `the ts-morph at ${dir} resolves no \`@ts-morph/common\`, whose TypeScript numbers its kinds: reinstall ts-morph`,
+      `the ts-morph at ${dir} resolves no \`@ts-morph/common\`, whose TypeScript numbers its kinds and flags. Fix: reinstall ts-morph`,
     )
   }
 }
@@ -214,7 +225,7 @@ function commonOf(dir: string): string {
 /**
  * The major and minor version of the TypeScript the ts-morph in `dir` carries, as its
  * `@ts-morph/common` was built with it (its manifest's `typescript`), read without loading anything;
- * `undefined` where the manifest does not say.
+ * `undefined` where the manifest does not say, and that TypeScript is then loaded to be compared.
  */
 function carriedVersion(dir: string): string | undefined {
   try {
@@ -232,58 +243,307 @@ function carriedVersion(dir: string): string | undefined {
 /**
  * The TypeScript a ts-morph project's program was made with (one `project()` made for a caller who
  * asked for it, or one the caller built by hand): the adopter's ts-morph's own, whose nodes and
- * program it reads; the project's own `typescript` (of `from`, else the working directory) where no
- * ts-morph of the adopter's resolves.
+ * program it reads; the project's own `typescript` (of `anchor`) where no ts-morph resolves.
  */
-export function tsMorphTypescript(from?: string): LoadedTypescript {
-  return tsMorphsOwnTypescript() ?? typescriptFor(from ?? join(LOADED_IN, 'package.json'))
+export function tsMorphTypescript(anchor: string = WORKING_DIRECTORY): LoadedTypescript {
+  return adopterTsMorphAt(anchor)?.typescript() ?? typescriptFor(anchor)
 }
 
 /**
- * The kind numbers `getKind()` answers, as a table of each name's number and each number's name: the
- * numbers of the TypeScript the adopter's own ts-morph carries where one resolves from the working
- * directory; else the working directory's project's `typescript`'s; else eess-ts's own. ts-morph is
- * never loaded for them: where the version its `@ts-morph/common` was built with has the major and
- * minor of the project's `typescript` (or eess-ts's own), that one's table is read, since a
- * TypeScript's kinds change only with its minor version; else ts-morph's own `typescript.js` alone.
- * A project `typescript` eess-ts cannot read numbers by eess-ts's own: the kinds' names are the
- * same, and only the checker needs that TypeScript. Read on the first view: resolving costs a
- * process that makes no view some 20 ms (finding 5161).
+ * The TypeScript whose numbers the adopter's ts-morph (resolved from `anchor`) writes an enum with,
+ * for a value `producer` wrote: `producer` itself where the ts-morph carries the same major and minor
+ * version (its TypeScript is then not loaded; the premise is that TypeScript renumbers an enum only
+ * in a minor or major release), else that ts-morph's own TypeScript; `undefined` where no ts-morph
+ * resolves, and the producer's numbers stand (bug 0734, ADR-025 clause 6).
  */
-let kindsTable: Record<string, number | string | undefined> | undefined
-export function viewKinds(): Record<string, number | string | undefined> {
-  kindsTable ??= (() => {
-    const local = readableHere()
-    const dir = adopterTsMorphDir()
-    if (dir === undefined) return kindTable(local.ts.SyntaxKind)
-    const version = carriedVersion(dir)
-    if (version !== undefined && version === local.ts.versionMajorMinor)
-      return kindTable(local.ts.SyntaxKind)
-    return kindTable((tsMorphsOwnTypescript() ?? local).ts.SyntaxKind)
-  })()
-  return kindsTable
+function numberingFor(anchor: string, producer: Ts): Ts | undefined {
+  const theirs = adopterTsMorphAt(anchor)
+  if (theirs === undefined) return undefined
+  if (theirs.carried !== undefined && theirs.carried === member(producer, 'versionMajorMinor'))
+    return producer
+  return theirs.typescript().ts
 }
 
-/** The working directory's project's `typescript`, or eess-ts's own where it has none or one eess-ts cannot read. */
-function readableHere(): LoadedTypescript {
-  try {
-    return typescriptFor(join(LOADED_IN, 'package.json'))
-  } catch (error) {
-    if (!(error instanceof TypescriptUnreadable)) throw error
-    return ownTypescript()
-  }
+/** An enum of a TypeScript module by its name, as a list of its names and numbers (no reverse entries). */
+function enumOf(ts: unknown, name: string): readonly (readonly [string, number])[] {
+  const e = member(ts, name)
+  return isRecord(e)
+    ? Object.entries(e).flatMap(([k, v]): (readonly [string, number])[] =>
+        typeof v === 'number' ? [[k, v]] : [],
+      )
+    : []
 }
 
 /** An enum of kinds (`SyntaxKind`) as the table it is at run time: each name's number, each number's name. */
-function kindTable(kinds: object): Record<string, number | string | undefined> {
-  return Object.fromEntries(
-    Object.entries(kinds).filter(
-      (e): e is [string, number | string] => typeof e[1] === 'number' || typeof e[1] === 'string',
-    ),
-  )
+function kindTable(kinds: unknown): Record<string, number | string | undefined> {
+  return isRecord(kinds)
+    ? Object.fromEntries(
+        Object.entries(kinds).filter(
+          (e): e is [string, number | string] =>
+            typeof e[1] === 'number' || typeof e[1] === 'string',
+        ),
+      )
+    : {}
+}
+
+/**
+ * The `SyntaxKind` of the `typescript` the project of `anchor` resolves, read from any package that has
+ * one (a `typescript` without the checker's API still numbers its kinds); eess-ts's own where the
+ * project resolves none; refused by name where the project's has no `SyntaxKind` (bug 0734, the audit's
+ * E1: never another TypeScript's numbers in silence).
+ */
+function projectKinds(anchor: string): { kinds: unknown; minor: unknown } {
+  const theirs = resolvedFrom(anchor)
+  if (theirs === undefined) {
+    const own = ownTypescript().ts
+    return { kinds: own.SyntaxKind, minor: own.versionMajorMinor }
+  }
+  const required: unknown = createRequire(theirs.entry)(theirs.entry)
+  const kinds = member(required, 'SyntaxKind')
+  if (!isRecord(kinds))
+    throw new TypescriptUnreadable(
+      `the \`typescript\` at ${theirs.dir} numbers no kinds (it has no \`SyntaxKind\`), and no ts-morph resolves from ${dirname(anchor)} to number them. Fix: install ts-morph in the project, or a \`typescript\` with TypeScript's JavaScript API`,
+    )
+  return { kinds, minor: member(required, 'versionMajorMinor') }
+}
+
+/**
+ * The kind numbers `getKind()` answers for views of the project of `anchor` (its tsconfig): the
+ * numbering of the TypeScript the adopter's ts-morph carries, where one resolves from there (ADR-025
+ * clause 6: "the `SyntaxKind` number the adopter imports"); else the project's `typescript`'s own;
+ * else eess-ts's own where the project resolves none. One resolver with the flags' (bug 0734). Kept per
+ * anchor's folder.
+ */
+const kindTables = new Map<string, Record<string, number | string | undefined>>()
+export function kindsAt(anchor: string): Record<string, number | string | undefined> {
+  const at = dirname(anchor)
+  let table = kindTables.get(at)
+  if (table === undefined) {
+    const theirs = adopterTsMorphAt(anchor)
+    if (theirs === undefined) table = kindTable(projectKinds(anchor).kinds)
+    else {
+      const project = theirs.carried === undefined ? undefined : projectKinds(anchor)
+      table =
+        project !== undefined && theirs.carried === project.minor
+          ? kindTable(project.kinds)
+          : kindTable(theirs.typescript().ts.SyntaxKind)
+    }
+    kindTables.set(at, table)
+  }
+  return table
+}
+
+/** The kind numbers of reads anchored at the working directory (no project named): {@link kindsAt}'s. */
+export function viewKinds(): Record<string, number | string | undefined> {
+  return kindsAt(WORKING_DIRECTORY)
+}
+
+/**
+ * The kind numbers of a caller's own ts-morph nodes (a project it built by hand, or one `_project`
+ * made): those of the TypeScript its ts-morph carries, which numbered them.
+ */
+const tsMorphKindTables = new Map<string, Record<string, number | string | undefined>>()
+export function tsMorphKinds(
+  anchor: string = WORKING_DIRECTORY,
+): Record<string, number | string | undefined> {
+  const at = dirname(anchor)
+  let table = tsMorphKindTables.get(at)
+  if (table === undefined) {
+    table = kindTable(tsMorphTypescript(anchor).ts.SyntaxKind)
+    tsMorphKindTables.set(at, table)
+  }
+  return table
 }
 
 /** TypeScript's scan of comment ranges, for the view: eess-ts's own, since the scan is the same in every version. */
 export function scanningTypescript(): Ts {
   return ownTypescript().ts
+}
+
+/** A comment's kind, numbered by eess-ts's own TypeScript (its scanner), as the view of `anchor` numbers kinds. */
+export function commentKind(kind: number, anchor: string): number {
+  const own = ownTypescript().ts
+  const name = enumOf(own, 'SyntaxKind').find(
+    ([k, v]) => v === kind && !/^(First|Last)/.test(k),
+  )?.[0]
+  const numbered = name === undefined ? undefined : kindsAt(anchor)[name]
+  if (typeof numbered !== 'number')
+    throw new TypescriptUnreadable(
+      `a comment's kind (${name ?? String(kind)}) has no number in the TypeScript the view numbers kinds by`,
+    )
+  return numbered
+}
+
+// ─── Flags and options ───────────────────────────────────────────────────────────────────────────
+
+/** What a translation refuses with: the caller's named error. */
+export type Refuse = (why: string) => never
+
+/** Who wrote a value: the checker's TypeScript, and the anchor the adopter's ts-morph resolves from. */
+export interface Producer {
+  readonly ts: Ts
+  readonly anchor: string
+}
+
+/** Whether `a` and `b` number every name of the enum `name` alike, kept per pair: no translation then. */
+const sameNumbers = new WeakMap<object, WeakMap<object, Map<string, boolean>>>()
+function numberedAlike(a: Ts, b: Ts, name: string): boolean {
+  let byB = sameNumbers.get(a)
+  if (byB === undefined) sameNumbers.set(a, (byB = new WeakMap<object, Map<string, boolean>>()))
+  let byName = byB.get(b)
+  if (byName === undefined) byB.set(b, (byName = new Map<string, boolean>()))
+  let alike = byName.get(name)
+  if (alike === undefined) {
+    const theirs = new Map(enumOf(b, name))
+    const ours = enumOf(a, name)
+    alike = ours.length === theirs.size && ours.every(([k, v]) => theirs.get(k) === v)
+    byName.set(name, alike)
+  }
+  return alike
+}
+
+/**
+ * Whether `v` is one bit (a flag of its own, not a combination). The sign bit (TypeScript 6's
+ * `TypeFlags.Reserved3`, `-2147483648`) is not counted as one, so a value holding it is refused as an
+ * unnamed bit: fail-closed.
+ */
+const oneBit = (v: number): boolean => v > 0 && (v & (v - 1)) === 0
+
+/** The remedy of a refused translation of the enum `name`. */
+function remedy(name: string, from: Ts, to: Ts): string {
+  const named =
+    name === 'TypeFlags' || name === 'ObjectFlags'
+      ? "the type's named checks (`type.isUnion()`, `type.isString()`, `type.isClass()`, …)"
+      : name === 'SymbolFlags'
+        ? "the symbol's named checks (`symbol.isAlias()`, …)"
+        : 'a named check'
+  return ` Fix: compare by name with ${named}, which never depend on numbering; or install a ts-morph whose TypeScript numbers ${name} as TypeScript ${from.version} does (yours carries ${to.version}).`
+}
+
+/**
+ * A flags value (`TypeFlags`, `ObjectFlags`, `SymbolFlags`, `TypeFormatFlags`) written in the
+ * numbering of `from`, rewritten in that of `to`, each set bit by its names. Refused by name, never
+ * dropped or guessed: a bit with no name in `from`; a bit none of whose names `to` has as one bit;
+ * a bit whose names (aliases) land on different bits in `to`; or a bit of `to` that two bits of
+ * `from` land on (the answer could not tell them apart).
+ */
+function flagsBetween(from: Ts, to: Ts, name: string, value: number, refuse: Refuse): number {
+  const byBit = new Map<number, string[]>()
+  for (const [k, v] of enumOf(from, name)) if (oneBit(v)) byBit.set(v, [...(byBit.get(v) ?? []), k])
+  const theirs = new Map(enumOf(to, name))
+  const sources = new Map<number, Set<number>>()
+  const target = new Map<number, number>()
+  for (const [bit, names] of byBit) {
+    const landed = new Set(
+      names.map((n) => theirs.get(n)).filter((v): v is number => v !== undefined && oneBit(v)),
+    )
+    if (landed.size > 1)
+      refuse(
+        `${name}.${names.join('/')} name one bit in TypeScript ${from.version} and different bits in TypeScript ${to.version}.` +
+          remedy(name, from, to),
+      )
+    const [only] = landed
+    if (only === undefined) continue
+    target.set(bit, only)
+    sources.set(only, new Set([...(sources.get(only) ?? []), bit]))
+  }
+  let out = 0
+  let covered = 0
+  for (const [bit, names] of byBit) {
+    if ((value & bit) === 0) continue
+    covered |= bit
+    const there = target.get(bit)
+    if (there === undefined)
+      refuse(
+        `${name}.${names.join('/')} of TypeScript ${from.version} has no counterpart in TypeScript ${to.version}, whose numbers your ts-morph uses.` +
+          remedy(name, from, to),
+      )
+    if ((sources.get(there)?.size ?? 0) > 1)
+      refuse(
+        `${name}.${names.join('/')} of TypeScript ${from.version} shares its bit in TypeScript ${to.version} with another flag, so the answer could not tell them apart.` +
+          remedy(name, from, to),
+      )
+    out |= there
+  }
+  if ((value & ~covered) !== 0)
+    refuse(
+      `a ${name} value of TypeScript ${from.version} holds a bit (${String(value & ~covered)}) that has no name there.` +
+        remedy(name, from, to),
+    )
+  return out
+}
+
+/**
+ * A flags value the checker answers (`TypeFlags` of `getFlags()`, `ObjectFlags`, `SymbolFlags`) in
+ * the numbering of the adopter's ts-morph (bug 0734, ADR-025 clause 6): as 1.0.2 answered it, whose
+ * checker was ts-morph's own TypeScript. Unchanged where no ts-morph resolves (the project's numbering
+ * stands), where it carries the checker's version, or where the two TypeScripts number the enum
+ * alike (one comparison per pair).
+ */
+export function flagsOut(p: Producer, name: string, value: number, refuse: Refuse): number {
+  const theirs = numberingFor(p.anchor, p.ts)
+  if (theirs === undefined || theirs === p.ts || numberedAlike(p.ts, theirs, name)) return value
+  return flagsBetween(p.ts, theirs, name, value, refuse)
+}
+
+/** A flags value the adopter passes in (`TypeFormatFlags`, `SymbolFlags`), rewritten in the checker's numbering. */
+export function flagsIn(p: Producer, name: string, value: number, refuse: Refuse): number {
+  const theirs = numberingFor(p.anchor, p.ts)
+  if (theirs === undefined || theirs === p.ts || numberedAlike(p.ts, theirs, name)) return value
+  return flagsBetween(theirs, p.ts, name, value, refuse)
+}
+
+/** The compiler options whose values TypeScript numbers (`target`, `module`, …), by its option table. */
+function enumOptions(ts: Ts): Map<string, Map<string, number>> {
+  const out = new Map<string, Map<string, number>>()
+  const declarations = member(ts, 'optionDeclarations')
+  if (!Array.isArray(declarations)) return out
+  for (const d of declarations) {
+    const name = member(d, 'name')
+    const type = member(d, 'type')
+    if (typeof name === 'string' && type instanceof Map) {
+      const values = new Map<string, number>()
+      for (const [k, v] of type)
+        if (typeof k === 'string' && typeof v === 'number') values.set(k, v)
+      out.set(name, values)
+    }
+  }
+  return out
+}
+
+/**
+ * A program's compiler options in the numbering of the adopter's ts-morph (bug 0734): each option
+ * TypeScript numbers (`target`, `module`, `moduleResolution`, `jsx`, …) rewritten by the value's name
+ * in TypeScript's option table. A value with no counterpart is refused by name when that option is
+ * read, and only then: the other options stay readable. Unchanged where no ts-morph resolves, or where
+ * it carries the checker's version.
+ */
+export function optionsOut<T extends object>(p: Producer, options: T, refuse: Refuse): T {
+  const theirs = numberingFor(p.anchor, p.ts)
+  if (theirs === undefined || theirs === p.ts) return options
+  const ours = enumOptions(p.ts)
+  const there = enumOptions(theirs)
+  const out: Record<string, unknown> = Object.fromEntries(Object.entries(options))
+  for (const [key, values] of ours) {
+    const value = out[key]
+    if (typeof value !== 'number') continue
+    const named = [...values].find(([, v]) => v === value)?.[0]
+    const translated = named === undefined ? undefined : there.get(key)?.get(named)
+    if (translated !== undefined) {
+      out[key] = translated
+      continue
+    }
+    const why =
+      `the option ${key} (${named ?? String(value)}) of TypeScript ${p.ts.version} has no counterpart in TypeScript ${theirs.version}, whose numbers your ts-morph uses.` +
+      ` Fix: compare the option by its name in the tsconfig, or install a ts-morph whose TypeScript knows ${named ?? 'it'}.`
+    Object.defineProperty(out, key, { enumerable: true, get: () => refuse(why) })
+  }
+  return answerAs(options, out)
+}
+
+/** `out` as the type of `options`, which it copies with translated values (ADR-005: an overload, no cast). */
+function answerAs<T>(options: T, out: object): T
+function answerAs(options: unknown, out: object): unknown {
+  void options
+  return out
 }

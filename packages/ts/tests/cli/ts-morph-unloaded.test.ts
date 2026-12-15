@@ -18,11 +18,32 @@ import { SyntaxKind } from 'ts-morph'
 
 const BIN = path.resolve(import.meta.dirname, '../../dist/cli/bin.js')
 const tmpDirs: string[] = []
+/**
+ * Whether the installed ts-morph carries a TypeScript of another minor than eess-ts's own (ts-morph
+ * 28 carries 6.0): eess-ts then loads that TypeScript alone, `@ts-morph/common`'s `typescript.js`, to
+ * number kinds as the adopter's ts-morph does (bug 0734), never ts-morph or `minimatch`.
+ */
+const CARRIES_ANOTHER_MINOR = ((): boolean => {
+  const require = createRequire(import.meta.url)
+  const common: unknown = createRequire(require.resolve('ts-morph'))(
+    '@ts-morph/common/package.json',
+  )
+  const pinned = String(
+    Reflect.get(Object(Reflect.get(Object(common), 'devDependencies')), 'typescript'),
+  )
+  const own: unknown = require('typescript/package.json')
+  return (
+    /^\D*(\d+\.\d+)\./.exec(pinned)?.[1] !==
+    /^(\d+\.\d+)\./.exec(String(Reflect.get(Object(own), 'version')))?.[1]
+  )
+})()
+
 const TS_MORPH = path.dirname(createRequire(import.meta.url).resolve('ts-morph/package.json'))
 
 const PRELOAD =
   "process.on('exit', () => { const ks = Object.keys(require.cache).filter((k) => !k.endsWith('/package.json')); require('node:fs').writeFileSync(process.env.LOADED_OUT, " +
-  'JSON.stringify({ tsMorph: ks.some((k) => /\\/(ts-morph|@ts-morph)\\//.test(k)), ' +
+  'JSON.stringify({ tsMorph: ks.some((k) => /\\/ts-morph\\/|\\/@ts-morph\\/common\\/dist\\/ts-morph-common/.test(k)), ' +
+  "carried: ks.some((k) => k.includes('/@ts-morph/common/dist/typescript.js')), " +
   "minimatch: ks.some((k) => k.includes('/node_modules/minimatch/')), " +
   "typescript: ks.some((k) => k.includes('/node_modules/typescript/')) })) })\n"
 
@@ -77,7 +98,7 @@ describe('ts-morph is never loaded, and TypeScript on its first use (finding 615
     )
     expect(checked(dir)).toEqual({
       status: 0,
-      loaded: { tsMorph: false, minimatch: false, typescript: false },
+      loaded: { tsMorph: false, carried: false, minimatch: false, typescript: false },
     })
   })
 
@@ -89,7 +110,7 @@ describe('ts-morph is never loaded, and TypeScript on its first use (finding 615
     )
     expect(checked(dir)).toEqual({
       status: 0,
-      loaded: { tsMorph: false, minimatch: false, typescript: true },
+      loaded: { tsMorph: false, carried: false, minimatch: false, typescript: true },
     })
   })
 
@@ -102,7 +123,12 @@ describe('ts-morph is never loaded, and TypeScript on its first use (finding 615
     )
     expect(checked(dir)).toEqual({
       status: 0,
-      loaded: { tsMorph: false, minimatch: false, typescript: true },
+      loaded: {
+        tsMorph: false,
+        carried: CARRIES_ANOTHER_MINOR,
+        minimatch: false,
+        typescript: true,
+      },
     })
   })
 })

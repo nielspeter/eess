@@ -38,7 +38,7 @@ classes(p)
 
 The node types are ts-morph's, and ts-morph is a peer dependency of eess-ts, which npm installs for
 you. If your rule files import from `ts-morph` (its types, `SyntaxKind`, `Node`), declare it in your
-own devDependencies (`npm install --save-dev ts-morph@^27.0.2`), as pnpm's isolated layout and Yarn
+own devDependencies (`npm install --save-dev ts-morph`, 27 or 28), as pnpm's isolated layout and Yarn
 PnP require.
 
 Your function receives eess's view of each node, typed as ts-morph's (`ClassDeclaration` here). The
@@ -46,6 +46,13 @@ native engine reads the project, and the view answers ts-morph's methods from th
 read (`getType()`, `getSymbol()`, `getBaseClass()`, `getReturnType()`) is answered by TypeScript's
 own checker. A method the view does not answer fails the rule with an error naming it, even when
 your function catches the error: it is never guessed.
+
+Every number the view gives you or takes from you (a node's `getKind()`, a type's or symbol's
+`getFlags()`, a compiler option) is in the numbering of the ts-morph your project installed, so
+compare it with the enums you import from `ts-morph`, not from `typescript`, while the answers
+themselves come from your project's own TypeScript. A value your ts-morph's TypeScript has no name
+for is refused by name rather than guessed. Prefer the named checks, `type.isUnion()`,
+`type.isString()`, `Node.isClassDeclaration()` and the rest: they never depend on numbering at all.
 
 ### Parameterized Predicates
 

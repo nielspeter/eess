@@ -16,7 +16,14 @@
  * ({@link Views.release}), so identity (`a.getParent() === b.getParent()`) holds within a call.
  */
 import type * as tsMorph from 'ts-morph'
-import { scanningTypescript, viewKinds } from './native-typescript.js'
+import {
+  commentKind,
+  kindsAt,
+  scanningTypescript,
+  TypescriptUnreadable,
+  viewKinds,
+  WORKING_DIRECTORY,
+} from './native-typescript.js'
 import { KINDS, NODE, PROTOS } from './ts-morph-shape.js'
 import type { ts } from 'ts-morph'
 import type { Checker, SymbolView, TypeView } from './native-checker.js'
@@ -28,18 +35,44 @@ import {
   ArgumentOutOfRangeError,
 } from './native-read.js'
 
-/** The kind numbers `getKind()` answers (`native-typescript.ts`): as the adopter's code compares them. */
-const kinds = viewKinds
-const kindNamed = (kind: number): string => {
-  const name = kinds()[kind]
+/** A kind table (`native-typescript.ts`'s `kindsAt`): each name's number, each number's name. */
+type KindTable = Record<string, number | string | undefined>
+
+/** A kind number's name in `table`, or the number where it names none. */
+const kindNamed = (table: KindTable, kind: number): string => {
+  const name = table[kind]
   return typeof name === 'string' ? name : String(kind)
 }
 
-/** A kind's name as ts-morph's `getKindName()` gives it: the enum's name for it that is no `First…`/`Last…` alias. */
+/**
+ * A kind number's name as ts-morph's `getKindName()` gives it (no `First…`/`Last…` alias), in the
+ * numbering of reads that name no project (the working directory's: a matcher the adopter wrote).
+ */
 export function kindNameOf(kind: number): string | undefined {
-  for (const [name, value] of Object.entries(kinds()))
+  for (const [name, value] of Object.entries(viewKinds()))
     if (value === kind && !/^(First|Last)/.test(name)) return name
   return undefined
+}
+
+/**
+ * The anchor the adopter's ts-morph is resolved from for views of a call's project (bug 0734): its
+ * tsconfig (a workspace's first, in codepoint order); the working directory for a project built by
+ * hand or none.
+ */
+function anchorOf(p: ProjectData): string {
+  if (p === undefined || p === null || 'held' in p) return WORKING_DIRECTORY
+  if ('tsconfig' in p) return p.tsconfig
+  return [...p.tsconfigs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[0] ?? WORKING_DIRECTORY
+}
+
+/** The kind numbers of views anchored at `anchor`; one that cannot be numbered is refused by name. */
+function kindsFor(anchor: string): KindTable {
+  try {
+    return kindsAt(anchor)
+  } catch (error) {
+    if (error instanceof TypescriptUnreadable) throw new EessViewError(error.message)
+    throw error
+  }
 }
 
 /** How many refusals were thrown in this process: a call that made one is declined, caught or not. */
@@ -222,9 +255,9 @@ const CLASS_MEMBERS = new Set([
   'ClassStaticBlockDeclaration',
 ])
 
-/** The first node kind and the first JSDoc kind of the kinds `getKind()` answers. */
-const nodeKindFirst = (): number => Number(kinds()['FirstNode'])
-const jsdocKindFirst = (): number => Number(kinds()['FirstJSDocNode'])
+/** The first node kind and the first JSDoc kind of a kind table. */
+const nodeKindFirst = (t: KindTable): number => Number(t['FirstNode'])
+const jsdocKindFirst = (t: KindTable): number => Number(t['FirstJSDocNode'])
 
 class FileView {
   readonly nodes: (NodeView | undefined)[]
@@ -235,6 +268,8 @@ class FileView {
   private subtreeEnd: Int32Array | undefined
   private inJsDoc: Uint8Array | undefined
   readonly kindNumber: number[]
+  /** The kind numbers of this file's views: those of the adopter's ts-morph of the call's project. */
+  readonly kinds: KindTable
   /** Whether a node object was made in the callback in progress. */
   private touched = false
   /** The nodes by their span, `start` then `end`, then walk order: what {@link at} searches. */
@@ -253,8 +288,9 @@ class FileView {
   ) {
     this.data = sharedHeld(data)
     this.nodes = new Array<NodeView | undefined>(data.k.length)
+    this.kinds = kindsFor(anchorOf(owner?.project))
     this.kindNumber = data.kinds.map((name) => {
-      const n = kinds()[name]
+      const n = this.kinds[name]
       if (typeof n !== 'number')
         throw new EessViewError(`the view names a kind this TypeScript does not have: ${name}`)
       return n
@@ -590,9 +626,14 @@ class CommentRangeView {
   getWidth(): number {
     return this.#range.end - this.#range.pos
   }
-  /** ts-morph's `CommentRange.getKind()`, over the view's file. */
+  /** ts-morph's `CommentRange.getKind()`, over the view's file: numbered as the view numbers kinds. */
   getKind(): number {
-    return this.#range.kind
+    try {
+      return commentKind(this.#range.kind, anchorOf(this.#file.owner?.project))
+    } catch (error) {
+      if (error instanceof TypescriptUnreadable) throw new EessViewError(error.message)
+      throw error
+    }
   }
   /** ts-morph's `CommentRange.getText()`, over the view's file. */
   getText(): string {
@@ -683,7 +724,7 @@ export class NodeCore {
   asKindOrThrow(kind: number): this {
     if (this.getKind() !== kind)
       throw new InvalidOperationError(
-        `Expected the node to be of kind ${kindNamed(kind)}, but it was ${this.getKindName()}.`,
+        `Expected the node to be of kind ${kindNamed(this._file.kinds, kind)}, but it was ${this.getKindName()}.`,
       )
     return this
   }
@@ -1102,7 +1143,9 @@ class NodeTree extends NodeImports {
     // ts-morph searches a node kind by `forEachChild`, which skips JSDoc; a token or JSDoc kind by
     // `getChildren()` (`useParseTreeSearchForKind`).
     const parse =
-      kind >= nodeKindFirst() && kind < jsdocKindFirst() && this.getKindName() !== 'SyntaxList'
+      kind >= nodeKindFirst(f.kinds) &&
+      kind < jsdocKindFirst(f.kinds) &&
+      this.getKindName() !== 'SyntaxList'
     const out: NodeView[] = []
     for (let j = this._i + 1; j < f.end(this._i); j++) {
       if (f.kind(j) !== kind) continue
@@ -1129,7 +1172,7 @@ class NodeTree extends NodeImports {
   }
   /** ts-morph's `Node.getChildrenOfKind()`, as the native view answers it. */
   getChildrenOfKind(kind: number): NodeView[] {
-    if (kind >= nodeKindFirst() && kind < jsdocKindFirst())
+    if (kind >= nodeKindFirst(this._file.kinds) && kind < jsdocKindFirst(this._file.kinds))
       this.refuse(
         'getChildrenOfKind',
         'a node kind is searched by forEachChild, which the native view does not read yet',
@@ -1500,7 +1543,9 @@ class NodeParts extends NodeStatements {
   getInitializerIfKindOrThrow(kind: number): NodeView {
     const i = this.getInitializerIfKind(kind)
     if (i === undefined)
-      throw new InvalidOperationError(`Expected to find an initializer of kind ${kindNamed(kind)}.`)
+      throw new InvalidOperationError(
+        `Expected to find an initializer of kind ${kindNamed(this._file.kinds, kind)}.`,
+      )
     return i
   }
 }
@@ -2686,6 +2731,8 @@ interface CheckerMakers {
   workspace: (tsconfigs: readonly string[], views: Views, ownProgram: boolean) => Checker
   held: (name: string, views: Views, project: object) => Checker
   options: (tsconfigs: readonly string[]) => ts.CompilerOptions
+  /** A checker's program's options, written in the numbering of the adopter's ts-morph (bug 0734). */
+  programOptions: (c: Checker) => ts.CompilerOptions
 }
 
 /**
@@ -2791,7 +2838,7 @@ function projectViewOf(
     /** ts-morph's `Project.getCompilerOptions()`: the options its program was made with. */
     getCompilerOptions: () =>
       tsconfigs === undefined
-        ? ofChecker().program.getCompilerOptions()
+        ? checkers().programOptions(ofChecker())
         : checkers().options(tsconfigs),
     /**
      * ts-morph's `Project.getSourceFiles()`: the project's files, each as its view (finding 4791);

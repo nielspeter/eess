@@ -6,20 +6,44 @@ import os from 'node:os'
 import path from 'node:path'
 
 /**
- * Bug 0734: the view is ts-morph-shaped, so a type's flags are answered in the numbering of the
- * TypeScript the adopter's own ts-morph carries, as 1.0.2 answered them (its checker was ts-morph's
- * TypeScript); since bug 0725 the checker is the project's own TypeScript, whose numbers may differ.
- * These drive the BUILT command line over a project on eess-ts's own TypeScript (5.9) with a
- * stand-in ts-morph whose TypeScript numbers `TypeFlags` as TypeScript 6.0.2 does (its table below,
- * read from typescript@6.0.2, where 64 of 71 values differ from 5.9's): the stand-in is eess-ts's
- * own TypeScript under that table, so only the numbering differs. Its TypeScript writes a marker
- * when loaded, so a run that never needs it shows it was never read.
+ * Bug 0734, ADR-025 clause 6 as amended: every enum value that crosses the view is written in the
+ * numbering of the TypeScript the adopter's own ts-morph carries, as 1.0.2 wrote it (its checker was
+ * ts-morph's TypeScript); the project's own TypeScript decides what a type is (bug 0725). These drive
+ * the BUILT command line over a project on eess-ts's own TypeScript (5.9) with a stand-in ts-morph
+ * whose TypeScript numbers its enums otherwise: `TypeFlags` as TypeScript 6.0.2 does (its table below,
+ * read from typescript@6.0.2, where 64 of 71 values differ from 5.9's), and `ObjectFlags`,
+ * `SymbolFlags` and `TypeFormatFlags` with their bits mirrored. The stand-in is eess-ts's own
+ * TypeScript under those tables, so only the numbering differs; it writes a marker when loaded, so a
+ * run that never needs it shows it was never read.
  */
 
 const PKG = path.resolve(import.meta.dirname, '../..')
 const BIN = path.join(PKG, 'dist', 'cli', 'bin.js')
 const OWN = createRequire(path.join(PKG, 'package.json')).resolve('typescript')
 const tmpDirs: string[] = []
+
+type Table = Record<string, number>
+
+/** TypeScript's own enum `name` (eess-ts's 5.9), as the checker numbers it. */
+function own(name: string): Table {
+  const ts: unknown = createRequire(path.join(PKG, 'package.json'))('typescript')
+  const e: unknown = typeof ts === 'object' && ts !== null ? Reflect.get(ts, name) : undefined
+  return Object.fromEntries(
+    Object.entries(typeof e === 'object' && e !== null ? e : {}).filter(
+      (x): x is [string, number] => typeof x[1] === 'number',
+    ),
+  )
+}
+
+/** `table` with its bits mirrored (bit `i` of 0..30 to bit `30 - i`), combinations recombined. */
+function mirrored(table: Table): Table {
+  const mirror = (v: number): number => {
+    let out = 0
+    for (let i = 0; i <= 30; i++) if ((v & (1 << i)) !== 0) out |= 1 << (30 - i)
+    return v < 0 ? v : out
+  }
+  return Object.fromEntries(Object.entries(table).map(([k, v]) => [k, mirror(v)]))
+}
 
 /** TypeScript 6.0.2's `TypeFlags`, as `require('typescript').TypeFlags` of that release holds them. */
 const TS6_TYPE_FLAGS: Record<string, number> = {
@@ -98,42 +122,43 @@ const TS6_TYPE_FLAGS: Record<string, number> = {
 }
 
 const RULES = `import { project, classes, defineCondition, createViolation } from '@nielspeter/eess-ts'
-import { TypeFlags } from 'ts-morph'
+import { TypeFlags, ObjectFlags, SymbolFlags, TypeFormatFlags } from 'ts-morph'
 
-const p = project('tsconfig.json')
+const p = project(PROJECT)
 
-const unions = defineCondition('reads type flags', (cs, ctx) =>
-  cs.flatMap((c) =>
-    c.getProperties().map((x) =>
+const reads = defineCondition('reads numbered answers', (cs, ctx) =>
+  cs.flatMap((c) => [
+    ...c.getProperties().map((x) =>
       createViolation(x, x.getName() + ' union=' + String((x.getType().getFlags() & TypeFlags.Union) !== 0), ctx),
     ),
-  ),
+    createViolation(
+      c,
+      c.getName() +
+        ' class=' + String((c.getType().getObjectFlags() & ObjectFlags.Class) !== 0) +
+        ' symbol=' + String(c.getSymbol()?.hasFlags(SymbolFlags.Class)) +
+        ' flags=' + String(((c.getSymbol()?.getFlags() ?? 0) & SymbolFlags.Class) !== 0) +
+        ' text=' + c.getType().getText(undefined, TypeFormatFlags.UseFullyQualifiedType).replace(/import[(]"[^"]*"[)]/, 'import(…)'),
+      ctx,
+    ),
+  ]),
 )
 
-export default [classes(p).should().satisfy(unions).rule({ id: 'demo/flags' })]
+export default [classes(p).should().satisfy(reads).rule({ id: 'demo/numbered' })]
 `
 
+const SOURCE = 'export class A {\n  u: string | number = 1\n  s = ""\n}\n'
+
 /**
- * A project with a stand-in ts-morph whose TypeScript reports `version` and numbers `TypeFlags` by
- * `flags`; its `package.json` names the TypeScript it was built with as ts-morph's does.
+ * A stand-in ts-morph in `modules`: its TypeScript reports `version`, numbers the enums of `tables`
+ * by them (the rest as eess-ts's own), and writes `marker` when loaded; its `package.json` names the
+ * TypeScript it was built with, as ts-morph's does.
  */
-function project(version: string, flags: Record<string, number>): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eess-type-flags-'))
-  tmpDirs.push(dir)
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', type: 'module' }))
-  fs.writeFileSync(
-    path.join(dir, 'tsconfig.json'),
-    JSON.stringify({ compilerOptions: { module: 'nodenext', strict: true }, include: ['src'] }),
-  )
-  fs.mkdirSync(path.join(dir, 'src'))
-  fs.writeFileSync(
-    path.join(dir, 'src', 'a.ts'),
-    'export class A {\n  u: string | number = 1\n  s = ""\n}\n',
-  )
-  fs.writeFileSync(path.join(dir, 'arch.rules.ts'), RULES)
-  const modules = path.join(dir, 'node_modules')
-  fs.mkdirSync(path.join(modules, '@nielspeter'), { recursive: true })
-  fs.symlinkSync(PKG, path.join(modules, '@nielspeter', 'eess-ts'))
+function standIn(
+  modules: string,
+  version: string,
+  tables: Record<string, Table>,
+  marker: string,
+): void {
   const minor = version.split('.').slice(0, 2).join('.')
   const common = path.join(modules, '@ts-morph', 'common')
   fs.mkdirSync(path.join(common, 'dist'), { recursive: true })
@@ -146,40 +171,91 @@ function project(version: string, flags: Record<string, number>): string {
       devDependencies: { typescript: version },
     }),
   )
-  const table = JSON.stringify(
-    Object.fromEntries([
-      ...Object.entries(flags),
-      ...Object.entries(flags).map(([k, v]) => [String(v), k]),
-    ]),
-  )
+  const withReverse = (t: Table): string =>
+    JSON.stringify(
+      Object.fromEntries([
+        ...Object.entries(t),
+        ...Object.entries(t).map(([k, v]) => [String(v), k]),
+      ]),
+    )
+  const overrides = Object.entries(tables).map(([name, t]) => `${name}: ${withReverse(t)}`)
   fs.writeFileSync(
     path.join(common, 'dist', 'typescript.js'),
-    `require('node:fs').writeFileSync(${JSON.stringify(path.join(dir, 'ts-morph-typescript-loaded'))}, '')\n` +
-      `module.exports = { ...require(${JSON.stringify(OWN)}), version: ${JSON.stringify(version)}, versionMajorMinor: ${JSON.stringify(minor)}, TypeFlags: ${table} }\n`,
+    `require('node:fs').writeFileSync(${JSON.stringify(marker)}, '')\n` +
+      `module.exports = { ...require(${JSON.stringify(OWN)}), version: ${JSON.stringify(version)}, versionMajorMinor: ${JSON.stringify(minor)}, ${overrides.join(', ')} }\n`,
   )
   fs.writeFileSync(
     path.join(common, 'dist', 'ts-morph-common.js'),
     "module.exports = { ts: require('./typescript.js') }\n",
   )
   const tsMorph = path.join(modules, 'ts-morph')
-  fs.mkdirSync(tsMorph)
+  fs.mkdirSync(tsMorph, { recursive: true })
   fs.writeFileSync(
     path.join(tsMorph, 'package.json'),
     JSON.stringify({ name: 'ts-morph', version: '0.0.0-eess-0734', main: 'index.cjs' }),
   )
-  // The adopter's TypeFlags, as its ts-morph exports them: the table, not ts-morph's TypeScript.
-  fs.writeFileSync(path.join(tsMorph, 'index.cjs'), `exports.TypeFlags = ${table}\n`)
+  // The adopter's enums, as its ts-morph exports them: the tables, eess-ts's own where none differs.
+  const exported = ['TypeFlags', 'ObjectFlags', 'SymbolFlags', 'TypeFormatFlags'].map(
+    (name) => `exports.${name} = ${withReverse(tables[name] ?? own(name))}`,
+  )
+  fs.writeFileSync(path.join(tsMorph, 'index.cjs'), `${exported.join('\n')}\n`)
+}
+
+/**
+ * A project with a stand-in ts-morph (see {@link standIn}). `at`: the folder of the project, its rule
+ * file and its ts-morph under the root the command runs in; the root gets a ts-morph of `root`'s
+ * tables where given (a monorepo whose root and package carry different ts-morphs).
+ */
+function project(
+  version: string,
+  tables: Record<string, Table>,
+  options: {
+    source?: string
+    at?: string
+    root?: { version: string; tables: Record<string, Table> }
+  } = {},
+): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eess-type-flags-'))
+  tmpDirs.push(dir)
+  const at = path.join(dir, options.at ?? '')
+  fs.mkdirSync(path.join(at, 'src'), { recursive: true })
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', type: 'module' }))
+  if (options.at !== undefined)
+    fs.writeFileSync(
+      path.join(at, 'package.json'),
+      JSON.stringify({ name: 'demo-x', type: 'module' }),
+    )
+  fs.writeFileSync(
+    path.join(at, 'tsconfig.json'),
+    JSON.stringify({ compilerOptions: { module: 'nodenext', strict: true }, include: ['src'] }),
+  )
+  fs.writeFileSync(path.join(at, 'src', 'a.ts'), options.source ?? SOURCE)
+  const project = options.at === undefined ? "'tsconfig.json'" : `'${options.at}/tsconfig.json'`
+  fs.writeFileSync(path.join(at, 'arch.rules.ts'), RULES.replace('PROJECT', project))
+  fs.mkdirSync(path.join(dir, 'node_modules', '@nielspeter'), { recursive: true })
+  fs.symlinkSync(PKG, path.join(dir, 'node_modules', '@nielspeter', 'eess-ts'))
+  standIn(
+    path.join(at, 'node_modules'),
+    version,
+    tables,
+    path.join(dir, 'ts-morph-typescript-loaded'),
+  )
+  if (options.root !== undefined)
+    standIn(
+      path.join(dir, 'node_modules'),
+      options.root.version,
+      options.root.tables,
+      path.join(dir, 'root-ts-morph-typescript-loaded'),
+    )
   return dir
 }
 
-/** The check's messages, its stderr and exit, and whether the stand-in ts-morph's TypeScript was loaded. */
-function checked(dir: string): {
-  messages: string[]
-  stderr: string
-  status: number | null
-  loaded: boolean
-} {
-  const r = spawnSync(process.execPath, [BIN, 'check', 'arch.rules.ts', '--format', 'json'], {
+/** The check's messages, sorted, its output and exit, and whether the stand-in ts-morph's TypeScript was loaded. */
+function checked(
+  dir: string,
+  rules = 'arch.rules.ts',
+): { messages: string[]; said: string; status: number | null; loaded: boolean } {
+  const r = spawnSync(process.execPath, [BIN, 'check', rules, '--format', 'json'], {
     cwd: dir,
     encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1' },
@@ -200,54 +276,86 @@ function checked(dir: string): {
       )
       .sort()
   } catch (error) {
-    void error // deliberate: a run that writes no report is read by its stderr and exit
+    void error // deliberate: a run that writes no report is read by its output and exit
   }
   return {
     messages,
-    stderr: r.stderr,
+    said: r.stdout + r.stderr,
     status: r.status,
     loaded: fs.existsSync(path.join(dir, 'ts-morph-typescript-loaded')),
   }
 }
 
-/** TypeScript's own `TypeFlags` (eess-ts's 5.9), as the checker numbers them. */
-function ownTypeFlags(): Record<string, number> {
-  const ts: unknown = createRequire(path.join(PKG, 'package.json'))('typescript')
-  const flags = typeof ts === 'object' && ts !== null && 'TypeFlags' in ts ? ts.TypeFlags : {}
-  return Object.fromEntries(
-    Object.entries(typeof flags === 'object' && flags !== null ? flags : {}).filter(
-      (e): e is [string, number] => typeof e[1] === 'number',
-    ),
-  )
+const RIGHT = [
+  'A class=true symbol=true flags=true text=import(…).A',
+  's union=false',
+  'u union=true',
+]
+
+/** Every enum the view writes, numbered otherwise than TypeScript 5.9: the stand-in's tables. */
+const OTHERWISE: Record<string, Table> = {
+  TypeFlags: TS6_TYPE_FLAGS,
+  ObjectFlags: mirrored(own('ObjectFlags')),
+  SymbolFlags: mirrored(own('SymbolFlags')),
+  TypeFormatFlags: mirrored(own('TypeFormatFlags')),
 }
 
 afterEach(() => {
   for (const d of tmpDirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
 })
 
-describe("a type's flags are answered in the adopter's ts-morph's numbering (bug 0734)", () => {
+describe("the view's numbers are the adopter ts-morph's (bug 0734)", () => {
   it('a union is a union by the TypeFlags of a ts-morph whose TypeScript numbers them otherwise', () => {
-    expect(TS6_TYPE_FLAGS['Union']).not.toBe(ownTypeFlags()['Union'])
-    const r = checked(project('6.0.2', TS6_TYPE_FLAGS))
-    expect(r.messages).toEqual(['s union=false', 'u union=true'])
+    expect(TS6_TYPE_FLAGS['Union']).not.toBe(own('TypeFlags')['Union'])
+    const r = checked(project('6.0.2', OTHERWISE))
+    expect(r.messages).toEqual(RIGHT)
     expect(r.loaded).toBe(true)
   })
 
   it('a ts-morph of the same TypeScript version answers unchanged, its TypeScript never loaded', () => {
-    const r = checked(project('5.9.3', ownTypeFlags()))
-    expect(r.messages).toEqual(['s union=false', 'u union=true'])
-    expect(r.loaded).toBe(false)
+    const r = checked(project('5.9.3', OTHERWISE))
+    expect(r.messages).not.toEqual(RIGHT)
+    const same = checked(project('5.9.3', {}))
+    expect(same.messages).toEqual(RIGHT)
+    expect(same.loaded).toBe(false)
   })
 
   it('a flag with no counterpart in the numbering of the adopter ts-morph is refused by name', () => {
     const lacking = Object.fromEntries(
       Object.entries(TS6_TYPE_FLAGS).filter(([k]) => k !== 'Union'),
     )
-    const r = checked(project('6.0.2', lacking))
+    const r = checked(project('6.0.2', { ...OTHERWISE, TypeFlags: lacking }))
     expect(r.status).not.toBe(0)
     expect(r.messages).not.toContain('u union=false')
-    expect(r.stderr + r.messages.join('\n')).toMatch(
-      /TypeFlags\.Union of TypeScript 5\.9\.3 has no counterpart/,
+    expect(r.said).toMatch(/TypeFlags\.Union of TypeScript 5\.9\.3 has no counterpart/)
+    expect(r.said).toMatch(/Fix: compare by name with the type's named checks/)
+  })
+
+  it('aliases that one TypeScript puts on one bit and the other on two are refused by name', () => {
+    const split = { ...TS6_TYPE_FLAGS, IncludesMissingType: 1 }
+    const r = checked(
+      project(
+        '6.0.2',
+        { ...OTHERWISE, TypeFlags: split },
+        {
+          source: 'export class B<T> {\n  t!: T\n}\n',
+        },
+      ),
     )
+    expect(r.status).not.toBe(0)
+    expect(r.said).toMatch(
+      /TypeFlags\.TypeParameter\/IncludesMissingType name one bit in TypeScript 5\.9\.3 and different bits/,
+    )
+  })
+
+  it("the adopter's ts-morph is the project's, not the working directory's", () => {
+    // The command runs at a monorepo's root, whose ts-morph numbers as 5.9 does; the package's own
+    // ts-morph, which its rule file imports, numbers as 6.0.2 does.
+    const dir = project('6.0.2', OTHERWISE, {
+      at: 'packages/x',
+      root: { version: '5.9.3', tables: {} },
+    })
+    const r = checked(dir, 'packages/x/arch.rules.ts')
+    expect(r.messages).toEqual(RIGHT)
   })
 })
