@@ -121,8 +121,13 @@ differ from the read within two seconds of a change ([spike 0726](../../spikes/0
 - **Each request inside a call back checks its link's kept read again,** and so does each batch of
   views outside a rule.
 - **The files the engine sends no view of** are not tied to a read: [bug 0729](../0729-a-file-the-engine-sends-no-view-of-is-handed-from-before-it-changed.md).
-- **The eess-seam run that failed once in seven** while the first build was measured was not seen in
-  the four runs since (2026-12-14).
+- **The eess-seam run that failed once in seven** while the first build was measured: four green runs
+  since were no evidence (they happen 54% of the time at that rate; the no-hacks audit). Its likely
+  cause: `a_handle_keeps_sixteen_projects_judged_round_and_round` asserts the process-wide registry's
+  read numbers of 16 projects, and a test beside it in the seam's one test program lists
+  `PROJECTS_AT_MOST + 4` projects, so run in parallel it can evict them (the registry keeps 32 lists).
+  The test now runs alone in its process, `native/crates/eess-seam/tests/registry_reads.rs`, as
+  `parse_count.rs` does; a listing error stops it rather than reading as read number 0 (2026-12-15).
 
 ## Verification
 

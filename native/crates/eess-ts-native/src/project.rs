@@ -1496,7 +1496,7 @@ pub(crate) fn held_through_cache<Fs: oxc_resolver::FileSystem + 'static>(
     let raw = |file: &str, edge: &ModuleEdge| {
         #[expect(
             clippy::disallowed_methods,
-            reason = "a project the host holds is read from its texts, not the disk's"
+            reason = "judgement time, outside any project's read: the held project's file system answers from its texts, and from the disk for a project over the disk"
         )]
         crate::judging::resolve_imported_in(
             resolver,
@@ -1522,7 +1522,7 @@ pub(crate) fn held_through_cache<Fs: oxc_resolver::FileSystem + 'static>(
         takes: &|specifier, found| {
             #[expect(
                 clippy::disallowed_methods,
-                reason = "a project the host holds is read from its texts, not the disk's"
+                reason = "judgement time, outside any project's read: whether a package's file is a module is read from the disk, kept by the file's stamp (bug 0721)"
             )]
             let door = crate::disk::plain();
             takes_answer(takes_js, specifier, found, door)

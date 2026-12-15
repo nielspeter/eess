@@ -111,69 +111,6 @@ fn one_handle_shared_by_two_threads_answers_each_as_alone() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-/// A handle keeps the projects a suite judges its rules over in turn (finding 4541): sixteen
-/// projects judged one after another, and again, are each read once while they stay as they were. A
-/// file added to the first meanwhile is seen by the second round, which reads that project again and
-/// no other (bug 0720; before it, a link that held a project saw no change to it, finding 4379). At
-/// eight, the earliest-read went first and each was read again.
-#[test]
-fn a_handle_keeps_sixteen_projects_judged_round_and_round() {
-    let dir = scratch("round");
-    let projects: Vec<std::path::PathBuf> = (0..16)
-        .map(|i| {
-            let project = dir.join(format!("p{i}"));
-            ts_project(&project, 1, true);
-            std::fs::canonicalize(&project).unwrap()
-        })
-        .collect();
-    let rules: Vec<String> = projects
-        .iter()
-        .map(|project| {
-            request(
-                "eess-ts",
-                "rule",
-                Some(project),
-                json!({ "id": "t/strict", "plan": strict_plan() }),
-            )
-            .to_string()
-        })
-        .collect();
-    let reads = || -> Vec<u64> {
-        projects
-            .iter()
-            .map(|p| {
-                let tsconfig = p.join("tsconfig.json").to_string_lossy().into_owned();
-                // The number of the read the project is shared from now: one number, one read.
-                eess_ts_native::loading::listed(vec![tsconfig], false).map_or(0, |list| list.read)
-            })
-            .collect()
-    };
-    // A read of files changed less than two seconds before is never kept.
-    std::thread::sleep(std::time::Duration::from_millis(2100));
-    let engine = Engine::new();
-    let first = answers(&engine, &rules);
-    let read_once = reads();
-    std::fs::write(dir.join("p0/src/added.ts"), "export const added = 1\n").unwrap();
-    let again = answers(&engine, &rules);
-    let read_again = reads();
-    assert_eq!(again[1..], first[1..], "every other project as it was");
-    assert_ne!(again[0], first[0], "the changed project read again");
-    assert_eq!(
-        blank(&eess_seam::judge(&rules[0])),
-        again[0],
-        "as a fresh read sees the added file"
-    );
-    // The changed project is read again (more than once while its new file is under two seconds
-    // old: a read of it is not kept until then); no other is.
-    assert!(read_again[0] > read_once[0], "{read_again:?}");
-    assert_eq!(
-        read_again[1..],
-        read_once[1..],
-        "only the changed project read again"
-    );
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
 #[test]
 fn a_handle_past_its_bound_judges_the_projects_it_dropped_as_before() {
     let dir = scratch("bound");
