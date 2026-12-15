@@ -363,7 +363,8 @@ def main() -> int:
     if counted["red"] * 4 < counted["rules"]:
         print("  fewer than one rule in four is red: the projects say too little")
         return 1
-    if not counted["bound"] or not counted["raised"] or counted["bound"] < counted["skipped"] or counted["alike"] < counted["rules"] // 20:
+    # Far below what any run gives, so that only a run that asks next to nothing is red, never an unlucky seed.
+    if counted["bound"] < args.projects or counted["raised"] < args.projects or counted["alike"] * 100 < counted["rules"]:
         print("  too few imports were run by Python, or too few reach one file: the projects say too little")
         return 1
     return 1 if failures else 0

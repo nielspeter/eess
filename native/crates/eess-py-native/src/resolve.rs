@@ -632,17 +632,40 @@ impl Resolver {
         };
         match found {
             Found::NotFound if stdlib() => Found::Stdlib,
-            // What importlib's own finders do not find, another may.
-            Found::NotFound if !environment.meta_path_finders.is_empty() => Found::Declined {
-                reason: Decline::MetaPathFinder,
-                by: environment.meta_path_finders.join(", "),
-            },
-            Found::NotFound if !environment.pth_import_lines.is_empty() => Found::Declined {
-                reason: Decline::PthImport,
-                by: environment.pth_import_lines.join("; "),
-            },
+            Found::NotFound => self.unless_served(),
             found => found,
         }
+    }
+
+    /// What the absolute module `name` is where the folders found for it are no module: nothing, or declined
+    /// where a package over it, or another finder, may have one elsewhere.
+    pub(crate) fn absent(&self, name: &str) -> Found {
+        let parent = name.rsplit_once('.').map(|(parent, _)| parent);
+        let found = parent.map_or(Found::NotFound, |parent| {
+            self.unless_assigned(Found::NotFound, parent, Order::default())
+        });
+        match found {
+            Found::NotFound => self.unless_served(),
+            found => found,
+        }
+    }
+
+    /// What importlib's own finders do not find, unless another finder may.
+    fn unless_served(&self) -> Found {
+        let environment = &self.environment;
+        if !environment.meta_path_finders.is_empty() {
+            return Found::Declined {
+                reason: Decline::MetaPathFinder,
+                by: environment.meta_path_finders.join(", "),
+            };
+        }
+        if !environment.pth_import_lines.is_empty() {
+            return Found::Declined {
+                reason: Decline::PthImport,
+                by: environment.pth_import_lines.join("; "),
+            };
+        }
+        Found::NotFound
     }
 
     /// Keeps what decides `name` among the roots, for [`Resolver::turned_on`].

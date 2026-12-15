@@ -15534,6 +15534,83 @@
    }
   },
   {
+   "name": "a folder with no Python, under a package that adds to its path, for a module forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stands"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/own.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "wide.notes"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stands/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stands/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "an installed `wide/notes.py` would be found by the path `wide` adds, so nobody can say that the name is wrong",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target modulesNamed('wide.notes') names a module is not known",
+       "sets its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a package that takes an installed one's path, third parties forbidden",
    "plan": {
     "chain": [

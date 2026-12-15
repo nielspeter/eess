@@ -797,6 +797,11 @@ class Project:
         source = beside(pathlib.Path(place["file"]), self.environment["extension_suffixes"])
         return self.facts_by_file.get(str(source) if source else place["file"]) if ours else None
 
+    def source_path(self, module: dict) -> str:
+        """The file a module's source is read from: the one beside it for an extension."""
+        path = pathlib.Path(self.place(module["path"], False)["file"])
+        return str(beside(path, self.environment["extension_suffixes"]) or path)
+
     def written_in(self, package: dict, row: dict, reading: "Reading") -> dict:
         """What an import written in a module is found as, the module the one it was itself found as."""
         module, *submodule = inside_names(package["module"], package["path"], row) or [None]
@@ -2113,7 +2118,10 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                 holds_none = answer["found"] in ("builtin", "frozen", "stdlib") or (
                     # `*` of a plain module names the module alone: what raises is a name its `__all__` lists and it lacks.
                     answer["found"] == "file" and not answer["package"] and row["name"] is not None
-                    and (row["name"] == "*" or project.bound(answer, row["name"], reading, (None, row["line"])) == UNKNOWN))
+                    # And a name bound by a statement that may not run is read as bound, which is a limit the plan states.
+                    and (row["name"] == "*" or project.bound(answer, row["name"], reading, (None, row["line"])) == UNKNOWN
+                         or project.source_of(answer) is not None and not always_binds(project.source_path(answer), row["name"])
+                         and project.bound(answer, row["name"], reading, (None, row["line"])) == YES))
                 # A module that takes itself from its package, which has not bound it yet, imports no other.
                 itself = row["name"] == "*" and any(own in thing.get("names", ()) for thing in named["others"])
                 if not open_ and not holds_none and not itself:
@@ -2137,7 +2145,7 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                 fixture_file = path and pathlib.Path(path).is_relative_to(fixture)
                 if (fixture_file and os.path.realpath(path) not in files) or name not in known and answer["found"] != "stdlib":
                     wrong.append(f"{at}: Python binds {name} (`{path}`), and it is read as {things}")
-            if named["alone"] and not under:
+            if named["alone"] and not under and not open_:
                 wrong.append(f"{at}: Python binds no submodule, and it is read as one alone: {things}")
     if wrong:
         raise SystemExit(f"{len(wrong)} imports Python runs otherwise than the evaluator reads them:\n" + "\n".join(wrong))

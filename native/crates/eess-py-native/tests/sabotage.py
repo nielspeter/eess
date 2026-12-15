@@ -153,8 +153,8 @@ ROWS = [
     ("a relative from-import names its module", RESOLVE, '(ImportKind::From, Some(name)) => format!("{module}.{name}"),', '(ImportKind::From, Some(_)) => module.to_owned(),'),
     ("two relative origins not declined", RESOLVE, '            _ => resolution.declined = Some("imported-twice"),', '            _ => {}'),
     # Declines (task 27): what the host's data cannot answer, by name.
-    ("another finder ignored", RESOLVE, "            Found::NotFound if !environment.meta_path_finders.is_empty() => Found::Declined {", "            Found::NotFound if false => Found::Declined {"),
-    ("a `.pth` import ignored", RESOLVE, "            Found::NotFound if !environment.pth_import_lines.is_empty() => Found::Declined {", "            Found::NotFound if false => Found::Declined {"),
+    ('another finder ignored', RESOLVE, '        if !environment.meta_path_finders.is_empty() {', '        if false && !environment.meta_path_finders.is_empty() {'),
+    ('a `.pth` import ignored', RESOLVE, '        if !environment.pth_import_lines.is_empty() {', '        if false && !environment.pth_import_lines.is_empty() {'),
     ("a path-assigning package searched", RESOLVE, "            } => self.assigns_path_at(&path),\n            _ => false,\n        };\n        over", "            } => false && self.assigns_path_at(&path),\n            _ => false,\n        };\n        over"),
     ("a declined submodule dropped", RESOLVE, "                    | Found::Declined { .. }\n", "\n"),
     ("a namespace declared unseen", RESOLVE, 'source.contains("__path__") || source.contains("declare_namespace")', 'source.contains("__path__")'),
@@ -441,6 +441,7 @@ ROWS = [
     ('imports: a name an installed package may bind allowed as its own', IMPORTS, 'if named == Answer::Yes && !self.allows_each(rivals) {', 'if false && !self.allows_each(rivals) {'),
     ('names: what another may be found before leaves a filter decided', NAMED, 'if module.replaced.is_some() || !module.rivals.is_empty() => {', 'if module.replaced.is_some() && false => {'),
     ('targets: a folder with no Python is a module', MODULES, '        if !self.is_empty(&found) {\n            return found;', '        if true {\n            return found;'),
+    ('targets: a folder with no Python dead where a package over it sets its path', MODULES, '.unwrap_or_else(|| self.resolver.absent(name))', '.unwrap_or(Found::NotFound)'),
     ('targets: a folder with no Python under one root hides the module under another', MODULES, '            .find(|found| !self.is_empty(found))', '            .find(|_| false)'),
     ("roots: a submodule's own question not asked", RESOLVE, '                    self.ask(&full);\n', ''),
     ('project: what Python compiled and left is Python', PROJECT, 'inside.extend((name != "__pycache__").then_some(at));', 'inside.push(at);'),

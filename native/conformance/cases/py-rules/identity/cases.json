@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "f9a1d708de4ba86f8341d0028c79ccf7721958d02d1ea2ddb1c8331d3f535301",
-  "fixture": "d9f30c722e3b087c93860d3f6faa47888a4b4946d39a2572864c109bd6831146"
+  "rules.json": "171cba3c23351b05b8a369486fed39b0110c08bb5350a56af8f5b98a933ff1bb",
+  "fixture": "d05bf063e8cda6b09802aaebbe0bceabff518f215bda1b2180500f2742827b1d"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -238,6 +238,7 @@
   "a name a package that adds to its path binds, and a module an installed one holds: tried",
   "a name a package that adds to its path binds, and a module an installed one holds: typed",
   "a name a package that adds to its path binds, and a module an installed one holds: always",
+  "a folder with no Python, under a package that adds to its path, for a module forbidden",
   "a package that takes an installed one's path, third parties forbidden",
   "a package that takes an installed one's path, that one forbidden",
   "decorated with what a package that takes another's path gives",
@@ -7241,6 +7242,34 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a folder with no Python, under a package that adds to its path, for a module forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/own.py' should not import modules named 'wide.notes'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/own.py' should not import modules named 'wide.notes'",
+       "line": 0,
+       "message": "whether the target modulesNamed('wide.notes') names a module is not known: no folder holds `wide.notes`, and the package `wide` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names, or declare it with .expectMissing('wide.notes')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -14965,6 +14994,34 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a folder with no Python, under a package that adds to its path, for a module forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/own.py' should not import modules named 'wide.notes'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/own.py' should not import modules named 'wide.notes'",
+       "line": 0,
+       "message": "whether the target modulesNamed('wide.notes') names a module is not known: no folder holds `wide.notes`, and the package `wide` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names, or declare it with .expectMissing('wide.notes')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
@@ -22707,6 +22764,34 @@
       }
      ]
     },
+    "a folder with no Python, under a package that adds to its path, for a module forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/own.py' should not import modules named 'wide.notes'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/own.py' should not import modules named 'wide.notes'",
+       "line": 0,
+       "message": "whether the target modulesNamed('wide.notes') names a module is not known: no folder holds `wide.notes`, and the package `wide` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names, or declare it with .expectMissing('wide.notes')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
     "a package that takes an installed one's path, third parties forbidden": {
      "examined": 1,
      "sourceEmpty": false,
@@ -30425,6 +30510,34 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a folder with no Python, under a package that adds to its path, for a module forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/own.py' should not import modules named 'wide.notes'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/importers/own.py' should not import modules named 'wide.notes'",
+       "line": 0,
+       "message": "whether the target modulesNamed('wide.notes') names a module is not known: no folder holds `wide.notes`, and the package `wide` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names, or declare it with .expectMissing('wide.notes')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",

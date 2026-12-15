@@ -792,7 +792,7 @@ impl<'p> Modules<'p> {
         let mut others = self.resolver.found_in_any(name).into_iter();
         others
             .find(|found| !self.is_empty(found))
-            .unwrap_or(Found::NotFound)
+            .unwrap_or_else(|| self.resolver.absent(name))
     }
 
     /// Whether a name nothing holds, whose first part is `first`, is certainly none of the modules `names`

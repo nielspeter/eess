@@ -1536,7 +1536,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         `scriptDirs` does not name, and so does the installed copy of a project whose source folder is a package itself, for
         a file outside that folder (`src/__init__.py`, imported from `tests/`): only the roots are tried in other orders, never the interpreter's path. A folder of the
         project with an installed package's name, the package not installed, is the project's (`docker/entry.py`), as
-        Python reads it there. What an installed package does with its own `__path__` is not read. A target inside an
+        Python reads it there. What an installed package does with its own `__path__` is not read. A name a
+        module binds only under an `if` or a `try` is read as bound, but where a package sets its `__path__`. A target inside an
         installed package is read for the names it holds, and one of its folders that cannot be read, or lies behind a link, is
         not said. A module that puts a folder on `sys.path` itself, and an import of a misspelt module of the
         standard library (its by name, [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 4), are read as if nothing were wrong. A module's `for` or `with` that binds the name of a submodule its `__init__` imports
@@ -1583,9 +1584,10 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
 
         **The random comparison** makes four roots, packages that set their path, builds beside sources and
         `os.path`; compares causes and advice too; asks the law of one file, by importlib's answers; and is red
-        where too little was run. It found five faults more: an extension read as source, a name declined
-        in one order and found in another, a package further up that sets its path, the folder above, and one of the
-        evaluator's own. The set `identity` has 255 rules now, 45 more verdicts are written by hand, and 365 sabotage rows
+        where too little was run. It found seven faults of the engine's more: an extension read as source, a name declined in
+        one order and found in another, a package further up that sets its path, the folder that is no package under one that
+        adds to its path, a submodule looked up without its order being asked of, a folder with no Python under one root
+        hiding the module under another, and such a folder called dead where a package over it adds to its path. The set `identity` has 256 rules now, 46 more verdicts are written by hand, and 366 sabotage rows
         hold it all.
 
         **For task 38, first:** what an import depends on becomes a method of `Named`, so a cycle reads the
