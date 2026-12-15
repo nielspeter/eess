@@ -12,6 +12,9 @@
 // `tagIsLanguage` is the family's one comparison of a fence's language tag (ADR-019): eess-crossvalidate's
 // Mermaid bindings call it rather than comparing `.lang` themselves.
 
+// The engine's call, registered where `native-collect.ts` loads: these functions ask it, and a caller
+// that imports this subpath alone loads nothing else (bug 0715, bug 0711's class).
+import './native-collect.js'
 export { proseText, unclosedFences } from './model/prose.js'
 export { tagIsLanguage } from './native-functions.js'
 // Bug 0666: what the process-wide parse memo has done, and the sentence a gate prints when a corpus
