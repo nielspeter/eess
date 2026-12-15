@@ -160,7 +160,7 @@ ROWS = [
     ("rule: a stub package not a package", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', 'if folder.join("__init__.py").is_file() {'),
     ("rule: a folder the rule names left out by its marker", PROJECT, "        if self.is_named(relative) || self.on_the_way(relative) {\n            return None;\n        }\n        let own", "        if false {\n            return None;\n        }\n        let own"),
     ("rule: what lies beside the way walked", PROJECT, "        if let Some(reason) = named.passed_through(&root_path.join(parent), parent) {", "        if let Some(reason) = named.passed_through(&root_path.join(parent), parent).filter(|_| false) {"),
-    ("rule: a named folder behind a link judged", PROJECT, "        if let Some((path, why)) = blocked {", "        if let Some((path, why)) = blocked.filter(|_| false) {"),
+    ("rule: a named folder behind a link judged", PROJECT, "            if let Some((path, why)) = blocked {", "            if let Some((path, why)) = blocked.filter(|_| false) {"),
     ("rule: a link to a package read as a folder", PROJECT, '    if target.join("__init__.py").is_file() || target.join("__init__.pyi").is_file() {\n        "a symbolic link to a package', '    if false {\n        "a symbolic link to a package'),
     ("rule: a left-out count passes links over", PROJECT, '    walk_marked("", &dir, &dir, &|_, _| None)\n        .files\n        .iter()', '    eess_kernel::file_walk::walk_files("", &dir, &dir, &|_| false)\n        .iter()'),
     ("rule: doNotResideIn read as resideIn", PLAN, '            if matched != (*name == "resideIn") {', "            if !matched {"),

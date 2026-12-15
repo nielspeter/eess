@@ -3,7 +3,7 @@
 //! it has none. The interpreter's data (ADR-026) is not here: the request carries it beside the plan.
 use std::path::Path;
 
-use eess_kernel::file_walk::{NotWalked, walk_marked};
+use eess_kernel::file_walk::{NotWalked, Walked, walk_marked};
 use eess_kernel::glob::Glob;
 use serde::Serialize;
 use serde_json::Value;
@@ -261,6 +261,31 @@ impl Named {
         leave_out(folder, relative)
     }
 
+    /// A folder the rule names is walked, or the rule is refused by name: never only disclosed.
+    fn reached(&self, walked: &Walked, project_root: &str) -> Result<(), String> {
+        for name in &self.0 {
+            let blocked = walked.not_walked.iter().find(|(path, why)| {
+                !matches!(why, NotWalked::Unreadable(_))
+                    && (name == path || name.starts_with(&format!("{path}/")))
+            });
+            if let Some((path, why)) = blocked {
+                let what = match why {
+                    NotWalked::FolderLink => {
+                        "a symbolic link to a folder, which the walk does not follow"
+                    }
+                    NotWalked::BrokenLink => "a symbolic link to nothing",
+                    NotWalked::LeftOut(_) | NotWalked::Unreadable(_) => "left out",
+                };
+                return Err(format!(
+                    "`{}` is a folder the rule names (a root or a scriptDirs entry), and the walk cannot enter it: `{}` is {what}; name the folder it links to",
+                    from_cwd(project_root, name),
+                    from_cwd(project_root, path),
+                ));
+            }
+        }
+        Ok(())
+    }
+
     /// How the walk decides on a folder: a named folder and each folder on the way to one are
     /// walked; what lies in a folder passed through is left out by its marker; anything else by
     /// its own.
@@ -308,27 +333,7 @@ pub fn load(
     let walked = walk_marked("", &root, &root, &|folder, relative| {
         named.decide(folder, relative)
     });
-    // A folder the rule names is walked, or the rule is refused by name: never only disclosed.
-    for name in &named.0 {
-        let blocked = walked.not_walked.iter().find(|(path, why)| {
-            !matches!(why, NotWalked::Unreadable(_))
-                && (name == path || name.starts_with(&format!("{path}/")))
-        });
-        if let Some((path, why)) = blocked {
-            let what = match why {
-                NotWalked::FolderLink => {
-                    "a symbolic link to a folder, which the walk does not follow"
-                }
-                NotWalked::BrokenLink => "a symbolic link to nothing",
-                NotWalked::LeftOut(_) | NotWalked::Unreadable(_) => "left out",
-            };
-            return Err(format!(
-                "`{}` is a folder the rule names (a root or a scriptDirs entry), and the walk cannot enter it: `{}` is {what}; name the folder it links to",
-                from_cwd(&call.root, name),
-                from_cwd(&call.root, path),
-            ));
-        }
-    }
+    named.reached(&walked, &call.root)?;
     let mut project = Project::default();
     for (path, why) in walked.not_walked {
         match why {
