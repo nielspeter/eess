@@ -4,7 +4,7 @@
 
 **Accepted** (March 2026)
 
-**Superseded by** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) (Accepted 2026-12-09): syntax is read by the native engines' own parsers and a type read goes to TypeScript's own checker; ts-morph stays a dependency of eess-ts only to hand a caller its own nodes. Each clause below is superseded at the stage named in its "What this replaces"; until the cutover release ts-morph is the frozen engine's, and the Enforcement rows below stand until then.
+**Superseded by** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) (Accepted 2026-12-09): syntax is read by the native engines' own parsers and a type read goes to TypeScript's own checker; ts-morph stayed a dependency of eess-ts only to hand a caller its own nodes until [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) was amended on 2026-12-15 ([bug 0732](../work/bugs/fixed/0732-eess-ts-installs-ts-morph-for-its-types.md)): it is a peer dependency of eess-ts, for the types its public API shares with the adopter's code, and never loaded to judge. Each clause below is superseded at the stage named in its "What this replaces"; until the cutover release ts-morph is the frozen engine's, and the Enforcement rows below stand until then.
 
 ## Context
 

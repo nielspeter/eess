@@ -29,7 +29,4 @@ ts-morph bundles (5.9.2). What you may notice:
   code asks for a ts-morph project (`project()._project`), or for a file the engine builds no view of
   (its nodes are ts-morph's own); where none resolves, that is refused, and the remedy is to add
   `ts-morph` to your devDependencies.
-- **ts-morph is still installed with eess-ts**, so `npm audit` still reports the advisories it brings
-  (`ts-morph` → `@ts-morph/common` → `minimatch`); they are no longer on any path eess-ts runs unless
-  you ask for a ts-morph project. If your rule files import from `ts-morph` (`SyntaxKind`, `Node`, its
-  types), add it to your own devDependencies now: eess-ts may stop installing it.
+- **ts-morph is a peer dependency now**: see the changeset of bug 0732 in this release.

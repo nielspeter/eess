@@ -36,8 +36,8 @@ classes(p)
   .check()
 ```
 
-If your rule files import from `ts-morph` (its types, `SyntaxKind`, `Node`), add it to your own
-devDependencies (`npm install --save-dev ts-morph`): eess-ts installs it today, and may stop.
+The node types are ts-morph's, and ts-morph is a peer dependency of eess-ts (npm 7+ and pnpm 8+
+install it for you), so your rule files can import its types, `SyntaxKind` or `Node` from `ts-morph`.
 
 Your function receives eess's view of each node, typed as ts-morph's (`ClassDeclaration` here). The
 native engine reads the project, and the view answers ts-morph's methods from that reading; a type

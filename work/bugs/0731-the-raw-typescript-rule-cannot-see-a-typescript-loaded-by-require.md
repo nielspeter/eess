@@ -5,13 +5,13 @@
 - **State:** Draft — confirmed against the source on `fix/0725-eess-ts-without-ts-morph`; no red test.
 - **Severity:** High — a `gated` row whose rule cannot fail on the code it guards.
 - **Origin:** self-found · the architecture review of
-  [bug 0725](./0725-eess-ts-loads-and-installs-ts-morph-its-checker-does-not-need.md)
+  [bug 0725](./fixed/0725-eess-ts-loads-and-installs-ts-morph-its-checker-does-not-need.md)
 - **Reported:** 2026-12-14
 
 ## Symptom
 
 `eess/adr002-no-raw-typescript` (`arch.rules.ts`) is `notImportFrom('**/node_modules/typescript/**')`
-over `packages/*/src`. [Bug 0725](./0725-eess-ts-loads-and-installs-ts-morph-its-checker-does-not-need.md)
+over `packages/*/src`. [Bug 0725](./fixed/0725-eess-ts-loads-and-installs-ts-morph-its-checker-does-not-need.md)
 loads `typescript` in `packages/ts/src/native-typescript.ts` with `createRequire(from).resolve('typescript')`
 and `createRequire(entry)(entry)`, which no import edge shows, and `check:arch` stays green.
 [ADR-002](../../adr/002-ts-morph-ast-engine.md)'s Enforcement row ("All AST/type work via ts-morph,

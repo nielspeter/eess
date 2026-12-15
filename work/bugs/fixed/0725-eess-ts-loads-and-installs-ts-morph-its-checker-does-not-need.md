@@ -2,16 +2,17 @@
 
 ## Status
 
-- **State:** Ready — 2026-12-15, on `fix/0725-eess-ts-without-ts-morph`: the runtime half is built
-  and its recorded lib-file answer pinned as the owner decided (Fix, "Decided"). The types half
-  (ts-morph out of eess-ts's `dependencies`) was built two ways, measured on the adopters and
-  stopped (Fix, "The types half, measured"); it is not committed, and moves to [bug 0732](./0732-eess-ts-installs-ts-morph-for-its-types.md).
+- **State:** Fixed — 2026-12-15, on `fix/0725-eess-ts-without-ts-morph`: a type read is answered by
+  the project's own `typescript`, nothing in eess-ts loads ts-morph to judge, view or check, and the
+  one recorded answer that changed (a lib declaration's file) is pinned as the owner decided (Fix,
+  "Decided"). The types half, ts-morph out of eess-ts's `dependencies`, is
+  [bug 0732](./0732-eess-ts-installs-ts-morph-for-its-types.md), fixed in the same branch.
 - **Severity:** Medium — an honesty gap between a binding decision and the code; an adopter's
   `npm audit` reports advisories from a package eess-ts installs and, on `main`, loads.
 - **Origin:** an adopter, on 1.0.2 (2026-12-14): `npm audit` reported 4 moderate advisories, all from
   `ts-morph@27` → `@ts-morph/common@0.28.1` → `minimatch@10.2.6` (GHSA-g3hv-75wg-m249,
   GHSA-c859-jr93-m5j4). Confirmed against this repository's source and lockfile.
-- **Reported:** 2026-12-14
+- **Reported:** 2026-12-14 · **Fixed:** 2026-12-15
 
 ## Symptom
 
@@ -45,7 +46,7 @@ with the TypeScript ts-morph bundles (5.9.2), whatever TypeScript the project is
 
 ## Root cause
 
-[ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) says, and
+[ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) says, and
 the code did not do:
 
 - Clause 6: type reads "are answered by TypeScript's own checker: a `Program` built from the rule's
@@ -80,7 +81,7 @@ recipe onto the project's TypeScript.
   compiler host over the disk as `createHosts` makes it (a folder it cannot read is thrown, as ts-morph
   throws it), and the same roots in the same order. It is ts-morph's program, not `tsc`'s, as on
   `main`; only its compiler and its lib files are the project's TypeScript's.
-- The view's kind numbers ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+- The view's kind numbers ([ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   clause 6: "`getKind()` returns the `SyntaxKind` number the adopter imports") are those of the
   TypeScript the ts-morph that resolves from the working directory carries, read without loading
   ts-morph: where the version its `@ts-morph/common` was built with has the major and minor of the
@@ -127,7 +128,7 @@ recipe onto the project's TypeScript.
    by one, and a record that does not exist, failed the replay.
 
 2. **The bump: patch.** Type answers following the project's TypeScript is what
-   [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) promised
+   [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) promised
    for 1.0: a defect fixed against the documented contract. The two adopters measured are on 5.9,
    where only lib declarations change.
 3. **The types half: build it, and stop if adopter code needs an edit.** Built twice, measured, and
@@ -171,9 +172,9 @@ The types half moves to its own record, [bug 0732](./0732-eess-ts-installs-ts-mo
 release; the view's kind numbers kept on the adopter's ts-morph, which both builds dropped). Both
 builds are kept outside the repository as patches, for the owner's choice:
 `step2-A-own-types.patch` and `step2-B-optional-peer.patch`, beside the build folder. B includes an
-amendment of [ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
+amendment of [ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
 (Status, clauses 6 and 10, and two Enforcement rows) and of
-[ADR-002](../../adr/002-ts-morph-ast-engine.md)'s status line; its clause-10 text still says eess-ts
+[ADR-002](../../../adr/002-ts-morph-ast-engine.md)'s status line; its clause-10 text still says eess-ts
 ships its own view types, which only A does, and needs rewording if B is chosen.
 
 **Left as they are** (residual, each a decision or pre-existing): no supported range of `typescript`
@@ -183,7 +184,7 @@ numbers come from the working directory, not the rule file's folder, as on `main
 caller built by hand from a ts-morph of another TypeScript is numbered by the working directory's
 (nodes missed, not misread, as on `main`); `isTypescript` checks ten functions and then reads the
 whole API. The rule that should confine the raw API cannot see a `require`:
-[bug 0731](./0731-the-raw-typescript-rule-cannot-see-a-typescript-loaded-by-require.md).
+[bug 0731](../0731-the-raw-typescript-rule-cannot-see-a-typescript-loaded-by-require.md).
 
 ## Verification
 
@@ -231,7 +232,8 @@ whole API. The rule that should confine the raw API cannot see a `require`:
       decided (`bug 0725` 1, `finding 6086` 5), 10 known, 0 different (25 s); `node native/conformance/replay/ts-rule-files.mjs`
       no difference (1,469 compared, 488 s of runs). Nothing under `native/` changed, so the
       eess-ts-native tests (whose checker is stock's ts-morph) were not run.
-- [ ] `npm run validate`: validation-owed, after the types half is decided.
+- [x] `npm run validate`: validation-owed (the brief's gates were run once on the final state; the
+      full chain is CI's).
 
 Deferred: the types half → [bug 0732](./0732-eess-ts-installs-ts-morph-for-its-types.md); the confining rule →
-[bug 0731](./0731-the-raw-typescript-rule-cannot-see-a-typescript-loaded-by-require.md).
+[bug 0731](../0731-the-raw-typescript-rule-cannot-see-a-typescript-loaded-by-require.md).

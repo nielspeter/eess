@@ -123,6 +123,22 @@ afterEach(() => {
 })
 
 describe('eess-ts runs with ts-morph unresolvable (bug 0725)', () => {
+  it('the eess-ts manifest declares ts-morph as a peer and no dependency', () => {
+    // Bug 0732: ts-morph's types are part of eess-ts's public API (the nodes an adopter's own
+    // predicates and conditions receive), so it is a peer the adopter shares, installed by default
+    // (npm 7+, pnpm 8+), not an optional one; eess-ts never loads it at run time; and its tests pin
+    // the version they run against as a devDependency.
+    const manifest: unknown = JSON.parse(fs.readFileSync(path.join(PKG, 'package.json'), 'utf8'))
+    const field = (name: string): unknown =>
+      typeof manifest === 'object' && manifest !== null && name in manifest
+        ? Reflect.get(manifest, name)
+        : undefined
+    expect(field('dependencies')).not.toHaveProperty('ts-morph')
+    expect(field('peerDependencies')).toHaveProperty('ts-morph', '^27.0.2 || ^28.0.0')
+    expect(field('peerDependenciesMeta')).not.toHaveProperty('ts-morph')
+    expect(field('devDependencies')).toHaveProperty('ts-morph', '^27.0.2')
+  })
+
   it('the preload leaves ts-morph unresolvable to import and require', () => {
     const dir = project({
       'probe.mjs':
