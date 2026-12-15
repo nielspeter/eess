@@ -1,6 +1,6 @@
 import { ArchConfigError } from '@nielspeter/eess'
 import type { Project, SourceFile, CompilerOptions } from 'ts-morph'
-import { adopterTsMorph } from '../native-typescript.js'
+import { adopterTsMorph, madeByTsMorphAt, tsMorphAnchorFor } from '../native-typescript.js'
 import path from 'node:path'
 import {
   nativeCalled,
@@ -144,21 +144,25 @@ const ownTsMorph = new Map<string, { make: () => Project; made: () => Project | 
  * eess-ts depends on none (bug 0725); refused by name where none resolves.
  */
 function tsMorphProject(tsconfig: string): Project {
-  const tsMorph = adopterTsMorph()
+  // The ts-morph the project resolves, as its views' kinds and its checker's numbering do (bug 0734);
+  // the working directory's where it resolves none.
+  const anchor = tsMorphAnchorFor(tsconfig)
+  const tsMorph = adopterTsMorph(anchor)
   const Made = member(tsMorph, 'Project')
   if (typeof Made !== 'function')
     throw new ArchConfigError(
       'project',
       `a ts-morph project of ${tsconfig} was asked for (\`_project\`, or a file the native engine builds no view of, ` +
-        `whose nodes are ts-morph's own), and no ts-morph resolves from ${process.cwd()}: eess-ts makes it with the ` +
+        `whose nodes are ts-morph's own), and no ts-morph resolves from ${path.dirname(tsconfig)} or ${process.cwd()}: eess-ts makes it with the ` +
         "ts-morph your project resolves. Fix: add `ts-morph` to your project's devDependencies.",
     )
   const made: unknown = Reflect.construct(Made, [{ tsConfigFilePath: tsconfig }])
   if (!isTsMorphProject(made))
     throw new ArchConfigError(
       'project',
-      `the ts-morph that resolves from ${process.cwd()} made no project of ${tsconfig}`,
+      `the ts-morph that resolves from ${path.dirname(anchor)} made no project of ${tsconfig}`,
     )
+  madeByTsMorphAt(made, anchor)
   return made
 }
 

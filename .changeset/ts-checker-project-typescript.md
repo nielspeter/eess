@@ -22,7 +22,10 @@ ts-morph bundles (5.9.2). What you may notice:
   that path (`getFilePath().startsWith('/node_modules/typescript/lib')`) matches nothing now: use
   `getSourceFile().isDeclarationFile()` and the file's name (`lib.es5.d.ts`).
 - **A `typescript` eess-ts cannot read** (one without TypeScript's JavaScript compiler API) refuses each
-  rule that reads a type, by name, with the remedy; a rule that reads only nodes still runs.
+  rule that reads a type, by name, with the remedy; a rule that reads only nodes still runs where your
+  ts-morph or that `typescript` numbers the kinds. With neither (TypeScript 7's package, which exports
+  only its version, and no ts-morph installed) it is refused by name: add `ts-morph` to your
+  devDependencies.
 - **ts-morph is no longer loaded** to judge, to scan comments or to check types. ts-morph itself is
   loaded only when your code asks for a ts-morph project (`project()._project`), or for a file the
   engine builds no view of (its nodes are ts-morph's own); where none resolves, that is refused, and
@@ -32,7 +35,10 @@ ts-morph bundles (5.9.2). What you may notice:
   a comment's kind and the program's numbered compiler options, and the flags you pass to
   `hasFlags()` and `getText()`. Nothing to edit: keep comparing with the enums you import from
   `ts-morph`. The ts-morph is the one your rule's project resolves (in a monorepo, the package's, not
-  the root's), and where it carries your project's TypeScript version nothing is translated. A value
+  the root's), and where it carries your project's TypeScript version nothing is translated. A
+  project made for `project()._project` is made by that ts-morph too. If your packages install
+  different ts-morph versions, keep each package's rule file in the package: a root rule file over
+  such a package is answered in the package's numbering, and nothing refuses it yet (bug 0736). A value
   your ts-morph's TypeScript has no name for (a TypeScript 6 project's `target: es2025` with ts-morph 27) is refused by name with the remedy; the named checks (`type.isUnion()`, `Node.isClassDeclaration()`)
   never depend on numbering.
 - **ts-morph is a peer dependency now**: see the changeset of bug 0732 in this release.

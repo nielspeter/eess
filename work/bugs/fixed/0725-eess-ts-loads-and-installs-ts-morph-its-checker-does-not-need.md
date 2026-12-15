@@ -72,7 +72,10 @@ recipe onto the project's TypeScript.
   own `typescript` (now a dependency, `~5.9.3`) where the project resolves none. Each is loaded on its
   first read, never at import. A package without the compiler API the checker reads refuses each type
   read by name, with the remedy (`EessViewError`, the rule declined); the view's kinds and comment
-  scan then read eess-ts's own, so a rule that reads only nodes still runs. `EESS_VIEW_CHECKER_LOG`
+  scan then read eess-ts's own, so a rule that reads only nodes still runs. (Amended by [bug 0734](./0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md):
+  the kinds are the adopter's ts-morph's, else the project's `typescript`'s own; a rule that reads only
+  nodes runs where either numbers them, and is refused by name, with its remedy, where neither does,
+  as on TypeScript 7 with no ts-morph.) `EESS_VIEW_CHECKER_LOG`
   names which TypeScript each checker read with: `TypeScript 5.9.3 (the project's, <folder>)`.
 - `native-checker.ts` builds the program with ts-morph 27's recipe and the project's compiler: the
   tsconfig read as `TsConfigResolver` reads it (`parseJsonConfigFileContent`, its globs matched without
@@ -83,7 +86,8 @@ recipe onto the project's TypeScript.
   `main`; only its compiler and its lib files are the project's TypeScript's.
 - The view's kind numbers ([ADR-025](../../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   clause 6: "`getKind()` returns the `SyntaxKind` number the adopter imports") are those of the
-  TypeScript the ts-morph that resolves from the working directory carries, read without loading
+  TypeScript the ts-morph that resolves from the working directory carries (amended by [bug 0734](./0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md):
+  from the rule's project), read without loading
   ts-morph: where the version its `@ts-morph/common` was built with has the major and minor of the
   project's `typescript` (or eess-ts's own), that one's table, else `@ts-morph/common`'s own
   `typescript.js` alone. With no ts-morph, the project's `typescript`'s, else eess-ts's own.

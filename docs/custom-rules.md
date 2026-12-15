@@ -53,6 +53,10 @@ compare it with the enums you import from `ts-morph`, not from `typescript`, whi
 themselves come from your project's own TypeScript. A value your ts-morph's TypeScript has no name
 for is refused by name rather than guessed. Prefer the named checks, `type.isUnion()`,
 `type.isString()`, `Node.isClassDeclaration()` and the rest: they never depend on numbering at all.
+In a monorepo whose packages install different ts-morph versions, keep a package's rule file in that
+package, so it imports the ts-morph its project installed: a rule file at the root that checks such a
+package is answered in the package's numbering, and nothing refuses it yet
+([bug 0736](../work/bugs/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)).
 
 ### Parameterized Predicates
 

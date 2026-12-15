@@ -30,7 +30,6 @@ import { dirname, join, resolve } from 'node:path'
 import type { ts as tsm } from 'ts-morph'
 import {
   described,
-  WORKING_DIRECTORY,
   type Producer,
   type Refuse,
   flagsIn,
@@ -40,6 +39,7 @@ import {
   typescriptFor,
   TypescriptUnreadable,
   type LoadedTypescript,
+  tsMorphAnchorOf,
 } from './native-typescript.js'
 import {
   EessViewError,
@@ -252,7 +252,10 @@ export class Checker extends CheckerProgram {
       // The TypeScript of the adopter's ts-morph that made the project, as ts-morph itself reads it.
       return Checker.over(
         new Checker(
-          { typescript: readable(() => tsMorphTypescript(tsconfig)), anchor: tsconfig },
+          {
+            typescript: readable(() => tsMorphTypescript(tsMorphAnchorOf(shared))),
+            anchor: tsconfig,
+          },
           tsconfig,
           views,
           shared.getProgram().compilerObject,
@@ -285,7 +288,10 @@ export class Checker extends CheckerProgram {
     if (shared !== undefined)
       return Checker.over(
         new Checker(
-          { typescript: readable(() => tsMorphTypescript(primary)), anchor: primary },
+          {
+            typescript: readable(() => tsMorphTypescript(tsMorphAnchorOf(shared))),
+            anchor: primary,
+          },
           name,
           views,
           shared.getProgram().compilerObject,
@@ -312,7 +318,10 @@ export class Checker extends CheckerProgram {
       )
     return Checker.over(
       new Checker(
-        { typescript: readable(() => tsMorphTypescript()), anchor: WORKING_DIRECTORY },
+        {
+          typescript: readable(() => tsMorphTypescript(tsMorphAnchorOf(project))),
+          anchor: tsMorphAnchorOf(project),
+        },
         name,
         views,
         program,

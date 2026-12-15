@@ -74,12 +74,18 @@ and clause 6) and gated by two Enforcement rows.
 
 - **One resolver** (`packages/ts/src/native-typescript.ts`). The adopter's ts-morph is resolved from the
   rule's project (its tsconfig, a workspace's first), not the working directory: a monorepo's package
-  with its own ts-morph is numbered by it. The working directory anchors only reads that name no
-  project (a project built by hand, a matcher). Kinds, flags, options and comment kinds read from it.
+  with its own ts-morph is numbered by it, and a ts-morph project eess-ts makes for a rule that holds
+  one (`_project`, or a file the engine builds no view of) is made by that ts-morph (the working
+  directory's where the project resolves none, as before), its compiler nodes' kinds and its checker's
+  TypeScript read with the one that made it. Kinds, flags, options and comment kinds read from it. The working
+  directory still anchors a project the caller built by hand and a hand-written matcher's kinds
+  ([bug 0736](../0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)).
   Where the ts-morph carries the producer's major and minor version (its `@ts-morph/common`'s manifest,
   read without loading anything), nothing is translated and its TypeScript is not loaded; the premise,
   stated in the code, is that TypeScript renumbers an enum only in a minor or major release.
-- **Kinds** are the adopter's ts-morph's numbering; with no ts-morph, the project's `typescript`'s own
+- **Kinds** are the adopter's ts-morph's numbering, read from the project's `typescript` where it is the
+  same version and has a `SyntaxKind`, else from the ts-morph's TypeScript (TypeScript 7's package
+  exports only its version, and a node rule runs on it); with no ts-morph, the project's `typescript`'s own
   `SyntaxKind`, read from any package that has one (a `typescript` without the checker's API still
   numbers its kinds); eess-ts's own only where the project resolves none; refused by name where the
   project's has no `SyntaxKind` (the audit's E1: never another TypeScript's numbers in silence).
@@ -87,13 +93,27 @@ and clause 6) and gated by two Enforcement rows.
   rewritten bit by bit through the bit's names. Refused by name: a bit with no name in the source; a bit
   none of whose names the target has as one bit; names that alias one bit in one TypeScript and
   different bits in the other; two source bits landing on one target bit; the sign bit (6.0's
-  `Reserved3`), which counts as unnamed.
+  `Reserved3`), which counts as unnamed. Only a bit the value holds is refused. Each refusal names
+  which TypeScript is the project's checker and which is the adopter's ts-morph's, either way round.
+- **A numbering that cannot be read is a refusal**: a ts-morph whose TypeScript does not load refuses
+  the numbered read by name (`EessViewError`), so a condition that catches it is still declined.
 - **Compiler options** TypeScript numbers (`target`, `module`, `moduleResolution`, `jsx`, …) are
-  rewritten by the value's name in TypeScript's option table; a value with no counterpart (a TypeScript
+  rewritten by the value's name in TypeScript's option table, each of its names tried (`es6` and
+  `es2015`); a value with no counterpart (a TypeScript
   6 project's `target: es2025` with ts-morph 27) refuses only the read of that option, not the others.
-- **A limit, kept:** the ts-morph is the rule's project's. A rule file at a monorepo's root over a
-  package whose own ts-morph differs from the root's is numbered by the package's, which its project
-  resolves, not the one the rule file imports.
+- **Not fixed here, and not a refusal:** a rule file at a monorepo's root over a package whose own
+  ts-morph numbers an enum otherwise than the root's is answered in the package's numbering, which its
+  project resolves, while the rule compares with the root's constants: a wrong answer with no refusal
+  (the enforcement review measured `getFlags() & TypeFlags.Union` false for a union). Whether eess-ts
+  anchors at the rule file or refuses when the two differ is the owner's choice: [bug 0736](../0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md), with
+  the working directory's anchors above. `CheckFlags.Readonly` read as `8` whatever TypeScript checks is
+  [bug 0737](../0737-a-propertys-readonly-check-flag-is-read-as-typescript-59-numbers-it.md).
+- **The inventory gate's reach:** it reads ts-morph's declarations by enum name, one level deep, and the
+  answered methods of `CommentRangeView` and the project view from their source text. A member that
+  returns an object holding an enum (a diagnostic's category), one of ts-morph's own numeric enums
+  (`StructureKind`), or a getter or a method reference is not seen; nor is a new node member that maps
+  a kind through the working directory's table. Recorded with the gate; enumerating the real objects
+  would close it.
 - **Refusals carry a remedy**: compare by name with the view's named checks (`type.isUnion()`, …), or
   install a ts-morph of the project's TypeScript. `docs/custom-rules.md` says so.
 - **ts-morph 28 is admitted** (`^27.0.2 || ^28.0.0`): measured below. CI keeps 27, the version the
@@ -130,6 +150,31 @@ and clause 6) and gated by two Enforcement rows.
 - [x] Real packages with the fix: TypeScript 6.0.2 with ts-morph 27, and TypeScript 5.9.3 with ts-morph
       28.0.0, answer `union=true`, `property=true`, `class=true`, `target=true` and the format flag
       right; a TypeScript 6 project's `target: es2025` with ts-morph 27 is refused by name.
+- [x] After the second review round (architect, enforcement): in
+      `packages/ts/tests/cli/type-flags-numbering.test.ts`,
+      `it('aliases split by the adopter numbering are no refusal where the value holds neither')`,
+      `it('two flags that land on one bit of the adopter numbering are refused by name')`,
+      `it('a flag passed in that the TypeScript of the adopter ts-morph has no name for is refused by name')`,
+      `it('aliases passed in are refused naming each TypeScript for what it is')`,
+      `it('a compiler option is answered in the adopter numbering, and one it lacks is refused alone')`,
+      `it('a union is a union by the TypeFlags of the ts-morph installed beside eess-ts')` (TypeScript
+      6.0's real numbering in the `ts-morph-28` job),
+      `it("the ts-morph that makes a project a rule holds is the project's, not the working directory's")`
+      and `it('a ts-morph whose TypeScript cannot be loaded refuses each numbered answer through the caller')`;
+      in `packages/ts/tests/cli/checker-typescript.test.ts`, a comment's kind beside the node's,
+      `it('a rule that reads only nodes runs on TypeScript 7 with a ts-morph, by its numbers')` and
+      `it('a rule that reads nodes on TypeScript 7 with no ts-morph is refused by name, with its remedy')`.
+      Each guard broken once and seen red: the strict kinds refusal with a ts-morph present, the split
+      refused for a bit not held, the direction of the refusal's names, options untranslated, the
+      option's lazy refusal, a comment's kind unnumbered, the merge refusal, the unnamed-bit refusal,
+      `_project` made by the working directory's ts-morph (on 27 and on 28), a numbering load failure
+      not refused, and translation off with ts-morph 28 installed (the real-package test). The suite:
+      3,631 of 3,631 on ts-morph 27 (1 min 25 s); on 28, 3,630 of 3,631 at first (the `_project` test's
+      stand-in made a program its TypeScript did not number; it now uses the real ts-morph with a
+      marker), then that file 13 of 13. The kinds of a held
+      project's compiler nodes and a hand-held project's checker, anchored at the project eess-ts
+      made, have no test that can tell the anchors apart (a stand-in cannot make a program of other
+      numbers): reviewed, not gated.
 - [x] ts-morph 28, before admitting it: this repository's suite with 28 installed, 3,621 of 3,621, and
       its `tsc` 0 errors; the first adopter, `tsc` over its 65 files that import eess 0 errors in 2.5 s
       (1.0.2: 0, 2.5 s), its 958 architecture tests on 28, all passing (3 min 39 s); the second adopter, after

@@ -79,7 +79,7 @@ import { basename, dirname, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import type { ts } from 'ts-morph'
-import { tsMorphKinds } from './native-typescript.js'
+import { tsMorphAnchorOf, tsMorphKinds } from './native-typescript.js'
 import { typeReads } from './native-types.js'
 import { thrownOf, wellFormed } from './native-call.js'
 import {
@@ -869,9 +869,13 @@ function nodesOfKind(sf: object, name: string): KindWalk | undefined {
  */
 function compilerNodesOfKind(sf: object, name: string, by: 'start' | 'pos'): KindWalk | undefined {
   const root: unknown = member(sf, 'compilerNode')
-  const kind = tsMorphKinds()[name]
+  const kinds = tsMorphKinds(tsMorphAnchorOf(sf))
+  const kind = kinds[name]
   if (typeof kind !== 'number') return undefined
-  if (!isCompilerSourceFile(root) || typeof member(sf, '_getNodeFromCompilerNode') !== 'function')
+  if (
+    !isCompilerSourceFile(root, kinds) ||
+    typeof member(sf, '_getNodeFromCompilerNode') !== 'function'
+  )
     return descendantsOfKind(sf, kind, by)
   const spans = new Map<string, ts.Node>()
   const docs = !IN_NO_JSDOC.has(name)
@@ -1916,7 +1920,10 @@ function ownSpanned(sf: object, e: Handed, at: Spanned | null): unknown {
  */
 function ownNodeAt(sf: object, at: Spanned): object | undefined {
   const root: unknown = member(sf, 'compilerNode')
-  if (!isCompilerSourceFile(root) || typeof member(sf, '_getNodeFromCompilerNode') !== 'function')
+  if (
+    !isCompilerSourceFile(root, tsMorphKinds(tsMorphAnchorOf(sf))) ||
+    typeof member(sf, '_getNodeFromCompilerNode') !== 'function'
+  )
     return spannedNodeIn(sf, at)
   let found: object | undefined
   let next: ts.Node = root
@@ -1945,9 +1952,12 @@ function ownNodeAt(sf: object, at: Spanned): object | undefined {
  * kinds (the TypeScript it carries, which made it): one numbered otherwise is walked by its ts-morph's
  * own methods, which name kinds as it numbers them.
  */
-function isCompilerSourceFile(v: unknown): v is ts.SourceFile {
+function isCompilerSourceFile(
+  v: unknown,
+  kinds: Readonly<Record<string, number | string | undefined>>,
+): v is ts.SourceFile {
   return (
-    member(v, 'kind') === tsMorphKinds()['SourceFile'] &&
+    member(v, 'kind') === kinds['SourceFile'] &&
     typeof member(v, 'getStart') === 'function' &&
     typeof member(v, 'forEachChild') === 'function' &&
     typeof member(v, 'text') === 'string'

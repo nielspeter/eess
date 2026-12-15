@@ -25,6 +25,9 @@ const OWN_VERSION =
     ? String(ownManifest.version)
     : '(no version)'
 const FIXTURE_VERSION = '5.9.3-eess-0725'
+const TS_MORPH_MANIFEST = createRequire(path.join(PKG, 'package.json')).resolve(
+  'ts-morph/package.json',
+)
 const tmpDirs: string[] = []
 
 const RULES = `import { project, classes, defineCondition, createViolation } from '@nielspeter/eess-ts'
@@ -38,7 +41,16 @@ const typed = defineCondition('reads a type', (cs, ctx) =>
 export default [classes(p).should().satisfy(typed).rule({ id: 'demo/typed' })]
 `
 
-function project(ownTypescript: 'readable' | 'unreadable' | 'none', rules = RULES): string {
+/**
+ * A project whose own \`typescript\` is \`ownTypescript\`: \`readable\` (eess-ts's under another version),
+ * \`unreadable\` (kinds of its own and no compiler API), \`ts7\` (only a version, as TypeScript 7's
+ * package exports), or \`none\`; \`tsMorph\` puts the ts-morph eess-ts's tests resolve beside it.
+ */
+function project(
+  ownTypescript: 'readable' | 'unreadable' | 'ts7' | 'none',
+  rules = RULES,
+  tsMorph = false,
+): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eess-checker-ts-'))
   tmpDirs.push(dir)
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'demo', type: 'module' }))
@@ -47,7 +59,7 @@ function project(ownTypescript: 'readable' | 'unreadable' | 'none', rules = RULE
     JSON.stringify({ compilerOptions: { module: 'nodenext', strict: true }, include: ['src'] }),
   )
   fs.mkdirSync(path.join(dir, 'src'))
-  fs.writeFileSync(path.join(dir, 'src', 'a.ts'), 'export class A {\n  x = 1\n}\n')
+  fs.writeFileSync(path.join(dir, 'src', 'a.ts'), '// lead\nexport class A {\n  x = 1\n}\n')
   fs.writeFileSync(path.join(dir, 'arch.rules.ts'), rules)
   const scope = path.join(dir, 'node_modules', '@nielspeter')
   fs.mkdirSync(scope, { recursive: true })
@@ -65,14 +77,18 @@ function project(ownTypescript: 'readable' | 'unreadable' | 'none', rules = RULE
       path.join(ts, 'index.cjs'),
       ownTypescript === 'readable'
         ? `module.exports = { ...require(${JSON.stringify(OWN)}), version: ${JSON.stringify(FIXTURE_VERSION)} }\n`
-        : // Its kinds are its own numbers (each 1000 past eess-ts's), so a kind written in another
-          // TypeScript's numbering shows (bug 0734, the audit's E1).
-          `const real = require(${JSON.stringify(OWN)})\n` +
+        : ownTypescript === 'ts7'
+          ? "module.exports = { version: '7.0.0-eess-0734', versionMajorMinor: '7.0' }\n"
+          : // Its kinds are its own numbers (each 1000 past eess-ts's), so a kind written in another
+            // TypeScript's numbering shows (bug 0734, the audit's E1).
+            `const real = require(${JSON.stringify(OWN)})\n` +
             `const SyntaxKind = {}\n` +
             `for (const [k, v] of Object.entries(real.SyntaxKind)) if (typeof v === 'number') { SyntaxKind[k] = v + 1000; SyntaxKind[v + 1000] = k }\n` +
             `module.exports = { version: '7.0.0-eess-0725', versionMajorMinor: '7.0', SyntaxKind }\n`,
     )
   }
+  if (tsMorph)
+    fs.symlinkSync(path.dirname(TS_MORPH_MANIFEST), path.join(dir, 'node_modules', 'ts-morph'))
   return dir
 }
 
@@ -125,15 +141,44 @@ describe("the checker reads with the project's own TypeScript (bug 0725)", () =>
   it("a rule that reads only nodes runs where the project's typescript cannot be read", () => {
     const nodes = RULES.replace(
       "c.getName() + ' ' + c.getProperties().map((x) => x.getType().getText()).join(',')",
-      "c.getName() + ' ' + c.getKindName() + ' ' + String(c.getKind() === ts.SyntaxKind.ClassDeclaration)",
+      "c.getName() + ' ' + c.getKindName() + ' ' + String(c.getKind() === ts.SyntaxKind.ClassDeclaration) + ' ' + String(c.getLeadingCommentRanges()[0]?.getKind() === ts.SyntaxKind.SingleLineCommentTrivia)",
     ).replace(
       "from '@nielspeter/eess-ts'\n",
       "from '@nielspeter/eess-ts'\nimport ts from 'typescript'\n",
     )
     expect(nodes).not.toBe(RULES)
     const r = checked(project('unreadable', nodes))
-    // The kind is the project's TypeScript's number, with no ts-morph to number it, never eess-ts's.
-    expect(r.stdout).toContain('A ClassDeclaration true')
+    // The kinds (a node's and a comment's) are the project's TypeScript's numbers, with no ts-morph to
+    // number them, never eess-ts's.
+    expect(r.stdout).toContain('A ClassDeclaration true true')
     expect(r.status).toBe(1)
+  })
+
+  it('a rule that reads only nodes runs on TypeScript 7 with a ts-morph, by its numbers', () => {
+    const nodes = RULES.replace(
+      "c.getName() + ' ' + c.getProperties().map((x) => x.getType().getText()).join(',')",
+      "c.getName() + ' ' + c.getKindName() + ' ' + String(c.getKind() === SyntaxKind.ClassDeclaration) + ' ' + String(c.getLeadingCommentRanges()[0]?.getKind() === SyntaxKind.SingleLineCommentTrivia)",
+    ).replace(
+      "from '@nielspeter/eess-ts'\n",
+      "from '@nielspeter/eess-ts'\nimport { SyntaxKind } from 'ts-morph'\n",
+    )
+    expect(nodes).not.toBe(RULES)
+    const r = checked(project('ts7', nodes, true))
+    expect(r.stdout).toContain('A ClassDeclaration true true')
+    expect(r.stdout + r.stderr).not.toContain('numbers no kinds')
+  })
+
+  it('a rule that reads nodes on TypeScript 7 with no ts-morph is refused by name, with its remedy', () => {
+    const nodes = RULES.replace(
+      "c.getName() + ' ' + c.getProperties().map((x) => x.getType().getText()).join(',')",
+      "c.getName() + ' ' + String(c.getKind())",
+    )
+    expect(nodes).not.toBe(RULES)
+    const r = checked(project('ts7', nodes))
+    expect(r.status).not.toBe(0)
+    const said = r.stdout + r.stderr
+    expect(said).toContain('numbers no kinds (it has no `SyntaxKind`), and no ts-morph resolves')
+    expect(said).toContain("Fix: add `ts-morph` to the project's devDependencies")
+    expect(said).not.toContain('A 2')
   })
 })
