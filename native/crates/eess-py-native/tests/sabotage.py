@@ -2,9 +2,11 @@
 24 to 27 and 30 to 32; spikes 0693 and 0695).
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`
-or `src/project.rs` by one text replacement, and the facts, resolution and rule cases
+or `src/project.rs`, or of the kernel's walk and rule reader that eess-py is the first to use, by one
+text replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`)
-must go red under it: a row that stays green names a rule
+or the kernel's `file_walk` and `recorded_rule` tests must go red under it: a row that stays green
+names a rule
 no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -34,6 +36,8 @@ NAMES = f"{CRATE}/src/scopes/names.rs"
 RESOLVE = f"{CRATE}/src/resolve.rs"
 PLAN = f"{CRATE}/src/plan.rs"
 PROJECT = f"{CRATE}/src/project.rs"
+WALK = "crates/eess-kernel-native/src/file_walk.rs"
+READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
@@ -159,6 +163,14 @@ ROWS = [
     ("rule: a named folder behind a link judged", PROJECT, "        if let Some((path, why)) = blocked {", "        if let Some((path, why)) = blocked.filter(|_| false) {"),
     ("rule: a link to a package read as a folder", PROJECT, '    if target.join("__init__.py").is_file() || target.join("__init__.pyi").is_file() {\n        "a symbolic link to a package', '    if false {\n        "a symbolic link to a package'),
     ("rule: a left-out count passes links over", PROJECT, '    walk_marked("", &dir, &dir, &|_, _| None)\n        .files\n        .iter()', '    eess_kernel::file_walk::walk_files("", &dir, &dir, &|_| false)\n        .iter()'),
+    ("rule: doNotResideIn read as resideIn", PLAN, '            if matched != (*name == "resideIn") {', "            if !matched {"),
+    ("rule: sourceEmpty never set", PLAN, "                    source_empty: project.source_empty(),", "                    source_empty: false,"),
+    # The kernel's walk and reader, which eess-py is the first to use (their own unit tests hold them).
+    ("walk: a folder it cannot read passed over", WALK, "                .push((from_root(dir), NotWalked::Unreadable(error.to_string())));", "                .push((from_root(dir), NotWalked::BrokenLink));"),
+    ("walk: a folder left out walked", WALK, "            match leave_out(&std::path::Path::new(cwd).join(&path), &relative) {", "            match None::<String> {"),
+    ("walk: a link to a folder followed", WALK, "                Ok(target) if target.is_dir() => {\n                    walked\n                        .not_walked\n                        .push((from_root(&path), NotWalked::FolderLink));\n                }", "                Ok(target) if target.is_dir() => walk_marked_into(cwd, &path, root, leave_out, walked),"),
+    ("reader: .should() takes no reason from rule()", READER, "                if let Some(Some(because)) = &metadata_because {", "                if let Some(Some(because)) = &None::<Option<String>> {"),
+    ("reader: null read as absent", READER, "        if let Some(Value::Null) = args.iter().find(|a| a.is_null()) {", "        if let Some(Value::Null) = None::<&Value> {"),
     ("rule: a declined file judged", PLAN, "            if let Read::Facts(_) = file.read {", "            if let Read::Facts(_) | Read::Syntax { .. } | Read::Declined(_) = file.read {"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
 ]
@@ -173,13 +185,24 @@ def copy_tree(into: pathlib.Path) -> None:
                  "conformance/cases/py-rules"):
         # Links kept as links: the resolution fixture holds a dangling one on purpose.
         shutil.copytree(NATIVE / name, into / name, copy_function=shutil.copy, symlinks=True)
+    # The one recorded file the kernel's unit tests build in (`report.rs`).
+    (into / "conformance/cases/kernel").mkdir(parents=True)
+    shutil.copy(NATIVE / "conformance/cases/kernel/dispatchRule.json", into / "conformance/cases/kernel/dispatchRule.json")
 
 
 def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
+    """The crate's unit tests and its case runners, then the kernel's walk and reader tests: red if
+    either is."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
+    crate = subprocess.run(
+        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-py-native", "--lib", "--test", "facts_cases", "--test", "resolve_cases",
+         "--test", "resolve_limits", "--test", "rule_cases"],
+        cwd=tree, env=env, capture_output=True, text=True,
+    )
+    if crate.returncode != 0:
+        return crate
     return subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-py-native", "--test", "facts_cases", "--test", "resolve_cases", "--test", "resolve_limits",
-         "--test", "rule_cases"],
+        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule"],
         cwd=tree, env=env, capture_output=True, text=True,
     )
 
@@ -197,7 +220,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="eess-py-sabotage-") as tmp:
         tree = pathlib.Path(tmp)
         copy_tree(tree)
-        originals = {path: (tree / path).read_text() for path in {SCOPES, NAMES, RESOLVE, PLAN, PROJECT}}
+        originals = {path: (tree / path).read_text() for path in {SCOPES, NAMES, RESOLVE, PLAN, PROJECT, WALK, READER}}
         for what, path, old, _ in rows:
             if originals[path].count(old) != 1:
                 print(f"row does not apply once: {what}", file=sys.stderr)

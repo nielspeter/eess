@@ -13,14 +13,16 @@ The answers are written to its `cases.json`, keyed by each interpreter's `major.
 the request carries, and for each rule what the engine must answer (`eess-py-rules/1`,
 `native/conformance/SCHEMA.md`).
 
-What is CPython's answer: whether each file reads (`ast.parse` by each interpreter; not UTF-8 is
-eess-py's decline, decision 3). What is eess-py's rule semantics, written here from spike 0695 and the
+What is CPython's answer: whether each file reads (`ast.parse` of its bytes by each interpreter, so its
+byte-order mark and coding cookie are CPython's to read; not UTF-8, and a cookie of another codec, are
+eess-py's declines, decision 3). What is eess-py's rule semantics, written here from spike 0695 and the
 kernel's rules for a rule's shape, apart from the engine's code: the walk (a folder left out only by a
 marker), the globs (picomatch's rules, implemented here), the filters, `examined`, and the kernel's
 outcome for the rule's shape. A rule this evaluator does not judge yet is written as such, naming the
 step, and the engine must refuse it by name.
 """
 
+import hashlib
 import json
 import os
 import pathlib
@@ -37,9 +39,12 @@ FILTERS = {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "
            "areClassFields", "catchBroadly", "areTypeIgnores"}
 
 # Runs in the interpreter being recorded: for each file of a list (read from standard input), whether
-# it reads, as one line of JSON. Nothing is run.
+# it reads, as one line of JSON. Nothing is run. The bytes are CPython's to read (`ast.parse` of the
+# bytes: its byte-order mark and its coding cookie), and eess-py's decision 3 is applied on top: a
+# file whose bytes are not UTF-8, with no cookie, is declined `not-utf-8`; a cookie naming a codec
+# other than UTF-8 declines the file (`encoding`), but for an ASCII cookie over an ASCII body.
 READER = r"""
-import ast, json, sys
+import ast, io, json, sys, tokenize
 out = {}
 for path in json.load(sys.stdin):
     try:
@@ -48,12 +53,21 @@ for path in json.load(sys.stdin):
         out[path] = "not-read"
         continue
     try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError:
-        out[path] = "not-utf-8"
+        codec, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
+    except SyntaxError:
+        out[path] = "syntax"
+        continue
+    if codec in ("utf-8", "utf-8-sig"):
+        try:
+            data.decode(codec)
+        except UnicodeDecodeError:
+            out[path] = "not-utf-8"
+            continue
+    elif not (codec == "ascii" and data.isascii()):
+        out[path] = "encoding"
         continue
     try:
-        ast.parse(text)
+        ast.parse(data)
         out[path] = "facts"
     except SyntaxError:
         out[path] = "syntax"
@@ -125,7 +139,7 @@ def leave_out(folder: pathlib.Path, name: str):
     if name.startswith("."):
         return "a hidden folder"
     if name in ("node_modules", "__pycache__"):
-        return f"{name}, which holds no source"
+        return f"{name}, which is not the project's source"
     return None
 
 
@@ -316,8 +330,10 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict):
             outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
         if rule["expect"] == "expectEmpty":
             outcome.append("expired-expect-empty")
-    return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "red": bool(outcome),
-            "leftOut": left_out}
+    # No condition is judged yet, so no finding but the kernel's: a condition's findings are written
+    # here, each by its file, element and line, as tasks 33 to 41 judge them.
+    return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "findings": [],
+            "red": bool(outcome), "leftOut": left_out}
 
 
 def python_paths(folder: pathlib.Path):
@@ -328,6 +344,32 @@ def python_paths(folder: pathlib.Path):
             yield from python_paths(pathlib.Path(entry.path))
         elif entry.name.endswith(".py"):
             yield entry.path
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def tree_digest(folder: pathlib.Path) -> str:
+    """A folder's bytes as one digest, as the runner computes it: each entry by its path from the
+    folder (`/`, in byte order), its kind and what it holds (a file's SHA-256, a link's target),
+    links not followed."""
+    entries = []
+
+    def walk(at: pathlib.Path, rel: str):
+        for entry in os.scandir(at):
+            path = f"{rel}/{entry.name}" if rel else entry.name
+            if entry.is_symlink():
+                entries.append((path, "link", os.readlink(entry.path)))
+            elif entry.is_dir():
+                entries.append((path, "dir", ""))
+                walk(pathlib.Path(entry.path), path)
+            else:
+                entries.append((path, "file", sha256(pathlib.Path(entry.path).read_bytes())))
+
+    walk(folder, "")
+    entries.sort(key=lambda e: e[0].encode())
+    return sha256("".join(f"{p}\0{k}\0{v}\n" for p, k, v in entries).encode())
 
 
 def interpreter(python: str, script: str, stdin: str = "") -> str:
@@ -356,9 +398,10 @@ def main() -> None:
         answers[minor] = {"environment": environment, "rules": judged}
     doc = {
         "schema": "eess-py-rules/1",
-        "oracle": "CPython's `ast.parse`, by each interpreter, for whether each file reads; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+        "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top); the rules judged in Python by `record/py/rules.py` (spike 0695)",
         "recorder": "native/conformance/record/py/rules.py",
         "pythons": full,
+        "inputs": {"rules.json": sha256((folder / "rules.json").read_bytes()), "fixture": tree_digest(fixture)},
         "rules": [case["name"] for case in rules],
         "answers": answers,
     }

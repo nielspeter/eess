@@ -1,12 +1,16 @@
 {
  "schema": "eess-py-rules/1",
- "oracle": "CPython's `ast.parse`, by each interpreter, for whether each file reads; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top); the rules judged in Python by `record/py/rules.py` (spike 0695)",
  "recorder": "native/conformance/record/py/rules.py",
  "pythons": {
   "3.12": "3.12.15",
   "3.13": "3.13.16",
   "3.14": "3.14.8",
   "3.15": "3.15.0"
+ },
+ "inputs": {
+  "rules.json": "db1e64ad1648cbfd06f27ee0ad1dfeb10dc25aeb48fec493f1a53c05e2005f30",
+  "fixture": "1d30ad0fec6e8acbcf579f5ffc5af893c9615633bd24f19b7a592728bb661d19"
  },
  "rules": [
   "clean",

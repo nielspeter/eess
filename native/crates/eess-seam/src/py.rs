@@ -16,12 +16,11 @@
 //! whatever `RUST_MIN_STACK` says, so the parser's depth guard has the budget it was measured with
 //! (spike 0687). A panic on that thread is the seam call's, as one on the calling thread is
 //! ([`crate::quiet::on_its_own_thread`]).
-use std::collections::BTreeSet;
 use std::path::Path;
 
 use eess_kernel::Invocation;
 use eess_py_native::resolve::{Environment, Resolver, Root, dynamic_imports, qualify_relative};
-use eess_py_native::{Parse, PyVersion};
+use eess_py_native::{Parse, PyVersion, request};
 use serde_json::{Map, Value, json};
 
 use crate::{Refused, Said, needed};
@@ -174,93 +173,31 @@ fn resolved(file: &str, path: &Path, version: PyVersion, resolver: &Resolver) ->
     json!({ "file": file, "module": module, "package": package, "imports": imports, "dynamic": dynamic })
 }
 
-/// `{"op": "rule"}` (spike 0695): the plan judged with the environment and the roots beside it; a
-/// Python eess-py does not read refuses the rule by name.
+/// `{"op": "rule"}` (spike 0695): the plan judged with the environment and the roots beside it,
+/// read as `eess_py_native::plan::rule_request` reads them; a Python eess-py does not read refuses
+/// the rule by name.
 fn rule(request: &Map<String, Value>, select: bool, cwd: &str) -> Result<Value, Refused> {
-    environment(request.get("environment"), cwd)?;
-    let roots = roots(request.get("roots"), Path::new(cwd))?;
-    let plan = request.get("plan").unwrap_or(&Value::Null);
-    Ok(match version(request.get("environment"))? {
-        Ok(version) => eess_py_native::plan::answer(plan, select, cwd, version, &roots),
-        Err(refused) => json!({ "judged": false, "reason": refused }),
-    })
-}
-
-/// The Python an environment names (`version_info`): one eess-py reads, or why not.
-fn version(environment: Option<&Value>) -> Result<Result<PyVersion, String>, Refused> {
-    let info = environment
-        .and_then(|e| e.get("version_info"))
-        .and_then(Value::as_array)
-        .ok_or_else(|| Refused::from("an environment with no `version_info`".to_owned()))?;
-    let part = |at: usize| info.get(at).and_then(Value::as_u64);
-    let (Some(major), Some(minor)) = (part(0), part(1)) else {
-        return Err(Refused::from(
-            "an environment whose `version_info` does not start with two numbers".to_owned(),
-        ));
-    };
-    let name = format!("{major}.{minor}");
-    Ok(PyVersion::ALL
-        .into_iter()
-        .find(|version| version.name() == name)
-        .ok_or_else(|| {
-            format!("Python {name}, which eess-py does not read (it reads 3.12 to 3.15)")
-        }))
+    eess_py_native::plan::rule_request(request, select, cwd)
+        .map(|answered| answered.said)
+        .map_err(Refused::from)
 }
 
 /// The environment the host read (ADR-026 clause 1), its paths read from `cwd`.
 fn environment(environment: Option<&Value>, cwd: &str) -> Result<Environment, Refused> {
-    let environment = environment
-        .and_then(Value::as_object)
-        .ok_or_else(|| Refused::from("a request with no `environment`".to_owned()))?;
-    let field = |key: &str| texts(environment.get(key), key);
-    let set =
-        |key: &str| -> Result<BTreeSet<String>, Refused> { Ok(field(key)?.into_iter().collect()) };
-    Ok(Environment {
-        sys_path: field("sys_path")?
-            .into_iter()
-            .map(|path| Path::new(cwd).join(path))
-            .collect(),
-        builtin_module_names: set("builtin_module_names")?,
-        frozen_module_names: set("frozen_module_names")?,
-        frozen_package_names: set("frozen_package_names")?,
-        stdlib_module_names: set("stdlib_module_names")?,
-        extension_suffixes: field("extension_suffixes")?,
-        meta_path_finders: field("meta_path_finders")?,
-        pth_import_lines: field("pth_import_lines")?,
-    })
+    request::environment(environment, cwd).map_err(Refused::from)
+}
+
+/// The Python an environment names (`version_info`): one eess-py reads, or why not.
+fn version(environment: Option<&Value>) -> Result<Result<PyVersion, String>, Refused> {
+    request::version(environment).map_err(Refused::from)
 }
 
 /// The roots the host derived (ADR-026 clause 2), each with its reason, read from `cwd`.
 fn roots(roots: Option<&Value>, cwd: &Path) -> Result<Vec<Root>, Refused> {
-    roots
-        .and_then(Value::as_array)
-        .ok_or_else(|| Refused::from("a request with no `roots`".to_owned()))?
-        .iter()
-        .map(|root| {
-            let path = root.get("path").and_then(Value::as_str);
-            let reason = root.get("reason").and_then(Value::as_str);
-            match (path, reason) {
-                (Some(path), Some(reason)) => Ok(Root {
-                    path: cwd.join(path),
-                    reason: reason.to_owned(),
-                }),
-                _ => Err(Refused::from(
-                    "a root that is not `{\"path\", \"reason\"}`".to_owned(),
-                )),
-            }
-        })
-        .collect()
+    request::roots(roots, cwd).map_err(Refused::from)
 }
 
 /// A list of texts, or why not.
 fn texts(value: Option<&Value>, key: &str) -> Result<Vec<String>, Refused> {
-    value
-        .and_then(Value::as_array)
-        .and_then(|items| {
-            items
-                .iter()
-                .map(|item| item.as_str().map(str::to_owned))
-                .collect::<Option<Vec<_>>>()
-        })
-        .ok_or_else(|| Refused::from(format!("`{key}` that is not a list of texts")))
+    request::texts(value, key).map_err(Refused::from)
 }

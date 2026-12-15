@@ -539,24 +539,75 @@ pub fn judge(
     Ok((rule, collected, project))
 }
 
+/// What the seam answers for an eess-py rule, and, where it judged the rule, the rule and its receipt
+/// as collected: the rule cases hand those to the kernel's terminal for the verdict, so they replay
+/// the request the seam reads and rebuild nothing of its answer.
+#[derive(Debug)]
+pub struct RuleAnswer {
+    /// The answer line: `eess-dialect-rule-said`, or `{"judged": false, "reason"}`.
+    pub said: Value,
+    pub judged: Option<(PyRule, CollectResult)>,
+}
+
 /// The seam's answer to `{"op": "rule", "plan": {"chain"}, "environment", "roots"}` in the working
-/// directory `cwd`, read as Python `version` reads it: `{"judged": true, …}`, the evidenced receipt
-/// before the filters with `leftOut` beside it, or `{"judged": false, "reason"}` for a rule it does
-/// not read. `select` is refused: it cannot yet refuse a subject left undecided (ADR-021 clause 6).
-pub fn answer(plan: &Value, select: bool, cwd: &str, version: PyVersion, roots: &[Root]) -> Value {
-    let judged = || -> Result<Value, String> {
+/// directory `cwd`: the environment, its Python and the roots read as `request` reads them, then the
+/// plan judged. `Err`: a request whose environment or roots are not one, which the seam turns away
+/// for its shape; a Python eess-py does not read is an answer, refused by name.
+pub fn rule_request(
+    request: &serde_json::Map<String, Value>,
+    select: bool,
+    cwd: &str,
+) -> Result<RuleAnswer, String> {
+    crate::request::environment(request.get("environment"), cwd)?;
+    let roots = crate::request::roots(request.get("roots"), std::path::Path::new(cwd))?;
+    let plan = request.get("plan").unwrap_or(&Value::Null);
+    Ok(match crate::request::version(request.get("environment"))? {
+        Ok(version) => answered(plan, select, cwd, version, &roots),
+        Err(refused) => RuleAnswer {
+            said: stopped_answer(Stopped::Refused(refused)),
+            judged: None,
+        },
+    })
+}
+
+/// The answer to a plan judged in `cwd` as Python `version` reads it, the request's `roots` beside
+/// it: `{"judged": true, …}`, the evidenced receipt before the filters with `leftOut` beside it, or
+/// `{"judged": false, "reason"}` for a rule it does not read. `select` is refused: it cannot yet
+/// refuse a subject left undecided (ADR-021 clause 6).
+fn answered(
+    plan: &Value,
+    select: bool,
+    cwd: &str,
+    version: PyVersion,
+    roots: &[Root],
+) -> RuleAnswer {
+    let judged = || -> Result<(Value, PyRule, CollectResult), String> {
         if select {
             return Err("select() is not judged for eess-py yet: it cannot yet refuse a subject left undecided (ADR-021 clause 6); plan 0686's task 37 judges it, with the causes that leave a subject undecided".to_owned());
         }
         let (rule, collected, project) = judge(plan, cwd, version, roots)?;
-        let receipt = terminal::evidenced(&rule.terminal(), collected);
+        let receipt = terminal::evidenced(&rule.terminal(), collected.clone());
         let mut said = receipt_answer(&receipt);
         if !project.left_out.is_empty() {
             said["leftOut"] = json!(project.left_out);
         }
-        Ok(said)
+        Ok((said, rule, collected))
     };
-    judged().unwrap_or_else(|reason| stopped_answer(Stopped::Refused(reason)))
+    match judged() {
+        Ok((said, rule, collected)) => RuleAnswer {
+            said,
+            judged: Some((rule, collected)),
+        },
+        Err(reason) => RuleAnswer {
+            said: stopped_answer(Stopped::Refused(reason)),
+            judged: None,
+        },
+    }
+}
+
+/// [`answered`]'s answer line alone.
+pub fn answer(plan: &Value, select: bool, cwd: &str, version: PyVersion, roots: &[Root]) -> Value {
+    answered(plan, select, cwd, version, roots).said
 }
 
 /// The seam's answer to `{"op": "rule", "plan": {"chain"}, "describe": true}`: `describeRule()`

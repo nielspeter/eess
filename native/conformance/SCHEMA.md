@@ -1151,13 +1151,14 @@ that a condition's target names nothing (spike 0695 point 7, task 36); `config`,
 of the rule's shape; `none`) and, while the engine refuses it,
 `pending`, the task of plan 0686 that judges it. `cases.json` holds, by `major.minor`, the
 `environment` each request carries, and for each rule either `{"examined", "sourceEmpty", "kernel",
-"red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor", "path"}`: refused, the reason
+"findings", "red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor", "path"}`: refused, the reason
 naming what (`task 37` for a file or folder with no facts, `the walk cannot enter it` for a folder
 the rule names behind a link, `no folder` for a root under the project's that is not there) and the
 path in backticks, written from the working directory.
 
-**What is CPython's answer**: whether each file of the fixture reads (`ast.parse` by each interpreter;
-not UTF-8 is eess-py's decline, decision 3). **What is eess-py's rule semantics**, which the recorder
+**What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
+interpreter, so its byte-order mark and its coding cookie are CPython's to read; decision 3's declines
+on top: bytes not UTF-8 with no cookie, a cookie of another codec but an ASCII cookie over ASCII). **What is eess-py's rule semantics**, which the recorder
 writes from spike 0695 and the kernel's rules for a rule's shape, apart from the engine's code: the walk
 (a folder left out only by a marker; a folder the rule names, a `scriptDirs` entry or a root, walked
 whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder), the
@@ -1168,10 +1169,18 @@ for that, the break classes of
 [spike 0418](../../work/spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) and [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) (`cases/py-rules/breaks`) carry a verdict written by hand and reviewed, new behaviour decided
 ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7).
 
-The runner, `crates/eess-py-native/tests/rule_cases.rs`, replays each rule through
-`eess_py_native::plan::judge` on each interpreter's environment, on a thread of 512 KiB, and compares
-the receipt and the verdict of the kernel's `terminal::check` with the recording; the kernel's findings
-are read by the openings of the kernel's messages. A rule the recorder does not judge must be refused,
-naming the same step; a `pending` case must be refused naming its task, and once the engine judges it,
-the runner fails until `pending` is removed and the verdict holds. A set's `rules.json` and its
-recording must name the same rules.
+The runner, `crates/eess-py-native/tests/rule_cases.rs`, sends each rule as the seam reads a rule
+request (`eess_py_native::plan::rule_request`: the plan, each interpreter's recorded `environment`,
+the case's roots), on a thread of 512 KiB, and compares the answer and the verdict of the kernel's
+`terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
+of its messages (an assertion-less finding whose advice is none of the three is `unrecognised`), any
+other finding by its file, element and line against `findings`. A rule the recorder does not judge
+must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
+refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is
+removed and the verdict holds; every `breaks` case and every pending one carries its verdict. A set is
+whole: recorded and answered on each CPython eess-py claims, at least one rule, `rules.json` naming
+exactly the rules recorded, and `rules.json` and the fixture the bytes recorded (`inputs`: the
+SHA-256 of `rules.json`, and a digest of the fixture, each entry by its path, kind and content, links
+not followed). A set's `known-differences.json` (`{"cases": {"<rule> · <minor>": cause}}`) names the
+answers the engine is known to give otherwise, each with its cause (the latin-1 cookie of
+`encodings`, until task 8); a listed answer that agrees fails, so the list only shrinks.

@@ -425,6 +425,8 @@ mod tests {
         let refused = |steps: Value| read(steps).unwrap_err();
         assert!(refused(json!([step("unknown", json!([]))])).contains("`unknown()`"));
         assert!(refused(json!([step("because", json!([null]))])).contains("null"));
+        // A dialect's own step given `null` is refused before the dialect reads it.
+        assert!(refused(json!([step("known", json!([null]))])).contains("null"));
         assert!(refused(json!([step("rule", json!([{ "id": null }]))])).contains("null"));
         assert!(refused(json!([step("rule", json!([{ "owner": "x" }]))])).contains("`owner`"));
         assert!(

@@ -1,12 +1,16 @@
 {
  "schema": "eess-py-rules/1",
- "oracle": "CPython's `ast.parse`, by each interpreter, for whether each file reads; the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top); the rules judged in Python by `record/py/rules.py` (spike 0695)",
  "recorder": "native/conformance/record/py/rules.py",
  "pythons": {
   "3.12": "3.12.15",
   "3.13": "3.13.16",
   "3.14": "3.14.8",
   "3.15": "3.15.0"
+ },
+ "inputs": {
+  "rules.json": "0b1a0cd7efc29505a2895364e006fc554ed604ec5c220e9fcdae953a4ae5a46c",
+  "fixture": "765460ecf2bd9bbafd803e9bc809965c11f0a5fde5527bf84f6561ac7aa956df"
  },
  "rules": [
   "no condition",
@@ -495,6 +499,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -539,6 +544,7 @@
      "kernel": [
       "asserts-nothing: no should"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -583,6 +589,7 @@
      "kernel": [
       "asserts-nothing: misplaced"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -627,6 +634,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -671,6 +679,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -715,6 +724,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -759,6 +769,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -803,6 +814,7 @@
      "kernel": [
       "zero-examined"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -845,6 +857,7 @@
      "examined": 0,
      "sourceEmpty": false,
      "kernel": [],
+     "findings": [],
      "red": false,
      "leftOut": [
       {
@@ -889,6 +902,7 @@
      "kernel": [
       "expired-expect-empty"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -933,6 +947,7 @@
      "kernel": [
       "unmet-expect-non-empty"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -977,6 +992,7 @@
      "kernel": [
       "zero-loaded"
      ],
+     "findings": [],
      "red": true,
      "leftOut": []
     },
@@ -986,6 +1002,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1039,6 +1056,7 @@
      "examined": 3,
      "sourceEmpty": false,
      "kernel": [],
+     "findings": [],
      "red": false,
      "leftOut": [
       {
@@ -1083,6 +1101,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1127,6 +1146,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1171,6 +1191,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1220,6 +1241,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1259,6 +1281,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1308,6 +1331,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1800,6 +1824,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1844,6 +1869,7 @@
      "kernel": [
       "asserts-nothing: no should"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1888,6 +1914,7 @@
      "kernel": [
       "asserts-nothing: misplaced"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1932,6 +1959,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -1976,6 +2004,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2020,6 +2049,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2064,6 +2094,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2108,6 +2139,7 @@
      "kernel": [
       "zero-examined"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2150,6 +2182,7 @@
      "examined": 0,
      "sourceEmpty": false,
      "kernel": [],
+     "findings": [],
      "red": false,
      "leftOut": [
       {
@@ -2194,6 +2227,7 @@
      "kernel": [
       "expired-expect-empty"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2238,6 +2272,7 @@
      "kernel": [
       "unmet-expect-non-empty"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2282,6 +2317,7 @@
      "kernel": [
       "zero-loaded"
      ],
+     "findings": [],
      "red": true,
      "leftOut": []
     },
@@ -2291,6 +2327,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2344,6 +2381,7 @@
      "examined": 3,
      "sourceEmpty": false,
      "kernel": [],
+     "findings": [],
      "red": false,
      "leftOut": [
       {
@@ -2388,6 +2426,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2432,6 +2471,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2476,6 +2516,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2525,6 +2566,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2564,6 +2606,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -2613,6 +2656,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3115,6 +3159,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3159,6 +3204,7 @@
      "kernel": [
       "asserts-nothing: no should"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3203,6 +3249,7 @@
      "kernel": [
       "asserts-nothing: misplaced"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3247,6 +3294,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3291,6 +3339,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3335,6 +3384,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3379,6 +3429,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3423,6 +3474,7 @@
      "kernel": [
       "zero-examined"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3465,6 +3517,7 @@
      "examined": 0,
      "sourceEmpty": false,
      "kernel": [],
+     "findings": [],
      "red": false,
      "leftOut": [
       {
@@ -3509,6 +3562,7 @@
      "kernel": [
       "expired-expect-empty"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3553,6 +3607,7 @@
      "kernel": [
       "unmet-expect-non-empty"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3597,6 +3652,7 @@
      "kernel": [
       "zero-loaded"
      ],
+     "findings": [],
      "red": true,
      "leftOut": []
     },
@@ -3606,6 +3662,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3659,6 +3716,7 @@
      "examined": 3,
      "sourceEmpty": false,
      "kernel": [],
+     "findings": [],
      "red": false,
      "leftOut": [
       {
@@ -3703,6 +3761,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3747,6 +3806,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3791,6 +3851,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3840,6 +3901,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3879,6 +3941,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -3928,6 +3991,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4434,6 +4498,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4478,6 +4543,7 @@
      "kernel": [
       "asserts-nothing: no should"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4522,6 +4588,7 @@
      "kernel": [
       "asserts-nothing: misplaced"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4566,6 +4633,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4610,6 +4678,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4654,6 +4723,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4698,6 +4768,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4742,6 +4813,7 @@
      "kernel": [
       "zero-examined"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4784,6 +4856,7 @@
      "examined": 0,
      "sourceEmpty": false,
      "kernel": [],
+     "findings": [],
      "red": false,
      "leftOut": [
       {
@@ -4828,6 +4901,7 @@
      "kernel": [
       "expired-expect-empty"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4872,6 +4946,7 @@
      "kernel": [
       "unmet-expect-non-empty"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4916,6 +4991,7 @@
      "kernel": [
       "zero-loaded"
      ],
+     "findings": [],
      "red": true,
      "leftOut": []
     },
@@ -4925,6 +5001,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -4978,6 +5055,7 @@
      "examined": 3,
      "sourceEmpty": false,
      "kernel": [],
+     "findings": [],
      "red": false,
      "leftOut": [
       {
@@ -5022,6 +5100,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -5066,6 +5145,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -5110,6 +5190,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -5159,6 +5240,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -5198,6 +5280,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {
@@ -5247,6 +5330,7 @@
      "kernel": [
       "asserts-nothing: no condition"
      ],
+     "findings": [],
      "red": true,
      "leftOut": [
       {

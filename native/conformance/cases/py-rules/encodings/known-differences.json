@@ -1,0 +1,9 @@
+{
+ "about": "The rules the engine answers otherwise than the reference evaluator, each with its cause (tests/rule_cases.rs).",
+ "cases": {
+  "a latin-1 cookie · 3.12": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
+  "a latin-1 cookie · 3.13": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
+  "a latin-1 cookie · 3.14": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
+  "a latin-1 cookie · 3.15": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it"
+ }
+}

@@ -446,7 +446,13 @@ fn a_rule_is_read_off_its_plan_and_its_modules_selected_from_the_walk() {
             .any(|(p, r, _)| p == ".tox" && r.contains("hidden")),
         "{said}"
     );
-    assert!(left.iter().any(|(p, _, _)| p == "node_modules"), "{said}");
+    // Its reason says what it is, not that it holds no source: it holds one `.py` file here.
+    assert!(
+        left.iter().any(|(p, r, n)| p == "node_modules"
+            && r == "node_modules, which is not the project's source"
+            && *n == 1),
+        "{said}"
+    );
     let app = said_rule(
         &dir,
         json!([

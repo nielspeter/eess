@@ -11,6 +11,7 @@ mod checks;
 pub mod facts;
 pub mod plan;
 pub mod project;
+pub mod request;
 pub mod resolve;
 pub mod scopes;
 

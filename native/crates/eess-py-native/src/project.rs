@@ -145,7 +145,7 @@ pub fn leave_out(folder: &Path, relative: &str) -> Option<String> {
     } else if name.starts_with('.') {
         Some("a hidden folder".to_owned())
     } else if name == "node_modules" || name == "__pycache__" {
-        Some(format!("{name}, which holds no source"))
+        Some(format!("{name}, which is not the project's source"))
     } else {
         None
     }
