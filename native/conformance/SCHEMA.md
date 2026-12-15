@@ -1141,28 +1141,31 @@ own `__path__`; and the calls that import by a computed name.
 
 # Python rules — schema `eess-py-rules/1`
 
-Recorded by `record/py/rules.py` (plan 0686, tasks 31 and 32;
+Recorded by `record/py/rules.py` (plan 0686, tasks 31 to 37;
 [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 12) on each CPython
 eess-py claims: what the engine must answer for each rule of a set. A set (`cases/py-rules/<set>`) holds
 `fixture/`, the project the rules read and every request's working directory, and `rules.json`, each
 rule's `name`, its `plan` as the host's builder writes one, its `roots` (relative to `fixture/`, `.`
 when absent), its `environment` where it holds something otherwise than the interpreter's own (a
-`sys_path`, relative to `fixture/` too; a finder), and, for a case whose answer is decided rather than
-recorded, its `verdict` (`red`, and
+`sys_path`, relative to `fixture/` too; a finder), `select` where it asks for the
+elements its filters hold of, and, for a case whose answer is decided rather than recorded, its `verdict` (`red`, and
 `kind`: `violation`, a condition's finding; `cause`, an unsuppressable finding that is not the
 kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `target`, a finding
 that a condition's target names nothing, or that a `.expectMissing()` has expired (spike 0695 point 7);
 `config`, the kernel's finding of the rule's shape; `none`; and, for a green one, `leftOut`, each path
 the walk left out with its count, which the pass rests on) and, while the engine refuses it,
 `pending`, the task of plan 0686 that judges it. `cases.json` holds, by `major.minor`, the
-`environment` each request carries, and for each rule either `{"examined", "sourceEmpty", "kernel",
-"findings", "red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor", "path"}`: refused, the reason
-naming what (`task 37` for a file or folder with no facts, `the walk cannot enter it` for a folder
+`environment` each request carries, and for each rule either `{"examined", "sourceEmpty",
+"undecided", "kernel", "findings", "red", "leftOut"}`, `{"selected", "sourceEmpty", "leftOut"}`,
+`{"notJudged": "<step>()"}` or `{"refusedFor", "path"}`: refused, the reason
+naming what (`select() cannot answer` for a selection it has no finding to say something of, `the walk
+cannot enter it` for a folder
 the rule names behind a link, `no folder` for a root under the project's that is not there, `written
 before .should()` for a condition there, the step or `not true or false` for an option it does not
 read or take) and the path, written from the working directory, or the
-step, in backticks. `findings` holds each condition's finding: `rule` (the rule as a sentence),
-`ruleId`, `file`, `element`, `line`, `message`.
+step, in backticks. `findings` holds each finding that is not the kernel's: `rule` (the rule
+as a sentence), `ruleId`, `file`, `element`, `line`, `message`, and `unsuppressable` for a cause and for
+a target that names nothing. `undecided` counts the subjects among the causes, never the elements.
 
 **What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
 interpreter, so its byte-order mark and its coding cookie are CPython's to read; decision 3's declines
@@ -1196,7 +1199,11 @@ files; what the walk read is the project's, never `thirdParty()`'s or `stdlib()`
 it. An import that resolves to nothing, or that eess-py declines, is named by its name where a
 `modulesNamed` holds it, and is otherwise not known, but for one under `except ImportError`, whose name
 settles it against `modulesNamed` and `stdlib()`; one behind a link to what the walk does not read is
-not known either. The recorder and the
+not known either. What is not known is a cause, a finding nothing suppresses: a file with no facts and
+an element a filter cannot judge, each a subject; an import, on its line, a read of
+`importlib.import_module` or `__import__`, and a target a finder or a `.pth` line may serve. `x` of `from
+m import x`, where `m` sets its own `__path__` and no folder holds `m.x`, may be a submodule or an
+attribute, and is a cause only where that decides. The recorder and the
 engine share those semantics, so the cases check that the two agree, not that the semantics are right:
 for that, the break classes of
 [spike 0418](../../work/spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) and [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) (`cases/py-rules/breaks`) carry a verdict written by hand and reviewed, new behaviour decided
@@ -1207,7 +1214,8 @@ request (`eess_py_native::judge::rule_request`: the plan, each interpreter's rec
 the case's roots), on a thread of 512 KiB, and compares the answer and the verdict of the kernel's
 `terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
 of its messages, a dead glob's whole (an assertion-less finding whose advice is none of the three is `unrecognised`), any
-other finding by its rule, rule id, file, element, line and message against `findings`. A rule the recorder does not judge
+other finding by its rule, rule id, file, element, line, message and whether nothing suppresses it against
+`findings` (a syntax error's words, which are each parser's own, are not compared; its line is). A rule the recorder does not judge
 must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
 refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is
 removed and the verdict holds; every `breaks` case and every pending one carries its verdict, which a test of its own checks against

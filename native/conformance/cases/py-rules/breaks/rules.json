@@ -548,8 +548,7 @@
     "red": true,
     "kind": "cause",
     "note": "a literal importlib.import_module of the layer: a dynamic import is an undecided cause (spike 0695 point 8; task 37)"
-   },
-   "pending": "task 37"
+   }
   },
   {
    "name": "into-the-layer",
@@ -671,8 +670,7 @@
     "red": true,
     "kind": "cause",
     "note": "a syntax error after the import: no facts, never a recovered tree"
-   },
-   "pending": "task 37"
+   }
   },
   {
    "name": "syntax-first",
@@ -733,8 +731,7 @@
     "red": true,
     "kind": "cause",
     "note": "a syntax error before the import: no facts"
-   },
-   "pending": "task 37"
+   }
   },
   {
    "name": "latin",
@@ -795,8 +792,7 @@
     "red": true,
     "kind": "cause",
     "note": "a file not UTF-8 (decision 3): no facts"
-   },
-   "pending": "task 37"
+   }
   },
   {
    "name": "missing",
@@ -857,8 +853,7 @@
     "red": true,
     "kind": "cause",
     "note": "an import of the project that resolves to nothing"
-   },
-   "pending": "task 37"
+   }
   },
   {
    "name": "a misspelt source folder",
@@ -1971,8 +1966,7 @@
     "red": true,
     "kind": "cause",
     "note": "the `*` import may bind `staticmethod`, so whether the function is selected is not known"
-   },
-   "pending": "task 37"
+   }
   },
   {
    "name": "an import for type checking alone",
@@ -2155,8 +2149,7 @@
     "red": true,
     "kind": "cause",
     "note": "the link leads to a file the walk does not read, so what the import names is not known"
-   },
-   "pending": "task 37"
+   }
   },
   {
    "name": "an optional import that is not installed",
@@ -2607,6 +2600,199 @@
     "red": true,
     "kind": "target",
     "note": "the declaration has expired: the name has a module"
+   }
+  },
+  {
+   "name": "an import of the project that resolves to nothing, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "missing"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "missing/src"
+   ],
+   "environment": {
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "setuptools puts a finder of its own in most environments: an import no folder holds is still no pass"
+   }
+  },
+  {
+   "name": "a misspelt target, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "clean"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastucture"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "clean/src"
+   ],
+   "environment": {
+    "meta_path_finders": [
+     "_distutils_hack.DistutilsMetaFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the finder may know the name, so whether it names a module is not known, and the rule says so"
+   }
+  },
+  {
+   "name": "an unresolved import, its name allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "missing"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "missing/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a name that is allowed does not mend an import that resolves to nothing"
    }
   }
  ]

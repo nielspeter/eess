@@ -476,6 +476,7 @@
     "a file with a byte-order mark": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -486,6 +487,7 @@
     "a UTF-8 cookie": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -496,6 +498,7 @@
     "an ASCII cookie over an ASCII body": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -504,8 +507,23 @@
      "leftOut": []
     },
     "a latin-1 cookie": {
-     "refusedFor": "task 37",
-     "path": "`cookie_latin.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'cookie_latin.py'",
+       "ruleId": null,
+       "file": "cookie_latin.py",
+       "element": "cookie_latin.py",
+       "line": 1,
+       "message": "`cookie_latin.py` has no facts: its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -955,6 +973,7 @@
     "a file with a byte-order mark": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -965,6 +984,7 @@
     "a UTF-8 cookie": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -975,6 +995,7 @@
     "an ASCII cookie over an ASCII body": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -983,8 +1004,23 @@
      "leftOut": []
     },
     "a latin-1 cookie": {
-     "refusedFor": "task 37",
-     "path": "`cookie_latin.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'cookie_latin.py'",
+       "ruleId": null,
+       "file": "cookie_latin.py",
+       "element": "cookie_latin.py",
+       "line": 1,
+       "message": "`cookie_latin.py` has no facts: its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -1444,6 +1480,7 @@
     "a file with a byte-order mark": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1454,6 +1491,7 @@
     "a UTF-8 cookie": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1464,6 +1502,7 @@
     "an ASCII cookie over an ASCII body": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1472,8 +1511,23 @@
      "leftOut": []
     },
     "a latin-1 cookie": {
-     "refusedFor": "task 37",
-     "path": "`cookie_latin.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'cookie_latin.py'",
+       "ruleId": null,
+       "file": "cookie_latin.py",
+       "element": "cookie_latin.py",
+       "line": 1,
+       "message": "`cookie_latin.py` has no facts: its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -1937,6 +1991,7 @@
     "a file with a byte-order mark": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1947,6 +2002,7 @@
     "a UTF-8 cookie": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1957,6 +2013,7 @@
     "an ASCII cookie over an ASCII body": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1965,8 +2022,23 @@
      "leftOut": []
     },
     "a latin-1 cookie": {
-     "refusedFor": "task 37",
-     "path": "`cookie_latin.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'cookie_latin.py'",
+       "ruleId": null,
+       "file": "cookie_latin.py",
+       "element": "cookie_latin.py",
+       "line": 1,
+       "message": "`cookie_latin.py` has no facts: its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   }

@@ -341,6 +341,20 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
             false,
         ),
     ]);
+    // With a cause beside its findings, over the file added below; and its selection, refused for that
+    // file and handed back without it.
+    std::fs::write(py_project.join("app/b.py"), "def f(:\n").unwrap();
+    let no_stdlib =
+        json!({ "name": "notImport", "args": [{ "chain": [{ "name": "stdlib", "args": [] }] }] });
+    requests.push(py_rule(
+        json!([{ "name": "should", "args": [] }, no_stdlib]),
+        false,
+    ));
+    for glob in ["app/**", "app/a.py"] {
+        let mut selected = py_rule(json!([{ "name": "resideIn", "args": [glob] }]), false);
+        selected["select"] = json!(true);
+        requests.push(selected);
+    }
     // A rule judged needs the environment and the roots, which the schema requires as the engine
     // does (the architecture review of tasks 30 to 32); described, it needs neither.
     for (missing, describe) in [("environment", false), ("roots", false), ("both", true)] {
@@ -502,7 +516,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (27, 18, 4),
+        (30, 18, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();

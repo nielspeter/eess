@@ -88,7 +88,7 @@ says which finding it settles.
    names, and each on the way to it, is walked whatever marks it). It leaves a folder out only by a marker, never by a name a package can have: a folder
    holding `pyvenv.cfg` (a venv, by Python's own marker), a hidden folder (`.*`), `node_modules`
    and `__pycache__`, and the caller's `ignore`; a folder holding `__init__.py` or `__init__.pyi` is
-   never left out. What it leaves out (each folder, its reason and its count of `.py` files), each symbolic link to a folder (not followed) are listed in the answer (`leftOut`), which the run's explanation prints (tasks 42 and 57). A symbolic link to a file is followed. An unreadable folder is a cause, as an unreadable file is, where the path filters admit its path (point 8). `.pyi` files are not subjects: importlib never loads one, and a stub's
+   never left out. What it leaves out (each folder, its reason and its count of `.py` files), each symbolic link to a folder (not followed) are listed in the answer (`leftOut`), which the run's explanation prints (tasks 42 and 57). A symbolic link to a file is followed. An unreadable folder is a cause, as an unreadable file is, where the path filters admit its path (point 8; built by [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s task 37 as "where they may select a file in it", since `locked/*.py` does not match `locked`). `.pyi` files are not subjects: importlib never loads one, and a stub's
    imports are type-only; they serve resolution only (enforcement M6, architecture I4). A file
    CPython refuses or the engine declines (a syntax error, an encoding other than UTF-8, unreadable,
    nested too deeply) is never judged from a recovered tree: it is loaded, not examined, and a
@@ -130,7 +130,8 @@ says which finding it settles.
    no module for, in the roots, on `sys_path` or among the standard library's names; a `notCall()`
    or `notRead()` name whose module does not resolve, or whose first attribute is no top-level binding of that module where its file is read (`os.gettenv`); past the first attribute, disclosed. A name another module re-exports (`app.settings.getenv`, `settings` importing it from `os`) is followed one `from` import, or is a cause where an origin could match (task 39). Each is a finding of its own message, never the kernel's "examined zero units" (the rule examined): eess-py fails closed here by [ADR-009](../../adr/009-agent-first-failure-surfaces.md) while [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md) is Proposed, and the kernel's reading of a condition's glob as an answer stands for the other dialects until the owner settles [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md). Forbidding a module on purpose while no
    environment holds it is declared by `expectMissing(name)`, which expires as the family's declarations do: a declared name that resolves is a finding ("`expectMissing('x')`: x resolves to <path>; remove the declaration"), and a declared name that is no target of the rule is refused as stale. A name the resolver declines is
-   disclosed, not refused.
+   disclosed, not refused (built by task 37 as a cause, the one disclosure a reader cannot miss: setuptools
+   puts a finder in most environments, where a misspelt name would otherwise pass).
 8. **Undecided causes** ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md); enforcement C1, architecture I2). Two kinds, never one
    field for both. A file with no facts (point 3) makes every subject it holds undecided where the
    path filters admit it: one cause per file, made by the kernel's constructor for undecided

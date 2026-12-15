@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "ff871efcd11ed534f912487de30d7d8ea26042e2f21fc92e031962f4ad1276cf",
-  "fixture": "146b76d0e4b1cee6dc751be9caad80cdead1abefdabb147a97b584579b474452"
+  "rules.json": "7e87e05a9ad8c9bb03cd0e9241fc5a7c6dd53962670991d4d147bb1854d2103b",
+  "fixture": "b0b1193283d30e95bfa58b7a331484b6c5e8164ccd854b48319aa9c1b53d80bd"
  },
  "rules": [
   "a folder whose files read",
@@ -18,7 +18,15 @@
   "a folder holding a file not UTF-8",
   "the whole project",
   "everything but what does not read",
-  "a refusal under a project root"
+  "a refusal under a project root",
+  "what does not read, judged by a condition",
+  "only what does not read",
+  "only what does not read, declared empty",
+  "only what does not read, declared non-empty",
+  "functions of what does not read",
+  "with a reason and an id",
+  "a selection that holds what does not read",
+  "a selection that leaves out what does not read"
  ],
  "answers": {
   "3.12": {
@@ -478,6 +486,7 @@
     "a folder whose files read": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -486,20 +495,95 @@
      "leftOut": []
     },
     "a folder holding a syntax error": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**'",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**'",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a folder holding a file not UTF-8": {
-     "refusedFor": "task 37",
-     "path": "`latin/l.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin/**'",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "the whole project": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "everything but what does not read": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -508,8 +592,217 @@
      "leftOut": []
     },
     "a refusal under a project root": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in '**'",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in '**'",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what does not read, judged by a condition": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read, declared non-empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "functions of what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'broken/**' and are async should have type hints",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "functions that reside in 'broken/**' and are async should have type hints",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "with a reason and an id": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin/**' should not import third-party modules",
+       "ruleId": "py/x",
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a selection that holds what does not read": {
+     "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
+     "path": "`broken/bad.py` has no facts: a syntax error"
+    },
+    "a selection that leaves out what does not read": {
+     "selected": [
+      {
+       "element": "ok.a",
+       "file": "ok/a.py",
+       "line": 1
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": []
     }
    }
   },
@@ -959,6 +1252,7 @@
     "a folder whose files read": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -967,20 +1261,95 @@
      "leftOut": []
     },
     "a folder holding a syntax error": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**'",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**'",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a folder holding a file not UTF-8": {
-     "refusedFor": "task 37",
-     "path": "`latin/l.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin/**'",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "the whole project": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "everything but what does not read": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -989,8 +1358,217 @@
      "leftOut": []
     },
     "a refusal under a project root": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in '**'",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in '**'",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what does not read, judged by a condition": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read, declared non-empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "functions of what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'broken/**' and are async should have type hints",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "functions that reside in 'broken/**' and are async should have type hints",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "with a reason and an id": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin/**' should not import third-party modules",
+       "ruleId": "py/x",
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a selection that holds what does not read": {
+     "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
+     "path": "`broken/bad.py` has no facts: a syntax error"
+    },
+    "a selection that leaves out what does not read": {
+     "selected": [
+      {
+       "element": "ok.a",
+       "file": "ok/a.py",
+       "line": 1
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": []
     }
    }
   },
@@ -1450,6 +2028,7 @@
     "a folder whose files read": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1458,20 +2037,95 @@
      "leftOut": []
     },
     "a folder holding a syntax error": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**'",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**'",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a folder holding a file not UTF-8": {
-     "refusedFor": "task 37",
-     "path": "`latin/l.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin/**'",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "the whole project": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "everything but what does not read": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1480,8 +2134,217 @@
      "leftOut": []
     },
     "a refusal under a project root": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in '**'",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in '**'",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what does not read, judged by a condition": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read, declared non-empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "functions of what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'broken/**' and are async should have type hints",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "functions that reside in 'broken/**' and are async should have type hints",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "with a reason and an id": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin/**' should not import third-party modules",
+       "ruleId": "py/x",
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a selection that holds what does not read": {
+     "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
+     "path": "`broken/bad.py` has no facts: a syntax error"
+    },
+    "a selection that leaves out what does not read": {
+     "selected": [
+      {
+       "element": "ok.a",
+       "file": "ok/a.py",
+       "line": 1
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": []
     }
    }
   },
@@ -1945,6 +2808,7 @@
     "a folder whose files read": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1953,20 +2817,95 @@
      "leftOut": []
     },
     "a folder holding a syntax error": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**'",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**'",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a folder holding a file not UTF-8": {
-     "refusedFor": "task 37",
-     "path": "`latin/l.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin/**'",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "the whole project": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "everything but what does not read": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1975,8 +2914,217 @@
      "leftOut": []
     },
     "a refusal under a project root": {
-     "refusedFor": "task 37",
-     "path": "`broken/bad.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in '**'",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in '**'",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what does not read, judged by a condition": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 3,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules should not import third-party modules",
+       "ruleId": null,
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read, declared empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "only what does not read, declared non-empty": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [
+      "unmet-expect-non-empty"
+     ],
+     "findings": [
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'broken/**' should not import third-party modules",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "functions of what does not read": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'broken/**' and are async should have type hints",
+       "ruleId": null,
+       "file": "broken/bad.py",
+       "element": "broken/bad.py",
+       "line": 1,
+       "message": "`broken/bad.py` has no facts: a syntax error",
+       "unsuppressable": true
+      },
+      {
+       "rule": "functions that reside in 'broken/**' and are async should have type hints",
+       "ruleId": null,
+       "file": "broken/late.py",
+       "element": "broken/late.py",
+       "line": 4,
+       "message": "`broken/late.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "with a reason and an id": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'latin/**' should not import third-party modules",
+       "ruleId": "py/x",
+       "file": "latin/l.py",
+       "element": "latin/l.py",
+       "line": 1,
+       "message": "`latin/l.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a selection that holds what does not read": {
+     "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
+     "path": "`broken/bad.py` has no facts: a syntax error"
+    },
+    "a selection that leaves out what does not read": {
+     "selected": [
+      {
+       "element": "ok.a",
+       "file": "ok/a.py",
+       "line": 1
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": []
     }
    }
   }

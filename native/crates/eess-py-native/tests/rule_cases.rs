@@ -102,16 +102,29 @@ fn verdict_kind(findings: &[Value]) -> &'static str {
 }
 
 /// A finding that is not the kernel's, by what identifies it: the rule and its id, the place, and the message,
-/// so a finding of the wrong condition at the right place is not taken for the right one.
+/// so a finding of the wrong condition at the right place is not taken for the right one; and whether
+/// nothing suppresses it. What a syntax error says in its parentheses is the parser's own words, which
+/// CPython's are not.
 fn identity(finding: &Value) -> Value {
-    json!({
+    let message = finding["message"].as_str().unwrap_or_default();
+    let message = match message.split_once(" has no facts: a syntax error (") {
+        Some((file, words)) if !words.is_empty() => {
+            format!("{file} has no facts: a syntax error")
+        }
+        _ => message.to_owned(),
+    };
+    let mut out = json!({
         "rule": finding["rule"],
         "ruleId": finding["ruleId"],
         "file": finding["file"],
         "element": finding["element"],
         "line": finding["line"],
-        "message": finding["message"],
-    })
+        "message": message,
+    });
+    if finding["bypassFilters"] == true {
+        out["unsuppressable"] = json!(true);
+    }
+    out
 }
 
 /// A folder's bytes as one digest: each entry by its path from the folder (`/`, in byte order), its
@@ -180,11 +193,12 @@ fn judged(case: &Value, environment: &Value, fixture: &Path) -> (Value, Option<b
         "environment": environment,
         "roots": roots,
     });
+    let select = case["select"] == true;
     let cwd = fixture.to_string_lossy().into_owned();
     std::thread::Builder::new()
         .stack_size(STACK)
         .spawn(move || {
-            let answered = judge::rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
+            let answered = judge::rule_request(request.as_object().unwrap(), select, &cwd).unwrap();
             let red = answered.judged.map(|(rule, collected)| {
                 terminal::check(
                     &mut Session::new(cwd.clone()),
@@ -275,7 +289,7 @@ fn check_the_set_is_whole(set: &str, dir: &Path, rules: &Value, doc: &Value) {
 
 #[test]
 fn the_rule_cases_answer_as_the_reference_evaluator_does() {
-    let (mut compared, mut refused, mut pending, mut known) = (0, 0, 0, 0);
+    let (mut compared, mut selected, mut refused, mut pending, mut known) = (0, 0, 0, 0, 0);
     let mut failures = Vec::new();
     for set in RULES.recorded_sets() {
         let dir = RULES.set(&set);
@@ -333,6 +347,16 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
                     }
                 } else if let Some(reason) = &reason {
                     differs.push(format!("refused: {reason}"));
+                } else if !want["selected"].is_null() {
+                    selected += 1;
+                    let got = json!({
+                        "selected": said["elements"],
+                        "sourceEmpty": said["sourceEmpty"],
+                        "leftOut": said.get("leftOut").cloned().unwrap_or_else(|| json!([])),
+                    });
+                    if &got != want {
+                        differs.push(format!("\n      evaluator {want}\n      engine    {got}"));
+                    }
                 } else {
                     compared += 1;
                     let findings = said["findings"].as_array().cloned().unwrap_or_default();
@@ -357,6 +381,7 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
                     let got_view = json!({
                         "examined": said["examined"],
                         "sourceEmpty": said["sourceEmpty"].as_bool().unwrap_or(false),
+                        "undecided": said["undecided"].as_i64().unwrap_or(0),
                         "kernel": kinds,
                         "findings": others,
                         "red": red,
@@ -365,6 +390,7 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
                     let want_view = json!({
                         "examined": want["examined"],
                         "sourceEmpty": want["sourceEmpty"],
+                        "undecided": want["undecided"],
                         "kernel": wanted,
                         "findings": wanted_others,
                         "red": want["red"],
@@ -413,16 +439,17 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
         }
     }
     eprintln!(
-        "py-rules: {compared} rules judged and compared, {refused} refused by name, {pending} pending on their task, {known} differing by a listed cause"
+        "py-rules: {compared} rules judged and compared, {selected} selections, {refused} refused by name, {pending} pending on their task, {known} differing by a listed cause"
     );
-    assert!(compared > 0, "no rule judged and compared");
-    assert!(refused > 0, "no rule refused by name");
     assert!(
         failures.is_empty(),
         "{} rule cases differ:\n{}",
         failures.len(),
         failures.join("\n")
     );
+    assert!(compared > 0, "no rule judged and compared");
+    assert!(selected > 0, "no selection compared");
+    assert!(refused > 0, "no rule refused by name");
 }
 
 /// How the engine's answer differs from a verdict written by hand, if it does: red or green, the kind

@@ -5,6 +5,8 @@ use std::path::Path;
 
 use eess_kernel::file_walk::{NotWalked, Walked, walk_marked};
 use eess_kernel::glob::Glob;
+use ruff_source_file::LineIndex;
+use ruff_text_size::TextSize;
 use serde::Serialize;
 use serde_json::Value;
 
@@ -88,13 +90,52 @@ pub fn project_call(value: &Value) -> Result<ProjectCall, String> {
 #[derive(Debug)]
 pub enum Read {
     Facts(Box<Facts>),
-    /// A syntax error, with its message and its byte offset.
+    /// A syntax error, with its message and the line it is on.
     Syntax {
         message: String,
-        offset: u32,
+        line: usize,
     },
     /// Declined by this code: `not-utf-8`, `not-read`, or the parser's (`nested-too-deeply`, …).
     Declined(String),
+}
+
+impl Read {
+    /// Why the file has no facts, with what to do about it; `None` where it has them.
+    pub fn why_no_facts(&self) -> Option<String> {
+        match self {
+            Read::Facts(_) => None,
+            Read::Syntax { message, .. } => Some(format!("a syntax error ({message})")),
+            Read::Declined(code) => Some(
+                match code.as_str() {
+                    "not-utf-8" => {
+                        "its bytes are not UTF-8 (convert it, or leave it out of the project's files)"
+                    }
+                    "nested-too-deeply" => {
+                        "nested too deeply (simplify the nesting, or leave the file out of the project's files)"
+                    }
+                    "not-read" => "it cannot be read",
+                    other => other,
+                }
+                .to_owned(),
+            ),
+        }
+    }
+
+    /// The line the reason is on; a file's first where it is of the file as a whole.
+    pub fn line(&self) -> usize {
+        match self {
+            Read::Syntax { line, .. } => *line,
+            Read::Facts(_) | Read::Declined(_) => 1,
+        }
+    }
+}
+
+/// A folder the walk could not read: its path from the project's root, as a finding names it, and why.
+#[derive(Clone, Debug)]
+pub struct Unreadable {
+    pub path: String,
+    pub file: String,
+    pub error: String,
 }
 
 /// One Python file of the project.
@@ -123,12 +164,12 @@ pub struct LeftOut {
 }
 
 /// A project read: its Python files, what the walk left out (disclosed), and the folders it could
-/// not read (each a cause, task 37).
+/// not read (each a cause where the rule's filters may select what it holds).
 #[derive(Debug, Default)]
 pub struct Project {
     pub files: Vec<PyFile>,
     pub left_out: Vec<LeftOut>,
-    pub unreadable: Vec<(String, String)>,
+    pub unreadable: Vec<Unreadable>,
     /// The request's working directory, which a path a finding names is written from.
     pub cwd: std::path::PathBuf,
     /// The project's root, as the request gives it and as a path to read.
@@ -141,6 +182,41 @@ pub struct Project {
 }
 
 impl Project {
+    /// What the walk did not walk, each path with why, and the count of its Python files where they are
+    /// the project's; a folder that cannot be read is also a cause of the rules that may select what it
+    /// holds.
+    fn disclose(&mut self, not_walked: &[(String, NotWalked)]) {
+        for (path, why) in not_walked {
+            let of = |reason: String, files: Option<usize>, folder: bool| LeftOut {
+                path: path.clone(),
+                reason,
+                files,
+                folder,
+            };
+            let left = match why {
+                NotWalked::LeftOut(reason) => {
+                    let files = python_files_in(&self.root_path.join(path));
+                    of(reason.clone(), Some(files), true)
+                }
+                NotWalked::FolderLink => folder_link(&self.root_path, path, not_walked),
+                NotWalked::BrokenLink => of("a symbolic link to nothing".to_owned(), None, false),
+                NotWalked::Unreadable(error) => {
+                    self.unreadable.push(Unreadable {
+                        path: path.clone(),
+                        file: from_cwd(&self.root, path),
+                        error: error.clone(),
+                    });
+                    of(
+                        format!("a folder that cannot be read ({error})"),
+                        None,
+                        false,
+                    )
+                }
+            };
+            self.left_out.push(left);
+        }
+    }
+
     /// Whether the walk kept no Python file: the kernel's `sourceEmpty` (spike 0695, point 3).
     pub fn source_empty(&self) -> bool {
         self.files.is_empty()
@@ -434,34 +510,7 @@ pub fn load(
         root_path: root_path.clone(),
         ..Project::default()
     };
-    let not_walked = walked.not_walked.clone();
-    for (path, why) in walked.not_walked {
-        match why {
-            NotWalked::LeftOut(reason) => {
-                let files = python_files_in(&root_path.join(&path));
-                project.left_out.push(LeftOut {
-                    path,
-                    reason,
-                    files: Some(files),
-                    folder: true,
-                });
-            }
-            NotWalked::FolderLink => {
-                project
-                    .left_out
-                    .push(folder_link(&root_path, &path, &not_walked));
-            }
-            NotWalked::BrokenLink => project.left_out.push(LeftOut {
-                path,
-                reason: "a symbolic link to nothing".to_owned(),
-                files: None,
-                folder: false,
-            }),
-            NotWalked::Unreadable(error) => project
-                .unreadable
-                .push((from_cwd(&call.root, &path), error)),
-        }
-    }
+    project.disclose(&walked.not_walked);
     let mut passed: Vec<LeftOut> = Vec::new();
     let mut ignored: Vec<(String, usize)> = Vec::new();
     for path in walked.files {
@@ -529,7 +578,12 @@ fn read_file(path: &Path, version: PyVersion) -> Read {
     };
     match crate::facts(&source, version) {
         Ok(facts) => Read::Facts(Box::new(facts)),
-        Err(Parse::SyntaxError { message, offset }) => Read::Syntax { message, offset },
+        Err(Parse::SyntaxError { message, offset }) => Read::Syntax {
+            message,
+            line: LineIndex::from_source_text(&source)
+                .line_index(TextSize::from(offset))
+                .get(),
+        },
         Err(Parse::Declined { reason }) => Read::Declined(reason.code().to_owned()),
         Err(Parse::Module { .. }) => Read::Declined("not-read".to_owned()),
     }

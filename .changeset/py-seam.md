@@ -15,7 +15,8 @@ recorded rules arrive: the chain its builder writes, with the environment and ro
 `functions()` with `haveTypeHints` (and its four options) and `notHaveTypeHints`, and `modules()` with
 `notImport` and `onlyImport` over `files()`, `modulesNamed()`, `stdlib()` and `thirdParty()`, both with
 their filters, and `variables()` with its filters alone; a glob or a target that names nothing is a
-finding that says why, and every other subject and step is refused by name until it is judged. Each definition's
+finding that says why, what a rule cannot judge (a file that does not parse, an import that resolves to
+nothing) is one that nothing suppresses, `select` hands back what a rule's filters hold of, and every other subject and step is refused by name until it is judged. Each definition's
 facts name its decorators and the line it starts on. The kernel gains the reader of the steps
 every builder shares, and a walk that reports the folders it does not enter; no other dialect's
 answer changes.

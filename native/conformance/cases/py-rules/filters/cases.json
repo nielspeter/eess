@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "e41f5f7ab8d030f82534c96641ef7b09ca885085033605c97e026cca41cd2847",
+  "rules.json": "964e86a887f88e0ea8a4285c5dbaaf46d89833de9913cc69b45aa25f93974590",
   "fixture": "fc12724d729fe388e07ced70acff198ed530a5e5f6fb740c7a4054efe147d399"
  },
  "rules": [
@@ -71,7 +71,17 @@
   "a negated selector that leaves out",
   "a dead ignore",
   "a dead ignore with no condition",
-  "a dead glob in a project with no Python"
+  "a dead glob in a project with no Python",
+  "a selection of functions",
+  "a selection of class fields",
+  "a selection of modules",
+  "a selection past a condition",
+  "a selection a filter leaves undecided",
+  "a selection of a dead glob",
+  "a selection of a dead glob, declared empty",
+  "a selection beside a dead exclusion, declared empty",
+  "a selection of nothing",
+  "a selection in a project with no Python"
  ],
  "answers": {
   "3.12": {
@@ -531,6 +541,7 @@
     "public functions": {
      "examined": 12,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -656,6 +667,7 @@
     "methods": {
      "examined": 5,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -725,6 +737,7 @@
     "async functions": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -770,6 +783,7 @@
     "async methods that are public": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -800,6 +814,7 @@
     "a decorator by its qualified name": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -861,6 +876,7 @@
     "a decorator that is called": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -898,6 +914,7 @@
     "one of two decorators": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -951,6 +968,7 @@
     "a builtin decorator": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -988,6 +1006,7 @@
     "a builtin decorator by its module": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1025,6 +1044,7 @@
     "a builtin decorator written by its module": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1062,6 +1082,7 @@
     "a decorator of a local name": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1099,6 +1120,7 @@
     "a decorator the module defines, by its own name": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1136,6 +1158,7 @@
     "a decorator the module defines, as written": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1173,6 +1196,7 @@
     "a decorator imported relatively": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1218,6 +1242,7 @@
     "a decorator no function has": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -1246,16 +1271,87 @@
      ]
     },
     "a star import's decorator, by its module": {
-     "refusedFor": "task 37",
-     "path": "`app/star.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/star.py' and have decorator 'app.deco.login' should have type hints",
+       "ruleId": null,
+       "file": "app/star.py",
+       "element": "one",
+       "line": 4,
+       "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a builtin a star import may bind": {
-     "refusedFor": "task 37",
-     "path": "`app/star.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/star.py' and have decorator 'property' should have type hints",
+       "ruleId": null,
+       "file": "app/star.py",
+       "element": "two",
+       "line": 8,
+       "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a name no star import's module has": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -1284,12 +1380,48 @@
      ]
     },
     "a decorator imported from two places": {
-     "refusedFor": "task 37",
-     "path": "`app/twice.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a decorator imported twice from one place": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1327,6 +1459,7 @@
     "a decorator imported from two places, neither asked for": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -1355,12 +1488,56 @@
      ]
     },
     "a decorator with no name": {
-     "refusedFor": "task 37",
-     "path": "`app/nameless.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/nameless.py",
+       "element": "two",
+       "line": 10,
+       "message": "`two` has no type hint for `a`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/nameless.py",
+       "element": "one",
+       "line": 6,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `@decorators[0]` is no name",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a decorator with no name, decided by another filter": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -1389,12 +1566,48 @@
      ]
     },
     "a decorator imported past the top-level package": {
-     "refusedFor": "task 37",
-     "path": "`app/past.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/past.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/past.py",
+       "element": "one",
+       "line": 4,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported past the top-level package",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a filter after should, by name": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -1425,6 +1638,7 @@
     "class fields": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1455,6 +1669,7 @@
     "public variables": {
      "examined": 6,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1485,6 +1700,7 @@
     "every variable": {
      "examined": 8,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1515,6 +1731,7 @@
     "public class fields": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1555,6 +1772,7 @@
     "a dead selector, misspelt": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -1585,6 +1803,7 @@
     "a dead selector, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -1613,6 +1832,7 @@
     "a dead selector, declared non-empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "unmet-expect-non-empty"
      ],
@@ -1643,6 +1863,7 @@
     "two dead selectors": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -1673,6 +1894,7 @@
     "a dead selector after should": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -1703,6 +1925,7 @@
     "a dead selector of ignored files": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('gen/**') matches no file: it matches 2 Python files the project's ignore leaves out"
      ],
@@ -1738,6 +1961,7 @@
     "a dead selector of one ignored file": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('gen/models.py') matches no file: it matches 1 Python file the project's ignore leaves out"
      ],
@@ -1773,6 +1997,7 @@
     "a dead selector of a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('env/**') matches no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
      ],
@@ -1803,6 +2028,7 @@
     "a dead selector of a file in a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('**/site.py') matches no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
      ],
@@ -1833,6 +2059,7 @@
     "a dead selector of a folder passed through": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('.ci/*.py') matches no file: it matches 1 Python file in `.ci`, which the walk leaves out: a hidden folder; the walk enters it only toward a folder the rule names"
      ],
@@ -1863,6 +2090,7 @@
     "a dead selector naming a link to a walked folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('linked/**') matches no file: it names `linked`, a symbolic link to `app/sub`, which the walk enters there"
      ],
@@ -1893,6 +2121,7 @@
     "a dead selector naming a link to a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('envlink') matches no file: it names `envlink`, a symbolic link to a folder, not followed"
      ],
@@ -1923,6 +2152,7 @@
     "a dead selector of files that are not Python": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('docs/**') matches no file: it matches no Python file, only others (`docs/MORE.md` and 1 more)"
      ],
@@ -1953,6 +2183,7 @@
     "a dead selector of one file that is not Python": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('docs/README.md') matches no file: it matches no Python file, only others (`docs/README.md`)"
      ],
@@ -1983,6 +2214,7 @@
     "a dead selector naming a folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('app') matches no file: it names a folder, and a glob matches files: write 'app/**'"
      ],
@@ -2013,6 +2245,7 @@
     "a dead selector naming a folder, closed": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('app/') matches no file: it names a folder, and a glob matches files: write 'app/**'"
      ],
@@ -2043,6 +2276,7 @@
     "a dead selector that passes over a hidden name": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('*/deploy.py') matches no file: `*` and `**` pass over a name that starts with a dot (`.ci/deploy.py`): write that name out"
      ],
@@ -2068,6 +2302,7 @@
     "a dead selector written from the working directory": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('backend/app/**') matches no file: a glob is read from the project's root `backend`: write 'app/**'"
      ],
@@ -2078,6 +2313,7 @@
     "a dead exclusion": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2237,6 +2473,7 @@
     "a dead exclusion beside a dead selector": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
@@ -2268,6 +2505,7 @@
     "a dead exclusion, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2298,6 +2536,7 @@
     "a negated selector is an exclusion": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: resideIn('!tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2457,6 +2696,7 @@
     "a negated exclusion selects": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: doNotResideIn('!ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2487,6 +2727,7 @@
     "a negated selector that leaves out": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -2517,6 +2758,7 @@
     "a dead ignore": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: project({ ignore }) glob 'tests/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2676,6 +2918,7 @@
     "a dead ignore with no condition": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition",
       "dead-exclusion: project({ ignore }) glob 'tests/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
@@ -2707,11 +2950,288 @@
     "a dead glob in a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
      "findings": [],
      "red": true,
+     "leftOut": []
+    },
+    "a selection of functions": {
+     "selected": [
+      {
+       "element": "Model.name",
+       "file": "app/api.py",
+       "line": 44
+      },
+      {
+       "element": "Model.name",
+       "file": "app/api.py",
+       "line": 47
+      },
+      {
+       "element": "Model.parse",
+       "file": "app/api.py",
+       "line": 50
+      },
+      {
+       "element": "Model._load",
+       "file": "app/api.py",
+       "line": 53
+      },
+      {
+       "element": "Model._Meta.of",
+       "file": "app/api.py",
+       "line": 56
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection of class fields": {
+     "selected": [
+      {
+       "element": "Settings.name",
+       "file": "app/settings.py",
+       "line": 7
+      },
+      {
+       "element": "Settings.model_config",
+       "file": "app/settings.py",
+       "line": 8
+      },
+      {
+       "element": "Settings._hidden",
+       "file": "app/settings.py",
+       "line": 9
+      },
+      {
+       "element": "Settings.Inner.deep",
+       "file": "app/settings.py",
+       "line": 12
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection of modules": {
+     "selected": [
+      {
+       "element": "app",
+       "file": "app/__init__.py",
+       "line": 1
+      },
+      {
+       "element": "app.api",
+       "file": "app/api.py",
+       "line": 1
+      },
+      {
+       "element": "app.deco",
+       "file": "app/deco.py",
+       "line": 1
+      },
+      {
+       "element": "app.nameless",
+       "file": "app/nameless.py",
+       "line": 1
+      },
+      {
+       "element": "app.past",
+       "file": "app/past.py",
+       "line": 1
+      },
+      {
+       "element": "app.relative",
+       "file": "app/relative.py",
+       "line": 1
+      },
+      {
+       "element": "app.settings",
+       "file": "app/settings.py",
+       "line": 1
+      },
+      {
+       "element": "app.star",
+       "file": "app/star.py",
+       "line": 1
+      },
+      {
+       "element": "app.sub",
+       "file": "app/sub/__init__.py",
+       "line": 1
+      },
+      {
+       "element": "app.twice",
+       "file": "app/twice.py",
+       "line": 1
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection past a condition": {
+     "selected": [
+      {
+       "element": "waits",
+       "file": "app/api.py",
+       "line": 15
+      },
+      {
+       "element": "Model._load",
+       "file": "app/api.py",
+       "line": 53
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection a filter leaves undecided": {
+     "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
+     "path": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`"
+    },
+    "a selection of a dead glob": {
+     "refusedFor": "select() cannot answer: a glob of the rule matches no file",
+     "path": "resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    },
+    "a selection of a dead glob, declared empty": {
+     "selected": [],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection beside a dead exclusion, declared empty": {
+     "refusedFor": "select() cannot answer: a glob of the rule matches no file",
+     "path": "doNotResideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    },
+    "a selection of nothing": {
+     "selected": [],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection in a project with no Python": {
+     "selected": [],
+     "sourceEmpty": true,
      "leftOut": []
     }
    }
@@ -3162,6 +3682,7 @@
     "public functions": {
      "examined": 12,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3287,6 +3808,7 @@
     "methods": {
      "examined": 5,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3356,6 +3878,7 @@
     "async functions": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3401,6 +3924,7 @@
     "async methods that are public": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -3431,6 +3955,7 @@
     "a decorator by its qualified name": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3492,6 +4017,7 @@
     "a decorator that is called": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3529,6 +4055,7 @@
     "one of two decorators": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3582,6 +4109,7 @@
     "a builtin decorator": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3619,6 +4147,7 @@
     "a builtin decorator by its module": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3656,6 +4185,7 @@
     "a builtin decorator written by its module": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3693,6 +4223,7 @@
     "a decorator of a local name": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3730,6 +4261,7 @@
     "a decorator the module defines, by its own name": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3767,6 +4299,7 @@
     "a decorator the module defines, as written": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3804,6 +4337,7 @@
     "a decorator imported relatively": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3849,6 +4383,7 @@
     "a decorator no function has": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -3877,16 +4412,87 @@
      ]
     },
     "a star import's decorator, by its module": {
-     "refusedFor": "task 37",
-     "path": "`app/star.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/star.py' and have decorator 'app.deco.login' should have type hints",
+       "ruleId": null,
+       "file": "app/star.py",
+       "element": "one",
+       "line": 4,
+       "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a builtin a star import may bind": {
-     "refusedFor": "task 37",
-     "path": "`app/star.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/star.py' and have decorator 'property' should have type hints",
+       "ruleId": null,
+       "file": "app/star.py",
+       "element": "two",
+       "line": 8,
+       "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a name no star import's module has": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -3915,12 +4521,48 @@
      ]
     },
     "a decorator imported from two places": {
-     "refusedFor": "task 37",
-     "path": "`app/twice.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a decorator imported twice from one place": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3958,6 +4600,7 @@
     "a decorator imported from two places, neither asked for": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -3986,12 +4629,56 @@
      ]
     },
     "a decorator with no name": {
-     "refusedFor": "task 37",
-     "path": "`app/nameless.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/nameless.py",
+       "element": "two",
+       "line": 10,
+       "message": "`two` has no type hint for `a`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/nameless.py",
+       "element": "one",
+       "line": 6,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `@decorators[0]` is no name",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a decorator with no name, decided by another filter": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -4020,12 +4707,48 @@
      ]
     },
     "a decorator imported past the top-level package": {
-     "refusedFor": "task 37",
-     "path": "`app/past.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/past.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/past.py",
+       "element": "one",
+       "line": 4,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported past the top-level package",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a filter after should, by name": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -4056,6 +4779,7 @@
     "class fields": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4086,6 +4810,7 @@
     "public variables": {
      "examined": 6,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4116,6 +4841,7 @@
     "every variable": {
      "examined": 8,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4146,6 +4872,7 @@
     "public class fields": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4186,6 +4913,7 @@
     "a dead selector, misspelt": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4216,6 +4944,7 @@
     "a dead selector, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -4244,6 +4973,7 @@
     "a dead selector, declared non-empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "unmet-expect-non-empty"
      ],
@@ -4274,6 +5004,7 @@
     "two dead selectors": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4304,6 +5035,7 @@
     "a dead selector after should": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4334,6 +5066,7 @@
     "a dead selector of ignored files": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('gen/**') matches no file: it matches 2 Python files the project's ignore leaves out"
      ],
@@ -4369,6 +5102,7 @@
     "a dead selector of one ignored file": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('gen/models.py') matches no file: it matches 1 Python file the project's ignore leaves out"
      ],
@@ -4404,6 +5138,7 @@
     "a dead selector of a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('env/**') matches no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
      ],
@@ -4434,6 +5169,7 @@
     "a dead selector of a file in a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('**/site.py') matches no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
      ],
@@ -4464,6 +5200,7 @@
     "a dead selector of a folder passed through": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('.ci/*.py') matches no file: it matches 1 Python file in `.ci`, which the walk leaves out: a hidden folder; the walk enters it only toward a folder the rule names"
      ],
@@ -4494,6 +5231,7 @@
     "a dead selector naming a link to a walked folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('linked/**') matches no file: it names `linked`, a symbolic link to `app/sub`, which the walk enters there"
      ],
@@ -4524,6 +5262,7 @@
     "a dead selector naming a link to a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('envlink') matches no file: it names `envlink`, a symbolic link to a folder, not followed"
      ],
@@ -4554,6 +5293,7 @@
     "a dead selector of files that are not Python": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('docs/**') matches no file: it matches no Python file, only others (`docs/MORE.md` and 1 more)"
      ],
@@ -4584,6 +5324,7 @@
     "a dead selector of one file that is not Python": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('docs/README.md') matches no file: it matches no Python file, only others (`docs/README.md`)"
      ],
@@ -4614,6 +5355,7 @@
     "a dead selector naming a folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('app') matches no file: it names a folder, and a glob matches files: write 'app/**'"
      ],
@@ -4644,6 +5386,7 @@
     "a dead selector naming a folder, closed": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('app/') matches no file: it names a folder, and a glob matches files: write 'app/**'"
      ],
@@ -4674,6 +5417,7 @@
     "a dead selector that passes over a hidden name": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('*/deploy.py') matches no file: `*` and `**` pass over a name that starts with a dot (`.ci/deploy.py`): write that name out"
      ],
@@ -4699,6 +5443,7 @@
     "a dead selector written from the working directory": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('backend/app/**') matches no file: a glob is read from the project's root `backend`: write 'app/**'"
      ],
@@ -4709,6 +5454,7 @@
     "a dead exclusion": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4868,6 +5614,7 @@
     "a dead exclusion beside a dead selector": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
@@ -4899,6 +5646,7 @@
     "a dead exclusion, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4929,6 +5677,7 @@
     "a negated selector is an exclusion": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: resideIn('!tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -5088,6 +5837,7 @@
     "a negated exclusion selects": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: doNotResideIn('!ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -5118,6 +5868,7 @@
     "a negated selector that leaves out": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -5148,6 +5899,7 @@
     "a dead ignore": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: project({ ignore }) glob 'tests/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -5307,6 +6059,7 @@
     "a dead ignore with no condition": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition",
       "dead-exclusion: project({ ignore }) glob 'tests/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
@@ -5338,11 +6091,288 @@
     "a dead glob in a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
      "findings": [],
      "red": true,
+     "leftOut": []
+    },
+    "a selection of functions": {
+     "selected": [
+      {
+       "element": "Model.name",
+       "file": "app/api.py",
+       "line": 44
+      },
+      {
+       "element": "Model.name",
+       "file": "app/api.py",
+       "line": 47
+      },
+      {
+       "element": "Model.parse",
+       "file": "app/api.py",
+       "line": 50
+      },
+      {
+       "element": "Model._load",
+       "file": "app/api.py",
+       "line": 53
+      },
+      {
+       "element": "Model._Meta.of",
+       "file": "app/api.py",
+       "line": 56
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection of class fields": {
+     "selected": [
+      {
+       "element": "Settings.name",
+       "file": "app/settings.py",
+       "line": 7
+      },
+      {
+       "element": "Settings.model_config",
+       "file": "app/settings.py",
+       "line": 8
+      },
+      {
+       "element": "Settings._hidden",
+       "file": "app/settings.py",
+       "line": 9
+      },
+      {
+       "element": "Settings.Inner.deep",
+       "file": "app/settings.py",
+       "line": 12
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection of modules": {
+     "selected": [
+      {
+       "element": "app",
+       "file": "app/__init__.py",
+       "line": 1
+      },
+      {
+       "element": "app.api",
+       "file": "app/api.py",
+       "line": 1
+      },
+      {
+       "element": "app.deco",
+       "file": "app/deco.py",
+       "line": 1
+      },
+      {
+       "element": "app.nameless",
+       "file": "app/nameless.py",
+       "line": 1
+      },
+      {
+       "element": "app.past",
+       "file": "app/past.py",
+       "line": 1
+      },
+      {
+       "element": "app.relative",
+       "file": "app/relative.py",
+       "line": 1
+      },
+      {
+       "element": "app.settings",
+       "file": "app/settings.py",
+       "line": 1
+      },
+      {
+       "element": "app.star",
+       "file": "app/star.py",
+       "line": 1
+      },
+      {
+       "element": "app.sub",
+       "file": "app/sub/__init__.py",
+       "line": 1
+      },
+      {
+       "element": "app.twice",
+       "file": "app/twice.py",
+       "line": 1
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection past a condition": {
+     "selected": [
+      {
+       "element": "waits",
+       "file": "app/api.py",
+       "line": 15
+      },
+      {
+       "element": "Model._load",
+       "file": "app/api.py",
+       "line": 53
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection a filter leaves undecided": {
+     "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
+     "path": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`"
+    },
+    "a selection of a dead glob": {
+     "refusedFor": "select() cannot answer: a glob of the rule matches no file",
+     "path": "resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    },
+    "a selection of a dead glob, declared empty": {
+     "selected": [],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection beside a dead exclusion, declared empty": {
+     "refusedFor": "select() cannot answer: a glob of the rule matches no file",
+     "path": "doNotResideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    },
+    "a selection of nothing": {
+     "selected": [],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection in a project with no Python": {
+     "selected": [],
+     "sourceEmpty": true,
      "leftOut": []
     }
    }
@@ -5803,6 +6833,7 @@
     "public functions": {
      "examined": 12,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -5928,6 +6959,7 @@
     "methods": {
      "examined": 5,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -5997,6 +7029,7 @@
     "async functions": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6042,6 +7075,7 @@
     "async methods that are public": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -6072,6 +7106,7 @@
     "a decorator by its qualified name": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6133,6 +7168,7 @@
     "a decorator that is called": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6170,6 +7206,7 @@
     "one of two decorators": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6223,6 +7260,7 @@
     "a builtin decorator": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6260,6 +7298,7 @@
     "a builtin decorator by its module": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6297,6 +7336,7 @@
     "a builtin decorator written by its module": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6334,6 +7374,7 @@
     "a decorator of a local name": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6371,6 +7412,7 @@
     "a decorator the module defines, by its own name": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6408,6 +7450,7 @@
     "a decorator the module defines, as written": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6445,6 +7488,7 @@
     "a decorator imported relatively": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6490,6 +7534,7 @@
     "a decorator no function has": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -6518,16 +7563,87 @@
      ]
     },
     "a star import's decorator, by its module": {
-     "refusedFor": "task 37",
-     "path": "`app/star.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/star.py' and have decorator 'app.deco.login' should have type hints",
+       "ruleId": null,
+       "file": "app/star.py",
+       "element": "one",
+       "line": 4,
+       "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a builtin a star import may bind": {
-     "refusedFor": "task 37",
-     "path": "`app/star.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/star.py' and have decorator 'property' should have type hints",
+       "ruleId": null,
+       "file": "app/star.py",
+       "element": "two",
+       "line": 8,
+       "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a name no star import's module has": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -6556,12 +7672,48 @@
      ]
     },
     "a decorator imported from two places": {
-     "refusedFor": "task 37",
-     "path": "`app/twice.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a decorator imported twice from one place": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6599,6 +7751,7 @@
     "a decorator imported from two places, neither asked for": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -6627,12 +7780,56 @@
      ]
     },
     "a decorator with no name": {
-     "refusedFor": "task 37",
-     "path": "`app/nameless.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/nameless.py",
+       "element": "two",
+       "line": 10,
+       "message": "`two` has no type hint for `a`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/nameless.py",
+       "element": "one",
+       "line": 6,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `@decorators[0]` is no name",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a decorator with no name, decided by another filter": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -6661,12 +7858,48 @@
      ]
     },
     "a decorator imported past the top-level package": {
-     "refusedFor": "task 37",
-     "path": "`app/past.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/past.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/past.py",
+       "element": "one",
+       "line": 4,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported past the top-level package",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a filter after should, by name": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -6697,6 +7930,7 @@
     "class fields": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6727,6 +7961,7 @@
     "public variables": {
      "examined": 6,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6757,6 +7992,7 @@
     "every variable": {
      "examined": 8,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6787,6 +8023,7 @@
     "public class fields": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6827,6 +8064,7 @@
     "a dead selector, misspelt": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -6857,6 +8095,7 @@
     "a dead selector, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -6885,6 +8124,7 @@
     "a dead selector, declared non-empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "unmet-expect-non-empty"
      ],
@@ -6915,6 +8155,7 @@
     "two dead selectors": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -6945,6 +8186,7 @@
     "a dead selector after should": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -6975,6 +8217,7 @@
     "a dead selector of ignored files": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('gen/**') matches no file: it matches 2 Python files the project's ignore leaves out"
      ],
@@ -7010,6 +8253,7 @@
     "a dead selector of one ignored file": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('gen/models.py') matches no file: it matches 1 Python file the project's ignore leaves out"
      ],
@@ -7045,6 +8289,7 @@
     "a dead selector of a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('env/**') matches no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
      ],
@@ -7075,6 +8320,7 @@
     "a dead selector of a file in a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('**/site.py') matches no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
      ],
@@ -7105,6 +8351,7 @@
     "a dead selector of a folder passed through": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('.ci/*.py') matches no file: it matches 1 Python file in `.ci`, which the walk leaves out: a hidden folder; the walk enters it only toward a folder the rule names"
      ],
@@ -7135,6 +8382,7 @@
     "a dead selector naming a link to a walked folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('linked/**') matches no file: it names `linked`, a symbolic link to `app/sub`, which the walk enters there"
      ],
@@ -7165,6 +8413,7 @@
     "a dead selector naming a link to a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('envlink') matches no file: it names `envlink`, a symbolic link to a folder, not followed"
      ],
@@ -7195,6 +8444,7 @@
     "a dead selector of files that are not Python": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('docs/**') matches no file: it matches no Python file, only others (`docs/MORE.md` and 1 more)"
      ],
@@ -7225,6 +8475,7 @@
     "a dead selector of one file that is not Python": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('docs/README.md') matches no file: it matches no Python file, only others (`docs/README.md`)"
      ],
@@ -7255,6 +8506,7 @@
     "a dead selector naming a folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('app') matches no file: it names a folder, and a glob matches files: write 'app/**'"
      ],
@@ -7285,6 +8537,7 @@
     "a dead selector naming a folder, closed": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('app/') matches no file: it names a folder, and a glob matches files: write 'app/**'"
      ],
@@ -7315,6 +8568,7 @@
     "a dead selector that passes over a hidden name": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('*/deploy.py') matches no file: `*` and `**` pass over a name that starts with a dot (`.ci/deploy.py`): write that name out"
      ],
@@ -7340,6 +8594,7 @@
     "a dead selector written from the working directory": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('backend/app/**') matches no file: a glob is read from the project's root `backend`: write 'app/**'"
      ],
@@ -7350,6 +8605,7 @@
     "a dead exclusion": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -7509,6 +8765,7 @@
     "a dead exclusion beside a dead selector": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
@@ -7540,6 +8797,7 @@
     "a dead exclusion, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -7570,6 +8828,7 @@
     "a negated selector is an exclusion": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: resideIn('!tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -7729,6 +8988,7 @@
     "a negated exclusion selects": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: doNotResideIn('!ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -7759,6 +9019,7 @@
     "a negated selector that leaves out": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -7789,6 +9050,7 @@
     "a dead ignore": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: project({ ignore }) glob 'tests/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -7948,6 +9210,7 @@
     "a dead ignore with no condition": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition",
       "dead-exclusion: project({ ignore }) glob 'tests/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
@@ -7979,11 +9242,288 @@
     "a dead glob in a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
      "findings": [],
      "red": true,
+     "leftOut": []
+    },
+    "a selection of functions": {
+     "selected": [
+      {
+       "element": "Model.name",
+       "file": "app/api.py",
+       "line": 44
+      },
+      {
+       "element": "Model.name",
+       "file": "app/api.py",
+       "line": 47
+      },
+      {
+       "element": "Model.parse",
+       "file": "app/api.py",
+       "line": 50
+      },
+      {
+       "element": "Model._load",
+       "file": "app/api.py",
+       "line": 53
+      },
+      {
+       "element": "Model._Meta.of",
+       "file": "app/api.py",
+       "line": 56
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection of class fields": {
+     "selected": [
+      {
+       "element": "Settings.name",
+       "file": "app/settings.py",
+       "line": 7
+      },
+      {
+       "element": "Settings.model_config",
+       "file": "app/settings.py",
+       "line": 8
+      },
+      {
+       "element": "Settings._hidden",
+       "file": "app/settings.py",
+       "line": 9
+      },
+      {
+       "element": "Settings.Inner.deep",
+       "file": "app/settings.py",
+       "line": 12
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection of modules": {
+     "selected": [
+      {
+       "element": "app",
+       "file": "app/__init__.py",
+       "line": 1
+      },
+      {
+       "element": "app.api",
+       "file": "app/api.py",
+       "line": 1
+      },
+      {
+       "element": "app.deco",
+       "file": "app/deco.py",
+       "line": 1
+      },
+      {
+       "element": "app.nameless",
+       "file": "app/nameless.py",
+       "line": 1
+      },
+      {
+       "element": "app.past",
+       "file": "app/past.py",
+       "line": 1
+      },
+      {
+       "element": "app.relative",
+       "file": "app/relative.py",
+       "line": 1
+      },
+      {
+       "element": "app.settings",
+       "file": "app/settings.py",
+       "line": 1
+      },
+      {
+       "element": "app.star",
+       "file": "app/star.py",
+       "line": 1
+      },
+      {
+       "element": "app.sub",
+       "file": "app/sub/__init__.py",
+       "line": 1
+      },
+      {
+       "element": "app.twice",
+       "file": "app/twice.py",
+       "line": 1
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection past a condition": {
+     "selected": [
+      {
+       "element": "waits",
+       "file": "app/api.py",
+       "line": 15
+      },
+      {
+       "element": "Model._load",
+       "file": "app/api.py",
+       "line": 53
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection a filter leaves undecided": {
+     "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
+     "path": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`"
+    },
+    "a selection of a dead glob": {
+     "refusedFor": "select() cannot answer: a glob of the rule matches no file",
+     "path": "resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    },
+    "a selection of a dead glob, declared empty": {
+     "selected": [],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection beside a dead exclusion, declared empty": {
+     "refusedFor": "select() cannot answer: a glob of the rule matches no file",
+     "path": "doNotResideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    },
+    "a selection of nothing": {
+     "selected": [],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection in a project with no Python": {
+     "selected": [],
+     "sourceEmpty": true,
      "leftOut": []
     }
    }
@@ -8448,6 +9988,7 @@
     "public functions": {
      "examined": 12,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8573,6 +10114,7 @@
     "methods": {
      "examined": 5,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8642,6 +10184,7 @@
     "async functions": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8687,6 +10230,7 @@
     "async methods that are public": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -8717,6 +10261,7 @@
     "a decorator by its qualified name": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8778,6 +10323,7 @@
     "a decorator that is called": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8815,6 +10361,7 @@
     "one of two decorators": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8868,6 +10415,7 @@
     "a builtin decorator": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8905,6 +10453,7 @@
     "a builtin decorator by its module": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8942,6 +10491,7 @@
     "a builtin decorator written by its module": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8979,6 +10529,7 @@
     "a decorator of a local name": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9016,6 +10567,7 @@
     "a decorator the module defines, by its own name": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9053,6 +10605,7 @@
     "a decorator the module defines, as written": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9090,6 +10643,7 @@
     "a decorator imported relatively": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9135,6 +10689,7 @@
     "a decorator no function has": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -9163,16 +10718,87 @@
      ]
     },
     "a star import's decorator, by its module": {
-     "refusedFor": "task 37",
-     "path": "`app/star.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/star.py' and have decorator 'app.deco.login' should have type hints",
+       "ruleId": null,
+       "file": "app/star.py",
+       "element": "one",
+       "line": 4,
+       "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a builtin a star import may bind": {
-     "refusedFor": "task 37",
-     "path": "`app/star.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/star.py' and have decorator 'property' should have type hints",
+       "ruleId": null,
+       "file": "app/star.py",
+       "element": "two",
+       "line": 8,
+       "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a name no star import's module has": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -9201,12 +10827,48 @@
      ]
     },
     "a decorator imported from two places": {
-     "refusedFor": "task 37",
-     "path": "`app/twice.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/twice.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/twice.py",
+       "element": "one",
+       "line": 12,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a decorator imported twice from one place": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9244,6 +10906,7 @@
     "a decorator imported from two places, neither asked for": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -9272,12 +10935,56 @@
      ]
     },
     "a decorator with no name": {
-     "refusedFor": "task 37",
-     "path": "`app/nameless.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/nameless.py",
+       "element": "two",
+       "line": 10,
+       "message": "`two` has no type hint for `a`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/nameless.py",
+       "element": "one",
+       "line": 6,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `@decorators[0]` is no name",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a decorator with no name, decided by another filter": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -9306,12 +11013,48 @@
      ]
     },
     "a decorator imported past the top-level package": {
-     "refusedFor": "task 37",
-     "path": "`app/past.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/past.py' and have decorator 'functools.cache' should have type hints",
+       "ruleId": null,
+       "file": "app/past.py",
+       "element": "one",
+       "line": 4,
+       "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported past the top-level package",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "a filter after should, by name": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -9342,6 +11085,7 @@
     "class fields": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -9372,6 +11116,7 @@
     "public variables": {
      "examined": 6,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -9402,6 +11147,7 @@
     "every variable": {
      "examined": 8,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -9432,6 +11178,7 @@
     "public class fields": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -9472,6 +11219,7 @@
     "a dead selector, misspelt": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -9502,6 +11250,7 @@
     "a dead selector, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -9530,6 +11279,7 @@
     "a dead selector, declared non-empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "unmet-expect-non-empty"
      ],
@@ -9560,6 +11310,7 @@
     "two dead selectors": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there; resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -9590,6 +11341,7 @@
     "a dead selector after should": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -9620,6 +11372,7 @@
     "a dead selector of ignored files": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('gen/**') matches no file: it matches 2 Python files the project's ignore leaves out"
      ],
@@ -9655,6 +11408,7 @@
     "a dead selector of one ignored file": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('gen/models.py') matches no file: it matches 1 Python file the project's ignore leaves out"
      ],
@@ -9690,6 +11444,7 @@
     "a dead selector of a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('env/**') matches no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
      ],
@@ -9720,6 +11475,7 @@
     "a dead selector of a file in a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('**/site.py') matches no file: it matches 1 Python file in `env`, which the walk leaves out: a venv: it holds pyvenv.cfg"
      ],
@@ -9750,6 +11506,7 @@
     "a dead selector of a folder passed through": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('.ci/*.py') matches no file: it matches 1 Python file in `.ci`, which the walk leaves out: a hidden folder; the walk enters it only toward a folder the rule names"
      ],
@@ -9780,6 +11537,7 @@
     "a dead selector naming a link to a walked folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('linked/**') matches no file: it names `linked`, a symbolic link to `app/sub`, which the walk enters there"
      ],
@@ -9810,6 +11568,7 @@
     "a dead selector naming a link to a left-out folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('envlink') matches no file: it names `envlink`, a symbolic link to a folder, not followed"
      ],
@@ -9840,6 +11599,7 @@
     "a dead selector of files that are not Python": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('docs/**') matches no file: it matches no Python file, only others (`docs/MORE.md` and 1 more)"
      ],
@@ -9870,6 +11630,7 @@
     "a dead selector of one file that is not Python": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('docs/README.md') matches no file: it matches no Python file, only others (`docs/README.md`)"
      ],
@@ -9900,6 +11661,7 @@
     "a dead selector naming a folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('app') matches no file: it names a folder, and a glob matches files: write 'app/**'"
      ],
@@ -9930,6 +11692,7 @@
     "a dead selector naming a folder, closed": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('app/') matches no file: it names a folder, and a glob matches files: write 'app/**'"
      ],
@@ -9960,6 +11723,7 @@
     "a dead selector that passes over a hidden name": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('*/deploy.py') matches no file: `*` and `**` pass over a name that starts with a dot (`.ci/deploy.py`): write that name out"
      ],
@@ -9985,6 +11749,7 @@
     "a dead selector written from the working directory": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('backend/app/**') matches no file: a glob is read from the project's root `backend`: write 'app/**'"
      ],
@@ -9995,6 +11760,7 @@
     "a dead exclusion": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -10154,6 +11920,7 @@
     "a dead exclusion beside a dead selector": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
@@ -10185,6 +11952,7 @@
     "a dead exclusion, declared empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -10215,6 +11983,7 @@
     "a negated selector is an exclusion": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: resideIn('!tests/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -10374,6 +12143,7 @@
     "a negated exclusion selects": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: doNotResideIn('!ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -10404,6 +12174,7 @@
     "a negated selector that leaves out": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -10434,6 +12205,7 @@
     "a dead ignore": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: project({ ignore }) glob 'tests/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -10593,6 +12365,7 @@
     "a dead ignore with no condition": {
      "examined": 16,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition",
       "dead-exclusion: project({ ignore }) glob 'tests/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
@@ -10624,11 +12397,288 @@
     "a dead glob in a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
      "findings": [],
      "red": true,
+     "leftOut": []
+    },
+    "a selection of functions": {
+     "selected": [
+      {
+       "element": "Model.name",
+       "file": "app/api.py",
+       "line": 44
+      },
+      {
+       "element": "Model.name",
+       "file": "app/api.py",
+       "line": 47
+      },
+      {
+       "element": "Model.parse",
+       "file": "app/api.py",
+       "line": 50
+      },
+      {
+       "element": "Model._load",
+       "file": "app/api.py",
+       "line": 53
+      },
+      {
+       "element": "Model._Meta.of",
+       "file": "app/api.py",
+       "line": 56
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection of class fields": {
+     "selected": [
+      {
+       "element": "Settings.name",
+       "file": "app/settings.py",
+       "line": 7
+      },
+      {
+       "element": "Settings.model_config",
+       "file": "app/settings.py",
+       "line": 8
+      },
+      {
+       "element": "Settings._hidden",
+       "file": "app/settings.py",
+       "line": 9
+      },
+      {
+       "element": "Settings.Inner.deep",
+       "file": "app/settings.py",
+       "line": 12
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection of modules": {
+     "selected": [
+      {
+       "element": "app",
+       "file": "app/__init__.py",
+       "line": 1
+      },
+      {
+       "element": "app.api",
+       "file": "app/api.py",
+       "line": 1
+      },
+      {
+       "element": "app.deco",
+       "file": "app/deco.py",
+       "line": 1
+      },
+      {
+       "element": "app.nameless",
+       "file": "app/nameless.py",
+       "line": 1
+      },
+      {
+       "element": "app.past",
+       "file": "app/past.py",
+       "line": 1
+      },
+      {
+       "element": "app.relative",
+       "file": "app/relative.py",
+       "line": 1
+      },
+      {
+       "element": "app.settings",
+       "file": "app/settings.py",
+       "line": 1
+      },
+      {
+       "element": "app.star",
+       "file": "app/star.py",
+       "line": 1
+      },
+      {
+       "element": "app.sub",
+       "file": "app/sub/__init__.py",
+       "line": 1
+      },
+      {
+       "element": "app.twice",
+       "file": "app/twice.py",
+       "line": 1
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection past a condition": {
+     "selected": [
+      {
+       "element": "waits",
+       "file": "app/api.py",
+       "line": 15
+      },
+      {
+       "element": "Model._load",
+       "file": "app/api.py",
+       "line": 53
+      }
+     ],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection a filter leaves undecided": {
+     "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
+     "path": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`"
+    },
+    "a selection of a dead glob": {
+     "refusedFor": "select() cannot answer: a glob of the rule matches no file",
+     "path": "resideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    },
+    "a selection of a dead glob, declared empty": {
+     "selected": [],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection beside a dead exclusion, declared empty": {
+     "refusedFor": "select() cannot answer: a glob of the rule matches no file",
+     "path": "doNotResideIn('ap/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+    },
+    "a selection of nothing": {
+     "selected": [],
+     "sourceEmpty": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
+    },
+    "a selection in a project with no Python": {
+     "selected": [],
+     "sourceEmpty": true,
      "leftOut": []
     }
    }

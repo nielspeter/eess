@@ -9,7 +9,8 @@ It prints, for each project and rule, what was examined, the findings, how many 
 the engine took, and holds the counts to `wide-expected.json`'s `rules`: any change is red until
 `--update` records it on purpose. A file CPython's compiler refuses where `ast.parse` reads it (bug
 0694) has no facts to compare: a rule that selects one is red, naming it. `--only` is for iterating:
-it holds nothing, and is refused where `CI` is set. `cargo` must be on the PATH.
+it holds nothing, and is refused where `CI` is set. What a rule cannot judge (an import no folder of the
+venv holds, a call of `import_module`) is counted apart, as its causes. `cargo` must be on the PATH.
 """
 
 import argparse
@@ -54,6 +55,16 @@ def hinted_where(glob: str, *filters: tuple) -> dict:
     return chain("functions", ("that",), ("resideIn", glob), *filters, ("should",), ("haveTypeHints",))
 
 
+def made(name: str, *args: str) -> dict:
+    """A target of an import condition."""
+    return {"chain": [{"name": name, "args": list(args)}]}
+
+
+def imports(glob: str, condition: str, *targets: dict, but: tuple = ()) -> dict:
+    """What the modules under `glob`, but those under `but`, import."""
+    return chain("modules", ("that",), ("resideIn", glob), *(("doNotResideIn", out) for out in but), ("should",), (condition, *targets))
+
+
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
 # project's package is its own source, its tests and docs left out.
 RULES = {
@@ -64,6 +75,13 @@ RULES = {
         "hints, Any refused": hints("pydantic/**", refuseAny=True),
         "hints, public only": hints("pydantic/**", publicOnly=True),
         "hints, the four options": hints("pydantic/**", ignoreStarArgs=True, ignoreInitReturn=True, refuseAny=True, publicOnly=True),
+        # Task 36 and 37's, the shapes of the plan's rules 2, 3 and 7: what each package imports.
+        "the package imports no test": imports("pydantic/**", "notImport", made("files", "tests/**")),
+        "pydantic-core has one reader": imports("pydantic/**", "notImport", made("modulesNamed", "pydantic_core"),
+                                                but=("pydantic/_internal/**",)),
+        "only the package and what it installs": imports(
+            "pydantic/**", "onlyImport", made("stdlib"), made("files", "pydantic/**"),
+            made("modulesNamed", "pydantic_core", "typing_extensions", "annotated_types", "typing_inspection")),
         "no hints in the tests": chain("functions", ("that",), ("resideIn", "tests/**"), ("should",), ("notHaveTypeHints",)),
     },
     # Task 35's filters, on projects that use what they ask for.
@@ -72,8 +90,18 @@ RULES = {
         "cached properties hinted": hinted_where(
             "django/**", ("haveDecorator", "django.utils.functional.cached_property", "functools.cached_property")),
         "public async methods hinted": hinted_where("django/**", ("arePublic",), ("areAsync",), ("areMethods",)),
+        "the drivers stay in their backends": imports(
+            "django/**", "notImport", made("modulesNamed", "psycopg", "psycopg2", "MySQLdb", "oracledb", "sqlite3"),
+            but=("django/db/backends/**", "django/contrib/gis/db/backends/**")),
+        "the package imports no test": imports("django/**", "notImport", made("files", "tests/**")),
+    },
+    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**"))},
+    "fastapi": {
+        "the package imports no example": imports("fastapi/**", "notImport", made("files", "docs_src/**", "tests/**")),
+        "nothing third-party but its own": imports("fastapi/openapi/**", "notImport", made("thirdParty")),
     },
     "langchain/core": {
+        "no partner imported": imports("langchain_core/**", "notImport", made("modulesNamed", "langchain", "langsmith")),
         "abstract methods hinted": hinted_where("langchain_core/**", ("haveDecorator", "abc.abstractmethod")),
         "deprecated functions hinted": hinted_where(
             "langchain_core/**", ("haveDecorator", "langchain_core._api.deprecation.deprecated", "langchain_core._api.deprecated")),
@@ -82,8 +110,11 @@ RULES = {
 
 
 def view(findings: list) -> collections.Counter:
-    """Findings as the rule cases' runner identifies them, however the host's object is written."""
-    return collections.Counter(tuple(f.get(key) for key in ("rule", "ruleId", "file", "element", "line", "message")) for f in findings)
+    """Findings as the rule cases' runner identifies them, however the host's object is written: the words of a
+    syntax error are the parser's."""
+    return collections.Counter(
+        (f["rule"], f.get("ruleId"), f["file"], f["element"], f["line"], f["message"].partition(" has no facts: a syntax error (")[0])
+        for f in findings)
 
 
 def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dict:
@@ -101,7 +132,7 @@ def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dic
             facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
         # Refused by the compiler alone: no facts, so the evaluator refuses a rule that selects one.
         reads.update({path: "compiler" for path, answer in facts.items() if "defs" not in answer})
-        found[project] = {"where": where, "roots": roots, "environment": wide_resolve.environment_of(venv),
+        found[project] = {"python": venv, "where": where, "roots": roots, "environment": wide_resolve.environment_of(venv),
                           "reads": reads, "facts": facts}
     return found
 
@@ -127,15 +158,22 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 said = wide_resolve.native([request])[0]
                 took = time.time() - started
                 rule, refused = rules.read_rule(plan)
-                want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"])
+                resolved = None
+                if rule and rules.targets_of(rule):
+                    found_as = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"]["sys_path"],
+                                                 [path for path, read in at["reads"].items() if read == "facts"], rules.named_modules(plan))
+                    resolved = (*found_as, at["environment"])
+                want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"], resolved)
                 if "refusedFor" in want or "notJudged" in want or not said["judged"]:
                     print(f"  {project}, {name}: the evaluator {json.dumps(want)[:200]}, the engine {json.dumps(said)[:200]}")
                     failed = True
                     continue
                 mine, theirs = view(said["findings"]), view(want["findings"])
                 same = mine == theirs and said["examined"] == want["examined"]
-                now.setdefault(project, {})[name] = {"examined": said["examined"], "findings": sum(mine.values())}
-                print(f"  {project:10} {name:34} {said['examined']:6} examined {sum(mine.values()):6} findings"
+                causes = sum(bool(finding.get("bypassFilters")) for finding in said["findings"])
+                now.setdefault(project, {})[name] = {"examined": said["examined"], "findings": sum(mine.values()) - causes,
+                                                     **({"causes": causes} if causes else {})}
+                print(f"  {project:10} {name:34} {said['examined']:6} examined {sum(mine.values()) - causes:6} findings {causes:5} causes"
                       f"  {'agree' if same else 'DIFFER'}  {took:5.1f} s")
                 if not same:
                     failed = True

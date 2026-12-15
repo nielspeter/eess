@@ -594,9 +594,9 @@ fn a_dead_glob_is_a_finding_carried_with_its_diagnosis() {
 }
 
 /// What a rule cannot be judged on is refused by name, never judged in part (ADR-025 clause 5): a
-/// file with no facts (task 37's cause, until it is built), a subject or step not judged yet, a step
-/// on a subject that does not read it, a function the caller wrote, `select`, a script folder the
-/// roots do not hold, and a Python eess-py does not read.
+/// subject or step not judged yet, a step on a subject that does not read it, a function the caller
+/// wrote, a selection that holds a file with no facts, which `.select()` has no finding to say, a script
+/// folder the roots do not hold, and a Python eess-py does not read.
 #[test]
 fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
     let dir = scratch("py-rule-refused");
@@ -610,13 +610,6 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
         said["reason"].as_str().unwrap_or_default().to_owned()
     };
     let should = json!([step("should", json!([]))]);
-    assert!(
-        refused(rule_request(&dir, "modules", json!({}), should.clone(), 12))
-            .contains("app/latin.py")
-    );
-    assert!(
-        refused(rule_request(&dir, "modules", json!({}), should.clone(), 12)).contains("task 37")
-    );
     assert!(
         refused(rule_request(&dir, "calls", json!({}), should.clone(), 12)).contains("task 39")
     );
@@ -658,7 +651,8 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
     select["select"] = json!(true);
     let select = refused(select);
     assert!(
-        select.contains("select()") && select.contains("task 37"),
+        select.starts_with("select() cannot answer: a predicate cannot judge a subject")
+            && select.contains("`app/latin.py` has no facts: its bytes are not UTF-8"),
         "{select}"
     );
     let mut old = rule_request(&dir, "modules", json!({}), should, 12);
@@ -666,38 +660,108 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
     assert!(refused(old).contains("Python 3.11"));
 }
 
-/// A folder the walk cannot read leaves the rule's subjects undecided: the rule is refused, naming
-/// the folder and the task that reports it as a cause (37), never judged over the files beside it.
-/// Run as root, a folder of mode 000 can be read, so the test fails rather than pass unseen.
+/// What a rule cannot judge is a finding nothing suppresses, with the others (ADR-021): a file with no
+/// facts and a folder that cannot be read, each a subject counted in `undecided`, and an import that
+/// resolves to nothing, on its own line. Run as root, a folder of mode 000 can be read, so the test
+/// fails rather than pass unseen.
 #[cfg(unix)]
 #[test]
-fn a_folder_the_walk_cannot_read_refuses_the_rule_by_name() {
+fn what_a_rule_cannot_judge_is_a_cause_beside_its_findings() {
     use std::os::unix::fs::PermissionsExt;
-    let dir = scratch("py-rule-unreadable");
-    project_files(&dir, &[("app/a.py", b""), ("locked/b.py", b"")]);
+    let dir = scratch("py-rule-causes");
+    project_files(
+        &dir,
+        &[
+            ("app/a.py", b"import os\nimport gone\n"),
+            ("app/broken.py", b"x = 1\ndef f(:\n"),
+            ("locked/b.py", b""),
+        ],
+    );
     let locked = dir.join("locked");
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
     let readable_anyway = std::fs::read_dir(&locked).is_ok();
-    let said = said(&rule_request(
-        &dir,
-        "modules",
-        json!({}),
-        json!([
-            step("resideIn", json!(["app/**"])),
-            step("should", json!([]))
-        ]),
-        12,
-    ));
+    let stdlib = json!([{ "chain": [step("stdlib", json!([]))] }]);
+    let over = |glob: &str| {
+        let steps = json!([
+            step("resideIn", json!([glob])),
+            step("should", json!([])),
+            step("notImport", stdlib.clone())
+        ]);
+        let mut request = rule_request(&dir, "modules", json!({}), steps, 12);
+        request["environment"]["stdlib_module_names"] = json!(["os"]);
+        said(&request)
+    };
+    let (all, app) = (over("**"), over("app/**"));
     std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
     assert!(
         !readable_anyway,
-        "a folder of mode 000 can be read here (run as root?): this test cannot see the refusal"
+        "a folder of mode 000 can be read here (run as root?): this test cannot see the cause"
     );
-    assert_eq!(said["judged"], false, "{said}");
-    let reason = said["reason"].as_str().unwrap_or_default();
+    let found = |answer: &Value| -> Vec<(String, Value, bool)> {
+        answer["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| {
+                (
+                    f["file"].as_str().unwrap().to_owned(),
+                    f["line"].clone(),
+                    f["bypassFilters"] == true,
+                )
+            })
+            .collect()
+    };
+    let in_app = [
+        ("app/a.py".to_owned(), json!(1), false),
+        ("app/broken.py".to_owned(), json!(2), true),
+        ("app/a.py".to_owned(), json!(2), true),
+    ];
+    assert_eq!(found(&app), in_app, "{app}");
+    assert_eq!(
+        (&app["examined"], &app["undecided"]),
+        (&json!(1), &json!(1))
+    );
+    assert_eq!(all["undecided"], 2, "{all}");
     assert!(
-        reason.contains("the folder `locked` cannot be read") && reason.contains("task 37"),
-        "{said}"
+        found(&all).contains(&("locked".to_owned(), json!(0), true)),
+        "{all}"
+    );
+    // Where the rule does not depend on it, the folder is disclosed and nothing more.
+    assert!(
+        app["leftOut"][0]["reason"]
+            .as_str()
+            .unwrap()
+            .starts_with("a folder that cannot be read"),
+        "{app}"
+    );
+}
+
+/// `.select()` hands back each element the filters hold of, by what a finding names it by.
+#[test]
+fn a_selection_is_handed_back_by_name_file_and_line() {
+    let dir = scratch("py-rule-select");
+    project_files(
+        &dir,
+        &[(
+            "app/a.py",
+            b"import functools\n\n\n@functools.cache\ndef f(x): ...\n\n\nasync def g(): ...\n",
+        )],
+    );
+    let mut request = rule_request(
+        &dir,
+        "functions",
+        json!({}),
+        json!([step("haveDecorator", json!(["functools.cache"]))]),
+        12,
+    );
+    request["select"] = json!(true);
+    assert_eq!(
+        said(&request),
+        json!({
+            "judged": true,
+            "elements": [{ "element": "f", "file": "app/a.py", "line": 4 }],
+            "sourceEmpty": false
+        })
     );
 }
 

@@ -16,6 +16,13 @@ pub(crate) struct DeadGlob {
     pub selects: bool,
 }
 
+impl DeadGlob {
+    /// What is said of one that selects nothing, and of any by a door with no findings.
+    pub(crate) fn said(&self) -> String {
+        format!("{} matches no file: {}", self.site, self.diagnosis)
+    }
+}
+
 /// The dead globs of the rule's path filters, then of its project's `ignore`, in the order written.
 /// None where the walk kept no Python file: the kernel's zero-loaded finding says that.
 pub(crate) fn dead<'r>(
@@ -34,7 +41,7 @@ pub(crate) fn dead<'r>(
         };
         // A negated glob leaves out what it names, as the other of the two filters would.
         let (glob, negated) = negation(written);
-        if !matches_any(glob, &kept)? {
+        if !matches_any(glob, &kept)? && !may_match_unread(glob, project)? {
             dead.push(DeadGlob {
                 site: format!("{}('{written}')", step.name),
                 diagnosis: diagnosis(glob, project)?,
@@ -47,7 +54,7 @@ pub(crate) fn dead<'r>(
         .chain(project.ignored.iter().map(String::as_str))
         .collect();
     for glob in ignore {
-        if !matches_any(glob, &walked)? {
+        if !matches_any(glob, &walked)? && !may_match_unread(glob, project)? {
             dead.push(DeadGlob {
                 site: format!("project({{ ignore }}) glob '{glob}'"),
                 diagnosis: diagnosis(glob, project)?,
@@ -61,6 +68,80 @@ pub(crate) fn dead<'r>(
 fn matches_any(glob: &str, paths: &[&str]) -> Result<bool, String> {
     let glob = Glob::new(glob, false)?;
     Ok(paths.iter().any(|path| glob.is_match(path)))
+}
+
+/// Whether `glob` may match a file in a folder the walk could not read, so that what it matches is not
+/// known.
+pub(crate) fn may_match_unread(glob: &str, project: &Project) -> Result<bool, String> {
+    for folder in &project.unreadable {
+        if may_match_under(glob, &folder.path)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Whether `glob` may match some file under `folder`, whose files cannot be listed: name by name down
+/// to the folder, and then it must go on. A glob whose names cannot be told apart (a brace or a group,
+/// which may hold a `/`) may.
+pub(crate) fn may_match_under(glob: &str, folder: &str) -> Result<bool, String> {
+    if folder.is_empty() || glob.contains(['{', '(']) {
+        return Ok(true);
+    }
+    let mut written = glob.trim_start_matches("./").split('/');
+    for name in folder.split('/') {
+        match written.next() {
+            None => return Ok(false),
+            Some("**") => return Ok(true),
+            Some(part) if !Glob::new(part, false)?.is_match(name) => return Ok(false),
+            Some(_) => {}
+        }
+    }
+    Ok(written.next().is_some())
+}
+
+/// Whether `glob` matches every Python file under `folder`, as far as a glob can tell one from
+/// another: files of names no project has, beside each other and one folder down.
+pub(crate) fn matches_all_under(glob: &str, folder: &str) -> Result<bool, String> {
+    let glob = Glob::new(glob, false)?;
+    let at = if folder.is_empty() {
+        String::new()
+    } else {
+        format!("{folder}/")
+    };
+    Ok(["\u{e000}.py", "\u{e000}/\u{e001}.py"]
+        .iter()
+        .all(|file| glob.is_match(&format!("{at}{file}"))))
+}
+
+/// Whether the rule's path filters may select a file in the folder at `folder`, which the walk could
+/// not read (spike 0695, point 3): a filter that leaves the whole folder out settles it, and so does
+/// the project's `ignore`.
+pub(crate) fn admit_under<'r>(
+    filters: impl Iterator<Item = &'r PyStep>,
+    ignore: &[String],
+    folder: &str,
+) -> Result<bool, String> {
+    for glob in ignore {
+        if matches_all_under(glob, folder)? {
+            return Ok(false);
+        }
+    }
+    for step in filters {
+        let ("resideIn" | "doNotResideIn", PyArgs::Glob(written)) = (step.name, &step.args) else {
+            continue;
+        };
+        let (glob, negated) = negation(written);
+        let admits = if (step.name == "resideIn") != negated {
+            may_match_under(glob, folder)?
+        } else {
+            !matches_all_under(glob, folder)?
+        };
+        if !admits {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Why the glob of a condition's target names no file the walk kept, if it names none.
@@ -139,4 +220,38 @@ pub(crate) fn diagnosis(glob: &str, project: &Project) -> Result<String, String>
         ));
     }
     Ok("no file under the project's root has such a path: a segment is misspelt, or names what is not there".to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{matches_all_under, may_match_under};
+
+    /// What a glob may match, and must match, of a folder whose files cannot be listed.
+    #[test]
+    fn a_glob_is_asked_of_a_folder_that_cannot_be_read() {
+        for (glob, may, all) in [
+            ("a/locked/**", true, true),
+            ("**", true, true),
+            ("**/*.py", true, true),
+            ("a/**", true, true),
+            ("a/*/**", true, true),
+            ("./a/locked/**", true, true),
+            ("a/locked/*.py", true, false),
+            ("a/locked/b/c.py", true, false),
+            ("a/l*/b.py", true, false),
+            ("{a,b}/locked/x.py", true, false),
+            ("a/locked", false, false),
+            ("a/*.py", false, false),
+            ("a", false, false),
+            ("b/**", false, false),
+            ("a/open/**", false, false),
+        ] {
+            assert_eq!(may_match_under(glob, "a/locked"), Ok(may), "may: {glob}");
+            assert_eq!(matches_all_under(glob, "a/locked"), Ok(all), "all: {glob}");
+        }
+        // The project's root itself cannot be read.
+        assert_eq!(may_match_under("a/**", ""), Ok(true));
+        assert_eq!(matches_all_under("a/**", ""), Ok(false));
+        assert_eq!(matches_all_under("**", ""), Ok(true));
+    }
 }

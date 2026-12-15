@@ -97,22 +97,29 @@ pub enum Decline {
 }
 
 impl Decline {
-    /// Why the module is not known, of what `by` names ([`Found::Declined`]).
-    pub fn why(self, by: &str) -> String {
+    /// Why the module `name` is not known, of what `by` names ([`Found::Declined`]), and what to do.
+    pub fn why(self, name: &str, by: &str) -> String {
+        let why = self.cause(name, by);
+        format!("{why}; {}", self.remedy())
+    }
+
+    fn cause(self, name: &str, by: &str) -> String {
         match self {
             Decline::ZipPathEntry => {
                 format!("`{by}` on the path is a file, whose modules eess-py does not read")
             }
             Decline::MetaPathFinder => {
-                format!("no folder holds it, and the environment's own import finder (`{by}`) may")
+                format!(
+                    "no folder holds `{name}`, and the environment's own import finder (`{by}`) may"
+                )
             }
             Decline::PthImport => {
-                format!("no folder holds it, and what a `.pth` line runs (`{by}`) may")
+                format!("no folder holds `{name}`, and what a `.pth` line runs (`{by}`) may")
             }
             Decline::AssignsPath => {
-                format!("no folder holds it, and the package `{by}` sets its own `__path__`")
+                format!("no folder holds `{name}`, and the package `{by}` sets its own `__path__`")
             }
-            Decline::Main => "it is whichever script runs".to_owned(),
+            Decline::Main => "`__main__` is whichever script runs".to_owned(),
         }
     }
 

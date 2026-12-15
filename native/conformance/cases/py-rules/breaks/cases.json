@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "a80699d5d8d1fea90fd4c1c1f41309a1c525e6292bbb374a0e67c6920338d6c8",
+  "rules.json": "49be90eff41f35cf001f046fd516a594a6e3885a3d905923ce0b425f73c83eaa",
   "fixture": "f994066d25736f611a09e5d988702402cc1a39ac2edbace1ee1e65cafa787317"
  },
  "rules": [
@@ -56,7 +56,10 @@
   "imports that are all allowed",
   "a target the walk left out",
   "a target declared missing",
-  "a target declared missing that is there"
+  "a target declared missing that is there",
+  "an import of the project that resolves to nothing, beside another finder",
+  "a misspelt target, beside another finder",
+  "an unresolved import, its name allowed"
  ],
  "answers": {
   "3.12": {
@@ -516,6 +519,7 @@
     "clean": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -524,6 +528,7 @@
     "plain": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -541,6 +546,7 @@
     "relative": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -558,6 +564,7 @@
     "aliased": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -575,6 +582,7 @@
     "submodule": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -592,6 +600,7 @@
     "star": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -609,6 +618,7 @@
     "namespace": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -626,6 +636,7 @@
     "named-build": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -641,12 +652,28 @@
      "leftOut": []
     },
     "dynamic": {
-     "refusedFor": "task 37",
-     "path": "in `dynamic/src/myapp/domain/a.py`, what `importlib.import_module` imports is not known: it imports a module by name when it runs, which no import statement says"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "dynamic/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 2,
+       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "into-the-layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -662,24 +689,85 @@
      "leftOut": []
     },
     "syntax": {
-     "refusedFor": "task 37",
-     "path": "`syntax/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "syntax/src/myapp/domain/a.py",
+       "element": "syntax/src/myapp/domain/a.py",
+       "line": 2,
+       "message": "`syntax/src/myapp/domain/a.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "syntax-first": {
-     "refusedFor": "task 37",
-     "path": "`syntax-first/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "syntax-first/src/myapp/domain/a.py",
+       "element": "syntax-first/src/myapp/domain/a.py",
+       "line": 1,
+       "message": "`syntax-first/src/myapp/domain/a.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "latin": {
-     "refusedFor": "task 37",
-     "path": "`latin/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "latin/src/myapp/domain/a.py",
+       "element": "latin/src/myapp/domain/a.py",
+       "line": 1,
+       "message": "`latin/src/myapp/domain/a.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "missing": {
-     "refusedFor": "task 37",
-     "path": "in `missing/src/myapp/domain/a.py`, what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a misspelt source folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('src/myapp/domian/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -690,6 +778,7 @@
     "a misspelt target": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -698,7 +787,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`"
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -707,6 +797,7 @@
     "a renamed files() target": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -715,7 +806,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
        "line": 0,
-       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -727,6 +819,7 @@
     "a script folder a marker would leave out": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -744,6 +837,7 @@
     "a file in a left-out folder": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -763,6 +857,7 @@
     "an empty root under expectEmpty": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
@@ -773,6 +868,7 @@
     "a function with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -790,6 +886,7 @@
     "a method's receiver with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -798,6 +895,7 @@
     "a static method's first parameter with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -815,6 +913,7 @@
     "a test with a hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -832,6 +931,7 @@
     "a parameter hinted Any where Any is refused": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -849,6 +949,7 @@
     "a bare parameter beside star args passed over": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -866,6 +967,7 @@
     "an __init__'s bare parameter, its return passed over": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -883,6 +985,7 @@
     "a public function under public only": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -900,6 +1003,7 @@
     "private functions alone under public only": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -910,6 +1014,7 @@
     "a dead selector glob": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -920,6 +1025,7 @@
     "a dead exclusion glob": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('generated/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -930,6 +1036,7 @@
     "a dead ignore glob": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: project({ ignore }) glob 'generated/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -938,12 +1045,28 @@
      "leftOut": []
     },
     "a decorator a star import may bind": {
-     "refusedFor": "task 37",
-     "path": "`hints/app/starred.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/starred.py' and have decorator 'staticmethod' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/starred.py",
+       "element": "Parser.parse",
+       "line": 5,
+       "message": "whether a decorator of `Parser.parse` is `staticmethod` is not known: a `*` import may bind `staticmethod`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "an import for type checking alone": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -961,6 +1084,7 @@
     "an import through a link into the layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -981,12 +1105,33 @@
      ]
     },
     "an import through a link out of the project": {
-     "refusedFor": "task 37",
-     "path": "in `behind-a-link/src/myapp/domain/a.py`, what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "behind-a-link/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infra",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
     },
     "an optional import that is not installed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -995,6 +1140,7 @@
     "an optional import of the layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1012,6 +1158,7 @@
     "an import outside what is allowed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1029,6 +1176,7 @@
     "imports that are all allowed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -1037,6 +1185,7 @@
     "a target the walk left out": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1053,7 +1202,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
        "line": 0,
-       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out"
+       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -1068,6 +1218,7 @@
     "a target declared missing": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -1076,6 +1227,7 @@
     "a target declared missing that is there": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1084,7 +1236,65 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
        "line": 0,
-       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration."
+       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of the project that resolves to nothing, beside another finder": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a misspelt target, beside another finder": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "line": 0,
+       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root, or declare it with .expectMissing('myapp.infrastucture')",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an unresolved import, its name allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should only import modules named 'myapp'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -1538,6 +1748,7 @@
     "clean": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -1546,6 +1757,7 @@
     "plain": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1563,6 +1775,7 @@
     "relative": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1580,6 +1793,7 @@
     "aliased": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1597,6 +1811,7 @@
     "submodule": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1614,6 +1829,7 @@
     "star": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1631,6 +1847,7 @@
     "namespace": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1648,6 +1865,7 @@
     "named-build": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1663,12 +1881,28 @@
      "leftOut": []
     },
     "dynamic": {
-     "refusedFor": "task 37",
-     "path": "in `dynamic/src/myapp/domain/a.py`, what `importlib.import_module` imports is not known: it imports a module by name when it runs, which no import statement says"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "dynamic/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 2,
+       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "into-the-layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1684,24 +1918,85 @@
      "leftOut": []
     },
     "syntax": {
-     "refusedFor": "task 37",
-     "path": "`syntax/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "syntax/src/myapp/domain/a.py",
+       "element": "syntax/src/myapp/domain/a.py",
+       "line": 2,
+       "message": "`syntax/src/myapp/domain/a.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "syntax-first": {
-     "refusedFor": "task 37",
-     "path": "`syntax-first/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "syntax-first/src/myapp/domain/a.py",
+       "element": "syntax-first/src/myapp/domain/a.py",
+       "line": 1,
+       "message": "`syntax-first/src/myapp/domain/a.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "latin": {
-     "refusedFor": "task 37",
-     "path": "`latin/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "latin/src/myapp/domain/a.py",
+       "element": "latin/src/myapp/domain/a.py",
+       "line": 1,
+       "message": "`latin/src/myapp/domain/a.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "missing": {
-     "refusedFor": "task 37",
-     "path": "in `missing/src/myapp/domain/a.py`, what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a misspelt source folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('src/myapp/domian/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -1712,6 +2007,7 @@
     "a misspelt target": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1720,7 +2016,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`"
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -1729,6 +2026,7 @@
     "a renamed files() target": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1737,7 +2035,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
        "line": 0,
-       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -1749,6 +2048,7 @@
     "a script folder a marker would leave out": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1766,6 +2066,7 @@
     "a file in a left-out folder": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -1785,6 +2086,7 @@
     "an empty root under expectEmpty": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
@@ -1795,6 +2097,7 @@
     "a function with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1812,6 +2115,7 @@
     "a method's receiver with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -1820,6 +2124,7 @@
     "a static method's first parameter with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1837,6 +2142,7 @@
     "a test with a hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1854,6 +2160,7 @@
     "a parameter hinted Any where Any is refused": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1871,6 +2178,7 @@
     "a bare parameter beside star args passed over": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1888,6 +2196,7 @@
     "an __init__'s bare parameter, its return passed over": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1905,6 +2214,7 @@
     "a public function under public only": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1922,6 +2232,7 @@
     "private functions alone under public only": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -1932,6 +2243,7 @@
     "a dead selector glob": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -1942,6 +2254,7 @@
     "a dead exclusion glob": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('generated/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -1952,6 +2265,7 @@
     "a dead ignore glob": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: project({ ignore }) glob 'generated/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -1960,12 +2274,28 @@
      "leftOut": []
     },
     "a decorator a star import may bind": {
-     "refusedFor": "task 37",
-     "path": "`hints/app/starred.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/starred.py' and have decorator 'staticmethod' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/starred.py",
+       "element": "Parser.parse",
+       "line": 5,
+       "message": "whether a decorator of `Parser.parse` is `staticmethod` is not known: a `*` import may bind `staticmethod`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "an import for type checking alone": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1983,6 +2313,7 @@
     "an import through a link into the layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2003,12 +2334,33 @@
      ]
     },
     "an import through a link out of the project": {
-     "refusedFor": "task 37",
-     "path": "in `behind-a-link/src/myapp/domain/a.py`, what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "behind-a-link/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infra",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
     },
     "an optional import that is not installed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2017,6 +2369,7 @@
     "an optional import of the layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2034,6 +2387,7 @@
     "an import outside what is allowed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2051,6 +2405,7 @@
     "imports that are all allowed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2059,6 +2414,7 @@
     "a target the walk left out": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2075,7 +2431,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
        "line": 0,
-       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out"
+       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -2090,6 +2447,7 @@
     "a target declared missing": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2098,6 +2456,7 @@
     "a target declared missing that is there": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2106,7 +2465,65 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
        "line": 0,
-       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration."
+       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of the project that resolves to nothing, beside another finder": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a misspelt target, beside another finder": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "line": 0,
+       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root, or declare it with .expectMissing('myapp.infrastucture')",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an unresolved import, its name allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should only import modules named 'myapp'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -2570,6 +2987,7 @@
     "clean": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2578,6 +2996,7 @@
     "plain": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2595,6 +3014,7 @@
     "relative": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2612,6 +3032,7 @@
     "aliased": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2629,6 +3050,7 @@
     "submodule": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2646,6 +3068,7 @@
     "star": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2663,6 +3086,7 @@
     "namespace": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2680,6 +3104,7 @@
     "named-build": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2695,12 +3120,28 @@
      "leftOut": []
     },
     "dynamic": {
-     "refusedFor": "task 37",
-     "path": "in `dynamic/src/myapp/domain/a.py`, what `importlib.import_module` imports is not known: it imports a module by name when it runs, which no import statement says"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "dynamic/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 2,
+       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "into-the-layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2716,24 +3157,85 @@
      "leftOut": []
     },
     "syntax": {
-     "refusedFor": "task 37",
-     "path": "`syntax/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "syntax/src/myapp/domain/a.py",
+       "element": "syntax/src/myapp/domain/a.py",
+       "line": 2,
+       "message": "`syntax/src/myapp/domain/a.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "syntax-first": {
-     "refusedFor": "task 37",
-     "path": "`syntax-first/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "syntax-first/src/myapp/domain/a.py",
+       "element": "syntax-first/src/myapp/domain/a.py",
+       "line": 1,
+       "message": "`syntax-first/src/myapp/domain/a.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "latin": {
-     "refusedFor": "task 37",
-     "path": "`latin/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "latin/src/myapp/domain/a.py",
+       "element": "latin/src/myapp/domain/a.py",
+       "line": 1,
+       "message": "`latin/src/myapp/domain/a.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "missing": {
-     "refusedFor": "task 37",
-     "path": "in `missing/src/myapp/domain/a.py`, what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a misspelt source folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('src/myapp/domian/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2744,6 +3246,7 @@
     "a misspelt target": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2752,7 +3255,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`"
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -2761,6 +3265,7 @@
     "a renamed files() target": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2769,7 +3274,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
        "line": 0,
-       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -2781,6 +3287,7 @@
     "a script folder a marker would leave out": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2798,6 +3305,7 @@
     "a file in a left-out folder": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2817,6 +3325,7 @@
     "an empty root under expectEmpty": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
@@ -2827,6 +3336,7 @@
     "a function with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2844,6 +3354,7 @@
     "a method's receiver with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2852,6 +3363,7 @@
     "a static method's first parameter with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2869,6 +3381,7 @@
     "a test with a hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2886,6 +3399,7 @@
     "a parameter hinted Any where Any is refused": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2903,6 +3417,7 @@
     "a bare parameter beside star args passed over": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2920,6 +3435,7 @@
     "an __init__'s bare parameter, its return passed over": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2937,6 +3453,7 @@
     "a public function under public only": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2954,6 +3471,7 @@
     "private functions alone under public only": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -2964,6 +3482,7 @@
     "a dead selector glob": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2974,6 +3493,7 @@
     "a dead exclusion glob": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('generated/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2984,6 +3504,7 @@
     "a dead ignore glob": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: project({ ignore }) glob 'generated/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2992,12 +3513,28 @@
      "leftOut": []
     },
     "a decorator a star import may bind": {
-     "refusedFor": "task 37",
-     "path": "`hints/app/starred.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/starred.py' and have decorator 'staticmethod' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/starred.py",
+       "element": "Parser.parse",
+       "line": 5,
+       "message": "whether a decorator of `Parser.parse` is `staticmethod` is not known: a `*` import may bind `staticmethod`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "an import for type checking alone": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3015,6 +3552,7 @@
     "an import through a link into the layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3035,12 +3573,33 @@
      ]
     },
     "an import through a link out of the project": {
-     "refusedFor": "task 37",
-     "path": "in `behind-a-link/src/myapp/domain/a.py`, what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "behind-a-link/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infra",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
     },
     "an optional import that is not installed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3049,6 +3608,7 @@
     "an optional import of the layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3066,6 +3626,7 @@
     "an import outside what is allowed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3083,6 +3644,7 @@
     "imports that are all allowed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3091,6 +3653,7 @@
     "a target the walk left out": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3107,7 +3670,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
        "line": 0,
-       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out"
+       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -3122,6 +3686,7 @@
     "a target declared missing": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3130,6 +3695,7 @@
     "a target declared missing that is there": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3138,7 +3704,65 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
        "line": 0,
-       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration."
+       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of the project that resolves to nothing, beside another finder": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a misspelt target, beside another finder": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "line": 0,
+       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root, or declare it with .expectMissing('myapp.infrastucture')",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an unresolved import, its name allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should only import modules named 'myapp'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -3606,6 +4230,7 @@
     "clean": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3614,6 +4239,7 @@
     "plain": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3631,6 +4257,7 @@
     "relative": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3648,6 +4275,7 @@
     "aliased": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3665,6 +4293,7 @@
     "submodule": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3682,6 +4311,7 @@
     "star": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3699,6 +4329,7 @@
     "namespace": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3716,6 +4347,7 @@
     "named-build": {
      "examined": 4,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3731,12 +4363,28 @@
      "leftOut": []
     },
     "dynamic": {
-     "refusedFor": "task 37",
-     "path": "in `dynamic/src/myapp/domain/a.py`, what `importlib.import_module` imports is not known: it imports a module by name when it runs, which no import statement says"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "dynamic/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 2,
+       "message": "what `importlib.import_module` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "into-the-layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3752,24 +4400,85 @@
      "leftOut": []
     },
     "syntax": {
-     "refusedFor": "task 37",
-     "path": "`syntax/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "syntax/src/myapp/domain/a.py",
+       "element": "syntax/src/myapp/domain/a.py",
+       "line": 2,
+       "message": "`syntax/src/myapp/domain/a.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "syntax-first": {
-     "refusedFor": "task 37",
-     "path": "`syntax-first/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "syntax-first/src/myapp/domain/a.py",
+       "element": "syntax-first/src/myapp/domain/a.py",
+       "line": 1,
+       "message": "`syntax-first/src/myapp/domain/a.py` has no facts: a syntax error",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "latin": {
-     "refusedFor": "task 37",
-     "path": "`latin/src/myapp/domain/a.py`"
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "latin/src/myapp/domain/a.py",
+       "element": "latin/src/myapp/domain/a.py",
+       "line": 1,
+       "message": "`latin/src/myapp/domain/a.py` has no facts: its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "missing": {
-     "refusedFor": "task 37",
-     "path": "in `missing/src/myapp/domain/a.py`, what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a misspelt source folder": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('src/myapp/domian/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -3780,6 +4489,7 @@
     "a misspelt target": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3788,7 +4498,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
        "line": 0,
-       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`"
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -3797,6 +4508,7 @@
     "a renamed files() target": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3805,7 +4517,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
        "line": 0,
-       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -3817,6 +4530,7 @@
     "a script folder a marker would leave out": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3834,6 +4548,7 @@
     "a file in a left-out folder": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3853,6 +4568,7 @@
     "an empty root under expectEmpty": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
@@ -3863,6 +4579,7 @@
     "a function with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3880,6 +4597,7 @@
     "a method's receiver with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3888,6 +4606,7 @@
     "a static method's first parameter with no hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3905,6 +4624,7 @@
     "a test with a hint": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3922,6 +4642,7 @@
     "a parameter hinted Any where Any is refused": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3939,6 +4660,7 @@
     "a bare parameter beside star args passed over": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3956,6 +4678,7 @@
     "an __init__'s bare parameter, its return passed over": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3973,6 +4696,7 @@
     "a public function under public only": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3990,6 +4714,7 @@
     "private functions alone under public only": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -4000,6 +4725,7 @@
     "a dead selector glob": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('api/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4010,6 +4736,7 @@
     "a dead exclusion glob": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: doNotResideIn('generated/**') matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4020,6 +4747,7 @@
     "a dead ignore glob": {
      "examined": 1,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-exclusion: project({ ignore }) glob 'generated/**' matches no file, so it leaves nothing out — no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4028,12 +4756,28 @@
      "leftOut": []
     },
     "a decorator a star import may bind": {
-     "refusedFor": "task 37",
-     "path": "`hints/app/starred.py`"
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/starred.py' and have decorator 'staticmethod' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/starred.py",
+       "element": "Parser.parse",
+       "line": 5,
+       "message": "whether a decorator of `Parser.parse` is `staticmethod` is not known: a `*` import may bind `staticmethod`",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "an import for type checking alone": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4051,6 +4795,7 @@
     "an import through a link into the layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4071,12 +4816,33 @@
      ]
     },
     "an import through a link out of the project": {
-     "refusedFor": "task 37",
-     "path": "in `behind-a-link/src/myapp/domain/a.py`, what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read"
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "behind-a-link/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infra",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
     },
     "an optional import that is not installed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -4085,6 +4851,7 @@
     "an optional import of the layer": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4102,6 +4869,7 @@
     "an import outside what is allowed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4119,6 +4887,7 @@
     "imports that are all allowed": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -4127,6 +4896,7 @@
     "a target the walk left out": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4143,7 +4913,8 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
        "line": 0,
-       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out"
+       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -4158,6 +4929,7 @@
     "a target declared missing": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -4166,6 +4938,7 @@
     "a target declared missing that is there": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4174,7 +4947,65 @@
        "file": "",
        "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
        "line": 0,
-       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration."
+       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import of the project that resolves to nothing, beside another finder": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no folder holds `myapp.infrastructur`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a misspelt target, beside another finder": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "line": 0,
+       "message": "whether the target modulesNamed('myapp.infrastucture') names a module is not known: no folder holds `myapp.infrastucture`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root, or declare it with .expectMissing('myapp.infrastucture')",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an unresolved import, its name allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should only import modules named 'myapp'",
+       "ruleId": null,
+       "file": "missing/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`; correct the name, install it where the rules run, or give the root that holds it",
+       "unsuppressable": true
       }
      ],
      "red": true,

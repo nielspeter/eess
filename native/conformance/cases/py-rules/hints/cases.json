@@ -501,6 +501,7 @@
     "the package's functions are hinted": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -750,6 +751,7 @@
     "the tests are not hinted": {
      "examined": 5,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -783,6 +785,7 @@
     "a file whose functions are all hinted": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -791,6 +794,7 @@
     "a file whose functions are all hinted, asked for none": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -824,6 +828,7 @@
     "a partly hinted function fails both": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -937,6 +942,7 @@
     "a file with no function": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -947,6 +953,7 @@
     "a file with no function, declared": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -955,6 +962,7 @@
     "the declaration expired": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "expired-expect-empty"
      ],
@@ -965,6 +973,7 @@
     "no condition": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -975,6 +984,7 @@
     "a filter after should": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -985,6 +995,7 @@
     "a filter after should, declared non-empty": {
      "examined": 14,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1078,6 +1089,7 @@
     "a staticmethod of the project's own, which makes no static method": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -1086,6 +1098,7 @@
     "a project under a root": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1335,6 +1348,7 @@
     "star args passed over": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1560,6 +1574,7 @@
     "an __init__'s return passed over": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1793,6 +1808,7 @@
     "exactly Any no hint": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2082,6 +2098,7 @@
     "public functions only": {
      "examined": 43,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2259,6 +2276,7 @@
     "the four options": {
      "examined": 43,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2436,6 +2454,7 @@
     "an option given as false": {
      "examined": 18,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2541,6 +2560,7 @@
     "no option given": {
      "examined": 18,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -2646,6 +2666,7 @@
     "public only over private functions alone": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -2656,6 +2677,7 @@
     "public only over private functions alone, declared": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2664,6 +2686,7 @@
     "public only beside a condition that judges each": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3138,6 +3161,7 @@
     "the package's functions are hinted": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3387,6 +3411,7 @@
     "the tests are not hinted": {
      "examined": 5,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3420,6 +3445,7 @@
     "a file whose functions are all hinted": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3428,6 +3454,7 @@
     "a file whose functions are all hinted, asked for none": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3461,6 +3488,7 @@
     "a partly hinted function fails both": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3574,6 +3602,7 @@
     "a file with no function": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -3584,6 +3613,7 @@
     "a file with no function, declared": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3592,6 +3622,7 @@
     "the declaration expired": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "expired-expect-empty"
      ],
@@ -3602,6 +3633,7 @@
     "no condition": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -3612,6 +3644,7 @@
     "a filter after should": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -3622,6 +3655,7 @@
     "a filter after should, declared non-empty": {
      "examined": 14,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3715,6 +3749,7 @@
     "a staticmethod of the project's own, which makes no static method": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -3723,6 +3758,7 @@
     "a project under a root": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -3972,6 +4008,7 @@
     "star args passed over": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4197,6 +4234,7 @@
     "an __init__'s return passed over": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4430,6 +4468,7 @@
     "exactly Any no hint": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4719,6 +4758,7 @@
     "public functions only": {
      "examined": 43,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4896,6 +4936,7 @@
     "the four options": {
      "examined": 43,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -5073,6 +5114,7 @@
     "an option given as false": {
      "examined": 18,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -5178,6 +5220,7 @@
     "no option given": {
      "examined": 18,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -5283,6 +5326,7 @@
     "public only over private functions alone": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -5293,6 +5337,7 @@
     "public only over private functions alone, declared": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -5301,6 +5346,7 @@
     "public only beside a condition that judges each": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -5785,6 +5831,7 @@
     "the package's functions are hinted": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6034,6 +6081,7 @@
     "the tests are not hinted": {
      "examined": 5,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6067,6 +6115,7 @@
     "a file whose functions are all hinted": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -6075,6 +6124,7 @@
     "a file whose functions are all hinted, asked for none": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6108,6 +6158,7 @@
     "a partly hinted function fails both": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6221,6 +6272,7 @@
     "a file with no function": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -6231,6 +6283,7 @@
     "a file with no function, declared": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -6239,6 +6292,7 @@
     "the declaration expired": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "expired-expect-empty"
      ],
@@ -6249,6 +6303,7 @@
     "no condition": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6259,6 +6314,7 @@
     "a filter after should": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -6269,6 +6325,7 @@
     "a filter after should, declared non-empty": {
      "examined": 14,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6362,6 +6419,7 @@
     "a staticmethod of the project's own, which makes no static method": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -6370,6 +6428,7 @@
     "a project under a root": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6619,6 +6678,7 @@
     "star args passed over": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -6844,6 +6904,7 @@
     "an __init__'s return passed over": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -7077,6 +7138,7 @@
     "exactly Any no hint": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -7366,6 +7428,7 @@
     "public functions only": {
      "examined": 43,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -7543,6 +7606,7 @@
     "the four options": {
      "examined": 43,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -7720,6 +7784,7 @@
     "an option given as false": {
      "examined": 18,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -7825,6 +7890,7 @@
     "no option given": {
      "examined": 18,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -7930,6 +7996,7 @@
     "public only over private functions alone": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -7940,6 +8007,7 @@
     "public only over private functions alone, declared": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -7948,6 +8016,7 @@
     "public only beside a condition that judges each": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8436,6 +8505,7 @@
     "the package's functions are hinted": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8685,6 +8755,7 @@
     "the tests are not hinted": {
      "examined": 5,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8718,6 +8789,7 @@
     "a file whose functions are all hinted": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -8726,6 +8798,7 @@
     "a file whose functions are all hinted, asked for none": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8759,6 +8832,7 @@
     "a partly hinted function fails both": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8872,6 +8946,7 @@
     "a file with no function": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -8882,6 +8957,7 @@
     "a file with no function, declared": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -8890,6 +8966,7 @@
     "the declaration expired": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "expired-expect-empty"
      ],
@@ -8900,6 +8977,7 @@
     "no condition": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -8910,6 +8988,7 @@
     "a filter after should": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -8920,6 +8999,7 @@
     "a filter after should, declared non-empty": {
      "examined": 14,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9013,6 +9093,7 @@
     "a staticmethod of the project's own, which makes no static method": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -9021,6 +9102,7 @@
     "a project under a root": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9270,6 +9352,7 @@
     "star args passed over": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9495,6 +9578,7 @@
     "an __init__'s return passed over": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -9728,6 +9812,7 @@
     "exactly Any no hint": {
      "examined": 53,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -10017,6 +10102,7 @@
     "public functions only": {
      "examined": 43,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -10194,6 +10280,7 @@
     "the four options": {
      "examined": 43,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -10371,6 +10458,7 @@
     "an option given as false": {
      "examined": 18,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -10476,6 +10564,7 @@
     "no option given": {
      "examined": 18,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -10581,6 +10670,7 @@
     "public only over private functions alone": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "zero-examined"
      ],
@@ -10591,6 +10681,7 @@
     "public only over private functions alone, declared": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -10599,6 +10690,7 @@
     "public only beside a condition that judges each": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {

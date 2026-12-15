@@ -5,7 +5,7 @@ as the receipt the engine must give. Never shipped.
     python3 -I rules.py <case set> <python> [<python> ...]
 
 `<case set>` holds `fixture/` (the project the rules read, the working directory of each request) and
-`rules.json` (`{"rules": [{"name", "plan", "roots"?, "environment"?, "verdict"?, "pending"?}]}`, each plan
+`rules.json` (`{"rules": [{"name", "plan", "roots"?, "environment"?, "select"?, "verdict"?, "pending"?}]}`, each plan
 as the host's builder writes one, its roots relative to `fixture/` (`.` when absent), what its environment
 holds otherwise than the interpreter's own (a `sys_path`, relative to `fixture/` too, a finder); a hand-written verdict, red or
 green and the kind of what reds it, with the task that judges it while the engine refuses it
@@ -31,6 +31,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import keyword
 import os
 import pathlib
 import re
@@ -50,7 +51,7 @@ def load(name: str):
     return module
 
 
-# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30 and 33 to 36).
+# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30 and 33 to 37).
 JUDGED = {
     "functions": {"resideIn", "doNotResideIn", "arePublic", "areMethods", "areAsync", "haveDecorator",
                   "haveTypeHints", "notHaveTypeHints"},
@@ -85,9 +86,9 @@ for path in json.load(sys.stdin):
         cookie = b"coding" in b"\n".join(data.splitlines()[:2])
         try:
             data.decode("utf-8")
-            out[path] = "syntax"
+            out[path] = {"syntax": 1}
         except UnicodeDecodeError:
-            out[path] = "syntax" if cookie else "not-utf-8"
+            out[path] = {"syntax": 1} if cookie else "not-utf-8"
         continue
     if codec in ("utf-8", "utf-8-sig"):
         try:
@@ -101,8 +102,8 @@ for path in json.load(sys.stdin):
     try:
         ast.parse(data)
         out[path] = "facts"
-    except SyntaxError:
-        out[path] = "syntax"
+    except SyntaxError as error:
+        out[path] = {"syntax": error.lineno or 1}
     except (RecursionError, MemoryError):
         out[path] = "nested-too-deeply"
 print(json.dumps(out))
@@ -337,7 +338,7 @@ def read_rule(plan):
     if subject not in SUBJECTS or subject not in JUDGED:
         return None, {"notJudged": f"{subject}()"}
     project = head["args"][0]["chain"][0]["args"][0]
-    rule = {"subject": subject, "project": project, "steps": [], "expect": None, "id": None}
+    rule = {"subject": subject, "project": project, "steps": [], "expect": None, "id": None, "select": False}
     asserting = False
     for step in steps:
         name = step["name"]
@@ -576,22 +577,22 @@ class Project:
     def why_declined(self, module: str):
         """Why a module importlib's finders do not find is not known to be missing (ADR-026 clause 3)."""
         if module.partition(".")[0] == "__main__":
-            return "it is whichever script runs; import the module by its name, not as `__main__`"
+            return "`__main__` is whichever script runs; import the module by its name, not as `__main__`"
         parent = module.rpartition(".")[0]
         while parent:
             package = self.finds.get(parent)
             if package and package["found"] == "file":
                 if package["package"] and "__path__" in pathlib.Path(package["path"]).read_text(encoding="utf-8"):
-                    return (f"no folder holds it, and the package `{parent}` sets its own `__path__`; make the package a "
+                    return (f"no folder holds `{module}`, and the package `{parent}` sets its own `__path__`; make the package a "
                             "namespace package (no `__init__.py`), or import its submodules by their full names")
                 break
             parent = parent.rpartition(".")[0]
         finders, lines = self.environment["meta_path_finders"], self.environment["pth_import_lines"]
         if finders:
-            return (f"no folder holds it, and the environment's own import finder (`{', '.join(finders)}`) may; install the "
+            return (f"no folder holds `{module}`, and the environment's own import finder (`{', '.join(finders)}`) may; install the "
                     "project as a plain package, or add the folder the finder serves as a root")
         if lines:
-            return (f"no folder holds it, and what a `.pth` line runs (`{'; '.join(lines)}`) may; leave the `.pth` import "
+            return (f"no folder holds `{module}`, and what a `.pth` line runs (`{'; '.join(lines)}`) may; leave the `.pth` import "
                     "line out of the environment eess-py reads, or add the folder it serves as a root")
         return None
 
@@ -599,12 +600,12 @@ class Project:
         """A module an import names, or the names one that is not placed would have and why it is not."""
         module = answer["module"]
         if module is None:
-            return {"unplaced": [], "why": "it goes past the top-level package, or its file is no module of a root"}
+            return {"unplaced": [], "why": "it goes past the top-level package, or its file is no module of a root; write the module's full name"}
         declined = self.why_declined(module) if answer["found"] == "not-found" or module == "__main__" else None
         if declined or answer["found"] == "not-found":
             return {"unplaced": [module] + ([f"{module}.{submodule}"] if submodule else []),
-                    "why": f"`{module}` is not known: {declined}" if declined
-                    else f"no root and no folder of the environment's path holds `{module}`"}
+                    "why": declined or (f"no root and no folder of the environment's path holds `{module}`; correct the name, "
+                                        "install it where the rules run, or give the root that holds it")}
         paths, names, behind = [], {module}, None
         for path in [answer["path"]] if answer["found"] == "file" else answer.get("portions", []):
             at, hidden = self.in_project(path, answer["origin"])
@@ -628,6 +629,13 @@ class Project:
         def under(name):
             return any(name == asked or name.startswith(asked + ".") for asked in self.asked(texts))
 
+        if "perhaps" in thing:
+            # `x` of `from m import x`, a submodule no folder holds or an attribute of `m`.
+            if kind == "modulesNamed":
+                return NO if not under(thing["perhaps"]) else YES if only else UNKNOWN
+            if kind == "files":
+                return UNKNOWN if thing["origin"] == "project" else NO
+            return YES if thing["origin"] == {"stdlib": "stdlib", "thirdParty": "third-party"}[kind] else NO
         if "unplaced" in thing:
             if kind == "modulesNamed":
                 names = thing["unplaced"]
@@ -650,6 +658,8 @@ class Project:
     def shown(self, thing: dict) -> str:
         if "unplaced" in thing:
             return f"`{thing['unplaced'][0]}`"
+        if "perhaps" in thing:
+            return f"`{thing['perhaps']}`"
         return f"`{thing['module']}`" + (f" (`{self.from_cwd(thing['paths'][0])}`)" if thing["paths"] else "")
 
     def import_condition(self, only: bool, targets: list, file: str, facts: dict, own, package):
@@ -665,7 +675,8 @@ class Project:
             submodule = answer["submodule"]
             if submodule is None and name and answer["found"] == "file" and answer["package"] \
                     and "__path__" in pathlib.Path(answer["path"]).read_text(encoding="utf-8"):
-                submodule = {"module": f"{answer['module']}.{name}", "found": "not-found"}
+                full = f"{answer['module']}.{name}"
+                things.append({"perhaps": full, "origin": answer["origin"], "why": self.why_declined(full)})
             if submodule:
                 things.append(self.thing(submodule))
             yield from self.said(only, targets, row, things)
@@ -674,8 +685,8 @@ class Project:
                 continue
             names, why, past = named_by(read, facts, own, package)
             if {"importlib.import_module", "__import__", "builtins.__import__"} & names or past:
-                yield read["line"], (f"what `{read['name']}` imports is not known: it imports a module by name when it runs, "
-                                     "which no import statement says"), True
+                yield read["line"], (f"what `{read['name']}` imports is not known: it imports a module by name when it runs; "
+                                     "write an import statement, or leave this module out of the rule"), True
 
     def said(self, only: bool, targets: list, row: dict, things: list):
         written = ("lazy " if row["lazy"] else "") + (
@@ -701,7 +712,7 @@ class Project:
             open_ = open_ or thing
         if open_:
             why = open_.get("why") or (f"`{open_['module']}` is `{self.from_cwd(open_['behind'])}`, reached through a link to what "
-                                       "the walk does not read")
+                                       "the walk does not read; set project(root=…) to a folder that holds both")
             yield row["line"], f"what `{written}` imports is not known: {why}", True
 
 
@@ -903,6 +914,23 @@ def admitted_path(rule, path: str) -> bool:
     )
 
 
+# Why a file has no facts, as its cause says it; of a syntax error only that it is one: its words are the
+# parser's, which the runner does not compare.
+NO_FACTS = {
+    "not-utf-8": "its bytes are not UTF-8 (convert it, or leave it out of the project's files)",
+    "encoding": "its cookie names a codec other than UTF-8 (convert it, or leave it out of the project's files)",
+    "nested-too-deeply": "nested too deeply (simplify the nesting, or leave the file out of the project's files)",
+    "not-read": "it cannot be read",
+}
+
+
+def no_facts(file: str, read) -> dict:
+    """The cause a file with no facts is: every subject in it is undecided (ADR-021)."""
+    syntax = isinstance(read, dict)
+    why = "a syntax error" if syntax else NO_FACTS[read]
+    return {"file": file, "element": file, "line": read["syntax"] if syntax else 1, "message": f"`{file}` has no facts: {why}"}
+
+
 def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, resolved=None):
     """The receipt the engine must give, the kernel's outcome for the rule's shape among it; `resolved`: what
     importlib finds each import of each file as, and each module the rule names, in its environment."""
@@ -931,14 +959,15 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             misplaced.append(name)
     # What the conditions run over: each element its file's path from the working directory, its facts
     # and the fact it is (a module is its file).
-    selected = []
+    selected, undecided, causes = [], [], []
     root = pathlib.Path(os.path.normpath(root))
     at_roots = [pathlib.Path(os.path.normpath(fixture / r)) for r in roots]
     for path in files:
         if not admitted_path(rule, path):
             continue
         if reads[str(root / path)] != "facts":
-            return {"refusedFor": "task 37", "path": f"`{from_cwd(project, path)}`"}
+            undecided.append(no_facts(from_cwd(project, path), reads[str(root / path)]))
+            continue
         read = facts[str(root / path)]
         if rule["subject"] == "functions":
             elements = [d for d in read["defs"] if d["kind"] == "function"]
@@ -952,7 +981,10 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             if holds is True:
                 selected.append((path, read, element))
             elif holds is not False:
-                return {"refusedFor": "task 37", "path": f"`{from_cwd(project, path)}`"}
+                asked = next(args for name, args in rule["steps"] if name == "haveDecorator")
+                undecided.append({
+                    "file": from_cwd(project, path), "element": element["qualname"], "line": element["first_line"],
+                    "message": f"whether a decorator of `{element['qualname']}` is {' or '.join(f'`{a}`' for a in asked)} is not known: {holds}"})
     outcome, findings, examined = [], [], len(selected)
     source_empty = not files
     selecting, excluding = dead_globs(rule, root, files, left_out, seen)
@@ -960,9 +992,8 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     imports, faults = None, []
     if files and targets_of(rule):
         imports = Project(root, project.get("root", "."), files, at_roots, *resolved)
-        faults, causes = target_faults(rule, imports, fixture, root, files, left_out, seen)
-        if causes:
-            return {"refusedFor": "task 37", "path": causes[0]}
+        faults, open_ = target_faults(rule, imports, fixture, root, files, left_out, seen)
+        causes += [{"file": "", "element": rule["id"] or sentence(rule), "line": 0, "message": message} for message in open_]
     said = sentence(rule)
     if not asserts_nothing and conditions:
         judged = set()
@@ -983,26 +1014,56 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                 judged.add(at)
                 for element_name, line, message, cause in found:
                     if cause:
-                        return {"refusedFor": "task 37", "path": f"in `{file}`, {message}"}
+                        causes.append({"file": file, "element": element_name, "line": line, "message": message})
+                        continue
                     findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": element_name, "line": line,
                                      "message": message})
         examined = len(judged)
-    findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault}
-                 for fault in faults]
+    if rule["select"]:
+        return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
+    findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault,
+                  "unsuppressable": True} for fault in faults]
+    # One finding for each cause, whatever asks it twice; those of subjects are what is counted.
+    told = {}
+    for cause in undecided + causes:
+        told.setdefault((cause["file"], cause["line"], cause["message"]),
+                        {"rule": said, "ruleId": rule["id"], **cause, "unsuppressable": True})
+    counted = {(cause["file"], cause["line"], cause["message"]) for cause in undecided}
+    findings += told.values()
     if examined == 0:
         if source_empty:
             outcome.append("zero-loaded")
         elif rule["expect"] == "expectNonEmpty":
             outcome.append("unmet-expect-non-empty")
-        elif rule["expect"] is None:
-            outcome.append("dead-glob: " + "; ".join(selecting) if selecting and not selected else "zero-examined")
+        elif rule["expect"] is None and selecting and not selected:
+            outcome.append("dead-glob: " + "; ".join(selecting))
+        elif rule["expect"] is None and not counted:
+            outcome.append("zero-examined")
     elif asserts_nothing:
         outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
     elif rule["expect"] == "expectEmpty":
         outcome.append("expired-expect-empty")
     outcome += [f"dead-exclusion: {site}" for site in excluding]
-    return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "findings": findings,
-            "red": bool(outcome or findings), "leftOut": left_out}
+    return {"examined": examined, "sourceEmpty": source_empty, "undecided": len(counted), "kernel": outcome,
+            "findings": findings, "red": bool(outcome or findings), "leftOut": left_out}
+
+
+def select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out):
+    """What `.select()` hands back: the elements the filters hold of, or why it cannot: it reports no
+    finding, so it refuses what a rule would report (ADR-021 clause 6)."""
+    if undecided:
+        return {"refusedFor": "select() cannot answer: a predicate cannot judge a subject", "path": undecided[0]["message"]}
+    dead = excluding + ([] if rule["expect"] == "expectEmpty" else selecting)
+    if dead:
+        return {"refusedFor": "select() cannot answer: a glob of the rule matches no file", "path": dead[0].replace(" matches no file, so it leaves nothing out — ", " matches no file: ")}
+    elements = []
+    for path, _, element in selected:
+        file = from_cwd(project, path)
+        if rule["subject"] == "modules":
+            elements.append({"element": module_name(root / path, at_roots)[0] or file, "file": file, "line": 1})
+        else:
+            elements.append({"element": element["qualname"], "file": file, "line": element.get("first_line", element["line"])})
+    return {"selected": elements, "sourceEmpty": not files, "leftOut": left_out}
 
 
 def python_paths(folder: pathlib.Path):
@@ -1063,6 +1124,8 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, sys_path: list,
     modules = {row["module"] for rows in found.values() for row in rows if row["module"]}
     modules |= {row["submodule"]["module"] for rows in found.values() for row in rows if row["submodule"]}
     every = sorted({*named, *(".".join(m.split(".")[:n]) for m in modules for n in range(1, m.count(".") + 2))})
+    # Asked by an `import` statement of each, which a name with a keyword in it (`locale.is`) cannot be.
+    every = [name for name in every if not any(keyword.iskeyword(part) for part in name.split("."))]
     with tempfile.TemporaryDirectory(prefix="eess-py-rules-") as tmp:
         probe = pathlib.Path(tmp).resolve() / "probe.py"
         probe.write_text("".join(f"import {name}\n" for name in every), encoding="utf-8")
@@ -1104,6 +1167,8 @@ def main() -> None:
         judged, asked = {}, {}
         for case in rules:
             rule, not_judged = read_rule(case["plan"])
+            if rule is not None:
+                rule["select"] = case.get("select", False)
             if rule is None:
                 judged[case["name"]] = not_judged
                 continue

@@ -148,6 +148,13 @@
  },
  "rules": {
   "3.12": {
+   "attrs": {
+    "only the standard library and itself": {
+     "causes": 1,
+     "examined": 19,
+     "findings": 0
+    }
+   },
    "django": {
     "cached properties hinted": {
      "examined": 281,
@@ -160,6 +167,28 @@
     "public async methods hinted": {
      "examined": 181,
      "findings": 181
+    },
+    "the drivers stay in their backends": {
+     "causes": 49,
+     "examined": 813,
+     "findings": 6
+    },
+    "the package imports no test": {
+     "causes": 85,
+     "examined": 909,
+     "findings": 0
+    }
+   },
+   "fastapi": {
+    "nothing third-party but its own": {
+     "causes": 1,
+     "examined": 5,
+     "findings": 11
+    },
+    "the package imports no example": {
+     "causes": 9,
+     "examined": 54,
+     "findings": 0
     }
    },
    "langchain/core": {
@@ -170,6 +199,11 @@
     "deprecated functions hinted": {
      "examined": 13,
      "findings": 0
+    },
+    "no partner imported": {
+     "causes": 9,
+     "examined": 188,
+     "findings": 21
     }
    },
    "pydantic": {
@@ -200,10 +234,31 @@
     "no hints in the tests": {
      "examined": 4652,
      "findings": 2230
+    },
+    "only the package and what it installs": {
+     "causes": 146,
+     "examined": 106,
+     "findings": 2
+    },
+    "pydantic-core has one reader": {
+     "causes": 132,
+     "examined": 76,
+     "findings": 63
+    },
+    "the package imports no test": {
+     "causes": 146,
+     "examined": 106,
+     "findings": 0
     }
    }
   },
   "3.15": {
+   "attrs": {
+    "only the standard library and itself": {
+     "examined": 19,
+     "findings": 0
+    }
+   },
    "django": {
     "cached properties hinted": {
      "examined": 281,
@@ -216,6 +271,28 @@
     "public async methods hinted": {
      "examined": 181,
      "findings": 181
+    },
+    "the drivers stay in their backends": {
+     "causes": 48,
+     "examined": 813,
+     "findings": 6
+    },
+    "the package imports no test": {
+     "causes": 84,
+     "examined": 909,
+     "findings": 0
+    }
+   },
+   "fastapi": {
+    "nothing third-party but its own": {
+     "causes": 12,
+     "examined": 5,
+     "findings": 0
+    },
+    "the package imports no example": {
+     "causes": 289,
+     "examined": 54,
+     "findings": 0
     }
    },
    "langchain/core": {
@@ -226,6 +303,11 @@
     "deprecated functions hinted": {
      "examined": 13,
      "findings": 0
+    },
+    "no partner imported": {
+     "causes": 315,
+     "examined": 188,
+     "findings": 21
     }
    },
    "pydantic": {
@@ -256,6 +338,21 @@
     "no hints in the tests": {
      "examined": 4652,
      "findings": 2230
+    },
+    "only the package and what it installs": {
+     "causes": 141,
+     "examined": 106,
+     "findings": 2
+    },
+    "pydantic-core has one reader": {
+     "causes": 129,
+     "examined": 76,
+     "findings": 63
+    },
+    "the package imports no test": {
+     "causes": 141,
+     "examined": 106,
+     "findings": 0
     }
    }
   }

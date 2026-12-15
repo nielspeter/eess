@@ -499,6 +499,7 @@
     "no condition": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -552,6 +553,7 @@
     "no should": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no should"
      ],
@@ -605,6 +607,7 @@
     "a filter after should": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -658,6 +661,7 @@
     "reside in app": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -711,6 +715,7 @@
     "do not reside in app": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -764,6 +769,7 @@
     "a negated glob": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -817,6 +823,7 @@
     "both filters": {
      "examined": 6,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -870,6 +877,7 @@
     "a selector that matches nothing": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -923,6 +931,7 @@
     "declared empty and empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -974,6 +983,7 @@
     "declared empty and not empty": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "expired-expect-empty"
      ],
@@ -1027,6 +1037,7 @@
     "declared non-empty and empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "unmet-expect-non-empty"
      ],
@@ -1080,6 +1091,7 @@
     "a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
@@ -1090,6 +1102,7 @@
     "the caller's ignore": {
      "examined": 9,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1154,6 +1167,7 @@
     "declared non-empty and not empty": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -1205,6 +1219,7 @@
     "a filter after should, then that": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1258,6 +1273,7 @@
     "a glob that names a hidden package": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1311,6 +1327,7 @@
     "two ignore globs over one folder": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1369,6 +1386,7 @@
     "a hidden script folder the rule names": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1417,6 +1435,7 @@
     "a folder on the way to one the rule names": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1480,6 +1499,7 @@
     "a request root a venv marker would leave out": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1540,6 +1560,7 @@
     "two levels beside the way": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -1613,6 +1634,7 @@
     "an ignore glob over a hidden package": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition",
       "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
@@ -2112,6 +2134,7 @@
     "no condition": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2165,6 +2188,7 @@
     "no should": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no should"
      ],
@@ -2218,6 +2242,7 @@
     "a filter after should": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -2271,6 +2296,7 @@
     "reside in app": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2324,6 +2350,7 @@
     "do not reside in app": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2377,6 +2404,7 @@
     "a negated glob": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2430,6 +2458,7 @@
     "both filters": {
      "examined": 6,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2483,6 +2512,7 @@
     "a selector that matches nothing": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -2536,6 +2566,7 @@
     "declared empty and empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2587,6 +2618,7 @@
     "declared empty and not empty": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "expired-expect-empty"
      ],
@@ -2640,6 +2672,7 @@
     "declared non-empty and empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "unmet-expect-non-empty"
      ],
@@ -2693,6 +2726,7 @@
     "a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
@@ -2703,6 +2737,7 @@
     "the caller's ignore": {
      "examined": 9,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2767,6 +2802,7 @@
     "declared non-empty and not empty": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -2818,6 +2854,7 @@
     "a filter after should, then that": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2871,6 +2908,7 @@
     "a glob that names a hidden package": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2924,6 +2962,7 @@
     "two ignore globs over one folder": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -2982,6 +3021,7 @@
     "a hidden script folder the rule names": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -3030,6 +3070,7 @@
     "a folder on the way to one the rule names": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -3093,6 +3134,7 @@
     "a request root a venv marker would leave out": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -3153,6 +3195,7 @@
     "two levels beside the way": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -3226,6 +3269,7 @@
     "an ignore glob over a hidden package": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition",
       "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
@@ -3735,6 +3779,7 @@
     "no condition": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -3788,6 +3833,7 @@
     "no should": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no should"
      ],
@@ -3841,6 +3887,7 @@
     "a filter after should": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -3894,6 +3941,7 @@
     "reside in app": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -3947,6 +3995,7 @@
     "do not reside in app": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4000,6 +4049,7 @@
     "a negated glob": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4053,6 +4103,7 @@
     "both filters": {
      "examined": 6,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4106,6 +4157,7 @@
     "a selector that matches nothing": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -4159,6 +4211,7 @@
     "declared empty and empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -4210,6 +4263,7 @@
     "declared empty and not empty": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "expired-expect-empty"
      ],
@@ -4263,6 +4317,7 @@
     "declared non-empty and empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "unmet-expect-non-empty"
      ],
@@ -4316,6 +4371,7 @@
     "a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
@@ -4326,6 +4382,7 @@
     "the caller's ignore": {
      "examined": 9,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4390,6 +4447,7 @@
     "declared non-empty and not empty": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -4441,6 +4499,7 @@
     "a filter after should, then that": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4494,6 +4553,7 @@
     "a glob that names a hidden package": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4547,6 +4607,7 @@
     "two ignore globs over one folder": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4605,6 +4666,7 @@
     "a hidden script folder the rule names": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4653,6 +4715,7 @@
     "a folder on the way to one the rule names": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4716,6 +4779,7 @@
     "a request root a venv marker would leave out": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4776,6 +4840,7 @@
     "two levels beside the way": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -4849,6 +4914,7 @@
     "an ignore glob over a hidden package": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition",
       "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"
@@ -5362,6 +5428,7 @@
     "no condition": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -5415,6 +5482,7 @@
     "no should": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no should"
      ],
@@ -5468,6 +5536,7 @@
     "a filter after should": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: misplaced"
      ],
@@ -5521,6 +5590,7 @@
     "reside in app": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -5574,6 +5644,7 @@
     "do not reside in app": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -5627,6 +5698,7 @@
     "a negated glob": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -5680,6 +5752,7 @@
     "both filters": {
      "examined": 6,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -5733,6 +5806,7 @@
     "a selector that matches nothing": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "dead-glob: resideIn('nothing/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
      ],
@@ -5786,6 +5860,7 @@
     "declared empty and empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -5837,6 +5912,7 @@
     "declared empty and not empty": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "expired-expect-empty"
      ],
@@ -5890,6 +5966,7 @@
     "declared non-empty and empty": {
      "examined": 0,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "unmet-expect-non-empty"
      ],
@@ -5943,6 +6020,7 @@
     "a project with no Python": {
      "examined": 0,
      "sourceEmpty": true,
+     "undecided": 0,
      "kernel": [
       "zero-loaded"
      ],
@@ -5953,6 +6031,7 @@
     "the caller's ignore": {
      "examined": 9,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6017,6 +6096,7 @@
     "declared non-empty and not empty": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [],
      "findings": [],
      "red": false,
@@ -6068,6 +6148,7 @@
     "a filter after should, then that": {
      "examined": 3,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6121,6 +6202,7 @@
     "a glob that names a hidden package": {
      "examined": 2,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6174,6 +6256,7 @@
     "two ignore globs over one folder": {
      "examined": 7,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6232,6 +6315,7 @@
     "a hidden script folder the rule names": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6280,6 +6364,7 @@
     "a folder on the way to one the rule names": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6343,6 +6428,7 @@
     "a request root a venv marker would leave out": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6403,6 +6489,7 @@
     "two levels beside the way": {
      "examined": 11,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition"
      ],
@@ -6476,6 +6563,7 @@
     "an ignore glob over a hidden package": {
      "examined": 10,
      "sourceEmpty": false,
+     "undecided": 0,
      "kernel": [
       "asserts-nothing: no condition",
       "dead-exclusion: project({ ignore }) glob '**/m.py' matches no file, so it leaves nothing out — `*` and `**` pass over a name that starts with a dot (`.pkg/m.py`): write that name out"

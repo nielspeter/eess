@@ -1382,6 +1382,60 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         Residual: a name another module re-exports (`app.compat.db`) is named where it is imported
         from, not followed (task 39's).
 
+  - [x] Task 37: what a rule cannot judge is a cause: a finding nothing suppresses, made by the
+        kernel's constructor for undecided subjects, one for each cause in a rule. The refusals tasks
+        33 to 36 gave in its place are gone; a commit for each task was enough, since until this one an
+        import that could not be placed refused its rule.
+        Subjects, which the receipt's `undecided` counts: a file with no facts (a syntax error on its
+        line, with the parser's words; bytes not UTF-8; nested too deeply), an element `haveDecorator`
+        cannot judge, and a folder that cannot be read, only where the rule may select a file in it:
+        each path filter is asked of what the folder may hold (`locked/*.py` may select there, where
+        `locked` itself does not match it), and the project's `ignore` too. The folder is in `leftOut`
+        wherever it lies, and a glob that may match in it is not called dead.
+        Elements, on the line of each: an import that resolves to nothing ([spike 0418](../spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md)'s first fail-open),
+        one eess-py declines (a finder of the environment's own, a `.pth` line that runs code,
+        `__main__`, a package that sets its own `__path__`), one that goes past the top-level package,
+        one behind a link to what the walk does not read, and each read of `importlib.import_module` or
+        `__import__`, called or handed on, whatever it is imported as. A cause is the finding unless a
+        target names the import by name, which is a violation of `notImport`; a name `onlyImport`
+        allows does not mend an import that resolves to nothing. An import under `except ImportError`
+        is settled by its name against `modulesNamed` and `stdlib()`, and is a cause where `files()` or
+        `thirdParty()` asks where it comes from ([spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 11). `from m import x`, where `m` is
+        found, sets its own `__path__` and holds no `x`, is a cause only where the submodule `m.x` would
+        decide: `from importlib import import_module` was one in every rule, since the word `__path__`
+        is in `importlib`'s source.
+        A target eess-py declines is a cause too, with `.expectMissing()` as its way out, where
+        [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 7 said "disclosed": setuptools' finder is in most environments, and a
+        misspelt target would pass in each.
+        `.select()` hands back each element by name, file and line (eess-py's host holds no list to
+        index), and refuses a selection a rule would report on: a subject left undecided, by the
+        kernel's `refuse_undecided` ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 6), and a glob that matches no file, but for a
+        selector declared empty.
+        Proven: 33 rules added to `imports`, 8 to `declined` and 10 selections to `filters`; the 7
+        `breaks` cases pending on this task judged and 3 added, two of them beside setuptools' finder
+        (184 hand-written verdicts hold; `a call through an alias` alone is pending, on task 39); the
+        crate's `a_folder_the_walk_cannot_read_is_a_cause_where_the_filters_admit_it` (8 rules, a case
+        each way) and `a_glob_is_asked_of_a_folder_that_cannot_be_read`; the seam's
+        `what_a_rule_cannot_judge_is_a_cause_beside_its_findings`,
+        `a_selection_is_handed_back_by_name_file_and_line` and its schema, with the two answers' shapes.
+        Each
+        new case red on the commit before, but three that say what is no cause (an optional import and a
+        declared target beside another finder, a `*` import of a module without `import_module`).
+        Sabotage: 23 rows (`undecided:`, `select:`), each red. On the wide job's projects
+        (`wide_rules.py`), 9 rules of imports over FastAPI, pydantic, attrs, Django and LangChain's
+        core agree with the evaluator on 3.12 and 3.15, causes among them, their counts held apart.
+        **Brought back, not decided here:** an import that resolves to nothing is a cause for every
+        target, as [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 11 pins. Measured on 7 packages of the wide job (1,353 modules, 3.12): a
+        rule that forbids a name gives 202 such causes and one that forbids the tests 251, of which 1
+        and 2 name a module some file of the project could be (a missing root); the rest are packages the
+        environment does not hold (mypy, MySQLdb, `annotationlib` before 3.14), whose own name already
+        says they are neither the name forbidden nor a file of the project. Recommended: where no
+        walked file could bear the import's name, its name settles it against `modulesNamed` and
+        `files()`, by [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 4; the project's own broken import and a missing root stay causes.
+        Residual: a call of `exec`, `runpy` or `spec_from_file_location` is not read as an import; a
+        literal `import_module('a.b')` is a cause and not yet an edge (task 38's); a file only CPython's
+        compiler refuses is judged ([bug 0694](../bugs/0694-eess-py-judges-code-cpython-refuses-when-it-compiles-it.md)).
+
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
