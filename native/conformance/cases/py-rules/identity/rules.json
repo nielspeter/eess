@@ -17878,6 +17878,21 @@
      "jobs/site",
      "stdlib"
     ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "the decorator is the installed `celery`'s, so the filter selects no function, and a rule that judges nothing says so",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "examined zero units",
+       "a dead selector"
+      ]
+     }
+    ]
    }
   },
   {

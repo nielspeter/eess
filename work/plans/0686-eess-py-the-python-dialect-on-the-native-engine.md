@@ -1586,6 +1586,14 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         the repair two of them, in `langchain_core`, had 11 such causes; now none has. The causes they hold, 98 on 3.12, are of other imports: a module
         that is not installed, beside a `.pth` line or a finder that may serve it (83), and an `import_module` or `__import__` (15).
 
+        Its re-check (nothing blocks) leaves, with tasks: for a package that sets its `__path__` (39, which reads bindings next), a line that hands
+        the path to another call inside `iter_modules(…)` read as only reading it, a false green; `from . import x` in its body beside an `x`
+        bound under an `if` that does not run, an older one; and two false causes, a name bound in a tuple and a `del` of a function's own local.
+        Also (39) an installed package that holds one file at the importing file's path taken for a copy: 11 false causes in three of 14
+        installed packages, only where the rule asks about that folder; asking that it hold most of the package's files is the
+        fix to measure. And for `docs/python.md` (71): in a project folder with no `__init__`, `proj/celery.py` makes `import celery` not known,
+        since a script there does import its neighbour.
+
         **Every order of the roots, and said where not.** Up to three contested roots were all tried and a fourth
         was silently not, where the family's bounded instruments say that they ran out. What decides is now a question per name (the first part of it that is a
         module of more than one root), answered by the first root of those that hold it, so one question needs each of
@@ -1598,7 +1606,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         where too little was run. It found seven faults of the engine's more: an extension read as source, a name declined in
         one order and found in another, a package further up that sets its path, the folder that is no package under one that
         adds to its path, a submodule looked up without its order being asked of, a folder with no Python under one root
-        hiding the module under another, and such a folder called dead where a package over it adds to its path. The set `identity` has 276 rules now, 65 more verdicts are written by hand, and 371 sabotage rows
+        hiding the module under another, and such a folder called dead where a package over it adds to its path. The set `identity` has 276 rules now, 66 more verdicts are written by hand, and 371 sabotage rows
         hold it all.
 
         **For task 38, first:** what an import depends on becomes a method of `Named`, so a cycle reads the
