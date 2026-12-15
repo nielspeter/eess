@@ -14,7 +14,13 @@ pub struct RuleFacts<'a> {
     pub reason: Option<&'a str>,
 }
 
-fn config_finding(facts: &RuleFacts, message: String, suggestion: Option<String>) -> Violation {
+/// A finding about the rule itself, which nothing suppresses (`configFinding`), in the words a dialect
+/// gives it; `suggestion` absent is the message.
+pub fn configuration_finding(
+    facts: &RuleFacts,
+    message: String,
+    suggestion: Option<String>,
+) -> Violation {
     let name = facts.id.or(facts.rule).unwrap_or(facts.class_name);
     Violation {
         rule: facts.rule.unwrap_or(name).to_string(),
@@ -42,12 +48,12 @@ fn config_finding(facts: &RuleFacts, message: String, suggestion: Option<String>
 
 /// `zeroExaminedViolation`
 pub fn zero_examined_violation(facts: &RuleFacts) -> Violation {
-    config_finding(facts, "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.".to_string(), None)
+    configuration_finding(facts, "this rule examined zero units. Find the cause before acting, since each has its own fix: a dead selector or an empty project (widen the selection, or load the source); subjects written in a form this rule does not read, such as links in a syntax it does not parse (write them in a form the rule reads); a rule that never reaches its own examining seam (fix the rule); or a source that is legitimately empty right now, and only then declare it with .expectEmpty(). Do not suppress this finding.".to_string(), None)
 }
 
 /// `deadGlobViolation`
 pub fn dead_glob_violation(facts: &RuleFacts, dead_glob: &str) -> Violation {
-    config_finding(
+    configuration_finding(
         facts,
         format!("this rule examined zero units — {dead_glob}"),
         None,
@@ -59,7 +65,7 @@ pub fn dead_glob_violation(facts: &RuleFacts, dead_glob: &str) -> Violation {
 /// what the glob does not do, where [`dead_glob_violation`] says the rule examined nothing. eess-py
 /// is its one user so far (plan 0686, task 35; spike 0695 point 7).
 pub fn dead_exclusion_violation(facts: &RuleFacts, site: &str, diagnosis: &str) -> Violation {
-    config_finding(
+    configuration_finding(
         facts,
         format!("this rule's {site} matches no file, so it leaves nothing out — {diagnosis}"),
         Some(format!(
@@ -71,17 +77,17 @@ pub fn dead_exclusion_violation(facts: &RuleFacts, site: &str, diagnosis: &str) 
 
 /// `unmetExpectNonEmptyViolation`
 pub fn unmet_expect_non_empty_violation(facts: &RuleFacts) -> Violation {
-    config_finding(facts, "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().".to_string(), None)
+    configuration_finding(facts, "this rule declared .expectNonEmpty() but examined zero units — the corpus this rule asserted should never be empty is empty right now. If that's still true, fix the selection (a glob typo, a missing folder); if the corpus legitimately can be empty, remove .expectNonEmpty().".to_string(), None)
 }
 
 /// `zeroLoadedSourceViolation`
 pub fn zero_loaded_source_violation(facts: &RuleFacts) -> Violation {
-    config_finding(facts, "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.".to_string(), None)
+    configuration_finding(facts, "this rule's source loaded zero units before any selection ran — an empty project, an unreadable tsconfig, or a glob resolving to nothing. This outranks any .expectEmpty() declaration and any condition satisfied by emptiness: fix the project/source configuration, not the rule.".to_string(), None)
 }
 
 /// `expiredExpectEmptyViolation`
 pub fn expired_expect_empty_violation(facts: &RuleFacts, examined: i64) -> Violation {
-    config_finding(
+    configuration_finding(
         facts,
         format!(
             "this rule declared .expectEmpty() but examined {examined} unit(s) — the declaration has expired. If the corpus legitimately grew past empty, remove .expectEmpty() from this rule; the underlying violations (if any) above still stand."
@@ -95,7 +101,7 @@ pub fn expired_expect_empty_violation(facts: &RuleFacts, examined: i64) -> Viola
 /// rule declares it with `.expectAllExcluded()`, as an empty selection is declared with
 /// `.expectEmpty()`.
 pub fn all_excluded_violation(facts: &RuleFacts, produced: usize) -> Violation {
-    config_finding(
+    configuration_finding(
         facts,
         format!(
             "this rule found {produced} violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
@@ -111,7 +117,7 @@ pub fn cardinality_selector_fault_violation(
     cause: &str,
     remedy: &str,
 ) -> Violation {
-    config_finding(
+    configuration_finding(
         facts,
         format!(
             "This absence rule examined nothing because its selector {origin} is broken: {cause}. It has not been enforcing anything. Correct the selector; do not delete the rule."

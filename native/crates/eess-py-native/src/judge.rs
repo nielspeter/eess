@@ -7,18 +7,20 @@ use eess_kernel::glob::Glob;
 use eess_kernel::recorded_rule::{RuleStep, Stopped, receipt_answer, stopped_answer};
 use eess_kernel::terminal;
 use eess_kernel::undecided::{Predicate, Undecided, partition};
-use eess_kernel::vacuity::dead_exclusion_violation;
-use eess_kernel::violation::{Violation, written_keys};
+use eess_kernel::vacuity::{configuration_finding, dead_exclusion_violation};
+use eess_kernel::violation::{UNSUPPRESSABLE, Violation, written_keys};
 use serde_json::{Value, json};
 
 use crate::PyVersion;
 use crate::facts::{Def, DefKind, Facts, Variable};
 use crate::globs;
 use crate::hints::{self, Hinted};
+use crate::imports::{Fault, Modules};
 use crate::names::{self, Names};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::resolve::{Environment, Resolver, Root};
+use crate::targets::Target;
 
 /// One thing a rule's filters and conditions read: an element of its subject, or a file with no
 /// facts, which holds an unknown number of them.
@@ -33,7 +35,7 @@ enum What<'p> {
     /// A file eess-py has no facts for.
     Unread,
     /// The file itself, as a module.
-    Module,
+    Module(&'p Facts),
     Function(&'p Def, &'p Facts),
     Variable(&'p Variable),
 }
@@ -80,7 +82,7 @@ fn is_public(what: &What<'_>) -> bool {
     match what {
         What::Function(def, _) => hints::is_public(&def.qualname),
         What::Variable(variable) => hints::is_public(&variable.qualname),
-        What::Unread | What::Module => false,
+        What::Unread | What::Module(_) => false,
     }
 }
 
@@ -180,6 +182,24 @@ fn counted(n: usize) -> Result<i64, String> {
     i64::try_from(n).map_err(|error| error.to_string())
 }
 
+/// What a rule says of an element, or of itself: what is wrong, and what it cannot judge.
+#[derive(Default)]
+struct Judged {
+    violations: Vec<Violation>,
+    causes: Vec<Undecided>,
+}
+
+/// An import, or a target, the rule cannot judge refuses it until task 37 reports each as a cause (fail
+/// closed): never a pass.
+fn judged_by_task_37(causes: &[Undecided]) -> Result<(), String> {
+    causes.first().map_or(Ok(()), |cause| {
+        Err(format!(
+            "in `{}`, {}; the rule is not judged yet: plan 0686's task 37 judges it, with each such import a cause",
+            cause.file, cause.message
+        ))
+    })
+}
+
 /// The keys of a condition's finding, in order.
 const FOUND: [&str; 9] = [
     "rule",
@@ -234,7 +254,7 @@ impl PyRule {
                 (Read::Facts(facts), "variables") => {
                     facts.variables.iter().for_each(|v| add(What::Variable(v)));
                 }
-                (Read::Facts(_), _) => add(What::Module),
+                (Read::Facts(facts), _) => add(What::Module(facts)),
             }
         }
         elements
@@ -269,19 +289,33 @@ impl PyRule {
         violation
     }
 
-    /// What `condition` finds wrong with `element`; `None` where it does not judge it.
+    /// What `condition` says of `element`; `None` where it does not judge it.
     fn evaluate(
         &self,
         condition: &PyStep,
         element: &Element<'_>,
-    ) -> Result<Option<Vec<Violation>>, String> {
-        let What::Function(def, facts) = element.what else {
-            return Err(format!("{}() is judged on no such element", condition.name));
-        };
+        modules: &Modules<'_>,
+    ) -> Result<Option<Judged>, String> {
+        match (element.what, &condition.args) {
+            (What::Function(def, facts), _) => self.evaluate_hints(condition, element, def, facts),
+            (What::Module(facts), PyArgs::Targets(targets)) => self
+                .evaluate_imports(condition, element, targets, facts, modules)
+                .map(Some),
+            _ => Err(format!("{}() is judged on no such element", condition.name)),
+        }
+    }
+
+    fn evaluate_hints(
+        &self,
+        condition: &PyStep,
+        element: &Element<'_>,
+        def: &Def,
+        facts: &Facts,
+    ) -> Result<Option<Judged>, String> {
         let (message, fix) = match condition.name {
             "haveTypeHints" => match hints::hinted_by(condition, def, facts) {
                 Hinted::NotJudged => return Ok(None),
-                Hinted::Yes => return Ok(Some(Vec::new())),
+                Hinted::Yes => return Ok(Some(Judged::default())),
                 Hinted::No(message) => (
                     message,
                     "Annotate each place named with its type; a function that returns nothing returns `None`.",
@@ -289,17 +323,88 @@ impl PyRule {
             },
             "notHaveTypeHints" => match hints::hinted(def) {
                 Some(message) => (message, "Remove the annotations named."),
-                None => return Ok(Some(Vec::new())),
+                None => return Ok(Some(Judged::default())),
             },
             name => return Err(format!("{name}() is judged by no condition")),
         };
-        Ok(Some(vec![self.found(
-            &def.qualname,
-            element.file,
-            def.first_line,
-            message,
-            fix,
-        )]))
+        let found = self.found(&def.qualname, element.file, def.first_line, message, fix);
+        Ok(Some(Judged {
+            violations: vec![found],
+            causes: Vec::new(),
+        }))
+    }
+
+    /// `notImport` and `onlyImport` on one module: a finding for each import, on its line (spike 0695,
+    /// point 10), and a cause for each the condition cannot judge.
+    fn evaluate_imports(
+        &self,
+        condition: &PyStep,
+        element: &Element<'_>,
+        targets: &[Target],
+        facts: &Facts,
+        modules: &Modules<'_>,
+    ) -> Result<Judged, String> {
+        let file = element.file;
+        let only = match condition.name {
+            "notImport" => false,
+            "onlyImport" => true,
+            name => return Err(format!("{name}() is judged by no condition")),
+        };
+        let module = modules.module_of(&file.absolute);
+        let name = module.as_deref().unwrap_or(&file.file);
+        let mut judged = Judged::default();
+        for said in modules.judge(only, targets, &file.absolute, facts)? {
+            if said.cause {
+                judged.causes.push(Undecided {
+                    file: file.file.clone(),
+                    line: u32::try_from(said.line).unwrap_or(u32::MAX),
+                    element: name.to_owned(),
+                    message: said.message,
+                });
+                continue;
+            }
+            let fix = if only {
+                "Remove the import, or allow what it names."
+            } else {
+                "Remove the import, or move what needs it to a module the rule does not select."
+            };
+            judged
+                .violations
+                .push(self.found(name, file, said.line, said.message, fix));
+        }
+        Ok(judged)
+    }
+
+    /// What is wrong with the rule's own targets (spike 0695, point 7), each a finding about the rule
+    /// and not about a file, or a cause.
+    fn faults(&self, modules: &Modules<'_>) -> Result<Judged, String> {
+        let rule = self.terminal();
+        let missing = self.missing().collect();
+        let mut judged = Judged::default();
+        for fault in modules.faults(self.targets(), &missing)? {
+            let (message, fix) = match fault {
+                Fault::Dead { message, fix } => (format!("this rule's target {message}"), fix),
+                Fault::Expired(message) => (
+                    format!("this rule's {message}"),
+                    "Remove the declaration.".to_owned(),
+                ),
+                Fault::Open(message) => {
+                    judged.causes.push(Undecided {
+                        file: String::new(),
+                        line: 0,
+                        element: rule.id.clone().unwrap_or_else(|| rule.description.clone()),
+                        message,
+                    });
+                    continue;
+                }
+            };
+            judged.violations.push(configuration_finding(
+                &rule.facts(),
+                message,
+                Some(format!("{fix} {UNSUPPRESSABLE}")),
+            ));
+        }
+        Ok(judged)
     }
 
     /// The kernel's finding for a rule that asserts nothing, where it does and declares nothing of
@@ -355,6 +460,15 @@ impl PyRule {
             .filter(|glob| glob.selects)
             .map(|glob| format!("{} matches no file: {}", glob.site, glob.diagnosis))
             .collect();
+        let modules = Modules::new(project, resolver);
+        let mut causes = Vec::new();
+        // A project with no Python file names none: the kernel's zero-loaded finding says that.
+        if !project.source_empty() {
+            let faults = self.faults(&modules)?;
+            violations.extend(faults.violations);
+            causes.extend(faults.causes);
+        }
+        judged_by_task_37(&causes)?;
         if selected.is_empty() {
             return Ok(CollectResult::new(
                 violations,
@@ -378,12 +492,14 @@ impl PyRule {
         let mut judged = vec![conditions.is_empty(); selected.len()];
         for condition in conditions {
             for (element, judged) in selected.iter().zip(&mut judged) {
-                if let Some(found) = self.evaluate(condition, element)? {
+                if let Some(said) = self.evaluate(condition, element, &modules)? {
                     *judged = true;
-                    violations.extend(found);
+                    violations.extend(said.violations);
+                    causes.extend(said.causes);
                 }
             }
         }
+        judged_by_task_37(&causes)?;
         let examined = counted(judged.into_iter().filter(|judged| *judged).count())?;
         Ok(CollectResult::new(violations, Evidence::examined(examined)))
     }

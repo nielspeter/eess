@@ -478,19 +478,8 @@
       "args": []
      },
      {
-      "name": "notImport",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "modulesNamed",
-          "args": [
-           "os"
-          ]
-         }
-        ]
-       }
-      ]
+      "name": "beFreeOfCycles",
+      "args": []
      }
     ]
    }

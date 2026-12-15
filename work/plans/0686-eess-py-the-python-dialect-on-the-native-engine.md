@@ -1346,6 +1346,42 @@ Every expected answer is recorded from Python (The proof). By kind:
 functools.cache`, `from app.compat import cache`) is named where the project binds it, not
         followed: whether a plain alias is followed is task 39's, for every name alike.
 
+  - [x] Task 36: `modules()` with `notImport` and `onlyImport`, and their targets `files(…)`,
+        `modulesNamed(…)`, `stdlib()` and `thirdParty()`, one or more of them, each read and refused
+        by name (`src/targets.rs`; a negated `files` glob and a glob given to `modulesNamed` among the
+        refusals), and all in the rule's sentence. What an import names (`src/imports.rs`) follows
+        [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 11: the module it resolves to and the submodule of a `from` import; one finding
+        for each import, on its own line, naming the import as written, the module, its file and the
+        target. A file has one identity, its real path (decided 2026-12-15): an import reached through
+        a link to a folder is the file the walk read, by its path and by every module name the roots
+        give it, so `modulesNamed('myapp.infrastructure')` finds an import of the same file through
+        `myapp.infra`; one behind a link to what the walk does not read is not known, never outside
+        the project and never a pass. Decided here, each with a case: an import under
+        `TYPE_CHECKING`, in a function or under `except ImportError` counts as any other; an
+        import of `__future__` is the compiler's and no dependency; a file the walk read is the project's even
+        where the interpreter's path holds it, so `thirdParty()` never names it; `onlyImport` asks
+        that every module an import names is allowed, the package of `from app import db` among them
+        ([spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 11 read as written).
+        A target that names nothing is a finding of its own words (point 7): a `files` glob that
+        matches no file the walk kept, each glob on its own, with task 35's diagnosis (files the walk
+        left out among it); a `modulesNamed` name no root and no path folder holds. `.expectMissing(…)`
+        declares a name missing on purpose; it is a finding once the name has a module, and refused
+        where no condition names it. These findings say nothing of a project with no Python file,
+        which the kernel does.
+        No commit judges an import it cannot place: until task 37 such an import, and a target eess-py
+        declines, refuse the rule by name, as a file with no facts does.
+        The evaluator resolves through importlib's finders (`resolve.py`'s oracle, over the case's
+        roots and path) and writes the semantics apart. `rule_cases.rs` reads `target` as a kind of its
+        own, a green verdict must say what was left out (`leftOut`), and the hand-written verdicts are
+        checked by a test of their own, `the_verdicts_written_by_hand_hold`, against the engine alone:
+        144 held. Proven: the `imports` set (75 rules: rules 2, 3 and 7's shapes, each form of import,
+        each target, links, namespace packages, two roots, optional imports, each target fault and
+        refusal), 15 of the `breaks` cases now judged and 10 added (one more pending on task 37); each
+        new case red on the commit before. Sabotage: 32 rows (`imports:`, `targets:`), each red, 9 of
+        them by a hand-written verdict too.
+        Residual: a name another module re-exports (`app.compat.db`) is named where it is imported
+        from, not followed (task 39's).
+
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).

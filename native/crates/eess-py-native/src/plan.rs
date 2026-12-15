@@ -13,6 +13,8 @@ use eess_kernel::recorded_rule::{RuleStep, RuleSteps, described_answer, read_rul
 use eess_kernel::terminal::TerminalRule;
 
 use crate::project::{self, ProjectCall};
+use crate::resolve::is_dotted;
+use crate::targets::{self, FACTORIES, Target};
 
 /// The subjects, as a plan names them, with the task of plan 0686 that judges each (`None`: judged).
 pub const SUBJECTS: &[(&str, Option<u32>)] = &[
@@ -47,8 +49,8 @@ pub enum Args {
     Glob,
     /// One or more names, as texts (`notCall('os.getenv')`, `expectMissing('x')`).
     Names,
-    /// One made value: `files(…)`, `modulesNamed(…)`, `stdlib()`, `thirdParty()`.
-    MadeValue,
+    /// One or more made values: `files(…)`, `modulesNamed(…)`, `stdlib()`, `thirdParty()`.
+    MadeValues,
     /// At most one options object, each key one of these and absent when not given.
     Options(&'static [OptionDef]),
 }
@@ -212,15 +214,15 @@ pub const STEPS: &[StepDef] = &[
         name: "notImport",
         kind: Kind::Condition,
         subjects: &["modules"],
-        args: Args::MadeValue,
-        pending: &[("modules", 36)],
+        args: Args::MadeValues,
+        pending: &[],
     },
     StepDef {
         name: "onlyImport",
         kind: Kind::Condition,
         subjects: &["modules"],
-        args: Args::MadeValue,
-        pending: &[("modules", 36)],
+        args: Args::MadeValues,
+        pending: &[],
     },
     StepDef {
         name: "beFreeOfCycles",
@@ -265,7 +267,7 @@ pub const STEPS: &[StepDef] = &[
         kind: Kind::Declaration,
         subjects: &["modules"],
         args: Args::Names,
-        pending: &[("modules", 36)],
+        pending: &[],
     },
 ];
 
@@ -275,7 +277,7 @@ pub enum PyArgs {
     None,
     Glob(String),
     Names(Vec<String>),
-    MadeValue(Value),
+    Targets(Vec<Target>),
     /// The options given, in the table's order, each with its value; a flag that is `false` is not
     /// given.
     Options(Vec<(&'static str, Value)>),
@@ -334,7 +336,10 @@ impl PyStep {
                     .collect();
                 format!("{} ({})", words(self.name), given.join(", "))
             }
-            PyArgs::None | PyArgs::MadeValue(_) | PyArgs::Options(_) => words(self.name),
+            PyArgs::Targets(targets) => {
+                format!("{} {}", words(self.name), targets::described(targets))
+            }
+            PyArgs::None | PyArgs::Options(_) => words(self.name),
         }
     }
 
@@ -342,13 +347,6 @@ impl PyStep {
     pub(crate) fn flag(&self, name: &str) -> bool {
         matches!(&self.args, PyArgs::Options(given) if given.iter().any(|(given, _)| *given == name))
     }
-}
-
-/// `text`, where it is a name or a dotted name: what a name of the project's code is compared with.
-fn dotted(text: &str) -> Option<String> {
-    text.split('.')
-        .all(crate::resolve::is_name)
-        .then(|| text.to_owned())
 }
 
 /// A step's arguments read by what the table says it takes, or refused by name.
@@ -367,20 +365,25 @@ fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> 
         )),
         (Args::Names, [_, ..]) => args
             .iter()
-            .map(|a| a.as_str().ok_or(a).and_then(|text| dotted(text).ok_or(a)))
+            .map(|a| {
+                a.as_str()
+                    .filter(|text| is_dotted(text))
+                    .map(str::to_owned)
+                    .ok_or(a)
+            })
             .collect::<Result<Vec<_>, _>>()
             .map(PyArgs::Names)
             .map_err(|not| {
                 format!("{name}() takes dotted names (`os.environ`), as texts; {not} is none")
             }),
         (Args::Names, []) => Err(format!("{name}() takes at least one name")),
-        (Args::MadeValue, [value]) if value["chain"].is_array() => {
-            Ok(PyArgs::MadeValue(value.clone()))
-        }
-        (Args::MadeValue, _) => Err(format!(
-            "{name}() takes one of files(), modulesNamed(), stdlib() or thirdParty(); it was given {}",
-            given()
-        )),
+        (Args::MadeValues, [_, ..]) => args
+            .iter()
+            .map(Target::read)
+            .collect::<Result<Vec<_>, _>>()
+            .map(PyArgs::Targets)
+            .map_err(|why| format!("{name}() takes one or more of {FACTORIES}: {why}")),
+        (Args::MadeValues, []) => Err(format!("{name}() takes one or more of {FACTORIES}")),
         (Args::Options(_), []) => Ok(PyArgs::Options(Vec::new())),
         (Args::Options(defs), [Value::Object(given)]) => {
             read_options(name, defs, given).map(PyArgs::Options)
@@ -542,14 +545,52 @@ pub fn read(chain: &[Value]) -> Result<PyRule, String> {
     excluding_texts(steps)?;
     let steps = read_rule_steps(steps, &mut |name, args| read_step(subject, name, args))?;
     conditions_assert(&steps)?;
-    Ok(PyRule {
+    let rule = PyRule {
         subject,
         project,
         steps,
-    })
+    };
+    rule.missing_is_named()?;
+    Ok(rule)
 }
 
 impl PyRule {
+    /// The targets of the rule's import conditions, in order.
+    pub(crate) fn targets(&self) -> impl Iterator<Item = &Target> {
+        self.of_kind(Kind::Condition)
+            .filter_map(|step| match &step.args {
+                PyArgs::Targets(targets) => Some(targets),
+                _ => None,
+            })
+            .flatten()
+    }
+
+    /// The names `.expectMissing(…)` declares that no module of the environment has.
+    pub(crate) fn missing(&self) -> impl Iterator<Item = &String> {
+        self.of_kind(Kind::Declaration)
+            .filter_map(|step| match &step.args {
+                PyArgs::Names(names) if step.name == "expectMissing" => Some(names),
+                _ => None,
+            })
+            .flatten()
+    }
+
+    /// A name `.expectMissing()` declares is one the rule's conditions name: any other declares
+    /// nothing, and is refused as stale (spike 0695, point 7).
+    fn missing_is_named(&self) -> Result<(), String> {
+        let stale = self.missing().find(|name| {
+            !self
+                .targets()
+                .any(|target| matches!(target, Target::ModulesNamed(names) if names.contains(name)))
+        });
+        match stale {
+            Some(name) => Err(format!(
+                "expectMissing('{name}') declares a name no condition of the rule has in modulesNamed(): remove it"
+            )),
+            None => Ok(()),
+        }
+    }
+
     /// `describeRule().rule`: the subject, its filters after "that", its conditions after
     /// "should".
     pub fn description(&self) -> String {
@@ -571,6 +612,8 @@ impl PyRule {
             match step {
                 RuleStep::Should => asserting = true,
                 RuleStep::That => asserting = false,
+                // A declaration says something of the rule, and is no part of its sentence.
+                RuleStep::Dialect(s) if s.kind == Kind::Declaration => {}
                 RuleStep::Dialect(s) if asserting => conditions.push(s.describe()),
                 RuleStep::Dialect(s) => filters.push(s.describe()),
             }
@@ -694,15 +737,29 @@ pub(crate) mod tests {
         assert!(
             refused(chain(
                 "modules",
+                json!([step("should", json!([])), step("beFreeOfCycles", json!([]))])
+            ))
+            .contains("task 38")
+        );
+        // A name declared missing is one a condition names.
+        let expecting = |name: &str| {
+            read(&chain(
+                "modules",
                 json!([
                     step("should", json!([])),
                     step(
                         "notImport",
-                        json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }])
-                    )
-                ])
+                        json!([{ "chain": [step("modulesNamed", json!(["app.db"]))] }])
+                    ),
+                    step("expectMissing", json!([name]))
+                ]),
             ))
-            .contains("task 36")
+        };
+        assert!(expecting("app.db").is_ok());
+        assert!(
+            expecting("app")
+                .unwrap_err()
+                .contains("expectMissing('app') declares a name no condition of the rule has")
         );
         assert!(
             refused(chain("modules", json!([step("frobnicate", json!([]))])))
@@ -718,13 +775,13 @@ pub(crate) mod tests {
         assert!(
             refused(chain("modules", json!([step("resideIn", json!([1]))]))).contains("one glob")
         );
-        // A step not judged yet is still refused for what it was given, by the table's shape.
+        // A step is refused for what it was given, by the table's shape.
         assert!(
             refused(chain(
                 "modules",
                 json!([step("should", json!([])), step("notImport", json!(["os"]))])
             ))
-            .contains("takes one of files(), modulesNamed()")
+            .contains("takes one or more of files(), modulesNamed()")
         );
         assert!(
             refused(chain("modules", json!([step("expectMissing", json!([]))])))
@@ -824,15 +881,29 @@ pub(crate) mod tests {
                 "{not_a_name}"
             );
         }
+        let made = |name: &str, args: Value| json!({ "chain": [step(name, args)] });
         assert_eq!(
-            read_args("notImport", Args::MadeValue, &[json!({ "chain": [] })]),
-            Ok(PyArgs::MadeValue(json!({ "chain": [] })))
+            read_args(
+                "notImport",
+                Args::MadeValues,
+                &[made("stdlib", json!([])), made("files", json!(["a.py"]))]
+            ),
+            Ok(PyArgs::Targets(vec![
+                Target::Stdlib,
+                Target::Files(vec!["a.py".to_owned()])
+            ]))
         );
-        assert!(
-            read_args("notImport", Args::MadeValue, &[json!("os")])
-                .unwrap_err()
-                .contains("modulesNamed()")
-        );
+        for not_made in [
+            vec![],
+            vec![json!("os")],
+            vec![made("stdlib", json!([])), json!({})],
+        ] {
+            assert!(
+                read_args("notImport", Args::MadeValues, &not_made)
+                    .unwrap_err()
+                    .contains("notImport() takes one or more of files(), modulesNamed()")
+            );
+        }
         let options = Args::Options(HINT_OPTIONS);
         assert_eq!(
             read_args("haveTypeHints", options, &[]),
@@ -911,6 +982,28 @@ pub(crate) mod tests {
         assert_eq!(
             rule.description(),
             "functions should have type hints (ignore star args, public only)"
+        );
+        // A condition's targets are in its sentence, and a declaration is not.
+        let rule = read(&chain(
+            "modules",
+            json!([
+                step("should", json!([])),
+                step(
+                    "onlyImport",
+                    json!([
+                        { "chain": [step("files", json!(["app/**", "lib/*.py"]))] },
+                        { "chain": [step("modulesNamed", json!(["yaml"]))] },
+                        { "chain": [step("stdlib", json!([]))] },
+                        { "chain": [step("thirdParty", json!([]))] }
+                    ])
+                ),
+                step("expectMissing", json!(["yaml"]))
+            ]),
+        ))
+        .unwrap();
+        assert_eq!(
+            rule.description(),
+            "modules should only import files 'app/**', 'lib/*.py' or modules named 'yaml' or the standard library or third-party modules"
         );
     }
 }

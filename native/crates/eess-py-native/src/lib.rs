@@ -11,6 +11,7 @@ mod checks;
 pub mod facts;
 mod globs;
 mod hints;
+mod imports;
 pub mod judge;
 mod names;
 pub mod plan;
@@ -18,6 +19,7 @@ pub mod project;
 pub mod request;
 pub mod resolve;
 pub mod scopes;
+pub mod targets;
 
 use ruff_python_ast::{ModModule, PySourceType};
 use ruff_python_parser::{

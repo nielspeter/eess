@@ -77,12 +77,21 @@ fn kernel_kind(finding: &Value) -> Option<String> {
     )
 }
 
-/// What reds a judged rule, as a hand-written verdict names it: a condition's finding, a cause (an
-/// unsuppressable finding that is not the kernel's), or the kernel's configuration finding. Spike
-/// 0695 point 7's `target` is told apart by task 36, which builds that finding.
+/// What reds a judged rule, as a hand-written verdict names it: the kernel's configuration finding; a
+/// target of the rule that names nothing, or a `.expectMissing()` that has expired (spike 0695, point
+/// 7), eess-py's own words about the rule; a cause (any other unsuppressable finding); or a
+/// condition's finding.
 fn verdict_kind(findings: &[Value]) -> &'static str {
+    let target = |f: &Value| {
+        let message = f["message"].as_str().unwrap_or_default();
+        f["bypassFilters"] == true
+            && (message.starts_with("this rule's target ")
+                || message.starts_with("this rule's .expectMissing("))
+    };
     if findings.iter().any(|f| kernel_kind(f).is_some()) {
         "config"
+    } else if findings.iter().any(target) {
+        "target"
     } else if findings.iter().any(|f| f["bypassFilters"] == true) {
         "cause"
     } else if findings.is_empty() {
@@ -154,6 +163,11 @@ fn hex(bytes: &[u8]) -> String {
 /// One rule sent as the seam reads a rule request, on a thread of [`STACK`]: the answer line, and
 /// where it judged, the kernel terminal's verdict over the receipt as collected.
 fn judged(case: &Value, environment: &Value, fixture: &Path) -> (Value, Option<bool>) {
+    // What the case says its environment holds otherwise than the interpreter's own.
+    let mut environment = environment.clone();
+    for (key, value) in case["environment"].as_object().into_iter().flatten() {
+        environment[key] = value.clone();
+    }
     let roots: Vec<Value> = case["roots"]
         .as_array()
         .cloned()
@@ -248,6 +262,11 @@ fn check_the_set_is_whole(set: &str, dir: &Path, rules: &Value, doc: &Value) {
             assert!(
                 case["verdict"]["red"].is_boolean() && case["verdict"]["kind"].is_string(),
                 "{set} · {}: a case written by hand, or pending, carries its verdict",
+                case["name"]
+            );
+            assert!(
+                case["verdict"]["red"] == true || case["verdict"]["leftOut"].is_array(),
+                "{set} · {}: a green verdict says what was left out (`leftOut`), as a pass rests on it",
                 case["name"]
             );
         }
@@ -356,14 +375,6 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
                             "\n      evaluator {want_view}\n      engine    {got_view}"
                         ));
                     }
-                    if let Some(verdict) = case.get("verdict") {
-                        let kind = verdict_kind(&findings);
-                        if verdict["red"] != json!(red) || verdict["kind"] != json!(kind) {
-                            differs.push(format!(
-                                "the verdict written by hand is {verdict}, the engine's is red {red:?}, {kind}"
-                            ));
-                        }
-                    }
                 }
                 // A difference a listed cause explains is held, and must still be there.
                 let key = format!("{name} · {minor}");
@@ -414,15 +425,89 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
     );
 }
 
+/// How the engine's answer differs from a verdict written by hand, if it does: red or green, the kind
+/// of what reds it, and, where the verdict says, what the walk left out, each path with its count.
+fn differs_from(verdict: &Value, said: &Value, red: Option<bool>) -> Option<String> {
+    let kind = verdict_kind(said["findings"].as_array().unwrap());
+    let left_out: Vec<Value> = said["leftOut"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|left| match left.get("files") {
+            Some(files) => json!({ "path": left["path"], "files": files }),
+            None => json!({ "path": left["path"] }),
+        })
+        .collect();
+    let holds = verdict["red"] == json!(red)
+        && verdict["kind"] == kind
+        && (verdict["leftOut"].is_null() || verdict["leftOut"] == json!(left_out));
+    (!holds).then(|| {
+        format!(
+            "the verdict written by hand is {verdict}, the engine's is red {red:?}, {kind}, left out {}",
+            json!(left_out)
+        )
+    })
+}
+
+/// The verdicts written by hand hold, apart from the evaluator: spike 0695's break classes, each red
+/// for the kind of finding it names, or green with what was left out, on each interpreter. This is the
+/// oracle that sees a mistake the engine and the evaluator share.
+#[test]
+fn the_verdicts_written_by_hand_hold() {
+    let mut held = 0;
+    let mut failures = Vec::new();
+    for set in RULES.recorded_sets() {
+        let dir = RULES.set(&set);
+        let fixture = dir.join("fixture").canonicalize().unwrap();
+        let doc = json_file(&dir.join("cases.json"));
+        let rules = json_file(&dir.join("rules.json"));
+        let cases = rules["rules"].as_array().unwrap().iter();
+        for case in cases.filter(|case| case.get("pending").is_none()) {
+            let Some(verdict) = case.get("verdict") else {
+                continue;
+            };
+            for (minor, answer) in doc["answers"].as_object().unwrap() {
+                let (said, red) = judged(case, &answer["environment"], &fixture);
+                let differs = if said["judged"] == true {
+                    differs_from(verdict, &said, red)
+                } else {
+                    Some(format!("not judged: {said}"))
+                };
+                held += usize::from(differs.is_none());
+                failures
+                    .extend(differs.map(|d| format!("{set} · {} · {minor}: {d}", case["name"])));
+            }
+        }
+    }
+    eprintln!("py-rules: {held} verdicts written by hand held");
+    assert!(held > 0, "no verdict written by hand was checked");
+    assert!(
+        failures.is_empty(),
+        "{} verdicts differ:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}
+
 /// The hand-written verdicts are read by kind: the kernel's finding of the rule's shape is `config`
-/// (whatever else is there), an unsuppressable finding that is not the kernel's a `cause`, any other
+/// (whatever else is there), eess-py's of a target that names nothing `target`, any other unsuppressable finding that is not the kernel's a `cause`, any other
 /// finding a `violation`, none `none`.
 #[test]
 fn a_verdict_is_read_by_the_kind_of_what_reds_the_rule() {
     let kernel = json!({ "message": "this rule examined zero units (…)", "bypassFilters": true });
     let cause = json!({ "message": "`a.py` has no facts", "bypassFilters": true });
     let violation = json!({ "message": "imports myapp.infrastructure", "bypassFilters": false });
-    assert_eq!(verdict_kind(&[violation.clone(), kernel]), "config");
+    let target = json!({ "message": "this rule's target files('x') names no file: …", "bypassFilters": true });
+    let expired = json!({ "message": "this rule's .expectMissing('x') has expired: …", "bypassFilters": true });
+    assert_eq!(
+        verdict_kind(&[violation.clone(), target.clone(), kernel]),
+        "config"
+    );
+    assert_eq!(
+        verdict_kind(&[violation.clone(), cause.clone(), target]),
+        "target"
+    );
+    assert_eq!(verdict_kind(&[expired]), "target");
     assert_eq!(verdict_kind(&[violation.clone(), cause]), "cause");
     assert_eq!(verdict_kind(&[violation]), "violation");
     assert_eq!(verdict_kind(&[]), "none");

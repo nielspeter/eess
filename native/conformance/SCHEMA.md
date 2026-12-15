@@ -1146,11 +1146,14 @@ Recorded by `record/py/rules.py` (plan 0686, tasks 31 and 32;
 eess-py claims: what the engine must answer for each rule of a set. A set (`cases/py-rules/<set>`) holds
 `fixture/`, the project the rules read and every request's working directory, and `rules.json`, each
 rule's `name`, its `plan` as the host's builder writes one, its `roots` (relative to `fixture/`, `.`
-when absent), and, for a case whose answer is decided rather than recorded, its `verdict` (`red`, and
+when absent), its `environment` where it holds something otherwise than the interpreter's own (a
+`sys_path`, relative to `fixture/` too; a finder), and, for a case whose answer is decided rather than
+recorded, its `verdict` (`red`, and
 `kind`: `violation`, a condition's finding; `cause`, an unsuppressable finding that is not the
 kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `target`, a finding
-that a condition's target names nothing (spike 0695 point 7, task 36); `config`, the kernel's finding
-of the rule's shape; `none`) and, while the engine refuses it,
+that a condition's target names nothing, or that a `.expectMissing()` has expired (spike 0695 point 7);
+`config`, the kernel's finding of the rule's shape; `none`; and, for a green one, `leftOut`, each path
+the walk left out with its count, which the pass rests on) and, while the engine refuses it,
 `pending`, the task of plan 0686 that judges it. `cases.json` holds, by `major.minor`, the
 `environment` each request carries, and for each rule either `{"examined", "sourceEmpty", "kernel",
 "findings", "red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor", "path"}`: refused, the reason
@@ -1164,7 +1167,8 @@ step, in backticks. `findings` holds each condition's finding: `rule` (the rule 
 **What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
 interpreter, so its byte-order mark and its coding cookie are CPython's to read; decision 3's declines
 on top: bytes not UTF-8 with no cookie, a cookie of another codec but an ASCII cookie over ASCII), and
-its facts (`eess-py-facts/1`, by the same oracle). **What is eess-py's rule semantics**, which the recorder
+its facts (`eess-py-facts/1`, by the same oracle), and which module each import, and each module a rule
+names, is found as (`eess-py-resolve/1`, by the non-executing oracle over the case's roots and path). **What is eess-py's rule semantics**, which the recorder
 writes from spike 0695 and the kernel's rules for a rule's shape, apart from the engine's code: the walk
 (a folder left out only by a marker; a folder the rule names, a `scriptDirs` entry or a root, walked
 whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder) and
@@ -1178,9 +1182,21 @@ both `haveTypeHints` and `notHaveTypeHints`; a method's first positional paramet
 which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, `ignoreInitReturn`,
 `refuseAny`, an annotation that is `Any` and nothing else being no hint, and `publicOnly`, a function
 with a name on its path that starts with an underscore, but a dunder's, or defined in a function, not
-judged), `examined` (the elements some condition judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
+judged; `modules()`: what an import names and which target names it, below), `examined` (the elements
+some condition judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
 zero examined, the `expect*` declarations, a rule that asserts nothing and why, `dead-glob: …` for a
-selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis). The recorder and the
+selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis). An import names the module it
+resolves to and, for `from m import x`, its submodule `m.x` where there is one, never the parents it
+runs; one for type checking alone, one in a function and one under `try: … except ImportError` are
+imports, and `from __future__` is none. `notImport` forbids what a target names; `onlyImport` allows an
+import only where a target names each module it names. `modulesNamed('a.b')` names `a.b` and what lies
+under it, part by part, by every name the project's roots give a file; `files()` the project's files,
+and a file has one identity, its real path, so a link to a folder the walk reads names that folder's
+files; what the walk read is the project's, never `thirdParty()`'s or `stdlib()`'s, whichever path holds
+it. An import that resolves to nothing, or that eess-py declines, is named by its name where a
+`modulesNamed` holds it, and is otherwise not known, but for one under `except ImportError`, whose name
+settles it against `modulesNamed` and `stdlib()`; one behind a link to what the walk does not read is
+not known either. The recorder and the
 engine share those semantics, so the cases check that the two agree, not that the semantics are right:
 for that, the break classes of
 [spike 0418](../../work/spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) and [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) (`cases/py-rules/breaks`) carry a verdict written by hand and reviewed, new behaviour decided
@@ -1194,7 +1210,8 @@ of its messages, a dead glob's whole (an assertion-less finding whose advice is 
 other finding by its rule, rule id, file, element, line and message against `findings`. A rule the recorder does not judge
 must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
 refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is
-removed and the verdict holds; every `breaks` case and every pending one carries its verdict. A set is
+removed and the verdict holds; every `breaks` case and every pending one carries its verdict, which a test of its own checks against
+the engine's answer, apart from the recorder's. A set is
 whole: recorded and answered on each CPython eess-py claims, at least one rule, `rules.json` naming
 exactly the rules recorded, and `rules.json` and the fixture the bytes recorded (`inputs`: the
 SHA-256 of `rules.json`, and a digest of the fixture, each entry by its path, kind and content, links

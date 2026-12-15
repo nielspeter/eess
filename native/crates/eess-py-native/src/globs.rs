@@ -63,6 +63,15 @@ fn matches_any(glob: &str, paths: &[&str]) -> Result<bool, String> {
     Ok(paths.iter().any(|path| glob.is_match(path)))
 }
 
+/// Why the glob of a condition's target names no file the walk kept, if it names none.
+pub(crate) fn names_nothing(glob: &str, project: &Project) -> Result<Option<String>, String> {
+    let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
+    if matches_any(glob, &kept)? {
+        return Ok(None);
+    }
+    diagnosis(glob, project).map(Some)
+}
+
 fn python_files(n: usize) -> String {
     format!("{n} Python file{}", if n == 1 { "" } else { "s" })
 }

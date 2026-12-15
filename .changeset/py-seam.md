@@ -12,9 +12,10 @@ the binding judges both.
 
 A third request, `rule` (plan 0686, task 30; spike 0695), takes an eess-py rule as the family's
 recorded rules arrive: the chain its builder writes, with the environment and roots beside it. It judges
-`functions()` with `haveTypeHints` (and its four options) and `notHaveTypeHints`, both with their filters, and `modules()` and
-`variables()` with theirs, which is enough for the kernel's findings on a rule that asserts nothing, a
-misplaced filter, an empty project and a glob that matches no file, with why it matches none; every other subject and step is refused by name until it is judged. Each definition's
+`functions()` with `haveTypeHints` (and its four options) and `notHaveTypeHints`, and `modules()` with
+`notImport` and `onlyImport` over `files()`, `modulesNamed()`, `stdlib()` and `thirdParty()`, both with
+their filters, and `variables()` with its filters alone; a glob or a target that names nothing is a
+finding that says why, and every other subject and step is refused by name until it is judged. Each definition's
 facts name its decorators and the line it starts on. The kernel gains the reader of the steps
 every builder shares, and a walk that reports the folders it does not enter; no other dialect's
 answer changes.

@@ -137,7 +137,7 @@
       "subjects": [
         "modules"
       ],
-      "args": "madeValue"
+      "args": "madeValues"
     },
     {
       "name": "onlyImport",
@@ -145,7 +145,7 @@
       "subjects": [
         "modules"
       ],
-      "args": "madeValue"
+      "args": "madeValues"
     },
     {
       "name": "beFreeOfCycles",
@@ -318,24 +318,6 @@
         ]
       },
       {
-        "name": "notImport",
-        "pending": [
-          {
-            "subject": "modules",
-            "task": 36
-          }
-        ]
-      },
-      {
-        "name": "onlyImport",
-        "pending": [
-          {
-            "subject": "modules",
-            "task": 36
-          }
-        ]
-      },
-      {
         "name": "beFreeOfCycles",
         "pending": [
           {
@@ -377,15 +359,6 @@
           {
             "subject": "comments",
             "task": 41
-          }
-        ]
-      },
-      {
-        "name": "expectMissing",
-        "pending": [
-          {
-            "subject": "modules",
-            "task": 36
           }
         ]
       }

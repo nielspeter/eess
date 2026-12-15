@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "fd94723e6c5f7685c9f2462ce8fec5ba8fcee5b229ac79b1731006e80835d150",
-  "fixture": "d76549c79bb42286780e6d49521a6876238d46b321ed12a064faec3fd6e06891"
+  "rules.json": "a80699d5d8d1fea90fd4c1c1f41309a1c525e6292bbb374a0e67c6920338d6c8",
+  "fixture": "f994066d25736f611a09e5d988702402cc1a39ac2edbace1ee1e65cafa787317"
  },
  "rules": [
   "clean",
@@ -46,7 +46,17 @@
   "a dead selector glob",
   "a dead exclusion glob",
   "a dead ignore glob",
-  "a decorator a star import may bind"
+  "a decorator a star import may bind",
+  "an import for type checking alone",
+  "an import through a link into the layer",
+  "an import through a link out of the project",
+  "an optional import that is not installed",
+  "an optional import of the layer",
+  "an import outside what is allowed",
+  "imports that are all allowed",
+  "a target the walk left out",
+  "a target declared missing",
+  "a target declared missing that is there"
  ],
  "answers": {
   "3.12": {
@@ -504,67 +514,261 @@
    },
    "rules": {
     "clean": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
     },
     "plain": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "plain/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`plain/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "relative": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "relative/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from ..infrastructure import db` imports `myapp.infrastructure.db` (`relative/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "aliased": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "aliased/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`import myapp.infrastructure.db as d` imports `myapp.infrastructure.db` (`aliased/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "submodule": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "submodule/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp import infrastructure` imports `myapp.infrastructure` (`submodule/src/myapp/infrastructure/__init__.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "star": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "star/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure.db import *` imports `myapp.infrastructure.db` (`star/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "namespace": {
-     "notJudged": "notImport()"
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "namespace/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`namespace/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "named-build": {
-     "notJudged": "notImport()"
+     "examined": 4,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "named-build/src/myapp/domain/build/w.py",
+       "element": "myapp.domain.build.w",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`named-build/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "dynamic": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "in `dynamic/src/myapp/domain/a.py`, what `importlib.import_module` imports is not known: it imports a module by name when it runs, which no import statement says"
     },
     "into-the-layer": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "into-the-layer/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure.nope import x` imports `myapp.infrastructure.nope`, which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "syntax": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`syntax/src/myapp/domain/a.py`"
     },
     "syntax-first": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`syntax-first/src/myapp/domain/a.py`"
     },
     "latin": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`latin/src/myapp/domain/a.py`"
     },
     "missing": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "in `missing/src/myapp/domain/a.py`, what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`"
     },
     "a misspelt source folder": {
-     "notJudged": "notImport()"
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-glob: resideIn('src/myapp/domian/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     },
     "a misspelt target": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a renamed files() target": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
+       "line": 0,
+       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a call through an alias": {
      "notJudged": "calls()"
     },
     "a script folder a marker would leave out": {
-     "notJudged": "notImport()"
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in '.ci/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "scriptdir/.ci/deploy.py",
+       "element": "deploy",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`scriptdir/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a file in a left-out folder": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/myapp/domain/.old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "src/myapp/domain/legacy",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     },
     "an empty root under expectEmpty": {
-     "notJudged": "notImport()"
+     "examined": 0,
+     "sourceEmpty": true,
+     "kernel": [
+      "zero-loaded"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     },
     "a function with no hint": {
      "examined": 1,
@@ -736,6 +940,155 @@
     "a decorator a star import may bind": {
      "refusedFor": "task 37",
      "path": "`hints/app/starred.py`"
+    },
+    "an import for type checking alone": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "type-checking/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 4,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`type-checking/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import through a link into the layer": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "linked/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infra import db` imports `myapp.infra.db` (`linked/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infra",
+       "reason": "a symbolic link to `src/myapp/infrastructure`, which the walk enters there"
+      }
+     ]
+    },
+    "an import through a link out of the project": {
+     "refusedFor": "task 37",
+     "path": "in `behind-a-link/src/myapp/domain/a.py`, what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read"
+    },
+    "an optional import that is not installed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "an optional import of the layer": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "optional-layer/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 2,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`optional-layer/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import outside what is allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should only import the standard library",
+       "ruleId": null,
+       "file": "allowed/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 3,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure` (`allowed/src/myapp/infrastructure/__init__.py`), which is none of what the rule allows: the standard library"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "imports that are all allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a target the walk left out": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "plain/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`plain/src/myapp/infrastructure/db.py`), which the rule forbids: files 'src/myapp/infrastructure/**'"
+      },
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "line": 0,
+       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infrastructure/**",
+       "reason": "the project's ignore",
+       "files": 2
+      }
+     ]
+    },
+    "a target declared missing": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a target declared missing that is there": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "line": 0,
+       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -1183,67 +1536,261 @@
    },
    "rules": {
     "clean": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
     },
     "plain": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "plain/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`plain/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "relative": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "relative/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from ..infrastructure import db` imports `myapp.infrastructure.db` (`relative/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "aliased": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "aliased/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`import myapp.infrastructure.db as d` imports `myapp.infrastructure.db` (`aliased/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "submodule": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "submodule/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp import infrastructure` imports `myapp.infrastructure` (`submodule/src/myapp/infrastructure/__init__.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "star": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "star/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure.db import *` imports `myapp.infrastructure.db` (`star/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "namespace": {
-     "notJudged": "notImport()"
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "namespace/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`namespace/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "named-build": {
-     "notJudged": "notImport()"
+     "examined": 4,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "named-build/src/myapp/domain/build/w.py",
+       "element": "myapp.domain.build.w",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`named-build/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "dynamic": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "in `dynamic/src/myapp/domain/a.py`, what `importlib.import_module` imports is not known: it imports a module by name when it runs, which no import statement says"
     },
     "into-the-layer": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "into-the-layer/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure.nope import x` imports `myapp.infrastructure.nope`, which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "syntax": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`syntax/src/myapp/domain/a.py`"
     },
     "syntax-first": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`syntax-first/src/myapp/domain/a.py`"
     },
     "latin": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`latin/src/myapp/domain/a.py`"
     },
     "missing": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "in `missing/src/myapp/domain/a.py`, what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`"
     },
     "a misspelt source folder": {
-     "notJudged": "notImport()"
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-glob: resideIn('src/myapp/domian/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     },
     "a misspelt target": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a renamed files() target": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
+       "line": 0,
+       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a call through an alias": {
      "notJudged": "calls()"
     },
     "a script folder a marker would leave out": {
-     "notJudged": "notImport()"
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in '.ci/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "scriptdir/.ci/deploy.py",
+       "element": "deploy",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`scriptdir/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a file in a left-out folder": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/myapp/domain/.old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "src/myapp/domain/legacy",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     },
     "an empty root under expectEmpty": {
-     "notJudged": "notImport()"
+     "examined": 0,
+     "sourceEmpty": true,
+     "kernel": [
+      "zero-loaded"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     },
     "a function with no hint": {
      "examined": 1,
@@ -1415,6 +1962,155 @@
     "a decorator a star import may bind": {
      "refusedFor": "task 37",
      "path": "`hints/app/starred.py`"
+    },
+    "an import for type checking alone": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "type-checking/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 4,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`type-checking/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import through a link into the layer": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "linked/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infra import db` imports `myapp.infra.db` (`linked/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infra",
+       "reason": "a symbolic link to `src/myapp/infrastructure`, which the walk enters there"
+      }
+     ]
+    },
+    "an import through a link out of the project": {
+     "refusedFor": "task 37",
+     "path": "in `behind-a-link/src/myapp/domain/a.py`, what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read"
+    },
+    "an optional import that is not installed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "an optional import of the layer": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "optional-layer/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 2,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`optional-layer/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import outside what is allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should only import the standard library",
+       "ruleId": null,
+       "file": "allowed/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 3,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure` (`allowed/src/myapp/infrastructure/__init__.py`), which is none of what the rule allows: the standard library"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "imports that are all allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a target the walk left out": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "plain/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`plain/src/myapp/infrastructure/db.py`), which the rule forbids: files 'src/myapp/infrastructure/**'"
+      },
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "line": 0,
+       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infrastructure/**",
+       "reason": "the project's ignore",
+       "files": 2
+      }
+     ]
+    },
+    "a target declared missing": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a target declared missing that is there": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "line": 0,
+       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -1872,67 +2568,261 @@
    },
    "rules": {
     "clean": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
     },
     "plain": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "plain/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`plain/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "relative": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "relative/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from ..infrastructure import db` imports `myapp.infrastructure.db` (`relative/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "aliased": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "aliased/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`import myapp.infrastructure.db as d` imports `myapp.infrastructure.db` (`aliased/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "submodule": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "submodule/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp import infrastructure` imports `myapp.infrastructure` (`submodule/src/myapp/infrastructure/__init__.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "star": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "star/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure.db import *` imports `myapp.infrastructure.db` (`star/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "namespace": {
-     "notJudged": "notImport()"
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "namespace/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`namespace/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "named-build": {
-     "notJudged": "notImport()"
+     "examined": 4,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "named-build/src/myapp/domain/build/w.py",
+       "element": "myapp.domain.build.w",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`named-build/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "dynamic": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "in `dynamic/src/myapp/domain/a.py`, what `importlib.import_module` imports is not known: it imports a module by name when it runs, which no import statement says"
     },
     "into-the-layer": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "into-the-layer/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure.nope import x` imports `myapp.infrastructure.nope`, which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "syntax": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`syntax/src/myapp/domain/a.py`"
     },
     "syntax-first": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`syntax-first/src/myapp/domain/a.py`"
     },
     "latin": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`latin/src/myapp/domain/a.py`"
     },
     "missing": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "in `missing/src/myapp/domain/a.py`, what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`"
     },
     "a misspelt source folder": {
-     "notJudged": "notImport()"
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-glob: resideIn('src/myapp/domian/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     },
     "a misspelt target": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a renamed files() target": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
+       "line": 0,
+       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a call through an alias": {
      "notJudged": "calls()"
     },
     "a script folder a marker would leave out": {
-     "notJudged": "notImport()"
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in '.ci/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "scriptdir/.ci/deploy.py",
+       "element": "deploy",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`scriptdir/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a file in a left-out folder": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/myapp/domain/.old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "src/myapp/domain/legacy",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     },
     "an empty root under expectEmpty": {
-     "notJudged": "notImport()"
+     "examined": 0,
+     "sourceEmpty": true,
+     "kernel": [
+      "zero-loaded"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     },
     "a function with no hint": {
      "examined": 1,
@@ -2104,6 +2994,155 @@
     "a decorator a star import may bind": {
      "refusedFor": "task 37",
      "path": "`hints/app/starred.py`"
+    },
+    "an import for type checking alone": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "type-checking/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 4,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`type-checking/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import through a link into the layer": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "linked/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infra import db` imports `myapp.infra.db` (`linked/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infra",
+       "reason": "a symbolic link to `src/myapp/infrastructure`, which the walk enters there"
+      }
+     ]
+    },
+    "an import through a link out of the project": {
+     "refusedFor": "task 37",
+     "path": "in `behind-a-link/src/myapp/domain/a.py`, what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read"
+    },
+    "an optional import that is not installed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "an optional import of the layer": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "optional-layer/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 2,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`optional-layer/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import outside what is allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should only import the standard library",
+       "ruleId": null,
+       "file": "allowed/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 3,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure` (`allowed/src/myapp/infrastructure/__init__.py`), which is none of what the rule allows: the standard library"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "imports that are all allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a target the walk left out": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "plain/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`plain/src/myapp/infrastructure/db.py`), which the rule forbids: files 'src/myapp/infrastructure/**'"
+      },
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "line": 0,
+       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infrastructure/**",
+       "reason": "the project's ignore",
+       "files": 2
+      }
+     ]
+    },
+    "a target declared missing": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a target declared missing that is there": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "line": 0,
+       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -2565,67 +3604,261 @@
    },
    "rules": {
     "clean": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
     },
     "plain": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "plain/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`plain/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "relative": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "relative/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from ..infrastructure import db` imports `myapp.infrastructure.db` (`relative/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "aliased": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "aliased/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`import myapp.infrastructure.db as d` imports `myapp.infrastructure.db` (`aliased/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "submodule": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "submodule/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp import infrastructure` imports `myapp.infrastructure` (`submodule/src/myapp/infrastructure/__init__.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "star": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "star/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure.db import *` imports `myapp.infrastructure.db` (`star/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "namespace": {
-     "notJudged": "notImport()"
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "namespace/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`namespace/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "named-build": {
-     "notJudged": "notImport()"
+     "examined": 4,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "named-build/src/myapp/domain/build/w.py",
+       "element": "myapp.domain.build.w",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`named-build/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "dynamic": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "in `dynamic/src/myapp/domain/a.py`, what `importlib.import_module` imports is not known: it imports a module by name when it runs, which no import statement says"
     },
     "into-the-layer": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "into-the-layer/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure.nope import x` imports `myapp.infrastructure.nope`, which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "syntax": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`syntax/src/myapp/domain/a.py`"
     },
     "syntax-first": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`syntax-first/src/myapp/domain/a.py`"
     },
     "latin": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "`latin/src/myapp/domain/a.py`"
     },
     "missing": {
-     "notJudged": "notImport()"
+     "refusedFor": "task 37",
+     "path": "in `missing/src/myapp/domain/a.py`, what `from myapp.infrastructur import db` imports is not known: no root and no folder of the environment's path holds `myapp.infrastructur`"
     },
     "a misspelt source folder": {
-     "notJudged": "notImport()"
+     "examined": 0,
+     "sourceEmpty": false,
+     "kernel": [
+      "dead-glob: resideIn('src/myapp/domian/**') matches no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     },
     "a misspelt target": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastucture'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('myapp.infrastucture') names no module: no root and no folder of the environment's path holds `myapp.infrastucture`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a renamed files() target": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructur/**'",
+       "line": 0,
+       "message": "this rule's target files('src/myapp/infrastructur/**') names no file: no file under the project's root has such a path: a segment is misspelt, or names what is not there"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a call through an alias": {
      "notJudged": "calls()"
     },
     "a script folder a marker would leave out": {
-     "notJudged": "notImport()"
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in '.ci/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "scriptdir/.ci/deploy.py",
+       "element": "deploy",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`scriptdir/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a file in a left-out folder": {
-     "notJudged": "notImport()"
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "src/myapp/domain/.old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "src/myapp/domain/legacy",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     },
     "an empty root under expectEmpty": {
-     "notJudged": "notImport()"
+     "examined": 0,
+     "sourceEmpty": true,
+     "kernel": [
+      "zero-loaded"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": []
     },
     "a function with no hint": {
      "examined": 1,
@@ -2797,6 +4030,155 @@
     "a decorator a star import may bind": {
      "refusedFor": "task 37",
      "path": "`hints/app/starred.py`"
+    },
+    "an import for type checking alone": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "type-checking/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 4,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`type-checking/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import through a link into the layer": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "linked/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infra import db` imports `myapp.infra.db` (`linked/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infra",
+       "reason": "a symbolic link to `src/myapp/infrastructure`, which the walk enters there"
+      }
+     ]
+    },
+    "an import through a link out of the project": {
+     "refusedFor": "task 37",
+     "path": "in `behind-a-link/src/myapp/domain/a.py`, what `from myapp.infra import db` imports is not known: `myapp.infra.db` is `behind-a-link/src/myapp/infra/db.py`, reached through a link to what the walk does not read"
+    },
+    "an optional import that is not installed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "an optional import of the layer": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "optional-layer/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 2,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`optional-layer/src/myapp/infrastructure/db.py`), which the rule forbids: modules named 'myapp.infrastructure'"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an import outside what is allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should only import the standard library",
+       "ruleId": null,
+       "file": "allowed/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 3,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure` (`allowed/src/myapp/infrastructure/__init__.py`), which is none of what the rule allows: the standard library"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "imports that are all allowed": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a target the walk left out": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "plain/src/myapp/domain/a.py",
+       "element": "myapp.domain.a",
+       "line": 1,
+       "message": "`from myapp.infrastructure import db` imports `myapp.infrastructure.db` (`plain/src/myapp/infrastructure/db.py`), which the rule forbids: files 'src/myapp/infrastructure/**'"
+      },
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import files 'src/myapp/infrastructure/**'",
+       "line": 0,
+       "message": "this rule's target files('src/myapp/infrastructure/**') names no file: it matches 2 Python files the project's ignore leaves out"
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/myapp/infrastructure/**",
+       "reason": "the project's ignore",
+       "files": 2
+      }
+     ]
+    },
+    "a target declared missing": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a target declared missing that is there": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'src/myapp/domain/**' should not import modules named 'myapp.infrastructure'",
+       "line": 0,
+       "message": "this rule's .expectMissing('myapp.infrastructure') has expired: `myapp.infrastructure` is `clean/src/myapp/infrastructure/__init__.py`. Remove the declaration."
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   }

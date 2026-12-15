@@ -97,6 +97,25 @@ pub enum Decline {
 }
 
 impl Decline {
+    /// Why the module is not known, of what `by` names ([`Found::Declined`]).
+    pub fn why(self, by: &str) -> String {
+        match self {
+            Decline::ZipPathEntry => {
+                format!("`{by}` on the path is a file, whose modules eess-py does not read")
+            }
+            Decline::MetaPathFinder => {
+                format!("no folder holds it, and the environment's own import finder (`{by}`) may")
+            }
+            Decline::PthImport => {
+                format!("no folder holds it, and what a `.pth` line runs (`{by}`) may")
+            }
+            Decline::AssignsPath => {
+                format!("no folder holds it, and the package `{by}` sets its own `__path__`")
+            }
+            Decline::Main => "it is whichever script runs".to_owned(),
+        }
+    }
+
     /// What a user can do about it.
     pub fn remedy(self) -> &'static str {
         match self {
@@ -198,6 +217,21 @@ impl Resolver {
             .iter()
             .filter(|root| file.starts_with(&root.path))
             .max_by_key(|root| root.path.components().count())?;
+        Self::module_under(root, file)
+    }
+
+    /// Every module name the project's roots give the file: one under two roots is imported by either
+    /// name.
+    pub fn modules_of(&self, file: &Path) -> Vec<String> {
+        self.roots
+            .iter()
+            .filter_map(|root| Self::module_under(root, file))
+            .map(|(name, _)| name)
+            .collect()
+    }
+
+    /// The module `file` is from `root`, and whether it is a package's `__init__`.
+    fn module_under(root: &Root, file: &Path) -> Option<(String, bool)> {
         let relative = file.strip_prefix(&root.path).ok()?;
         let mut parts: Vec<String> = relative
             .components()
@@ -561,6 +595,11 @@ fn locations(found: &Found) -> Option<Vec<PathBuf>> {
         Found::Namespace { portions } => Some(portions.clone()),
         _ => None,
     }
+}
+
+/// Whether `text` is a name or a dotted name.
+pub(crate) fn is_dotted(text: &str) -> bool {
+    text.split('.').all(is_name)
 }
 
 /// Whether `part` can be a module's name: an identifier.

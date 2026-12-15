@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "0f1b383c890dd53508d97b0d97c77defac2f56d5b2846fbd56e66b556ab40128",
+  "rules.json": "9b0e814405298970eb40c6d78b9aa13cb3c59203384423195f928abd33e04feb",
   "fixture": "d4a8a5d3e7d8fb837e60b8b6c2119e40bc93164a6b58bc030bc147a8b456a96b"
  },
  "rules": [
@@ -1149,7 +1149,7 @@
      "notJudged": "calls()"
     },
     "a condition not judged yet": {
-     "notJudged": "notImport()"
+     "notJudged": "beFreeOfCycles()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -2762,7 +2762,7 @@
      "notJudged": "calls()"
     },
     "a condition not judged yet": {
-     "notJudged": "notImport()"
+     "notJudged": "beFreeOfCycles()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -4385,7 +4385,7 @@
      "notJudged": "calls()"
     },
     "a condition not judged yet": {
-     "notJudged": "notImport()"
+     "notJudged": "beFreeOfCycles()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -6012,7 +6012,7 @@
      "notJudged": "calls()"
     },
     "a condition not judged yet": {
-     "notJudged": "notImport()"
+     "notJudged": "beFreeOfCycles()"
     },
     "declared non-empty and not empty": {
      "examined": 3,

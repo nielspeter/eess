@@ -838,17 +838,57 @@
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "hinted",
-       "line": 5,
-       "message": "`hinted` has a type hint for `a`, `b`, `*args`, `c`, `**kwargs`, its return"
+       "element": "partly",
+       "line": 8,
+       "message": "`partly` has no type hint for `b`"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "partly",
-       "line": 8,
-       "message": "`partly` has no type hint for `b`"
+       "element": "no_return",
+       "line": 11,
+       "message": "`no_return` has no type hint for its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "stars",
+       "line": 14,
+       "message": "`stars` has no type hint for `*args`, `**kwargs`"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "waits",
+       "line": 20,
+       "message": "`waits` has no type hint for `a`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "outer.<locals>.inner",
+       "line": 24,
+       "message": "`outer.<locals>.inner` has no type hint for `x`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "outer.<locals>.Local.method",
+       "line": 27,
+       "message": "`outer.<locals>.Local.method` has no type hint for `y`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "hinted",
+       "line": 5,
+       "message": "`hinted` has a type hint for `a`, `b`, `*args`, `c`, `**kwargs`, its return"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
@@ -864,23 +904,7 @@
        "file": "app/functions.py",
        "element": "no_return",
        "line": 11,
-       "message": "`no_return` has no type hint for its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "no_return",
-       "line": 11,
        "message": "`no_return` has a type hint for `a`"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "stars",
-       "line": 14,
-       "message": "`stars` has no type hint for `*args`, `**kwargs`"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
@@ -902,33 +926,9 @@
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "waits",
-       "line": 20,
-       "message": "`waits` has no type hint for `a`, its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
        "element": "outer",
        "line": 23,
        "message": "`outer` has a type hint for its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "outer.<locals>.inner",
-       "line": 24,
-       "message": "`outer.<locals>.inner` has no type hint for `x`, its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "outer.<locals>.Local.method",
-       "line": 27,
-       "message": "`outer.<locals>.Local.method` has no type hint for `y`, its return"
       }
      ],
      "red": true,
@@ -3475,17 +3475,57 @@
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "hinted",
-       "line": 5,
-       "message": "`hinted` has a type hint for `a`, `b`, `*args`, `c`, `**kwargs`, its return"
+       "element": "partly",
+       "line": 8,
+       "message": "`partly` has no type hint for `b`"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "partly",
-       "line": 8,
-       "message": "`partly` has no type hint for `b`"
+       "element": "no_return",
+       "line": 11,
+       "message": "`no_return` has no type hint for its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "stars",
+       "line": 14,
+       "message": "`stars` has no type hint for `*args`, `**kwargs`"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "waits",
+       "line": 20,
+       "message": "`waits` has no type hint for `a`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "outer.<locals>.inner",
+       "line": 24,
+       "message": "`outer.<locals>.inner` has no type hint for `x`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "outer.<locals>.Local.method",
+       "line": 27,
+       "message": "`outer.<locals>.Local.method` has no type hint for `y`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "hinted",
+       "line": 5,
+       "message": "`hinted` has a type hint for `a`, `b`, `*args`, `c`, `**kwargs`, its return"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
@@ -3501,23 +3541,7 @@
        "file": "app/functions.py",
        "element": "no_return",
        "line": 11,
-       "message": "`no_return` has no type hint for its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "no_return",
-       "line": 11,
        "message": "`no_return` has a type hint for `a`"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "stars",
-       "line": 14,
-       "message": "`stars` has no type hint for `*args`, `**kwargs`"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
@@ -3539,33 +3563,9 @@
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "waits",
-       "line": 20,
-       "message": "`waits` has no type hint for `a`, its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
        "element": "outer",
        "line": 23,
        "message": "`outer` has a type hint for its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "outer.<locals>.inner",
-       "line": 24,
-       "message": "`outer.<locals>.inner` has no type hint for `x`, its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "outer.<locals>.Local.method",
-       "line": 27,
-       "message": "`outer.<locals>.Local.method` has no type hint for `y`, its return"
       }
      ],
      "red": true,
@@ -6122,17 +6122,57 @@
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "hinted",
-       "line": 5,
-       "message": "`hinted` has a type hint for `a`, `b`, `*args`, `c`, `**kwargs`, its return"
+       "element": "partly",
+       "line": 8,
+       "message": "`partly` has no type hint for `b`"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "partly",
-       "line": 8,
-       "message": "`partly` has no type hint for `b`"
+       "element": "no_return",
+       "line": 11,
+       "message": "`no_return` has no type hint for its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "stars",
+       "line": 14,
+       "message": "`stars` has no type hint for `*args`, `**kwargs`"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "waits",
+       "line": 20,
+       "message": "`waits` has no type hint for `a`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "outer.<locals>.inner",
+       "line": 24,
+       "message": "`outer.<locals>.inner` has no type hint for `x`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "outer.<locals>.Local.method",
+       "line": 27,
+       "message": "`outer.<locals>.Local.method` has no type hint for `y`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "hinted",
+       "line": 5,
+       "message": "`hinted` has a type hint for `a`, `b`, `*args`, `c`, `**kwargs`, its return"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
@@ -6148,23 +6188,7 @@
        "file": "app/functions.py",
        "element": "no_return",
        "line": 11,
-       "message": "`no_return` has no type hint for its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "no_return",
-       "line": 11,
        "message": "`no_return` has a type hint for `a`"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "stars",
-       "line": 14,
-       "message": "`stars` has no type hint for `*args`, `**kwargs`"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
@@ -6186,33 +6210,9 @@
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "waits",
-       "line": 20,
-       "message": "`waits` has no type hint for `a`, its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
        "element": "outer",
        "line": 23,
        "message": "`outer` has a type hint for its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "outer.<locals>.inner",
-       "line": 24,
-       "message": "`outer.<locals>.inner` has no type hint for `x`, its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "outer.<locals>.Local.method",
-       "line": 27,
-       "message": "`outer.<locals>.Local.method` has no type hint for `y`, its return"
       }
      ],
      "red": true,
@@ -8773,17 +8773,57 @@
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "hinted",
-       "line": 5,
-       "message": "`hinted` has a type hint for `a`, `b`, `*args`, `c`, `**kwargs`, its return"
+       "element": "partly",
+       "line": 8,
+       "message": "`partly` has no type hint for `b`"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "partly",
-       "line": 8,
-       "message": "`partly` has no type hint for `b`"
+       "element": "no_return",
+       "line": 11,
+       "message": "`no_return` has no type hint for its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "stars",
+       "line": 14,
+       "message": "`stars` has no type hint for `*args`, `**kwargs`"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "waits",
+       "line": 20,
+       "message": "`waits` has no type hint for `a`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "outer.<locals>.inner",
+       "line": 24,
+       "message": "`outer.<locals>.inner` has no type hint for `x`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "outer.<locals>.Local.method",
+       "line": 27,
+       "message": "`outer.<locals>.Local.method` has no type hint for `y`, its return"
+      },
+      {
+       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
+       "ruleId": null,
+       "file": "app/functions.py",
+       "element": "hinted",
+       "line": 5,
+       "message": "`hinted` has a type hint for `a`, `b`, `*args`, `c`, `**kwargs`, its return"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
@@ -8799,23 +8839,7 @@
        "file": "app/functions.py",
        "element": "no_return",
        "line": 11,
-       "message": "`no_return` has no type hint for its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "no_return",
-       "line": 11,
        "message": "`no_return` has a type hint for `a`"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "stars",
-       "line": 14,
-       "message": "`stars` has no type hint for `*args`, `**kwargs`"
       },
       {
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
@@ -8837,33 +8861,9 @@
        "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
        "ruleId": null,
        "file": "app/functions.py",
-       "element": "waits",
-       "line": 20,
-       "message": "`waits` has no type hint for `a`, its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
        "element": "outer",
        "line": 23,
        "message": "`outer` has a type hint for its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "outer.<locals>.inner",
-       "line": 24,
-       "message": "`outer.<locals>.inner` has no type hint for `x`, its return"
-      },
-      {
-       "rule": "functions that reside in 'app/functions.py' should have type hints and not have type hints",
-       "ruleId": null,
-       "file": "app/functions.py",
-       "element": "outer.<locals>.Local.method",
-       "line": 27,
-       "message": "`outer.<locals>.Local.method` has no type hint for `y`, its return"
       }
      ],
      "red": true,

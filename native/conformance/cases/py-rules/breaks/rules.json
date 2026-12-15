@@ -58,9 +58,9 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "the domain imports nothing of the layer"
-   },
-   "pending": "task 36"
+    "note": "the domain imports nothing of the layer",
+    "leftOut": []
+   }
   },
   {
    "name": "plain",
@@ -121,8 +121,7 @@
     "red": true,
     "kind": "violation",
     "note": "from myapp.infrastructure import db"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "relative",
@@ -183,8 +182,7 @@
     "red": true,
     "kind": "violation",
     "note": "from ..infrastructure import db"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "aliased",
@@ -245,8 +243,7 @@
     "red": true,
     "kind": "violation",
     "note": "import myapp.infrastructure.db as d"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "submodule",
@@ -307,8 +304,7 @@
     "red": true,
     "kind": "violation",
     "note": "from myapp import infrastructure: the submodule is the import"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "star",
@@ -369,8 +365,7 @@
     "red": true,
     "kind": "violation",
     "note": "from myapp.infrastructure.db import *"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "namespace",
@@ -431,8 +426,7 @@
     "red": true,
     "kind": "violation",
     "note": "the domain is a namespace package (no __init__.py)"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "named-build",
@@ -493,8 +487,7 @@
     "red": true,
     "kind": "violation",
     "note": "a package named build, which the walk keeps, imports the layer"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "dynamic",
@@ -556,7 +549,7 @@
     "kind": "cause",
     "note": "a literal importlib.import_module of the layer: a dynamic import is an undecided cause (spike 0695 point 8; task 37)"
    },
-   "pending": "task 36"
+   "pending": "task 37"
   },
   {
    "name": "into-the-layer",
@@ -617,8 +610,7 @@
     "red": true,
     "kind": "violation",
     "note": "an unresolved import whose name lies in the layer, part by part"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "syntax",
@@ -680,7 +672,7 @@
     "kind": "cause",
     "note": "a syntax error after the import: no facts, never a recovered tree"
    },
-   "pending": "task 36"
+   "pending": "task 37"
   },
   {
    "name": "syntax-first",
@@ -742,7 +734,7 @@
     "kind": "cause",
     "note": "a syntax error before the import: no facts"
    },
-   "pending": "task 36"
+   "pending": "task 37"
   },
   {
    "name": "latin",
@@ -804,7 +796,7 @@
     "kind": "cause",
     "note": "a file not UTF-8 (decision 3): no facts"
    },
-   "pending": "task 36"
+   "pending": "task 37"
   },
   {
    "name": "missing",
@@ -866,7 +858,7 @@
     "kind": "cause",
     "note": "an import of the project that resolves to nothing"
    },
-   "pending": "task 36"
+   "pending": "task 37"
   },
   {
    "name": "a misspelt source folder",
@@ -927,8 +919,7 @@
     "red": true,
     "kind": "config",
     "note": "the selector names domian: it examines nothing"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "a misspelt target",
@@ -989,8 +980,7 @@
     "red": true,
     "kind": "target",
     "note": "modulesNamed names a module no environment holds (ADR-018); spike 0695 point 7's finding of its own message, never the kernel's (task 36)"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "a renamed files() target",
@@ -1051,8 +1041,7 @@
     "red": true,
     "kind": "target",
     "note": "files() names a folder that is not there; spike 0695 point 7's finding of its own message, never the kernel's (task 36)"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "a call through an alias",
@@ -1170,8 +1159,7 @@
     "red": true,
     "kind": "violation",
     "note": "a hidden scriptDirs folder imports the layer: the folder the caller named is walked whatever marks it"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "a file in a left-out folder",
@@ -1231,9 +1219,18 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "the imports sit in a hidden folder and a venv the caller did not name: not the project's source by Python's markers (spike 0695 point 3), each disclosed in leftOut with its count"
-   },
-   "pending": "task 36"
+    "note": "the imports sit in a hidden folder and a venv the caller did not name: not the project's source by Python's markers (spike 0695 point 3), each disclosed in leftOut with its count",
+    "leftOut": [
+     {
+      "path": "src/myapp/domain/.old",
+      "files": 1
+     },
+     {
+      "path": "src/myapp/domain/legacy",
+      "files": 1
+     }
+    ]
+   }
   },
   {
    "name": "an empty root under expectEmpty",
@@ -1288,8 +1285,7 @@
     "red": true,
     "kind": "config",
     "note": "a walk that keeps no Python file is the kernel's zero-loaded finding, whatever the rule declares"
-   },
-   "pending": "task 36"
+   }
   },
   {
    "name": "a function with no hint",
@@ -1388,7 +1384,8 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "`self` needs no hint: the class says what it is"
+    "note": "`self` needs no hint: the class says what it is",
+    "leftOut": []
    }
   },
   {
@@ -1976,6 +1973,641 @@
     "note": "the `*` import may bind `staticmethod`, so whether the function is selected is not known"
    },
    "pending": "task 37"
+  },
+  {
+   "name": "an import for type checking alone",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "type-checking"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "type-checking/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a dependency the type checker needs is still written in the domain: no condition passes it over"
+   }
+  },
+  {
+   "name": "an import through a link into the layer",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "linked"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "linked/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`infra` is a link to `infrastructure`: one file has one identity, whichever name reaches it"
+   }
+  },
+  {
+   "name": "an import through a link out of the project",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "behind-a-link"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/myapp/infrastructure/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "behind-a-link/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the link leads to a file the walk does not read, so what the import names is not known"
+   },
+   "pending": "task 37"
+  },
+  {
+   "name": "an optional import that is not installed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "optional"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "optional/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the code handles its absence, and its name is not the layer's",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "an optional import of the layer",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "optional-layer"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "optional-layer/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an import the code handles the absence of is an import"
+   }
+  },
+  {
+   "name": "an import outside what is allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "allowed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "allowed/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the layer is not the standard library"
+   }
+  },
+  {
+   "name": "imports that are all allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "allowed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/myapp/infrastructure/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "allowed/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`os`, and the layer's own files",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a target the walk left out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "plain",
+            "ignore": [
+             "src/myapp/infrastructure/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/myapp/infrastructure/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "plain/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the project's ignore leaves the layer out, so the glob names no file the walk read"
+   }
+  },
+  {
+   "name": "a target declared missing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "clean"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "psycopg"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "psycopg"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "clean/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "no environment here holds psycopg, and the rule says so",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a target declared missing that is there",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "clean"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "myapp.infrastructure"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "clean/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the declaration has expired: the name has a module"
+   }
   }
  ]
 }

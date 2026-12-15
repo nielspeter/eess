@@ -129,6 +129,8 @@ pub struct Project {
     pub files: Vec<PyFile>,
     pub left_out: Vec<LeftOut>,
     pub unreadable: Vec<(String, String)>,
+    /// The request's working directory, which a path a finding names is written from.
+    pub cwd: std::path::PathBuf,
     /// The project's root, as the request gives it and as a path to read.
     pub root: String,
     pub root_path: std::path::PathBuf,
@@ -427,6 +429,7 @@ pub fn load(
     });
     named.reached(&walked, &call.root)?;
     let mut project = Project {
+        cwd: normal(Path::new(cwd)),
         root: call.root.clone(),
         root_path: root_path.clone(),
         ..Project::default()

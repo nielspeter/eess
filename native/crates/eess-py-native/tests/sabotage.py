@@ -1,9 +1,9 @@
 """The sabotage matrix of eess-py's scopes, names, resolution and rules (plan 0686, tasks 17 to 19,
-24 to 27 and 30 to 35; spikes 0693 and 0695).
+24 to 27 and 30 to 36; spikes 0693 and 0695).
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
-`src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs` or `src/names.rs`, or
-of the kernel's walk, rule reader and terminal where eess-py is the first to use them, by one text
+`src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names.rs`,
+`src/imports.rs` or `src/targets.rs`, or of the kernel's walk, rule reader and terminal where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`)
 or the kernel's `file_walk`, `recorded_rule` and `terminal` tests must go red under it: a row that
@@ -42,6 +42,8 @@ HINTS = f"{CRATE}/src/hints.rs"
 FACTS = f"{CRATE}/src/facts.rs"
 GLOBS = f"{CRATE}/src/globs.rs"
 NAMED = f"{CRATE}/src/names.rs"
+IMPORTS = f"{CRATE}/src/imports.rs"
+TARGETS = f"{CRATE}/src/targets.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
@@ -162,7 +164,7 @@ ROWS = [
     # The rules (tasks 30 to 32): the rule cases must see each.
     ("rule: misplaced filters ignored", PLAN, "                    misplaced.push(s.describe())", "                    drop(s)"),
     ("rule: hidden folders walked", PROJECT, "    } else if name.starts_with('.') {", "    } else if name.starts_with('.') && false {"),
-    ("rule: a step points at the wrong task", PLAN, 'name: "notImport",\n        kind: Kind::Condition,\n        subjects: &["modules"],\n        args: Args::MadeValue,\n        pending: &[("modules", 36)],', 'name: "notImport",\n        kind: Kind::Condition,\n        subjects: &["modules"],\n        args: Args::MadeValue,\n        pending: &[("modules", 37)],'),
+    ("rule: a step points at the wrong task", PLAN, 'pending: &[("modules", 38)],', 'pending: &[("modules", 37)],'),
     ("rule: the package rule dropped", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', "if false {"),
     ("rule: a stub package not a package", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', 'if folder.join("__init__.py").is_file() {'),
     ("rule: a folder the rule names left out by its marker", PROJECT, "        if self.is_named(relative) || self.on_the_way(relative) {\n            return None;\n        }\n        let own", "        if false {\n            return None;\n        }\n        let own"),
@@ -201,7 +203,7 @@ ROWS = [
     ("hints: the return not asked for", HINTS, "            annotation: returns.as_deref(),", "            annotation: returns.as_deref().or(Some(\"\")),"),
     ("hints: a receiver's hint passed over", HINTS, "    let hinted: Vec<&Place<'_>> = places\n        .iter()", "    let hinted: Vec<&Place<'_>> = places\n        .iter()\n        .skip(1)"),
     ("hints: a class read as a function", JUDGE, "                    .filter(|def| matches!(def.kind, DefKind::Function { .. }))\n", ""),
-    ("hints: a finding on the `def`, not the first decorator", JUDGE, "            def.first_line,\n", "            def.line,\n"),
+    ("hints: a finding on the `def`, not the first decorator", JUDGE, "def.first_line, message, fix);", "def.line, message, fix);"),
     # The four options of `haveTypeHints()` (task 34).
     ("options: one the step does not read passed over", PLAN, "        .find(|key| !defs.iter().any(|d| d.name == *key))", "        .find(|_| false)"),
     ("options: any value taken for a flag", PLAN, "(OptionKind::Flag, Some(value @ Value::Bool(true)))", "(OptionKind::Flag, Some(value))"),
@@ -240,7 +242,7 @@ ROWS = [
     ("filters: a `*` import's module not named", NAMED, '                .map(|module| format!("{module}.{written}"))\n                .chain([written.clone()])', "                .take(0)\n                .chain([written.clone()])"),
     ("filters: a name imported from two places taken as certain", NAMED, "(names.len() > 1).then(|| {", "(names.len() > 9).then(|| {"),
     ("filters: an import past the top-level package named nothing", NAMED, "let unnamed = origins.iter().any(Option::is_none);", "let unnamed = false;"),
-    ("filters: a name that is none taken", PLAN, "        .all(crate::resolve::is_name)\n", "        .all(|_| true)\n"),
+    ("filters: a name that is none taken", PLAN, ".filter(|text| is_dotted(text))", ".filter(|_| true)"),
     # The dead globs (task 35).
     ("globs: a dead glob passed over", GLOBS, "        if !matches_any(glob, &kept)? {", "        if !matches_any(glob, &kept)? && false {"),
     ("globs: a dead ignore passed over", GLOBS, "        if !matches_any(glob, &walked)? {", "        if !matches_any(glob, &walked)? && false {"),
@@ -257,6 +259,39 @@ ROWS = [
     ("globs: a glob from the working directory not named", GLOBS, "        && matches_any(rest, &kept().collect::<Vec<_>>())?\n", "        && false\n"),
     ("globs: the kernel drops the diagnosis", TERMINAL, "        dead_glob: evidence.dead_glob,\n", ""),
     ("globs: the kernel says a dead glob after the undecided", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {", "        } else if let Some(dead) = out.dead_glob.as_ref().filter(|_| !undecided) {"),
+    # The imports and what a rule asks of them (task 36).
+    ("imports: `from m import x` names no submodule", IMPORTS, "if let Some(submodule) = &resolution.submodule {", "if let Some(submodule) = resolution.submodule.as_ref().filter(|_| false) {"),
+    ("imports: `from m import x` names the submodule alone", IMPORTS, "let mut things = vec![self.thing(&resolution, name)];", "let mut things = Vec::new();\n        if resolution.submodule.is_none() {\n            things.push(self.thing(&resolution, name));\n        }"),
+    ("imports: the package named before its submodule", IMPORTS, "for thing in things.iter().rev() {", "for thing in things.iter() {"),
+    ("imports: `from __future__` an import", IMPORTS, 'if import.level == 0 && import.module.as_deref() == Some("__future__") {', "if false {"),
+    ("imports: an import for type checking passed over", IMPORTS, 'if import.level == 0 && import.module.as_deref() == Some("__future__") {', 'if import.context.type_checking || import.level == 0 && import.module.as_deref() == Some("__future__") {'),
+    ("imports: an import in a function passed over", IMPORTS, 'if import.level == 0 && import.module.as_deref() == Some("__future__") {', 'if import.context.function || import.level == 0 && import.module.as_deref() == Some("__future__") {'),
+    ("imports: a name matched by its letters", IMPORTS, "rest.is_empty() || rest.starts_with('.')", "true"),
+    ("imports: a file reached through a link not the walk's", IMPORTS, "        if let Some(real) = is_walked(&real)\n", "        if let Some(real) = is_walked(&real).filter(|_| false)\n"),
+    ("imports: an import through a link to what the walk does not read passed", IMPORTS, "                    (false, Some(_)) => Named::Unknown,", "                    (false, Some(_)) => Named::No,"),
+    ("imports: an import through such a link allowed", IMPORTS, "                    (true, Some(_)) if every && matches!(target, Asked::Files(_)) => Named::Unknown,\n", ""),
+    ("imports: one portion of a namespace package allows it", IMPORTS, "                        if every {", "                        if false {"),
+    ("imports: a file named by one root alone", IMPORTS, "                names.extend(self.resolver.modules_of(&module));\n", "                names.extend(self.resolver.module_of(&module).map(|(name, _)| name));\n"),
+    ("imports: a file named as the import names it alone", IMPORTS, "                names.extend(self.resolver.modules_of(&module));\n", "                drop(module);\n"),
+    ("imports: a target named as the rule names it alone", IMPORTS, "        self.located(name, &found, origin).1\n", "        let _ = origin;\n        BTreeSet::from([name.to_owned()])\n"),
+    ("imports: the project's file third party by the path it is found by", IMPORTS, "*origin == Some(*asked) && place.paths.is_empty()", "*origin == Some(*asked)"),
+    ("imports: an ignored file no file of the project", IMPORTS, "                if real.as_ref() == Some(&written) {", "                if false {"),
+    ("imports: an unresolved import passes", IMPORTS, "                _ => Named::Unknown,\n", "                _ => Named::No,\n"),
+    ("imports: an unresolved import of the layer not a violation", IMPORTS, "                Asked::Modules(asked) if names.first().is_some_and(|name| under(name, asked)) => {", "                Asked::Modules(asked) if names.is_empty() && under(\"\", asked) => {"),
+    ("imports: an optional import never settled by its name", IMPORTS, "                    if optional\n", "                    if false\n"),
+    ("imports: an optional import's submodule not asked of", IMPORTS, "!names.iter().any(|name| under(name, asked))", "!names.iter().take(1).any(|name| under(name, asked))"),
+    ("imports: an optional import may be the standard library's", IMPORTS, "                Asked::Origin(ModuleOrigin::Stdlib) if optional => Named::No,\n", ""),
+    ("imports: what the rule cannot judge passed over", JUDGE, "                    causes.extend(said.causes);\n", ""),
+    ("imports: a module with no name has no element", JUDGE, "module.as_deref().unwrap_or(&file.file)", 'module.as_deref().unwrap_or("")'),
+    ("targets: a glob that names no file passed over", IMPORTS, "if let Some(why) = globs::names_nothing(glob, self.project)? {", "if let Some(why) = globs::names_nothing(glob, self.project)?.filter(|_| false) {"),
+    ("targets: a name no module has passed over", IMPORTS, "(Found::NotFound | Found::Declined { .. }, true) => None,", "(Found::NotFound | Found::Declined { .. }, _) => None,"),
+    ("targets: an expired declaration passed over", IMPORTS, "            (_, false) => None,", "            (_, _) => None,"),
+    ("targets: a stale declaration taken", PLAN, "    rule.missing_is_named()?;\n", ""),
+    ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
+    ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
+    ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
+    ("targets: a glob taken for a module's name", TARGETS, "names.iter().find(|name| !is_dotted(name))", "names.iter().find(|name| name.is_empty())"),
+    ("targets: an argument of stdlib() passed over", TARGETS, '"stdlib" | "thirdParty" if !args.is_empty() => Err', '"stdlib" | "thirdParty" if args.len() > 9 => Err'),
     ("facts: a definition's first line its keyword's", FACTS, "            |first| self.line(first.expression.start()),", "            |_| self.keyword_line(stmt, decorators),"),
     ("facts: a decorator's name after one call taken off", FACTS, "                    named = &call.func;\n", "                    named = &call.func;\n                    break;\n"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
