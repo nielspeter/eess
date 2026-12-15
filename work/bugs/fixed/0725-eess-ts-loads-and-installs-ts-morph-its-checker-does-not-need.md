@@ -232,8 +232,11 @@ whole API. The rule that should confine the raw API cannot see a `require`:
       decided (`bug 0725` 1, `finding 6086` 5), 10 known, 0 different (25 s); `node native/conformance/replay/ts-rule-files.mjs`
       no difference (1,469 compared, 488 s of runs). Nothing under `native/` changed, so the
       eess-ts-native tests (whose checker is stock's ts-morph) were not run.
-- [x] `npm run validate`: validation-owed (the brief's gates were run once on the final state; the
-      full chain is CI's).
+- [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
-Deferred: the types half → [bug 0732](./0732-eess-ts-installs-ts-morph-for-its-types.md); the confining rule →
-[bug 0731](../0731-the-raw-typescript-rule-cannot-see-a-typescript-loaded-by-require.md).
+Deferred: none. The types half was built in
+[bug 0732](./0732-eess-ts-installs-ts-morph-for-its-types.md), on the same branch; the confining rule
+is [bug 0731](../0731-the-raw-typescript-rule-cannot-see-a-typescript-loaded-by-require.md); and a
+type's flags, which this change numbers by the project's TypeScript where an adopter's ts-morph may
+number them otherwise (a project on TypeScript 6 with ts-morph 27), are
+[bug 0734](../0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md).

@@ -36,8 +36,10 @@ classes(p)
   .check()
 ```
 
-The node types are ts-morph's, and ts-morph is a peer dependency of eess-ts (npm 7+ and pnpm 8+
-install it for you), so your rule files can import its types, `SyntaxKind` or `Node` from `ts-morph`.
+The node types are ts-morph's, and ts-morph is a peer dependency of eess-ts, which npm installs for
+you. If your rule files import from `ts-morph` (its types, `SyntaxKind`, `Node`), declare it in your
+own devDependencies (`npm install --save-dev ts-morph@^27.0.2`), as pnpm's isolated layout and Yarn
+PnP require.
 
 Your function receives eess's view of each node, typed as ts-morph's (`ClassDeclaration` here). The
 native engine reads the project, and the view answers ts-morph's methods from that reading; a type
