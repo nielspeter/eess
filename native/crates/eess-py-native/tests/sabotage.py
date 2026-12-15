@@ -154,6 +154,11 @@ ROWS = [
     ("rule: a step points at the wrong task", PLAN, 'judged_on: &[],\n        task: 36,\n    },\n    StepDef {\n        name: "onlyImport"', 'judged_on: &[],\n        task: 37,\n    },\n    StepDef {\n        name: "onlyImport"'),
     ("rule: the package rule dropped", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', "if false {"),
     ("rule: a stub package not a package", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', 'if folder.join("__init__.py").is_file() {'),
+    ("rule: a folder the rule names left out by its marker", PROJECT, "        if self.is_named(relative) || self.on_the_way(relative) {\n            return None;\n        }\n        let own", "        if false {\n            return None;\n        }\n        let own"),
+    ("rule: what lies beside the way walked", PROJECT, "        if let Some(reason) = named.passed_through(&root_path.join(parent), parent) {", "        if let Some(reason) = named.passed_through(&root_path.join(parent), parent).filter(|_| false) {"),
+    ("rule: a named folder behind a link judged", PROJECT, "        if let Some((path, why)) = blocked {", "        if let Some((path, why)) = blocked.filter(|_| false) {"),
+    ("rule: a link to a package read as a folder", PROJECT, '    if target.join("__init__.py").is_file() || target.join("__init__.pyi").is_file() {\n        "a symbolic link to a package', '    if false {\n        "a symbolic link to a package'),
+    ("rule: a left-out count passes links over", PROJECT, '    walk_marked("", &dir, &dir, &|_, _| None)\n        .files\n        .iter()', '    eess_kernel::file_walk::walk_files("", &dir, &dir, &|_| false)\n        .iter()'),
     ("rule: a declined file judged", PLAN, "            if let Read::Facts(_) = file.read {", "            if let Read::Facts(_) | Read::Syntax { .. } | Read::Declined(_) = file.read {"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
 ]

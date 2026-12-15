@@ -26,7 +26,10 @@
   "a misspelt source folder",
   "a misspelt target",
   "a renamed files() target",
-  "a call through an alias"
+  "a call through an alias",
+  "a script folder a marker would leave out",
+  "a file in a left-out folder",
+  "an empty root under expectEmpty"
  ],
  "answers": {
   "3.12": {
@@ -536,6 +539,15 @@
     },
     "a call through an alias": {
      "notJudged": "calls()"
+    },
+    "a script folder a marker would leave out": {
+     "notJudged": "notImport()"
+    },
+    "a file in a left-out folder": {
+     "notJudged": "notImport()"
+    },
+    "an empty root under expectEmpty": {
+     "notJudged": "notImport()"
     }
    }
   },
@@ -1035,6 +1047,15 @@
     },
     "a call through an alias": {
      "notJudged": "calls()"
+    },
+    "a script folder a marker would leave out": {
+     "notJudged": "notImport()"
+    },
+    "a file in a left-out folder": {
+     "notJudged": "notImport()"
+    },
+    "an empty root under expectEmpty": {
+     "notJudged": "notImport()"
     }
    }
   },
@@ -1544,6 +1565,15 @@
     },
     "a call through an alias": {
      "notJudged": "calls()"
+    },
+    "a script folder a marker would leave out": {
+     "notJudged": "notImport()"
+    },
+    "a file in a left-out folder": {
+     "notJudged": "notImport()"
+    },
+    "an empty root under expectEmpty": {
+     "notJudged": "notImport()"
     }
    }
   },
@@ -2057,6 +2087,15 @@
     },
     "a call through an alias": {
      "notJudged": "calls()"
+    },
+    "a script folder a marker would leave out": {
+     "notJudged": "notImport()"
+    },
+    "a file in a left-out folder": {
+     "notJudged": "notImport()"
+    },
+    "an empty root under expectEmpty": {
+     "notJudged": "notImport()"
     }
    }
   }

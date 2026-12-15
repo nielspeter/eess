@@ -129,10 +129,70 @@ def leave_out(folder: pathlib.Path, name: str):
     return None
 
 
-def walk(root: pathlib.Path, ignore: list):
+def python_files(folder: pathlib.Path) -> int:
+    """The `.py` files under a folder not walked, as the walk would keep them were nothing left out:
+    files and links to files; a link to a folder not entered."""
+    count = 0
+    for entry in os.scandir(folder):
+        if entry.is_symlink():
+            count += entry.name.endswith(".py") and pathlib.Path(entry.path).is_file()
+        elif entry.is_dir():
+            count += python_files(pathlib.Path(entry.path))
+        elif entry.is_file():
+            count += entry.name.endswith(".py")
+    return count
+
+
+def from_cwd(project: dict, path: str) -> str:
+    """A path from the project's root written from the working directory, as a refusal names it."""
+    root = project.get("root", ".").rstrip("/")
+    return path if root in (".", "") else f"{root}/{path}"
+
+
+def named_folders(root: pathlib.Path, fixture: pathlib.Path, project: dict, roots: list):
+    """The folders the rule names under the project's root (its `scriptDirs`, the request's roots),
+    each from the root with `/`, or why the rule is refused: each must be a folder."""
+    named = []
+    for folder in project.get("scriptDirs", []):
+        path = pathlib.Path(os.path.normpath(root / folder))
+        if not path.is_dir():
+            return None, {"refusedFor": "no folder", "path": f"`{folder}`"}
+        named.append(path)
+    base = pathlib.Path(os.path.normpath(root))
+    for folder in roots:
+        path = pathlib.Path(os.path.normpath(fixture / folder))
+        if path.is_relative_to(base) and not path.is_dir():
+            return None, {"refusedFor": "no folder", "path": f"`{os.path.normpath(folder)}`"}
+        named.append(path)
+    relative = sorted({p.relative_to(base).as_posix() for p in named if p.is_relative_to(base)} - {"."})
+    return relative, None
+
+
+def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
     """The `.py` files under `root` (paths from it, in the order the engine lists them: names by their
-    bytes), and what is not walked, each with why."""
+    bytes), and what is not walked, each with why. A folder the rule names, and each on the way to one,
+    is walked whatever marks it; what lies beside the way in a folder passed through is left out."""
     files, left_out, unreadable = [], [], []
+
+    def on_the_way(relative):
+        return any(n.startswith(relative + "/") for n in named)
+
+    def passed_through(folder, relative):
+        if relative in named or not on_the_way(relative):
+            return None
+        return leave_out(folder, relative.rsplit("/", 1)[-1])
+
+    def decide(folder, relative):
+        if relative in named or on_the_way(relative):
+            return None
+        own = leave_out(folder, relative.rsplit("/", 1)[-1])
+        if own is not None or "/" not in relative:
+            return own
+        parent = relative.rsplit("/", 1)[0]
+        marker = passed_through(folder.parent, parent)
+        if marker is None:
+            return None
+        return f"in `{parent}`, {marker}, which the walk enters only toward a folder the rule names"
 
     def into(folder: pathlib.Path, relative: str):
         try:
@@ -145,33 +205,45 @@ def walk(root: pathlib.Path, ignore: list):
             if entry.is_symlink():
                 target = pathlib.Path(entry.path)
                 if target.is_dir():
-                    left_out.append({"path": path, "reason": "a symbolic link to a folder, not followed"})
+                    package = (target / "__init__.py").is_file() or (target / "__init__.pyi").is_file()
+                    left_out.append({"path": path, "reason": f"a symbolic link to {'a package' if package else 'a folder'}, not followed",
+                                     "files": python_files(target)})
                 elif target.is_file():
                     files.append(path)
                 else:
                     left_out.append({"path": path, "reason": "a symbolic link to nothing"})
             elif entry.is_dir():
-                reason = leave_out(pathlib.Path(entry.path), entry.name)
+                reason = decide(pathlib.Path(entry.path), path)
                 if reason is None:
                     into(pathlib.Path(entry.path), path)
                 else:
-                    count = sum(1 for p in pathlib.Path(entry.path).rglob("*.py") if p.is_file())
-                    left_out.append({"path": path, "reason": reason, "files": count})
+                    left_out.append({"path": path, "reason": reason, "files": python_files(pathlib.Path(entry.path))})
             elif entry.is_file():
                 files.append(path)
 
     into(root, "")
-    kept, ignored = [], {}
+    for name in named:
+        for gone in left_out:
+            if name == gone["path"] or name.startswith(gone["path"] + "/"):
+                return None, {"refusedFor": "the walk cannot enter it", "path": f"`{from_cwd(project, name)}`"}
+    kept, passed, ignored = [], {}, {}
     for path in files:
         if not path.endswith(".py"):
+            continue
+        parent = path.rsplit("/", 1)[0] if "/" in path else ""
+        marker = passed_through(root / parent, parent) if parent else None
+        if marker is not None:
+            entry = passed.setdefault(parent, {"path": parent, "reason": f"{marker}; the walk enters it only toward a folder the rule names", "files": 0})
+            entry["files"] += 1
             continue
         glob = next((g for g in ignore if matches(g, path)), None)
         if glob is None:
             kept.append(path)
         else:
             ignored[glob] = ignored.get(glob, 0) + 1
+    left_out += list(passed.values())
     left_out += [{"path": g, "reason": "the project's ignore", "files": n} for g, n in ignored.items()]
-    return kept, left_out, unreadable
+    return (kept, left_out, unreadable), None
 
 
 def read_rule(plan):
@@ -198,13 +270,19 @@ def read_rule(plan):
     return rule, None
 
 
-def judge(rule, fixture: pathlib.Path, reads: dict):
+def judge(rule, fixture: pathlib.Path, roots: list, reads: dict):
     """The receipt the engine must give, the kernel's outcome for the rule's shape among it."""
     project = rule["project"]
     root = fixture / project.get("root", ".")
-    files, left_out, unreadable = walk(root, project.get("ignore", []))
+    named, refused = named_folders(root, fixture, project, roots)
+    if refused:
+        return refused
+    walked, refused = walk(root, project.get("ignore", []), named, project)
+    if refused:
+        return refused
+    files, left_out, unreadable = walked
     if unreadable:
-        return {"refusedFor": "task 37", "path": unreadable[0]}
+        return {"refusedFor": "task 37", "path": f"`{from_cwd(project, unreadable[0])}`"}
     examined, asserting, should, misplaced, conditions = 0, False, False, [], 0
     for name, _ in rule["steps"]:
         if name == "should":
@@ -222,7 +300,7 @@ def judge(rule, fixture: pathlib.Path, reads: dict):
         if not admitted:
             continue
         if reads[str(root / path)] != "facts":
-            return {"refusedFor": "task 37", "path": path}
+            return {"refusedFor": "task 37", "path": f"`{from_cwd(project, path)}`"}
         examined += 1
     outcome = []
     source_empty = not files
@@ -242,6 +320,16 @@ def judge(rule, fixture: pathlib.Path, reads: dict):
             "leftOut": left_out}
 
 
+def python_paths(folder: pathlib.Path):
+    """Every `.py` path under the fixture CPython is asked about: files and links to files; a link to
+    a folder not entered."""
+    for entry in os.scandir(folder):
+        if entry.is_dir(follow_symlinks=False):
+            yield from python_paths(pathlib.Path(entry.path))
+        elif entry.name.endswith(".py"):
+            yield entry.path
+
+
 def interpreter(python: str, script: str, stdin: str = "") -> str:
     return subprocess.run([python, "-I", "-B", "-c", script], input=stdin, check=True, capture_output=True,
                           text=True, cwd="/").stdout
@@ -254,7 +342,7 @@ def main() -> None:
         sys.exit("usage: rules.py <case set> <python> [<python> ...]")
     fixture = folder / "fixture"
     rules = json.loads((folder / "rules.json").read_text(encoding="utf-8"))["rules"]
-    every = sorted(str(p) for p in fixture.rglob("*.py") if p.is_file() or p.is_symlink())
+    every = sorted(python_paths(fixture))
     answers, full = {}, {}
     for python in pythons:
         environment = json.loads(interpreter(python, ENVIRONMENT))
@@ -264,7 +352,7 @@ def main() -> None:
         judged = {}
         for case in rules:
             rule, not_judged = read_rule(case["plan"])
-            judged[case["name"]] = not_judged if rule is None else judge(rule, fixture, reads)
+            judged[case["name"]] = not_judged if rule is None else judge(rule, fixture, case.get("roots", ["."]), reads)
         answers[minor] = {"environment": environment, "rules": judged}
     doc = {
         "schema": "eess-py-rules/1",

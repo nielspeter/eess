@@ -23,7 +23,16 @@
   "a project with no Python",
   "the caller's ignore",
   "a subject not judged yet",
-  "a condition not judged yet"
+  "a condition not judged yet",
+  "declared non-empty and not empty",
+  "a filter after should, then that",
+  "a glob that names a hidden package",
+  "two ignore globs over one folder",
+  "a hidden script folder the rule names",
+  "a folder on the way to one the rule names",
+  "a request root a venv marker would leave out",
+  "a root behind a link",
+  "a script folder that is not there"
  ],
  "answers": {
   "3.12": {
@@ -489,9 +498,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -504,7 +523,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -517,9 +542,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -532,7 +567,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -545,9 +586,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -560,7 +611,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -573,9 +630,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -588,7 +655,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -601,9 +674,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -616,7 +699,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -629,9 +718,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -644,7 +743,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -657,9 +762,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -672,7 +787,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -685,9 +806,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -700,7 +831,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -711,9 +848,19 @@
      "red": false,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -726,7 +873,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -739,9 +892,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -754,7 +917,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -767,9 +936,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -782,7 +961,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -804,9 +989,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -819,7 +1014,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       },
       {
        "path": "tools/**",
@@ -833,6 +1034,320 @@
     },
     "a condition not judged yet": {
      "notJudged": "notImport()"
+    },
+    "declared non-empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "kernel": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should, then that": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a glob that names a hidden package": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "two ignore globs over one folder": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "app/**",
+       "reason": "the project's ignore",
+       "files": 3
+      }
+     ]
+    },
+    "a hidden script folder the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the way to one the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 1
+      }
+     ]
+    },
+    "a request root a venv marker would leave out": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      }
+     ]
+    },
+    "a root behind a link": {
+     "refusedFor": "the walk cannot enter it",
+     "path": "`linked`"
+    },
+    "a script folder that is not there": {
+     "refusedFor": "no folder",
+     "path": "`nothere`"
     }
    }
   },
@@ -1288,9 +1803,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1303,7 +1828,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1316,9 +1847,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1331,7 +1872,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1344,9 +1891,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1359,7 +1916,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1372,9 +1935,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1387,7 +1960,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1400,9 +1979,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1415,7 +2004,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1428,9 +2023,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1443,7 +2048,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1456,9 +2067,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1471,7 +2092,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1484,9 +2111,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1499,7 +2136,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1510,9 +2153,19 @@
      "red": false,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1525,7 +2178,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1538,9 +2197,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1553,7 +2222,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1566,9 +2241,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1581,7 +2266,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -1603,9 +2294,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -1618,7 +2319,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       },
       {
        "path": "tools/**",
@@ -1632,6 +2339,320 @@
     },
     "a condition not judged yet": {
      "notJudged": "notImport()"
+    },
+    "declared non-empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "kernel": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should, then that": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a glob that names a hidden package": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "two ignore globs over one folder": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "app/**",
+       "reason": "the project's ignore",
+       "files": 3
+      }
+     ]
+    },
+    "a hidden script folder the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the way to one the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 1
+      }
+     ]
+    },
+    "a request root a venv marker would leave out": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      }
+     ]
+    },
+    "a root behind a link": {
+     "refusedFor": "the walk cannot enter it",
+     "path": "`linked`"
+    },
+    "a script folder that is not there": {
+     "refusedFor": "no folder",
+     "path": "`nothere`"
     }
    }
   },
@@ -2097,9 +3118,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2112,7 +3143,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2125,9 +3162,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2140,7 +3187,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2153,9 +3206,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2168,7 +3231,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2181,9 +3250,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2196,7 +3275,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2209,9 +3294,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2224,7 +3319,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2237,9 +3338,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2252,7 +3363,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2265,9 +3382,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2280,7 +3407,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2293,9 +3426,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2308,7 +3451,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2319,9 +3468,19 @@
      "red": false,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2334,7 +3493,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2347,9 +3512,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2362,7 +3537,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2375,9 +3556,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2390,7 +3581,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2412,9 +3609,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2427,7 +3634,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       },
       {
        "path": "tools/**",
@@ -2441,6 +3654,320 @@
     },
     "a condition not judged yet": {
      "notJudged": "notImport()"
+    },
+    "declared non-empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "kernel": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should, then that": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a glob that names a hidden package": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "two ignore globs over one folder": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "app/**",
+       "reason": "the project's ignore",
+       "files": 3
+      }
+     ]
+    },
+    "a hidden script folder the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the way to one the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 1
+      }
+     ]
+    },
+    "a request root a venv marker would leave out": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      }
+     ]
+    },
+    "a root behind a link": {
+     "refusedFor": "the walk cannot enter it",
+     "path": "`linked`"
+    },
+    "a script folder that is not there": {
+     "refusedFor": "no folder",
+     "path": "`nothere`"
     }
    }
   },
@@ -2910,9 +4437,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2925,7 +4462,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2938,9 +4481,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2953,7 +4506,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2966,9 +4525,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -2981,7 +4550,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -2994,9 +4569,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3009,7 +4594,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -3022,9 +4613,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3037,7 +4638,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -3050,9 +4657,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3065,7 +4682,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -3078,9 +4701,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3093,7 +4726,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -3106,9 +4745,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3121,7 +4770,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -3132,9 +4787,19 @@
      "red": false,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3147,7 +4812,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -3160,9 +4831,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3175,7 +4856,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -3188,9 +4875,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3203,7 +4900,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       }
      ]
     },
@@ -3225,9 +4928,19 @@
      "red": true,
      "leftOut": [
       {
-       "path": ".tox",
+       "path": ".ci",
        "reason": "a hidden folder",
        "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
       },
       {
        "path": "env",
@@ -3240,7 +4953,13 @@
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a folder, not followed"
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
       },
       {
        "path": "tools/**",
@@ -3254,6 +4973,320 @@
     },
     "a condition not judged yet": {
      "notJudged": "notImport()"
+    },
+    "declared non-empty and not empty": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "kernel": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a filter after should, then that": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a glob that names a hidden package": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "two ignore globs over one folder": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "app/**",
+       "reason": "the project's ignore",
+       "files": 3
+      }
+     ]
+    },
+    "a hidden script folder the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a folder on the way to one the rule names": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 1
+      }
+     ]
+    },
+    "a request root a venv marker would leave out": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 3
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to a package, not followed",
+       "files": 3
+      }
+     ]
+    },
+    "a root behind a link": {
+     "refusedFor": "the walk cannot enter it",
+     "path": "`linked`"
+    },
+    "a script folder that is not there": {
+     "refusedFor": "no folder",
+     "path": "`nothere`"
     }
    }
   }

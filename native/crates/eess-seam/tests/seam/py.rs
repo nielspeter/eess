@@ -575,7 +575,11 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
     );
     let mut select = rule_request(&dir, "modules", json!({}), should.clone(), 12);
     select["select"] = json!(true);
-    assert!(refused(select).contains("select()"));
+    let select = refused(select);
+    assert!(
+        select.contains("select()") && select.contains("task 37"),
+        "{select}"
+    );
     let mut old = rule_request(&dir, "modules", json!({}), should, 12);
     old["environment"]["version_info"] = json!([3, 11, 9]);
     assert!(refused(old).contains("Python 3.11"));

@@ -1146,15 +1146,21 @@ eess-py claims: what the engine must answer for each rule of a set. A set (`case
 rule's `name`, its `plan` as the host's builder writes one, its `roots` (relative to `fixture/`, `.`
 when absent), and, for a case whose answer is decided rather than recorded, its `verdict` (`red`, and
 `kind`: `violation`, a condition's finding; `cause`, an unsuppressable finding that is not the
-kernel's; `config`, the kernel's finding of the rule's shape; `none`) and, while the engine refuses it,
+kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `target`, a finding
+that a condition's target names nothing (spike 0695 point 7, task 36); `config`, the kernel's finding
+of the rule's shape; `none`) and, while the engine refuses it,
 `pending`, the task of plan 0686 that judges it. `cases.json` holds, by `major.minor`, the
 `environment` each request carries, and for each rule either `{"examined", "sourceEmpty", "kernel",
-"red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor": "task 37", "path"}`.
+"red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor", "path"}`: refused, the reason
+naming what (`task 37` for a file or folder with no facts, `the walk cannot enter it` for a folder
+the rule names behind a link, `no folder` for a root under the project's that is not there) and the
+path in backticks, written from the working directory.
 
 **What is CPython's answer**: whether each file of the fixture reads (`ast.parse` by each interpreter;
 not UTF-8 is eess-py's decline, decision 3). **What is eess-py's rule semantics**, which the recorder
 writes from spike 0695 and the kernel's rules for a rule's shape, apart from the engine's code: the walk
-(a folder left out only by a marker), the globs (picomatch's rules, implemented in the recorder), the
+(a folder left out only by a marker; a folder the rule names, a `scriptDirs` entry or a root, walked
+whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder), the
 filters, `examined`, `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
 zero examined, the `expect*` declarations, a rule that asserts nothing and why). The recorder and the
 engine share those semantics, so the cases check that the two agree, not that the semantics are right:

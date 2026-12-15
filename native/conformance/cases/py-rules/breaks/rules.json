@@ -553,8 +553,8 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "a literal importlib.import_module of the layer: an import edge (task 38)"
+    "kind": "cause",
+    "note": "a literal importlib.import_module of the layer: a dynamic import is an undecided cause (spike 0695 point 8; task 37)"
    },
    "pending": "task 36"
   },
@@ -987,8 +987,8 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "config",
-    "note": "modulesNamed names a module no environment holds (ADR-018)"
+    "kind": "target",
+    "note": "modulesNamed names a module no environment holds (ADR-018); spike 0695 point 7's finding of its own message, never the kernel's (task 36)"
    },
    "pending": "task 36"
   },
@@ -1049,8 +1049,8 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "config",
-    "note": "files() names a folder that is not there"
+    "kind": "target",
+    "note": "files() names a folder that is not there; spike 0695 point 7's finding of its own message, never the kernel's (task 36)"
    },
    "pending": "task 36"
   },
@@ -1106,6 +1106,190 @@
     "note": "os.getenv called as read"
    },
    "pending": "task 39"
+  },
+  {
+   "name": "a script folder a marker would leave out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "scriptdir",
+            "scriptDirs": [
+             ".ci"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       ".ci/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "scriptdir/src",
+    "scriptdir/.ci"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a hidden scriptDirs folder imports the layer: the folder the caller named is walked whatever marks it"
+   },
+   "pending": "task 36"
+  },
+  {
+   "name": "a file in a left-out folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "left-out"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/myapp/domain/**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "left-out/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the imports sit in a hidden folder and a venv the caller did not name: not the project's source by Python's markers (spike 0695 point 3), each disclosed in leftOut with its count"
+   },
+   "pending": "task 36"
+  },
+  {
+   "name": "an empty root under expectEmpty",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "empty-root"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "myapp.infrastructure"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "empty-root/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "a walk that keeps no Python file is the kernel's zero-loaded finding, whatever the rule declares"
+   },
+   "pending": "task 36"
   }
  ]
 }

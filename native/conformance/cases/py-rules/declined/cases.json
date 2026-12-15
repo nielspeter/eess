@@ -481,15 +481,15 @@
     },
     "a folder holding a syntax error": {
      "refusedFor": "task 37",
-     "path": "broken/bad.py"
+     "path": "`broken/bad.py`"
     },
     "a folder holding a file not UTF-8": {
      "refusedFor": "task 37",
-     "path": "latin/l.py"
+     "path": "`latin/l.py`"
     },
     "the whole project": {
      "refusedFor": "task 37",
-     "path": "broken/bad.py"
+     "path": "`broken/bad.py`"
     },
     "everything but what does not read": {
      "examined": 1,
@@ -956,15 +956,15 @@
     },
     "a folder holding a syntax error": {
      "refusedFor": "task 37",
-     "path": "broken/bad.py"
+     "path": "`broken/bad.py`"
     },
     "a folder holding a file not UTF-8": {
      "refusedFor": "task 37",
-     "path": "latin/l.py"
+     "path": "`latin/l.py`"
     },
     "the whole project": {
      "refusedFor": "task 37",
-     "path": "broken/bad.py"
+     "path": "`broken/bad.py`"
     },
     "everything but what does not read": {
      "examined": 1,
@@ -1441,15 +1441,15 @@
     },
     "a folder holding a syntax error": {
      "refusedFor": "task 37",
-     "path": "broken/bad.py"
+     "path": "`broken/bad.py`"
     },
     "a folder holding a file not UTF-8": {
      "refusedFor": "task 37",
-     "path": "latin/l.py"
+     "path": "`latin/l.py`"
     },
     "the whole project": {
      "refusedFor": "task 37",
-     "path": "broken/bad.py"
+     "path": "`broken/bad.py`"
     },
     "everything but what does not read": {
      "examined": 1,
@@ -1930,15 +1930,15 @@
     },
     "a folder holding a syntax error": {
      "refusedFor": "task 37",
-     "path": "broken/bad.py"
+     "path": "`broken/bad.py`"
     },
     "a folder holding a file not UTF-8": {
      "refusedFor": "task 37",
-     "path": "latin/l.py"
+     "path": "`latin/l.py`"
     },
     "the whole project": {
      "refusedFor": "task 37",
-     "path": "broken/bad.py"
+     "path": "`broken/bad.py`"
     },
     "everything but what does not read": {
      "examined": 1,

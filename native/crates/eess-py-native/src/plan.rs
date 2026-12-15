@@ -287,6 +287,23 @@ fn read_step(subject: &'static str, name: &str, args: &[Value]) -> Result<PyStep
     })
 }
 
+/// eess-py's `.excluding()` takes texts until plan 0686's task 80 settles how a plan writes a
+/// pattern (ADR-027 clause 4): a pattern is refused here, naming that task, before the kernel's
+/// reader sees it.
+fn excluding_texts(steps: &[Value]) -> Result<(), String> {
+    for step in steps.iter().filter(|s| s["name"] == "excluding") {
+        if let Some(pattern) = step["args"]
+            .as_array()
+            .and_then(|args| args.iter().find(|a| !a.is_string()))
+        {
+            return Err(format!(
+                "excluding() was given {pattern}, which is not a text: eess-py waives by text until plan 0686's task 80 settles how a plan writes a pattern (ADR-027 clause 4)"
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// The rule a chain writes: its subject, the `project()` it reads, and every step after it.
 pub fn read(chain: &[Value]) -> Result<PyRule, String> {
     let (head, steps) = chain.split_first().ok_or("an empty chain")?;
@@ -314,6 +331,7 @@ pub fn read(chain: &[Value]) -> Result<PyRule, String> {
             "{subject}() is not judged yet: plan 0686's task {task} judges it"
         ));
     }
+    excluding_texts(steps)?;
     let steps = read_rule_steps(steps, &mut |name, args| read_step(subject, name, args))?;
     Ok(PyRule {
         subject,
@@ -516,7 +534,7 @@ pub fn judge(
     let chain = plan["chain"].as_array().ok_or("a plan with no chain")?;
     let rule = read(chain)?;
     script_dirs_in_roots(&rule.project, roots, cwd)?;
-    let project = project::load(cwd, &rule.project, version)?;
+    let project = project::load(cwd, &rule.project, roots, version)?;
     let collected = rule.collect(&project)?;
     Ok((rule, collected, project))
 }
@@ -528,7 +546,7 @@ pub fn judge(
 pub fn answer(plan: &Value, select: bool, cwd: &str, version: PyVersion, roots: &[Root]) -> Value {
     let judged = || -> Result<Value, String> {
         if select {
-            return Err("select() is not judged for eess-py: it cannot yet refuse a subject left undecided (ADR-021 clause 6)".to_owned());
+            return Err("select() is not judged for eess-py yet: it cannot yet refuse a subject left undecided (ADR-021 clause 6); plan 0686's task 37 judges it, with the causes that leave a subject undecided".to_owned());
         }
         let (rule, collected, project) = judge(plan, cwd, version, roots)?;
         let receipt = terminal::evidenced(&rule.terminal(), collected);
@@ -601,6 +619,13 @@ mod tests {
             refused(chain("modules", json!([step("because", json!([null]))]))).contains("null")
         );
         assert!(refused(vec![json!({ "name": "modules", "args": [] })]).contains("one project()"));
+        assert!(
+            refused(chain(
+                "modules",
+                json!([step("excluding", json!([{ "regex": "x", "flags": "" }]))])
+            ))
+            .contains("task 80")
+        );
     }
 
     /// The table of which subject reads which step is written out as data, which task 81's
