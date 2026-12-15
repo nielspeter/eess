@@ -734,7 +734,7 @@ class Project:
         name where it is found outside the project, and any other where a package over it sets its own path."""
         module = self.module(answer)
         if module["places"] and all(place["owner"] == "third-party" and not place["paths"] for place in module["places"]):
-            module["rivals"] = [rival for rival in self.bearing(answer["module"], file)
+            module["rivals"] = [rival for rival in self.bearing(answer["module"], file, entries_of(answer))
                                 if rival["file"] != os.path.realpath(file) and answer["module"] not in rival["names"]]
         # One that adds to its path has its own module found first, but a folder that is no package gives way
         # to another's that is.
@@ -747,17 +747,20 @@ class Project:
             parent = parent.rpartition(".")[0]
         return module
 
-    def bearing(self, name: str, file: str) -> list:
+    def bearing(self, name: str, file: str, entries: list) -> list:
         """The project's files that would be the module `name`, imported in `file`, under a root nobody gave:
-        which is no package itself, or holds `file` too. A folder with no
-        `__init__` holds no code that an import of its name could mean."""
+        a folder that is no package itself, or, where it is one, whose package of that first name holds `file` and
+        is installed as a copy in one of `entries`, the folders the name was found under, with `file` in its place.
+        Python 3 imports a package's own module by its full name, so `proj/celery.py` is not what `import celery`
+        means in `proj/`. A folder with no `__init__` holds no code that an import of its name could mean."""
         out, tail, within = [], name.replace(".", "/"), self.inside(pathlib.Path(os.path.realpath(file)), self.real) or ""
         for path in sorted(self.kept_files):
             as_module = path.removesuffix(".py").removesuffix("/__init__")
             if path != "__init__.py" and (as_module == tail or as_module.endswith("/" + tail)):
                 root = as_module[:len(as_module) - len(tail)].rstrip("/")
-                of_its_own = not root or within.startswith(root + "/")
-                if of_its_own or not (self.root / root / "__init__.py").is_file():
+                at = within[len(root) + 1:] if root and within.startswith(root + "/") else within if not root else ""
+                copied = at.startswith(name.partition(".")[0] + "/") and any((entry / at).is_file() for entry in entries)
+                if copied or not (self.root / root / "__init__.py").is_file():
                     out.append(self.place(str(self.root / path), False))
         return out
 
@@ -968,11 +971,11 @@ class Project:
             # A module that is no package holds no other, so a name it does not bind is nothing's.
             running = (None if row["function"] else os.path.realpath(file), row["line"])
             held, full = self.bound(answer, name, reading, running), f"{module}.{name}"
-            rivals = self.bearing(full, file)
+            rivals = self.bearing(full, file, entries_of(answer))
             if held == NO:
                 out["others"] = [self.nowhere([full], finds, not row["level"])]
             elif held == UNKNOWN and rivals:
-                out["others"] = [{"perhaps": full, "owner": self.owner(answer), "spans": False, "in": file,
+                out["others"] = [{"perhaps": full, "owner": self.owner(answer), "spans": False, "in": (file, entries_of(answer)),
                                   "why": f"no folder holds `{full}`, and whether `{module}` binds `{name}` is not read; import it from the module "
                                          "that defines it"}]
         return out
@@ -1010,13 +1013,14 @@ class Project:
             return [self.nowhere([full], finds, not row["level"])], False
         held = self.bound(package, name, reading, running)
         if sets_its_path(package["path"]):
-            return [] if held == YES and always_binds(package["path"], name) else [
-                {"perhaps": full, "owner": self.owner(package), "why": self.why_declined(full, finds), "in": file,
+            # One that only reads its path gives what it binds, as any package does.
+            return [] if held == YES and (use_of_path(package["path"]) == "reads" or always_binds(package["path"], name)) else [
+                {"perhaps": full, "owner": self.owner(package), "why": self.why_declined(full, finds), "in": (file, entries_of(package)),
                  "spans": self.owner(package) != "stdlib" and use_of_path(package["path"]) != "reads"}], False
         if held in (NO, "itself"):
             return [self.nowhere([full], finds, not row["level"])], False
         if held == UNKNOWN:
-            return [{"perhaps": full, "owner": self.owner(package), "spans": False, "in": file,
+            return [{"perhaps": full, "owner": self.owner(package), "spans": False, "in": (file, entries_of(package)),
                      "why": f"no folder holds `{full}`, and whether `{package['module']}` binds `{name}` is not read; import it from the module that defines it"}], False
         return [], False
 
@@ -1066,7 +1070,7 @@ class Project:
             if kind == "modulesNamed":
                 return UNKNOWN if self.under(thing["perhaps"], texts) else NO
             if kind == "files":
-                return UNKNOWN if thing["owner"] in ("project", None) or self.rivalled(kind, texts, self.bearing(thing["perhaps"], thing["in"])) else NO
+                return UNKNOWN if thing["owner"] in ("project", None) or self.rivalled(kind, texts, self.bearing(thing["perhaps"], *thing["in"])) else NO
             # Whose it is, the module it is imported from says, which is asked beside it, but where that one
             # spans folders of others.
             return UNKNOWN if thing["spans"] else NO
@@ -1119,7 +1123,7 @@ class Project:
                 return NO if NO in whole else UNKNOWN
             return UNKNOWN if thing["replaced"] or not self.allowed_too(targets, thing["rivals"]) else YES
         if YES in answers and "perhaps" in thing:
-            return YES if self.allowed_too(targets, self.bearing(thing["perhaps"], thing["in"])) else UNKNOWN
+            return YES if self.allowed_too(targets, self.bearing(thing["perhaps"], *thing["in"])) else UNKNOWN
         return YES if YES in answers else UNKNOWN if UNKNOWN in answers else NO
 
     def allowed_too(self, targets: list, rivals: list) -> bool:
@@ -1444,10 +1448,24 @@ def use_of_path(init: str) -> str:
     return said
 
 
+def entries_of(answer: dict) -> list:
+    """The folders of the path a module was found under, by its name: `site` for `a.b` at `site/a/b.py`."""
+    paths = [answer["path"]] if answer["found"] == "file" else answer.get("portions", [])
+    up = answer["module"].count(".") + bool(answer["found"] == "file" and answer["package"])
+    return [pathlib.Path(path).parents[up] for path in paths]
+
+
 def always_binds(init: str, name: str) -> bool:
     """Whether a package's `__init__` binds a name by a statement that runs whenever it does: one of the module's
-    own body, by Python's parse of it, under no `if`, `try` or other block."""
-    for node in ast.parse(pathlib.Path(init).read_bytes()).body:
+    own body, by Python's parse of it, under no `if`, `try` or other block; and nothing in it may unbind it again,
+    a `del` or the end of an `except … as`."""
+    tree = ast.parse(pathlib.Path(init).read_bytes())
+    unbound = {at.id for node in ast.walk(tree) if isinstance(node, ast.Delete) for target in node.targets for at in ast.walk(target)
+               if isinstance(at, ast.Name) and isinstance(at.ctx, ast.Del)}
+    unbound |= {node.name for node in ast.walk(tree) if isinstance(node, ast.ExceptHandler)}
+    if name in unbound:
+        return False
+    for node in tree.body:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             bound = [alias.asname or alias.name.partition(".")[0] for alias in node.names]
         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):

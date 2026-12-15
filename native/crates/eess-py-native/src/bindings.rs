@@ -6,7 +6,11 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use crate::facts::{AllChange, Facts, Import, ImportKind};
+use ruff_python_ast::statement_visitor::{StatementVisitor, walk_except_handler, walk_stmt};
+use ruff_python_ast::{Alias, ExceptHandler, Expr, Stmt};
+
+use crate::PyVersion;
+use crate::facts::{AllChange, Facts, Import, ImportKind, bound_names};
 use crate::modules::{Modules, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order};
 
@@ -397,47 +401,59 @@ fn set_in_a_function(scope: &crate::scopes::Scope, name: &str) -> bool {
     })
 }
 
-/// The words a statement that holds others starts with, on whose line a binding may not run.
-const BLOCKS: [&str; 12] = [
-    "if", "elif", "else", "for", "while", "with", "try", "except", "finally", "match", "case",
-    "async",
-];
+/// Whether the source at `path` binds `name` by a statement that runs whenever the module does, one of the
+/// module's own body, under no `if`, `try` or other block; and nothing in it may unbind it again.
+pub(crate) fn always_binds(path: &Path, name: &str, version: PyVersion) -> bool {
+    let source = std::fs::read_to_string(path).unwrap_or_default();
+    let Ok(parsed) = crate::module(&source, version) else {
+        return false;
+    };
+    let body = &parsed.syntax().body;
+    let mut unbinds = Unbinds { name, found: false };
+    unbinds.visit_body(body);
+    !unbinds.found && body.iter().any(|statement| binds_here(statement, name))
+}
 
-/// Whether the source at `path` binds `name` by a statement that runs whenever the module does: one of the
-/// module's own body, under no `if`, `try` or other block. Where that is not plain from its lines, no.
-pub(crate) fn always_binds(path: &Path, name: &str, facts: &Facts) -> bool {
-    let source = std::fs::read(path).unwrap_or_default();
-    let source = String::from_utf8_lossy(&source);
-    let lines: Vec<&str> = source.lines().collect();
-    let in_the_body = |line: &str| {
-        let first = line
-            .split(|c: char| !c.is_alphanumeric() && c != '_')
-            .next();
-        let plain = line.starts_with(|c: char| !c.is_whitespace() && c != ')');
-        plain
-            && first.is_none_or(|first| !BLOCKS.contains(&first) || line.starts_with("async def "))
+/// Whether `statement` itself binds `name`.
+fn binds_here(statement: &Stmt, name: &str) -> bool {
+    let imported = |alias: &Alias| {
+        let first = || alias.name.split('.').next();
+        alias.asname.as_deref().or_else(first) == Some(name)
     };
-    let at = |line: usize| {
-        lines
-            .get(line.saturating_sub(1))
-            .copied()
-            .unwrap_or_default()
-    };
-    // An import over several lines gives each name its own, under the line it starts on.
-    let imported = |line: usize| {
-        in_the_body(at(line)) || {
-            let mut above = lines.iter().take(line.saturating_sub(1)).rev();
-            let starts =
-                above.find(|line| line.starts_with(|c: char| !c.is_whitespace() && c != '#'));
-            starts.is_some_and(|line| {
-                line.starts_with("from ") && line.contains("import (") && !line.contains(')')
-            })
+    let is_it = |target: &Expr| matches!(target, Expr::Name(target) if target.id == name);
+    match statement {
+        Stmt::Import(import) => import.names.iter().any(imported),
+        Stmt::ImportFrom(import) => import.names.iter().any(imported),
+        Stmt::FunctionDef(def) => def.name.as_str() == name,
+        Stmt::ClassDef(def) => def.name.as_str() == name,
+        Stmt::Assign(assign) => assign.targets.iter().any(is_it),
+        Stmt::AnnAssign(assign) => assign.value.is_some() && is_it(&assign.target),
+        _ => false,
+    }
+}
+
+/// Looks for what takes a name away again, wherever it lies: a `del` of it, or an `except … as` it, whose end
+/// unbinds it.
+struct Unbinds<'a> {
+    name: &'a str,
+    found: bool,
+}
+
+impl<'a> StatementVisitor<'a> for Unbinds<'_> {
+    fn visit_stmt(&mut self, statement: &'a Stmt) {
+        if let Stmt::Delete(delete) = statement {
+            let mut names = Vec::new();
+            for target in &delete.targets {
+                bound_names(target, &mut names);
+            }
+            self.found |= names.iter().any(|deleted| deleted.id == self.name);
         }
-    };
-    let mut imports = facts.imports.iter();
-    let mut variables = facts.variables.iter();
-    let mut defs = facts.defs.iter();
-    imports.any(|import| bound_by(import) == Some(name) && imported(import.line))
-        || variables.any(|one| one.qualname == name && one.has_value && in_the_body(at(one.line)))
-        || defs.any(|def| def.qualname == name && in_the_body(at(def.line)))
+        walk_stmt(self, statement);
+    }
+
+    fn visit_except_handler(&mut self, handler: &'a ExceptHandler) {
+        let ExceptHandler::ExceptHandler(caught) = handler;
+        self.found |= caught.name.as_deref() == Some(self.name);
+        walk_except_handler(self, handler);
+    }
 }

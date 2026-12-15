@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "65c85242a2bce57fa4b08a29283fb22a81e24ccd1554f7e56a08fe4e45aa6c8d",
-  "fixture": "cbe50310891aecd317c098bfbb0d0f3fcb59e70462794c9d34453c86f40d762f"
+  "rules.json": "025c8fc984c119207dfc5bde07b54bcf9dc01f5e63644fc7f49d2799b897df92",
+  "fixture": "6632430952311f0a070d75d43fc36229a8aed97f04560d0f4c851f85b02fdae5"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -262,6 +262,25 @@
   "an installed copy of the project, whose source folder is a package too: outside",
   "a file no order loads, what it asks of four roots: its own first",
   "a file no order loads, what it asks of four roots: its own last",
+  "a module of the project's package named as what is installed, forbidden by file",
+  "a module of the project's package named as what is installed, forbidden by folder",
+  "a module of the project's package named as what is installed, forbidden by name",
+  "a module of the project's package named as what is installed, only third parties allowed",
+  "a package inside the project's named as what is installed, which holds no file of that name",
+  "a module of the project's package named as what is installed, a module of the importing file's name installed beside it",
+  "a module of the project's package named as what is installed, by its full name",
+  "decorated from what a module of the project's package is named as, asked by the project's module's name",
+  "decorated from what a module of the project's package is named as, asked by the installed one's name",
+  "a name of a package that only reads its path: tried",
+  "a name of a package that only reads its path: either",
+  "a name of a package that only reads its path: starred",
+  "a name a package that adds to its path binds and takes away: plain",
+  "a name a package that adds to its path binds and takes away: imported",
+  "a name a package that adds to its path binds and takes away: defined",
+  "a name a package that adds to its path binds and takes away: tuple",
+  "a name a package that adds to its path binds and takes away: loop",
+  "a name a package that adds to its path binds and takes away: caught",
+  "a name a package that adds to its path binds, another taken away",
   "a submodule two roots hold of a package neither has an __init__ for",
   "a name that is a folder with no Python under the first root, and a module under the other",
   "four roots, the one that may decide not the first: as given",
@@ -7754,7 +7773,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -7763,26 +7782,13 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/other.py' should not import files 'src/acme/infra/**'",
-       "ruleId": null,
-       "file": "inner/src/other.py",
-       "element": "src.other",
-       "line": 1,
-       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -7797,7 +7803,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -7844,6 +7850,395 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a module of the project's package named as what is installed, forbidden by file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, forbidden by folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, forbidden by name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, only third parties allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a package inside the project's named as what is installed, which holds no file of that name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, a module of the importing file's name installed beside it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, by its full name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'proj/own.py' should not import files 'proj/celery.py'",
+       "ruleId": null,
+       "file": "jobs/proj/own.py",
+       "element": "proj.own",
+       "line": 1,
+       "message": "`from proj.celery import app` imports `proj.celery` (`jobs/proj/celery.py`), which the rule forbids: files 'proj/celery.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "decorated from what a module of the project's package is named as, asked by the project's module's name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "decorated from what a module of the project's package is named as, asked by the installed one's name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'proj/tasks.py' and have decorator 'celery.shared_task' should not have type hints",
+       "ruleId": null,
+       "file": "jobs/proj/tasks.py",
+       "element": "send",
+       "line": 4,
+       "message": "`send` has a type hint for its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the annotations named."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a name of a package that only reads its path: tried": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name of a package that only reads its path: either": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name of a package that only reads its path: starred": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: plain": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_plain.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_plain.py",
+       "element": "importers.gone_plain",
+       "line": 1,
+       "message": "what `from gone_plain import plugin` imports is not known: no folder holds `gone_plain.plugin`, and the package `gone_plain` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: imported": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_imported.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_imported.py",
+       "element": "importers.gone_imported",
+       "line": 1,
+       "message": "what `from gone_imported import plugin` imports is not known: no folder holds `gone_imported.plugin`, and the package `gone_imported` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: defined": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_defined.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_defined.py",
+       "element": "importers.gone_defined",
+       "line": 1,
+       "message": "what `from gone_defined import plugin` imports is not known: no folder holds `gone_defined.plugin`, and the package `gone_defined` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: tuple": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_tuple.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_tuple.py",
+       "element": "importers.gone_tuple",
+       "line": 1,
+       "message": "what `from gone_tuple import plugin` imports is not known: no folder holds `gone_tuple.plugin`, and the package `gone_tuple` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: loop": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_loop.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_loop.py",
+       "element": "importers.gone_loop",
+       "line": 1,
+       "message": "what `from gone_loop import plugin` imports is not known: no folder holds `gone_loop.plugin`, and the package `gone_loop` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: caught": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_caught.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_caught.py",
+       "element": "importers.gone_caught",
+       "line": 1,
+       "message": "what `from gone_caught import plugin` imports is not known: no folder holds `gone_caught.plugin`, and the package `gone_caught` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, another taken away": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
     },
     "a submodule two roots hold of a package neither has an __init__ for": {
      "examined": 1,
@@ -15521,7 +15916,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -15530,26 +15925,13 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/other.py' should not import files 'src/acme/infra/**'",
-       "ruleId": null,
-       "file": "inner/src/other.py",
-       "element": "src.other",
-       "line": 1,
-       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -15564,7 +15946,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -15611,6 +15993,395 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a module of the project's package named as what is installed, forbidden by file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, forbidden by folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, forbidden by name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, only third parties allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a package inside the project's named as what is installed, which holds no file of that name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, a module of the importing file's name installed beside it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, by its full name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'proj/own.py' should not import files 'proj/celery.py'",
+       "ruleId": null,
+       "file": "jobs/proj/own.py",
+       "element": "proj.own",
+       "line": 1,
+       "message": "`from proj.celery import app` imports `proj.celery` (`jobs/proj/celery.py`), which the rule forbids: files 'proj/celery.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "decorated from what a module of the project's package is named as, asked by the project's module's name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "decorated from what a module of the project's package is named as, asked by the installed one's name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'proj/tasks.py' and have decorator 'celery.shared_task' should not have type hints",
+       "ruleId": null,
+       "file": "jobs/proj/tasks.py",
+       "element": "send",
+       "line": 4,
+       "message": "`send` has a type hint for its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the annotations named."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a name of a package that only reads its path: tried": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name of a package that only reads its path: either": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name of a package that only reads its path: starred": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: plain": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_plain.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_plain.py",
+       "element": "importers.gone_plain",
+       "line": 1,
+       "message": "what `from gone_plain import plugin` imports is not known: no folder holds `gone_plain.plugin`, and the package `gone_plain` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: imported": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_imported.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_imported.py",
+       "element": "importers.gone_imported",
+       "line": 1,
+       "message": "what `from gone_imported import plugin` imports is not known: no folder holds `gone_imported.plugin`, and the package `gone_imported` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: defined": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_defined.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_defined.py",
+       "element": "importers.gone_defined",
+       "line": 1,
+       "message": "what `from gone_defined import plugin` imports is not known: no folder holds `gone_defined.plugin`, and the package `gone_defined` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: tuple": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_tuple.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_tuple.py",
+       "element": "importers.gone_tuple",
+       "line": 1,
+       "message": "what `from gone_tuple import plugin` imports is not known: no folder holds `gone_tuple.plugin`, and the package `gone_tuple` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: loop": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_loop.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_loop.py",
+       "element": "importers.gone_loop",
+       "line": 1,
+       "message": "what `from gone_loop import plugin` imports is not known: no folder holds `gone_loop.plugin`, and the package `gone_loop` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: caught": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_caught.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_caught.py",
+       "element": "importers.gone_caught",
+       "line": 1,
+       "message": "what `from gone_caught import plugin` imports is not known: no folder holds `gone_caught.plugin`, and the package `gone_caught` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, another taken away": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
     },
     "a submodule two roots hold of a package neither has an __init__ for": {
      "examined": 1,
@@ -23298,7 +24069,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -23307,26 +24078,13 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/other.py' should not import files 'src/acme/infra/**'",
-       "ruleId": null,
-       "file": "inner/src/other.py",
-       "element": "src.other",
-       "line": 1,
-       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -23341,7 +24099,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -23388,6 +24146,395 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a module of the project's package named as what is installed, forbidden by file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, forbidden by folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, forbidden by name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, only third parties allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a package inside the project's named as what is installed, which holds no file of that name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, a module of the importing file's name installed beside it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, by its full name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'proj/own.py' should not import files 'proj/celery.py'",
+       "ruleId": null,
+       "file": "jobs/proj/own.py",
+       "element": "proj.own",
+       "line": 1,
+       "message": "`from proj.celery import app` imports `proj.celery` (`jobs/proj/celery.py`), which the rule forbids: files 'proj/celery.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "decorated from what a module of the project's package is named as, asked by the project's module's name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "decorated from what a module of the project's package is named as, asked by the installed one's name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'proj/tasks.py' and have decorator 'celery.shared_task' should not have type hints",
+       "ruleId": null,
+       "file": "jobs/proj/tasks.py",
+       "element": "send",
+       "line": 4,
+       "message": "`send` has a type hint for its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the annotations named."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a name of a package that only reads its path: tried": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name of a package that only reads its path: either": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name of a package that only reads its path: starred": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: plain": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_plain.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_plain.py",
+       "element": "importers.gone_plain",
+       "line": 1,
+       "message": "what `from gone_plain import plugin` imports is not known: no folder holds `gone_plain.plugin`, and the package `gone_plain` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: imported": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_imported.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_imported.py",
+       "element": "importers.gone_imported",
+       "line": 1,
+       "message": "what `from gone_imported import plugin` imports is not known: no folder holds `gone_imported.plugin`, and the package `gone_imported` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: defined": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_defined.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_defined.py",
+       "element": "importers.gone_defined",
+       "line": 1,
+       "message": "what `from gone_defined import plugin` imports is not known: no folder holds `gone_defined.plugin`, and the package `gone_defined` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: tuple": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_tuple.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_tuple.py",
+       "element": "importers.gone_tuple",
+       "line": 1,
+       "message": "what `from gone_tuple import plugin` imports is not known: no folder holds `gone_tuple.plugin`, and the package `gone_tuple` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: loop": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_loop.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_loop.py",
+       "element": "importers.gone_loop",
+       "line": 1,
+       "message": "what `from gone_loop import plugin` imports is not known: no folder holds `gone_loop.plugin`, and the package `gone_loop` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: caught": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_caught.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_caught.py",
+       "element": "importers.gone_caught",
+       "line": 1,
+       "message": "what `from gone_caught import plugin` imports is not known: no folder holds `gone_caught.plugin`, and the package `gone_caught` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, another taken away": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
     },
     "a submodule two roots hold of a package neither has an __init__ for": {
      "examined": 1,
@@ -31067,7 +32214,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -31076,26 +32223,13 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "modules that reside in 'src/other.py' should not import files 'src/acme/infra/**'",
-       "ruleId": null,
-       "file": "inner/src/other.py",
-       "element": "src.other",
-       "line": 1,
-       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -31110,7 +32244,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 4
+       "files": 5
       }
      ]
     },
@@ -31157,6 +32291,395 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a module of the project's package named as what is installed, forbidden by file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, forbidden by folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, forbidden by name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, only third parties allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a package inside the project's named as what is installed, which holds no file of that name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, a module of the importing file's name installed beside it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a module of the project's package named as what is installed, by its full name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'proj/own.py' should not import files 'proj/celery.py'",
+       "ruleId": null,
+       "file": "jobs/proj/own.py",
+       "element": "proj.own",
+       "line": 1,
+       "message": "`from proj.celery import app` imports `proj.celery` (`jobs/proj/celery.py`), which the rule forbids: files 'proj/celery.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "decorated from what a module of the project's package is named as, asked by the project's module's name": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [
+      "zero-examined"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "decorated from what a module of the project's package is named as, asked by the installed one's name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'proj/tasks.py' and have decorator 'celery.shared_task' should not have type hints",
+       "ruleId": null,
+       "file": "jobs/proj/tasks.py",
+       "element": "send",
+       "line": 4,
+       "message": "`send` has a type hint for its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the annotations named."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
+    },
+    "a name of a package that only reads its path: tried": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name of a package that only reads its path: either": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name of a package that only reads its path: starred": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: plain": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_plain.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_plain.py",
+       "element": "importers.gone_plain",
+       "line": 1,
+       "message": "what `from gone_plain import plugin` imports is not known: no folder holds `gone_plain.plugin`, and the package `gone_plain` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: imported": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_imported.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_imported.py",
+       "element": "importers.gone_imported",
+       "line": 1,
+       "message": "what `from gone_imported import plugin` imports is not known: no folder holds `gone_imported.plugin`, and the package `gone_imported` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: defined": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_defined.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_defined.py",
+       "element": "importers.gone_defined",
+       "line": 1,
+       "message": "what `from gone_defined import plugin` imports is not known: no folder holds `gone_defined.plugin`, and the package `gone_defined` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: tuple": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_tuple.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_tuple.py",
+       "element": "importers.gone_tuple",
+       "line": 1,
+       "message": "what `from gone_tuple import plugin` imports is not known: no folder holds `gone_tuple.plugin`, and the package `gone_tuple` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: loop": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_loop.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_loop.py",
+       "element": "importers.gone_loop",
+       "line": 1,
+       "message": "what `from gone_loop import plugin` imports is not known: no folder holds `gone_loop.plugin`, and the package `gone_loop` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds and takes away: caught": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gone_caught.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "paths/src/importers/gone_caught.py",
+       "element": "importers.gone_caught",
+       "line": 1,
+       "message": "what `from gone_caught import plugin` imports is not known: no folder holds `gone_caught.plugin`, and the package `gone_caught` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, another taken away": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 14
+      }
+     ]
     },
     "a submodule two roots hold of a package neither has an __init__ for": {
      "examined": 1,

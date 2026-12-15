@@ -111,6 +111,23 @@ RULES = {
 }
 
 
+def named_as_installed(where: pathlib.Path, environment: dict) -> dict:
+    """A rule for each module of a project named as a package or a module installed beside it (`proj/celery.py`):
+    nothing in the folder that holds it imports it. Whether an import of that name means it or the installed one is the question no other rule
+    here asks (the third look at plan 0686's tasks 33 to 37)."""
+    installed = set()
+    for folder in {where.parent / entry for entry in environment["sys_path"] if entry.endswith("site-packages")}:
+        for entry in folder.iterdir() if folder.is_dir() else ():
+            installed |= {entry.name} if (entry / "__init__.py").is_file() else {entry.stem} if entry.suffix == ".py" else set()
+    out = {}
+    for path in sorted(os.path.relpath(path, where) for path in rules.python_paths(where)):
+        parts = path.removesuffix(".py").removesuffix("/__init__").split("/")
+        if len(parts) > 1 and parts[-1] in installed:
+            beside = os.path.dirname(path.removesuffix("/__init__.py")) or "."
+            out[f"nothing beside it imports {path}"] = imports(f"{beside}/**", "notImport", made("files", path))
+    return out
+
+
 def view(findings: list) -> collections.Counter:
     """Findings as the rule cases' runner identifies them, however the host's object is written: the words of a
     syntax error are the parser's."""
@@ -152,9 +169,9 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
         started = time.time()
         found = projects_of(cache, python, minor, only)
         print(f"\nCPython {minor}: {len(found)} projects' facts recorded in {time.time() - started:.0f} s")
-        now = {}
+        now, resolutions = {}, {}
         for project, at in found.items():
-            for name, plan in RULES[project].items():
+            for name, plan in {**RULES[project], **named_as_installed(at["where"], at["environment"])}.items():
                 request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(at["where"]), "plan": plan,
                            "environment": at["environment"], "roots": [{"path": r, "reason": "wide"} for r in at["roots"]]}
                 started = time.time()
@@ -164,7 +181,11 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 resolved = None
                 if rule and (rules.targets_of(rule) or any(name == "haveDecorator" for name, _ in rule["steps"])):
                     facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
-                    resolved = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, rules.named_modules(plan))
+                    # What importlib finds turns on the names a rule gives, not on its files: asked once for each.
+                    asked = project, tuple(rules.named_modules(plan))
+                    if asked not in resolutions:
+                        resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked[1])
+                    resolved = resolutions[asked]
                 want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"], resolved)
                 if "refusedFor" in want or "notJudged" in want or not said["judged"]:
                     print(f"  {project}, {name}: the evaluator {json.dumps(want)[:200]}, the engine {json.dumps(said)[:200]}")
@@ -175,7 +196,7 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 causes = sum(bool(finding.get("bypassFilters")) for finding in said["findings"])
                 now.setdefault(project, {})[name] = {"examined": said["examined"], "findings": sum(mine.values()) - causes,
                                                      **({"causes": causes} if causes else {})}
-                print(f"  {project:10} {name:34} {said['examined']:6} examined {sum(mine.values()) - causes:6} findings {causes:5} causes"
+                print(f"  {project:10} {name[-58:]:58} {said['examined']:6} examined {sum(mine.values()) - causes:6} findings {causes:5} causes"
                       f"  {'agree' if same else 'DIFFER'}  {took:5.1f} s")
                 if not same:
                     failed = True

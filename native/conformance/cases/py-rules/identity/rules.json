@@ -17004,7 +17004,7 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a file of `src/` means the `acme` beside it",
+    "note": "the installed `acme` holds the importing file too, so it is a copy of the one beside it",
     "because": [
      {
       "file": "inner/src/acme/app/x.py",
@@ -17079,17 +17079,13 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "a file of `src/` means the `acme` beside it",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "a stated limit: `src/other.py` is laid out as `proj/tasks.py` beside `proj/celery.py` is, where `import celery` means the installed one, and nothing installed holds it, so nothing says that `acme` is a copy",
+    "leftOut": [
      {
-      "file": "inner/src/other.py",
-      "line": 1,
-      "says": [
-       "`from acme.infra import db`",
-       "the project's `inner/src/acme/infra/db.py`"
-      ]
+      "path": "site",
+      "files": 5
      }
     ]
    }
@@ -17310,6 +17306,1388 @@
        "`from ow import X`",
        "by which root comes first"
       ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the project's package named as what is installed, forbidden by file",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/tasks.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "proj/celery.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python 3 imports the installed `celery`; `proj/celery.py` is `proj.celery`",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the project's package named as what is installed, forbidden by folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/tasks.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "proj/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python 3 imports the installed `celery`; `proj/celery.py` is `proj.celery`",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the project's package named as what is installed, forbidden by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/tasks.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "proj.celery"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python 3 imports the installed `celery`; `proj/celery.py` is `proj.celery`",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the project's package named as what is installed, only third parties allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/tasks.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python 3 imports the installed `celery`; `proj/celery.py` is `proj.celery`",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package inside the project's named as what is installed, which holds no file of that name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/kit/celery/setup.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "proj/kit/celery/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`proj/kit/celery/` is `proj.kit.celery`, and the installed `celery` has no `setup.py`, so it is no copy of it",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the project's package named as what is installed, a module of the importing file's name installed beside it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/beat.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "proj/celery.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the installed `beat.py` is another module, beside `celery` and not in it, so it says nothing of a copy",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of the project's package named as what is installed, by its full name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/own.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "proj/celery.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "that is its name",
+    "because": [
+     {
+      "file": "jobs/proj/own.py",
+      "line": 1,
+      "says": [
+       "`from proj.celery import app` imports `proj.celery`",
+       "files 'proj/celery.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "decorated from what a module of the project's package is named as, asked by the project's module's name",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/tasks.py"
+      ]
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "proj.celery.shared_task"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   }
+  },
+  {
+   "name": "decorated from what a module of the project's package is named as, asked by the installed one's name",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "jobs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "proj/tasks.py"
+      ]
+     },
+     {
+      "name": "haveDecorator",
+      "args": [
+       "celery.shared_task"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "jobs"
+   ],
+   "environment": {
+    "sys_path": [
+     "jobs/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the decorator is the installed one, so the function is selected, and it has a hint",
+    "because": [
+     {
+      "file": "jobs/proj/tasks.py",
+      "line": 4,
+      "says": [
+       "`send`",
+       "type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name of a package that only reads its path: tried",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/only_tried.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "lib/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the package binds `loads`, and lists its modules without changing where they are found",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 14
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name of a package that only reads its path: either",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/only_either.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "lib/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the package binds `loads`, and lists its modules without changing where they are found",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 14
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name of a package that only reads its path: starred",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/only_starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "lib/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the package binds `loads`, and lists its modules without changing where they are found",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 14
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package that adds to its path binds and takes away: plain",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/gone_plain.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing is bound when the import runs, so Python loads the installed `plugin.py`",
+    "because": [
+     {
+      "file": "paths/src/importers/gone_plain.py",
+      "line": 1,
+      "says": [
+       "`from gone_plain import plugin`",
+       "sets its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package that adds to its path binds and takes away: imported",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/gone_imported.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing is bound when the import runs, so Python loads the installed `plugin.py`",
+    "because": [
+     {
+      "file": "paths/src/importers/gone_imported.py",
+      "line": 1,
+      "says": [
+       "`from gone_imported import plugin`",
+       "sets its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package that adds to its path binds and takes away: defined",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/gone_defined.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing is bound when the import runs, so Python loads the installed `plugin.py`",
+    "because": [
+     {
+      "file": "paths/src/importers/gone_defined.py",
+      "line": 1,
+      "says": [
+       "`from gone_defined import plugin`",
+       "sets its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package that adds to its path binds and takes away: tuple",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/gone_tuple.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing is bound when the import runs, so Python loads the installed `plugin.py`",
+    "because": [
+     {
+      "file": "paths/src/importers/gone_tuple.py",
+      "line": 1,
+      "says": [
+       "`from gone_tuple import plugin`",
+       "sets its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package that adds to its path binds and takes away: loop",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/gone_loop.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing is bound when the import runs, so Python loads the installed `plugin.py`",
+    "because": [
+     {
+      "file": "paths/src/importers/gone_loop.py",
+      "line": 1,
+      "says": [
+       "`from gone_loop import plugin`",
+       "sets its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package that adds to its path binds and takes away: caught",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/gone_caught.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing is bound when the import runs, so Python loads the installed `plugin.py`",
+    "because": [
+     {
+      "file": "paths/src/importers/gone_caught.py",
+      "line": 1,
+      "says": [
+       "`from gone_caught import plugin`",
+       "sets its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package that adds to its path binds, another taken away",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/kept.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`plugin` stays bound; only `other` goes",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 14
      }
     ]
    }

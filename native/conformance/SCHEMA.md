@@ -1218,11 +1218,13 @@ is installed; a file in another folder the walk leaves out and the path holds is
 An extension module built beside its source (`db.cpython-312-x86_64-linux-gnu.so`, `db.py`) is both files, and is
 read by the source. Three things make what the finders answer not known where it decides. A module found
 outside the project whose name a file of the project would have under a root nobody gave (an installed copy of
-the project itself), the root no package itself or one that holds the importing file too: the finding says which
-file, and to give its root. A module under a package of the project
+the project itself): the finding says which file, and to give its root. A folder that is a package is such a root only
+where the package of that name in it holds the importing file and the installed one holds that file too, in its place, so is
+a copy; else the installed one is meant, as Python 3 means it (`import celery` in `proj/`, beside `proj/celery.py`). A module under a package of the project
 whose `__init__` replaces its `__path__`, or adds to it where a folder with no `__init__` lies between, since
 another may be found first, whatever the target; a name such a package binds is what is imported only where the
-statement that binds it always runs (none under an `if` or a `try`). And a module no folder holds, under any package that sets its `__path__`. A
+statement that binds it is one of the module's own body, under no `if`, `try` or other block, and nothing in the module
+takes the name away again (a `del`, an `except … as`); a package that only reads its `__path__` is as any other. And a module no folder holds, under any package that sets its `__path__`. A
 namespace package is asked folder by folder: `notImport` forbids it where one is forbidden, `onlyImport`
 allows it where each is allowed, and whose it is is not known where its folders are not all one's.
 

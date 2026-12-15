@@ -164,6 +164,29 @@
      "examined": 9622,
      "findings": 9622
     },
+    "nothing beside it imports django/contrib/gis/geoip2.py": {
+     "causes": 2,
+     "examined": 128,
+     "findings": 0
+    },
+    "nothing beside it imports django/contrib/sites/requests.py": {
+     "examined": 13,
+     "findings": 1
+    },
+    "nothing beside it imports django/core/cache/backends/redis.py": {
+     "examined": 8,
+     "findings": 0
+    },
+    "nothing beside it imports django/template/backends/jinja2.py": {
+     "causes": 2,
+     "examined": 6,
+     "findings": 0
+    },
+    "nothing beside it imports django/test/selenium.py": {
+     "causes": 9,
+     "examined": 8,
+     "findings": 0
+    },
     "public async methods hinted": {
      "examined": 181,
      "findings": 181
@@ -180,6 +203,11 @@
     }
    },
    "fastapi": {
+    "nothing beside it imports fastapi/requests.py": {
+     "causes": 9,
+     "examined": 54,
+     "findings": 1
+    },
     "nothing third-party but its own": {
      "causes": 1,
      "examined": 5,
@@ -204,6 +232,20 @@
      "causes": 18,
      "examined": 188,
      "findings": 21
+    },
+    "nothing beside it imports langchain_core/document_loaders/langsmith.py": {
+     "causes": 2,
+     "examined": 4,
+     "findings": 1
+    },
+    "nothing beside it imports langchain_core/output_parsers/pydantic.py": {
+     "examined": 12,
+     "findings": 1
+    },
+    "nothing beside it imports langchain_core/utils/pydantic.py": {
+     "causes": 2,
+     "examined": 21,
+     "findings": 3
     }
    },
    "pydantic": {
@@ -234,6 +276,11 @@
     "no hints in the tests": {
      "examined": 4652,
      "findings": 2230
+    },
+    "nothing beside it imports pydantic/v1/annotated_types.py": {
+     "causes": 72,
+     "examined": 26,
+     "findings": 4
     },
     "only the package and what it installs": {
      "causes": 146,
@@ -267,6 +314,29 @@
     "hints": {
      "examined": 9622,
      "findings": 9622
+    },
+    "nothing beside it imports django/contrib/gis/geoip2.py": {
+     "causes": 2,
+     "examined": 128,
+     "findings": 0
+    },
+    "nothing beside it imports django/contrib/sites/requests.py": {
+     "examined": 13,
+     "findings": 1
+    },
+    "nothing beside it imports django/core/cache/backends/redis.py": {
+     "examined": 8,
+     "findings": 0
+    },
+    "nothing beside it imports django/template/backends/jinja2.py": {
+     "causes": 2,
+     "examined": 6,
+     "findings": 0
+    },
+    "nothing beside it imports django/test/selenium.py": {
+     "causes": 9,
+     "examined": 8,
+     "findings": 0
     },
     "public async methods hinted": {
      "examined": 181,
@@ -339,6 +409,11 @@
     "no hints in the tests": {
      "examined": 4652,
      "findings": 2230
+    },
+    "nothing beside it imports pydantic/v1/annotated_types.py": {
+     "causes": 69,
+     "examined": 26,
+     "findings": 4
     },
     "only the package and what it installs": {
      "causes": 141,

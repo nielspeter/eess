@@ -367,7 +367,7 @@ impl<'p> Modules<'p> {
             // But for the file that imports it, for no module means itself by an import; and what bears the name
             // under a root that is given, where Python looked and took the other.
             let importing = self.place(written.file, false).file.clone();
-            module.rivals = self.bearing(name, written.file);
+            module.rivals = self.bearing(name, written.file, &entries_of(name, found));
             module
                 .rivals
                 .retain(|rival| rival.file != importing && !rival.names.contains(name));
@@ -397,9 +397,13 @@ impl<'p> Modules<'p> {
     }
 
     /// The project's files that would have the name `name`, imported in `file`, under a root nobody gave: a
-    /// folder that is no package itself, as a source root is not, or one that holds `file` too. A folder with no `__init__` is none: it holds no code that an import of its
-    /// name could mean (a `docs/redis/` beside the installed `redis`).
-    pub(crate) fn bearing(&self, name: &str, file: &Path) -> Vec<Rc<Place>> {
+    /// folder that is no package itself, as a source root is not. One that is a package (`src/__init__.py`) is
+    /// a root only where its package of that first name holds `file` and is installed as a copy: one of
+    /// `entries`, the folders the name was found under, has `file` in its place. Else Python 3 means the
+    /// installed one, for a package's own module is imported by its full name (`proj/celery.py` is
+    /// `proj.celery`). A folder with no `__init__` holds no code that an import of its name could mean (a
+    /// `docs/redis/` beside the installed `redis`).
+    pub(crate) fn bearing(&self, name: &str, file: &Path, entries: &[PathBuf]) -> Vec<Rc<Place>> {
         let bearers = self.bearers.get_or_init(|| {
             let mut bearers: BTreeMap<String, Vec<Bearer>> = BTreeMap::new();
             for path in self.project.files.iter().map(|file| &file.path) {
@@ -420,10 +424,15 @@ impl<'p> Modules<'p> {
             bearers
         });
         let importing = self.place(file, false).file.clone();
-        let of_its_own = |root: &str| importing.starts_with(self.real_root.join(root));
+        let first = first_name(name);
+        let copied = |root: &str| {
+            let at = importing.strip_prefix(self.real_root.join(root)).ok();
+            at.filter(|at| at.starts_with(&first))
+                .is_some_and(|at| entries.iter().any(|entry| entry.join(at).is_file()))
+        };
         let named = bearers.get(name).into_iter().flatten();
         named
-            .filter(|bearer| !bearer.in_a_package || of_its_own(&bearer.root))
+            .filter(|bearer| !bearer.in_a_package || copied(&bearer.root))
             .map(|bearer| self.place(&self.root.join(&bearer.path), false))
             .collect()
     }
@@ -679,11 +688,9 @@ impl<'p> Modules<'p> {
         }
         if self.resolver.assigns_path_at(path) {
             // What the package binds whenever it runs is what is imported, whatever its path holds.
-            let always = || {
-                let facts = self.facts_at(path);
-                facts.is_some_and(|facts| always_binds(path, name, &facts))
-            };
-            if binds() == Binds::Yes && always() {
+            // One that only reads its path gives what it binds, as any package does.
+            let sets = self.resolver.path_use_at(path) != Some(PathUse::Reads);
+            if binds() == Binds::Yes && (!sets || always_binds(path, name, self.version)) {
                 return (Vec::new(), false);
             }
             let why = match self.resolver.find_in(&full, order) {
@@ -716,9 +723,11 @@ impl<'p> Modules<'p> {
     ) -> Thing {
         let full = format!("{module}.{name}");
         let owner = self.place(path, false).owner;
+        let package = path.file_stem().is_some_and(|stem| stem == "__init__");
+        let entries: Vec<PathBuf> = entry_of(module, path, package).into_iter().collect();
         let sets = self.resolver.path_use_at(path);
         Thing::Perhaps {
-            rivals: self.bearing(&full, written.file),
+            rivals: self.bearing(&full, written.file, &entries),
             // Python's own package (`importlib`) puts no one else's folder on its path.
             spans: owner != Some(ModuleOrigin::Stdlib)
                 && matches!(sets, Some(PathUse::Adds | PathUse::Replaces)),
@@ -854,6 +863,26 @@ struct Bearer {
     path: String,
     root: String,
     in_a_package: bool,
+}
+
+/// The folder of the path the module `name` was found under, its file or folder being at `path`.
+fn entry_of(name: &str, path: &Path, package: bool) -> Option<PathBuf> {
+    let up = name.split('.').count() + usize::from(package);
+    path.ancestors().nth(up).map(Path::to_path_buf)
+}
+
+/// The folders of the path the module `name` was found under.
+fn entries_of(name: &str, found: &Found) -> Vec<PathBuf> {
+    match found {
+        Found::File { path, package, .. } => entry_of(name, path, *package).into_iter().collect(),
+        Found::Namespace { portions } => {
+            let entries = portions.iter();
+            entries
+                .filter_map(|path| entry_of(name, path, false))
+                .collect()
+        }
+        _ => Vec::new(),
+    }
 }
 
 /// Why what `from module import name` gives is not known, where the module's source does not say.

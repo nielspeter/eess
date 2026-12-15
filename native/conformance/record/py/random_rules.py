@@ -54,6 +54,8 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          "__path__ = [__path__[0] + '/core']\n", "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
          "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\ntry:\n    from gone import {m}\nexcept ImportError:\n    pass\n",
          "import pathlib\n__path__.insert(0, str(pathlib.Path(__path__[0]) / 'core'))\n",
+         "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n{m} = 1\ndel {m}\n",
+         "from pkgutil import iter_modules\nlist(iter_modules(__path__))\ntry:\n    {m} = 1\nexcept ImportError as {m}:\n    pass\n",
          "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n")
 
 
@@ -71,6 +73,16 @@ class Made:
             if rnd.random() < 0.3:
                 self.add(f"proj/{folder}/{rnd.choice(MODULES)}.py", "X = 1\n")
         self.package("site/yaml", 1)
+        # A module of a package named as what is installed, and the copy that installing the project leaves.
+        inside = sorted({os.path.dirname(path) for path in self.files if path.endswith("/__init__.py")})
+        if inside and rnd.random() < 0.3:
+            self.add(f"{rnd.choice(inside)}/yaml.py", "X = 1\n")
+        if rnd.random() < 0.15:
+            folder = rnd.choice(folders)
+            self.add(f"proj/{folder}/__init__.py", "")
+            at = os.path.normpath(f"proj/{folder}")
+            for path in [path for path in self.files if path.startswith(at + "/") and path.count("/") > at.count("/") + 1]:
+                self.add("site" + path.removeprefix(at), self.files[path])
         for top in rnd.sample(TOPS[:3], rnd.choice((0, 1, 1))):
             self.package(f"site/{top}", 1)
         if "env" in folders and rnd.random() < 0.7:

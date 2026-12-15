@@ -1533,8 +1533,9 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         both. A linked file is judged as two modules. `from m import *` with no `__all__` also takes what another
         module loaded before it. A root that holds a module of an installed package's name (`tests/redis/`) answers for
         it, as Python does with that root first, and so does a script's neighbour for a script whose folder
-        `scriptDirs` does not name, and so does the installed copy of a project whose source folder is a package itself, for
-        a file outside that folder (`src/__init__.py`, imported from `tests/`): only the roots are tried in other orders, never the interpreter's path. A folder of the
+        `scriptDirs` does not name, and so does the installed copy of a project whose source folder is a package itself
+        (`src/__init__.py`), for a file the copy does not hold, in `src/` (`src/other.py`) or out of it (`tests/`): such a file is
+        laid out as `proj/tasks.py` beside `proj/celery.py` is, where the installed one is meant. Only the roots are tried in other orders, never the interpreter's path. A folder of the
         project with an installed package's name, the package not installed, is the project's (`docker/entry.py`), as
         Python reads it there. What an installed package does with its own `__path__` is not read. A name a
         module binds only under an `if` or a `try` is read as bound, but where a package sets its `__path__`. A target inside an
@@ -1575,6 +1576,16 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         name; `onlyImport(thirdParty())` where the project bears the name; and a decorator from any of these, whose function a
         filter dropped without a word.
 
+        **A third look** (enforcement, the same day) found no false green of that commit's, and one false cause that blocked: an
+        installed package was not known wherever a package of the project has a module of its name, which is the layout
+        Celery documents for Django (`proj/celery.py`). A file of the project in a package now stands in for an installed module only where
+        the installed package holds the importing file too, so is a copy; the hand verdict of `src/other.py` changed with it, from a
+        cause to the limit above. With it: a package that only reads its `__path__` gives what it binds, and a name that
+        is deleted again (`del`, `except … as`) settles nothing. The wide run could not see the first, for none of its rules
+        asked of such a module: it has one now for each module of a project named as what is installed beside it (10 on 3.12, 6 on 3.15). Before
+        the repair two of them, in `langchain_core`, had 11 such causes; now none has. The causes they hold, 98 on 3.12, are of other imports: a module
+        that is not installed, beside a `.pth` line or a finder that may serve it (83), and an `import_module` or `__import__` (15).
+
         **Every order of the roots, and said where not.** Up to three contested roots were all tried and a fourth
         was silently not, where the family's bounded instruments say that they ran out. What decides is now a question per name (the first part of it that is a
         module of more than one root), answered by the first root of those that hold it, so one question needs each of
@@ -1587,7 +1598,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         where too little was run. It found seven faults of the engine's more: an extension read as source, a name declined in
         one order and found in another, a package further up that sets its path, the folder that is no package under one that
         adds to its path, a submodule looked up without its order being asked of, a folder with no Python under one root
-        hiding the module under another, and such a folder called dead where a package over it adds to its path. The set `identity` has 257 rules now, 47 more verdicts are written by hand, and 366 sabotage rows
+        hiding the module under another, and such a folder called dead where a package over it adds to its path. The set `identity` has 276 rules now, 65 more verdicts are written by hand, and 371 sabotage rows
         hold it all.
 
         **For task 38, first:** what an import depends on becomes a method of `Named`, so a cycle reads the
