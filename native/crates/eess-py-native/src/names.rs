@@ -27,6 +27,8 @@ struct Gone {
     module: String,
     /// Whether the module's name may settle what it is not ([`Modules::settles`]).
     missing: bool,
+    /// Whether a file was found, which another may be found before, or which stands in for the project's own.
+    found: bool,
     /// The last part of what the name names: whatever the module is, this it defines.
     last: String,
 }
@@ -103,10 +105,12 @@ pub(crate) fn names_one_of(
             && !(gone.missing && modules.settles(&held, &first_name(&gone.module), &|_| false))
     });
     open.map_or(Names::No, |gone| {
-        Names::Open(format!(
-            "`{}`, which it comes from, is no module eess-py finds",
-            gone.module
-        ))
+        let what = if gone.found {
+            "may be another module than the one found"
+        } else {
+            "is no module eess-py finds"
+        };
+        Names::Open(format!("`{}`, which it comes from, {what}", gone.module))
     })
 }
 
@@ -253,18 +257,25 @@ fn candidates(
     candidates
 }
 
-/// What an import names that nothing holds: the module it is written from, or what it takes of it.
-fn gone(named: &Named, last: &str) -> Option<Gone> {
-    std::iter::once(&named.module)
-        .chain(&named.others)
-        .find_map(|thing| match thing {
-            Thing::Unplaced { names, missing, .. } => Some(Gone {
-                module: names.first()?.clone(),
-                missing: *missing,
-                last: last.to_owned(),
-            }),
+/// What an import names that nothing holds, or that may be another than the one found: the module it is written
+/// from, or what it takes of it.
+fn gone(named: &Named, last: &str) -> Vec<Gone> {
+    let gone = |module: &str, missing: bool, found: bool| Gone {
+        module: module.to_owned(),
+        missing,
+        found,
+        last: last.to_owned(),
+    };
+    let things = std::iter::once(&named.module).chain(&named.others);
+    things
+        .filter_map(|thing| match thing {
+            Thing::Unplaced { names, missing, .. } => Some(gone(names.first()?, *missing, false)),
+            Thing::Module(module) if module.replaced.is_some() || !module.rivals.is_empty() => {
+                Some(gone(&module.name, false, true))
+            }
             _ => None,
         })
+        .collect()
 }
 
 /// Why which of `names` a read declined as `declined` names is not known, if it is not.

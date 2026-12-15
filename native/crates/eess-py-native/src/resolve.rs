@@ -929,18 +929,27 @@ pub(crate) enum PathUse {
 
 fn path_use(source: &str) -> PathUse {
     let mut all = PathUse::Reads;
-    for line in source.lines() {
+    let lines = source.lines().map(str::trim_start);
+    for line in lines.filter(|line| line.contains("__path__") || line.contains("declare_namespace"))
+    {
         let holds = |words: &[&str]| words.iter().any(|word| line.contains(word));
-        if holds(&[
-            "extend_path(",
-            "__path__.append(",
-            "__path__.extend(",
-            "__path__ +=",
-            "declare_namespace",
-        ]) {
+        let starts = |words: &[&str]| words.iter().any(|word| line.starts_with(word));
+        let extends = line.strip_prefix("__path__ = ").is_some_and(|value| {
+            let call = value
+                .split_once("extend_path(__path__,")
+                .map(|(call, _)| call);
+            call.is_some_and(|call| {
+                let module = call.strip_suffix('.');
+                call.is_empty()
+                    || matches!(call, "__import__('pkgutil')." | "__import__(\"pkgutil\").")
+                    || module.is_some_and(is_dotted)
+            })
+        });
+        let adds = ["__path__.append(", "__path__.extend(", "__path__ +="];
+        if extends || starts(&adds) || holds(&["declare_namespace"]) {
             all = PathUse::Adds;
-        } else if holds(&["__path__"])
-            && !holds(&[
+        } else if changes_path(line)
+            || !holds(&[
                 "iter_modules(",
                 "walk_packages(",
                 "in __path__",
@@ -951,6 +960,25 @@ fn path_use(source: &str) -> PathUse {
         }
     }
     all
+}
+
+/// Whether a line sets the `__path__` it names, or part of it, calls a method of it or deletes something.
+fn changes_path(line: &str) -> bool {
+    let sets = |after: &str| {
+        let after = after.trim_start();
+        let after = match after.strip_prefix('[') {
+            Some(index) => index
+                .split_once(']')
+                .map_or("", |(_, after)| after)
+                .trim_start(),
+            None => after,
+        };
+        let annotated = after
+            .strip_prefix(':')
+            .is_some_and(|after| after.contains('='));
+        after.starts_with('=') || after.starts_with('.') || annotated
+    };
+    line.contains("del ") || line.split("__path__").skip(1).any(sets)
 }
 
 /// Whether `text` is a name or a dotted name.

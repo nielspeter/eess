@@ -310,7 +310,11 @@ impl<'r, 'p> Condition<'r, 'p> {
         match (thing, &target.asks) {
             (Thing::Module(module), asks) => forbids_module(asks, module),
             (Thing::Perhaps { spans: true, .. }, Asks::Owner(_)) => Answer::Unknown,
-            (Thing::Perhaps { name, .. }, asks @ Asks::Files(_)) if self.bears(asks, name) => {
+            (Thing::Perhaps { rivals, .. }, asks @ Asks::Files(_))
+                if rivals
+                    .iter()
+                    .any(|rival| names_rival(asks, rival) == Answer::Yes) =>
+            {
                 Answer::Unknown
             }
             (Thing::May { modules, .. }, asks) => {
@@ -345,14 +349,6 @@ impl<'r, 'p> Condition<'r, 'p> {
         }
     }
 
-    /// Whether a file of the project that bears `name`, under a root nobody gave, is one a target names.
-    fn bears(&self, asks: &Asks, name: &str) -> bool {
-        let bearing = self.modules.bearing(name);
-        bearing
-            .iter()
-            .any(|place| names_rival(asks, place) == Answer::Yes)
-    }
-
     /// Whether the name `name`, which nothing holds, is certainly none of what `target` names.
     fn settles(&self, target: &Target, name: &str) -> bool {
         let Target::ModulesNamed(names) = target else {
@@ -377,14 +373,25 @@ impl<'r, 'p> Condition<'r, 'p> {
                 if known { Answer::Yes } else { Answer::Unknown }
             }
             Thing::Perhaps {
-                name, owner, spans, ..
-            } => some(&|asks| match (asks, owner) {
-                (Asks::Owner(_), _) if *spans => Answer::Unknown,
-                (Asks::Modules(asked), _) => Answer::of(asked.holds(name)),
-                (_, None) | (Asks::Files(_), Some(ModuleOrigin::Project)) => Answer::Unknown,
-                (Asks::Files(_), _) => Answer::No,
-                (Asks::Owner(asked), Some(owner)) => Answer::of(asked == owner),
-            }),
+                name,
+                owner,
+                spans,
+                rivals,
+                ..
+            } => {
+                let named = some(&|asks| match (asks, owner) {
+                    (Asks::Owner(_), _) if *spans => Answer::Unknown,
+                    (Asks::Modules(asked), _) => Answer::of(asked.holds(name)),
+                    (_, None) | (Asks::Files(_), Some(ModuleOrigin::Project)) => Answer::Unknown,
+                    (Asks::Files(_), _) => Answer::No,
+                    (Asks::Owner(asked), Some(owner)) => Answer::of(asked == owner),
+                });
+                if named == Answer::Yes && !self.allows_each(rivals) {
+                    Answer::Unknown
+                } else {
+                    named
+                }
+            }
             // An import that resolves to nothing is broken whatever it would name, so a name that is
             // allowed does not settle it, but for one the code handles the absence of.
             Thing::Unplaced { .. } if !optional => Answer::Unknown,
@@ -408,17 +415,21 @@ impl<'r, 'p> Condition<'r, 'p> {
                     .map(|target| names_place(&target.asks, module, place)),
             )
         }));
-        let allowed = |rival: &Rc<Place>| {
-            let names = |target: &Compared<'_>| names_rival(&target.asks, rival) == Answer::Yes;
-            self.targets.iter().any(names)
-        };
         match all {
             // What may be found in its place is not allowed, or is not known.
-            Answer::Yes if module.replaced.is_some() || !module.rivals.iter().all(allowed) => {
+            Answer::Yes if module.replaced.is_some() || !self.allows_each(&module.rivals) => {
                 Answer::Unknown
             }
             all => all,
         }
+    }
+
+    /// Whether some target names each file of the project that bears a module's name.
+    fn allows_each(&self, rivals: &[Rc<Place>]) -> bool {
+        rivals.iter().all(|rival| {
+            let names = |target: &Compared<'_>| names_rival(&target.asks, rival) == Answer::Yes;
+            self.targets.iter().any(names)
+        })
     }
 
     fn written(&self, path: &str) -> String {
@@ -563,11 +574,6 @@ fn forbids_module(asks: &Asks, module: &Module) -> Answer {
     } else {
         Answer::any(answers)
     };
-    let of_the_project = match asks {
-        Asks::Files(_) => true,
-        Asks::Modules(asked) => asked.projects,
-        Asks::Owner(_) => false,
-    };
     let rivals = || {
         module
             .rivals
@@ -575,7 +581,8 @@ fn forbids_module(asks: &Asks, module: &Module) -> Answer {
             .any(|rival| names_rival(asks, rival) == Answer::Yes)
     };
     match named {
-        Answer::No if rivals() || of_the_project && module.replaced.is_some() => Answer::Unknown,
+        // Where a package sets its path, anyone's module may be found first, the one named too.
+        Answer::No if module.replaced.is_some() || rivals() => Answer::Unknown,
         named => named,
     }
 }

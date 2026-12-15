@@ -734,7 +734,7 @@ class Project:
         name where it is found outside the project, and any other where a package over it sets its own path."""
         module = self.module(answer)
         if module["places"] and all(place["owner"] == "third-party" and not place["paths"] for place in module["places"]):
-            module["rivals"] = [rival for rival in self.bearing(answer["module"])
+            module["rivals"] = [rival for rival in self.bearing(answer["module"], file)
                                 if rival["file"] != os.path.realpath(file) and answer["module"] not in rival["names"]]
         # One that adds to its path has its own module found first, but a folder that is no package gives way
         # to another's that is.
@@ -747,15 +747,17 @@ class Project:
             parent = parent.rpartition(".")[0]
         return module
 
-    def bearing(self, name: str) -> list:
-        """The project's files that would be the module `name` under a root nobody gave, which is no package
-        itself. A folder with no `__init__` holds no code that an import of its name could mean."""
-        out, tail = [], name.replace(".", "/")
+    def bearing(self, name: str, file: str) -> list:
+        """The project's files that would be the module `name`, imported in `file`, under a root nobody gave:
+        which is no package itself, or holds `file` too. A folder with no
+        `__init__` holds no code that an import of its name could mean."""
+        out, tail, within = [], name.replace(".", "/"), self.inside(pathlib.Path(os.path.realpath(file)), self.real) or ""
         for path in sorted(self.kept_files):
             as_module = path.removesuffix(".py").removesuffix("/__init__")
             if path != "__init__.py" and (as_module == tail or as_module.endswith("/" + tail)):
                 root = as_module[:len(as_module) - len(tail)].rstrip("/")
-                if not (self.root / root / "__init__.py").is_file():
+                of_its_own = not root or within.startswith(root + "/")
+                if of_its_own or not (self.root / root / "__init__.py").is_file():
                     out.append(self.place(str(self.root / path), False))
         return out
 
@@ -960,8 +962,14 @@ class Project:
         elif name and answer["found"] == "file":
             # A module that is no package holds no other, so a name it does not bind is nothing's.
             running = (None if row["function"] else os.path.realpath(file), row["line"])
-            if self.bound(answer, name, reading, running) == NO:
-                out["others"] = [self.nowhere([f"{module}.{name}"], finds, not row["level"])]
+            held, full = self.bound(answer, name, reading, running), f"{module}.{name}"
+            rivals = self.bearing(full, file)
+            if held == NO:
+                out["others"] = [self.nowhere([full], finds, not row["level"])]
+            elif held == UNKNOWN and rivals:
+                out["others"] = [{"perhaps": full, "owner": self.owner(answer), "spans": False, "in": file,
+                                  "why": f"no folder holds `{full}`, and whether `{module}` binds `{name}` is not read; import it from the module "
+                                         "that defines it"}]
         return out
 
     def owner_is_stdlib(self, answer: dict) -> bool:
@@ -997,13 +1005,13 @@ class Project:
             return [self.nowhere([full], finds, not row["level"])], False
         held = self.bound(package, name, reading, running)
         if sets_its_path(package["path"]):
-            return [] if held == YES else [
-                {"perhaps": full, "owner": self.owner(package), "why": self.why_declined(full, finds),
+            return [] if held == YES and always_binds(package["path"], name) else [
+                {"perhaps": full, "owner": self.owner(package), "why": self.why_declined(full, finds), "in": file,
                  "spans": self.owner(package) != "stdlib" and use_of_path(package["path"]) != "reads"}], False
         if held in (NO, "itself"):
             return [self.nowhere([full], finds, not row["level"])], False
         if held == UNKNOWN:
-            return [{"perhaps": full, "owner": self.owner(package), "spans": False,
+            return [{"perhaps": full, "owner": self.owner(package), "spans": False, "in": file,
                      "why": f"no folder holds `{full}`, and whether `{package['module']}` binds `{name}` is not read; import it from the module that defines it"}], False
         return [], False
 
@@ -1053,7 +1061,7 @@ class Project:
             if kind == "modulesNamed":
                 return UNKNOWN if self.under(thing["perhaps"], texts) else NO
             if kind == "files":
-                return UNKNOWN if thing["owner"] in ("project", None) or self.rivalled(kind, texts, self.bearing(thing["perhaps"])) else NO
+                return UNKNOWN if thing["owner"] in ("project", None) or self.rivalled(kind, texts, self.bearing(thing["perhaps"], thing["in"])) else NO
             # Whose it is, the module it is imported from says, which is asked beside it, but where that one
             # spans folders of others.
             return UNKNOWN if thing["spans"] else NO
@@ -1071,8 +1079,7 @@ class Project:
             named = answers.pop() if len(answers) == 1 else UNKNOWN
         else:
             named = YES if YES in answers else UNKNOWN if UNKNOWN in answers else NO
-        ours = kind == "files" or kind == "modulesNamed" and self.asks_the_project(texts)
-        if named == NO and (self.rivalled(kind, texts, thing["rivals"]) or ours and thing["replaced"]):
+        if named == NO and (self.rivalled(kind, texts, thing["rivals"]) or thing["replaced"]):
             return UNKNOWN
         return named
 
@@ -1081,12 +1088,6 @@ class Project:
         if kind == "files":
             return any(matches(glob, path) for rival in rivals for glob in texts for path in rival["paths"])
         return kind == "modulesNamed" and any(self.under(name, texts) for rival in rivals for name in rival["names"])
-
-    def asks_the_project(self, texts: list) -> bool:
-        """Whether a `modulesNamed` names a module that is, or may be, the project's."""
-        found = [self.found(name) for name in texts]
-        return any(not each for each in found) or any(
-            place["paths"] or place["owner"] in ("project", None) for each in found for a in each for place in self.module(a)["places"])
 
     def allows(self, targets: list, thing: dict, optional: bool) -> str:
         """`onlyImport`'s question: whether some target names each file a thing is."""
@@ -1111,9 +1112,14 @@ class Project:
             whole = [YES if YES in a else UNKNOWN if UNKNOWN in a else NO for a in each]
             if NO in whole or UNKNOWN in whole:
                 return NO if NO in whole else UNKNOWN
-            allowed = all(any(self.rivalled(kind, texts, [rival]) for kind, texts in targets) for rival in thing["rivals"])
-            return UNKNOWN if thing["replaced"] or not allowed else YES
+            return UNKNOWN if thing["replaced"] or not self.allowed_too(targets, thing["rivals"]) else YES
+        if YES in answers and "perhaps" in thing:
+            return YES if self.allowed_too(targets, self.bearing(thing["perhaps"], thing["in"])) else UNKNOWN
         return YES if YES in answers else UNKNOWN if UNKNOWN in answers else NO
+
+    def allowed_too(self, targets: list, rivals: list) -> bool:
+        """Whether some target names each file of the project that bears a module's name."""
+        return all(any(OWNERS.get(kind) == "project" or self.rivalled(kind, texts, [rival]) for kind, texts in targets) for rival in rivals)
 
     def under(self, name: str, texts: list) -> bool:
         modules, under = self.asked(tuple(texts))
@@ -1334,9 +1340,11 @@ class Project:
                 # Nothing holds the module: it may be one that has another name, and then this is what it defines.
                 if not plain:
                     said = self.things(row, reading, file)
-                    for thing in [thing for thing in [said["module"], *said["others"]] if "unplaced" in thing and thing["unplaced"]][:1]:
-                        if (thing["unplaced"][0], last) not in [(m, l) for m, l, _ in gone]:
-                            gone.append((thing["unplaced"][0], last, thing["missing"]))
+                    for thing in [said["module"], *said["others"]]:
+                        # One another may be found before, or that stands in for the project's own, is not known either.
+                        other = thing.get("replaced") or "places" in thing and thing["rivals"]
+                        each = (thing["unplaced"][0], last, thing["missing"], False) if thing.get("unplaced") else (thing["module"], last, False, True) if other else None
+                        gone += [each] if each and each not in gone else []
                 named.add(".".join(full))
             if read["qualified"] is not None:
                 named, why_here = {read["qualified"]}, None
@@ -1373,11 +1381,12 @@ class Names:
             return True
         if self.why is None and any(held):
             return "which module it comes from turns on which root comes first"
-        for module, last, absolute in self.gone:
+        for module, last, absolute, found in self.gone:
             if last not in {text.rpartition(".")[2] for text in texts}:
                 continue
             if not absolute or not self.project.settles(self.project.modules_of_names(texts), module.partition(".")[0], set()):
-                return f"`{module}`, which it comes from, is no module eess-py finds"
+                return (f"`{module}`, which it comes from, may be another module than the one found" if found else
+                        f"`{module}`, which it comes from, is no module eess-py finds")
         return False
 
 
@@ -1419,11 +1428,32 @@ def use_of_path(init: str) -> str:
     its own, or `replaces` it, so that another folder's module may be found before its own."""
     said = "reads"
     for line in pathlib.Path(init).read_text(encoding="utf-8", errors="replace").splitlines():
-        if re.search(r"extend_path\(|__path__\.(append|extend)\(|__path__ \+=|declare_namespace", line):
+        if "__path__" not in line and "declare_namespace" not in line:
+            continue
+        extends = re.match(r"\s*__path__ = ([\w.]+\.|__import__\(['\"]pkgutil['\"]\)\.)?extend_path\(__path__,", line)
+        if extends or re.match(r"\s*__path__(\.append\(|\.extend\(| \+=)|.*declare_namespace", line):
             said = "adds"
-        elif "__path__" in line and not re.search(r"iter_modules\(|walk_packages\(|in __path__|\(__path__\[0\]\)", line):
+        elif re.search(r"__path__\s*(:[^=]*)?=|__path__\.|__path__\[[^]]*\]\s*=|del ", line) \
+                or not re.search(r"iter_modules\(|walk_packages\(|in __path__|\(__path__\[0\]\)", line):
             return "replaces"
     return said
+
+
+def always_binds(init: str, name: str) -> bool:
+    """Whether a package's `__init__` binds a name by a statement that runs whenever it does: one of the module's
+    own body, by Python's parse of it, under no `if`, `try` or other block."""
+    for node in ast.parse(pathlib.Path(init).read_bytes()).body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            bound = [alias.asname or alias.name.partition(".")[0] for alias in node.names]
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bound = [node.name]
+        elif isinstance(node, ast.Assign):
+            bound = [target.id for target in node.targets if isinstance(target, ast.Name)]
+        else:
+            bound = [node.target.id] if isinstance(node, ast.AnnAssign) and node.value and isinstance(node.target, ast.Name) else []
+        if name in bound:
+            return True
+    return False
 
 
 def child_names(folders: list, suffixes: list) -> list:
@@ -2081,7 +2111,9 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             if "raised" in ran:
                 # What is not the project's is not read for what it binds.
                 holds_none = answer["found"] in ("builtin", "frozen", "stdlib") or (
-                    answer["found"] == "file" and not answer["package"] and project.source_of(answer) is None)
+                    # `*` of a plain module names the module alone: what raises is a name its `__all__` lists and it lacks.
+                    answer["found"] == "file" and not answer["package"] and row["name"] is not None
+                    and (row["name"] == "*" or project.bound(answer, row["name"], reading, (None, row["line"])) == UNKNOWN))
                 # A module that takes itself from its package, which has not bound it yet, imports no other.
                 itself = row["name"] == "*" and any(own in thing.get("names", ()) for thing in named["others"])
                 if not open_ and not holds_none and not itself:

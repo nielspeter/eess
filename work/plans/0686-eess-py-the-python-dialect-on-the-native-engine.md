@@ -1533,7 +1533,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         both. A linked file is judged as two modules. `from m import *` with no `__all__` also takes what another
         module loaded before it. A root that holds a module of an installed package's name (`tests/redis/`) answers for
         it, as Python does with that root first, and so does a script's neighbour for a script whose folder
-        `scriptDirs` does not name: only the roots are tried in other orders, never the interpreter's path. A folder of the
+        `scriptDirs` does not name, and so does the installed copy of a project whose source folder is a package itself, for
+        a file outside that folder (`src/__init__.py`, imported from `tests/`): only the roots are tried in other orders, never the interpreter's path. A folder of the
         project with an installed package's name, the package not installed, is the project's (`docker/entry.py`), as
         Python reads it there. What an installed package does with its own `__path__` is not read. A target inside an
         installed package is read for the names it holds, and one of its folders that cannot be read, or lies behind a link, is
@@ -1565,6 +1566,14 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         what is imported, whatever its path holds: eleven causes fewer in Django. `from os import path` names `os.path`. A name a plain module binds nowhere
         is an import of nothing. A target whose folder holds no Python is dead. An extension and the source beside it are one module.
 
+        **A second look by two lenses** (architecture and enforcement, the same day) blocked on two findings, both of
+        the repair itself: a name a package binds only under `try` or `TYPE_CHECKING` hid the installed submodule, and
+        a file that no order loads was asked of too few orders. Fixed with them: five ways of writing a `__path__` read
+        wrongly; a package that takes an installed one's path, against `thirdParty()` and that one's name; a source folder that is a
+        package itself (`src/__init__.py`); a plain module whose names are not read, beside a file of the project of that
+        name; `onlyImport(thirdParty())` where the project bears the name; and a decorator from any of these, whose function a
+        filter dropped without a word.
+
         **Every order of the roots, and said where not.** Up to three contested roots were all tried and a fourth
         was silently not, where the family's bounded instruments say that they ran out. What decides is now a question per name (the first part of it that is a
         module of more than one root), answered by the first root of those that hold it, so one question needs each of
@@ -1576,7 +1585,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         `os.path`; compares causes and advice too; asks the law of one file, by importlib's answers; and is red
         where too little was run. It found five faults more: an extension read as source, a name declined
         in one order and found in another, a package further up that sets its path, the folder above, and one of the
-        evaluator's own. The set `identity` has 237 rules now, 28 more verdicts are written by hand, and 356 sabotage rows
+        evaluator's own. The set `identity` has 255 rules now, 45 more verdicts are written by hand, and 365 sabotage rows
         hold it all.
 
         **For task 38, first:** what an import depends on becomes a method of `Named`, so a cycle reads the

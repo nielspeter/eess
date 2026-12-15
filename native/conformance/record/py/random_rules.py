@@ -45,11 +45,15 @@ TOPS, SUBS, MODULES = ("app", "lib", "space", "yaml"), ("core", "db"), ("db", "u
 # The folders of a project that hold packages: the first three are ordinary, the others a marker leaves out
 # or a runner makes a root of.
 FOLDERS = ("src", "libs", ".", "tests/a", "tests/b", ".gen", "env")
+# What a module may say beside `X = 1`, so that which names it binds is not read.
+ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n", "from yaml import *\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
          "def {m}() -> None: ...\n", "def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n",
          "__path__ = [__path__[0] + '/core']\n", "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
+         "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\ntry:\n    from gone import {m}\nexcept ImportError:\n    pass\n",
+         "import pathlib\n__path__.insert(0, str(pathlib.Path(__path__[0]) / 'core'))\n",
          "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n")
 
 
@@ -94,7 +98,7 @@ class Made:
         rnd = self.rnd
         # An extension or a compiled file is found and never read; a stub is neither.
         for module in rnd.sample(MODULES, rnd.choice((1, 2))):
-            self.add(f"{at}/{module}{rnd.choice(('.py', '.py', '.py', '.py', '.so', '.pyi'))}", "X = 1\n")
+            self.add(f"{at}/{module}{rnd.choice(('.py', '.py', '.py', '.py', '.so', '.pyi'))}", rnd.choice(("X = 1\n",) * 8 + ANY))
             if rnd.random() < 0.08:
                 self.add(f"{at}/{module}.so", "")
         if rnd.random() < 0.65:

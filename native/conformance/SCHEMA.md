@@ -1201,7 +1201,7 @@ its own (a definition, an assignment, an import of something else, a `*` import 
 `__getattr__`; `from . import x` in `m`'s own `__init__` binds the submodule itself), and `m` beside it where
 it does or where `m`'s source is not read. `x` that is neither bound by `m` nor a module of it is an import that resolves to
 nothing, and so is any `x` of a namespace package, which binds nothing, and one a plain module of the project
-binds nowhere; where `m` sets its own `__path__`, is not the project's or binds names that are not read, `m.x`
+binds nowhere (where what it binds is not read, a file of the project that bears the name `m.x` makes it not known); where `m` sets its own `__path__`, is not the project's or binds names that are not read, `m.x`
 may be a submodule or an attribute, and is a cause only where that decides (where `m`, but for a package of the
 standard library, sets its `__path__`, `m.x` may be anyone's, so whose it is is not known). A module Python itself
 puts under another in `sys.modules` (`from os import path`) is named as that module, `os.path`. `from m import *` names beside `m` each submodule its `__all__` lists or, with none, its
@@ -1218,9 +1218,11 @@ is installed; a file in another folder the walk leaves out and the path holds is
 An extension module built beside its source (`db.cpython-312-x86_64-linux-gnu.so`, `db.py`) is both files, and is
 read by the source. Three things make what the finders answer not known where it decides. A module found
 outside the project whose name a file of the project would have under a root nobody gave (an installed copy of
-the project itself): the finding says which file, and to give its root. A module under a package of the project
+the project itself), the root no package itself or one that holds the importing file too: the finding says which
+file, and to give its root. A module under a package of the project
 whose `__init__` replaces its `__path__`, or adds to it where a folder with no `__init__` lies between, since
-another may be found first. And a module no folder holds, under any package that sets its `__path__`. A
+another may be found first, whatever the target; a name such a package binds is what is imported only where the
+statement that binds it always runs (none under an `if` or a `try`). And a module no folder holds, under any package that sets its `__path__`. A
 namespace package is asked folder by folder: `notImport` forbids it where one is forbidden, `onlyImport`
 allows it where each is allowed, and whose it is is not known where its folders are not all one's.
 
@@ -1240,7 +1242,7 @@ What is not known is a cause, a finding nothing suppresses: a file with no facts
 an element a filter cannot judge, each a subject; an import, on its line; a read of
 `importlib.import_module`, `importlib.__import__` or `__import__`; and a target a finder or a `.pth` line may
 serve. A target whose folders hold no Python (what is left in `__pycache__` is none) is dead. A target under the standard library's name that no folder holds names a module only where Python
-itself puts one in `sys.modules` (`os.path`), by each version. A decorator names what its import gives it by
+itself puts one in `sys.modules` (`os.path`), by each version. A decorator whose module may be another than the one found is not known either. A decorator names what its import gives it by
 every name that module's file has; one imported from a module nothing holds is not known where what is
 asked for is defined by the same last name, unless the module's name settles it as an import's does.
 

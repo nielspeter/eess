@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use crate::PyVersion;
-use crate::bindings::Binds;
+use crate::bindings::{Binds, always_binds};
 use crate::facts::{Facts, Import};
 use crate::project::{self, Project, Read, from_root, normal};
 use crate::resolve::{
@@ -65,6 +65,8 @@ pub(crate) enum Thing {
         why: String,
         /// Whether `m` adds to its own `__path__`, so that the submodule may be anyone's.
         spans: bool,
+        /// The project's own files that bear the submodule's name ([`Module::rivals`]).
+        rivals: Vec<Rc<Place>>,
     },
     /// The modules of a package of which `from m import *` may take any.
     May {
@@ -105,8 +107,6 @@ pub(crate) struct Written<'a> {
 pub(crate) struct Asked {
     modules: BTreeSet<String>,
     under: BTreeSet<String>,
-    /// Whether one of them is, or may be, a module of the project.
-    pub projects: bool,
 }
 
 impl Asked {
@@ -133,7 +133,7 @@ pub(crate) struct Modules<'p> {
     /// The names something in the project's folder could be imported by, and whether all of it was read.
     stems: OnceCell<(BTreeSet<String>, bool)>,
     /// The project's files by each name they would have under a root nobody gave.
-    bearers: OnceCell<BTreeMap<String, Vec<String>>>,
+    bearers: OnceCell<BTreeMap<String, Vec<Bearer>>>,
     /// What [`Modules::settles`] answered, by the names and the first part asked of.
     settled: RefCell<BTreeMap<(Vec<String>, String), bool>>,
 }
@@ -367,7 +367,7 @@ impl<'p> Modules<'p> {
             // But for the file that imports it, for no module means itself by an import; and what bears the name
             // under a root that is given, where Python looked and took the other.
             let importing = self.place(written.file, false).file.clone();
-            module.rivals = self.bearing(name);
+            module.rivals = self.bearing(name, written.file);
             module
                 .rivals
                 .retain(|rival| rival.file != importing && !rival.names.contains(name));
@@ -396,31 +396,35 @@ impl<'p> Modules<'p> {
         module
     }
 
-    /// The project's files that would have the name `name` under a root nobody gave: a folder that is no
-    /// package itself, as a source root is not. A folder with no `__init__` is none: it holds no code that an
-    /// import of its name could mean (a `docs/redis/` beside the installed `redis`).
-    pub(crate) fn bearing(&self, name: &str) -> Vec<Rc<Place>> {
+    /// The project's files that would have the name `name`, imported in `file`, under a root nobody gave: a
+    /// folder that is no package itself, as a source root is not, or one that holds `file` too. A folder with no `__init__` is none: it holds no code that an import of its
+    /// name could mean (a `docs/redis/` beside the installed `redis`).
+    pub(crate) fn bearing(&self, name: &str, file: &Path) -> Vec<Rc<Place>> {
         let bearers = self.bearers.get_or_init(|| {
-            let mut bearers: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            let mut bearers: BTreeMap<String, Vec<Bearer>> = BTreeMap::new();
             for path in self.project.files.iter().map(|file| &file.path) {
                 for root in folders_of(path).chain([""]) {
-                    if self.root.join(root).join("__init__.py").is_file() {
-                        continue;
-                    }
                     let relative = path[root.len()..].trim_start_matches('/');
                     if let Some(name) = module_at(Path::new(relative), false, &[".py"]) {
-                        bearers.entry(name).or_default().push(path.clone());
+                        bearers.entry(name).or_default().push(Bearer {
+                            path: path.clone(),
+                            root: root.to_owned(),
+                            in_a_package: self.root.join(root).join("__init__.py").is_file(),
+                        });
                     }
                 }
             }
-            for paths in bearers.values_mut() {
-                paths.sort();
+            for named in bearers.values_mut() {
+                named.sort();
             }
             bearers
         });
-        let paths = bearers.get(name).into_iter().flatten();
-        paths
-            .map(|path| self.place(&self.root.join(path), false))
+        let importing = self.place(file, false).file.clone();
+        let of_its_own = |root: &str| importing.starts_with(self.real_root.join(root));
+        let named = bearers.get(name).into_iter().flatten();
+        named
+            .filter(|bearer| !bearer.in_a_package || of_its_own(&bearer.root))
+            .map(|bearer| self.place(&self.root.join(&bearer.path), false))
             .collect()
     }
 
@@ -492,13 +496,15 @@ impl<'p> Modules<'p> {
         let own = own.as_ref().map(|(own, root)| (own.as_str(), *root));
         let mut asked = BTreeSet::new();
         loop {
-            let Orders { orders, every } = self.resolver.orders_over(own, &asked);
-            let mut loading = self.resolver.that_load(file, orders.clone());
+            let Orders { orders, mut every } = self.resolver.orders_over(own, &asked);
+            let mut loading = self.resolver.that_load(file, orders);
             if loading.is_empty() {
                 if relative {
                     return None;
                 }
-                loading = orders;
+                // None is kept back for the file's own name, which is now asked of as any other.
+                let any = self.resolver.orders_over(None, &asked);
+                (loading, every) = (any.orders, any.every);
             }
             self.resolver.turned_on();
             let answers = loading.into_iter().map(&mut ask).collect();
@@ -590,12 +596,22 @@ impl<'p> Modules<'p> {
                     .map(|submodule| &submodule.found);
                 self.named_from(written, module, &resolution.found, name, submodule)
             }
-            // A module that is no package holds no other, so a name it does not bind is nothing's.
-            (Some(name), Found::File { path, .. })
-                if name != "*" && self.binds(written, module, path, name) == Binds::No =>
-            {
+            // A module that is no package holds no other, so a name it does not bind is nothing's; one it may not
+            // bind is another file's where the project has one of that name.
+            (Some(name), Found::File { path, .. }) if name != "*" => {
                 let full = format!("{module}.{name}");
-                (vec![self.nowhere(vec![full], import.level, order)], false)
+                let others = match self.binds(written, module, path, name) {
+                    Binds::No => vec![self.nowhere(vec![full], import.level, order)],
+                    Binds::Unknown => {
+                        let why = not_read(module, name);
+                        let perhaps = self.perhaps(written, (module, path, name), why);
+                        let rivalled =
+                            matches!(&perhaps, Thing::Perhaps { rivals, .. } if !rivals.is_empty());
+                        Vec::from_iter(rivalled.then_some(perhaps))
+                    }
+                    Binds::Yes | Binds::Itself => Vec::new(),
+                };
+                (others, false)
             }
             _ => (Vec::new(), false),
         };
@@ -661,36 +677,55 @@ impl<'p> Modules<'p> {
                 alone,
             );
         }
-        let perhaps = |why: String| Thing::Perhaps {
-            name: full.clone(),
-            owner: self.place(path, false).owner,
-            why,
-            // Python's own package (`importlib`) puts no one else's folder on its path.
-            spans: self.place(path, false).owner != Some(ModuleOrigin::Stdlib)
-                && matches!(
-                    self.resolver.path_use_at(path),
-                    Some(PathUse::Adds | PathUse::Replaces)
-                ),
-        };
         if self.resolver.assigns_path_at(path) {
-            // What the package binds is what is imported, whatever its path holds.
-            if binds() == Binds::Yes {
+            // What the package binds whenever it runs is what is imported, whatever its path holds.
+            let always = || {
+                let facts = self.facts_at(path);
+                facts.is_some_and(|facts| always_binds(path, name, &facts))
+            };
+            if binds() == Binds::Yes && always() {
                 return (Vec::new(), false);
             }
             let why = match self.resolver.find_in(&full, order) {
                 Found::Declined { reason, by } => reason.why(&full, &by),
                 _ => String::new(),
             };
-            return (vec![perhaps(why)], false);
+            return (
+                vec![self.perhaps(written, (module, path, name), why)],
+                false,
+            );
         }
         let others = match binds() {
             Binds::Yes => Vec::new(),
             Binds::No | Binds::Itself => vec![self.nowhere(vec![full], level, order)],
-            Binds::Unknown => vec![perhaps(format!(
-                "no folder holds `{full}`, and whether `{module}` binds `{name}` is not read; import it from the module that defines it"
-            ))],
+            Binds::Unknown => {
+                let why = not_read(module, name);
+                vec![self.perhaps(written, (module, path, name), why)]
+            }
         };
         (others, false)
+    }
+
+    /// The name `name` of the module `module`, whose source is at `path`, which may be one it binds or a module
+    /// of its own, for the reason `why`.
+    fn perhaps(
+        &self,
+        written: Written<'_>,
+        (module, path, name): (&str, &Path, &str),
+        why: String,
+    ) -> Thing {
+        let full = format!("{module}.{name}");
+        let owner = self.place(path, false).owner;
+        let sets = self.resolver.path_use_at(path);
+        Thing::Perhaps {
+            rivals: self.bearing(&full, written.file),
+            // Python's own package (`importlib`) puts no one else's folder on its path.
+            spans: owner != Some(ModuleOrigin::Stdlib)
+                && matches!(sets, Some(PathUse::Adds | PathUse::Replaces)),
+            name: full,
+            owner,
+            why,
+        }
     }
 
     pub(crate) fn resolve(&self, file: &Path, import: &Import, order: Order) -> ImportResolution {
@@ -732,14 +767,8 @@ impl<'p> Modules<'p> {
             asked.modules.insert(name.clone());
             asked.under.insert(format!("{name}."));
             let found = self.resolver.found_in_any(name);
-            asked.projects |= found.is_empty();
             for found in found {
                 let module = self.module(name, &found);
-                let ours = |place: &Rc<Place>| {
-                    !place.paths.is_empty()
-                        || matches!(place.owner, None | Some(ModuleOrigin::Project))
-                };
-                asked.projects |= module.places.iter().any(ours);
                 asked.modules.extend(module.names);
                 let folders = locations(&found).unwrap_or_default();
                 for folder in folders {
@@ -817,6 +846,21 @@ impl<'p> Modules<'p> {
             .get_or_init(|| project::importable_stems(&self.root, &suffixes));
         *whole && !stems.contains(first)
     }
+}
+
+/// A file of the project that would have a name under the folder `root`, which nobody gave.
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Bearer {
+    path: String,
+    root: String,
+    in_a_package: bool,
+}
+
+/// Why what `from module import name` gives is not known, where the module's source does not say.
+fn not_read(module: &str, name: &str) -> String {
+    format!(
+        "no folder holds `{module}.{name}`, and whether `{module}` binds `{name}` is not read; import it from the module that defines it"
+    )
 }
 
 /// What tells a module from another: its name, and each file it is with whether what it is is known.

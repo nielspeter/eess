@@ -396,3 +396,48 @@ fn set_in_a_function(scope: &crate::scopes::Scope, name: &str) -> bool {
         scope.symbols.iter().any(sets) || set_in_a_function(scope, name)
     })
 }
+
+/// The words a statement that holds others starts with, on whose line a binding may not run.
+const BLOCKS: [&str; 12] = [
+    "if", "elif", "else", "for", "while", "with", "try", "except", "finally", "match", "case",
+    "async",
+];
+
+/// Whether the source at `path` binds `name` by a statement that runs whenever the module does: one of the
+/// module's own body, under no `if`, `try` or other block. Where that is not plain from its lines, no.
+pub(crate) fn always_binds(path: &Path, name: &str, facts: &Facts) -> bool {
+    let source = std::fs::read(path).unwrap_or_default();
+    let source = String::from_utf8_lossy(&source);
+    let lines: Vec<&str> = source.lines().collect();
+    let in_the_body = |line: &str| {
+        let first = line
+            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .next();
+        let plain = line.starts_with(|c: char| !c.is_whitespace() && c != ')');
+        plain
+            && first.is_none_or(|first| !BLOCKS.contains(&first) || line.starts_with("async def "))
+    };
+    let at = |line: usize| {
+        lines
+            .get(line.saturating_sub(1))
+            .copied()
+            .unwrap_or_default()
+    };
+    // An import over several lines gives each name its own, under the line it starts on.
+    let imported = |line: usize| {
+        in_the_body(at(line)) || {
+            let mut above = lines.iter().take(line.saturating_sub(1)).rev();
+            let starts =
+                above.find(|line| line.starts_with(|c: char| !c.is_whitespace() && c != '#'));
+            starts.is_some_and(|line| {
+                line.starts_with("from ") && line.contains("import (") && !line.contains(')')
+            })
+        }
+    };
+    let mut imports = facts.imports.iter();
+    let mut variables = facts.variables.iter();
+    let mut defs = facts.defs.iter();
+    imports.any(|import| bound_by(import) == Some(name) && imported(import.line))
+        || variables.any(|one| one.qualname == name && one.has_value && in_the_body(at(one.line)))
+        || defs.any(|def| def.qualname == name && in_the_body(at(def.line)))
+}

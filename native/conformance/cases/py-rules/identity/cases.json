@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "4884eb9df4cd1b471a5eba37fd42d06744d2bfddbe9cdce3ec79ae50e95ab1fb",
-  "fixture": "49eef0e3c312f8744c07311277cba284da7dd511d9d84d3eaf505dce1baa0f15"
+  "rules.json": "f9a1d708de4ba86f8341d0028c79ccf7721958d02d1ea2ddb1c8331d3f535301",
+  "fixture": "d9f30c722e3b087c93860d3f6faa47888a4b4946d39a2572864c109bd6831146"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -230,6 +230,19 @@
   "an installed package that adds the project's folder to its path, only third parties allowed: lent",
   "an installed package that adds the project's folder to its path, that forbidden: its_lent",
   "an installed package that adds the project's folder to its path, only third parties allowed: its_lent",
+  "a package that sets its own path in another way, what Python finds forbidden: insert",
+  "a package that sets its own path in another way, what Python finds forbidden: listed",
+  "a package that sets its own path in another way, what Python finds forbidden: each",
+  "a package that sets its own path in another way, what Python finds forbidden: before",
+  "a package that sets its own path, third parties forbidden",
+  "a name a package that adds to its path binds, and a module an installed one holds: tried",
+  "a name a package that adds to its path binds, and a module an installed one holds: typed",
+  "a name a package that adds to its path binds, and a module an installed one holds: always",
+  "a package that takes an installed one's path, third parties forbidden",
+  "a package that takes an installed one's path, that one forbidden",
+  "decorated with what a package that takes another's path gives",
+  "a name a plain module may bind, and a file of the project bears",
+  "an installed package of the name of a folder of the project, only third parties allowed",
   "a module built beside its source, the source forbidden",
   "a module built beside its source, the source allowed",
   "a module built beside its source, a name the source does not bind",
@@ -242,6 +255,11 @@
   "decorated with what nothing gives, as an import of it is judged: infra",
   "decorated with what nothing gives, as an import of it is judged: spaced",
   "decorated with what nothing gives, as an import of it is judged: built",
+  "an installed copy of the project, whose source folder is a package too: in the package",
+  "an installed copy of the project, whose source folder is a package too: beside it",
+  "an installed copy of the project, whose source folder is a package too: outside",
+  "a file no order loads, what it asks of four roots: its own first",
+  "a file no order loads, what it asks of four roots: its own last",
   "a submodule two roots hold of a package neither has an __init__ for",
   "a name that is a folder with no Python under the first root, and a module under the other",
   "four roots, the one that may decide not the first: as given",
@@ -6343,7 +6361,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6371,7 +6389,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6386,7 +6404,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6414,7 +6432,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6441,7 +6459,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6469,7 +6487,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6484,7 +6502,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6512,7 +6530,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6539,7 +6557,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6567,7 +6585,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6576,13 +6594,26 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/moved.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "stands/src/importers/moved.py",
+       "element": "importers.moved",
+       "line": 1,
+       "message": "what `import moved.db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6610,7 +6641,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6638,7 +6669,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6665,7 +6696,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6693,7 +6724,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6702,13 +6733,26 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/from_moved.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "stands/src/importers/from_moved.py",
+       "element": "importers.from_moved",
+       "line": 1,
+       "message": "what `from moved import db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6736,7 +6780,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6751,7 +6795,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6779,7 +6823,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6807,7 +6851,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6835,7 +6879,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6850,7 +6894,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6878,7 +6922,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6906,7 +6950,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6934,7 +6978,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6962,7 +7006,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -6990,7 +7034,358 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: insert": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_insert.py' should not import files 'src/way_insert/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_insert.py",
+       "element": "importers.way_insert",
+       "line": 1,
+       "message": "what `import way_insert.db` imports is not known: the package `way_insert` sets its own `__path__`, so another file may be found as `way_insert.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: listed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_listed.py' should not import files 'src/way_listed/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_listed.py",
+       "element": "importers.way_listed",
+       "line": 1,
+       "message": "what `import way_listed.db` imports is not known: the package `way_listed` sets its own `__path__`, so another file may be found as `way_listed.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: each": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_each.py' should not import files 'src/way_each/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_each.py",
+       "element": "importers.way_each",
+       "line": 1,
+       "message": "what `import way_each.db` imports is not known: the package `way_each` sets its own `__path__`, so another file may be found as `way_each.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: before": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_before.py' should not import files 'src/way_before/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_before.py",
+       "element": "importers.way_before",
+       "line": 1,
+       "message": "what `import way_before.db` imports is not known: the package `way_before` sets its own `__path__`, so another file may be found as `way_before.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/moved.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/moved.py",
+       "element": "importers.moved",
+       "line": 1,
+       "message": "what `import moved.db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: tried": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
+       "file": "stands/src/importers/may_tried.py",
+       "element": "importers.may_tried",
+       "line": 1,
+       "message": "what `from may_tried import plugin` imports is not known: no folder holds `may_tried.plugin`, and the package `may_tried` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: typed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
+       "file": "stands/src/importers/may_typed.py",
+       "element": "importers.may_typed",
+       "line": 1,
+       "message": "what `from may_typed import plugin` imports is not known: no folder holds `may_typed.plugin`, and the package `may_typed` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: always": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that takes an installed one's path, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/lent_path.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/lent_path.py",
+       "element": "importers.lent_path",
+       "line": 1,
+       "message": "what `import lent_path.db` imports is not known: the package `lent_path` sets its own `__path__`, so another file may be found as `lent_path.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that takes an installed one's path, that one forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/lent_path.py' should not import modules named 'lender'",
+       "ruleId": null,
+       "file": "stands/src/importers/lent_path.py",
+       "element": "importers.lent_path",
+       "line": 1,
+       "message": "what `import lent_path.db` imports is not known: the package `lent_path` sets its own `__path__`, so another file may be found as `lent_path.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "decorated with what a package that takes another's path gives": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'src/marked/lent_path.py' and have decorator 'lender.db.deco' should not have type hints",
+       "ruleId": null,
+       "file": "stands/src/marked/lent_path.py",
+       "element": "marked",
+       "line": 4,
+       "message": "whether a decorator of `marked` is `lender.db.deco` is not known: `lent_path.db`, which it comes from, may be another module than the one found",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a plain module may bind, and a file of the project bears": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/guessed.py' should not import files 'libs/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/guessed.py",
+       "element": "importers.guessed",
+       "line": 1,
+       "message": "what `from guessed import db` imports is not known: no folder holds `guessed.db`, and whether `guessed` binds `db` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "an installed package of the name of a folder of the project, only third parties allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/tests.py' should only import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/tests.py",
+       "element": "importers.tests",
+       "line": 1,
+       "message": "what `from tests import helper` imports is not known: no folder holds `tests.helper`, and whether `tests` binds `helper` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
       }
      ]
     },
@@ -7017,7 +7412,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7032,7 +7427,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7060,7 +7455,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7088,7 +7483,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7103,7 +7498,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7131,7 +7526,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7159,7 +7554,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7174,7 +7569,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7202,7 +7597,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7230,7 +7625,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7258,7 +7653,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -7286,9 +7681,124 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
+    },
+    "an installed copy of the project, whose source folder is a package too: in the package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/acme/app/x.py' should not import files 'src/acme/infra/**'",
+       "ruleId": null,
+       "file": "inner/src/acme/app/x.py",
+       "element": "src.acme.app.x",
+       "line": 1,
+       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "an installed copy of the project, whose source folder is a package too: beside it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/other.py' should not import files 'src/acme/infra/**'",
+       "ruleId": null,
+       "file": "inner/src/other.py",
+       "element": "src.other",
+       "line": 1,
+       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "an installed copy of the project, whose source folder is a package too: outside": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "a file no order loads, what it asks of four roots: its own first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'r0/ow/u.py' should not import files 'r1/**'",
+       "ruleId": null,
+       "file": "script/r0/ow/u.py",
+       "element": "ow.u",
+       "line": 1,
+       "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file no order loads, what it asks of four roots: its own last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'r0/ow/u.py' should not import files 'r1/**'",
+       "ruleId": null,
+       "file": "script/r0/ow/u.py",
+       "element": "ow.u",
+       "line": 1,
+       "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a submodule two roots hold of a package neither has an __init__ for": {
      "examined": 1,
@@ -13575,7 +14085,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13603,7 +14113,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13618,7 +14128,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13646,7 +14156,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13673,7 +14183,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13701,7 +14211,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13716,7 +14226,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13744,7 +14254,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13771,7 +14281,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13799,7 +14309,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13808,13 +14318,26 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/moved.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "stands/src/importers/moved.py",
+       "element": "importers.moved",
+       "line": 1,
+       "message": "what `import moved.db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13842,7 +14365,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13870,7 +14393,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13897,7 +14420,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13925,7 +14448,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13934,13 +14457,26 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/from_moved.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "stands/src/importers/from_moved.py",
+       "element": "importers.from_moved",
+       "line": 1,
+       "message": "what `from moved import db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13968,7 +14504,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -13983,7 +14519,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14011,7 +14547,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14039,7 +14575,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14067,7 +14603,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14082,7 +14618,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14110,7 +14646,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14138,7 +14674,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14166,7 +14702,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14194,7 +14730,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14222,7 +14758,358 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: insert": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_insert.py' should not import files 'src/way_insert/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_insert.py",
+       "element": "importers.way_insert",
+       "line": 1,
+       "message": "what `import way_insert.db` imports is not known: the package `way_insert` sets its own `__path__`, so another file may be found as `way_insert.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: listed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_listed.py' should not import files 'src/way_listed/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_listed.py",
+       "element": "importers.way_listed",
+       "line": 1,
+       "message": "what `import way_listed.db` imports is not known: the package `way_listed` sets its own `__path__`, so another file may be found as `way_listed.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: each": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_each.py' should not import files 'src/way_each/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_each.py",
+       "element": "importers.way_each",
+       "line": 1,
+       "message": "what `import way_each.db` imports is not known: the package `way_each` sets its own `__path__`, so another file may be found as `way_each.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: before": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_before.py' should not import files 'src/way_before/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_before.py",
+       "element": "importers.way_before",
+       "line": 1,
+       "message": "what `import way_before.db` imports is not known: the package `way_before` sets its own `__path__`, so another file may be found as `way_before.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/moved.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/moved.py",
+       "element": "importers.moved",
+       "line": 1,
+       "message": "what `import moved.db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: tried": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
+       "file": "stands/src/importers/may_tried.py",
+       "element": "importers.may_tried",
+       "line": 1,
+       "message": "what `from may_tried import plugin` imports is not known: no folder holds `may_tried.plugin`, and the package `may_tried` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: typed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
+       "file": "stands/src/importers/may_typed.py",
+       "element": "importers.may_typed",
+       "line": 1,
+       "message": "what `from may_typed import plugin` imports is not known: no folder holds `may_typed.plugin`, and the package `may_typed` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: always": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that takes an installed one's path, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/lent_path.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/lent_path.py",
+       "element": "importers.lent_path",
+       "line": 1,
+       "message": "what `import lent_path.db` imports is not known: the package `lent_path` sets its own `__path__`, so another file may be found as `lent_path.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that takes an installed one's path, that one forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/lent_path.py' should not import modules named 'lender'",
+       "ruleId": null,
+       "file": "stands/src/importers/lent_path.py",
+       "element": "importers.lent_path",
+       "line": 1,
+       "message": "what `import lent_path.db` imports is not known: the package `lent_path` sets its own `__path__`, so another file may be found as `lent_path.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "decorated with what a package that takes another's path gives": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'src/marked/lent_path.py' and have decorator 'lender.db.deco' should not have type hints",
+       "ruleId": null,
+       "file": "stands/src/marked/lent_path.py",
+       "element": "marked",
+       "line": 4,
+       "message": "whether a decorator of `marked` is `lender.db.deco` is not known: `lent_path.db`, which it comes from, may be another module than the one found",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a plain module may bind, and a file of the project bears": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/guessed.py' should not import files 'libs/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/guessed.py",
+       "element": "importers.guessed",
+       "line": 1,
+       "message": "what `from guessed import db` imports is not known: no folder holds `guessed.db`, and whether `guessed` binds `db` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "an installed package of the name of a folder of the project, only third parties allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/tests.py' should only import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/tests.py",
+       "element": "importers.tests",
+       "line": 1,
+       "message": "what `from tests import helper` imports is not known: no folder holds `tests.helper`, and whether `tests` binds `helper` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
       }
      ]
     },
@@ -14249,7 +15136,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14264,7 +15151,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14292,7 +15179,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14320,7 +15207,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14335,7 +15222,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14363,7 +15250,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14391,7 +15278,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14406,7 +15293,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14434,7 +15321,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14462,7 +15349,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14490,7 +15377,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -14518,9 +15405,124 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
+    },
+    "an installed copy of the project, whose source folder is a package too: in the package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/acme/app/x.py' should not import files 'src/acme/infra/**'",
+       "ruleId": null,
+       "file": "inner/src/acme/app/x.py",
+       "element": "src.acme.app.x",
+       "line": 1,
+       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "an installed copy of the project, whose source folder is a package too: beside it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/other.py' should not import files 'src/acme/infra/**'",
+       "ruleId": null,
+       "file": "inner/src/other.py",
+       "element": "src.other",
+       "line": 1,
+       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "an installed copy of the project, whose source folder is a package too: outside": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "a file no order loads, what it asks of four roots: its own first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'r0/ow/u.py' should not import files 'r1/**'",
+       "ruleId": null,
+       "file": "script/r0/ow/u.py",
+       "element": "ow.u",
+       "line": 1,
+       "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file no order loads, what it asks of four roots: its own last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'r0/ow/u.py' should not import files 'r1/**'",
+       "ruleId": null,
+       "file": "script/r0/ow/u.py",
+       "element": "ow.u",
+       "line": 1,
+       "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a submodule two roots hold of a package neither has an __init__ for": {
      "examined": 1,
@@ -20817,7 +21819,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -20845,7 +21847,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -20860,7 +21862,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -20888,7 +21890,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -20915,7 +21917,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -20943,7 +21945,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -20958,7 +21960,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -20986,7 +21988,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21013,7 +22015,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21041,7 +22043,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21050,13 +22052,26 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/moved.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "stands/src/importers/moved.py",
+       "element": "importers.moved",
+       "line": 1,
+       "message": "what `import moved.db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21084,7 +22099,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21112,7 +22127,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21139,7 +22154,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21167,7 +22182,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21176,13 +22191,26 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/from_moved.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "stands/src/importers/from_moved.py",
+       "element": "importers.from_moved",
+       "line": 1,
+       "message": "what `from moved import db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21210,7 +22238,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21225,7 +22253,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21253,7 +22281,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21281,7 +22309,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21309,7 +22337,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21324,7 +22352,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21352,7 +22380,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21380,7 +22408,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21408,7 +22436,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21436,7 +22464,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21464,7 +22492,358 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: insert": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_insert.py' should not import files 'src/way_insert/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_insert.py",
+       "element": "importers.way_insert",
+       "line": 1,
+       "message": "what `import way_insert.db` imports is not known: the package `way_insert` sets its own `__path__`, so another file may be found as `way_insert.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: listed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_listed.py' should not import files 'src/way_listed/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_listed.py",
+       "element": "importers.way_listed",
+       "line": 1,
+       "message": "what `import way_listed.db` imports is not known: the package `way_listed` sets its own `__path__`, so another file may be found as `way_listed.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: each": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_each.py' should not import files 'src/way_each/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_each.py",
+       "element": "importers.way_each",
+       "line": 1,
+       "message": "what `import way_each.db` imports is not known: the package `way_each` sets its own `__path__`, so another file may be found as `way_each.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: before": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_before.py' should not import files 'src/way_before/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_before.py",
+       "element": "importers.way_before",
+       "line": 1,
+       "message": "what `import way_before.db` imports is not known: the package `way_before` sets its own `__path__`, so another file may be found as `way_before.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/moved.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/moved.py",
+       "element": "importers.moved",
+       "line": 1,
+       "message": "what `import moved.db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: tried": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
+       "file": "stands/src/importers/may_tried.py",
+       "element": "importers.may_tried",
+       "line": 1,
+       "message": "what `from may_tried import plugin` imports is not known: no folder holds `may_tried.plugin`, and the package `may_tried` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: typed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
+       "file": "stands/src/importers/may_typed.py",
+       "element": "importers.may_typed",
+       "line": 1,
+       "message": "what `from may_typed import plugin` imports is not known: no folder holds `may_typed.plugin`, and the package `may_typed` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: always": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that takes an installed one's path, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/lent_path.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/lent_path.py",
+       "element": "importers.lent_path",
+       "line": 1,
+       "message": "what `import lent_path.db` imports is not known: the package `lent_path` sets its own `__path__`, so another file may be found as `lent_path.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that takes an installed one's path, that one forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/lent_path.py' should not import modules named 'lender'",
+       "ruleId": null,
+       "file": "stands/src/importers/lent_path.py",
+       "element": "importers.lent_path",
+       "line": 1,
+       "message": "what `import lent_path.db` imports is not known: the package `lent_path` sets its own `__path__`, so another file may be found as `lent_path.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "decorated with what a package that takes another's path gives": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'src/marked/lent_path.py' and have decorator 'lender.db.deco' should not have type hints",
+       "ruleId": null,
+       "file": "stands/src/marked/lent_path.py",
+       "element": "marked",
+       "line": 4,
+       "message": "whether a decorator of `marked` is `lender.db.deco` is not known: `lent_path.db`, which it comes from, may be another module than the one found",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a plain module may bind, and a file of the project bears": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/guessed.py' should not import files 'libs/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/guessed.py",
+       "element": "importers.guessed",
+       "line": 1,
+       "message": "what `from guessed import db` imports is not known: no folder holds `guessed.db`, and whether `guessed` binds `db` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "an installed package of the name of a folder of the project, only third parties allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/tests.py' should only import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/tests.py",
+       "element": "importers.tests",
+       "line": 1,
+       "message": "what `from tests import helper` imports is not known: no folder holds `tests.helper`, and whether `tests` binds `helper` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
       }
      ]
     },
@@ -21491,7 +22870,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21506,7 +22885,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21534,7 +22913,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21562,7 +22941,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21577,7 +22956,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21605,7 +22984,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21633,7 +23012,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21648,7 +23027,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21676,7 +23055,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21704,7 +23083,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21732,7 +23111,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -21760,9 +23139,124 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
+    },
+    "an installed copy of the project, whose source folder is a package too: in the package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/acme/app/x.py' should not import files 'src/acme/infra/**'",
+       "ruleId": null,
+       "file": "inner/src/acme/app/x.py",
+       "element": "src.acme.app.x",
+       "line": 1,
+       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "an installed copy of the project, whose source folder is a package too: beside it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/other.py' should not import files 'src/acme/infra/**'",
+       "ruleId": null,
+       "file": "inner/src/other.py",
+       "element": "src.other",
+       "line": 1,
+       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "an installed copy of the project, whose source folder is a package too: outside": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "a file no order loads, what it asks of four roots: its own first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'r0/ow/u.py' should not import files 'r1/**'",
+       "ruleId": null,
+       "file": "script/r0/ow/u.py",
+       "element": "ow.u",
+       "line": 1,
+       "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file no order loads, what it asks of four roots: its own last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'r0/ow/u.py' should not import files 'r1/**'",
+       "ruleId": null,
+       "file": "script/r0/ow/u.py",
+       "element": "ow.u",
+       "line": 1,
+       "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a submodule two roots hold of a package neither has an __init__ for": {
      "examined": 1,
@@ -28051,7 +29545,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28079,7 +29573,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28094,7 +29588,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28122,7 +29616,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28149,7 +29643,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28177,7 +29671,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28192,7 +29686,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28220,7 +29714,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28247,7 +29741,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28275,7 +29769,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28284,13 +29778,26 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/moved.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "stands/src/importers/moved.py",
+       "element": "importers.moved",
+       "line": 1,
+       "message": "what `import moved.db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28318,7 +29825,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28346,7 +29853,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28373,7 +29880,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28401,7 +29908,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28410,13 +29917,26 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/from_moved.py' should not import modules named 'json'",
+       "ruleId": null,
+       "file": "stands/src/importers/from_moved.py",
+       "element": "importers.from_moved",
+       "line": 1,
+       "message": "what `from moved import db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28444,7 +29964,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28459,7 +29979,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28487,7 +30007,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28515,7 +30035,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28543,7 +30063,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28558,7 +30078,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28586,7 +30106,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28614,7 +30134,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28642,7 +30162,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28670,7 +30190,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28698,7 +30218,358 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: insert": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_insert.py' should not import files 'src/way_insert/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_insert.py",
+       "element": "importers.way_insert",
+       "line": 1,
+       "message": "what `import way_insert.db` imports is not known: the package `way_insert` sets its own `__path__`, so another file may be found as `way_insert.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: listed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_listed.py' should not import files 'src/way_listed/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_listed.py",
+       "element": "importers.way_listed",
+       "line": 1,
+       "message": "what `import way_listed.db` imports is not known: the package `way_listed` sets its own `__path__`, so another file may be found as `way_listed.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: each": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_each.py' should not import files 'src/way_each/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_each.py",
+       "element": "importers.way_each",
+       "line": 1,
+       "message": "what `import way_each.db` imports is not known: the package `way_each` sets its own `__path__`, so another file may be found as `way_each.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path in another way, what Python finds forbidden: before": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/way_before.py' should not import files 'src/way_before/v2/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/way_before.py",
+       "element": "importers.way_before",
+       "line": 1,
+       "message": "what `import way_before.db` imports is not known: the package `way_before` sets its own `__path__`, so another file may be found as `way_before.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that sets its own path, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/moved.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/moved.py",
+       "element": "importers.moved",
+       "line": 1,
+       "message": "what `import moved.db` imports is not known: the package `moved` sets its own `__path__`, so another file may be found as `moved.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: tried": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_tried.py' should not import modules named 'may_tried.plugin'",
+       "ruleId": null,
+       "file": "stands/src/importers/may_tried.py",
+       "element": "importers.may_tried",
+       "line": 1,
+       "message": "what `from may_tried import plugin` imports is not known: no folder holds `may_tried.plugin`, and the package `may_tried` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: typed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/may_typed.py' should not import modules named 'may_typed.plugin'",
+       "ruleId": null,
+       "file": "stands/src/importers/may_typed.py",
+       "element": "importers.may_typed",
+       "line": 1,
+       "message": "what `from may_typed import plugin` imports is not known: no folder holds `may_typed.plugin`, and the package `may_typed` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a package that adds to its path binds, and a module an installed one holds: always": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that takes an installed one's path, third parties forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/lent_path.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/lent_path.py",
+       "element": "importers.lent_path",
+       "line": 1,
+       "message": "what `import lent_path.db` imports is not known: the package `lent_path` sets its own `__path__`, so another file may be found as `lent_path.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a package that takes an installed one's path, that one forbidden": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/lent_path.py' should not import modules named 'lender'",
+       "ruleId": null,
+       "file": "stands/src/importers/lent_path.py",
+       "element": "importers.lent_path",
+       "line": 1,
+       "message": "what `import lent_path.db` imports is not known: the package `lent_path` sets its own `__path__`, so another file may be found as `lent_path.db` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "decorated with what a package that takes another's path gives": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'src/marked/lent_path.py' and have decorator 'lender.db.deco' should not have type hints",
+       "ruleId": null,
+       "file": "stands/src/marked/lent_path.py",
+       "element": "marked",
+       "line": 4,
+       "message": "whether a decorator of `marked` is `lender.db.deco` is not known: `lent_path.db`, which it comes from, may be another module than the one found",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "a name a plain module may bind, and a file of the project bears": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/guessed.py' should not import files 'libs/**'",
+       "ruleId": null,
+       "file": "stands/src/importers/guessed.py",
+       "element": "importers.guessed",
+       "line": 1,
+       "message": "what `from guessed import db` imports is not known: no folder holds `guessed.db`, and whether `guessed` binds `db` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
+      }
+     ]
+    },
+    "an installed package of the name of a folder of the project, only third parties allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/tests.py' should only import third-party modules",
+       "ruleId": null,
+       "file": "stands/src/importers/tests.py",
+       "element": "importers.tests",
+       "line": 1,
+       "message": "what `from tests import helper` imports is not known: no folder holds `tests.helper`, and whether `tests` binds `helper` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 19
       }
      ]
     },
@@ -28725,7 +30596,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28740,7 +30611,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28768,7 +30639,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28796,7 +30667,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28811,7 +30682,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28839,7 +30710,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28867,7 +30738,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28882,7 +30753,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28910,7 +30781,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28938,7 +30809,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28966,7 +30837,7 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
     },
@@ -28994,9 +30865,124 @@
       {
        "path": "site",
        "reason": "a venv: it holds pyvenv.cfg",
-       "files": 11
+       "files": 19
       }
      ]
+    },
+    "an installed copy of the project, whose source folder is a package too: in the package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/acme/app/x.py' should not import files 'src/acme/infra/**'",
+       "ruleId": null,
+       "file": "inner/src/acme/app/x.py",
+       "element": "src.acme.app.x",
+       "line": 1,
+       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "an installed copy of the project, whose source folder is a package too: beside it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/other.py' should not import files 'src/acme/infra/**'",
+       "ruleId": null,
+       "file": "inner/src/other.py",
+       "element": "src.other",
+       "line": 1,
+       "message": "what `from acme.infra import db` imports is not known: `acme.infra.db` is found outside the project, and the project's `inner/src/acme/infra/db.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "an installed copy of the project, whose source folder is a package too: outside": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "site",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 4
+      }
+     ]
+    },
+    "a file no order loads, what it asks of four roots: its own first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'r0/ow/u.py' should not import files 'r1/**'",
+       "ruleId": null,
+       "file": "script/r0/ow/u.py",
+       "element": "ow.u",
+       "line": 1,
+       "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file no order loads, what it asks of four roots: its own last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'r0/ow/u.py' should not import files 'r1/**'",
+       "ruleId": null,
+       "file": "script/r0/ow/u.py",
+       "element": "ow.u",
+       "line": 1,
+       "message": "what `from ow import X` imports is not known: it is `script/r0/ow.py` or `script/r1/ow/__init__.py` or `script/r2/ow/__init__.py` or `script/r3/ow/__init__.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a submodule two roots hold of a package neither has an __init__ for": {
      "examined": 1,
