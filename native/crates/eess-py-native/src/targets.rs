@@ -1,6 +1,7 @@
 //! What an import condition forbids or allows (plan 0686, task 36; spike 0695 points 7 and 11): the
 //! made values `files(…)`, `modulesNamed(…)`, `stdlib()` and `thirdParty()`, read off the plan.
 use eess_kernel::glob::Glob;
+use serde::Serialize;
 use serde_json::Value;
 
 use crate::resolve::is_dotted;
@@ -16,62 +17,106 @@ pub enum Target {
     ThirdParty,
 }
 
-/// The four factories, as a refusal names them.
-pub const FACTORIES: &str = "files(), modulesNamed(), stdlib() or thirdParty()";
+/// What a made value takes, as the plan writes it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ValueArgs {
+    /// Nothing.
+    None,
+    /// One or more globs of files, each matched against a path from the project's root; none negated.
+    Globs,
+    /// One or more modules' dotted names, each with every module under it.
+    ModuleNames,
+}
+
+/// One of eess-py's made values: its name as the plan writes it and what it takes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct ValueDef {
+    pub name: &'static str,
+    pub args: ValueArgs,
+}
+
+/// The made values an import condition takes: the one statement of them, which the reader reads them by
+/// and `steps.json` writes out for the generated builders (ADR-027 clause 2).
+pub const VALUES: &[ValueDef] = &[
+    ValueDef {
+        name: "files",
+        args: ValueArgs::Globs,
+    },
+    ValueDef {
+        name: "modulesNamed",
+        args: ValueArgs::ModuleNames,
+    },
+    ValueDef {
+        name: "stdlib",
+        args: ValueArgs::None,
+    },
+    ValueDef {
+        name: "thirdParty",
+        args: ValueArgs::None,
+    },
+];
+
+/// The factories `admitted` names, as a refusal lists them.
+pub(crate) fn factories(admitted: &[&str]) -> String {
+    let calls: Vec<String> = admitted.iter().map(|name| format!("{name}()")).collect();
+    match calls.split_last() {
+        Some((last, [])) => last.clone(),
+        Some((last, rest)) => format!("{} or {last}", rest.join(", ")),
+        None => "no made value".to_owned(),
+    }
+}
 
 impl Target {
-    /// The target one made value writes, or why it is refused.
-    pub fn read(value: &Value) -> Result<Target, String> {
+    /// The target one made value writes, where it is one of `admitted`, or why it is refused.
+    pub fn read(value: &Value, admitted: &[&str]) -> Result<Target, String> {
+        let none_of = |what: String| format!("{what} is none of {}", factories(admitted));
         let step = match value["chain"].as_array().map(Vec::as_slice) {
             Some([step]) => step,
-            _ => return Err(format!("{value} is none of {FACTORIES}")),
+            _ => return Err(none_of(value.to_string())),
         };
         let name = step["name"].as_str().unwrap_or_default();
+        let def = VALUES
+            .iter()
+            .find(|def| def.name == name && admitted.contains(&name))
+            .ok_or_else(|| none_of(format!("`{name}()`")))?;
         let args = step["args"]
             .as_array()
             .map(Vec::as_slice)
             .unwrap_or_default();
-        let texts = || {
-            args.iter()
-                .map(|arg| arg.as_str().map(str::to_owned))
-                .collect::<Option<Vec<_>>>()
-                .filter(|texts| !texts.is_empty())
-                .ok_or_else(|| {
-                    format!(
-                        "{name}() takes one or more texts; it was given {}",
-                        step["args"]
-                    )
-                })
-        };
-        match name {
-            "files" => {
-                let globs = texts()?;
-                for glob in &globs {
+        let texts = read_texts(def, args).ok_or_else(|| {
+            let takes = match def.args {
+                ValueArgs::None => "nothing",
+                ValueArgs::Globs | ValueArgs::ModuleNames => "one or more texts",
+            };
+            format!("{name}() takes {takes}; it was given {}", step["args"])
+        })?;
+        match def.args {
+            ValueArgs::None => {}
+            ValueArgs::Globs => {
+                for glob in &texts {
                     if glob.is_empty() || glob.starts_with('!') {
                         return Err(format!(
-                            "files() names the files its globs match, and '{glob}' names none: write the globs of the files themselves"
+                            "{name}() names the files its globs match, and '{glob}' names none: write the globs of the files themselves"
                         ));
                     }
-                    Glob::new(glob, false).map_err(|e| format!("files({glob:?}): {e}"))?;
+                    Glob::new(glob, false).map_err(|e| format!("{name}({glob:?}): {e}"))?;
                 }
-                Ok(Target::Files(globs))
             }
-            "modulesNamed" => {
-                let names = texts()?;
-                if let Some(not) = names.iter().find(|name| !is_dotted(name)) {
+            ValueArgs::ModuleNames => {
+                if let Some(not) = texts.iter().find(|name| !is_dotted(name)) {
                     return Err(format!(
-                        "modulesNamed() takes module names (`app.db`), each with every module under it; '{not}' is none"
+                        "{name}() takes module names (`app.db`), each with every module under it; '{not}' is none"
                     ));
                 }
-                Ok(Target::ModulesNamed(names))
             }
-            "stdlib" | "thirdParty" if !args.is_empty() => Err(format!(
-                "{name}() takes nothing; it was given {}",
-                step["args"]
-            )),
+        }
+        match name {
+            "files" => Ok(Target::Files(texts)),
+            "modulesNamed" => Ok(Target::ModulesNamed(texts)),
             "stdlib" => Ok(Target::Stdlib),
             "thirdParty" => Ok(Target::ThirdParty),
-            _ => Err(format!("`{name}()` is none of {FACTORIES}")),
+            _ => Err(none_of(format!("`{name}()`"))),
         }
     }
 
@@ -90,6 +135,14 @@ impl Target {
     }
 }
 
+/// The texts a made value was given, one or more where it takes any and none where it takes nothing; `None`
+/// where it was given otherwise.
+fn read_texts(def: &ValueDef, args: &[Value]) -> Option<Vec<String>> {
+    let texts = args.iter().map(|arg| arg.as_str().map(str::to_owned));
+    let texts: Vec<String> = texts.collect::<Option<_>>()?;
+    (texts.is_empty() == (def.args == ValueArgs::None)).then_some(texts)
+}
+
 /// The targets of one condition, as a sentence lists them.
 pub fn described(targets: &[Target]) -> String {
     let targets: Vec<String> = targets.iter().map(Target::describe).collect();
@@ -101,8 +154,24 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    const EACH: &[&str] = &["files", "modulesNamed", "stdlib", "thirdParty"];
+
     fn read(name: &str, args: Value) -> Result<Target, String> {
-        Target::read(&json!({ "chain": [{ "name": name, "args": args }] }))
+        Target::read(&json!({ "chain": [{ "name": name, "args": args }] }), EACH)
+    }
+
+    /// A step takes the factories its table says, and the table's are all read.
+    #[test]
+    fn a_step_admits_the_factories_it_names() {
+        assert_eq!(EACH, VALUES.iter().map(|def| def.name).collect::<Vec<_>>());
+        let files = json!({ "chain": [{ "name": "files", "args": ["a.py"] }] });
+        let refused = |admitted| Target::read(&files, admitted).unwrap_err();
+        assert_eq!(refused(&["stdlib"]), "`files()` is none of stdlib()");
+        assert_eq!(
+            refused(&["stdlib", "thirdParty"]),
+            "`files()` is none of stdlib() or thirdParty()"
+        );
+        assert_eq!(refused(&[]), "`files()` is none of no made value");
     }
 
     /// Each factory is read, and anything else refused by name.
@@ -135,7 +204,7 @@ mod tests {
         }
         for not_one in [json!({}), json!({ "chain": [] }), json!("os")] {
             assert!(
-                Target::read(&not_one)
+                Target::read(&not_one, EACH)
                     .unwrap_err()
                     .contains("is none of files()")
             );

@@ -219,17 +219,17 @@
      "examined": 1908,
      "findings": 31
     },
-    "hints, public only": {
+    "hints, public functions": {
      "examined": 1361,
      "findings": 44
+    },
+    "hints, public functions, the three options": {
+     "examined": 1361,
+     "findings": 339
     },
     "hints, star args ignored": {
      "examined": 1908,
      "findings": 54
-    },
-    "hints, the four options": {
-     "examined": 1361,
-     "findings": 339
     },
     "no hints in the tests": {
      "examined": 4652,
@@ -323,17 +323,17 @@
      "examined": 1908,
      "findings": 31
     },
-    "hints, public only": {
+    "hints, public functions": {
      "examined": 1361,
      "findings": 44
+    },
+    "hints, public functions, the three options": {
+     "examined": 1361,
+     "findings": 339
     },
     "hints, star args ignored": {
      "examined": 1908,
      "findings": 54
-    },
-    "hints, the four options": {
-     "examined": 1361,
-     "findings": 339
     },
     "no hints in the tests": {
      "examined": 4652,

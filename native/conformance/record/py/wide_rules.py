@@ -73,8 +73,10 @@ RULES = {
         "hints, star args ignored": hints("pydantic/**", ignoreStarArgs=True),
         "hints, __init__'s return ignored": hints("pydantic/**", ignoreInitReturn=True),
         "hints, Any refused": hints("pydantic/**", refuseAny=True),
-        "hints, public only": hints("pydantic/**", publicOnly=True),
-        "hints, the four options": hints("pydantic/**", ignoreStarArgs=True, ignoreInitReturn=True, refuseAny=True, publicOnly=True),
+        "hints, public functions": hinted_where("pydantic/**", ("arePublic",)),
+        "hints, public functions, the three options": chain(
+            "functions", ("that",), ("resideIn", "pydantic/**"), ("arePublic",), ("should",),
+            ("haveTypeHints", {"ignoreStarArgs": True, "ignoreInitReturn": True, "refuseAny": True})),
         # Task 36 and 37's, the shapes of the plan's rules 2, 3 and 7: what each package imports.
         "the package imports no test": imports("pydantic/**", "notImport", made("files", "tests/**")),
         "pydantic-core has one reader": imports("pydantic/**", "notImport", made("modulesNamed", "pydantic_core"),

@@ -14,7 +14,7 @@ use eess_kernel::terminal::TerminalRule;
 
 use crate::project::{self, ProjectCall};
 use crate::resolve::is_dotted;
-use crate::targets::{self, FACTORIES, Target};
+use crate::targets::{self, Target, factories};
 
 /// The subjects, as a plan names them, with the task of plan 0686 that judges each (`None`: judged).
 pub const SUBJECTS: &[(&str, Option<u32>)] = &[
@@ -47,12 +47,24 @@ pub enum Args {
     None,
     /// One glob, matched against a path from the project's root (`!` negates it).
     Glob,
-    /// One or more names, as texts (`notCall('os.getenv')`, `expectMissing('x')`).
-    Names,
-    /// One or more made values: `files(…)`, `modulesNamed(…)`, `stdlib()`, `thirdParty()`.
-    MadeValues,
+    /// One or more dotted names, as texts, of what the kind says.
+    Names(NameKind),
+    /// One or more made values, each one of these factories
+    /// ([`crate::targets::VALUES`]).
+    MadeValues(&'static [&'static str]),
     /// At most one options object, each key one of these and absent when not given.
     Options(&'static [OptionDef]),
+}
+
+/// What a step's dotted name names, and so what it must resolve to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum NameKind {
+    /// What a module defines, or a builtin (`functools.cache`, `os.environ`, `property`), by any name its
+    /// module has. Whether one names anything is not said yet: task 39's, for every such step.
+    Definition,
+    /// A module a `modulesNamed()` of the same rule names, and which no environment holds.
+    MissingModule,
 }
 
 /// One option of a step, as the plan writes it: its key and what it takes.
@@ -70,7 +82,35 @@ pub enum OptionKind {
     Flag,
     /// One of these texts.
     OneOf(&'static [&'static str]),
+    /// A folder, as a text.
+    Folder,
+    /// A list of folders.
+    Folders,
+    /// A list of globs, each matched against a path from the project's root.
+    Globs,
 }
+
+/// `project()`'s options, the one made value a subject takes: read by [`project::project_call`].
+pub const PROJECT_OPTIONS: &[OptionDef] = &[
+    // The folder the rules read, from the working directory; the working directory itself when absent.
+    OptionDef {
+        name: "root",
+        takes: OptionKind::Folder,
+    },
+    // The folders scripts are run from, from the root, each a source root (ADR-026 clause 2).
+    OptionDef {
+        name: "scriptDirs",
+        takes: OptionKind::Folders,
+    },
+    // The files left out.
+    OptionDef {
+        name: "ignore",
+        takes: OptionKind::Globs,
+    },
+];
+
+/// The made values an import condition takes.
+const IMPORTED: &[&str] = &["files", "modulesNamed", "stdlib", "thirdParty"];
 
 /// `haveTypeHints()`'s options (plan 0686, task 34), each a way a project reads "hinted" otherwise
 /// than the strict reading, which asks every parameter but the receiver, and the return, for an
@@ -89,11 +129,6 @@ const HINT_OPTIONS: &[OptionDef] = &[
     // An annotation that is exactly `Any` is no hint.
     OptionDef {
         name: "refuseAny",
-        takes: OptionKind::Flag,
-    },
-    // Only a public function is judged: one no name of whose path starts with one underscore.
-    OptionDef {
-        name: "publicOnly",
         takes: OptionKind::Flag,
     },
 ];
@@ -172,7 +207,7 @@ pub const STEPS: &[StepDef] = &[
         name: "haveDecorator",
         kind: Kind::Filter,
         subjects: &["functions"],
-        args: Args::Names,
+        args: Args::Names(NameKind::Definition),
         pending: &[],
     },
     StepDef {
@@ -214,14 +249,14 @@ pub const STEPS: &[StepDef] = &[
         name: "notImport",
         kind: Kind::Condition,
         subjects: &["modules"],
-        args: Args::MadeValues,
+        args: Args::MadeValues(IMPORTED),
         pending: &[],
     },
     StepDef {
         name: "onlyImport",
         kind: Kind::Condition,
         subjects: &["modules"],
-        args: Args::MadeValues,
+        args: Args::MadeValues(IMPORTED),
         pending: &[],
     },
     StepDef {
@@ -238,14 +273,14 @@ pub const STEPS: &[StepDef] = &[
         name: "notCall",
         kind: Kind::Condition,
         subjects: &["calls"],
-        args: Args::Names,
+        args: Args::Names(NameKind::Definition),
         pending: &[("calls", 39)],
     },
     StepDef {
         name: "notRead",
         kind: Kind::Condition,
         subjects: &["references"],
-        args: Args::Names,
+        args: Args::Names(NameKind::Definition),
         pending: &[("references", 39)],
     },
     StepDef {
@@ -266,7 +301,7 @@ pub const STEPS: &[StepDef] = &[
         name: "expectMissing",
         kind: Kind::Declaration,
         subjects: &["modules"],
-        args: Args::Names,
+        args: Args::Names(NameKind::MissingModule),
         pending: &[],
     },
 ];
@@ -363,7 +398,7 @@ fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> 
             "{name}() takes one glob, a text; it was given {}",
             given()
         )),
-        (Args::Names, [_, ..]) => args
+        (Args::Names(_), [_, ..]) => args
             .iter()
             .map(|a| {
                 a.as_str()
@@ -376,14 +411,18 @@ fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> 
             .map_err(|not| {
                 format!("{name}() takes dotted names (`os.environ`), as texts; {not} is none")
             }),
-        (Args::Names, []) => Err(format!("{name}() takes at least one name")),
-        (Args::MadeValues, [_, ..]) => args
-            .iter()
-            .map(Target::read)
-            .collect::<Result<Vec<_>, _>>()
-            .map(PyArgs::Targets)
-            .map_err(|why| format!("{name}() takes one or more of {FACTORIES}: {why}")),
-        (Args::MadeValues, []) => Err(format!("{name}() takes one or more of {FACTORIES}")),
+        (Args::Names(_), []) => Err(format!("{name}() takes at least one name")),
+        (Args::MadeValues(admitted), args) => {
+            let takes = || format!("{name}() takes one or more of {}", factories(admitted));
+            if args.is_empty() {
+                return Err(takes());
+            }
+            args.iter()
+                .map(|arg| Target::read(arg, admitted))
+                .collect::<Result<Vec<_>, _>>()
+                .map(PyArgs::Targets)
+                .map_err(|why| format!("{}: {why}", takes()))
+        }
         (Args::Options(_), []) => Ok(PyArgs::Options(Vec::new())),
         (Args::Options(defs), [Value::Object(given)]) => {
             read_options(name, defs, given).map(PyArgs::Options)
@@ -427,6 +466,12 @@ fn read_options(
             (OptionKind::Flag, Some(other)) => {
                 return Err(format!(
                     "{step}()'s option `{}` is {other}, not true or false",
+                    def.name
+                ));
+            }
+            (OptionKind::Folder | OptionKind::Folders | OptionKind::Globs, Some(_)) => {
+                return Err(format!(
+                    "{step}()'s option `{}` is project()'s to take",
                     def.name
                 ));
             }
@@ -689,6 +734,7 @@ pub fn describe_answer(plan: &Value) -> Value {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use crate::targets::VALUES;
     use serde_json::json;
 
     pub(crate) fn chain(subject: &str, steps: Value) -> Vec<Value> {
@@ -805,8 +851,8 @@ pub(crate) mod tests {
     }
 
     /// The table of which subject reads which step, and what each takes, is written out as data
-    /// (spike 0695, point 5): `subjects` and `steps` are eess-py's API, which task 81's description
-    /// must equal; `progress` is the build's, which it does not. A change to the table is a change to
+    /// (spike 0695, point 5): `subjects`, `steps`, `project` and `values` are eess-py's API, which task 81's
+    /// description must equal; `progress` is the build's, which it does not. A change to the table is a change to
     /// this file.
     #[test]
     fn the_step_table_is_the_committed_one() {
@@ -815,6 +861,9 @@ pub(crate) mod tests {
             "steps": STEPS.iter().map(|d| json!({
                 "name": d.name, "kind": d.kind, "subjects": d.subjects, "args": d.args,
             })).collect::<Vec<_>>(),
+            // The one a subject takes, then those a condition does.
+            "project": { "name": "project", "args": Args::Options(PROJECT_OPTIONS) },
+            "values": VALUES,
             "progress": {
                 "subjects": SUBJECTS.iter().map(|(s, task)| json!({ "name": s, "task": task })).collect::<Vec<_>>(),
                 "steps": STEPS.iter().filter(|d| !d.pending.is_empty()).map(|d| json!({
@@ -843,6 +892,17 @@ pub(crate) mod tests {
                 );
             }
         }
+        // A step admits only made values there are, and each is admitted by some step.
+        let admitted: std::collections::BTreeSet<&str> = STEPS
+            .iter()
+            .filter_map(|def| match def.args {
+                Args::MadeValues(admitted) => Some(admitted),
+                _ => None,
+            })
+            .flatten()
+            .copied()
+            .collect();
+        assert_eq!(admitted, VALUES.iter().map(|def| def.name).collect());
         // `ALL`, which a step every subject reads names, is the subjects' list.
         assert_eq!(ALL, SUBJECTS.iter().map(|(s, _)| *s).collect::<Vec<_>>());
     }
@@ -860,12 +920,12 @@ pub(crate) mod tests {
                 .contains("takes nothing")
         );
         assert!(
-            read_args("notCall", Args::Names, &[])
+            read_args("notCall", Args::Names(NameKind::Definition), &[])
                 .unwrap_err()
                 .contains("at least one name")
         );
         assert!(
-            read_args("notCall", Args::Names, &[json!(1)])
+            read_args("notCall", Args::Names(NameKind::Definition), &[json!(1)])
                 .unwrap_err()
                 .contains("1 is none")
         );
@@ -873,7 +933,7 @@ pub(crate) mod tests {
             assert!(
                 read_args(
                     "notCall",
-                    Args::Names,
+                    Args::Names(NameKind::Definition),
                     &[json!("os.getenv"), json!(not_a_name)]
                 )
                 .unwrap_err()
@@ -885,7 +945,7 @@ pub(crate) mod tests {
         assert_eq!(
             read_args(
                 "notImport",
-                Args::MadeValues,
+                Args::MadeValues(IMPORTED),
                 &[made("stdlib", json!([])), made("files", json!(["a.py"]))]
             ),
             Ok(PyArgs::Targets(vec![
@@ -899,7 +959,7 @@ pub(crate) mod tests {
             vec![made("stdlib", json!([])), json!({})],
         ] {
             assert!(
-                read_args("notImport", Args::MadeValues, &not_made)
+                read_args("notImport", Args::MadeValues(IMPORTED), &not_made)
                     .unwrap_err()
                     .contains("notImport() takes one or more of files(), modulesNamed()")
             );
@@ -914,11 +974,11 @@ pub(crate) mod tests {
             read_args(
                 "haveTypeHints",
                 options,
-                &[json!({ "publicOnly": true, "refuseAny": false, "ignoreStarArgs": true })]
+                &[json!({ "ignoreInitReturn": true, "refuseAny": false, "ignoreStarArgs": true })]
             ),
             Ok(PyArgs::Options(vec![
                 ("ignoreStarArgs", json!(true)),
-                ("publicOnly", json!(true))
+                ("ignoreInitReturn", json!(true))
             ]))
         );
         let refused = |takes, given: Value| read_args("step", takes, &[given]).unwrap_err();
@@ -929,11 +989,11 @@ pub(crate) mod tests {
         );
         assert_eq!(
             refused(options, json!({ "public": true })),
-            "step() has no option `public`: it reads ignoreStarArgs, ignoreInitReturn, refuseAny, publicOnly"
+            "step() has no option `public`: it reads ignoreStarArgs, ignoreInitReturn, refuseAny"
         );
         for not_a_flag in [json!(null), json!("yes"), json!(1)] {
             assert!(
-                refused(options, json!({ "publicOnly": not_a_flag })).contains("not true or false")
+                refused(options, json!({ "refuseAny": not_a_flag })).contains("not true or false")
             );
         }
         let one_of = Args::Options(&[OptionDef {
@@ -974,14 +1034,14 @@ pub(crate) mod tests {
                 step("should", json!([])),
                 step(
                     "haveTypeHints",
-                    json!([{ "publicOnly": true, "ignoreStarArgs": true }])
+                    json!([{ "refuseAny": true, "ignoreStarArgs": true }])
                 )
             ]),
         ))
         .unwrap();
         assert_eq!(
             rule.description(),
-            "functions should have type hints (ignore star args, public only)"
+            "functions should have type hints (ignore star args, refuse any)"
         );
         // A condition's targets are in its sentence, and a declaration is not.
         let rule = read(&chain(

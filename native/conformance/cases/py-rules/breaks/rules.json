@@ -1887,7 +1887,7 @@
    }
   },
   {
-   "name": "a public function under public only",
+   "name": "a public function beside a private one",
    "plan": {
     "chain": [
      {
@@ -1918,16 +1918,16 @@
       ]
      },
      {
+      "name": "arePublic",
+      "args": []
+     },
+     {
       "name": "should",
       "args": []
      },
      {
       "name": "haveTypeHints",
-      "args": [
-       {
-        "publicOnly": true
-       }
-      ]
+      "args": []
      }
     ]
    },
@@ -1951,7 +1951,7 @@
    }
   },
   {
-   "name": "private functions alone under public only",
+   "name": "public functions, where all are private",
    "plan": {
     "chain": [
      {
@@ -1982,16 +1982,16 @@
       ]
      },
      {
+      "name": "arePublic",
+      "args": []
+     },
+     {
       "name": "should",
       "args": []
      },
      {
       "name": "haveTypeHints",
-      "args": [
-       {
-        "publicOnly": true
-       }
-      ]
+      "args": []
      }
     ]
    },

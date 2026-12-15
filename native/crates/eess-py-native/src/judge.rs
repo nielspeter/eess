@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use crate::PyVersion;
 use crate::facts::{Def, DefKind, Facts, Variable};
 use crate::globs::{self, DeadGlob};
-use crate::hints::{self, Hinted};
+use crate::hints;
 use crate::imports::{Fault, Modules};
 use crate::names::{self, Names};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
@@ -283,18 +283,18 @@ impl PyRule {
         violation
     }
 
-    /// What `condition` says of `element`; `None` where it does not judge it.
+    /// What `condition` says of `element`.
     fn evaluate(
         &self,
         condition: &PyStep,
         element: &Element<'_>,
         modules: &Modules<'_>,
-    ) -> Result<Option<Judged>, String> {
+    ) -> Result<Judged, String> {
         match (element.what, &condition.args) {
             (What::Function(def, facts), _) => self.evaluate_hints(condition, element, def, facts),
-            (What::Module(facts), PyArgs::Targets(targets)) => self
-                .evaluate_imports(condition, element, targets, facts, modules)
-                .map(Some),
+            (What::Module(facts), PyArgs::Targets(targets)) => {
+                self.evaluate_imports(condition, element, targets, facts, modules)
+            }
             _ => Err(format!("{}() is judged on no such element", condition.name)),
         }
     }
@@ -305,27 +305,21 @@ impl PyRule {
         element: &Element<'_>,
         def: &Def,
         facts: &Facts,
-    ) -> Result<Option<Judged>, String> {
-        let (message, fix) = match condition.name {
-            "haveTypeHints" => match hints::hinted_by(condition, def, facts) {
-                Hinted::NotJudged => return Ok(None),
-                Hinted::Yes => return Ok(Some(Judged::default())),
-                Hinted::No(message) => (
-                    message,
-                    "Annotate each place named with its type; a function that returns nothing returns `None`.",
-                ),
-            },
-            "notHaveTypeHints" => match hints::hinted(def) {
-                Some(message) => (message, "Remove the annotations named."),
-                None => return Ok(Some(Judged::default())),
-            },
+    ) -> Result<Judged, String> {
+        let (found, fix) = match condition.name {
+            "haveTypeHints" => (
+                hints::not_hinted(condition, def, facts),
+                "Annotate each place named with its type; a function that returns nothing returns `None`.",
+            ),
+            "notHaveTypeHints" => (hints::hinted(def), "Remove the annotations named."),
             name => return Err(format!("{name}() is judged by no condition")),
         };
-        let found = self.found(&def.qualname, element.file, def.first_line, message, fix);
-        Ok(Some(Judged {
-            violations: vec![found],
+        let found = found
+            .map(|message| self.found(&def.qualname, element.file, def.first_line, message, fix));
+        Ok(Judged {
+            violations: found.into_iter().collect(),
             causes: Vec::new(),
-        }))
+        })
     }
 
     /// `notImport` and `onlyImport` on one module: a finding for each import, on its line (spike 0695,
@@ -499,7 +493,14 @@ impl PyRule {
             violations.push(finding);
             selected.len()
         } else {
-            self.examine(&selected, &modules, &mut violations, &mut causes)?
+            for condition in self.of_kind(Kind::Condition) {
+                for element in &selected {
+                    let said = self.evaluate(condition, element, &modules)?;
+                    violations.extend(said.violations);
+                    causes.extend(said.causes);
+                }
+            }
+            selected.len()
         };
         let subjects = self.told(&undecided, &violations);
         let evidence = Evidence {
@@ -513,30 +514,6 @@ impl PyRule {
         let elements = self.told(&causes, &violations);
         violations.extend(elements);
         Ok(CollectResult::new(violations, evidence))
-    }
-
-    /// Each condition over the selected elements: its findings and causes added, and how many elements
-    /// some condition judged (spike 0695, point 10): one every condition passes over is evidence of
-    /// nothing.
-    fn examine(
-        &self,
-        selected: &[Element<'_>],
-        modules: &Modules<'_>,
-        violations: &mut Vec<Violation>,
-        causes: &mut Vec<Undecided>,
-    ) -> Result<usize, String> {
-        let conditions: Vec<&PyStep> = self.of_kind(Kind::Condition).collect();
-        let mut judged = vec![conditions.is_empty(); selected.len()];
-        for condition in conditions {
-            for (element, judged) in selected.iter().zip(&mut judged) {
-                if let Some(said) = self.evaluate(condition, element, modules)? {
-                    *judged = true;
-                    violations.extend(said.violations);
-                    causes.extend(said.causes);
-                }
-            }
-        }
-        Ok(judged.into_iter().filter(|judged| *judged).count())
     }
 
     /// `.select()`: the elements the filters hold of, each by what a finding names it by. It hands no

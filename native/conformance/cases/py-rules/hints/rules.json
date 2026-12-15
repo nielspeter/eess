@@ -799,22 +799,22 @@
       ]
      },
      {
+      "name": "arePublic",
+      "args": []
+     },
+     {
       "name": "should",
       "args": []
      },
      {
       "name": "haveTypeHints",
-      "args": [
-       {
-        "publicOnly": true
-       }
-      ]
+      "args": []
      }
     ]
    }
   },
   {
-   "name": "the four options",
+   "name": "the three options, over public functions",
    "plan": {
     "chain": [
      {
@@ -839,6 +839,10 @@
       ]
      },
      {
+      "name": "arePublic",
+      "args": []
+     },
+     {
       "name": "should",
       "args": []
      },
@@ -848,8 +852,7 @@
        {
         "ignoreStarArgs": true,
         "ignoreInitReturn": true,
-        "refuseAny": true,
-        "publicOnly": true
+        "refuseAny": true
        }
       ]
      }
@@ -889,7 +892,7 @@
       "name": "haveTypeHints",
       "args": [
        {
-        "publicOnly": false,
+        "ignoreStarArgs": false,
         "refuseAny": false
        }
       ]
@@ -936,7 +939,7 @@
    }
   },
   {
-   "name": "public only over private functions alone",
+   "name": "public functions, where all are private",
    "plan": {
     "chain": [
      {
@@ -961,22 +964,22 @@
       ]
      },
      {
+      "name": "arePublic",
+      "args": []
+     },
+     {
       "name": "should",
       "args": []
      },
      {
       "name": "haveTypeHints",
-      "args": [
-       {
-        "publicOnly": true
-       }
-      ]
+      "args": []
      }
     ]
    }
   },
   {
-   "name": "public only over private functions alone, declared",
+   "name": "public functions, where all are private, declared",
    "plan": {
     "chain": [
      {
@@ -1001,63 +1004,19 @@
       ]
      },
      {
+      "name": "arePublic",
+      "args": []
+     },
+     {
       "name": "should",
       "args": []
      },
      {
       "name": "haveTypeHints",
-      "args": [
-       {
-        "publicOnly": true
-       }
-      ]
+      "args": []
      },
      {
       "name": "expectEmpty",
-      "args": []
-     }
-    ]
-   }
-  },
-  {
-   "name": "public only beside a condition that judges each",
-   "plan": {
-    "chain": [
-     {
-      "name": "functions",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "project",
-          "args": [
-           {}
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "resideIn",
-      "args": [
-       "app/private.py"
-      ]
-     },
-     {
-      "name": "should",
-      "args": []
-     },
-     {
-      "name": "haveTypeHints",
-      "args": [
-       {
-        "publicOnly": true
-       }
-      ]
-     },
-     {
-      "name": "notHaveTypeHints",
       "args": []
      }
     ]
@@ -1124,7 +1083,7 @@
       "name": "haveTypeHints",
       "args": [
        {
-        "publicOnly": "yes"
+        "refuseAny": "yes"
        }
       ]
      }

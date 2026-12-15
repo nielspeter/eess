@@ -68,7 +68,9 @@
       "subjects": [
         "functions"
       ],
-      "args": "names"
+      "args": {
+        "names": "definition"
+      }
     },
     {
       "name": "areClassFields",
@@ -114,10 +116,6 @@
           {
             "name": "refuseAny",
             "takes": "flag"
-          },
-          {
-            "name": "publicOnly",
-            "takes": "flag"
           }
         ]
       }
@@ -137,7 +135,14 @@
       "subjects": [
         "modules"
       ],
-      "args": "madeValues"
+      "args": {
+        "madeValues": [
+          "files",
+          "modulesNamed",
+          "stdlib",
+          "thirdParty"
+        ]
+      }
     },
     {
       "name": "onlyImport",
@@ -145,7 +150,14 @@
       "subjects": [
         "modules"
       ],
-      "args": "madeValues"
+      "args": {
+        "madeValues": [
+          "files",
+          "modulesNamed",
+          "stdlib",
+          "thirdParty"
+        ]
+      }
     },
     {
       "name": "beFreeOfCycles",
@@ -172,7 +184,9 @@
       "subjects": [
         "calls"
       ],
-      "args": "names"
+      "args": {
+        "names": "definition"
+      }
     },
     {
       "name": "notRead",
@@ -180,7 +194,9 @@
       "subjects": [
         "references"
       ],
-      "args": "names"
+      "args": {
+        "names": "definition"
+      }
     },
     {
       "name": "notBeSilent",
@@ -204,7 +220,46 @@
       "subjects": [
         "modules"
       ],
-      "args": "names"
+      "args": {
+        "names": "missingModule"
+      }
+    }
+  ],
+  "project": {
+    "name": "project",
+    "args": {
+      "options": [
+        {
+          "name": "root",
+          "takes": "folder"
+        },
+        {
+          "name": "scriptDirs",
+          "takes": "folders"
+        },
+        {
+          "name": "ignore",
+          "takes": "globs"
+        }
+      ]
+    }
+  },
+  "values": [
+    {
+      "name": "files",
+      "args": "globs"
+    },
+    {
+      "name": "modulesNamed",
+      "args": "moduleNames"
+    },
+    {
+      "name": "stdlib",
+      "args": "none"
+    },
+    {
+      "name": "thirdParty",
+      "args": "none"
     }
   ],
   "progress": {

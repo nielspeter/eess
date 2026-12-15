@@ -1,7 +1,7 @@
 //! `functions()`'s type hints (plan 0686, task 33): which places of a function a hint can be, and
 //! which of them has one. A function is hinted where every parameter but its receiver, and its
 //! return, has an annotation; a function partly hinted is neither hinted nor without hints, so each
-//! of the two conditions reports it. `haveTypeHints()`'s four options (task 34) each ask for less, or
+//! of the two conditions reports it. `haveTypeHints()`'s three options (task 34) each ask for less, or
 //! take less for a hint ([`crate::plan`]'s table says what each means).
 use crate::facts::{Def, DefKind, Facts, ImportKind, NameAt, Param, ParamKind, Reference};
 use crate::plan::PyStep;
@@ -136,21 +136,8 @@ fn is_any(annotation: &str, facts: &Facts) -> bool {
     }
 }
 
-/// What `haveTypeHints()` says of a function.
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum Hinted {
-    /// The condition does not judge it: not public, under `publicOnly`.
-    NotJudged,
-    Yes,
-    /// It is not hinted, with why.
-    No(String),
-}
-
-/// `haveTypeHints()`: whether `def` is hinted, as the step's options read that.
-pub(crate) fn hinted_by(step: &PyStep, def: &Def, facts: &Facts) -> Hinted {
-    if step.flag("publicOnly") && !is_public(&def.qualname) {
-        return Hinted::NotJudged;
-    }
+/// `haveTypeHints()`: what `def` lacks to be hinted, as the step's options read that; `None` where it is.
+pub(crate) fn not_hinted(step: &PyStep, def: &Def, facts: &Facts) -> Option<String> {
     let places = places(def);
     let is_init = def.in_class && def.name == "__init__";
     let asked: Vec<&Place<'_>> = places
@@ -178,11 +165,7 @@ pub(crate) fn hinted_by(step: &PyStep, def: &Def, facts: &Facts) -> Hinted {
     if !any.is_empty() {
         lacks.push(format!("only `Any` for {}", listed(&any)));
     }
-    if lacks.is_empty() {
-        Hinted::Yes
-    } else {
-        Hinted::No(format!("`{}` has {}", def.qualname, lacks.join(", and ")))
-    }
+    (!lacks.is_empty()).then(|| format!("`{}` has {}", def.qualname, lacks.join(", and ")))
 }
 
 /// `notHaveTypeHints()`: which hints `def` has, its receiver's among them, or `None` where it has

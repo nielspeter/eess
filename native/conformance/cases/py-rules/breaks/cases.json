@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "70889c172227b5bd420152a0c632e4c469074c61eb0c3ad8b36e0940754a2ac2",
+  "rules.json": "95898c7a62dfcd37afc3aba040030fad3794e7f54bfe4273ec779603ff0c3671",
   "fixture": "f994066d25736f611a09e5d988702402cc1a39ac2edbace1ee1e65cafa787317"
  },
  "rules": [
@@ -41,8 +41,8 @@
   "a parameter hinted Any where Any is refused",
   "a bare parameter beside star args passed over",
   "an __init__'s bare parameter, its return passed over",
-  "a public function under public only",
-  "private functions alone under public only",
+  "a public function beside a private one",
+  "public functions, where all are private",
   "a dead selector glob",
   "a dead exclusion glob",
   "a dead ignore glob",
@@ -1048,14 +1048,14 @@
      "red": true,
      "leftOut": []
     },
-    "a public function under public only": {
+    "a public function beside a private one": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
       {
-       "rule": "functions that reside in 'options/public.py' should have type hints (public only)",
+       "rule": "functions that reside in 'options/public.py' and are public should have type hints",
        "ruleId": null,
        "file": "hints/options/public.py",
        "element": "fetch",
@@ -1069,7 +1069,7 @@
      "red": true,
      "leftOut": []
     },
-    "private functions alone under public only": {
+    "public functions, where all are private": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -2382,14 +2382,14 @@
      "red": true,
      "leftOut": []
     },
-    "a public function under public only": {
+    "a public function beside a private one": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
       {
-       "rule": "functions that reside in 'options/public.py' should have type hints (public only)",
+       "rule": "functions that reside in 'options/public.py' and are public should have type hints",
        "ruleId": null,
        "file": "hints/options/public.py",
        "element": "fetch",
@@ -2403,7 +2403,7 @@
      "red": true,
      "leftOut": []
     },
-    "private functions alone under public only": {
+    "public functions, where all are private": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -3726,14 +3726,14 @@
      "red": true,
      "leftOut": []
     },
-    "a public function under public only": {
+    "a public function beside a private one": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
       {
-       "rule": "functions that reside in 'options/public.py' should have type hints (public only)",
+       "rule": "functions that reside in 'options/public.py' and are public should have type hints",
        "ruleId": null,
        "file": "hints/options/public.py",
        "element": "fetch",
@@ -3747,7 +3747,7 @@
      "red": true,
      "leftOut": []
     },
-    "private functions alone under public only": {
+    "public functions, where all are private": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -5074,14 +5074,14 @@
      "red": true,
      "leftOut": []
     },
-    "a public function under public only": {
+    "a public function beside a private one": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
      "findings": [
       {
-       "rule": "functions that reside in 'options/public.py' should have type hints (public only)",
+       "rule": "functions that reside in 'options/public.py' and are public should have type hints",
        "ruleId": null,
        "file": "hints/options/public.py",
        "element": "fetch",
@@ -5095,7 +5095,7 @@
      "red": true,
      "leftOut": []
     },
-    "private functions alone under public only": {
+    "public functions, where all are private": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,

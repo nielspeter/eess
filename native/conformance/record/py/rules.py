@@ -417,7 +417,7 @@ def target_said(kind: str, texts: list) -> str:
 
 # The options each step reads (plan 0686, task 34), in the order a rule's sentence lists them; each is
 # true or false, false being the same as leaving it out.
-OPTIONS = {"haveTypeHints": ["ignoreStarArgs", "ignoreInitReturn", "refuseAny", "publicOnly"]}
+OPTIONS = {"haveTypeHints": ["ignoreStarArgs", "ignoreInitReturn", "refuseAny"]}
 
 
 def misread_options(name: str, args: list):
@@ -524,9 +524,7 @@ def is_any(annotation: str, facts) -> bool:
 
 
 def have_type_hints(function, facts, options):
-    """What the function lacks; `None` where the condition does not judge it."""
-    if "publicOnly" in options and not is_public(function["qualname"]):
-        return None
+    """What the function lacks."""
     places, returns, receiver = hints(function, facts)
     asked = places[receiver:]
     if "ignoreStarArgs" in options:
@@ -1021,29 +1019,23 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
     said = sentence(rule)
     meant = {"because": rule["because"], "docs": rule["docs"]}
     if not asserts_nothing and conditions:
-        judged = set()
         for name, args in conditions:
-            for at, (path, read, element) in enumerate(selected):
+            for path, read, element in selected:
                 file = from_cwd(project, path)
                 if name in CONDITIONS:
-                    messages = CONDITIONS[name](element, read, given(name, args))
-                    if messages is None:
-                        continue
-                    found = [(element["qualname"], element["first_line"], message, False) for message in messages]
+                    found = [(element["qualname"], element["first_line"], message, False)
+                             for message in CONDITIONS[name](element, read, given(name, args))]
                 else:
                     own, package = module_name(root / path, at_roots)
                     targets = [(arg["chain"][0]["name"], arg["chain"][0]["args"]) for arg in args]
                     found = [(own or file, *answer) for answer in
                              imports.import_condition(name == "onlyImport", targets, str(root / path), read, own, package)]
-                # What a condition judged is what was examined: an element each of them passes over is not.
-                judged.add(at)
                 for element_name, line, message, cause in found:
                     if cause:
                         causes.append({"file": file, "element": element_name, "line": line, "message": message})
                         continue
                     findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": element_name, "line": line,
                                      "message": message, **meant, "suggestion": rule["suggestion"] or FIXES[name]})
-        examined = len(judged)
     if rule["select"]:
         return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
     findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault,

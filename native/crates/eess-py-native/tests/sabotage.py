@@ -201,7 +201,7 @@ ROWS = [
     ("hints: the return not asked for", HINTS, "            annotation: returns.as_deref(),", "            annotation: returns.as_deref().or(Some(\"\")),"),
     ("hints: a receiver's hint passed over", HINTS, "    let hinted: Vec<&Place<'_>> = places\n        .iter()", "    let hinted: Vec<&Place<'_>> = places\n        .iter()\n        .skip(1)"),
     ("hints: a class read as a function", JUDGE, "                    .filter(|def| matches!(def.kind, DefKind::Function { .. }))\n", ""),
-    ("hints: a finding on the `def`, not the first decorator", JUDGE, "def.first_line, message, fix);", "def.line, message, fix);"),
+    ("hints: a finding on the `def`, not the first decorator", JUDGE, "def.first_line, message, fix)", "def.line, message, fix)"),
     # The four options of `haveTypeHints()` (task 34).
     ("options: one the step does not read passed over", PLAN, "        .find(|key| !defs.iter().any(|d| d.name == *key))", "        .find(|_| false)"),
     ("options: any value taken for a flag", PLAN, "(OptionKind::Flag, Some(value @ Value::Bool(true)))", "(OptionKind::Flag, Some(value))"),
@@ -220,10 +220,8 @@ ROWS = [
     ("options: the module's own Any refused", HINTS, '                && !facts.defs.iter().any(|def| def.qualname == "Any")\n', ""),
     ("options: the module's own assigned Any refused", HINTS, '                && !facts.variables.iter().any(|v| v.qualname == "Any")\n', ""),
     ("options: the module's own aliased Any refused", HINTS, '                && !facts.type_aliases.iter().any(|alias| alias.name == "Any")', ""),
-    ("options: publicOnly not read", HINTS, 'step.flag("publicOnly")', "false"),
     ("options: a dunder read as private", HINTS, "(dunder || !name.starts_with('_'))", "(!dunder && !name.starts_with('_'))"),
     ("options: a nested function read as public", HINTS, '        name != "<locals>" && (', "        ("),
-    ("options: an element no condition judges counted as examined", JUDGE, "judged.into_iter().filter(|judged| *judged).count()", "judged.len()"),
     # The filters (task 35).
     ("filters: arePublic holds of every element", JUDGE, '("arePublic", _) => Box::new(Is(is_public)),', '("arePublic", _) => Box::new(Is(|_| true)),'),
     ("filters: a variable never public", JUDGE, "        What::Variable(variable) => hints::is_public(&variable.qualname),", "        What::Variable(_) => false,"),
@@ -290,8 +288,9 @@ ROWS = [
     ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
     ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
-    ("targets: a glob taken for a module's name", TARGETS, "names.iter().find(|name| !is_dotted(name))", "names.iter().find(|name| name.is_empty())"),
-    ("targets: an argument of stdlib() passed over", TARGETS, '"stdlib" | "thirdParty" if !args.is_empty() => Err', '"stdlib" | "thirdParty" if args.len() > 9 => Err'),
+    ("targets: a glob taken for a module's name", TARGETS, 'texts.iter().find(|name| !is_dotted(name))', 'texts.iter().find(|name| name.is_empty())'),
+    ('targets: an argument of stdlib() passed over', TARGETS, '(texts.is_empty() == (def.args == ValueArgs::None)).then_some(texts)', '(def.args == ValueArgs::None || !texts.is_empty()).then_some(texts)'),
+    ('targets: a factory the step does not admit taken', TARGETS, 'def.name == name && admitted.contains(&name)', 'def.name == name'),
     # What a rule cannot judge (task 37).
     ("undecided: a subject the rule cannot judge passed over", JUDGE, "        violations.extend(subjects);\n", ""),
     ("undecided: an element a condition cannot judge passed over", JUDGE, "        violations.extend(elements);\n", ""),

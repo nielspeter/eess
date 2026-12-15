@@ -11,6 +11,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::facts::Facts;
+use crate::plan::PROJECT_OPTIONS;
 use crate::resolve::Root;
 use crate::{Parse, PyVersion};
 
@@ -61,21 +62,26 @@ pub fn project_call(value: &Value) -> Result<ProjectCall, String> {
         script_dirs: Vec::new(),
         ignore: Vec::new(),
     };
+    let reads = || PROJECT_OPTIONS.iter().map(|def| def.name);
+    if let Some(other) = options.keys().find(|key| !reads().any(|name| name == *key)) {
+        let reads: Vec<&str> = reads().collect();
+        return Err(format!(
+            "the project() option `{other}` is not eess-py's: it reads {}",
+            reads.join(", ")
+        ));
+    }
     for (key, value) in options {
+        let what = format!("project({{ {key} }})");
         match key.as_str() {
             "root" => {
                 call.root = value
                     .as_str()
-                    .ok_or_else(|| format!("project({{ root }}) is {value}, not a text"))?
+                    .ok_or_else(|| format!("{what} is {value}, not a text"))?
                     .to_owned();
             }
-            "scriptDirs" => call.script_dirs = texts(value, "project({ scriptDirs })")?,
-            "ignore" => call.ignore = texts(value, "project({ ignore })")?,
-            other => {
-                return Err(format!(
-                    "the project() option `{other}` is not eess-py's: it reads root, scriptDirs and ignore"
-                ));
-            }
+            "scriptDirs" => call.script_dirs = texts(value, &what)?,
+            "ignore" => call.ignore = texts(value, &what)?,
+            _ => return Err(format!("{what} is read by nothing")),
         }
     }
     if let Some(refusal) =
@@ -610,6 +616,14 @@ mod tests {
             }
         );
         assert_eq!(call(json!({})).unwrap().root, ".");
+        // Each option of the table is read: given what none of them takes, it is refused for that.
+        for def in PROJECT_OPTIONS {
+            let refused = call(json!({ def.name: 1 })).unwrap_err();
+            assert!(
+                refused.contains(&format!("project({{ {} }}) is 1, not a", def.name)),
+                "{refused}"
+            );
+        }
         assert!(
             call(json!({ "roots": ["x"] }))
                 .unwrap_err()
