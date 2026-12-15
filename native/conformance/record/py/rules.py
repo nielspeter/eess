@@ -621,7 +621,7 @@ class Project:
         for name in texts:
             answer = self.finds[name]
             if answer["found"] in ("file", "namespace"):
-                out |= self.thing({**answer, "origin": "project"})["names"]
+                out |= self.thing(answer)["names"]
         return out
 
     def holds(self, kind: str, texts: list, thing: dict, only: bool, optional: bool) -> str:
@@ -944,7 +944,8 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
         return refused
     files, left_out, unreadable, seen = walked
     if unreadable:
-        return {"refusedFor": "task 37", "path": f"`{from_cwd(project, unreadable[0])}`"}
+        # No fixture holds one, as git stores no folder that cannot be read: the engine's own tests do.
+        raise SystemExit(f"{from_cwd(project, unreadable[0])}: a folder this evaluator cannot read, which it does not judge")
     asserting, should, misplaced, conditions = False, False, [], []
     for name, args in rule["steps"]:
         if name == "should":

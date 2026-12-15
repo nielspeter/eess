@@ -161,7 +161,8 @@ pub(crate) struct Modules<'p> {
     real_root: PathBuf,
     /// The Python files the walk kept, and each folder that holds one.
     walked: BTreeSet<&'p str>,
-    places: RefCell<BTreeMap<PathBuf, Place>>,
+    /// Where each found path lies, as the project's own or as another's.
+    places: RefCell<BTreeMap<(PathBuf, bool), Place>>,
 }
 
 impl<'p> Modules<'p> {
@@ -188,17 +189,17 @@ impl<'p> Modules<'p> {
 
     /// Where `path`, a module's file or a portion's folder, lies in the project.
     fn place_of(&self, path: &Path, origin: Option<ModuleOrigin>) -> Place {
-        if let Some(place) = self.places.borrow().get(path) {
+        let own = origin == Some(ModuleOrigin::Project);
+        let key = (path.to_path_buf(), own);
+        if let Some(place) = self.places.borrow().get(&key) {
             return place.clone();
         }
-        let place = self.placed(path, origin);
-        self.places
-            .borrow_mut()
-            .insert(path.to_path_buf(), place.clone());
+        let place = self.placed(path, own);
+        self.places.borrow_mut().insert(key, place.clone());
         place
     }
 
-    fn placed(&self, path: &Path, origin: Option<ModuleOrigin>) -> Place {
+    fn placed(&self, path: &Path, own: bool) -> Place {
         let from = |path: &Path, root: &Path| {
             path.strip_prefix(root).ok().map(|relative| {
                 let parts: Vec<String> = relative
@@ -234,7 +235,7 @@ impl<'p> Modules<'p> {
         // Not walked: what the interpreter's path holds is no file of the project, and a file of the
         // project that the walk left out is where it is written, but behind a link.
         match written {
-            Some(written) if origin == Some(ModuleOrigin::Project) => {
+            Some(written) if own => {
                 if real.as_ref() == Some(&written) {
                     Place {
                         paths: vec![written],
@@ -422,10 +423,10 @@ impl<'p> Modules<'p> {
     /// The names a `modulesNamed` name has: itself, and where it is reached through a link or under
     /// another root, the names of the files it is.
     fn names_of(&self, name: &str) -> BTreeSet<String> {
-        let found = self.resolver.find(name);
-        let origin = matches!(found, Found::File { .. } | Found::Namespace { .. })
-            .then_some(ModuleOrigin::Project);
-        self.located(name, &found, origin).1
+        let resolution = self
+            .resolver
+            .resolve_import(&self.root, 0, Some(name), None);
+        self.located(name, &resolution.found, resolution.origin).1
     }
 
     /// Whether `target` names `thing`. `every`: all a namespace package's portions must be among a
