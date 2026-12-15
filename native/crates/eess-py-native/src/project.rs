@@ -297,40 +297,57 @@ mod tests {
         );
     }
 
-    /// A folder is left out by what it holds: a package is always walked, whatever its name; a venv,
-    /// a hidden folder, `node_modules` and `__pycache__` are not.
+    /// A folder is left out by what it holds: a package is always walked, whatever else marks it; a
+    /// venv, a hidden folder, `node_modules` and `__pycache__` are not. Each package here carries a
+    /// marker that would leave it out were it not a package, so the package rule is what keeps it
+    /// (without it, or with `__init__.pyi` not read, each answer below changes).
     #[test]
     fn a_folder_is_left_out_by_its_marker_never_by_a_package_name() {
         let dir = std::env::temp_dir().join(format!("eess-py-leave-out-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        for (folder, marker) in [
-            ("build", Some("__init__.py")),
-            ("venv", Some("__init__.pyi")),
-            ("env", Some("pyvenv.cfg")),
-            (".hidden", None),
-            (".pkg", Some("__init__.py")),
-            ("dist", None),
+        for (folder, markers) in [
+            ("build", &["__init__.py", "pyvenv.cfg"][..]),
+            ("venv", &["__init__.pyi", "pyvenv.cfg"][..]),
+            ("env", &["pyvenv.cfg"][..]),
+            (".hidden", &[][..]),
+            (".pkg", &["__init__.py"][..]),
+            (".stubs", &["__init__.pyi"][..]),
+            ("node_modules", &[][..]),
+            ("dist", &[][..]),
         ] {
             std::fs::create_dir_all(dir.join(folder)).unwrap();
-            if let Some(marker) = marker {
+            for marker in markers {
                 std::fs::write(dir.join(folder).join(marker), "").unwrap();
             }
         }
         let decided = |f: &str| leave_out(&dir.join(f), f);
-        let answers = (
-            decided("build"),
-            decided("venv"),
-            decided("env"),
-            decided(".hidden"),
-            decided(".pkg"),
-            decided("dist"),
-        );
+        let answers: Vec<Option<String>> = [
+            "build",
+            "venv",
+            "env",
+            ".hidden",
+            ".pkg",
+            ".stubs",
+            "node_modules",
+            "dist",
+        ]
+        .into_iter()
+        .map(decided)
+        .collect();
         let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!(answers.0, None, "a package named build");
-        assert_eq!(answers.1, None, "a stub package named venv");
-        assert!(answers.2.unwrap().contains("pyvenv.cfg"));
-        assert!(answers.3.unwrap().contains("hidden"));
-        assert_eq!(answers.4, None, "a hidden folder that is a package");
-        assert_eq!(answers.5, None, "a folder named dist");
+        assert_eq!(
+            answers[0], None,
+            "a package named build that holds pyvenv.cfg"
+        );
+        assert_eq!(
+            answers[1], None,
+            "a stub package named venv that holds pyvenv.cfg"
+        );
+        assert!(answers[2].as_deref().unwrap().contains("pyvenv.cfg"));
+        assert!(answers[3].as_deref().unwrap().contains("hidden"));
+        assert_eq!(answers[4], None, "a hidden folder that is a package");
+        assert_eq!(answers[5], None, "a hidden folder that is a stub package");
+        assert!(answers[6].as_deref().unwrap().contains("node_modules"));
+        assert_eq!(answers[7], None, "a folder named dist");
     }
 }

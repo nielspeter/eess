@@ -481,7 +481,7 @@
    },
    "rules": {
     "no condition": {
-     "examined": 7,
+     "examined": 10,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -509,7 +509,7 @@
      ]
     },
     "no should": {
-     "examined": 7,
+     "examined": 10,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no should"
@@ -593,7 +593,7 @@
      ]
     },
     "do not reside in app": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -621,7 +621,7 @@
      ]
     },
     "a negated glob": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -796,7 +796,7 @@
      "leftOut": []
     },
     "the caller's ignore": {
-     "examined": 6,
+     "examined": 9,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -1280,7 +1280,7 @@
    },
    "rules": {
     "no condition": {
-     "examined": 7,
+     "examined": 10,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -1308,7 +1308,7 @@
      ]
     },
     "no should": {
-     "examined": 7,
+     "examined": 10,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no should"
@@ -1392,7 +1392,7 @@
      ]
     },
     "do not reside in app": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -1420,7 +1420,7 @@
      ]
     },
     "a negated glob": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -1595,7 +1595,7 @@
      "leftOut": []
     },
     "the caller's ignore": {
-     "examined": 6,
+     "examined": 9,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -2089,7 +2089,7 @@
    },
    "rules": {
     "no condition": {
-     "examined": 7,
+     "examined": 10,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -2117,7 +2117,7 @@
      ]
     },
     "no should": {
-     "examined": 7,
+     "examined": 10,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no should"
@@ -2201,7 +2201,7 @@
      ]
     },
     "do not reside in app": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -2229,7 +2229,7 @@
      ]
     },
     "a negated glob": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -2404,7 +2404,7 @@
      "leftOut": []
     },
     "the caller's ignore": {
-     "examined": 6,
+     "examined": 9,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -2902,7 +2902,7 @@
    },
    "rules": {
     "no condition": {
-     "examined": 7,
+     "examined": 10,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -2930,7 +2930,7 @@
      ]
     },
     "no should": {
-     "examined": 7,
+     "examined": 10,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no should"
@@ -3014,7 +3014,7 @@
      ]
     },
     "do not reside in app": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -3042,7 +3042,7 @@
      ]
     },
     "a negated glob": {
-     "examined": 4,
+     "examined": 7,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"
@@ -3217,7 +3217,7 @@
      "leftOut": []
     },
     "the caller's ignore": {
-     "examined": 6,
+     "examined": 9,
      "sourceEmpty": false,
      "kernel": [
       "asserts-nothing: no condition"

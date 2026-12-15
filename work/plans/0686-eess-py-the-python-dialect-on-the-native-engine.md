@@ -1087,8 +1087,9 @@ Every expected answer is recorded from Python (The proof). By kind:
         reports them as causes, and `select`, `satisfy()`, a `scriptDirs` entry no root holds and
         a Python eess-py does not read are refused. The schema gains `eess-py-rule` and
         `leftOut`. Proven: the kernel reader's reason precedence and refusals, the marked walk,
-        the leave-out decision (a package named `build`, a stub package named `venv`, a hidden
-        package kept), each refusal by name, the rule's receipt and its schema; five sabotage
+        the leave-out decision (a hidden package kept; the claim also named a package `build`
+        and a stub package `venv`, which held no marker and so could not fail: corrected after
+        the review, below), each refusal by name, the rule's receipt and its schema; five sabotage
         rows (misplaced filters ignored, `doNotResideIn` read as `resideIn`, `sourceEmpty` never
         set, a declined file judged, a package left out by name) each red, the second only after
         the test's project gained a third file outside `app/`. Here the kernel's and gherkin's
@@ -1116,6 +1117,16 @@ Every expected answer is recorded from Python (The proof). By kind:
         with the lab: these cases are the proof in their place. SCHEMA.md gains `eess-py-rules/1`;
         `tests/sabotage.py` gains four rule rows (misplaced filters ignored, hidden folders
         walked, a step pointing at the wrong task, a declined file judged), each red.
+  - [x] Tasks 30 to 32 after their review (architecture, testing, enforcement; 2026-12-15). The
+        two blocks: the leave-out unit test now gives each package a marker it overrides
+        (`build` and `venv` holding `pyvenv.cfg`, a hidden package and a hidden stub package),
+        and the `shape` fixture gains `.pkg/` and `.stubs/`, so dropping the package rule, or
+        reading `__init__.py` alone, reds the unit test and 48 rule cases (two sabotage rows,
+        `rule: the package rule dropped` and `rule: a stub package not a package`); an
+        unreadable folder has its tests, the kernel's `a_marked_walk_reports_a_folder_it_cannot_read`
+        and the seam's `a_folder_the_walk_cannot_read_refuses_the_rule_by_name` (the refusal
+        names the folder and task 37), each red with its branch removed, each failing rather
+        than passing where a folder of mode 000 can be read (as root).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).

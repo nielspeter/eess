@@ -581,6 +581,41 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
     assert!(refused(old).contains("Python 3.11"));
 }
 
+/// A folder the walk cannot read leaves the rule's subjects undecided: the rule is refused, naming
+/// the folder and the task that reports it as a cause (37), never judged over the files beside it.
+/// Run as root, a folder of mode 000 can be read, so the test fails rather than pass unseen.
+#[cfg(unix)]
+#[test]
+fn a_folder_the_walk_cannot_read_refuses_the_rule_by_name() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = scratch("py-rule-unreadable");
+    project_files(&dir, &[("app/a.py", b""), ("locked/b.py", b"")]);
+    let locked = dir.join("locked");
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+    let readable_anyway = std::fs::read_dir(&locked).is_ok();
+    let said = said(&rule_request(
+        &dir,
+        "modules",
+        json!({}),
+        json!([
+            step("resideIn", json!(["app/**"])),
+            step("should", json!([]))
+        ]),
+        12,
+    ));
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(
+        !readable_anyway,
+        "a folder of mode 000 can be read here (run as root?): this test cannot see the refusal"
+    );
+    assert_eq!(said["judged"], false, "{said}");
+    let reason = said["reason"].as_str().unwrap_or_default();
+    assert!(
+        reason.contains("the folder `locked` cannot be read") && reason.contains("task 37"),
+        "{said}"
+    );
+}
+
 /// `describe` reads the rule off its plan, loading nothing.
 #[test]
 fn a_rule_is_described_off_its_plan() {

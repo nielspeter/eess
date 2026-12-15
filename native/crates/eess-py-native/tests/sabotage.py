@@ -152,6 +152,8 @@ ROWS = [
     ("rule: misplaced filters ignored", PLAN, "                    misplaced.push(s.describe())", "                    drop(s)"),
     ("rule: hidden folders walked", PROJECT, "    } else if name.starts_with('.') {", "    } else if name.starts_with('.') && false {"),
     ("rule: a step points at the wrong task", PLAN, 'judged_on: &[],\n        task: 36,\n    },\n    StepDef {\n        name: "onlyImport"', 'judged_on: &[],\n        task: 37,\n    },\n    StepDef {\n        name: "onlyImport"'),
+    ("rule: the package rule dropped", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', "if false {"),
+    ("rule: a stub package not a package", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', 'if folder.join("__init__.py").is_file() {'),
     ("rule: a declined file judged", PLAN, "            if let Read::Facts(_) = file.read {", "            if let Read::Facts(_) | Read::Syntax { .. } | Read::Declined(_) = file.read {"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
 ]

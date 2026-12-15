@@ -212,6 +212,41 @@ mod tests {
 
     use super::*;
 
+    /// A folder the walk cannot read is reported with its path and the error, never passed over: the
+    /// files beside it are still listed. Run as root, `read_dir` reads a folder of mode 000, so the
+    /// test cannot make one: it fails rather than pass without having seen the branch.
+    #[cfg(unix)]
+    #[test]
+    fn a_marked_walk_reports_a_folder_it_cannot_read() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("eess-walk-unreadable-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("locked")).unwrap();
+        std::fs::write(dir.join("locked/hidden.py"), "").unwrap();
+        std::fs::write(dir.join("open.py"), "").unwrap();
+        std::fs::set_permissions(dir.join("locked"), std::fs::Permissions::from_mode(0o000))
+            .unwrap();
+        let readable_anyway = std::fs::read_dir(dir.join("locked")).is_ok();
+        let root = dir.to_string_lossy().into_owned();
+        let walked = walk_marked("", &root, &root, &|_, _| None);
+        std::fs::set_permissions(dir.join("locked"), std::fs::Permissions::from_mode(0o755))
+            .unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(
+            !readable_anyway,
+            "a folder of mode 000 can be read here (run as root?): this test cannot see the branch"
+        );
+        assert_eq!(walked.files, vec!["open.py"]);
+        assert!(
+            matches!(
+                walked.not_walked.as_slice(),
+                [(path, NotWalked::Unreadable(error))] if path == "locked" && !error.is_empty()
+            ),
+            "{:?}",
+            walked.not_walked
+        );
+    }
+
     /// An empty `dir` lists nothing, from any working directory, and is refused by name where a
     /// user named it (finding 5993).
     #[test]
