@@ -1,21 +1,18 @@
-//! What a module's imports name, and what `notImport` and `onlyImport` say of each (plan 0686, tasks
-//! 36 and 37; spike 0695 points 7, 8 and 11). An import names the module it resolves to and, for
-//! `from m import x`, its submodule `m.x` where there is one; never the parents it runs. A file has one
-//! identity, its real path: an import that reaches the project through a link names the file the walk
-//! read. What eess-py cannot place (an import that resolves to nothing, one it declines, one reached
-//! through a link to a file the walk did not read, one made by a call when it runs) is a cause where
-//! the condition needs to know, never an import that passes.
-use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+//! What `notImport` and `onlyImport` say of a module's imports, and what is wrong with the targets they
+//! are given (plan 0686, tasks 36 and 37; spike 0695 points 7, 8 and 11). What an import names is
+//! [`crate::modules`]'s to say; here it is compared with what the rule names. What is not known is a cause
+//! where the condition needs to know it, never an import that passes.
+use std::collections::BTreeSet;
+use std::path::Path;
 
 use eess_kernel::glob::Glob;
 
 use crate::facts::{Facts, Import, ImportKind};
 use crate::globs;
+use crate::modules::{Asked, Module, Modules, Named, Place, Thing};
 use crate::names::{self, Names};
-use crate::project::{self, Project};
-use crate::resolve::{Found, ImportResolution, ModuleOrigin, Resolver};
+use crate::project;
+use crate::resolve::{Found, ModuleOrigin};
 use crate::targets::Target;
 
 /// What a condition says of one import, or of one call that imports.
@@ -40,37 +37,51 @@ pub(crate) enum Fault {
 
 /// Strong Kleene's three values: whether a target names what an import names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Named {
+enum Answer {
     Yes,
     No,
     Unknown,
 }
 
-/// Where a found module's files lie in the project.
-#[derive(Clone, Debug, Default)]
-struct Place {
-    /// Their paths from the project's root: the walk's own file where a link reaches one, a folder
-    /// for a namespace package's portion.
-    paths: Vec<String>,
-    /// A path that reaches, through a link, what the walk does not read.
-    behind: Option<String>,
-    /// Every name the project's roots give the files, whoever holds them.
-    names: BTreeSet<String>,
+impl Answer {
+    fn of(holds: bool) -> Answer {
+        if holds { Answer::Yes } else { Answer::No }
+    }
+
+    /// Whether any of `answers` holds.
+    fn any(answers: impl Iterator<Item = Answer>) -> Answer {
+        let mut all = Answer::No;
+        for answer in answers {
+            match answer {
+                Answer::Yes => return Answer::Yes,
+                Answer::Unknown => all = Answer::Unknown,
+                Answer::No => {}
+            }
+        }
+        all
+    }
+
+    /// Whether all of `answers` hold.
+    fn all(answers: impl Iterator<Item = Answer>) -> Answer {
+        let not = |answer| match answer {
+            Answer::Yes => Answer::No,
+            Answer::No => Answer::Yes,
+            Answer::Unknown => Answer::Unknown,
+        };
+        not(Answer::any(answers.map(not)))
+    }
 }
 
-/// A target as it is compared: its globs read, its names with the others the same modules have.
-enum Asked {
+/// A target as it is compared, and as the rule writes it.
+struct Compared<'r> {
+    asks: Asks,
+    target: &'r Target,
+}
+
+enum Asks {
     Files(Vec<Glob>),
-    Modules(BTreeSet<String>),
-    Origin(ModuleOrigin),
-}
-
-/// Whether the module `name` is one of `asked`, or lies under one, part by part.
-fn under(name: &str, asked: &BTreeSet<String>) -> bool {
-    asked.iter().any(|asked| {
-        name.strip_prefix(asked.as_str())
-            .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
-    })
+    Modules(Asked),
+    Owner(ModuleOrigin),
 }
 
 /// An import as it is written, one name of it: `from .a import b as c`.
@@ -90,23 +101,21 @@ fn statement(import: &Import) -> String {
     }
 }
 
-/// The reads of the module that import another by name when they run: `importlib.import_module` and
-/// `__import__`, called or handed on, whatever they are imported as. Each is a cause: no import
-/// statement says which module it names.
-fn dynamic(file: &Path, module: Option<&str>, facts: &Facts, resolver: &Resolver) -> Vec<Said> {
+/// The reads of the module that import another by name when they run: `importlib.import_module`,
+/// `importlib.__import__` and `__import__`, called or handed on, whatever they are imported as. Each is a
+/// cause: no import statement says which module it names.
+fn dynamic(file: &Path, facts: &Facts, modules: &Modules<'_>) -> Vec<Said> {
     let asked = [
-        "importlib.import_module".to_owned(),
-        "__import__".to_owned(),
+        "importlib.import_module",
+        "importlib.__import__",
+        "__import__",
     ];
-    facts
-        .references
-        .iter()
-        .filter(|read| {
-            // Only an import, a `*` import or no binding at all can give either name.
-            (read.resolved.qualified.is_some() || read.resolved.declined.is_some())
-                && names::candidates(read, facts, file, module, resolver).names_one_of(&asked)
-                    != Names::No
-        })
+    let reads = facts.references.iter().filter(|read| {
+        // Only an import, a `*` import or no binding at all can give either name.
+        (read.resolved.qualified.is_some() || read.resolved.declined.is_some())
+            && names::as_written(read, facts, file, modules).names_one_of(&asked) != Names::No
+    });
+    reads
         .map(|read| Said {
             line: read.line,
             message: format!(
@@ -118,498 +127,444 @@ fn dynamic(file: &Path, module: Option<&str>, facts: &Facts, resolver: &Resolver
         .collect()
 }
 
-/// One module an import names.
-#[derive(Debug)]
-enum Thing {
-    Module {
-        name: String,
-        origin: Option<ModuleOrigin>,
-        place: Place,
-    },
-    /// What `from m import x` may name beside `m`, a module that is found: its submodule `m.x`, which no
-    /// folder holds, where `m` sets its own `__path__`; or only an attribute of `m`. It comes from where
-    /// `m` does.
-    Perhaps {
-        name: String,
-        origin: Option<ModuleOrigin>,
-        why: String,
-    },
-    /// A module that cannot be placed: the names it would have (`m` and, for `from m import x`,
-    /// `m.x`), and why.
-    Unplaced { names: Vec<String>, why: String },
+/// One of the two import conditions, its targets read: `notImport`, or `onlyImport` (`only`).
+pub(crate) struct Condition<'r, 'p> {
+    only: bool,
+    targets: Vec<Compared<'r>>,
+    missing: &'r BTreeSet<&'r String>,
+    modules: &'r Modules<'p>,
 }
 
-/// One import and what it names.
-struct Imported<'f> {
-    import: &'f Import,
-    things: Vec<Thing>,
-}
-
-impl Imported<'_> {
-    /// Whether the code handles its absence (`try: … except ImportError`).
-    fn optional(&self) -> bool {
-        self.import.context.try_import_error
-    }
-}
-
-/// The modules of one project, as its imports and its rules name them.
-pub(crate) struct Modules<'p> {
-    project: &'p Project,
-    resolver: &'p Resolver,
-    /// The project's root, as the request spells it and with its links followed.
-    root: PathBuf,
-    real_root: PathBuf,
-    /// The Python files the walk kept, and each folder that holds one.
-    walked: BTreeSet<&'p str>,
-    /// Where each found path lies, as the project's own or as another's.
-    places: RefCell<BTreeMap<(PathBuf, bool), Place>>,
-}
-
-impl<'p> Modules<'p> {
-    pub(crate) fn new(project: &'p Project, resolver: &'p Resolver) -> Self {
-        let root = project::normal(&project.root_path);
-        let mut walked = BTreeSet::new();
-        for file in &project.files {
-            let mut path = file.path.as_str();
-            walked.insert(path);
-            while let Some((folder, _)) = path.rsplit_once('/') {
-                walked.insert(folder);
-                path = folder;
-            }
-        }
-        Modules {
-            real_root: std::fs::canonicalize(&root).unwrap_or_else(|_| root.clone()),
-            project,
-            resolver,
-            root,
-            walked,
-            places: RefCell::new(BTreeMap::new()),
-        }
-    }
-
-    /// Where `path`, a module's file or a namespace package's `folder`, lies in the project, and its
-    /// names.
-    fn place_of(&self, path: &Path, folder: bool, origin: Option<ModuleOrigin>) -> Place {
-        let own = origin == Some(ModuleOrigin::Project);
-        let key = (path.to_path_buf(), own);
-        if let Some(place) = self.places.borrow().get(&key) {
-            return place.clone();
-        }
-        // As the import reaches it, and as the file it is.
-        let written = project::normal(path);
-        let real = std::fs::canonicalize(path).unwrap_or_else(|_| written.clone());
-        let real = match real.strip_prefix(&self.real_root) {
-            Ok(relative) => self.root.join(relative),
-            Err(_) => real,
-        };
-        let mut place = self.placed(&written, &real, own);
-        for file in [&written, &real] {
-            // A folder's module is the one its `__init__` would be.
-            let names = if folder {
-                self.resolver.modules_of(&file.join("__init__.py"))
-            } else {
-                self.resolver.modules_of(file)
-            };
-            place.names.extend(names);
-        }
-        self.places.borrow_mut().insert(key, place.clone());
-        place
-    }
-
-    /// Which of the project's files `written`, a found path, and `real`, the file it is, are.
-    fn placed(&self, written: &Path, real: &Path, own: bool) -> Place {
-        let from_root = |path: &Path| {
-            path.strip_prefix(&self.root).ok().map(|relative| {
-                let parts: Vec<String> = relative
-                    .components()
-                    .map(|part| part.as_os_str().to_string_lossy().into_owned())
-                    .collect();
-                parts.join("/")
-            })
-        };
-        let (written, real) = (from_root(written), from_root(real));
-        // The file as the import reaches it, where the walk read that path too (a link to a file is
-        // read as a file of its own), and the file it is.
-        let mut place = Place::default();
-        for path in [&written, &real].into_iter().flatten() {
-            if self.walked.contains(path.as_str()) && !place.paths.contains(path) {
-                place.paths.push(path.clone());
-            }
-        }
-        // Not walked: what the interpreter's path holds is no file of the project, and a file of the
-        // project that the walk left out is where it is written, but behind a link.
-        if let Some(path) = written.clone().filter(|_| own && place.paths.is_empty()) {
-            if real == written {
-                place.paths.push(path);
-            } else {
-                place.behind = Some(path);
-            }
-        }
-        place
-    }
-
-    /// Where `found` lies, and every name it has, `name` among them.
-    fn located(&self, name: &str, found: &Found, origin: Option<ModuleOrigin>) -> Place {
-        let (files, folder): (Vec<&PathBuf>, bool) = match found {
-            Found::File { path, .. } => (vec![path], false),
-            Found::Namespace { portions } => (portions.iter().collect(), true),
-            _ => (Vec::new(), false),
-        };
-        let mut place = Place {
-            names: BTreeSet::from([name.to_owned()]),
-            ..Place::default()
-        };
-        for file in files {
-            let at = self.place_of(file, folder, origin);
-            place.paths.extend(at.paths);
-            place.behind = place.behind.or(at.behind);
-            place.names.extend(at.names);
-        }
-        place
-    }
-
-    fn thing(&self, resolution: &ImportResolution, submodule: Option<&str>) -> Thing {
-        let Some(name) = &resolution.module else {
-            return Thing::Unplaced {
-                names: Vec::new(),
-                why: "it goes past the top-level package, or its file is no module of a root; write the module's full name"
-                    .to_owned(),
-            };
-        };
-        let names = || {
-            std::iter::once(name.clone())
-                .chain(submodule.map(|submodule| format!("{name}.{submodule}")))
-                .collect()
-        };
-        match &resolution.found {
-            Found::NotFound => Thing::Unplaced {
-                names: names(),
-                why: format!(
-                    "no root and no folder of the environment's path holds `{name}`; correct the name, install it where the rules run, or give the root that holds it"
-                ),
-            },
-            Found::Declined { reason, by } => Thing::Unplaced {
-                names: names(),
-                why: reason.why(name, by),
-            },
-            found => Thing::Module {
-                name: name.clone(),
-                origin: resolution.origin,
-                place: self.located(name, found, resolution.origin),
-            },
-        }
-    }
-
-    /// What `import`, in the file at `file`, names.
-    fn things(&self, file: &Path, import: &Import) -> Vec<Thing> {
-        let name = import.name.as_deref().filter(|name| *name != "*");
-        let resolution =
-            self.resolver
-                .resolve_import(file, import.level, import.module.as_deref(), name);
-        let mut things = vec![self.thing(&resolution, name)];
-        if let Some(submodule) = &resolution.submodule {
-            things.push(match (&submodule.found, &submodule.module) {
-                (Found::Declined { reason, by }, Some(name)) => Thing::Perhaps {
-                    name: name.clone(),
-                    origin: resolution.origin,
-                    why: reason.why(name, by),
-                },
-                _ => self.thing(submodule, None),
-            });
-        }
-        things
-    }
-
-    /// What each target of `targets` that names nothing says (spike 0695, point 7): a `files` glob that
-    /// matches no file the walk kept, a `modulesNamed` name no module has, but for one `missing`
-    /// declares, and a `missing` name that has one after all. A name eess-py declines is a cause: it
-    /// may be misspelt, and only the caller can say it is meant.
-    pub(crate) fn faults<'t>(
-        &self,
-        targets: impl Iterator<Item = &'t Target>,
-        missing: &BTreeSet<&String>,
-    ) -> Result<Vec<Fault>, String> {
-        let mut faults = Vec::new();
-        for target in targets {
-            match target {
-                Target::Files(globs) => {
-                    for glob in globs {
-                        if globs::may_match_unread(glob, self.project)? {
-                            faults.push(Fault::Open(format!(
-                                "what the target files('{glob}') names is not known: it may name a file in a folder that cannot be read"
-                            )));
-                            continue;
-                        }
-                        if let Some(why) = globs::names_nothing(glob, self.project)? {
-                            faults.push(Fault::Dead {
-                                message: format!("files('{glob}') names no file: {why}"),
-                                fix: "Correct the glob.".to_owned(),
-                            });
-                        }
-                    }
-                }
-                Target::ModulesNamed(names) => {
-                    faults.extend(names.iter().filter_map(|name| self.fault(name, missing)));
-                }
-                Target::Stdlib | Target::ThirdParty => {}
-            }
-        }
-        Ok(faults)
-    }
-
-    /// What is wrong with the `modulesNamed` name `name`, if anything.
-    fn fault(&self, name: &String, missing: &BTreeSet<&String>) -> Option<Fault> {
-        match (self.resolver.find(name), missing.contains(name)) {
-            (Found::NotFound | Found::Declined { .. }, true) => None,
-            (Found::NotFound, false) => Some(Fault::Dead {
-                message: format!(
-                    "modulesNamed('{name}') names no module: no root and no folder of the environment's path holds `{name}`"
-                ),
-                fix: format!(
-                    "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('{name}')."
-                ),
-            }),
-            (Found::Declined { reason, by }, false) => Some(Fault::Open(format!(
-                "whether the target modulesNamed('{name}') names a module is not known: {}, or declare it with .expectMissing('{name}')",
-                reason.why(name, &by)
-            ))),
-            (_, false) => None,
-            (found, true) => Some(Fault::Expired(format!(
-                ".expectMissing('{name}') has expired: `{name}` is {}. Remove the declaration.",
-                self.resolved_to(&found)
-            ))),
-        }
-    }
-
-    /// What a found module is, as an expired declaration names it.
-    fn resolved_to(&self, found: &Found) -> String {
-        // From the working directory, where the folder of the environment's path lies under it.
-        let shown = |path: &Path| {
-            let path = project::normal(path);
-            let shown = path.strip_prefix(&self.project.cwd).unwrap_or(&path);
-            shown.display().to_string()
-        };
-        match found {
-            Found::File { path, .. } => format!("`{}`", shown(path)),
-            Found::Namespace { portions } => portions
-                .iter()
-                .map(|path| format!("`{}`", shown(path)))
-                .collect::<Vec<_>>()
-                .join(" and "),
-            _ => "the standard library's".to_owned(),
-        }
-    }
-
-    /// The names a `modulesNamed` name has: itself, and where it is reached through a link or under
-    /// another root, the names of the files it is.
-    fn names_of(&self, name: &str) -> BTreeSet<String> {
-        self.located(name, &self.resolver.find(name), None).names
-    }
-
-    /// Whether `target` names `thing`. `every`: all a namespace package's portions must be among a
-    /// target's files, not one of them; `optional`: the import is one the code handles the absence of.
-    fn named(&self, target: &Asked, thing: &Thing, every: bool, optional: bool) -> Named {
-        let of = |named: bool| if named { Named::Yes } else { Named::No };
-        match thing {
-            Thing::Module { origin, place, .. } => {
-                let named = match target {
-                    Asked::Files(globs) => {
-                        let matched = |path: &String| globs.iter().any(|glob| glob.is_match(path));
-                        if every {
-                            !place.paths.is_empty() && place.paths.iter().all(matched)
-                        } else {
-                            place.paths.iter().any(matched)
-                        }
-                    }
-                    Asked::Modules(asked) => place.names.iter().any(|name| under(name, asked)),
-                    // What the walk read is the project's, whichever path the interpreter found it by.
-                    Asked::Origin(asked) => {
-                        return of(*origin == Some(*asked) && place.paths.is_empty());
-                    }
-                };
-                // What lies behind the link is a file of some name, and of some path.
-                match (named, &place.behind) {
-                    (true, Some(_)) if every && matches!(target, Asked::Files(_)) => Named::Unknown,
-                    (true, _) => Named::Yes,
-                    (false, Some(_)) => Named::Unknown,
-                    (false, None) => Named::No,
-                }
-            }
-            Thing::Perhaps { name, origin, .. } => match target {
-                // Allowed whichever it is, as an attribute is of a module the name lies under.
-                Asked::Modules(asked) if under(name, asked) && every => Named::Yes,
-                Asked::Modules(asked) if under(name, asked) => Named::Unknown,
-                Asked::Files(_) if *origin == Some(ModuleOrigin::Project) => Named::Unknown,
-                Asked::Origin(asked) => of(*origin == Some(*asked)),
-                Asked::Modules(_) | Asked::Files(_) => Named::No,
-            },
-            Thing::Unplaced { names, .. } => match target {
-                Asked::Modules(asked) if names.first().is_some_and(|name| under(name, asked)) => {
-                    Named::Yes
-                }
-                // An import the code handles the absence of names the module it names: its name
-                // answers, but for the submodule `x` may be, and nothing else does.
-                Asked::Modules(asked)
-                    if optional
-                        && !names.is_empty()
-                        && !names.iter().any(|name| under(name, asked)) =>
-                {
-                    Named::No
-                }
-                Asked::Origin(ModuleOrigin::Stdlib) if optional => Named::No,
-                _ => Named::Unknown,
-            },
-        }
-    }
-
-    /// The module the file at `path` is, by the longest root that holds it.
-    pub(crate) fn module_of(&self, path: &Path) -> Option<String> {
-        self.resolver.module_of(path).map(|(module, _)| module)
-    }
-
-    /// What `notImport` (`only` false) or `onlyImport` says of the imports of the module `facts`, read
-    /// at `file`.
-    pub(crate) fn judge(
-        &self,
+impl<'r, 'p> Condition<'r, 'p> {
+    pub(crate) fn new(
         only: bool,
-        targets: &[Target],
-        file: &Path,
-        facts: &Facts,
-    ) -> Result<Vec<Said>, String> {
-        let asked: Vec<(Asked, &Target)> = targets
-            .iter()
-            .map(|target| Ok((self.asked(target)?, target)))
-            .collect::<Result<_, String>>()?;
-        let mut said = Vec::new();
-        for import in &facts.imports {
-            // `from __future__ import …` tells the compiler how to read the file: no dependency.
-            if import.level == 0 && import.module.as_deref() == Some("__future__") {
-                continue;
-            }
-            let named = Imported {
-                import,
-                things: self.things(file, import),
+        targets: &'r [Target],
+        missing: &'r BTreeSet<&'r String>,
+        modules: &'r Modules<'p>,
+    ) -> Result<Self, String> {
+        let compared = |target: &'r Target| -> Result<Compared<'r>, String> {
+            let asks = match target {
+                Target::Files(globs) => {
+                    let read = globs.iter().map(|glob| Glob::new(glob, false));
+                    Asks::Files(read.collect::<Result<_, _>>()?)
+                }
+                Target::ModulesNamed(names) => Asks::Modules(modules.asked(names)),
+                Target::Stdlib => Asks::Owner(ModuleOrigin::Stdlib),
+                Target::ThirdParty => Asks::Owner(ModuleOrigin::ThirdParty),
             };
-            said.extend(if only {
-                self.allowed(&asked, &named)
-            } else {
-                self.forbidden(&asked, &named)
-            });
-        }
-        let module = self.module_of(file);
-        said.extend(dynamic(file, module.as_deref(), facts, self.resolver));
-        Ok(said)
+            Ok(Compared { asks, target })
+        };
+        Ok(Condition {
+            only,
+            targets: targets.iter().map(compared).collect::<Result<_, _>>()?,
+            missing,
+            modules,
+        })
+    }
+
+    /// What the condition says of the imports of the module `facts`, read at `file`.
+    pub(crate) fn judge(&self, file: &Path, facts: &Facts) -> Vec<Said> {
+        // `from __future__ import …` tells the compiler how to read the file: no dependency.
+        let future =
+            |import: &&Import| import.level == 0 && import.module.as_deref() == Some("__future__");
+        let imports = facts.imports.iter().filter(|import| !future(import));
+        imports
+            .filter_map(|import| self.say(file, import))
+            .chain(dynamic(file, facts, self.modules))
+            .collect()
+    }
+
+    /// What the condition says of one import: what it says under every order of the roots, where that is
+    /// one answer.
+    fn say(&self, file: &Path, import: &Import) -> Option<Said> {
+        let readings = self.modules.readings(file, import);
+        let mut answers: Vec<Option<(String, bool)>> = readings
+            .iter()
+            .map(|named| {
+                if self.only {
+                    self.allowed(import, named)
+                } else {
+                    self.forbidden(import, named)
+                }
+            })
+            .collect();
+        answers.sort();
+        answers.dedup();
+        let (message, cause) = match answers.as_slice() {
+            [one] => one.clone()?,
+            // Found wrong, or not known, under each of them: whichever it is, it is said once.
+            [Some((message, cause)), ..]
+                if answers
+                    .iter()
+                    .all(|answer| matches!(answer, Some((_, other)) if other == cause)) =>
+            {
+                (message.clone(), *cause)
+            }
+            _ => {
+                let lies: BTreeSet<String> =
+                    readings.iter().map(|named| self.lies(named)).collect();
+                let lies: Vec<String> = lies.into_iter().collect();
+                let message = format!(
+                    "what `{}` imports is not known: it is {}, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+                    statement(import),
+                    lies.join(" or ")
+                );
+                (message, true)
+            }
+        };
+        Some(Said {
+            line: import.line,
+            message,
+            cause,
+        })
     }
 
     /// `notImport`: an import that names a module some target names, the submodule before the module
     /// it is imported from; or why that is not known.
-    fn forbidden(&self, asked: &[(Asked, &Target)], imported: &Imported<'_>) -> Option<Said> {
+    fn forbidden(&self, import: &Import, named: &Named) -> Option<(String, bool)> {
+        let holds_one = named
+            .others
+            .iter()
+            .any(|other| matches!(other, Thing::Module(_)));
         let mut open = None;
-        for thing in imported.things.iter().rev() {
-            for (target, written) in asked {
-                match self.named(target, thing, false, imported.optional()) {
-                    Named::Yes => {
-                        return Some(Said {
-                            line: imported.import.line,
-                            message: format!(
-                                "`{}` imports {}, which the rule forbids: {}",
-                                statement(imported.import),
-                                self.shown(thing),
-                                written.describe()
-                            ),
-                            cause: false,
-                        });
+        for thing in named.others.iter().chain([&named.module]) {
+            // A namespace package holds no code: whose a module of it is, the module says.
+            let passed_through = holds_one
+                && std::ptr::eq(thing, &named.module)
+                && matches!(thing, Thing::Module(module) if module.namespace);
+            for target in &self.targets {
+                if passed_through && matches!(target.asks, Asks::Owner(_)) {
+                    continue;
+                }
+                match self.forbids(target, thing) {
+                    Answer::Yes => {
+                        let message = format!(
+                            "`{}` imports {}, which the rule forbids: {}",
+                            statement(import),
+                            self.shown(thing),
+                            target.target.describe()
+                        );
+                        return Some((message, false));
                     }
-                    Named::Unknown => open = open.or(Some(thing)),
-                    Named::No => {}
+                    Answer::Unknown => open = open.or(Some(thing)),
+                    Answer::No => {}
                 }
             }
         }
-        open.map(|thing| self.cause(imported.import, thing))
+        open.map(|thing| (self.cause(import, thing), true))
     }
 
-    /// `onlyImport`: an import that names a module no target names, or why that is not known.
-    fn allowed(&self, asked: &[(Asked, &Target)], imported: &Imported<'_>) -> Option<Said> {
-        let import = imported.import;
+    /// `onlyImport`: an import that names a module no target names, or why that is not known. It asks for
+    /// the submodule alone where the package binds nothing else by its name.
+    fn allowed(&self, import: &Import, named: &Named) -> Option<(String, bool)> {
+        let module = (!named.alone).then_some(&named.module);
         let mut open = None;
-        for thing in &imported.things {
-            let answers: Vec<Named> = asked
-                .iter()
-                .map(|(target, _)| self.named(target, thing, true, imported.optional()))
-                .collect();
+        for thing in module.into_iter().chain(&named.others) {
+            match self.allows(thing, import.context.try_import_error) {
+                Answer::Yes => {}
+                Answer::Unknown => open = open.or(Some(thing)),
+                Answer::No => {
+                    let targets: Vec<String> = self
+                        .targets
+                        .iter()
+                        .map(|target| target.target.describe())
+                        .collect();
+                    let message = format!(
+                        "`{}` imports {}, which is none of what the rule allows: {}",
+                        statement(import),
+                        self.shown(thing),
+                        targets.join(" or ")
+                    );
+                    return Some((message, false));
+                }
+            }
+        }
+        open.map(|thing| (self.cause(import, thing), true))
+    }
+
+    /// Whether a target names any of what `thing` is.
+    fn forbids(&self, target: &Compared<'_>, thing: &Thing) -> Answer {
+        match (thing, &target.asks) {
+            (Thing::Module(module), asks) => forbids_module(asks, module),
+            (Thing::May { modules, .. }, asks) => {
+                let known = modules
+                    .iter()
+                    .all(|module| forbids_module(asks, module) == Answer::No);
+                if known { Answer::No } else { Answer::Unknown }
+            }
+            (Thing::Perhaps { name, .. }, Asks::Modules(asked)) if asked.holds(name) => {
+                Answer::Unknown
+            }
+            (
+                Thing::Perhaps {
+                    owner: None | Some(ModuleOrigin::Project),
+                    ..
+                },
+                Asks::Files(_),
+            ) => Answer::Unknown,
+            // Whose it is, the module it is imported from says, which is asked beside it.
+            (Thing::Perhaps { .. }, _) => Answer::No,
+            (Thing::Unplaced { names, missing, .. }, Asks::Modules(asked)) => {
+                let first = names.first().map(String::as_str).unwrap_or_default();
+                if asked.holds(first) {
+                    Answer::Yes
+                } else if *missing && self.settles(target.target, first) {
+                    Answer::No
+                } else {
+                    Answer::Unknown
+                }
+            }
+            (Thing::Unplaced { .. }, _) => Answer::Unknown,
+        }
+    }
+
+    /// Whether the name `name`, which nothing holds, is certainly none of what `target` names.
+    fn settles(&self, target: &Target, name: &str) -> bool {
+        let Target::ModulesNamed(names) = target else {
+            return false;
+        };
+        let first = name.split('.').next().unwrap_or_default();
+        let declared = |name: &str| self.missing.iter().any(|missing| *missing == name);
+        self.modules.settles(names, first, &declared)
+    }
+
+    /// Whether some target names each file `thing` is. `optional`: the code handles its absence.
+    fn allows(&self, thing: &Thing, optional: bool) -> Answer {
+        let some = |answer: &dyn Fn(&Asks) -> Answer| {
+            Answer::any(self.targets.iter().map(|target| answer(&target.asks)))
+        };
+        match thing {
+            Thing::Module(module) => self.allows_module(module),
+            Thing::May { modules, .. } => {
+                let known = modules
+                    .iter()
+                    .all(|module| self.allows_module(module) == Answer::Yes);
+                if known { Answer::Yes } else { Answer::Unknown }
+            }
+            Thing::Perhaps { name, owner, .. } => some(&|asks| match (asks, owner) {
+                (Asks::Modules(asked), _) => Answer::of(asked.holds(name)),
+                (_, None) | (Asks::Files(_), Some(ModuleOrigin::Project)) => Answer::Unknown,
+                (Asks::Files(_), _) => Answer::No,
+                (Asks::Owner(asked), Some(owner)) => Answer::of(asked == owner),
+            }),
             // An import that resolves to nothing is broken whatever it would name, so a name that is
             // allowed does not settle it, but for one the code handles the absence of.
-            let broken = matches!(thing, Thing::Unplaced { .. }) && !imported.optional();
-            if answers.contains(&Named::Yes) && !broken {
-                continue;
-            }
-            if broken || answers.contains(&Named::Unknown) {
-                open = open.or(Some(thing));
-                continue;
-            }
-            let targets: Vec<String> = asked.iter().map(|(_, target)| target.describe()).collect();
-            return Some(Said {
-                line: import.line,
-                message: format!(
-                    "`{}` imports {}, which is none of what the rule allows: {}",
-                    statement(import),
-                    self.shown(thing),
-                    targets.join(" or ")
-                ),
-                cause: false,
-            });
+            Thing::Unplaced { .. } if !optional => Answer::Unknown,
+            Thing::Unplaced { names, .. } => some(&|asks| match (asks, names.first()) {
+                (Asks::Modules(asked), Some(first)) if asked.holds(first) => Answer::Yes,
+                (Asks::Modules(asked), Some(_)) if !names.iter().any(|name| asked.holds(name)) => {
+                    Answer::No
+                }
+                (Asks::Owner(ModuleOrigin::Stdlib), Some(_)) => Answer::No,
+                _ => Answer::Unknown,
+            }),
         }
-        open.map(|thing| self.cause(import, thing))
+    }
+
+    /// Whether each file of `module` is one some target names.
+    fn allows_module(&self, module: &Module) -> Answer {
+        Answer::all(places(module).map(|place| {
+            Answer::any(
+                self.targets
+                    .iter()
+                    .map(|target| names_place(&target.asks, module, place)),
+            )
+        }))
+    }
+
+    fn written(&self, path: &str) -> String {
+        project::from_cwd(&self.modules.project.root, path)
     }
 
     /// A module an import names, with the project's file it is, where it is one.
     fn shown(&self, thing: &Thing) -> String {
         match thing {
-            Thing::Module { name, place, .. } => match place.paths.first() {
-                Some(path) => format!(
-                    "`{name}` (`{}`)",
-                    project::from_cwd(&self.project.root, path)
-                ),
-                None => format!("`{name}`"),
-            },
+            Thing::Module(Module { name, places, .. }) => {
+                match places.iter().flat_map(|place| &place.paths).next() {
+                    Some(path) => format!("`{name}` (`{}`)", self.written(path)),
+                    None => format!("`{name}`"),
+                }
+            }
             Thing::Perhaps { name, .. } => format!("`{name}`"),
+            Thing::May { .. } => String::new(),
             Thing::Unplaced { names, .. } => {
                 format!("`{}`", names.first().map_or("", String::as_str))
             }
         }
     }
 
-    fn cause(&self, import: &Import, thing: &Thing) -> Said {
-        let why = match thing {
-            Thing::Perhaps { why, .. } | Thing::Unplaced { why, .. } => why.clone(),
-            Thing::Module { name, place, .. } => format!(
-                "`{name}` is `{}`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
-                project::from_cwd(
-                    &self.project.root,
-                    place.behind.as_deref().unwrap_or_default()
-                )
-            ),
+    /// Which file an import is under one order of the roots.
+    fn lies(&self, named: &Named) -> String {
+        let Thing::Module(module) = named.others.first().unwrap_or(&named.module) else {
+            return "no module".to_owned();
         };
-        Said {
-            line: import.line,
-            message: format!("what `{}` imports is not known: {why}", statement(import)),
-            cause: true,
+        let path = module.places.first().and_then(|place| {
+            place
+                .paths
+                .first()
+                .or(place.behind.as_ref())
+                .or(place.unread.as_ref())
+        });
+        match path {
+            Some(path) => format!("`{}`", self.written(path)),
+            None => format!("`{}`", module.name),
         }
     }
 
-    fn asked(&self, target: &Target) -> Result<Asked, String> {
-        Ok(match target {
-            Target::Files(globs) => Asked::Files(
-                globs
-                    .iter()
-                    .map(|glob| Glob::new(glob, false))
-                    .collect::<Result<_, _>>()?,
-            ),
-            Target::ModulesNamed(names) => {
-                Asked::Modules(names.iter().flat_map(|name| self.names_of(name)).collect())
+    fn cause(&self, import: &Import, thing: &Thing) -> String {
+        let why = match thing {
+            Thing::Perhaps { why, .. } | Thing::May { why, .. } | Thing::Unplaced { why, .. } => {
+                why.clone()
             }
-            Target::Stdlib => Asked::Origin(ModuleOrigin::Stdlib),
-            Target::ThirdParty => Asked::Origin(ModuleOrigin::ThirdParty),
-        })
+            Thing::Module(module) => self.why_open(module),
+        };
+        format!("what `{}` imports is not known: {why}", statement(import))
+    }
+
+    /// Why a module that is found is not known to be what a target names.
+    fn why_open(&self, module: &Module) -> String {
+        let name = &module.name;
+        for place in &module.places {
+            if let Some(behind) = &place.behind {
+                return format!(
+                    "`{name}` is `{}`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+                    self.written(behind)
+                );
+            }
+            if let Some(unread) = &place.unread {
+                return format!(
+                    "`{name}` is `{}`, which the walk leaves out and the environment's path holds; give its folder as a root, or leave it out of the environment",
+                    self.written(unread)
+                );
+            }
+        }
+        format!(
+            "`{name}` is a namespace package whose folders are not all the project's, or not all another's; import the module of it that is meant"
+        )
+    }
+}
+
+/// Each file of a module, or none for one only the interpreter holds.
+fn places(module: &Module) -> impl Iterator<Item = Option<&Place>> {
+    let held = module.places.iter().map(|place| Some(place.as_ref()));
+    held.chain(module.places.is_empty().then_some(None))
+}
+
+/// Whether a target names one file of a module.
+fn names_place(asks: &Asks, module: &Module, place: Option<&Place>) -> Answer {
+    let behind = place.is_some_and(|place| place.behind.is_some());
+    let unless_behind = |named: bool| match named {
+        false if behind => Answer::Unknown,
+        named => Answer::of(named),
+    };
+    match (asks, place) {
+        (Asks::Modules(asked), _) => {
+            unless_behind(module.names.iter().any(|name| asked.holds(name)))
+        }
+        (Asks::Files(globs), Some(place)) => {
+            let matched = |path: &String| globs.iter().any(|glob| glob.is_match(path));
+            if place.unread.as_ref().is_some_and(matched) {
+                return Answer::Unknown;
+            }
+            unless_behind(place.paths.iter().any(matched))
+        }
+        (Asks::Files(_), None) => Answer::No,
+        (Asks::Owner(asked), None) => Answer::of(*asked == ModuleOrigin::Stdlib),
+        (Asks::Owner(asked), Some(place)) => place
+            .owner
+            .map_or(Answer::Unknown, |owner| Answer::of(*asked == owner)),
+    }
+}
+
+/// Whether a target names any file of a module; whose a namespace package is, only where its folders are
+/// all one's.
+fn forbids_module(asks: &Asks, module: &Module) -> Answer {
+    let mut answers = places(module).map(|place| names_place(asks, module, place));
+    if !matches!(asks, Asks::Owner(_)) {
+        return Answer::any(answers);
+    }
+    let first = answers.next().unwrap_or(Answer::No);
+    if answers.all(|answer| answer == first) {
+        first
+    } else {
+        Answer::Unknown
+    }
+}
+
+/// What each target of `targets` that names nothing says (spike 0695, point 7): a `files` glob that
+/// matches no file the walk kept, a `modulesNamed` name no module has, but for one `missing`
+/// declares, and a `missing` name that has one after all. A name eess-py declines is a cause: it
+/// may be misspelt, and only the caller can say it is meant.
+pub(crate) fn faults<'t>(
+    targets: impl Iterator<Item = &'t Target>,
+    missing: &BTreeSet<&String>,
+    modules: &Modules<'_>,
+) -> Result<Vec<Fault>, String> {
+    let mut faults = Vec::new();
+    for target in targets {
+        match target {
+            Target::Files(globs) => {
+                for glob in globs {
+                    if globs::may_match_unread(glob, modules.project)? {
+                        faults.push(Fault::Open(format!(
+                            "what the target files('{glob}') names is not known: it may name a file in a folder that cannot be read"
+                        )));
+                        continue;
+                    }
+                    if let Some(why) = globs::names_nothing(glob, modules.project)? {
+                        faults.push(Fault::Dead {
+                            message: format!("files('{glob}') names no file: {why}"),
+                            fix: "Correct the glob.".to_owned(),
+                        });
+                    }
+                }
+            }
+            Target::ModulesNamed(names) => {
+                faults.extend(
+                    names
+                        .iter()
+                        .filter_map(|name| fault(name, missing, modules)),
+                );
+            }
+            Target::Stdlib | Target::ThirdParty => {}
+        }
+    }
+    Ok(faults)
+}
+
+/// What is wrong with the `modulesNamed` name `name`, if anything.
+fn fault(name: &String, missing: &BTreeSet<&String>, modules: &Modules<'_>) -> Option<Fault> {
+    match (modules.find_named(name), missing.contains(name)) {
+        (Found::NotFound | Found::Declined { .. }, true) => None,
+        (Found::NotFound, false) => Some(Fault::Dead {
+            message: format!(
+                "modulesNamed('{name}') names no module: no root and no folder of the environment's path holds `{name}`"
+            ),
+            fix: format!(
+                "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('{name}')."
+            ),
+        }),
+        (Found::Declined { reason, by }, false) => Some(Fault::Open(format!(
+            "whether the target modulesNamed('{name}') names a module is not known: {}, or declare it with .expectMissing('{name}')",
+            reason.why(name, &by)
+        ))),
+        (_, false) => None,
+        (found, true) => Some(Fault::Expired(format!(
+            ".expectMissing('{name}') has expired: `{name}` is {}.",
+            resolved_to(&found, modules)
+        ))),
+    }
+}
+
+/// What a found module is, as an expired declaration names it.
+fn resolved_to(found: &Found, modules: &Modules<'_>) -> String {
+    match found {
+        Found::File { path, .. } => format!("`{}`", modules.shown(path)),
+        Found::Namespace { portions } => portions
+            .iter()
+            .map(|path| format!("`{}`", modules.shown(path)))
+            .collect::<Vec<_>>()
+            .join(" and "),
+        _ => "the standard library's".to_owned(),
     }
 }

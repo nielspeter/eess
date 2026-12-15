@@ -17,12 +17,12 @@ use crate::PyVersion;
 use crate::facts::{Def, DefKind, Facts, Variable};
 use crate::globs::{self, DeadGlob};
 use crate::hints;
-use crate::imports::{Fault, Modules};
+use crate::imports::{self, Condition, Fault};
+use crate::modules::Modules;
 use crate::names::{self, Names};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::resolve::{Environment, Resolver, Root};
-use crate::targets::Target;
 
 /// One thing a rule's filters and conditions read: an element of its subject, or a file with no
 /// facts, which holds an unknown number of them.
@@ -101,28 +101,24 @@ fn is_class_field(what: &What<'_>) -> bool {
 /// `haveDecorator(...names)`: some decorator of the function is one of `names`, as the scopes and the
 /// imports name it. One that may be, and one that names nothing (`@decorators[0]`), leaves the
 /// function undecided, where no other decorator decides it.
-struct Decorated<'r> {
+struct Decorated<'r, 'p> {
     names: &'r [String],
-    resolver: &'r Resolver,
+    modules: &'r Modules<'p>,
 }
 
-impl Decorated<'_> {
+impl Decorated<'_, '_> {
     fn judge(&self, element: &Element<'_>) -> Names {
         let What::Function(def, facts) = element.what else {
             return Names::Yes;
         };
         let path = &element.file.absolute;
-        let module = self.resolver.module_of(path).map(|(module, _)| module);
         let mut open = None;
         for (name, written) in def.decorator_names.iter().zip(&def.decorators) {
             let read = name
                 .as_ref()
                 .and_then(|name| hints::reference_at(facts, name));
             let answer = match read {
-                Some(read) => {
-                    names::candidates(read, facts, path, module.as_deref(), self.resolver)
-                        .names_one_of(self.names)
-                }
+                Some(read) => names::names_one_of(self.names, read, facts, path, self.modules),
                 None => Names::Open(format!("`@{written}` is no name")),
             };
             match answer {
@@ -135,7 +131,7 @@ impl Decorated<'_> {
     }
 }
 
-impl<'p> Predicate<Element<'p>> for Decorated<'_> {
+impl<'p> Predicate<Element<'p>> for Decorated<'_, '_> {
     fn test(&self, element: &Element<'p>) -> bool {
         self.judge(element) == Names::Yes
     }
@@ -212,7 +208,7 @@ impl PyRule {
     /// the selection too, as `recordPredicate` does.
     fn predicates<'s, 'p>(
         &'s self,
-        resolver: &'s Resolver,
+        modules: &'s Modules<'_>,
     ) -> Result<Vec<Box<dyn Predicate<Element<'p>> + 's>>, String> {
         let mut predicates: Vec<Box<dyn Predicate<Element<'p>> + 's>> = vec![Box::new(Readable)];
         for step in self.of_kind(Kind::Filter) {
@@ -225,7 +221,7 @@ impl PyRule {
                 ("areMethods", _) => Box::new(Is(is_method)),
                 ("areAsync", _) => Box::new(Is(is_async)),
                 ("areClassFields", _) => Box::new(Is(is_class_field)),
-                ("haveDecorator", PyArgs::Names(names)) => Box::new(Decorated { names, resolver }),
+                ("haveDecorator", PyArgs::Names(names)) => Box::new(Decorated { names, modules }),
                 (name, _) => return Err(format!("{name}() is judged by no filter")),
             });
         }
@@ -283,20 +279,46 @@ impl PyRule {
         violation
     }
 
-    /// What `condition` says of `element`.
+    /// What `condition` says of each of `selected`.
     fn evaluate(
         &self,
         condition: &PyStep,
-        element: &Element<'_>,
+        selected: &[Element<'_>],
         modules: &Modules<'_>,
     ) -> Result<Judged, String> {
-        match (element.what, &condition.args) {
-            (What::Function(def, facts), _) => self.evaluate_hints(condition, element, def, facts),
-            (What::Module(facts), PyArgs::Targets(targets)) => {
-                self.evaluate_imports(condition, element, targets, facts, modules)
+        let mut judged = Judged::default();
+        let missing = self.missing().collect();
+        let only = match condition.name {
+            "onlyImport" => Some(true),
+            "notImport" => Some(false),
+            _ => None,
+        };
+        // Its targets are read once, whatever it judges.
+        let imports = match (&condition.args, only) {
+            (PyArgs::Targets(targets), Some(only)) => {
+                Some(Condition::new(only, targets, &missing, modules)?)
             }
-            _ => Err(format!("{}() is judged on no such element", condition.name)),
+            _ => None,
+        };
+        for element in selected {
+            match (element.what, &imports) {
+                (What::Function(def, facts), _) => {
+                    let found = self.evaluate_hints(condition, element, def, facts)?;
+                    judged.violations.extend(found);
+                }
+                (What::Module(facts), Some(imports)) => {
+                    self.evaluate_imports(
+                        condition,
+                        element,
+                        imports.judge(&element.file.absolute, facts),
+                        modules,
+                        &mut judged,
+                    );
+                }
+                _ => return Err(format!("{}() is judged on no such element", condition.name)),
+            }
         }
+        Ok(judged)
     }
 
     fn evaluate_hints(
@@ -305,7 +327,7 @@ impl PyRule {
         element: &Element<'_>,
         def: &Def,
         facts: &Facts,
-    ) -> Result<Judged, String> {
+    ) -> Result<Option<Violation>, String> {
         let (found, fix) = match condition.name {
             "haveTypeHints" => (
                 hints::not_hinted(condition, def, facts),
@@ -314,34 +336,32 @@ impl PyRule {
             "notHaveTypeHints" => (hints::hinted(def), "Remove the annotations named."),
             name => return Err(format!("{name}() is judged by no condition")),
         };
-        let found = found
-            .map(|message| self.found(&def.qualname, element.file, def.first_line, message, fix));
-        Ok(Judged {
-            violations: found.into_iter().collect(),
-            causes: Vec::new(),
-        })
+        Ok(found
+            .map(|message| self.found(&def.qualname, element.file, def.first_line, message, fix)))
     }
 
-    /// `notImport` and `onlyImport` on one module: a finding for each import, on its line (spike 0695,
+    /// What an import condition said of one module: a finding for each import, on its line (spike 0695,
     /// point 10), and a cause for each the condition cannot judge.
     fn evaluate_imports(
         &self,
         condition: &PyStep,
         element: &Element<'_>,
-        targets: &[Target],
-        facts: &Facts,
+        said: Vec<imports::Said>,
         modules: &Modules<'_>,
-    ) -> Result<Judged, String> {
+        judged: &mut Judged,
+    ) {
         let file = element.file;
-        let only = match condition.name {
-            "notImport" => false,
-            "onlyImport" => true,
-            name => return Err(format!("{name}() is judged by no condition")),
-        };
-        let module = modules.module_of(&file.absolute);
+        let module = modules
+            .resolver
+            .module_of(&file.absolute)
+            .map(|(module, _)| module);
         let name = module.as_deref().unwrap_or(&file.file);
-        let mut judged = Judged::default();
-        for said in modules.judge(only, targets, &file.absolute, facts)? {
+        let fix = if condition.name == "onlyImport" {
+            "Remove the import, or allow what it names."
+        } else {
+            "Remove the import, or move what needs it to a module the rule does not select."
+        };
+        for said in said {
             if said.cause {
                 judged.causes.push(Undecided {
                     file: file.file.clone(),
@@ -351,16 +371,10 @@ impl PyRule {
                 });
                 continue;
             }
-            let fix = if only {
-                "Remove the import, or allow what it names."
-            } else {
-                "Remove the import, or move what needs it to a module the rule does not select."
-            };
             judged
                 .violations
                 .push(self.found(name, file, said.line, said.message, fix));
         }
-        Ok(judged)
     }
 
     /// What is wrong with the rule's own targets (spike 0695, point 7), each a finding about the rule
@@ -369,7 +383,7 @@ impl PyRule {
         let rule = self.terminal();
         let missing = self.missing().collect();
         let mut judged = Judged::default();
-        for fault in modules.faults(self.targets(), &missing)? {
+        for fault in imports::faults(self.targets(), &missing, modules)? {
             let (message, fix) = match fault {
                 Fault::Dead { message, fix } => (format!("this rule's target {message}"), fix),
                 Fault::Expired(message) => (
@@ -421,9 +435,9 @@ impl PyRule {
     fn select<'p>(
         &self,
         project: &'p Project,
-        resolver: &Resolver,
+        modules: &Modules<'_>,
     ) -> Result<(Vec<Element<'p>>, Vec<Undecided>), String> {
-        let predicates = self.predicates(resolver)?;
+        let predicates = self.predicates(modules)?;
         let predicates: Vec<&dyn Predicate<Element<'_>>> =
             predicates.iter().map(|p| &**p as _).collect();
         let (selected, mut undecided) = partition(&self.elements(project), &predicates);
@@ -463,9 +477,9 @@ impl PyRule {
     /// targets, the selected elements and what the conditions say of each, `examined`, the kernel's
     /// assertion-less finding, and a finding for each cause that leaves a subject or an element
     /// undecided, of which the receipt's `undecided` counts the subjects' (spike 0695, point 8).
-    fn collect(&self, project: &Project, resolver: &Resolver) -> Result<CollectResult, String> {
+    fn collect(&self, project: &Project, modules: &Modules<'_>) -> Result<CollectResult, String> {
         let dead = globs::dead(self.of_kind(Kind::Filter), &self.project.ignore, project)?;
-        let (selected, undecided) = self.select(project, resolver)?;
+        let (selected, undecided) = self.select(project, modules)?;
         // A glob that leaves nothing out is said whatever the rule examined; one that selects nothing
         // is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
         let rule = self.terminal();
@@ -479,11 +493,10 @@ impl PyRule {
             .filter(|glob| glob.selects)
             .map(DeadGlob::said)
             .collect();
-        let modules = Modules::new(project, resolver);
         let mut causes = Vec::new();
         // A project with no Python file names none: the kernel's zero-loaded finding says that.
         if !project.source_empty() {
-            let faults = self.faults(&modules)?;
+            let faults = self.faults(modules)?;
             violations.extend(faults.violations);
             causes.extend(faults.causes);
         }
@@ -494,11 +507,9 @@ impl PyRule {
             selected.len()
         } else {
             for condition in self.of_kind(Kind::Condition) {
-                for element in &selected {
-                    let said = self.evaluate(condition, element, &modules)?;
-                    violations.extend(said.violations);
-                    causes.extend(said.causes);
-                }
+                let said = self.evaluate(condition, &selected, modules)?;
+                violations.extend(said.violations);
+                causes.extend(said.causes);
             }
             selected.len()
         };
@@ -519,8 +530,8 @@ impl PyRule {
     /// `.select()`: the elements the filters hold of, each by what a finding names it by. It hands no
     /// finding back, so it refuses what a rule would report of its selection: a subject left undecided
     /// (ADR-021 clause 6), and a glob that matches no file, but for a selector the rule declares empty.
-    fn selection(&self, project: &Project, resolver: &Resolver) -> Result<Value, String> {
-        let (selected, undecided) = self.select(project, resolver)?;
+    fn selection(&self, project: &Project, modules: &Modules<'_>) -> Result<Value, String> {
+        let (selected, undecided) = self.select(project, modules)?;
         refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;
         let declared = self.steps.expect_empty == Some(true);
         let dead = globs::dead(self.of_kind(Kind::Filter), &self.project.ignore, project)?;
@@ -538,7 +549,8 @@ impl PyRule {
                     What::Function(def, _) => (def.qualname.clone(), def.first_line),
                     What::Variable(variable) => (variable.qualname.clone(), variable.line),
                     What::Module(_) | What::Unread => (
-                        resolver
+                        modules
+                            .resolver
                             .module_of(&file.absolute)
                             .map_or_else(|| file.file.clone(), |(module, _)| module),
                         1,
@@ -641,10 +653,11 @@ fn answered(
 ) -> RuleAnswer {
     let answer = || -> Result<RuleAnswer, String> {
         let (rule, project, resolver) = loaded(plan, cwd, version, environment, roots)?;
+        let modules = Modules::new(&project, &resolver, version);
         let (mut said, judged) = if select {
-            (rule.selection(&project, &resolver)?, None)
+            (rule.selection(&project, &modules)?, None)
         } else {
-            let collected = rule.collect(&project, &resolver)?;
+            let collected = rule.collect(&project, &modules)?;
             let receipt = terminal::evidenced(&rule.terminal(), collected.clone());
             (receipt_answer(&receipt), Some((rule, collected)))
         };
@@ -668,17 +681,32 @@ mod tests {
     /// Run as root, a folder of mode 000 can be read, so this fails rather than pass unseen.
     #[cfg(unix)]
     fn over_a_locked_folder(name: &str, options: Value, steps: Value, select: bool) -> Value {
+        over_a_folder(name, true, &[], options, steps, select)
+    }
+
+    /// [`over_a_locked_folder`], with `more` files in the project, its folder unreadable where `locked`.
+    #[cfg(unix)]
+    fn over_a_folder(
+        name: &str,
+        locked: bool,
+        more: &[(&str, &str)],
+        options: Value,
+        steps: Value,
+        select: bool,
+    ) -> Value {
         use std::os::unix::fs::PermissionsExt;
         let dir =
             std::env::temp_dir().join(format!("eess-py-locked-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        for (file, text) in [("app/a.py", "import os\n"), ("app/locked/b.py", "")] {
+        let own = [("app/a.py", "import os\n"), ("app/locked/b.py", "")];
+        for (file, text) in own.iter().chain(more) {
             std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
             std::fs::write(dir.join(file), text).unwrap();
         }
-        let locked = dir.join("app/locked");
-        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
-        let readable_anyway = std::fs::read_dir(&locked).is_ok();
+        let folder = dir.join("app/locked");
+        let mode = if locked { 0o000 } else { 0o755 };
+        std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(mode)).unwrap();
+        let readable_anyway = locked && std::fs::read_dir(&folder).is_ok();
         let mut chain = chain("modules", steps);
         chain[0]["args"][0]["chain"][0]["args"][0] = options;
         let roots = [Root {
@@ -692,13 +720,39 @@ mod tests {
         let plan = json!({ "chain": chain });
         let cwd = dir.to_string_lossy();
         let answer = answered(&plan, select, &cwd, PyVersion::Py312, &environment, &roots);
-        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o755)).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
         assert!(
             !readable_anyway,
             "a folder of mode 000 can be read here (run as root?): this test cannot see the cause"
         );
         answer.said
+    }
+
+    /// An import that nothing holds is settled by its name only where every folder of the project was read: one
+    /// that was not may hold a file of that name (question 1 of plan 0686's task 37, its third condition).
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_cannot_be_read_may_hold_what_an_import_names() {
+        let forbids_os = json!([
+            step("resideIn", json!(["gone_user.py"])),
+            step("should", json!([])),
+            step(
+                "notImport",
+                json!([{ "chain": [step("modulesNamed", json!(["os"]))] }])
+            )
+        ]);
+        let more = [("gone_user.py", "import gone\n")];
+        for (name, locked, causes) in [("settled", false, 0), ("not-settled", true, 1)] {
+            let said = over_a_folder(name, locked, &more, json!({}), forbids_os.clone(), false);
+            let found = said["findings"].as_array().unwrap();
+            assert_eq!(found.len(), causes, "{name}: {said}");
+            let gone = |finding: &Value| {
+                let message = finding["message"].as_str().unwrap();
+                message.starts_with("what `import gone` imports is not known")
+            };
+            assert!(found.iter().all(gone), "{name}: {said}");
+        }
     }
 
     /// A folder the walk cannot read is a cause where the path filters may select a file in it, and

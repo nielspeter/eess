@@ -2537,10 +2537,20 @@
     "optional/src"
    ],
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "the code handles its absence, and its name is not the layer's",
-    "leftOut": []
+    "red": true,
+    "kind": "cause",
+    "note": "the code handles its absence, and no name of the project's is settled by a name: a build may give the package another",
+    "because": [
+     {
+      "file": "optional/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`import speedups`",
+       "no root and no folder of the environment",
+       "`speedups`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2676,7 +2686,7 @@
       "file": "allowed/src/myapp/domain/a.py",
       "line": 3,
       "says": [
-       "`from myapp.infrastructure import db` imports `myapp.infrastructure`",
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
        "none of what the rule allows: the standard library"
       ]
      }

@@ -1,0 +1,373 @@
+//! What a module of the project binds at its top level, as its source says it, for what an import from it
+//! names ([`crate::modules`]): `from m import x` names the submodule `m.x` only where `m` binds no `x` of its
+//! own, and nothing at all where there is neither; `from m import *` names the submodules that `m` lists or
+//! imports.
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use crate::facts::{AllChange, Facts, Import, ImportKind};
+use crate::modules::{Modules, Place, Thing, Written};
+use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order};
+
+/// Whether a module binds a name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Binds {
+    Yes,
+    No,
+    /// Only imports of the submodule of that name bind it.
+    Itself,
+    Unknown,
+}
+
+/// What Python gives every module, whatever its source binds: `dir(types.ModuleType)`, and what the import
+/// system sets.
+const OF_EVERY_MODULE: &[&str] = &[
+    "__annotate__",
+    "__annotations__",
+    "__builtins__",
+    "__cached__",
+    "__class__",
+    "__delattr__",
+    "__dict__",
+    "__dir__",
+    "__doc__",
+    "__eq__",
+    "__file__",
+    "__format__",
+    "__ge__",
+    "__getattribute__",
+    "__getstate__",
+    "__gt__",
+    "__hash__",
+    "__init__",
+    "__init_subclass__",
+    "__le__",
+    "__loader__",
+    "__lt__",
+    "__name__",
+    "__ne__",
+    "__new__",
+    "__package__",
+    "__path__",
+    "__reduce__",
+    "__reduce_ex__",
+    "__repr__",
+    "__setattr__",
+    "__sizeof__",
+    "__spec__",
+    "__str__",
+    "__subclasshook__",
+];
+
+impl Modules<'_> {
+    /// What `from package import *` takes of the package's modules: those its `__all__` names, or, where it
+    /// has none, those its `__init__` imports; and any of them where that is not read.
+    pub(crate) fn starred(
+        &self,
+        written: Written<'_>,
+        module: &str,
+        package: &Found,
+    ) -> Vec<Thing> {
+        let order = written.order;
+        let Found::File { path, .. } = package else {
+            return Vec::new();
+        };
+        let (names, any_other) = match self.facts_at(path) {
+            None => (Vec::new(), true),
+            Some(facts) if !facts.all.is_empty() => (
+                facts
+                    .all
+                    .iter()
+                    .flat_map(|change| change.names.clone().unwrap_or_default())
+                    .collect(),
+                facts.all.iter().any(|change| change.names.is_none()),
+            ),
+            Some(facts) => self.imported_of_its_own(module, &facts, order),
+        };
+        let mut taken = BTreeSet::new();
+        let mut things: Vec<Thing> = names
+            .iter()
+            .filter(|name| taken.insert((*name).clone()))
+            .flat_map(|name| {
+                let submodule = self.resolver.find_in(&format!("{module}.{name}"), order);
+                self.named_from(written, module, package, name, Some(&submodule))
+                    .0
+            })
+            .collect();
+        if any_other {
+            // A name that starts with an underscore is taken only where `__all__` lists it.
+            let listed = self
+                .facts_at(path)
+                .is_none_or(|facts| !facts.all.is_empty());
+            let modules = self.resolver.children(package);
+            let others = modules
+                .iter()
+                .filter(|name| !taken.contains(*name) && (listed || !name.starts_with('_')));
+            things.push(Thing::May {
+                modules: others
+                    .map(|name| format!("{module}.{name}"))
+                    .filter_map(|name| match self.resolver.find_in(&name, order) {
+                        found @ (Found::File { .. } | Found::Namespace { .. }) => Some(self.module(&name, &found)),
+                        _ => None,
+                    })
+                    .collect(),
+                why: format!(
+                    "which modules of `{module}` a `*` import takes is not read from its `__init__`; import each by name"
+                ),
+            });
+        }
+        things
+    }
+
+    /// What `import`, written in the module `inside` (its name, and whether it is a package), names.
+    fn resolve_in_it(
+        &self,
+        inside: (&str, bool),
+        import: &Import,
+        order: Order,
+    ) -> ImportResolution {
+        let (module, name) = (import.module.as_deref(), import.name.as_deref());
+        self.resolver
+            .resolve_inside(order, inside, import.level, module, name)
+    }
+
+    /// The public submodules of the package `module` that its `__init__` imports, for
+    /// Python binds each in the package; and whether any other of them may be loaded by then, by a module of
+    /// the project that the `__init__` imports.
+    fn imported_of_its_own(
+        &self,
+        module: &str,
+        facts: &Facts,
+        order: Order,
+    ) -> (Vec<String>, bool) {
+        let inside = format!("{module}.");
+        let runs = |import: &&Import| !import.context.function && !import.context.type_checking;
+        let (mut names, mut runs_more) = (Vec::new(), false);
+        for import in facts.imports.iter().filter(runs) {
+            let resolution = self.resolve_in_it((module, true), import, order);
+            let submodule = resolution.submodule.as_deref();
+            for each in std::iter::once(&resolution).chain(submodule) {
+                let placed = matches!(each.found, Found::File { .. } | Found::Namespace { .. });
+                let Some(full) = each.module.as_deref().filter(|_| placed) else {
+                    continue;
+                };
+                let ours =
+                    |place: &Rc<Place>| matches!(place.owner, None | Some(ModuleOrigin::Project));
+                runs_more |=
+                    full != module && self.module(full, &each.found).places.iter().any(ours);
+                let name = full
+                    .strip_prefix(&inside)
+                    .and_then(|rest| rest.split('.').next());
+                names.extend(
+                    name.filter(|name| !name.starts_with('_'))
+                        .map(str::to_owned),
+                );
+            }
+        }
+        (names, runs_more)
+    }
+
+    /// Whether the module `module`, whose source is at `path`, binds `name` at its top level, as the scopes
+    /// read it: a `*` import of a module that is read binds what that gives.
+    /// What a module imports from itself is there only where it bound it above, but in a function's body.
+    pub(crate) fn binds(
+        &self,
+        written: Written<'_>,
+        module: &str,
+        path: &Path,
+        name: &str,
+    ) -> Binds {
+        let mut starred = vec![path.to_path_buf()];
+        self.binds_past(written, module, path, name, &mut starred)
+    }
+
+    fn binds_past(
+        &self,
+        written: Written<'_>,
+        module: &str,
+        path: &Path,
+        name: &str,
+        starred: &mut Vec<PathBuf>,
+    ) -> Binds {
+        let order = written.order;
+        let running = !written.import.context.function
+            && self.place(path, false).file == self.place(written.file, false).file;
+        let above = running.then_some(written.import.line);
+        if OF_EVERY_MODULE.contains(&name) {
+            return Binds::Yes;
+        }
+        let Some(facts) = self.facts_at(path) else {
+            return Binds::Unknown;
+        };
+        let submodule = format!("{module}.{name}");
+        let is_init = path
+            .file_name()
+            .is_some_and(|file| file.to_string_lossy().starts_with("__init__."));
+        let itself_is = (module, is_init);
+        let is_above = |line: usize| above.is_none_or(|above| line < above);
+        let imports = || {
+            let runs = |import: &&Import| !import.context.function && is_above(import.line);
+            facts.imports.iter().filter(runs)
+        };
+        let (mut itself, mut broken) = (false, false);
+        for import in imports() {
+            if bound_by(import) != Some(name) {
+                continue;
+            }
+            let resolution = self.resolve_in_it(itself_is, import, order);
+            let names = match (import.kind, &import.asname) {
+                (ImportKind::From, _) => resolution
+                    .submodule
+                    .as_ref()
+                    .and_then(|found| found.module.clone()),
+                (ImportKind::Import, Some(_)) => resolution.module.clone(),
+                (ImportKind::Import, None) => None,
+            };
+            if names.as_deref() == Some(&submodule) {
+                itself = true;
+            } else if import.name.as_deref() == Some(name)
+                && resolution.module.as_deref() == Some(module)
+            {
+                // `from . import x`, where there is no `x`: it raises, and binds nothing.
+                broken = true;
+            } else {
+                return Binds::Yes;
+            }
+        }
+        match binds_otherwise(&facts, name, above) {
+            Some(true) => return Binds::Yes,
+            // Bound by what the facts do not list (a `for`, a `with`), but not by an annotation alone.
+            None if !itself && !broken => return Binds::Yes,
+            _ => {}
+        }
+        for star in imports().filter(|import| import.name.as_deref() == Some("*")) {
+            let resolution = self.resolve_in_it(itself_is, star, order);
+            match (&resolution.module, &resolution.found) {
+                (Some(module), Found::File { path, .. }) => {
+                    if starred.contains(path) {
+                        continue;
+                    }
+                    starred.push(path.clone());
+                    match self.star_binds(written, module, path, name, starred) {
+                        Binds::No => {}
+                        held => return held,
+                    }
+                }
+                (_, Found::Namespace { .. }) => {}
+                _ => return Binds::Unknown,
+            }
+        }
+        if is_symbol(&facts, "__getattr__") {
+            // It answers for any name: those the module lists, and what others is not read.
+            if facts.all.iter().any(|change| lists(change, name)) {
+                Binds::Yes
+            } else {
+                Binds::Unknown
+            }
+        } else if itself {
+            Binds::Itself
+        } else {
+            Binds::No
+        }
+    }
+
+    /// Whether `from module import *` binds `name`.
+    fn star_binds(
+        &self,
+        written: Written<'_>,
+        module: &str,
+        path: &Path,
+        name: &str,
+        starred: &mut Vec<PathBuf>,
+    ) -> Binds {
+        let Some(facts) = self.facts_at(path) else {
+            return Binds::Unknown;
+        };
+        if !facts.all.is_empty() {
+            let listed = facts.all.iter().any(|change| lists(change, name));
+            return match facts.all.iter().all(|change| change.names.is_some()) {
+                _ if listed => Binds::Yes,
+                true => Binds::No,
+                false => Binds::Unknown,
+            };
+        }
+        if name.starts_with('_') {
+            return Binds::No;
+        }
+        match self.binds_past(written, module, path, name, starred) {
+            Binds::Itself => Binds::Yes,
+            held => held,
+        }
+    }
+}
+
+/// The name an import binds where it is written.
+fn bound_by(import: &Import) -> Option<&str> {
+    let name = match import.kind {
+        ImportKind::From => import.name.as_deref().filter(|name| *name != "*"),
+        ImportKind::Import => import
+            .module
+            .as_deref()
+            .and_then(|module| module.split('.').next()),
+    };
+    import.asname.as_deref().or(name)
+}
+
+/// Whether a change of `__all__` lists `name`.
+fn lists(change: &AllChange, name: &str) -> bool {
+    let names = change.names.as_ref();
+    names.is_some_and(|names| names.iter().any(|listed| listed == name))
+}
+
+/// Whether the module's scope has a symbol `name` that something in it assigns or imports.
+fn is_symbol(facts: &Facts, name: &str) -> bool {
+    let bound = |flag: &&str| matches!(*flag, "assigned" | "imported");
+    facts
+        .scopes
+        .symbols
+        .iter()
+        .any(|symbol| symbol.name == name && symbol.flags.iter().any(bound))
+}
+
+/// Whether the module binds `name` by something that is no import: a definition, an assignment, a
+/// function's `global`. `None` where its scope has the name bound by what the facts do not list.
+/// `above`: only what is written above this line, where its scope says nothing.
+fn binds_otherwise(facts: &Facts, name: &str, above: Option<usize>) -> Option<bool> {
+    fn set_in_a_function(scope: &crate::scopes::Scope, name: &str) -> bool {
+        scope.children.iter().any(|scope| {
+            let has = |flags: &[&str], flag: &str| flags.contains(&flag);
+            let sets = |symbol: &crate::scopes::Symbol| {
+                let flags = symbol.flags.as_slice();
+                symbol.name == name
+                    && has(flags, "declared_global")
+                    && (has(flags, "assigned") || has(flags, "imported"))
+            };
+            scope.symbols.iter().any(sets) || set_in_a_function(scope, name)
+        })
+    }
+    let is_above = |line: usize| above.is_none_or(|above| line < above);
+    let mut variables = facts
+        .variables
+        .iter()
+        .filter(|variable| variable.qualname == name && is_above(variable.line))
+        .peekable();
+    let annotated = variables.peek().is_some();
+    if variables.any(|variable| variable.has_value)
+        || facts
+            .defs
+            .iter()
+            .any(|def| def.qualname == name && is_above(def.line))
+        || facts
+            .type_aliases
+            .iter()
+            .any(|alias| alias.name == name && is_above(alias.line))
+        || above.is_none() && set_in_a_function(&facts.scopes, name)
+    {
+        return Some(true);
+    }
+    if above.is_none() && is_symbol(facts, name) && !annotated {
+        return None;
+    }
+    Some(false)
+}

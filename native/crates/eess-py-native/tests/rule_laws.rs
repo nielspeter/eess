@@ -1,0 +1,621 @@
+//! What must hold of eess-py's import rules whatever the answer is, checked on the engine alone over the
+//! projects of the rule cases (the testing review of plan 0686's tasks 33 to 37): the evaluator is asked
+//! nothing, so a mistake the two share is no shelter here, and nothing is recorded. Each law is asked of
+//! the conditions the recorded rules hold, over the modules and the environment each is recorded with.
+#![expect(
+    clippy::unwrap_used,
+    reason = "a case runner: it stops on what it cannot read"
+)]
+
+#[expect(
+    dead_code,
+    reason = "shared with the other runners; this one reads no inputs folder"
+)]
+mod common;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use common::{Kind, STACK, json_file};
+use eess_py_native::resolve::{Found, ImportResolution, Resolver};
+use eess_py_native::{PyVersion, facts, judge, request};
+use serde_json::{Value, json};
+
+const RULES: Kind = Kind {
+    folder: "py-rules",
+    recorder: "rules.py",
+};
+
+/// The interpreter whose recorded environment the laws are asked in: they say nothing of a version.
+const PYTHON: (&str, PyVersion) = ("3.12", PyVersion::Py312);
+
+/// What a recorded rule judges its modules with: all of its request but its conditions.
+#[derive(Clone, Debug)]
+struct Context {
+    set: String,
+    cwd: PathBuf,
+    project: Value,
+    /// The steps before `.should()`.
+    selection: Vec<Value>,
+    roots: Vec<Value>,
+    environment: Value,
+}
+
+/// An import condition as a plan writes it, and the names its rule declares missing.
+#[derive(Clone, Debug, PartialEq)]
+struct Condition {
+    step: Value,
+    missing: BTreeSet<String>,
+}
+
+/// A finding of a module's: its file, its line, its message, and whether it is a cause.
+type Finding = (String, i64, String, bool);
+
+impl Condition {
+    fn targets(&self) -> &[Value] {
+        self.step["args"].as_array().unwrap()
+    }
+
+    /// The module names its targets hold.
+    fn names(&self) -> BTreeSet<String> {
+        let calls = self.targets().iter().map(|target| &target["chain"][0]);
+        calls
+            .filter(|call| call["name"] == "modulesNamed")
+            .flat_map(|call| call["args"].as_array().unwrap().clone())
+            .map(|name| name.as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    /// Whether the two can stand in one rule and each still declare what it did: a name one declares
+    /// missing is not another's to name undeclared.
+    fn stands_beside(&self, other: &Condition) -> bool {
+        let clear = |a: &Condition, b: &Condition| {
+            a.missing
+                .iter()
+                .all(|name| b.missing.contains(name) || !b.names().contains(name))
+        };
+        clear(self, other) && clear(other, self)
+    }
+
+    /// It with these targets.
+    fn with(&self, targets: Vec<Value>) -> Condition {
+        Condition {
+            step: json!({ "name": self.step["name"], "args": targets }),
+            missing: self.missing.clone(),
+        }
+    }
+
+    /// It as `notImport` or `onlyImport`.
+    fn as_step(&self, name: &str) -> Condition {
+        Condition {
+            step: json!({ "name": name, "args": self.step["args"] }),
+            missing: self.missing.clone(),
+        }
+    }
+}
+
+impl Context {
+    /// What the engine answers of these conditions, over the context's modules.
+    fn answer(&self, selection: &[Value], conditions: &[Condition], select: bool) -> Value {
+        let made = json!({ "chain": [{ "name": "project", "args": [self.project] }] });
+        let mut chain = vec![json!({ "name": "modules", "args": [made] })];
+        chain.extend(selection.iter().cloned());
+        if !conditions.is_empty() {
+            chain.push(json!({ "name": "should", "args": [] }));
+        }
+        chain.extend(conditions.iter().map(|condition| condition.step.clone()));
+        let missing: BTreeSet<&String> = conditions.iter().flat_map(|c| &c.missing).collect();
+        if !missing.is_empty() {
+            chain.push(json!({ "name": "expectMissing", "args": missing }));
+        }
+        let request = json!({
+            "plan": { "chain": chain },
+            "environment": self.environment,
+            "roots": self.roots,
+        });
+        let cwd = self.cwd.to_string_lossy().into_owned();
+        std::thread::Builder::new()
+            .stack_size(STACK)
+            .spawn(move || {
+                let request = request.as_object().unwrap();
+                judge::rule_request(request, select, &cwd).unwrap().said
+            })
+            .unwrap()
+            .join()
+            .unwrap()
+    }
+
+    /// The findings of the modules judged: one of the rule itself (a target that names nothing) is none.
+    fn findings(&self, conditions: &[Condition]) -> BTreeSet<Finding> {
+        findings(&self.answer(&self.selection, conditions, false))
+    }
+}
+
+fn findings(answer: &Value) -> BTreeSet<Finding> {
+    assert_eq!(answer["judged"], true, "{answer}");
+    let findings = answer["findings"].as_array().unwrap().iter();
+    let of = |finding: &Value| finding["file"].as_str().unwrap_or_default().to_owned();
+    findings
+        .filter(|finding| !of(finding).is_empty())
+        .map(|finding| {
+            (
+                of(finding),
+                finding["line"].as_i64().unwrap(),
+                finding["message"].as_str().unwrap().to_owned(),
+                finding["bypassFilters"] == true,
+            )
+        })
+        .collect()
+}
+
+/// Findings by their place and kind, whatever they say.
+fn places(findings: &BTreeSet<Finding>) -> BTreeSet<(String, i64, bool)> {
+    let place = |(file, line, _, cause): &Finding| (file.clone(), *line, *cause);
+    findings.iter().map(place).collect()
+}
+
+/// Every rule of imports the cases record: its context and its conditions.
+fn recorded() -> Vec<(Context, Vec<Condition>)> {
+    let mut rules = Vec::new();
+    for set in RULES.recorded_sets() {
+        let dir = RULES.set(&set);
+        let cwd = dir.join("fixture").canonicalize().unwrap();
+        let doc = json_file(&dir.join("cases.json"));
+        for case in json_file(&dir.join("rules.json"))["rules"]
+            .as_array()
+            .unwrap()
+        {
+            let chain = case["plan"]["chain"].as_array().unwrap();
+            let answer = &doc["answers"][PYTHON.0]["rules"][case["name"].as_str().unwrap()];
+            let of = |names: &[&str]| -> Vec<Value> {
+                let steps = chain
+                    .iter()
+                    .filter(|step| names.contains(&step["name"].as_str().unwrap()));
+                steps.cloned().collect()
+            };
+            let conditions = of(&["notImport", "onlyImport"]);
+            if conditions.is_empty() || answer["findings"].is_null() {
+                continue;
+            }
+            let missing: BTreeSet<String> = of(&["expectMissing"])
+                .iter()
+                .flat_map(|step| step["args"].as_array().unwrap())
+                .map(|name| name.as_str().unwrap().to_owned())
+                .collect();
+            let mut environment = doc["answers"][PYTHON.0]["environment"].clone();
+            for (key, value) in case["environment"].as_object().into_iter().flatten() {
+                environment[key] = value.clone();
+            }
+            let roots = case["roots"]
+                .as_array()
+                .cloned()
+                .unwrap_or_else(|| vec![json!(".")]);
+            let context = Context {
+                set: set.clone(),
+                cwd: cwd.clone(),
+                project: chain[0]["args"][0]["chain"][0]["args"][0].clone(),
+                selection: of(&["resideIn", "doNotResideIn"]),
+                roots: roots
+                    .iter()
+                    .map(|path| json!({ "path": path, "reason": "the case's" }))
+                    .collect(),
+                environment,
+            };
+            let conditions = conditions
+                .into_iter()
+                .map(|step| {
+                    let mut condition = Condition {
+                        step,
+                        missing: BTreeSet::new(),
+                    };
+                    let names = condition.names();
+                    condition.missing = missing
+                        .iter()
+                        .filter(|name| names.contains(*name))
+                        .cloned()
+                        .collect();
+                    condition
+                })
+                .collect();
+            rules.push((context, conditions));
+        }
+    }
+    assert!(
+        rules.len() > 200,
+        "only {} rules of imports were read",
+        rules.len()
+    );
+    rules
+}
+
+/// Each condition the rules of a context's own project hold, over the same modules' project, roots or not.
+fn beside(context: &Context, rules: &[(Context, Vec<Condition>)]) -> Vec<Condition> {
+    let same = |other: &Context| {
+        other.set == context.set && other.project["root"] == context.project["root"]
+    };
+    let mut conditions: Vec<Condition> = Vec::new();
+    for condition in rules
+        .iter()
+        .filter(|(other, _)| same(other))
+        .flat_map(|(_, conditions)| conditions)
+    {
+        if !conditions.contains(condition) {
+            conditions.push(condition.clone());
+        }
+    }
+    conditions
+}
+
+/// A pair of conditions for each recorded rule: its first, and some others its project's rules hold, a few
+/// for each so that the whole takes seconds, each rule starting at another.
+fn pairs() -> Vec<(Context, Condition, Condition)> {
+    let rules = recorded();
+    let mut pairs = Vec::new();
+    for (at, (context, conditions)) in rules.iter().enumerate() {
+        let first = &conditions[0];
+        let others: Vec<Condition> = beside(context, &rules)
+            .into_iter()
+            .filter(|other| other != first && first.stands_beside(other))
+            .collect();
+        let own = conditions.get(1).filter(|own| first.stands_beside(own));
+        let some = others
+            .iter()
+            .cycle()
+            .skip(at % others.len().max(1))
+            .step_by(3)
+            .take(others.len().min(5));
+        pairs.extend(
+            own.into_iter()
+                .chain(some)
+                .map(|other| (context.clone(), first.clone(), other.clone())),
+        );
+    }
+    assert!(
+        pairs.len() > 800,
+        "only {} pairs of conditions",
+        pairs.len()
+    );
+    pairs
+}
+
+/// Says each rule that breaks a law, and how many were asked.
+fn report(law: &str, asked: usize, broken: &[String]) {
+    eprintln!("laws: {law}: {asked} asked");
+    assert!(asked > 100, "{law}: only {asked} asked");
+    assert!(
+        broken.is_empty(),
+        "{law}: {} of {asked} do not:\n{}",
+        broken.len(),
+        broken.join("\n")
+    );
+}
+
+/// Two conditions in one rule find exactly what each finds alone, in whichever order they are written.
+#[test]
+fn two_conditions_find_what_each_finds_alone_in_either_order() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (context, a, b) in pairs() {
+        let apart: BTreeSet<Finding> = context
+            .findings(std::slice::from_ref(&a))
+            .union(&context.findings(std::slice::from_ref(&b)))
+            .cloned()
+            .collect();
+        for both in [[a.clone(), b.clone()], [b.clone(), a.clone()]] {
+            asked += 1;
+            let together = context.findings(&both);
+            if together != apart {
+                broken.push(format!(
+                    "{context:?}\n  {both:?}\n  together alone: {:?}\n  apart alone: {:?}",
+                    together.difference(&apart).collect::<Vec<_>>(),
+                    apart.difference(&together).collect::<Vec<_>>()
+                ));
+            }
+        }
+    }
+    report("conditions together and apart", asked, &broken);
+}
+
+/// The order of a condition's targets keeps each finding's place and kind, and `notImport` of two targets
+/// finds where `notImport` of either does: a violation where one of them does, else a cause.
+#[test]
+fn the_order_of_a_conditions_targets_changes_no_findings_place_or_kind() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (context, a, b) in pairs() {
+        asked += 1;
+        let targets = [a.targets(), b.targets()].concat();
+        let mut whole = a.with(targets.clone());
+        whole.missing.extend(b.missing.clone());
+        let mut reversed = whole.with(targets.into_iter().rev().collect());
+        reversed.missing.clone_from(&whole.missing);
+        let found = places(&context.findings(std::slice::from_ref(&whole)));
+        if found != places(&context.findings(&[reversed])) {
+            broken.push(format!("reversed: {context:?}\n  {whole:?}"));
+        }
+        let of =
+            |condition: &Condition| places(&context.findings(&[condition.as_step("notImport")]));
+        let (both, either) = (of(&whole), [of(&a), of(&b)].concat_places());
+        if both != either {
+            broken.push(format!(
+                "either: {context:?}\n  {whole:?}\n  {both:?}\n  {either:?}"
+            ));
+        }
+    }
+    report("the order of targets", asked, &broken);
+}
+
+trait Places {
+    /// The places of either, a violation over a cause of the same place.
+    fn concat_places(&self) -> BTreeSet<(String, i64, bool)>;
+}
+
+impl Places for [BTreeSet<(String, i64, bool)>; 2] {
+    fn concat_places(&self) -> BTreeSet<(String, i64, bool)> {
+        let all: BTreeSet<_> = self.iter().flatten().cloned().collect();
+        let violated = |file: &String, line: i64| all.contains(&(file.clone(), line, false));
+        let kept = all
+            .iter()
+            .filter(|(file, line, cause)| !cause || !violated(file, *line));
+        kept.cloned().collect()
+    }
+}
+
+/// A target that names nothing any module imports changes no other finding.
+#[test]
+fn a_target_that_nothing_imported_is_changes_no_other_finding() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (context, a, b) in pairs() {
+        for target in b.targets() {
+            let mut alone = b.with(vec![target.clone()]).as_step("notImport");
+            alone.missing = alone.names().intersection(&b.missing).cloned().collect();
+            if !context.findings(&[alone.clone()]).is_empty() {
+                continue;
+            }
+            asked += 1;
+            let mut with = a.with([a.targets(), std::slice::from_ref(target)].concat());
+            with.missing.extend(alone.missing);
+            let (before, after) = (
+                places(&context.findings(std::slice::from_ref(&a))),
+                places(&context.findings(std::slice::from_ref(&with))),
+            );
+            if before != after {
+                broken.push(format!(
+                    "{context:?}\n  {with:?}\n  without {before:?}\n  with {after:?}"
+                ));
+            }
+        }
+    }
+    report("a target nothing imported is", asked, &broken);
+}
+
+/// The order the roots are given in changes no finding's place or kind: the host sends them in one, and a
+/// runner may put any of them first.
+#[test]
+fn the_order_the_roots_are_given_in_changes_no_findings_place_or_kind() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (context, conditions) in recorded() {
+        if context.roots.len() < 2 {
+            continue;
+        }
+        asked += 1;
+        let mut reversed = context.clone();
+        reversed.roots.reverse();
+        let (given, other) = (
+            context.findings(&conditions),
+            reversed.findings(&conditions),
+        );
+        if places(&given) != places(&other) {
+            broken.push(format!(
+                "{context:?}\n  {conditions:?}\n  given {given:?}\n  reversed {other:?}"
+            ));
+        }
+    }
+    report("the order of the roots", asked, &broken);
+}
+
+/// One context for each project, roots and environment the cases have, over every module of the project.
+fn whole_projects() -> Vec<(Context, Vec<Condition>)> {
+    let rules = recorded();
+    let mut seen = BTreeSet::new();
+    let mut whole = Vec::new();
+    for (context, _) in &rules {
+        let key = json!([
+            context.set,
+            context.project,
+            context.roots,
+            context.environment
+        ])
+        .to_string();
+        if seen.insert(key) {
+            let mut context = context.clone();
+            context.selection.clear();
+            let conditions = beside(&context, &rules);
+            whole.push((context, conditions));
+        }
+    }
+    whole
+}
+
+/// The files a context's modules are, from the project's root.
+fn files_of(context: &Context) -> Vec<String> {
+    let said = context.answer(&context.selection, &[], true);
+    let from = |file: &Value| {
+        let root = context.project["root"].as_str().unwrap_or(".");
+        let file = file["file"].as_str().unwrap();
+        file.strip_prefix(&format!("{root}/"))
+            .unwrap_or(file)
+            .to_owned()
+    };
+    // A selection that some file with no facts leaves undecided is refused: its project is passed over.
+    said["elements"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(from)
+        .collect()
+}
+
+/// Modules judged one at a time are found what they are found judged together.
+#[test]
+fn modules_judged_one_at_a_time_answer_as_together() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (at, (context, conditions)) in whole_projects().into_iter().enumerate() {
+        let some = conditions
+            .iter()
+            .skip(at % 3)
+            .step_by(conditions.len().div_ceil(3).max(1));
+        for condition in some {
+            let mut apart = BTreeSet::new();
+            let files = files_of(&context);
+            for file in &files {
+                let one = [json!({ "name": "resideIn", "args": [file] })];
+                apart.extend(findings(&context.answer(
+                    &one,
+                    std::slice::from_ref(condition),
+                    false,
+                )));
+            }
+            asked += files.len();
+            let together = context.findings(std::slice::from_ref(condition));
+            if !files.is_empty() && together != apart {
+                broken.push(format!("{context:?}\n  {condition:?}"));
+            }
+        }
+    }
+    report("modules one at a time", asked, &broken);
+}
+
+/// The files a resolution reaches, each by its real path, and whether it is all that is imported.
+fn reached(resolution: &ImportResolution) -> Option<Vec<BTreeSet<PathBuf>>> {
+    let real = |path: &PathBuf| path.canonicalize().unwrap();
+    let files = match &resolution.found {
+        Found::File { path, .. } => BTreeSet::from([real(path)]),
+        Found::Namespace { portions } => portions.iter().map(real).collect(),
+        _ => return None,
+    };
+    let mut all = vec![files];
+    if let Some(submodule) = &resolution.submodule {
+        all.extend(reached(submodule)?);
+    }
+    Some(all)
+}
+
+/// The imports of a context's modules that reach each real file, each by its module's file and its line:
+/// those alone on their line, that the code does not handle the absence of.
+fn by_real_file(context: &Context) -> BTreeMap<Vec<BTreeSet<PathBuf>>, Vec<(String, i64)>> {
+    let cwd = context.cwd.to_string_lossy().into_owned();
+    let environment = request::environment(Some(&context.environment), &cwd).unwrap();
+    let roots = request::roots(Some(&json!(context.roots)), &context.cwd).unwrap();
+    let resolver = Resolver::new(environment, roots);
+    let root = context.project["root"].as_str().unwrap_or(".");
+    let mut imports: BTreeMap<_, Vec<(String, i64)>> = BTreeMap::new();
+    for file in files_of(context) {
+        let file = if root == "." {
+            file
+        } else {
+            format!("{root}/{file}")
+        };
+        let path = context.cwd.join(&file);
+        let Ok(read) = facts(&std::fs::read_to_string(&path).unwrap(), PYTHON.1) else {
+            continue;
+        };
+        for import in &read.imports {
+            let beside = read
+                .imports
+                .iter()
+                .filter(|other| other.line == import.line)
+                .count();
+            if beside > 1 || import.context.try_import_error {
+                continue;
+            }
+            let (module, name) = (import.module.as_deref(), import.name.as_deref());
+            let resolution = resolver.resolve_import(&path, import.level, module, name);
+            // `x` of a package that holds no module `x` is an attribute or nothing: another question.
+            let package = matches!(
+                resolution.found,
+                Found::File { package: true, .. } | Found::Namespace { .. }
+            );
+            if name.is_some() && package && resolution.submodule.is_none() {
+                continue;
+            }
+            if let Some(reached) = reached(&resolution) {
+                let at = (file.clone(), i64::try_from(import.line).unwrap());
+                imports.entry(reached).or_default().push(at);
+            }
+        }
+    }
+    imports
+}
+
+/// What an import is answered: nothing, a violation, or a cause.
+fn kind_at(found: &BTreeSet<Finding>, (file, line): &(String, i64)) -> &'static str {
+    let mut here = found.iter().filter(|(at, on, ..)| at == file && on == line);
+    match here.next() {
+        None => "passes",
+        // What lies behind a link, and what turns on the order of the roots, is another question than which
+        // file it is: the answer there is that it is not known.
+        Some((_, _, message, true))
+            if message.contains("reached through a link")
+                || message.contains("which root comes first") =>
+        {
+            "not asked"
+        }
+        Some((.., true)) => "a cause",
+        Some((.., false)) => "a violation",
+    }
+}
+
+/// Two imports that reach one real file get the same answer from every target, by whatever name, link or
+/// root each reaches it.
+#[test]
+fn two_imports_of_one_file_are_answered_alike() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (context, conditions) in whole_projects() {
+        let mut groups = by_real_file(&context);
+        groups.retain(|_, group| group.len() > 1);
+        if groups.is_empty() {
+            continue;
+        }
+        let targets: BTreeSet<String> = conditions
+            .iter()
+            .flat_map(|condition| condition.targets().iter().map(Value::to_string))
+            .collect();
+        for target in &targets {
+            let target: Value = serde_json::from_str(target).unwrap();
+            for step in ["notImport", "onlyImport"] {
+                let condition = Condition {
+                    step: json!({ "name": step, "args": [target] }),
+                    missing: BTreeSet::new(),
+                };
+                let found = context.findings(&[condition]);
+                for (reached, group) in &groups {
+                    // What `onlyImport` asks of a `from` import turns on what its package binds by the name.
+                    if step == "onlyImport" && reached.len() > 1 {
+                        continue;
+                    }
+                    asked += 1;
+                    let kinds: BTreeMap<_, _> =
+                        group.iter().map(|at| (at, kind_at(&found, at))).collect();
+                    let answers: BTreeSet<&str> = kinds
+                        .values()
+                        .copied()
+                        .filter(|kind| *kind != "not asked")
+                        .collect();
+                    if answers.len() > 1 {
+                        broken.push(format!(
+                            "{} {:?} {step}({target}): {kinds:?}",
+                            context.set, context.roots
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    report("two imports of one file", asked, &broken);
+}
+
+/// The folder the cases lie in is the one the runner of the cases reads.
+#[test]
+fn the_laws_read_the_rule_cases() {
+    assert!(RULES.recorded_sets().iter().any(|set| set == "identity"));
+    assert!(Path::new(&RULES.set("identity")).join("fixture").is_dir());
+}

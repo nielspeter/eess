@@ -23,7 +23,9 @@ use std::rc::Rc;
 
 use serde::Serialize;
 
+use crate::PyVersion;
 use crate::facts::{Facts, ImportKind};
+use crate::project::normal;
 
 /// What only the interpreter knows, as the host reads it (ADR-026 clause 1).
 #[derive(Debug, Clone, Default)]
@@ -94,6 +96,8 @@ pub enum Decline {
     AssignsPath,
     /// `__main__`, the script that runs.
     Main,
+    /// A name under a module of the standard library that no folder holds; `by` that module.
+    StdlibByName,
 }
 
 impl Decline {
@@ -120,6 +124,11 @@ impl Decline {
                 format!("no folder holds `{name}`, and the package `{by}` sets its own `__path__`")
             }
             Decline::Main => "`__main__` is whichever script runs".to_owned(),
+            Decline::StdlibByName => {
+                format!(
+                    "`{by}` is the standard library's by its name alone, and no folder of the environment's path holds it"
+                )
+            }
         }
     }
 
@@ -139,13 +148,13 @@ impl Decline {
                 "make the package a namespace package (no `__init__.py`), or import its submodules by their full names"
             }
             Decline::Main => "import the module by its name, not as `__main__`",
+            Decline::StdlibByName => "send the path of the interpreter the rules run in",
         }
     }
 }
 
-/// Where a module comes from, as the rules ask it: the project's (a root holds it), the standard
-/// library's (the interpreter's own, or its name is the standard library's), or a third party's (the
-/// interpreter's path holds it).
+/// Where a module comes from, as the rules ask it: the project's, the standard library's or a third
+/// party's, by where its file lies ([`Resolver::owner_at`]), never by the name it is imported as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ModuleOrigin {
@@ -170,7 +179,8 @@ pub struct ImportResolution {
     pub module: Option<String>,
     #[serde(flatten)]
     pub found: Found,
-    /// Where the module comes from; `None` for one not found or declined.
+    /// Where the module comes from; `None` for one not found or declined, and for a namespace package
+    /// whose folders are not all one's.
     pub origin: Option<ModuleOrigin>,
     /// For a `from` import, `x` of `from m import x`: the submodule `m.x` when the files make it
     /// one, else `None` (an attribute of `m`).
@@ -193,10 +203,33 @@ enum Searched {
     Nothing,
 }
 
+/// An order of the roots: these first, each by its index, then the others as they are given. Which root
+/// comes first is the runner's to say (pytest puts each test folder first in turn), and the host sends
+/// them in one order only, so an answer that turns on it is not known.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Order([Option<usize>; 3]);
+
+/// A root or an entry of the interpreter's path, as it is given and with its links followed.
+struct SearchEntry {
+    given: PathBuf,
+    real: PathBuf,
+    root: bool,
+}
+
 /// The resolver of one project: its environment, its roots, and the folders it has read.
 pub struct Resolver {
     environment: Environment,
     roots: Vec<Root>,
+    /// The roots, then the path's entries.
+    entries: Vec<SearchEntry>,
+    /// Each module found, by its name and the order of the roots it was found in.
+    found: RefCell<BTreeMap<(String, Order), Found>>,
+    /// The roots that hold each first name asked of, where more than one does; and those names among what
+    /// was found since [`Resolver::turned_on`] was asked last.
+    contested: RefCell<BTreeMap<String, Rc<Vec<usize>>>>,
+    turned_on: RefCell<BTreeSet<String>>,
+    /// Whose each found file or folder is.
+    owners: RefCell<BTreeMap<PathBuf, Option<ModuleOrigin>>>,
     /// Each folder read, as read (`None`: missing or unreadable), and the entries that are files.
     listings: RefCell<BTreeMap<PathBuf, Option<Rc<Listing>>>>,
     files: RefCell<BTreeSet<PathBuf>>,
@@ -206,9 +239,24 @@ pub struct Resolver {
 
 impl Resolver {
     pub fn new(environment: Environment, roots: Vec<Root>) -> Self {
+        let entry = |path: &Path, root: bool| SearchEntry {
+            given: normal(path),
+            real: std::fs::canonicalize(path).unwrap_or_else(|_| normal(path)),
+            root,
+        };
+        let entries = roots
+            .iter()
+            .map(|root| entry(&root.path, true))
+            .chain(environment.sys_path.iter().map(|path| entry(path, false)))
+            .collect();
         Resolver {
             environment,
             roots,
+            entries,
+            found: RefCell::new(BTreeMap::new()),
+            contested: RefCell::new(BTreeMap::new()),
+            turned_on: RefCell::new(BTreeSet::new()),
+            owners: RefCell::new(BTreeMap::new()),
             listings: RefCell::new(BTreeMap::new()),
             files: RefCell::new(BTreeSet::new()),
             assigners: RefCell::new(BTreeMap::new()),
@@ -219,41 +267,157 @@ impl Resolver {
     /// its dotted name and whether it is a package's `__init__`; `None` when no root holds it or a
     /// part of its path is not a name.
     pub fn module_of(&self, file: &Path) -> Option<(String, bool)> {
-        let root = self
-            .roots
-            .iter()
-            .filter(|root| file.starts_with(&root.path))
-            .max_by_key(|root| root.path.components().count())?;
-        Self::module_under(root, file)
+        let root = self.roots.get(self.root_of(file)?)?;
+        let relative = file.strip_prefix(&root.path).ok()?;
+        let package = relative.file_stem().is_some_and(|stem| stem == "__init__");
+        Some((module_at(relative, false, &[".py", ".pyi"])?, package))
     }
 
-    /// Every module name the project's roots give the file: one under two roots is imported by either
-    /// name.
-    pub fn modules_of(&self, file: &Path) -> Vec<String> {
-        self.roots
+    /// The longest root that holds `file`, by its index.
+    fn root_of(&self, file: &Path) -> Option<usize> {
+        (0..self.roots.len())
+            .filter(|at| file.starts_with(&self.roots[*at].path))
+            .max_by_key(|at| self.roots[*at].path.components().count())
+    }
+
+    /// Every module name `path`, a file or a namespace package's `folder`, has: from each root and each
+    /// entry of the interpreter's path that holds it, as they are given, or with their links followed
+    /// for a path that is (`real`). One file under two of them is imported by either name.
+    pub(crate) fn names_at(&self, path: &Path, folder: bool, real: bool) -> Vec<String> {
+        let suffixes: Vec<&str> = self.suffixes().chain([".pyi"]).collect();
+        self.entries
             .iter()
-            .filter_map(|root| Self::module_under(root, file))
-            .map(|(name, _)| name)
+            .filter_map(|entry| {
+                let entry = if real { &entry.real } else { &entry.given };
+                module_at(path.strip_prefix(entry).ok()?, folder, &suffixes)
+            })
             .collect()
     }
 
-    /// The module `file` is from `root`, and whether it is a package's `__init__`.
-    fn module_under(root: &Root, file: &Path) -> Option<(String, bool)> {
-        let relative = file.strip_prefix(&root.path).ok()?;
-        let mut parts: Vec<String> = relative
-            .components()
-            .map(|part| part.as_os_str().to_str().map(str::to_owned))
-            .collect::<Option<_>>()?;
-        let last = parts.pop()?;
-        let stem = last
-            .strip_suffix(".py")
-            .or_else(|| last.strip_suffix(".pyi"))?;
-        let package = stem == "__init__";
-        if !package {
-            parts.push(stem.to_owned());
+    /// Whose the found file or folder at `path` is: the longest root's or path entry's that holds the
+    /// file itself, its links followed, else of those that hold it as it is found; a root's where both are
+    /// as long. A path entry's is the standard library's where its first name is one of its modules'.
+    pub(crate) fn owner_at(&self, path: &Path) -> Option<ModuleOrigin> {
+        if let Some(owner) = self.owners.borrow().get(path) {
+            return *owner;
         }
-        (!parts.is_empty() && parts.iter().all(|part| is_name(part)))
-            .then(|| (parts.join("."), package))
+        let written = normal(path);
+        let real = std::fs::canonicalize(path).unwrap_or_else(|_| written.clone());
+        let owner = self
+            .holder(&real, true)
+            .or_else(|| self.holder(&written, false));
+        self.owners.borrow_mut().insert(path.to_path_buf(), owner);
+        owner
+    }
+
+    /// Whose `path` is by the longest entry that holds it, each with its links followed where `real`.
+    pub(crate) fn holder(&self, path: &Path, real: bool) -> Option<ModuleOrigin> {
+        let at = |entry: &SearchEntry| {
+            if real {
+                entry.real.clone()
+            } else {
+                entry.given.clone()
+            }
+        };
+        // The last of the longest, so the roots, which come first, are asked last.
+        let entry = self
+            .entries
+            .iter()
+            .rev()
+            .filter(|entry| path.starts_with(at(entry)))
+            .max_by_key(|entry| at(entry).components().count())?;
+        if entry.root {
+            return Some(ModuleOrigin::Project);
+        }
+        let inside = path.strip_prefix(at(entry)).ok()?;
+        let first = inside.components().next()?.as_os_str().to_string_lossy();
+        let stem = first.split('.').next().unwrap_or_default();
+        Some(if self.environment.stdlib_module_names.contains(stem) {
+            ModuleOrigin::Stdlib
+        } else {
+            ModuleOrigin::ThirdParty
+        })
+    }
+
+    /// Whether a root holds `path` as it is written.
+    pub(crate) fn under_a_root(&self, path: &Path) -> bool {
+        self.holder(path, false) == Some(ModuleOrigin::Project)
+    }
+
+    /// The roots that hold something named `top`, where more than one does: what it is found as turns on
+    /// their order.
+    fn contested(&self, top: &str) -> Rc<Vec<usize>> {
+        if let Some(roots) = self.contested.borrow().get(top) {
+            return roots.clone();
+        }
+        let holds = |at: &usize| {
+            let entry = (self.roots[*at].path.as_path(), None);
+            self.search(top, std::iter::once(entry)) != Found::NotFound
+        };
+        let mut roots: Vec<usize> = (0..self.roots.len()).filter(holds).collect();
+        if roots.len() < 2 {
+            roots.clear();
+        }
+        let roots = Rc::new(roots);
+        self.contested
+            .borrow_mut()
+            .insert(top.to_owned(), roots.clone());
+        roots
+    }
+
+    /// The first names that more than one root holds of what was found since this was asked last.
+    pub(crate) fn turned_on(&self) -> BTreeSet<String> {
+        std::mem::take(&mut *self.turned_on.borrow_mut())
+    }
+
+    /// Every order of the roots that can decide what modules of the first names `tops` are found as, the
+    /// order given first. Each name is found by whichever of the roots that hold it comes first, so an order is
+    /// told by those: all of them where they are three or fewer, else the first two.
+    pub(crate) fn orders_over(&self, tops: &BTreeSet<String>) -> Vec<Order> {
+        let contested: Vec<Rc<Vec<usize>>> = tops
+            .iter()
+            .map(|top| self.contested(top))
+            .filter(|roots| !roots.is_empty())
+            .collect();
+        let roots: BTreeSet<usize> = contested
+            .iter()
+            .flat_map(|roots| roots.iter().copied())
+            .collect();
+        let slots = if roots.len() > 3 {
+            contested.len().min(2)
+        } else {
+            roots.len()
+        };
+        let mut orders = vec![Order::default()];
+        for slot in 0..slots {
+            let longer = orders.iter().flat_map(|order| {
+                let free = roots.iter().filter(|root| !order.0.contains(&Some(**root)));
+                free.map(|root| {
+                    let mut order = *order;
+                    order.0[slot] = Some(*root);
+                    order
+                })
+            });
+            orders = longer.collect();
+        }
+        if slots > 0 {
+            orders.insert(0, Order::default());
+        }
+        orders
+    }
+
+    /// Those of `orders` that load `file` as the module it is, for it runs as no other; every one for a file
+    /// that is no module.
+    pub(crate) fn that_load(&self, file: &Path, mut orders: Vec<Order>) -> Vec<Order> {
+        if let Some((own, _)) = self.module_of(file) {
+            orders.retain(|order| self.loads(&own, file, *order));
+        }
+        orders
+    }
+
+    /// Whether the module `own`, found in `order`, is the file `file`.
+    fn loads(&self, own: &str, file: &Path, order: Order) -> bool {
+        matches!(self.find_by_finders(own, order), Found::File { path, .. } if normal(&path) == normal(file))
     }
 
     /// What the import of `module`, `level` dots up from the file `file` (0 for an absolute
@@ -265,11 +429,45 @@ impl Resolver {
         module: Option<&str>,
         name: Option<&str>,
     ) -> ImportResolution {
+        // A relative import means the package of the module that runs it: asked in the order that loads
+        // this file.
+        let order = match level {
+            0 => Order::default(),
+            _ => {
+                let own = self.module_of(file).map(|(own, _)| first_name(&own));
+                let orders = self.orders_over(&own.into_iter().collect());
+                let orders = self.that_load(file, orders);
+                orders.first().copied().unwrap_or_default()
+            }
+        };
+        self.resolve_in(order, file, level, module, name)
+    }
+
+    /// [`Resolver::resolve_import`] in `order`.
+    pub(crate) fn resolve_in(
+        &self,
+        order: Order,
+        file: &Path,
+        level: u32,
+        module: Option<&str>,
+        name: Option<&str>,
+    ) -> ImportResolution {
         let absolute = if level == 0 {
             module.map(str::to_owned)
         } else {
             self.relative(file, level, module)
         };
+        self.resolve_absolute(order, absolute, name)
+    }
+
+    /// What `absolute`, the module an import names (`None`: past the top-level package), is found as in
+    /// `order`, with `name`, the `x` of `from … import x`.
+    fn resolve_absolute(
+        &self,
+        order: Order,
+        absolute: Option<String>,
+        name: Option<&str>,
+    ) -> ImportResolution {
         let Some(absolute) = absolute else {
             return ImportResolution {
                 module: None,
@@ -278,7 +476,7 @@ impl Resolver {
                 submodule: None,
             };
         };
-        let found = self.find(&absolute);
+        let found = self.find_in(&absolute, order);
         let submodule = name.filter(|name| *name != "*").and_then(|name| {
             let full = format!("{absolute}.{name}");
             // Only a package has submodules: a frozen package's are frozen (it has no folder of
@@ -302,7 +500,7 @@ impl Resolver {
                     | Found::Declined { .. }
             )
             .then(|| {
-                let origin = self.origin_of(&full, &found);
+                let origin = self.origin_of(&found);
                 Box::new(ImportResolution {
                     module: Some(full),
                     found,
@@ -311,7 +509,7 @@ impl Resolver {
                 })
             })
         });
-        let origin = self.origin_of(&absolute, &found);
+        let origin = self.origin_of(&found);
         ImportResolution {
             module: Some(absolute),
             found,
@@ -320,20 +518,16 @@ impl Resolver {
         }
     }
 
-    /// Where `name`, found as `found`, comes from.
-    fn origin_of(&self, name: &str, found: &Found) -> Option<ModuleOrigin> {
-        let top = name.split('.').next().unwrap_or(name);
+    /// Where `found` comes from.
+    fn origin_of(&self, found: &Found) -> Option<ModuleOrigin> {
         match found {
             Found::NotFound | Found::Declined { .. } => None,
             Found::Builtin | Found::Frozen | Found::Stdlib => Some(ModuleOrigin::Stdlib),
-            Found::File { .. } | Found::Namespace { .. } => {
-                Some(if self.in_roots(&self.find_by_finders(top)) {
-                    ModuleOrigin::Project
-                } else if self.environment.stdlib_module_names.contains(top) {
-                    ModuleOrigin::Stdlib
-                } else {
-                    ModuleOrigin::ThirdParty
-                })
+            Found::File { path, .. } => self.owner_at(path),
+            Found::Namespace { portions } => {
+                let owners: Vec<_> = portions.iter().map(|path| self.owner_at(path)).collect();
+                let (first, rest) = owners.split_first()?;
+                first.filter(|_| rest.iter().all(|owner| owner == first))
             }
         }
     }
@@ -372,7 +566,7 @@ impl Resolver {
     }
 
     /// Whether the package `__init__` at `path` names its own `__path__`, read once.
-    fn assigns_path_at(&self, path: &Path) -> bool {
+    pub(crate) fn assigns_path_at(&self, path: &Path) -> bool {
         if let Some(read) = self.assigners.borrow().get(path) {
             return *read;
         }
@@ -387,25 +581,97 @@ impl Resolver {
     /// the top-level package, or for a file no root holds.
     fn relative(&self, file: &Path, level: u32, module: Option<&str>) -> Option<String> {
         let (name, package) = self.module_of(file)?;
-        let mut parts: Vec<&str> = name.split('.').collect();
-        if !package {
-            parts.pop();
-        }
-        for _ in 1..level {
-            parts.pop()?;
-        }
-        if parts.is_empty() {
-            return None;
-        }
-        let base = parts.join(".");
-        Some(match module {
-            Some(module) => format!("{base}.{module}"),
-            None => base,
-        })
+        relative_to(&package_of(&name, package), level, module)
+    }
+
+    /// What an import written in the module `name`, a package's `__init__` where `package`, names, whatever
+    /// root its file lies under: the module is the one it was found as, by a link or the interpreter's path.
+    pub(crate) fn resolve_inside(
+        &self,
+        order: Order,
+        (name, package): (&str, bool),
+        level: u32,
+        module: Option<&str>,
+        imported: Option<&str>,
+    ) -> ImportResolution {
+        let absolute = match level {
+            0 => module.map(str::to_owned),
+            _ => relative_to(&package_of(name, package), level, module),
+        };
+        self.resolve_absolute(order, absolute, imported)
     }
 
     /// What the absolute module `name` is found as.
     pub fn find(&self, name: &str) -> Found {
+        self.find_in(name, Order::default())
+    }
+
+    /// What `name`, a name a rule writes, is found as: in the order given, or in the first other that holds
+    /// it. A dotted name of the standard library that no folder holds is one only where Python itself puts
+    /// it in `sys.modules` (`provided`): a package whose folder is read says what it holds.
+    pub(crate) fn find_named(&self, name: &str, version: PyVersion) -> Found {
+        let found = self.find(name);
+        if !matches!(found, Found::NotFound | Found::Stdlib) {
+            return found;
+        }
+        if let Some(other) = self.found_in_any(name).into_iter().next() {
+            return other;
+        }
+        match (found, name.rsplit_once('.')) {
+            (Found::Stdlib, Some((parent, _))) if !provided(name, version) => {
+                if self.found_in_any(parent).is_empty() {
+                    return Found::Declined {
+                        reason: Decline::StdlibByName,
+                        by: parent.to_owned(),
+                    };
+                }
+                Found::NotFound
+            }
+            (found, _) => found,
+        }
+    }
+
+    /// Everything a finder finds `name` as, in one order of the roots or another, each once, the order
+    /// given first.
+    pub(crate) fn found_in_any(&self, name: &str) -> Vec<Found> {
+        let top = name.split('.').next().unwrap_or(name);
+        let mut all = Vec::new();
+        if top == "__main__" {
+            return all;
+        }
+        for order in self.orders_over(&BTreeSet::from([top.to_owned()])) {
+            let found = self.find_by_finders(name, order);
+            let placed = !matches!(
+                found,
+                Found::NotFound | Found::Stdlib | Found::Declined { .. }
+            );
+            if placed && !all.contains(&found) {
+                all.push(found);
+            }
+        }
+        all
+    }
+
+    /// The name of each module the folders of `package` hold, and of each folder in them.
+    pub(crate) fn children(&self, package: &Found) -> BTreeSet<String> {
+        let mut names = BTreeSet::new();
+        for folder in locations(package).unwrap_or_default() {
+            let Searched::Folder(listing) = self.searched(&folder) else {
+                continue;
+            };
+            let files = listing.files.iter().filter_map(|file| {
+                self.suffixes()
+                    .find_map(|suffix| file.strip_suffix(suffix))
+                    .map(str::to_owned)
+            });
+            names.extend(files.chain(listing.dirs.iter().cloned()));
+        }
+        names.retain(|name| is_name(name) && name != "__init__" && name != "__pycache__");
+        names
+    }
+
+    /// What the absolute module `name` is found as in `order`.
+    pub(crate) fn find_in(&self, name: &str, order: Order) -> Found {
         let top = name.split('.').next().unwrap_or(name);
         if top == "__main__" {
             return Found::Declined {
@@ -413,13 +679,13 @@ impl Resolver {
                 by: "__main__".to_owned(),
             };
         }
-        let found = self.find_by_finders(name);
+        let found = self.find_by_finders(name, order);
         let environment = &self.environment;
         // The standard library by its name (clause 4), but never a module a root holds: the
         // project's own `calendar` package is the project's, its missing submodule not found.
         let stdlib = || {
             environment.stdlib_module_names.contains(top)
-                && !self.in_roots(&self.find_by_finders(top))
+                && !self.in_roots(&self.find_by_finders(top, order))
         };
         match found {
             Found::NotFound if stdlib() => Found::Stdlib,
@@ -436,7 +702,21 @@ impl Resolver {
         }
     }
 
-    fn find_by_finders(&self, name: &str) -> Found {
+    fn find_by_finders(&self, name: &str, order: Order) -> Found {
+        let top = first_name(name);
+        if !self.contested(&top).is_empty() {
+            self.turned_on.borrow_mut().insert(top);
+        }
+        let key = (name.to_owned(), order);
+        if let Some(found) = self.found.borrow().get(&key) {
+            return found.clone();
+        }
+        let found = self.search_by_finders(name, order);
+        self.found.borrow_mut().insert(key, found.clone());
+        found
+    }
+
+    fn search_by_finders(&self, name: &str, order: Order) -> Found {
         if !name.contains('.') && self.environment.builtin_module_names.contains(name) {
             return Found::Builtin;
         }
@@ -445,11 +725,12 @@ impl Resolver {
         }
         match name.rsplit_once('.') {
             None => {
-                let roots = self
-                    .roots
-                    .iter()
-                    .enumerate()
-                    .map(|(at, root)| (root.path.as_path(), Some(Entry::Root(at))));
+                let first = order.0.into_iter().flatten();
+                let rest = (0..self.roots.len()).filter(|at| !order.0.contains(&Some(*at)));
+                let roots = first.chain(rest).filter_map(|at| {
+                    let root = self.roots.get(at)?;
+                    Some((root.path.as_path(), Some(Entry::Root(at))))
+                });
                 let path = self
                     .environment
                     .sys_path
@@ -459,7 +740,7 @@ impl Resolver {
                 self.search(name, roots.chain(path))
             }
             Some((parent_name, tail)) => {
-                let parent = self.find_by_finders(parent_name);
+                let parent = self.find_by_finders(parent_name, order);
                 match locations(&parent) {
                     Some(locations) => {
                         let searched =
@@ -540,7 +821,7 @@ impl Resolver {
     }
 
     /// The suffixes of importlib's file loaders, in `FileFinder`'s order.
-    fn suffixes(&self) -> impl Iterator<Item = &str> {
+    pub(crate) fn suffixes(&self) -> impl Iterator<Item = &str> {
         self.environment
             .extension_suffixes
             .iter()
@@ -592,7 +873,7 @@ fn read_listing(folder: &Path) -> Option<Listing> {
 
 /// The locations a submodule of `found` is searched in: a regular package's folder, a namespace
 /// package's portions; `None` for what holds no submodules.
-fn locations(found: &Found) -> Option<Vec<PathBuf>> {
+pub(crate) fn locations(found: &Found) -> Option<Vec<PathBuf>> {
     match found {
         Found::File {
             path,
@@ -601,6 +882,70 @@ fn locations(found: &Found) -> Option<Vec<PathBuf>> {
         } => path.parent().map(|folder| vec![folder.to_path_buf()]),
         Found::Namespace { portions } => Some(portions.clone()),
         _ => None,
+    }
+}
+
+/// The package the module `name` is in, itself where it is a `package`.
+fn package_of(name: &str, package: bool) -> String {
+    match name.rsplit_once('.') {
+        _ if package => name.to_owned(),
+        Some((parent, _)) => parent.to_owned(),
+        None => String::new(),
+    }
+}
+
+/// The absolute name of `module`, `level` dots up from the package `package`; `None` past the top level.
+fn relative_to(package: &str, level: u32, module: Option<&str>) -> Option<String> {
+    let mut parts: Vec<&str> = package.split('.').filter(|part| !part.is_empty()).collect();
+    for _ in 1..level {
+        parts.pop()?;
+    }
+    if parts.is_empty() {
+        return None;
+    }
+    parts.extend(module);
+    Some(parts.join("."))
+}
+
+/// The first part of a dotted name.
+pub(crate) fn first_name(name: &str) -> String {
+    name.split('.').next().unwrap_or_default().to_owned()
+}
+
+/// The module that lies at `relative` from a search entry, a file or a namespace package's `folder`: its
+/// dotted name, a package's for its `__init__`; `None` for a file of another suffix, the entry's own
+/// `__init__`, and where a part of the path is no name.
+fn module_at(relative: &Path, folder: bool, suffixes: &[&str]) -> Option<String> {
+    let mut parts: Vec<&str> = relative
+        .components()
+        .map(|part| part.as_os_str().to_str())
+        .collect::<Option<_>>()?;
+    if !folder {
+        let last = parts.pop()?;
+        let stem = suffixes
+            .iter()
+            .find_map(|suffix| last.strip_suffix(suffix))?;
+        if stem != "__init__" {
+            parts.push(stem);
+        }
+    }
+    (!parts.is_empty() && parts.iter().all(|part| is_name(part))).then(|| parts.join("."))
+}
+
+/// Whether Python `version` has the module `name` only because another puts it in `sys.modules`, so that
+/// no finder finds it: measured on each Python eess-py reads, by importing each module of the standard
+/// library and asking the finders for what it left there (the reviews of plan 0686's tasks 33 to 37).
+fn provided(name: &str, version: PyVersion) -> bool {
+    match name {
+        "os.path"
+        | "pyexpat.errors"
+        | "pyexpat.model"
+        | "xml.parsers.expat.errors"
+        | "xml.parsers.expat.model" => true,
+        "collections.abc" => version != PyVersion::Py312,
+        "typing.io" | "typing.re" => version == PyVersion::Py312,
+        "math.integer" => version == PyVersion::Py315,
+        _ => false,
     }
 }
 
@@ -675,7 +1020,7 @@ pub fn assigns_path(source: &str) -> bool {
 }
 
 /// The calls that import a module by name when they run (`importlib.import_module(…)`,
-/// `__import__(…)`), whether the name is a literal or computed: no import statement says which
+/// `importlib.__import__(…)`, `__import__(…)`), whether the name is a literal or computed: no import statement says which
 /// module. Which are literal, and so an edge, is task 38's (the call's argument is not a fact yet).
 pub fn dynamic_imports(facts: &Facts) -> Vec<&crate::facts::Call> {
     facts
@@ -684,7 +1029,12 @@ pub fn dynamic_imports(facts: &Facts) -> Vec<&crate::facts::Call> {
         .filter(|call| {
             matches!(
                 call.resolved.qualified.as_deref(),
-                Some("importlib.import_module" | "__import__" | "builtins.__import__")
+                Some(
+                    "importlib.import_module"
+                        | "importlib.__import__"
+                        | "__import__"
+                        | "builtins.__import__"
+                )
             )
         })
         .collect()

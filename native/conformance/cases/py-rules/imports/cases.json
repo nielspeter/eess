@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "16f035dc4e847e6e1aa0990c27e71575f58d519d4a7c39a5c43db2f627f24ffe",
+  "rules.json": "64526cef2c501707bd87ad391f3f62edaa55203b9918fd2f626e5e670b2503f4",
   "fixture": "81df6c6c38e075580d220237eea4d85e19c22c7682673a7302d84de0f9e80cb1"
  },
  "rules": [
@@ -46,6 +46,9 @@
   "only one portion of a namespace package",
   "only files, one portion behind a link to what the walk does not read",
   "a package whose portion lies behind such a link, by name",
+  "files one portion may hold, the linked one last",
+  "files one portion may hold, the linked one first",
+  "only files, one portion behind a link, the linked one first",
   "a namespace package by name",
   "the project's file found through the interpreter's path",
   "a package's file found through the interpreter's path",
@@ -106,6 +109,7 @@
   "an import made when it runs, where only some are allowed",
   "a star import that may give import_module",
   "a star import of another module",
+  "a star import of an installed package, a module of it asked for",
   "a target another finder may find",
   "a target another finder may find, declared missing",
   "a target a .pth line may make",
@@ -1619,7 +1623,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 12,
-       "message": "`from app import db` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import db` imports `app.db` (`proj/src/app/db.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -1674,7 +1678,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 20,
-       "message": "`from .. import db as above` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from .. import db as above` imports `app.db` (`proj/src/app/db.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -1696,7 +1700,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 22,
-       "message": "`from . import forms` imports `app.importers` (`proj/src/app/importers/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from . import forms` imports `app.importers.forms` (`proj/src/app/importers/forms.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -1707,7 +1711,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 25,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import schemas` imports `app.schemas` (`proj/src/app/schemas.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -1815,39 +1819,6 @@
        "element": "app.importers.forms",
        "line": 11,
        "message": "`from app import VERSION` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 12,
-       "message": "`from app import db` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 20,
-       "message": "`from .. import db as above` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 25,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -2124,6 +2095,18 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
        "ruleId": null,
+       "file": "proj/src/app/importers/namespaces.py",
+       "element": "app.importers.namespaces",
+       "line": 3,
+       "message": "what `from plugins import two` imports is not known: no root and no folder of the environment's path holds `plugins.two`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
        "file": "proj/src/app/importers/past.py",
        "element": "app.importers.past",
        "line": 1,
@@ -2355,10 +2338,10 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/mixed.py",
-       "element": "app.importers.mixed",
-       "line": 5,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "file": "proj/src/app/importers/namespaces.py",
+       "element": "app.importers.namespaces",
+       "line": 3,
+       "message": "what `from plugins import two` imports is not known: no root and no folder of the environment's path holds `plugins.two`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -2395,18 +2378,6 @@
        "element": "app.importers.twofold",
        "line": 2,
        "message": "what `import thing` imports is not known: no root and no folder of the environment's path holds `thing`; correct the name, install it where the rules run, or give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3008,8 +2979,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/outside.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/outside.py",
+       "element": "app.importers.outside",
+       "line": 1,
+       "message": "what `import app.outside.far` imports is not known: `app.outside.far` is `proj/src/app/outside/far.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -3243,7 +3227,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 3,
-       "message": "`from plugins import two` imports `plugins` (`proj/src/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
+       "message": "`from plugins import two` imports `plugins.two` (`proj/extra/plugins/two.py`), which is none of what the rule allows: files 'src/plugins/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -3356,6 +3340,171 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "files one portion may hold, the linked one last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should not import files 'shared/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "files one portion may hold, the linked one first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should not import files 'shared/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "only files, one portion behind a link, the linked one first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should only import files 'src/spread/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -3914,6 +4063,18 @@
        "docs": null,
        "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('psycopg'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'psycopg'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no root and no folder of the environment's path holds `driver`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -4175,8 +4336,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 2,
+       "message": "what `import psycopg` imports is not known: no root and no folder of the environment's path holds `psycopg`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no root and no folder of the environment's path holds `driver`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -4865,7 +5051,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('yaml') has expired: `yaml` is `site/yaml/__init__.py`. Remove the declaration.",
+       "message": "this rule's .expectMissing('yaml') has expired: `yaml` is `site/yaml/__init__.py`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4920,7 +5106,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'sys'",
        "line": 0,
-       "message": "this rule's .expectMissing('sys') has expired: `sys` is the standard library's. Remove the declaration.",
+       "message": "this rule's .expectMissing('sys') has expired: `sys` is the standard library's.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4975,7 +5161,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'app.db'",
        "line": 0,
-       "message": "this rule's .expectMissing('app.db') has expired: `app.db` is `proj/src/app/db.py`. Remove the declaration.",
+       "message": "this rule's .expectMissing('app.db') has expired: `app.db` is `proj/src/app/db.py`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5030,7 +5216,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'plugins'",
        "line": 0,
-       "message": "this rule's .expectMissing('plugins') has expired: `plugins` is `proj/src/plugins`. Remove the declaration.",
+       "message": "this rule's .expectMissing('plugins') has expired: `plugins` is `proj/src/plugins`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5567,18 +5753,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/unresolved.py' should not import modules named 'app.nope'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -5696,7 +5870,7 @@
        "file": "proj/src/app/importers/unresolved.py",
        "element": "app.importers.unresolved",
        "line": 3,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import schemas` imports `app.schemas` (`proj/src/app/schemas.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -6011,8 +6185,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 2,
+       "message": "what `import psycopg` imports is not known: no folder holds `psycopg`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no folder holds `driver`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -6468,6 +6667,61 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a star import of an installed package, a module of it asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/star_other.py' should not import modules named 'yaml.nodes'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/star_other.py",
+       "element": "app.importers.star_other",
+       "line": 1,
+       "message": "what `from yaml import *` imports is not known: which modules of `yaml` a `*` import takes is not read from its `__init__`; import each by name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -7270,7 +7524,7 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 2,
-       "message": "`from vendored_dyn import hook` imports `vendored_dyn.hook`, which the rule forbids: third-party modules",
+       "message": "`from vendored_dyn import hook` imports `vendored_dyn`, which the rule forbids: third-party modules",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -7473,6 +7727,17 @@
        "ruleId": null,
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: third-party modules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
        "line": 2,
        "message": "`import thing` imports `thing`, which the rule forbids: third-party modules",
        "because": null,
@@ -7528,7 +7793,7 @@
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
        "line": 1,
-       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'thing'",
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: modules named 'thing'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -7593,7 +7858,7 @@
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
        "line": 1,
-       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'vend.thing'",
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: modules named 'vend.thing'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -9127,7 +9392,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 12,
-       "message": "`from app import db` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import db` imports `app.db` (`proj/src/app/db.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -9182,7 +9447,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 20,
-       "message": "`from .. import db as above` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from .. import db as above` imports `app.db` (`proj/src/app/db.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -9204,7 +9469,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 22,
-       "message": "`from . import forms` imports `app.importers` (`proj/src/app/importers/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from . import forms` imports `app.importers.forms` (`proj/src/app/importers/forms.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -9215,7 +9480,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 25,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import schemas` imports `app.schemas` (`proj/src/app/schemas.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -9323,39 +9588,6 @@
        "element": "app.importers.forms",
        "line": 11,
        "message": "`from app import VERSION` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 12,
-       "message": "`from app import db` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 20,
-       "message": "`from .. import db as above` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 25,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -9632,6 +9864,18 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
        "ruleId": null,
+       "file": "proj/src/app/importers/namespaces.py",
+       "element": "app.importers.namespaces",
+       "line": 3,
+       "message": "what `from plugins import two` imports is not known: no root and no folder of the environment's path holds `plugins.two`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
        "file": "proj/src/app/importers/past.py",
        "element": "app.importers.past",
        "line": 1,
@@ -9863,10 +10107,10 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/mixed.py",
-       "element": "app.importers.mixed",
-       "line": 5,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "file": "proj/src/app/importers/namespaces.py",
+       "element": "app.importers.namespaces",
+       "line": 3,
+       "message": "what `from plugins import two` imports is not known: no root and no folder of the environment's path holds `plugins.two`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -9903,18 +10147,6 @@
        "element": "app.importers.twofold",
        "line": 2,
        "message": "what `import thing` imports is not known: no root and no folder of the environment's path holds `thing`; correct the name, install it where the rules run, or give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10516,8 +10748,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/outside.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/outside.py",
+       "element": "app.importers.outside",
+       "line": 1,
+       "message": "what `import app.outside.far` imports is not known: `app.outside.far` is `proj/src/app/outside/far.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -10751,7 +10996,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 3,
-       "message": "`from plugins import two` imports `plugins` (`proj/src/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
+       "message": "`from plugins import two` imports `plugins.two` (`proj/extra/plugins/two.py`), which is none of what the rule allows: files 'src/plugins/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -10864,6 +11109,171 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "files one portion may hold, the linked one last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should not import files 'shared/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "files one portion may hold, the linked one first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should not import files 'shared/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "only files, one portion behind a link, the linked one first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should only import files 'src/spread/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -11422,6 +11832,18 @@
        "docs": null,
        "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('psycopg'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'psycopg'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no root and no folder of the environment's path holds `driver`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -11683,8 +12105,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 2,
+       "message": "what `import psycopg` imports is not known: no root and no folder of the environment's path holds `psycopg`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no root and no folder of the environment's path holds `driver`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -12373,7 +12820,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('yaml') has expired: `yaml` is `site/yaml/__init__.py`. Remove the declaration.",
+       "message": "this rule's .expectMissing('yaml') has expired: `yaml` is `site/yaml/__init__.py`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -12428,7 +12875,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'sys'",
        "line": 0,
-       "message": "this rule's .expectMissing('sys') has expired: `sys` is the standard library's. Remove the declaration.",
+       "message": "this rule's .expectMissing('sys') has expired: `sys` is the standard library's.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -12483,7 +12930,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'app.db'",
        "line": 0,
-       "message": "this rule's .expectMissing('app.db') has expired: `app.db` is `proj/src/app/db.py`. Remove the declaration.",
+       "message": "this rule's .expectMissing('app.db') has expired: `app.db` is `proj/src/app/db.py`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -12538,7 +12985,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'plugins'",
        "line": 0,
-       "message": "this rule's .expectMissing('plugins') has expired: `plugins` is `proj/src/plugins`. Remove the declaration.",
+       "message": "this rule's .expectMissing('plugins') has expired: `plugins` is `proj/src/plugins`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -13075,18 +13522,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/unresolved.py' should not import modules named 'app.nope'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -13204,7 +13639,7 @@
        "file": "proj/src/app/importers/unresolved.py",
        "element": "app.importers.unresolved",
        "line": 3,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import schemas` imports `app.schemas` (`proj/src/app/schemas.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -13519,8 +13954,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 2,
+       "message": "what `import psycopg` imports is not known: no folder holds `psycopg`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no folder holds `driver`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -13976,6 +14436,61 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a star import of an installed package, a module of it asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/star_other.py' should not import modules named 'yaml.nodes'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/star_other.py",
+       "element": "app.importers.star_other",
+       "line": 1,
+       "message": "what `from yaml import *` imports is not known: which modules of `yaml` a `*` import takes is not read from its `__init__`; import each by name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -14778,7 +15293,7 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 2,
-       "message": "`from vendored_dyn import hook` imports `vendored_dyn.hook`, which the rule forbids: third-party modules",
+       "message": "`from vendored_dyn import hook` imports `vendored_dyn`, which the rule forbids: third-party modules",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -14981,6 +15496,17 @@
        "ruleId": null,
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: third-party modules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
        "line": 2,
        "message": "`import thing` imports `thing`, which the rule forbids: third-party modules",
        "because": null,
@@ -15036,7 +15562,7 @@
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
        "line": 1,
-       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'thing'",
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: modules named 'thing'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -15101,7 +15627,7 @@
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
        "line": 1,
-       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'vend.thing'",
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: modules named 'vend.thing'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -16645,7 +17171,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 12,
-       "message": "`from app import db` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import db` imports `app.db` (`proj/src/app/db.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -16700,7 +17226,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 20,
-       "message": "`from .. import db as above` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from .. import db as above` imports `app.db` (`proj/src/app/db.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -16722,7 +17248,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 22,
-       "message": "`from . import forms` imports `app.importers` (`proj/src/app/importers/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from . import forms` imports `app.importers.forms` (`proj/src/app/importers/forms.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -16733,7 +17259,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 25,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import schemas` imports `app.schemas` (`proj/src/app/schemas.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -16841,39 +17367,6 @@
        "element": "app.importers.forms",
        "line": 11,
        "message": "`from app import VERSION` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 12,
-       "message": "`from app import db` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 20,
-       "message": "`from .. import db as above` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 25,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -17150,6 +17643,18 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
        "ruleId": null,
+       "file": "proj/src/app/importers/namespaces.py",
+       "element": "app.importers.namespaces",
+       "line": 3,
+       "message": "what `from plugins import two` imports is not known: no root and no folder of the environment's path holds `plugins.two`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
        "file": "proj/src/app/importers/past.py",
        "element": "app.importers.past",
        "line": 1,
@@ -17381,10 +17886,10 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/mixed.py",
-       "element": "app.importers.mixed",
-       "line": 5,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "file": "proj/src/app/importers/namespaces.py",
+       "element": "app.importers.namespaces",
+       "line": 3,
+       "message": "what `from plugins import two` imports is not known: no root and no folder of the environment's path holds `plugins.two`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -17421,18 +17926,6 @@
        "element": "app.importers.twofold",
        "line": 2,
        "message": "what `import thing` imports is not known: no root and no folder of the environment's path holds `thing`; correct the name, install it where the rules run, or give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -18034,8 +18527,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/outside.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/outside.py",
+       "element": "app.importers.outside",
+       "line": 1,
+       "message": "what `import app.outside.far` imports is not known: `app.outside.far` is `proj/src/app/outside/far.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -18269,7 +18775,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 3,
-       "message": "`from plugins import two` imports `plugins` (`proj/src/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
+       "message": "`from plugins import two` imports `plugins.two` (`proj/extra/plugins/two.py`), which is none of what the rule allows: files 'src/plugins/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -18382,6 +18888,171 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "files one portion may hold, the linked one last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should not import files 'shared/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "files one portion may hold, the linked one first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should not import files 'shared/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "only files, one portion behind a link, the linked one first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should only import files 'src/spread/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -18940,6 +19611,18 @@
        "docs": null,
        "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('psycopg'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'psycopg'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no root and no folder of the environment's path holds `driver`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -19201,8 +19884,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 2,
+       "message": "what `import psycopg` imports is not known: no root and no folder of the environment's path holds `psycopg`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no root and no folder of the environment's path holds `driver`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -19891,7 +20599,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('yaml') has expired: `yaml` is `site/yaml/__init__.py`. Remove the declaration.",
+       "message": "this rule's .expectMissing('yaml') has expired: `yaml` is `site/yaml/__init__.py`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -19946,7 +20654,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'sys'",
        "line": 0,
-       "message": "this rule's .expectMissing('sys') has expired: `sys` is the standard library's. Remove the declaration.",
+       "message": "this rule's .expectMissing('sys') has expired: `sys` is the standard library's.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -20001,7 +20709,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'app.db'",
        "line": 0,
-       "message": "this rule's .expectMissing('app.db') has expired: `app.db` is `proj/src/app/db.py`. Remove the declaration.",
+       "message": "this rule's .expectMissing('app.db') has expired: `app.db` is `proj/src/app/db.py`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -20056,7 +20764,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'plugins'",
        "line": 0,
-       "message": "this rule's .expectMissing('plugins') has expired: `plugins` is `proj/src/plugins`. Remove the declaration.",
+       "message": "this rule's .expectMissing('plugins') has expired: `plugins` is `proj/src/plugins`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -20593,18 +21301,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/unresolved.py' should not import modules named 'app.nope'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -20722,7 +21418,7 @@
        "file": "proj/src/app/importers/unresolved.py",
        "element": "app.importers.unresolved",
        "line": 3,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import schemas` imports `app.schemas` (`proj/src/app/schemas.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -21037,8 +21733,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 2,
+       "message": "what `import psycopg` imports is not known: no folder holds `psycopg`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no folder holds `driver`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -21494,6 +22215,61 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a star import of an installed package, a module of it asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/star_other.py' should not import modules named 'yaml.nodes'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/star_other.py",
+       "element": "app.importers.star_other",
+       "line": 1,
+       "message": "what `from yaml import *` imports is not known: which modules of `yaml` a `*` import takes is not read from its `__init__`; import each by name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -22296,7 +23072,7 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 2,
-       "message": "`from vendored_dyn import hook` imports `vendored_dyn.hook`, which the rule forbids: third-party modules",
+       "message": "`from vendored_dyn import hook` imports `vendored_dyn`, which the rule forbids: third-party modules",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -22499,6 +23275,17 @@
        "ruleId": null,
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: third-party modules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
        "line": 2,
        "message": "`import thing` imports `thing`, which the rule forbids: third-party modules",
        "because": null,
@@ -22554,7 +23341,7 @@
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
        "line": 1,
-       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'thing'",
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: modules named 'thing'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -22619,7 +23406,7 @@
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
        "line": 1,
-       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'vend.thing'",
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: modules named 'vend.thing'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -24167,7 +24954,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 12,
-       "message": "`from app import db` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import db` imports `app.db` (`proj/src/app/db.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -24222,7 +25009,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 20,
-       "message": "`from .. import db as above` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from .. import db as above` imports `app.db` (`proj/src/app/db.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -24244,7 +25031,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 22,
-       "message": "`from . import forms` imports `app.importers` (`proj/src/app/importers/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from . import forms` imports `app.importers.forms` (`proj/src/app/importers/forms.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -24255,7 +25042,7 @@
        "file": "proj/src/app/importers/forms.py",
        "element": "app.importers.forms",
        "line": 25,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import schemas` imports `app.schemas` (`proj/src/app/schemas.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -24363,39 +25150,6 @@
        "element": "app.importers.forms",
        "line": 11,
        "message": "`from app import VERSION` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 12,
-       "message": "`from app import db` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 20,
-       "message": "`from .. import db as above` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "because": null,
-       "docs": null,
-       "suggestion": "Remove the import, or allow what it names."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/forms.py' should only import the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/forms.py",
-       "element": "app.importers.forms",
-       "line": 25,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library or modules named 'yaml', 'app.db', 'app.db2', 'app.schemas', 'app.importers'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -24672,6 +25426,18 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
        "ruleId": null,
+       "file": "proj/src/app/importers/namespaces.py",
+       "element": "app.importers.namespaces",
+       "line": 3,
+       "message": "what `from plugins import two` imports is not known: no root and no folder of the environment's path holds `plugins.two`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import files 'scripts/**', 'tests/**'",
+       "ruleId": null,
        "file": "proj/src/app/importers/past.py",
        "element": "app.importers.past",
        "line": 1,
@@ -24903,10 +25669,10 @@
       {
        "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
        "ruleId": null,
-       "file": "proj/src/app/importers/mixed.py",
-       "element": "app.importers.mixed",
-       "line": 5,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "file": "proj/src/app/importers/namespaces.py",
+       "element": "app.importers.namespaces",
+       "line": 3,
+       "message": "what `from plugins import two` imports is not known: no root and no folder of the environment's path holds `plugins.two`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -24943,18 +25709,6 @@
        "element": "app.importers.twofold",
        "line": 2,
        "message": "what `import thing` imports is not known: no root and no folder of the environment's path holds `thing`; correct the name, install it where the rules run, or give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "modules that reside in 'src/app/**' and do not reside in 'src/app/db.py' and do not reside in 'src/app/importers/o*.py' and do not reside in 'src/app/importers/l*.py' should not import modules named 'yaml', 'single'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -25556,8 +26310,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/outside.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/outside.py",
+       "element": "app.importers.outside",
+       "line": 1,
+       "message": "what `import app.outside.far` imports is not known: `app.outside.far` is `proj/src/app/outside/far.py`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -25791,7 +26558,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 3,
-       "message": "`from plugins import two` imports `plugins` (`proj/src/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
+       "message": "`from plugins import two` imports `plugins.two` (`proj/extra/plugins/two.py`), which is none of what the rule allows: files 'src/plugins/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -25904,6 +26671,171 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "files one portion may hold, the linked one last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should not import files 'shared/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "files one portion may hold, the linked one first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should not import files 'shared/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "only files, one portion behind a link, the linked one first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/spread.py' should only import files 'src/spread/**'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/spread.py",
+       "element": "app.importers.spread",
+       "line": 1,
+       "message": "what `import spread` imports is not known: `spread` is `proj/extra/spread`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -26462,6 +27394,18 @@
        "docs": null,
        "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('psycopg'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'psycopg'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no root and no folder of the environment's path holds `driver`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -26723,8 +27667,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 2,
+       "message": "what `import psycopg` imports is not known: no root and no folder of the environment's path holds `psycopg`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import the standard library",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no root and no folder of the environment's path holds `driver`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -27413,7 +28382,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'yaml'",
        "line": 0,
-       "message": "this rule's .expectMissing('yaml') has expired: `yaml` is `site/yaml/__init__.py`. Remove the declaration.",
+       "message": "this rule's .expectMissing('yaml') has expired: `yaml` is `site/yaml/__init__.py`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -27468,7 +28437,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'sys'",
        "line": 0,
-       "message": "this rule's .expectMissing('sys') has expired: `sys` is the standard library's. Remove the declaration.",
+       "message": "this rule's .expectMissing('sys') has expired: `sys` is the standard library's.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -27523,7 +28492,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'app.db'",
        "line": 0,
-       "message": "this rule's .expectMissing('app.db') has expired: `app.db` is `proj/src/app/db.py`. Remove the declaration.",
+       "message": "this rule's .expectMissing('app.db') has expired: `app.db` is `proj/src/app/db.py`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -27578,7 +28547,7 @@
        "file": "",
        "element": "modules that reside in 'src/app/importers/clean.py' should not import modules named 'plugins'",
        "line": 0,
-       "message": "this rule's .expectMissing('plugins') has expired: `plugins` is `proj/src/plugins`. Remove the declaration.",
+       "message": "this rule's .expectMissing('plugins') has expired: `plugins` is `proj/src/plugins`.",
        "because": null,
        "docs": null,
        "suggestion": "Remove the declaration. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -28115,18 +29084,6 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
-      },
-      {
-       "rule": "modules that reside in 'src/app/importers/unresolved.py' should not import modules named 'app.nope'",
-       "ruleId": null,
-       "file": "proj/src/app/importers/unresolved.py",
-       "element": "app.importers.unresolved",
-       "line": 1,
-       "message": "what `import gone` imports is not known: no root and no folder of the environment's path holds `gone`; correct the name, install it where the rules run, or give the root that holds it",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
       }
      ],
      "red": true,
@@ -28244,7 +29201,7 @@
        "file": "proj/src/app/importers/unresolved.py",
        "element": "app.importers.unresolved",
        "line": 3,
-       "message": "`from app import schemas` imports `app` (`proj/src/app/__init__.py`), which is none of what the rule allows: the standard library",
+       "message": "`from app import schemas` imports `app.schemas` (`proj/src/app/schemas.py`), which is none of what the rule allows: the standard library",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -28559,8 +29516,33 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 2,
+       "message": "what `import psycopg` imports is not known: no folder holds `psycopg`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/optional.py' should not import modules named 'yaml'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/optional.py",
+       "element": "app.importers.optional",
+       "line": 7,
+       "message": "what `from driver import pool` imports is not known: no folder holds `driver`, and the environment's own import finder (`_distutils_hack.DistutilsMetaFinder`) may; install the project as a plain package, or add the folder the finder serves as a root",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -29016,6 +29998,61 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": ".deps",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".old",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": "extra/spread",
+       "reason": "a symbolic link to a folder outside the project, not followed"
+      },
+      {
+       "path": "src/app/old",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "src/app/outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "src/app/vendored",
+       "reason": "a symbolic link to `shared`, which the walk enters there"
+      },
+      {
+       "path": "src/vend",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
+    },
+    "a star import of an installed package, a module of it asked for": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/importers/star_other.py' should not import modules named 'yaml.nodes'",
+       "ruleId": null,
+       "file": "proj/src/app/importers/star_other.py",
+       "element": "app.importers.star_other",
+       "line": 1,
+       "message": "what `from yaml import *` imports is not known: which modules of `yaml` a `*` import takes is not read from its `__init__`; import each by name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": ".deps",
@@ -29818,7 +30855,7 @@
        "file": "proj/src/app/importers/dyn_from.py",
        "element": "app.importers.dyn_from",
        "line": 2,
-       "message": "`from vendored_dyn import hook` imports `vendored_dyn.hook`, which the rule forbids: third-party modules",
+       "message": "`from vendored_dyn import hook` imports `vendored_dyn`, which the rule forbids: third-party modules",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -30021,6 +31058,17 @@
        "ruleId": null,
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
+       "line": 1,
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: third-party modules",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/twofold.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/twofold.py",
+       "element": "app.importers.twofold",
        "line": 2,
        "message": "`import thing` imports `thing`, which the rule forbids: third-party modules",
        "because": null,
@@ -30076,7 +31124,7 @@
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
        "line": 1,
-       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'thing'",
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: modules named 'thing'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -30141,7 +31189,7 @@
        "file": "proj/src/app/importers/twofold.py",
        "element": "app.importers.twofold",
        "line": 1,
-       "message": "`import vend.thing` imports `vend.thing` (`proj/src/vend/thing.py`), which the rule forbids: modules named 'vend.thing'",
+       "message": "`import vend.thing` imports `vend.thing`, which the rule forbids: modules named 'vend.thing'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."

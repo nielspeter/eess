@@ -13,7 +13,8 @@
   "root_a/app/sub/leaf.py",
   "root_a/app/sub/__init__.py",
   "root_a/nested.py",
-  "root_a/app/migrations/0002_x.py"
+  "root_a/app/migrations/0002_x.py",
+  "root_b/twice/relative.py"
  ],
  "answers": {
   "3.12": {
@@ -623,7 +624,7 @@
        "root_b/ns",
        "site/ns"
       ],
-      "origin": "project",
+      "origin": null,
       "submodule": null,
       "executing": {
        "module": "ns",
@@ -683,7 +684,7 @@
       "found": "file",
       "path": "site/ns/part_c.py",
       "package": false,
-      "origin": "project",
+      "origin": "third-party",
       "submodule": null,
       "executing": {
        "module": "ns.part_c",
@@ -1867,6 +1868,80 @@
        "submodule": null
       }
      }
+    ],
+    "root_b/twice/relative.py": [
+     {
+      "line": 1,
+      "level": 1,
+      "import": null,
+      "name": "here",
+      "module": "twice",
+      "found": "file",
+      "path": "root_b/twice/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 1,
+      "origin": "project",
+      "submodule": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_b/twice/here.py",
+       "package": false,
+       "origin": "project",
+       "submodule": null
+      },
+      "executing": {
+       "module": "twice",
+       "found": "file",
+       "path": "root_b/twice/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "twice.here",
+        "found": "file",
+        "path": "root_b/twice/here.py",
+        "package": false,
+        "submodule": null
+       }
+      }
+     },
+     {
+      "line": 2,
+      "level": 1,
+      "import": "here",
+      "name": "X",
+      "module": "twice.here",
+      "found": "file",
+      "path": "root_b/twice/here.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_b/twice/here.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 3,
+      "level": 0,
+      "import": "twice.here",
+      "name": null,
+      "module": "twice.here",
+      "found": "file",
+      "path": "root_a/twice/here.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_a/twice/here.py",
+       "package": false,
+       "submodule": null
+      }
+     }
     ]
    }
   },
@@ -2466,7 +2541,7 @@
        "root_b/ns",
        "site/ns"
       ],
-      "origin": "project",
+      "origin": null,
       "submodule": null,
       "executing": {
        "module": "ns",
@@ -2526,7 +2601,7 @@
       "found": "file",
       "path": "site/ns/part_c.py",
       "package": false,
-      "origin": "project",
+      "origin": "third-party",
       "submodule": null,
       "executing": {
        "module": "ns.part_c",
@@ -3711,6 +3786,80 @@
       "executing": {
        "module": null,
        "found": "not-found",
+       "submodule": null
+      }
+     }
+    ],
+    "root_b/twice/relative.py": [
+     {
+      "line": 1,
+      "level": 1,
+      "import": null,
+      "name": "here",
+      "module": "twice",
+      "found": "file",
+      "path": "root_b/twice/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 1,
+      "origin": "project",
+      "submodule": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_b/twice/here.py",
+       "package": false,
+       "origin": "project",
+       "submodule": null
+      },
+      "executing": {
+       "module": "twice",
+       "found": "file",
+       "path": "root_b/twice/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "twice.here",
+        "found": "file",
+        "path": "root_b/twice/here.py",
+        "package": false,
+        "submodule": null
+       }
+      }
+     },
+     {
+      "line": 2,
+      "level": 1,
+      "import": "here",
+      "name": "X",
+      "module": "twice.here",
+      "found": "file",
+      "path": "root_b/twice/here.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_b/twice/here.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 3,
+      "level": 0,
+      "import": "twice.here",
+      "name": null,
+      "module": "twice.here",
+      "found": "file",
+      "path": "root_a/twice/here.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_a/twice/here.py",
+       "package": false,
        "submodule": null
       }
      }
@@ -4323,7 +4472,7 @@
        "root_b/ns",
        "site/ns"
       ],
-      "origin": "project",
+      "origin": null,
       "submodule": null,
       "executing": {
        "module": "ns",
@@ -4383,7 +4532,7 @@
       "found": "file",
       "path": "site/ns/part_c.py",
       "package": false,
-      "origin": "project",
+      "origin": "third-party",
       "submodule": null,
       "executing": {
        "module": "ns.part_c",
@@ -5568,6 +5717,80 @@
       "executing": {
        "module": null,
        "found": "not-found",
+       "submodule": null
+      }
+     }
+    ],
+    "root_b/twice/relative.py": [
+     {
+      "line": 1,
+      "level": 1,
+      "import": null,
+      "name": "here",
+      "module": "twice",
+      "found": "file",
+      "path": "root_b/twice/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 1,
+      "origin": "project",
+      "submodule": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_b/twice/here.py",
+       "package": false,
+       "origin": "project",
+       "submodule": null
+      },
+      "executing": {
+       "module": "twice",
+       "found": "file",
+       "path": "root_b/twice/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "twice.here",
+        "found": "file",
+        "path": "root_b/twice/here.py",
+        "package": false,
+        "submodule": null
+       }
+      }
+     },
+     {
+      "line": 2,
+      "level": 1,
+      "import": "here",
+      "name": "X",
+      "module": "twice.here",
+      "found": "file",
+      "path": "root_b/twice/here.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_b/twice/here.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 3,
+      "level": 0,
+      "import": "twice.here",
+      "name": null,
+      "module": "twice.here",
+      "found": "file",
+      "path": "root_a/twice/here.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_a/twice/here.py",
+       "package": false,
        "submodule": null
       }
      }
@@ -6184,7 +6407,7 @@
        "root_b/ns",
        "site/ns"
       ],
-      "origin": "project",
+      "origin": null,
       "submodule": null,
       "executing": {
        "module": "ns",
@@ -6244,7 +6467,7 @@
       "found": "file",
       "path": "site/ns/part_c.py",
       "package": false,
-      "origin": "project",
+      "origin": "third-party",
       "submodule": null,
       "executing": {
        "module": "ns.part_c",
@@ -7425,6 +7648,80 @@
       "executing": {
        "module": null,
        "found": "not-found",
+       "submodule": null
+      }
+     }
+    ],
+    "root_b/twice/relative.py": [
+     {
+      "line": 1,
+      "level": 1,
+      "import": null,
+      "name": "here",
+      "module": "twice",
+      "found": "file",
+      "path": "root_b/twice/__init__.py",
+      "package": true,
+      "entry": "root",
+      "index": 1,
+      "origin": "project",
+      "submodule": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_b/twice/here.py",
+       "package": false,
+       "origin": "project",
+       "submodule": null
+      },
+      "executing": {
+       "module": "twice",
+       "found": "file",
+       "path": "root_b/twice/__init__.py",
+       "package": true,
+       "submodule": {
+        "module": "twice.here",
+        "found": "file",
+        "path": "root_b/twice/here.py",
+        "package": false,
+        "submodule": null
+       }
+      }
+     },
+     {
+      "line": 2,
+      "level": 1,
+      "import": "here",
+      "name": "X",
+      "module": "twice.here",
+      "found": "file",
+      "path": "root_b/twice/here.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_b/twice/here.py",
+       "package": false,
+       "submodule": null
+      }
+     },
+     {
+      "line": 3,
+      "level": 0,
+      "import": "twice.here",
+      "name": null,
+      "module": "twice.here",
+      "found": "file",
+      "path": "root_a/twice/here.py",
+      "package": false,
+      "origin": "project",
+      "submodule": null,
+      "executing": {
+       "module": "twice.here",
+       "found": "file",
+       "path": "root_a/twice/here.py",
+       "package": false,
        "submodule": null
       }
      }

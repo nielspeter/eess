@@ -7,12 +7,14 @@
 //! does not (`checks`). Which grammar, the `\N{…}` names of the host's Unicode, and which encodings
 //! are read come in the tasks after (plan 0686, phase A).
 
+mod bindings;
 mod checks;
 pub mod facts;
 mod globs;
 mod hints;
 mod imports;
 pub mod judge;
+mod modules;
 mod names;
 pub mod plan;
 pub mod project;

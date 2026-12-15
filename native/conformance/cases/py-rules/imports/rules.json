@@ -1746,6 +1746,21 @@
     "sys_path": [
      "site"
     ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what the link leads to is not known, whatever is asked of it",
+    "because": [
+     {
+      "file": "proj/src/app/importers/outside.py",
+      "line": 1,
+      "says": [
+       "`import app.outside.far`",
+       "reached through a link to what the walk does not read"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2113,6 +2128,222 @@
    "roots": [
     "proj/src",
     "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "files one portion may hold, the linked one last",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "shared/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj/extra"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one portion of the package leads out of what the walk reads, whichever comes first",
+    "because": [
+     {
+      "file": "proj/src/app/importers/spread.py",
+      "line": 1,
+      "says": [
+       "`import spread`",
+       "reached through a link to what the walk does not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "files one portion may hold, the linked one first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "shared/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/extra",
+    "proj/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one portion of the package leads out of what the walk reads, whichever comes first",
+    "because": [
+     {
+      "file": "proj/src/app/importers/spread.py",
+      "line": 1,
+      "says": [
+       "`import spread`",
+       "reached through a link to what the walk does not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "only files, one portion behind a link, the linked one first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/spread/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/extra",
+    "proj/src"
    ],
    "environment": {
     "sys_path": [
@@ -5890,6 +6121,68 @@
          {
           "name": "modulesNamed",
           "args": [
+           "single"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "proj/src",
+    "proj"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
+   "name": "a star import of an installed package, a module of it asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "proj"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/importers/star_other.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
            "yaml.nodes"
           ]
          }
@@ -6964,6 +7257,21 @@
     "sys_path": [
      "proj/.deps"
     ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`inner` lies in a folder of the interpreter's path, inside the project's",
+    "because": [
+     {
+      "file": "proj/src/app/importers/installed.py",
+      "line": 1,
+      "says": [
+       "`import inner` imports `inner`",
+       "third-party modules"
+      ]
+     }
+    ]
    }
   },
   {
@@ -7043,6 +7351,21 @@
     "sys_path": [
      "proj/.deps"
     ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what a target names first changes nothing of whose the file is",
+    "because": [
+     {
+      "file": "proj/src/app/importers/installed.py",
+      "line": 1,
+      "says": [
+       "`import inner` imports `inner`",
+       "modules named 'inner'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -7105,6 +7428,38 @@
     "sys_path": [
      "proj/.deps"
     ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the file is installed, and no glob names it",
+    "leftOut": [
+     {
+      "path": ".deps",
+      "files": 1
+     },
+     {
+      "path": ".old",
+      "files": 1
+     },
+     {
+      "path": "extra/spread"
+     },
+     {
+      "path": "src/app/old",
+      "files": 1
+     },
+     {
+      "path": "src/app/outside"
+     },
+     {
+      "path": "src/app/vendored"
+     },
+     {
+      "path": "src/vend",
+      "files": 1
+     }
+    ]
    }
   },
   {
@@ -7164,6 +7519,29 @@
    "environment": {
     "sys_path": [
      "proj/src/vend"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the file lies in an entry of the interpreter's path, a venv's, so it is a third party's whichever name reaches it",
+    "because": [
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 1,
+      "says": [
+       "`import vend.thing`",
+       "third-party modules"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 2,
+      "says": [
+       "`import thing`",
+       "third-party modules"
+      ]
+     }
     ]
    }
   },
@@ -7227,6 +7605,29 @@
     "sys_path": [
      "proj/src/vend"
     ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one file, two names",
+    "because": [
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 1,
+      "says": [
+       "`import vend.thing`",
+       "modules named 'thing'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 2,
+      "says": [
+       "`import thing`",
+       "modules named 'thing'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -7288,6 +7689,29 @@
    "environment": {
     "sys_path": [
      "proj/src/vend"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one file, two names",
+    "because": [
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 1,
+      "says": [
+       "`import vend.thing`",
+       "modules named 'vend.thing'"
+      ]
+     },
+     {
+      "file": "proj/src/app/importers/twofold.py",
+      "line": 2,
+      "says": [
+       "`import thing`",
+       "modules named 'vend.thing'"
+      ]
+     }
     ]
    }
   }

@@ -161,10 +161,9 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 took = time.time() - started
                 rule, refused = rules.read_rule(plan)
                 resolved = None
-                if rule and rules.targets_of(rule):
-                    found_as = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"]["sys_path"],
-                                                 [path for path, read in at["reads"].items() if read == "facts"], rules.named_modules(plan))
-                    resolved = (*found_as, at["environment"])
+                if rule and (rules.targets_of(rule) or any(name == "haveDecorator" for name, _ in rule["steps"])):
+                    facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
+                    resolved = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, rules.named_modules(plan))
                 want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"], resolved)
                 if "refusedFor" in want or "notJudged" in want or not said["judged"]:
                     print(f"  {project}, {name}: the evaluator {json.dumps(want)[:200]}, the engine {json.dumps(said)[:200]}")

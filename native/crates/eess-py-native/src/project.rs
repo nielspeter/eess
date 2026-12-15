@@ -1,6 +1,7 @@
 //! A project as eess-py's rules read it (spike 0695, points 2 to 4): `project()` as the caller wrote
 //! it, the Python files the walk keeps, what it does not walk and why, and each file's facts or why
 //! it has none. The interpreter's data (ADR-026) is not here: the request carries it beside the plan.
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use eess_kernel::file_walk::{NotWalked, Walked, walk_marked};
@@ -185,6 +186,8 @@ pub struct Project {
     /// `ignore` leaves out, and every file that is not Python (what a dead glob may match).
     pub ignored: Vec<String>,
     pub others: Vec<String>,
+    /// Each link to a folder the walk saw, by its path from the root, and the folder it leads to.
+    pub links: Vec<(String, std::path::PathBuf)>,
 }
 
 impl Project {
@@ -204,7 +207,12 @@ impl Project {
                     let files = python_files_in(&self.root_path.join(path));
                     of(reason.clone(), Some(files), true)
                 }
-                NotWalked::FolderLink => folder_link(&self.root_path, path, not_walked),
+                NotWalked::FolderLink => {
+                    let leads = std::fs::canonicalize(self.root_path.join(path)).ok();
+                    self.links
+                        .extend(leads.clone().map(|leads| (path.clone(), leads)));
+                    folder_link(&self.root_path, path, leads, not_walked)
+                }
                 NotWalked::BrokenLink => of("a symbolic link to nothing".to_owned(), None, false),
                 NotWalked::Unreadable(error) => {
                     self.unreadable.push(Unreadable {
@@ -263,29 +271,97 @@ fn python_files_in(folder: &Path) -> usize {
     python_files_under(folder, folder).len()
 }
 
+/// `path` from `root`, with `/`; `None` where the root does not hold it.
+pub(crate) fn from_root(path: &Path, root: &Path) -> Option<String> {
+    let parts: Vec<String> = path
+        .strip_prefix(root)
+        .ok()?
+        .components()
+        .map(|part| part.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    Some(parts.join("/"))
+}
+
+/// Whether some file under `folder`, or under a folder a link there leads to, ends in one of `suffixes`.
+pub(crate) fn holds_python(folder: &Path, suffixes: &[&str]) -> bool {
+    let mut inside = vec![folder.to_path_buf()];
+    let mut entered = BTreeSet::new();
+    while let Some(folder) = inside.pop() {
+        // A folder that cannot be read may hold some; one a link leads back to was read.
+        let (Ok(entries), Ok(real)) = (std::fs::read_dir(&folder), std::fs::canonicalize(&folder))
+        else {
+            return true;
+        };
+        if !entered.insert(real) {
+            continue;
+        }
+        for entry in entries.flatten() {
+            let (name, at) = (entry.file_name(), entry.path());
+            if at.is_dir() {
+                inside.push(at);
+            } else if suffixes
+                .iter()
+                .any(|suffix| name.to_string_lossy().ends_with(suffix))
+            {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// The names a module under `folder` could be imported by: each folder's, and each file's and link's up
+/// to its first dot, links not entered; and whether every folder could be read.
+pub(crate) fn importable_stems(folder: &Path, suffixes: &[&str]) -> (BTreeSet<String>, bool) {
+    let (mut stems, mut whole) = (BTreeSet::new(), true);
+    let mut inside = vec![folder.to_path_buf()];
+    while let Some(folder) = inside.pop() {
+        let Ok(entries) = std::fs::read_dir(&folder) else {
+            whole = false;
+            continue;
+        };
+        for entry in entries {
+            let Ok((name, at, kind)) = entry.and_then(|entry| {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                Ok((name, entry.path(), entry.file_type()?))
+            }) else {
+                whole = false;
+                continue;
+            };
+            if kind.is_dir() {
+                inside.push(at);
+            } else if kind.is_symlink() || suffixes.iter().any(|suffix| name.ends_with(suffix)) {
+                stems.extend(name.split('.').next().map(str::to_owned));
+            } else {
+                continue;
+            }
+            stems.insert(name);
+        }
+    }
+    (stems, whole)
+}
+
 /// How a symbolic link to a folder is disclosed (spike 0695, point 3: not followed): a link whose
 /// target the walk enters under its own path says so, with no count, for none of its files is left
 /// out; one whose target is left out says whether it links a package, with the count of the `.py`
 /// files there; one whose target lies outside the project's root says so, uncounted, so a link to a
 /// large tree is never walked to count it (the reviews of tasks 30 to 32).
-fn folder_link(root: &Path, path: &str, not_walked: &[(String, NotWalked)]) -> LeftOut {
+fn folder_link(
+    root: &Path,
+    path: &str,
+    leads: Option<std::path::PathBuf>,
+    not_walked: &[(String, NotWalked)],
+) -> LeftOut {
     let link = root.join(path);
     let what = if link.join("__init__.py").is_file() || link.join("__init__.pyi").is_file() {
         "a package"
     } else {
         "a folder"
     };
-    let inside = std::fs::canonicalize(&link)
-        .ok()
-        .zip(std::fs::canonicalize(root).ok())
-        .and_then(|(target, root)| {
-            target.strip_prefix(&root).ok().map(|rel| {
-                rel.components()
-                    .map(|c| c.as_os_str().to_string_lossy())
-                    .collect::<Vec<_>>()
-                    .join("/")
-            })
-        });
+    let real_root = std::fs::canonicalize(root).ok();
+    let inside = leads
+        .zip(real_root)
+        .and_then(|(leads, root)| from_root(&leads, &root));
     let Some(target) = inside else {
         return LeftOut {
             path: path.to_owned(),
@@ -573,7 +649,7 @@ pub fn load(
 }
 
 /// One file read as Python `version` reads it.
-fn read_file(path: &Path, version: PyVersion) -> Read {
+pub(crate) fn read_file(path: &Path, version: PyVersion) -> Read {
     let bytes = match std::fs::read(path) {
         Ok(bytes) => bytes,
         Err(_) => return Read::Declined("not-read".to_owned()),

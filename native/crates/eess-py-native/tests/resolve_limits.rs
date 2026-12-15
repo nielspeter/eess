@@ -214,7 +214,7 @@ fn the_running_script_and_a_package_that_assigns_its_path_are_declined() {
 
 #[test]
 fn an_import_by_a_computed_name_is_listed() {
-    let source = "import builtins\nimport importlib\nimportlib.import_module('a')\n__import__('b')\nbuiltins.__import__('c')\nprint('d')\n";
+    let source = "import builtins\nimport importlib\nimportlib.import_module('a')\n__import__('b')\nbuiltins.__import__('c')\nimportlib.__import__('d')\nprint('e')\n";
     let read = facts(source, PyVersion::Py312).unwrap();
     let dynamic: Vec<&str> = dynamic_imports(&read)
         .iter()
@@ -225,7 +225,8 @@ fn an_import_by_a_computed_name_is_listed() {
         [
             "importlib.import_module",
             "__import__",
-            "builtins.__import__"
+            "builtins.__import__",
+            "importlib.__import__"
         ]
     );
 }

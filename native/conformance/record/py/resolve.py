@@ -32,6 +32,8 @@ import ast, _imp, importlib.machinery as machinery, importlib.util, json, os, pa
 asked = json.load(sys.stdin)
 roots = [pathlib.Path(r) for r in asked["roots"]]
 search = [str(p) for p in roots] + asked["sys_path"]
+# The order the caller gave, by which an entry is named whatever order it is searched in.
+GIVEN = list(search)
 cwd = pathlib.Path(asked["cwd"])
 base = asked["relative_to"]
 
@@ -59,15 +61,16 @@ def is_file(spec):
 def entry_of(top):
     # The search entry a top-level module's file is found through: the first whose own finder finds
     # a file of it, as `PathFinder` walks them (a namespace portion before it does not stop it).
-    for index, entry in enumerate(search):
+    for entry in search:
         if is_file(path_spec(top, [entry])):
+            index = GIVEN.index(entry)
             return ("root", index) if index < len(roots) else ("path", index - len(roots))
     return None
 
 
 def in_roots(top):
-    # Whether a root holds a top-level module (eess-py's "the project's"): its file found through a
-    # root, or a portion of its namespace package in one.
+    # Whether a root holds a top-level module: its file found through a root, or a portion of its
+    # namespace package in one.
     spec = find(top)
     if spec is None or spec.origin in ("built-in", "frozen"):
         return False
@@ -76,16 +79,31 @@ def in_roots(top):
     return any(pathlib.Path(os.path.abspath(p)).is_relative_to(root) for p in spec.submodule_search_locations or [] for root in roots)
 
 
-def origin_of(name, found):
-    # eess-py's classification of where a module comes from.
-    if found == "not-found":
+def owner(path):
+    # Whose a found file or folder is, by where it lies and never by its module's name: the longest
+    # root or `sys.path` entry that holds the file itself, links followed, else the one that holds it as
+    # it is found. A root's is the project's, where both are as long too.
+    for at, entries in ((os.path.realpath(path), [os.path.realpath(e) for e in GIVEN]), (os.path.abspath(path), [os.path.abspath(e) for e in GIVEN])):
+        held = [(len(pathlib.Path(e).parts), -i) for i, e in enumerate(entries) if pathlib.Path(at).is_relative_to(e)]
+        if held:
+            index = -max(held)[1]
+            if index < len(roots):
+                return "project"
+            inside = pathlib.Path(at).relative_to(entries[index]).parts
+            return "stdlib" if inside and inside[0].split(".")[0] in sys.stdlib_module_names else "third-party"
+    return None
+
+
+def origin_of(found):
+    # eess-py's classification of where a module comes from: for a namespace package, its folders'
+    # where they are all one's.
+    kind = found["found"]
+    if kind == "not-found":
         return None
-    if found in ("builtin", "frozen", "stdlib"):
+    if kind in ("builtin", "frozen", "stdlib"):
         return "stdlib"
-    top = name.split(".")[0]
-    if in_roots(top):
-        return "project"
-    return "stdlib" if top in sys.stdlib_module_names else "third-party"
+    owners = {owner(p) for p in found["at"]}
+    return owners.pop() if len(owners) == 1 else None
 
 
 FOUND = {}
@@ -129,18 +147,21 @@ def answer(name, top_level):
         found = {"found": "frozen"}
     # `PathFinder` gives a namespace package no loader and no origin, only its portions.
     elif not is_file(spec):
-        found = {"found": "namespace", "portions": [place(p) for p in spec.submodule_search_locations]}
+        at = list(spec.submodule_search_locations)
+        found = {"found": "namespace", "portions": [place(p) for p in at], "at": at}
     else:
-        found = {"found": "file", "path": place(spec.origin), "package": spec.submodule_search_locations is not None}
+        found = {"found": "file", "path": place(spec.origin), "package": spec.submodule_search_locations is not None, "at": [spec.origin]}
         if top_level:
             found["entry"], found["index"] = entry_of(name)
-    return {**found, "origin": origin_of(name, found["found"])}
+    origin = origin_of(found)
+    found.pop("at", None)
+    return {**found, "origin": origin}
 
 
 def module_of(file):
     # The file's module name, by the longest root that holds it (eess-py's reading, as pytest's):
     # none where no root holds it or a part of its path is not a name.
-    path = (cwd / file).resolve()
+    path = pathlib.Path(os.path.abspath(cwd / file))
     held = [r for r in roots if path.is_relative_to(r)]
     if not held:
         return None, False
@@ -154,7 +175,34 @@ def module_of(file):
     return ".".join(parts), package
 
 
+def loads(file):
+    # Whether the module the file is, found under this order of the roots, is that file.
+    own, _ = module_of(file)
+    spec = find(own) if own else None
+    return spec is not None and is_file(spec) and os.path.abspath(spec.origin) == os.path.abspath(cwd / file)
+
+
 def resolve(file, level, module, name):
+    # A relative import means the package of the module that runs it, so it is asked of the order of the
+    # roots that loads this file: the order given, or the file's own root before the others.
+    if level and not loads(file):
+        held = [str(r) for r in roots if pathlib.Path(os.path.abspath(cwd / file)).is_relative_to(r)]
+        given, known = list(search), dict(FOUND)
+        FOUND.clear()
+        if held:
+            own_root = max(held, key=len)
+            search[:] = [own_root, *(entry for entry in given if entry != own_root)]
+        try:
+            if loads(file):
+                return resolved(file, level, module, name)
+        finally:
+            search[:] = given
+            FOUND.clear()
+            FOUND.update(known)
+    return resolved(file, level, module, name)
+
+
+def resolved(file, level, module, name):
     if level:
         own, package = module_of(file)
         base_name = None if own is None else own if package else own.rpartition(".")[0]
@@ -323,10 +371,13 @@ def fixture(tree: pathlib.Path) -> tuple[list[str], list[str]]:
     return [str(tree / "root_a"), str(tree / "root_b")], [str(tree / "site"), str(tree / "site2"), str(tree / "root_a" / "vendored")]
 
 
-def executing(python: str, tree: pathlib.Path, row: dict) -> dict:
+def executing(python: str, tree: pathlib.Path, file: str, row: dict) -> dict:
     if row["module"] is None:
         return {"module": None, "found": "not-found", "submodule": None}
     roots, sys_path = fixture(tree)
+    if row["level"]:
+        # A relative import runs where its own file was loaded: with its root before the others.
+        roots.sort(key=lambda root: not (tree / file).is_relative_to(root))
     return ask_executing(python, roots, sys_path, row["module"], row["name"], str(tree))
 
 
@@ -348,9 +399,9 @@ def main() -> None:
         tree = (folder / "fixture" / "tree").resolve()
         roots, sys_path = fixture(tree)
         answers[minor] = ask(python, roots, sys_path, files, str(tree), str(tree))
-        for rows in answers[minor]["imports"].values():
+        for file, rows in answers[minor]["imports"].items():
             for row in rows:
-                row["executing"] = executing(python, tree, row)
+                row["executing"] = executing(python, tree, file, row)
     doc = {
         "schema": "eess-py-resolve/1",
         "oracle": "importlib's BuiltinImporter, FrozenImporter and PathFinder._get_spec, running nothing; and importlib.util.find_spec (`executing`), each import in its own process",

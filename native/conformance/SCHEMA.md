@@ -1097,7 +1097,7 @@ the cases replay with no interpreter, and its `imports`, by file, in source orde
 null past the top-level package), `found` (`builtin`, `frozen`, `file` with its `path`, `package`
 and, for a top-level module, its `entry` (`root` or `path`) and `index`; `namespace` with its
 `portions`; `stdlib`; `not-found`), `origin` (`project`, `stdlib`, `third-party`; null for a
-module not found) and `submodule` (for `from m import x`, `m.x` when it is a submodule, resolved
+module not found, and for a namespace package whose folders are not all one's) and `submodule` (for `from m import x`, `m.x` when it is a submodule, resolved
 the same way; null when `x` is an attribute). Paths are relative to the tree, as CPython gives
 them: a symlink's own name, not where it points.
 
@@ -1112,9 +1112,11 @@ not a name; a module no finder finds whose
 top-level name is the standard library's and whose top-level module no root holds, `stdlib`
 (decision 1, clause 4: the project's own `calendar` package keeps its missing submodule not
 found); a submodule of `from m import x` sought only in a package (a frozen one's only among the
-frozen names); a module's `origin` (a root holds its top-level module, its file found through a
-root or a portion of its namespace package in one: `project`; the interpreter's own or a
-standard-library name: `stdlib`; else `third-party`); which search entry holds it, asked of
+frozen names); a relative import in a file another root shadows, resolved with that file's own root
+before the others, as it was loaded; a module's `origin`, by where its file lies and never by its name
+(the longest root or `sys.path` entry that holds the file, its links followed, else as it is found: a
+root's is `project`, also where both are as long; a path entry's is `stdlib` where the first name in it
+is one of the standard library's, else `third-party`); which search entry holds it, asked of
 `PathFinder._get_spec` one entry at a time in the search's order (the first whose finder finds its
 file: where entries nest, not the first that contains it).
 
@@ -1149,6 +1151,8 @@ rule's `name`, its `plan` as the host's builder writes one, its `roots` (relativ
 when absent), its `environment` where it holds something otherwise than the interpreter's own (a
 `sys_path`, relative to `fixture/` too; a finder), `select` where it asks for the
 elements its filters hold of, and, for a case whose answer is decided rather than recorded, its `verdict` (`red`, and
+`because` for a red one: each finding's `file` and `line` and what it `says`, a fragment of its message for its
+subject and one for its reason, no finding left over; and
 `kind`: `violation`, a condition's finding; `cause`, an unsuppressable finding that is not the
 kernel's, a subject or an element the rule cannot judge (spike 0695 point 8); `target`, a finding
 that a condition's target names nothing, or that a `.expectMissing()` has expired (spike 0695 point 7);
@@ -1164,7 +1168,8 @@ the rule names behind a link, `no folder` for a root under the project's that is
 before .should()` for a condition there, the step or `not true or false` for an option it does not
 read or take) and the path, written from the working directory, or the
 step, in backticks. `findings` holds each finding that is not the kernel's: `rule` (the rule
-as a sentence), `ruleId`, `file`, `element`, `line`, `message`, and `unsuppressable` for a cause and for
+as a sentence), `ruleId`, `file`, `element`, `line`, `message`, `because`, `docs` and `suggestion` (null where
+there is none), and `unsuppressable` for a cause and for
 a target that names nothing. `undecided` counts the subjects among the causes, never the elements.
 
 **What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
@@ -1182,30 +1187,61 @@ module binds as written or after the module's own; a name a `*` import may bind,
 places and a decorator that is no name are not known, and the rule is undecided where that decides
 it), the conditions and what each finding says (`functions()`: a function partly hinted fails
 both `haveTypeHints` and `notHaveTypeHints`; a method's first positional parameter is its receiver,
-which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, `ignoreInitReturn`,
-`refuseAny`, an annotation that is `Any` and nothing else being no hint, and `publicOnly`, a function
-with a name on its path that starts with an underscore, but a dunder's, or defined in a function, not
-judged; `modules()`: what an import names and which target names it, below), `examined` (the elements
-some condition judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
+which needs no hint, but for a `staticmethod`'s; its options: `ignoreStarArgs`, `ignoreInitReturn` and
+`refuseAny`, an annotation that is `Any` and nothing else being no hint;
+`modules()`: what an import names and which target names it, below), `examined` (the elements
+the conditions judged), `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
 zero examined, the `expect*` declarations, a rule that asserts nothing and why, `dead-glob: …` for a
 selector and `dead-exclusion: …` for a glob that leaves nothing out, each with its diagnosis). An import names the module it
 resolves to and, for `from m import x`, its submodule `m.x` where there is one, never the parents it
 runs; one for type checking alone, one in a function and one under `try: … except ImportError` are
 imports, and `from __future__` is none. `notImport` forbids what a target names; `onlyImport` allows an
-import only where a target names each module it names. `modulesNamed('a.b')` names `a.b` and what lies
-under it, part by part, by every name the project's roots give a file; `files()` the project's files,
-and a file has one identity, its real path, so a link to a folder the walk reads names that folder's
-files; what the walk read is the project's, never `thirdParty()`'s or `stdlib()`'s, whichever path holds
-it. An import that resolves to nothing, or that eess-py declines, is named by its name where a
-`modulesNamed` holds it, and is otherwise not known, but for one under `except ImportError`, whose name
-settles it against `modulesNamed` and `stdlib()`; one behind a link to what the walk does not read is
-not known either. What is not known is a cause, a finding nothing suppresses: a file with no facts and
-an element a filter cannot judge, each a subject; an import, on its line, a read of
-`importlib.import_module` or `__import__`, and a target a finder or a `.pth` line may serve. `x` of `from
-m import x`, where `m` sets its own `__path__` and no folder holds `m.x`, may be a submodule or an
-attribute, and is a cause only where that decides. The recorder and the
+import only where a target names each module it asks for: the submodule `m.x` alone where `m` binds no `x` of
+its own (a definition, an assignment, an import of something else, a `*` import that gives one, a module's
+`__getattr__`; `from . import x` in `m`'s own `__init__` binds the submodule itself), and `m` beside it where
+it does or where `m`'s source is not read. `x` that is neither bound by `m` nor a module of it is an import that resolves to
+nothing, and so is any `x` of a namespace package, which binds nothing; where `m` sets its own `__path__`,
+is not the project's or binds names that are not read, `m.x` may be a submodule or an attribute, and is a
+cause only where that decides. `from m import *` names beside `m` each submodule its `__all__` lists or, with none, its
+`__init__` imports, and may name any other where `__all__` is not read or the `__init__` runs a module of the
+project.
+
+A file has one identity, its real path: every path the walk keeps it by is a path of it for `files()`, and
+every name a root, an entry of the interpreter's path or a linked folder of the project gives it is a name of
+it for `modulesNamed('a.b')`, which names `a.b` and what lies under it, part by part. It is the project's where
+the walk saw it, whatever holds it, and else whose the longest root or path entry that holds the file is
+(`origin`, above), so `stdlib()` and `thirdParty()` ask where a file lies and never what it is called. What an import reaches through a link that the walk does not
+read (inside the project or out of it) is not known, whatever asks, but for a name or a glob that does name it; what a venv in the project holds
+is installed; a file in another folder the walk leaves out and the path holds is not known to a glob that matches it. A
+namespace package is asked folder by folder: `notImport` forbids it where one is forbidden, `onlyImport`
+allows it where each is allowed, and whose it is is not known where its folders are not all one's.
+
+An import is resolved under every order of the roots that loads its own file as the module it is (the
+host sends the roots in one order, and a runner may put any first): one answer is the answer, two
+violations are one, and anything else is not known; a relative import of a file no order loads is not either.
+An import that resolves to nothing, or that eess-py declines, is named by its name where a
+`modulesNamed` holds it, and is otherwise not known, but for an absolute import that nothing holds, under
+`notImport(modulesNamed(…))` whose names each lie outside the project or are declared missing, where
+nothing in the project's folder and nothing in what is named could be imported by the first part of its
+name: it is none of them. `onlyImport` settles no broken import, but for one under `except ImportError` by its name.
+What is not known is a cause, a finding nothing suppresses: a file with no facts and
+an element a filter cannot judge, each a subject; an import, on its line; a read of
+`importlib.import_module`, `importlib.__import__` or `__import__`; and a target a finder or a `.pth` line may
+serve. A target under the standard library's name that no folder holds names a module only where Python
+itself puts one in `sys.modules` (`os.path`), by each version. A decorator names what its import gives it by
+every name that module's file has; one imported from a module nothing holds is not known where what is
+asked for is defined by the same last name, unless the module's name settles it as an import's does.
+
+**What Python itself is asked, as it runs**: the recorder runs each import statement of a fixture in each
+interpreter, under each order of the roots that loads its file, and stops where the evaluator reads it
+otherwise: an import Python raises for is one the evaluator cannot place, and a module it binds is among
+those the evaluator names. A dotted name of the standard library in a target is asked of the interpreter's
+own. A fixture holds no empty folder, which git does not store, and the recorder refuses one; a folder that cannot
+be read is made by the crate's own tests (`src/judge.rs`), as git stores no mode.
+
+The recorder and the
 engine share those semantics, so the cases check that the two agree, not that the semantics are right:
-for that, the break classes of
+for that, what Python does as it runs (above), the laws that hold whatever the answer is (below), and the break classes of
 [spike 0418](../../work/spikes/0418-where-python-architecture-tools-pass-on-a-broken-rule.md) and [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) (`cases/py-rules/breaks`) carry a verdict written by hand and reviewed, new behaviour decided
 ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7).
 
@@ -1214,12 +1250,22 @@ request (`eess_py_native::judge::rule_request`: the plan, each interpreter's rec
 the case's roots), on a thread of 512 KiB, and compares the answer and the verdict of the kernel's
 `terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
 of its messages, a dead glob's whole (an assertion-less finding whose advice is none of the three is `unrecognised`), any
-other finding by its rule, rule id, file, element, line, message and whether nothing suppresses it against
+other finding by its rule, rule id, file, element, line, message, reason, documentation, suggestion and whether nothing suppresses it against
 `findings` (a syntax error's words, which are each parser's own, are not compared; its line is). A rule the recorder does not judge
 must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
 refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is
-removed and the verdict holds; every `breaks` case and every pending one carries its verdict, which a test of its own checks against
-the engine's answer, apart from the recorder's. A set is
+removed and the verdict holds; every `breaks` case and every pending one carries its verdict, and any other case may; a test of its own checks each against
+the engine's answer, finding by finding, apart from the recorder's.
+
+`crates/eess-py-native/tests/rule_laws.rs` asks the engine alone for what must hold whatever the answer is, over the
+conditions and projects of the cases: two conditions in one rule find what each finds alone, in either
+order; the order of a condition's targets, and of the roots, changes no finding's place or kind; a
+target nothing imported is changes no other finding; modules judged one at a time answer as together; and
+two imports that reach one real file are answered alike by every target. `record/py/random_rules.py` makes
+projects at random, runs their imports by Python, compares the engine with the recorder's evaluator on rules
+made at random, and asks the same laws of them; it prints its seed, and CI runs it.
+
+ A set is
 whole: recorded and answered on each CPython eess-py claims, at least one rule, `rules.json` naming
 exactly the rules recorded, and `rules.json` and the fixture the bytes recorded (`inputs`: the
 SHA-256 of `rules.json`, and a digest of the fixture, each entry by its path, kind and content, links
