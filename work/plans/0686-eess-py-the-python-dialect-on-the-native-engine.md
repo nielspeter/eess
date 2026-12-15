@@ -1234,7 +1234,12 @@ Every expected answer is recorded from Python (The proof). By kind:
         33, 34, 36, 38, 42 and 81. Residual: a root under the project's reached through a link
         inside it still takes the behind-a-link refusal; the sabotage copy once reported a row
         as surviving from a build Cargo did not redo, red when run again (a false survival,
-        never a false red).
+        never a false red). The enforcement lens's second re-check (279941be) found nothing blocking and
+        three messages that refuse rightly but say the wrong thing: a relative working directory
+        refuses every rule naming an empty root; a `scriptDirs` entry sent by another path is
+        refused as not among the roots rather than as N2's other path; a link to a folder whose
+        files are partly left out still reads "which the walk enters there" (those files have
+        their own entries). Each for the task that prints the run's explanation (42, 57).
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
