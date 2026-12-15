@@ -16,7 +16,8 @@ use crate::bindings::Binds;
 use crate::facts::{Facts, Import};
 use crate::project::{self, Project, Read, from_root, normal};
 use crate::resolve::{
-    Found, ImportResolution, ModuleOrigin, Order, Resolver, first_name, locations,
+    Found, ImportResolution, ModuleOrigin, Order, Orders, PathUse, Resolver, first_name, locations,
+    module_at, provided_under,
 };
 
 /// One file of a module, or one folder of a namespace package.
@@ -45,6 +46,11 @@ pub(crate) struct Module {
     pub namespace: bool,
     /// Every name its files have, `name` among them.
     pub names: BTreeSet<String>,
+    /// The project's own files that bear its name, where it is found outside the project: one of them is
+    /// what the code means where a root is not given, and an installed copy stands in for it.
+    pub rivals: Vec<Rc<Place>>,
+    /// The package over it that sets its own `__path__`, so that another file of its name may be found first.
+    pub replaced: Option<String>,
 }
 
 /// One thing an import names.
@@ -57,6 +63,8 @@ pub(crate) enum Thing {
         name: String,
         owner: Option<ModuleOrigin>,
         why: String,
+        /// Whether `m` adds to its own `__path__`, so that the submodule may be anyone's.
+        spans: bool,
     },
     /// The modules of a package of which `from m import *` may take any.
     May {
@@ -97,6 +105,8 @@ pub(crate) struct Written<'a> {
 pub(crate) struct Asked {
     modules: BTreeSet<String>,
     under: BTreeSet<String>,
+    /// Whether one of them is, or may be, a module of the project.
+    pub projects: bool,
 }
 
 impl Asked {
@@ -122,6 +132,8 @@ pub(crate) struct Modules<'p> {
     read: RefCell<BTreeMap<PathBuf, Option<Rc<Facts>>>>,
     /// The names something in the project's folder could be imported by, and whether all of it was read.
     stems: OnceCell<(BTreeSet<String>, bool)>,
+    /// The project's files by each name they would have under a root nobody gave.
+    bearers: OnceCell<BTreeMap<String, Vec<String>>>,
     /// What [`Modules::settles`] answered, by the names and the first part asked of.
     settled: RefCell<BTreeMap<(Vec<String>, String), bool>>,
 }
@@ -169,6 +181,7 @@ impl<'p> Modules<'p> {
             places: RefCell::new(BTreeMap::new()),
             read: RefCell::new(BTreeMap::new()),
             stems: OnceCell::new(),
+            bearers: OnceCell::new(),
             settled: RefCell::new(BTreeMap::new()),
         }
     }
@@ -217,6 +230,16 @@ impl<'p> Modules<'p> {
         } else {
             self.not_kept(&mut place, &written, at.as_deref(), is_at.as_deref());
         }
+        // An extension built beside its source hides it, and both are the module.
+        if let Some(source) = self.source_beside(&real) {
+            let seen = from_root(&source, &self.real_root).filter(|path| self.seen.contains(path));
+            let kept = self.kept.get(&source).cloned().unwrap_or_default();
+            for path in kept.into_iter().chain(seen) {
+                if !place.paths.contains(&path) {
+                    place.paths.push(path);
+                }
+            }
+        }
         let mut spelled: Vec<PathBuf> = place
             .paths
             .iter()
@@ -232,6 +255,16 @@ impl<'p> Modules<'p> {
             .collect();
         place.file = real;
         place
+    }
+
+    /// The Python source beside the extension module at `path`, if it is one and has one.
+    fn source_beside(&self, path: &Path) -> Option<PathBuf> {
+        let name = path.file_name()?.to_str()?;
+        let suffixes = self.resolver.extension_suffixes().iter();
+        let stem = suffixes
+            .filter_map(|suffix| name.strip_suffix(suffix.as_str()))
+            .next()?;
+        Some(path.with_file_name(format!("{stem}.py"))).filter(|source| source.is_file())
     }
 
     /// Where a path the walk did not keep lies: `at` in the project as it is reached, `is_at` as the file it
@@ -317,7 +350,90 @@ impl<'p> Modules<'p> {
             name: name.to_owned(),
             namespace: matches!(found, Found::Namespace { .. }),
             places,
+            rivals: Vec::new(),
+            replaced: None,
         }
+    }
+
+    /// The module `name` that an import names, found as `found`, with what may be found in its
+    /// place.
+    pub(crate) fn imported(&self, written: Written<'_>, name: &str, found: &Found) -> Module {
+        let order = written.order;
+        let mut module = self.module(name, found);
+        let installed = |place: &Rc<Place>| {
+            place.owner == Some(ModuleOrigin::ThirdParty) && place.paths.is_empty()
+        };
+        if !module.places.is_empty() && module.places.iter().all(installed) {
+            // But for the file that imports it, for no module means itself by an import; and what bears the name
+            // under a root that is given, where Python looked and took the other.
+            let importing = self.place(written.file, false).file.clone();
+            module.rivals = self.bearing(name);
+            module
+                .rivals
+                .retain(|rival| rival.file != importing && !rival.names.contains(name));
+        }
+        // A package that adds to its path has its own module found first, but a folder that is no package
+        // gives way to another's that is.
+        let mut folder = matches!(found, Found::Namespace { .. });
+        let parents =
+            std::iter::successors(name.rsplit_once('.'), |(name, _)| name.rsplit_once('.'));
+        for (parent, _) in parents {
+            let found = self.resolver.find_in(parent, order);
+            folder |= matches!(found, Found::Namespace { .. });
+            let Found::File { path, .. } = found else {
+                continue;
+            };
+            let sets = match self.resolver.path_use_at(&path) {
+                Some(PathUse::Replaces) => true,
+                Some(PathUse::Adds) => folder,
+                Some(PathUse::Reads) | None => false,
+            };
+            if sets && self.place(&path, false).owner == Some(ModuleOrigin::Project) {
+                module.replaced = Some(parent.to_owned());
+                break;
+            }
+        }
+        module
+    }
+
+    /// The project's files that would have the name `name` under a root nobody gave: a folder that is no
+    /// package itself, as a source root is not. A folder with no `__init__` is none: it holds no code that an
+    /// import of its name could mean (a `docs/redis/` beside the installed `redis`).
+    pub(crate) fn bearing(&self, name: &str) -> Vec<Rc<Place>> {
+        let bearers = self.bearers.get_or_init(|| {
+            let mut bearers: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            for path in self.project.files.iter().map(|file| &file.path) {
+                for root in folders_of(path).chain([""]) {
+                    if self.root.join(root).join("__init__.py").is_file() {
+                        continue;
+                    }
+                    let relative = path[root.len()..].trim_start_matches('/');
+                    if let Some(name) = module_at(Path::new(relative), false, &[".py"]) {
+                        bearers.entry(name).or_default().push(path.clone());
+                    }
+                }
+            }
+            for paths in bearers.values_mut() {
+                paths.sort();
+            }
+            bearers
+        });
+        let paths = bearers.get(name).into_iter().flatten();
+        paths
+            .map(|path| self.place(&self.root.join(path), false))
+            .collect()
+    }
+
+    /// Whether `found` is nothing but folders with no Python in them: Python imports such a one as a namespace
+    /// package, and what is meant by its name is elsewhere.
+    fn is_empty(&self, found: &Found) -> bool {
+        let Found::Namespace { portions } = found else {
+            return false;
+        };
+        let suffixes: Vec<&str> = self.resolver.suffixes().collect();
+        !portions
+            .iter()
+            .any(|folder| project::holds_python(folder, &suffixes))
     }
 
     /// A module no folder holds: the names it would have, and why it is not known.
@@ -338,86 +454,80 @@ impl<'p> Modules<'p> {
         }
     }
 
-    /// What `import`, in the file at `file`, names under each order of the roots that can be, each once.
-    pub(crate) fn readings(&self, file: &Path, import: &Import) -> Vec<Named> {
-        let mut tops = self.first_names(file, std::iter::once(import));
-        loop {
-            let Some(orders) = self.orders(file, import.level, &tops) else {
-                return vec![Named {
-                    module: Thing::Unplaced {
-                        names: Vec::new(),
-                        why: "no order of the roots loads this file as the module it is, for another of its name is found first; give its package a name of its own, or set project(root=…) to a folder that holds one of them".to_owned(),
-                        missing: false,
-                    },
-                    others: Vec::new(),
-                    alone: false,
-                }];
-            };
-            self.resolver.turned_on();
-            let mut readings: Vec<Named> = Vec::new();
-            for order in orders {
-                let named = self.named(file, import, order);
-                // A namespace package's folders are the same ones in whichever order.
-                if !readings.iter().any(|known| known.same(&named)) {
-                    readings.push(named);
-                }
-            }
-            // What its package binds may come from modules of other names that turn on the order too.
-            let seen = tops.len();
-            tops.extend(self.resolver.turned_on());
-            if tops.len() == seen {
-                return readings;
+    /// What `import`, in the file at `file`, names under each order of the roots that can be, each once; and
+    /// whether no order that was not tried could name another.
+    pub(crate) fn readings(&self, file: &Path, import: &Import) -> (Vec<Named>, bool) {
+        let mut readings: Vec<Named> = Vec::new();
+        let asked = self.under_orders(file, import.level > 0, |order| {
+            self.named(file, import, order)
+        });
+        let Some((all, every)) = asked else {
+            let no_order = Named::unplaced(Thing::Unplaced {
+                names: Vec::new(),
+                why: "no order of the roots loads this file as the module it is, for another of its name is found first; give its package a name of its own, or set project(root=…) to a folder that holds one of them".to_owned(),
+                missing: false,
+            });
+            return (vec![no_order], true);
+        };
+        for named in all {
+            // A namespace package's folders are the same ones in whichever order.
+            if !readings.iter().any(|known| known.same(&named)) {
+                readings.push(named);
             }
         }
+        (readings, every)
     }
 
-    /// The first names of the module the file at `file` is and of the modules `imports` are written from.
-    fn first_names<'i>(
+    /// What `ask` answers under each order of the roots that can decide it in `file`, and whether those are
+    /// all that can: asked again until no name it turns on is new, for what a package binds may come from
+    /// modules of other names. A file no order loads as the module it is runs as a script or not at all, so
+    /// what it asks is asked of every order, but for a `relative` import, of none.
+    pub(crate) fn under_orders<T>(
         &self,
         file: &Path,
-        imports: impl Iterator<Item = &'i Import>,
-    ) -> BTreeSet<String> {
-        let own = self
-            .resolver
-            .module_of(file)
-            .map(|(own, _)| first_name(&own));
-        let absolute = imports.filter(|import| import.level == 0);
-        absolute
-            .filter_map(|import| import.module.as_deref().map(first_name))
-            .chain(own)
-            .collect()
-    }
-
-    /// The orders of the roots an import in `file` can be resolved in, where what it names turns on modules of
-    /// the first names `tops`. A file no order loads as the module it is runs as a script or not at all, so an
-    /// absolute import of it is asked of every order, and a relative one of none.
-    fn orders(&self, file: &Path, level: u32, tops: &BTreeSet<String>) -> Option<Vec<Order>> {
-        let every = self.resolver.orders_over(tops);
-        let orders = self.resolver.that_load(file, every.clone());
-        match (orders.is_empty(), level) {
-            (false, _) => Some(orders),
-            (true, 0) => Some(every),
-            (true, _) => None,
+        relative: bool,
+        mut ask: impl FnMut(Order) -> T,
+    ) -> Option<(Vec<T>, bool)> {
+        let own = self.resolver.own(file);
+        let own = own.as_ref().map(|(own, root)| (own.as_str(), *root));
+        let mut asked = BTreeSet::new();
+        loop {
+            let Orders { orders, every } = self.resolver.orders_over(own, &asked);
+            let mut loading = self.resolver.that_load(file, orders.clone());
+            if loading.is_empty() {
+                if relative {
+                    return None;
+                }
+                loading = orders;
+            }
+            self.resolver.turned_on();
+            let answers = loading.into_iter().map(&mut ask).collect();
+            let before = asked.len();
+            asked.extend(self.resolver.turned_on());
+            if asked.len() == before {
+                return Some((answers, every));
+            }
         }
     }
 
-    /// The orders of the roots the names `imports` give in `file` can be resolved in.
-    pub(crate) fn orders_of(&self, file: &Path, imports: &[&Import]) -> Vec<Order> {
-        let tops = self.first_names(file, imports.iter().copied());
-        self.orders(file, 0, &tops).unwrap_or_default()
+    /// The modules Python itself puts under the standard library's `module`: the one of the name `name`, or all
+    /// of them for `*`.
+    fn provided(&self, module: &str, name: &str) -> Vec<&'static str> {
+        if self.resolver.owner_of(module) != Some(ModuleOrigin::Stdlib) {
+            return Vec::new();
+        }
+        let holds = |full: &&str| name == "*" || full.rsplit('.').next() == Some(name);
+        provided_under(module, self.version).filter(holds).collect()
     }
 
-    fn named(&self, file: &Path, import: &Import, order: Order) -> Named {
+    /// What `import`, in the file at `file`, names in `order`.
+    pub(crate) fn named(&self, file: &Path, import: &Import, order: Order) -> Named {
         let module = import.module.as_deref();
         let name = import.name.as_deref();
         let resolution = self
             .resolver
             .resolve_in(order, file, import.level, module, name);
-        let alone = |thing: Thing| Named {
-            module: thing,
-            others: Vec::new(),
-            alone: false,
-        };
+        let alone = Named::unplaced;
         let Some(module) = &resolution.module else {
             return alone(Thing::Unplaced {
                 names: Vec::new(),
@@ -446,19 +556,31 @@ impl<'p> Modules<'p> {
                 missing: false,
             });
         }
+        let written = Written {
+            file,
+            import,
+            order,
+        };
         let (others, is_alone) = match (name, &resolution.found) {
-            (Some("*"), package @ Found::File { package: true, .. }) => (
-                self.starred(
-                    Written {
-                        file,
-                        import,
-                        order,
-                    },
-                    module,
-                    package,
-                ),
-                false,
-            ),
+            // A module that another puts in `sys.modules` under its own name (`from os import path`).
+            (Some(name), _) if !self.provided(module, name).is_empty() => {
+                let provided = self.provided(module, name).into_iter();
+                let modules = provided.map(|full| self.module(full, &Found::Stdlib));
+                let others = if name == "*" {
+                    vec![Thing::May {
+                        modules: modules.collect(),
+                        why: format!(
+                            "a `*` import of `{module}` takes the modules it holds; import each by name"
+                        ),
+                    }]
+                } else {
+                    modules.map(Thing::Module).collect()
+                };
+                (others, false)
+            }
+            (Some("*"), package @ Found::File { package: true, .. }) => {
+                (self.starred(written, module, package), false)
+            }
             (Some(name), Found::File { package: true, .. } | Found::Namespace { .. })
                 if name != "*" =>
             {
@@ -466,31 +588,31 @@ impl<'p> Modules<'p> {
                     .submodule
                     .as_deref()
                     .map(|submodule| &submodule.found);
-                let written = Written {
-                    file,
-                    import,
-                    order,
-                };
                 self.named_from(written, module, &resolution.found, name, submodule)
+            }
+            // A module that is no package holds no other, so a name it does not bind is nothing's.
+            (Some(name), Found::File { path, .. })
+                if name != "*" && self.binds(written, module, path, name) == Binds::No =>
+            {
+                let full = format!("{module}.{name}");
+                (vec![self.nowhere(vec![full], import.level, order)], false)
             }
             _ => (Vec::new(), false),
         };
         Named {
-            module: Thing::Module(self.module(module, &resolution.found)),
+            module: Thing::Module(self.imported(written, module, &resolution.found)),
             others,
             alone: is_alone,
         }
     }
 
-    /// The first folder of the package `top` where it is nothing but folders with no Python in them: Python
-    /// imports such a one as a namespace package, and what the code means by the name is elsewhere.
-    fn empty_of(&self, top: &str, order: Order) -> Option<PathBuf> {
-        let Found::Namespace { portions } = self.resolver.find_in(top, order) else {
-            return None;
-        };
-        let suffixes: Vec<&str> = self.resolver.suffixes().collect();
-        let holds = |folder: &PathBuf| project::holds_python(folder, &suffixes);
-        (!portions.iter().any(holds)).then(|| portions.first().cloned())?
+    /// The first folder of the module `name` where it is nothing but folders with no Python in them.
+    pub(crate) fn empty_of(&self, name: &str, order: Order) -> Option<PathBuf> {
+        let found = self.resolver.find_in(name, order);
+        match &found {
+            Found::Namespace { portions } if self.is_empty(&found) => portions.first().cloned(),
+            _ => None,
+        }
     }
 
     /// A path as a finding writes it: from the working directory, where that holds it.
@@ -523,7 +645,10 @@ impl<'p> Modules<'p> {
             // A namespace package runs nothing, so it binds nothing: what is no module of it is nowhere.
             _ => {
                 return match placed {
-                    Some(found) => (vec![Thing::Module(self.module(&full, found))], true),
+                    Some(found) => (
+                        vec![Thing::Module(self.imported(written, &full, found))],
+                        true,
+                    ),
                     None => (vec![self.nowhere(vec![full], level, order)], false),
                 };
             }
@@ -531,14 +656,27 @@ impl<'p> Modules<'p> {
         let binds = || self.binds(written, module, path, name);
         if let Some(found) = placed {
             let alone = matches!(binds(), Binds::No | Binds::Itself);
-            return (vec![Thing::Module(self.module(&full, found))], alone);
+            return (
+                vec![Thing::Module(self.imported(written, &full, found))],
+                alone,
+            );
         }
         let perhaps = |why: String| Thing::Perhaps {
             name: full.clone(),
             owner: self.place(path, false).owner,
             why,
+            // Python's own package (`importlib`) puts no one else's folder on its path.
+            spans: self.place(path, false).owner != Some(ModuleOrigin::Stdlib)
+                && matches!(
+                    self.resolver.path_use_at(path),
+                    Some(PathUse::Adds | PathUse::Replaces)
+                ),
         };
         if self.resolver.assigns_path_at(path) {
+            // What the package binds is what is imported, whatever its path holds.
+            if binds() == Binds::Yes {
+                return (Vec::new(), false);
+            }
             let why = match self.resolver.find_in(&full, order) {
                 Found::Declined { reason, by } => reason.why(&full, &by),
                 _ => String::new(),
@@ -571,8 +709,13 @@ impl<'p> Modules<'p> {
         if let Some(read) = self.read.borrow().get(&place.file) {
             return read.clone();
         }
-        let read = match project::read_file(path, self.version) {
-            Read::Facts(facts) => Some(Rc::new(*facts)),
+        let source = self.source_beside(path);
+        let path = source.as_deref().unwrap_or(path);
+        // What is compiled is never read as source.
+        let is_source = path.extension().is_some_and(|suffix| suffix == "py");
+        let read = is_source.then(|| project::read_file(path, self.version));
+        let read = match read {
+            Some(Read::Facts(facts)) => Some(Rc::new(*facts)),
             _ => None,
         };
         self.read
@@ -588,8 +731,16 @@ impl<'p> Modules<'p> {
         for name in names {
             asked.modules.insert(name.clone());
             asked.under.insert(format!("{name}."));
-            for found in self.resolver.found_in_any(name) {
-                asked.modules.extend(self.module(name, &found).names);
+            let found = self.resolver.found_in_any(name);
+            asked.projects |= found.is_empty();
+            for found in found {
+                let module = self.module(name, &found);
+                let ours = |place: &Rc<Place>| {
+                    !place.paths.is_empty()
+                        || matches!(place.owner, None | Some(ModuleOrigin::Project))
+                };
+                asked.projects |= module.places.iter().any(ours);
+                asked.modules.extend(module.names);
                 let folders = locations(&found).unwrap_or_default();
                 for folder in folders {
                     let place = self.place(&folder, true);
@@ -603,8 +754,16 @@ impl<'p> Modules<'p> {
     }
 
     /// What a rule's name is found as ([`Resolver::find_named`]).
+    /// A folder with no Python in it is no module.
     pub(crate) fn find_named(&self, name: &str) -> Found {
-        self.resolver.find_named(name, self.version)
+        let found = self.resolver.find_named(name, self.version);
+        if !self.is_empty(&found) {
+            return found;
+        }
+        let mut others = self.resolver.found_in_any(name).into_iter();
+        others
+            .find(|found| !self.is_empty(found))
+            .unwrap_or(Found::NotFound)
     }
 
     /// Whether a name nothing holds, whose first part is `first`, is certainly none of the modules `names`
@@ -664,6 +823,15 @@ impl<'p> Modules<'p> {
 type Told = (String, BTreeSet<(PathBuf, bool)>);
 
 impl Named {
+    /// An import whose module cannot be placed.
+    fn unplaced(module: Thing) -> Named {
+        Named {
+            module,
+            others: Vec::new(),
+            alone: false,
+        }
+    }
+
     /// Whether the two name the same files, and nothing besides where the other does not.
     fn same(&self, other: &Named) -> bool {
         let key = |named: &Named| -> Vec<Vec<Told>> {

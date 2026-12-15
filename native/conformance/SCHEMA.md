@@ -1200,9 +1200,11 @@ import only where a target names each module it asks for: the submodule `m.x` al
 its own (a definition, an assignment, an import of something else, a `*` import that gives one, a module's
 `__getattr__`; `from . import x` in `m`'s own `__init__` binds the submodule itself), and `m` beside it where
 it does or where `m`'s source is not read. `x` that is neither bound by `m` nor a module of it is an import that resolves to
-nothing, and so is any `x` of a namespace package, which binds nothing; where `m` sets its own `__path__`,
-is not the project's or binds names that are not read, `m.x` may be a submodule or an attribute, and is a
-cause only where that decides. `from m import *` names beside `m` each submodule its `__all__` lists or, with none, its
+nothing, and so is any `x` of a namespace package, which binds nothing, and one a plain module of the project
+binds nowhere; where `m` sets its own `__path__`, is not the project's or binds names that are not read, `m.x`
+may be a submodule or an attribute, and is a cause only where that decides (where `m`, but for a package of the
+standard library, sets its `__path__`, `m.x` may be anyone's, so whose it is is not known). A module Python itself
+puts under another in `sys.modules` (`from os import path`) is named as that module, `os.path`. `from m import *` names beside `m` each submodule its `__all__` lists or, with none, its
 `__init__` imports, and may name any other where `__all__` is not read or the `__init__` runs a module of the
 project.
 
@@ -1212,13 +1214,23 @@ it for `modulesNamed('a.b')`, which names `a.b` and what lies under it, part by 
 the walk saw it, whatever holds it, and else whose the longest root or path entry that holds the file is
 (`origin`, above), so `stdlib()` and `thirdParty()` ask where a file lies and never what it is called. What an import reaches through a link that the walk does not
 read (inside the project or out of it) is not known, whatever asks, but for a name or a glob that does name it; what a venv in the project holds
-is installed; a file in another folder the walk leaves out and the path holds is not known to a glob that matches it. A
+is installed; a file in another folder the walk leaves out and the path holds is not known to a glob that matches it.
+An extension module built beside its source (`db.cpython-312-x86_64-linux-gnu.so`, `db.py`) is both files, and is
+read by the source. Three things make what the finders answer not known where it decides. A module found
+outside the project whose name a file of the project would have under a root nobody gave (an installed copy of
+the project itself): the finding says which file, and to give its root. A module under a package of the project
+whose `__init__` replaces its `__path__`, or adds to it where a folder with no `__init__` lies between, since
+another may be found first. And a module no folder holds, under any package that sets its `__path__`. A
 namespace package is asked folder by folder: `notImport` forbids it where one is forbidden, `onlyImport`
 allows it where each is allowed, and whose it is is not known where its folders are not all one's.
 
 An import is resolved under every order of the roots that loads its own file as the module it is (the
 host sends the roots in one order, and a runner may put any first): one answer is the answer, two
 violations are one, and anything else is not known; a relative import of a file no order loads is not either.
+Only the roots that can decide are put first: for each name asked of, those that hold its first part that is a
+module of more than one root. Two such questions at once are tried pair by pair; where more than three roots
+would have to be tried for three or more, the import is not known, and says that the orders are too many: running out is a finding, never a pass.
+A filter that asks a decorator's name is asked under the same orders.
 An import that resolves to nothing, or that eess-py declines, is named by its name where a
 `modulesNamed` holds it, and is otherwise not known, but for an absolute import that nothing holds, under
 `notImport(modulesNamed(…))` whose names each lie outside the project or are declared missing, where
@@ -1227,7 +1239,7 @@ name: it is none of them. `onlyImport` settles no broken import, but for one und
 What is not known is a cause, a finding nothing suppresses: a file with no facts and
 an element a filter cannot judge, each a subject; an import, on its line; a read of
 `importlib.import_module`, `importlib.__import__` or `__import__`; and a target a finder or a `.pth` line may
-serve. A target under the standard library's name that no folder holds names a module only where Python
+serve. A target whose folders hold no Python (what is left in `__pycache__` is none) is dead. A target under the standard library's name that no folder holds names a module only where Python
 itself puts one in `sys.modules` (`os.path`), by each version. A decorator names what its import gives it by
 every name that module's file has; one imported from a module nothing holds is not known where what is
 asked for is defined by the same last name, unless the module's name settles it as an import's does.
@@ -1235,7 +1247,8 @@ asked for is defined by the same last name, unless the module's name settles it 
 **What Python itself is asked, as it runs**: the recorder runs each import statement of a fixture in each
 interpreter, under each order of the roots that loads its file, and stops where the evaluator reads it
 otherwise: an import Python raises for is one the evaluator cannot place, and a module it binds is among
-those the evaluator names. A dotted name of the standard library in a target is asked of the interpreter's
+those the evaluator names. It prints how many bound a module, raised and were skipped (their own package raised, or
+an installed package sets its path, which is not read), and stops where none bound one. A dotted name of the standard library in a target is asked of the interpreter's
 own. A fixture holds no empty folder, which git does not store, and the recorder refuses one; a folder that cannot
 be read is made by the crate's own tests (`src/judge.rs`), as git stores no mode.
 
@@ -1263,7 +1276,10 @@ order; the order of a condition's targets, and of the roots, changes no finding'
 target nothing imported is changes no other finding; modules judged one at a time answer as together; and
 two imports that reach one real file are answered alike by every target. `record/py/random_rules.py` makes
 projects at random, runs their imports by Python, compares the engine with the recorder's evaluator on rules
-made at random, and asks the same laws of them; it prints its seed, and CI runs it.
+made at random, and asks four laws of them: the conditions apart, the order of the targets and of the roots, and
+two imports of one file, grouped by importlib's answers. It prints its seed and how many imports bound a module,
+raised or were skipped, and is red where they are too few to say anything; CI runs it. A project it finds
+becomes a recorded case.
 
  A set is
 whole: recorded and answered on each CPython eess-py claims, at least one rule, `rules.json` naming

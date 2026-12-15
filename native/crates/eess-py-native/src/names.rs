@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use crate::facts::{Facts, Import, ImportKind, Reference};
-use crate::modules::Modules;
+use crate::modules::{Modules, Named, Thing};
 use crate::resolve::{Found, Order, first_name};
 
 /// The dotted names one read may name.
@@ -84,8 +84,7 @@ pub(crate) fn names_one_of(
     let spelled: BTreeSet<String> = asked
         .iter()
         .flat_map(|asked| {
-            let tops = BTreeSet::from([first_name(asked)]);
-            let orders = modules.resolver.orders_over(&tops);
+            let orders = modules.resolver.orders_deciding(asked);
             orders
                 .into_iter()
                 .flat_map(|order| spelled(asked, order, modules))
@@ -190,56 +189,82 @@ fn candidates(
             .filter_map(|at| facts.imports.get(*at))
             .collect(),
     };
-    let mut candidates = Candidates::default();
-    for order in modules.orders_of(file, &imports) {
+    let star = resolution.declined == Some("star-import");
+    let under = modules.under_orders(file, false, |order| {
+        let mut found = Candidates::default();
         let mut names = BTreeSet::new();
-        let mut unnamed = BTreeSet::new();
-        let star = resolution.declined == Some("star-import");
         for import in &imports {
-            let found = modules.resolve(file, import, order);
-            let module = found.module.clone().unwrap_or_default();
+            let module = modules.resolve(file, import, order).module;
             let name = if star {
-                format!("{module}.{written}")
+                format!("{}.{written}", module.as_deref().unwrap_or_default())
             } else {
-                name_of(read, import, module.clone())
+                name_of(read, import, module.clone().unwrap_or_default())
             };
             let last = last_part(&name).to_owned();
-            if found.module.is_none() {
-                unnamed.insert(last);
+            if module.is_none() {
+                found.unnamed.insert(last);
                 continue;
             }
-            if matches!(found.found, Found::NotFound | Found::Declined { .. }) {
-                let missing = import.level == 0 && found.found == Found::NotFound;
-                let gone = Gone {
-                    module,
-                    missing,
-                    last,
-                };
-                if !candidates.gone.contains(&gone) {
-                    candidates.gone.push(gone);
-                }
+            if by_file {
+                found
+                    .gone
+                    .extend(gone(&modules.named(file, import, order), &last));
             }
             names.insert(name);
         }
         if let Some(qualified) = &resolution.qualified {
             names = BTreeSet::from([qualified.clone()]);
         }
-        if candidates.open.is_none() {
-            candidates.open = why_open(resolution.declined, &written, &names, !unnamed.is_empty());
-        }
+        found.open = why_open(
+            resolution.declined,
+            &written,
+            &names,
+            !found.unnamed.is_empty(),
+        );
         if star {
             names.insert(written.clone());
         }
-        candidates.unnamed.extend(unnamed);
         if by_file {
             names = names
                 .iter()
                 .flat_map(|name| spelled(name, order, modules))
                 .collect();
         }
-        candidates.readings.push(names);
+        found.readings.push(names);
+        found
+    });
+    let mut candidates = Candidates::default();
+    let (all, every) = under.unwrap_or_default();
+    for found in all {
+        candidates.readings.extend(found.readings);
+        candidates.unnamed.extend(found.unnamed);
+        candidates.open = candidates.open.or(found.open);
+        for gone in found.gone {
+            if !candidates.gone.contains(&gone) {
+                candidates.gone.push(gone);
+            }
+        }
+    }
+    if !every && candidates.open.is_none() {
+        candidates.open =
+            Some("too many roots hold modules of one name to try every order of them".to_owned());
+        candidates.unnamed.insert(last_part(&written).to_owned());
     }
     candidates
+}
+
+/// What an import names that nothing holds: the module it is written from, or what it takes of it.
+fn gone(named: &Named, last: &str) -> Option<Gone> {
+    std::iter::once(&named.module)
+        .chain(&named.others)
+        .find_map(|thing| match thing {
+            Thing::Unplaced { names, missing, .. } => Some(Gone {
+                module: names.first()?.clone(),
+                missing: *missing,
+                last: last.to_owned(),
+            }),
+            _ => None,
+        })
 }
 
 /// Why which of `names` a read declined as `declined` names is not known, if it is not.

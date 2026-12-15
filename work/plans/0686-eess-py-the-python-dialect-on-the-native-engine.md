@@ -1531,7 +1531,13 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **Documented, and its limits:** a name a file has by a link, or under any root, allows it as it forbids it
         (`onlyImport(modulesNamed('app'))` allows what `app/vendored` links to), and so does a path: one reading for
         both. A linked file is judged as two modules. `from m import *` with no `__all__` also takes what another
-        module loaded before it. A module that puts a folder on `sys.path` itself, and an import of a misspelt module of the
+        module loaded before it. A root that holds a module of an installed package's name (`tests/redis/`) answers for
+        it, as Python does with that root first, and so does a script's neighbour for a script whose folder
+        `scriptDirs` does not name: only the roots are tried in other orders, never the interpreter's path. A folder of the
+        project with an installed package's name, the package not installed, is the project's (`docker/entry.py`), as
+        Python reads it there. What an installed package does with its own `__path__` is not read. A target inside an
+        installed package is read for the names it holds, and one of its folders that cannot be read, or lies behind a link, is
+        not said. A module that puts a folder on `sys.path` itself, and an import of a misspelt module of the
         standard library (its by name, [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 4), are read as if nothing were wrong. A module's `for` or `with` that binds the name of a submodule its `__init__` imports
         is not seen. What a module re-exports is still not followed (task 39).
 
@@ -1539,8 +1545,44 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         default (38, with `beFreeOfCycles`); one finding for a file judged under two paths (42); a brace with one dead
         half (42); `select` beside `expectNonEmpty`, and over no Python at all (56); the selection's schema, its two lists in
         one (56); a digest of the findings beside each wide count, and `wide_rules.py` and the random comparison in `py-wide` (65); `getattr(importlib,
-        'import_module')` and a module's own alias of it (39). The assertion gate [bug 0738](../bugs/0738-the-family-reads-the-shared-rule-steps-six-ways.md) names is in
+        'import_module')` and a module's own alias of it, `sys.modules['a.b']`, `pkgutil.resolve_name`,
+        `__builtins__.__import__` and `importlib` held as a class's attribute (39); the files parsed twice, by the walk and by what
+        an import reaches (42); a verdict by hand for the sets `filters`, `hints` and `declined` (65). The assertion gate [bug 0738](../bugs/0738-the-family-reads-the-shared-rule-steps-six-ways.md) names is in
         `src/judge.rs`.
+
+  - [x] Tasks 33 to 37, what the re-checks of that round found (2026-12-15: each lens read the repaired
+        engine again. Architecture blocked on one finding, enforcement on three, testing on one, which is one of
+        enforcement's others). All five were false greens the engine and the evaluator shared, and each has a case that
+        was green before and a verdict written by hand.
+
+        **What Python found is not always what the code means.** An installed copy of the project answers for a file
+        of its own where a root is not given (`pip install .`, then a rule over the source): the import is not known, and says
+        which file and to give its root. It asks of files only, and not under a root that is given, where Python
+        looked and took the other: measured on the five projects, a folder with no `__init__` counted as one made
+        nine false causes in FastAPI (`docs_src/opentelemetry/`), so it does not. A package of the project that
+        replaces its `__path__` may hold another file of the name first; one that adds to it, only where a
+        folder that is no package lies between, which the random comparison found. A name a package binds is
+        what is imported, whatever its path holds: eleven causes fewer in Django. `from os import path` names `os.path`. A name a plain module binds nowhere
+        is an import of nothing. A target whose folder holds no Python is dead. An extension and the source beside it are one module.
+
+        **Every order of the roots, and said where not.** Up to three contested roots were all tried and a fourth
+        was silently not, where the family's bounded instruments say that they ran out. What decides is now a question per name (the first part of it that is a
+        module of more than one root), answered by the first root of those that hold it, so one question needs each of
+        its roots first and two need each pair, the file's own root in each place among them; three or more over more than three roots are a
+        cause that says so. `src/resolve/orders.rs` compares it with all 120 orders of five roots in its own test, which
+        found two orders missed while it was written. Fifty test folders that share `helpers.py` and `conftest.py` (1,100 files) take 2.1 s where they took 4.3 s, and 1.0 s where they took 23.8 s with every file name shared. A filter asks a decorator's name under the same orders, and is undecided where an import is.
+
+        **The random comparison** makes four roots, packages that set their path, builds beside sources and
+        `os.path`; compares causes and advice too; asks the law of one file, by importlib's answers; and is red
+        where too little was run. It found five faults more: an extension read as source, a name declined
+        in one order and found in another, a package further up that sets its path, the folder above, and one of the
+        evaluator's own. The set `identity` has 237 rules now, 28 more verdicts are written by hand, and 356 sabotage rows
+        hold it all.
+
+        **For task 38, first:** what an import depends on becomes a method of `Named`, so a cycle reads the
+        same answer a rule does; an edge of `Thing::Module` is certain, one of `May` or `Perhaps` possible, and an import not known in a
+        cycle leaves it undecided; a call's literal argument and a literal `__lazy_modules__` are no facts yet; and a
+        module's import of itself is no cycle.
 
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).

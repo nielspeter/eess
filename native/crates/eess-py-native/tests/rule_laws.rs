@@ -499,6 +499,15 @@ fn reached(resolution: &ImportResolution) -> Option<Vec<BTreeSet<PathBuf>>> {
     Some(all)
 }
 
+/// Whether the source at `path` has the name `name` at its top level; a star import takes whatever there is.
+fn has_symbol(path: &Path, name: &str) -> bool {
+    let source = std::fs::read_to_string(path).unwrap_or_default();
+    let is_python = path.extension().is_some_and(|suffix| suffix == "py");
+    let read = facts(&source, PYTHON.1).ok().filter(|_| is_python);
+    name == "*"
+        || read.is_some_and(|read| read.scopes.symbols.iter().any(|symbol| symbol.name == name))
+}
+
 /// The imports of a context's modules that reach each real file, each by its module's file and its line:
 /// those alone on their line, that the code does not handle the absence of.
 fn by_real_file(context: &Context) -> BTreeMap<Vec<BTreeSet<PathBuf>>, Vec<(String, i64)>> {
@@ -535,6 +544,19 @@ fn by_real_file(context: &Context) -> BTreeMap<Vec<BTreeSet<PathBuf>>, Vec<(Stri
                 Found::File { package: true, .. } | Found::Namespace { .. }
             );
             if name.is_some() && package && resolution.submodule.is_none() {
+                continue;
+            }
+            // Nor does a plain module hold a name its source does not have: an import of nothing.
+            if let (
+                Some(name),
+                Found::File {
+                    path,
+                    package: false,
+                    ..
+                },
+            ) = (name, &resolution.found)
+                && !has_symbol(path, name)
+            {
                 continue;
             }
             if let Some(reached) = reached(&resolution) {

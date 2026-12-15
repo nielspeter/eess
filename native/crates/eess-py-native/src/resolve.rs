@@ -27,6 +27,10 @@ use crate::PyVersion;
 use crate::facts::{Facts, ImportKind};
 use crate::project::normal;
 
+mod orders;
+use orders::Question;
+pub(crate) use orders::{Order, Orders};
+
 /// What only the interpreter knows, as the host reads it (ADR-026 clause 1).
 #[derive(Debug, Clone, Default)]
 pub struct Environment {
@@ -203,12 +207,6 @@ enum Searched {
     Nothing,
 }
 
-/// An order of the roots: these first, each by its index, then the others as they are given. Which root
-/// comes first is the runner's to say (pytest puts each test folder first in turn), and the host sends
-/// them in one order only, so an answer that turns on it is not known.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct Order([Option<usize>; 3]);
-
 /// A root or an entry of the interpreter's path, as it is given and with its links followed.
 struct SearchEntry {
     given: PathBuf,
@@ -224,17 +222,17 @@ pub struct Resolver {
     entries: Vec<SearchEntry>,
     /// Each module found, by its name and the order of the roots it was found in.
     found: RefCell<BTreeMap<(String, Order), Found>>,
-    /// The roots that hold each first name asked of, where more than one does; and those names among what
+    /// What decides each name asked of among the roots, where their order does; and those names among what
     /// was found since [`Resolver::turned_on`] was asked last.
-    contested: RefCell<BTreeMap<String, Rc<Vec<usize>>>>,
+    questions: RefCell<BTreeMap<String, Option<Rc<Question>>>>,
     turned_on: RefCell<BTreeSet<String>>,
     /// Whose each found file or folder is.
     owners: RefCell<BTreeMap<PathBuf, Option<ModuleOrigin>>>,
     /// Each folder read, as read (`None`: missing or unreadable), and the entries that are files.
     listings: RefCell<BTreeMap<PathBuf, Option<Rc<Listing>>>>,
     files: RefCell<BTreeSet<PathBuf>>,
-    /// Whether each package `__init__` read names its own `__path__`.
-    assigners: RefCell<BTreeMap<PathBuf, bool>>,
+    /// What each package `__init__` read does with its own `__path__`.
+    assigners: RefCell<BTreeMap<PathBuf, Option<PathUse>>>,
 }
 
 impl Resolver {
@@ -254,7 +252,7 @@ impl Resolver {
             roots,
             entries,
             found: RefCell::new(BTreeMap::new()),
-            contested: RefCell::new(BTreeMap::new()),
+            questions: RefCell::new(BTreeMap::new()),
             turned_on: RefCell::new(BTreeSet::new()),
             owners: RefCell::new(BTreeMap::new()),
             listings: RefCell::new(BTreeMap::new()),
@@ -344,82 +342,6 @@ impl Resolver {
         self.holder(path, false) == Some(ModuleOrigin::Project)
     }
 
-    /// The roots that hold something named `top`, where more than one does: what it is found as turns on
-    /// their order.
-    fn contested(&self, top: &str) -> Rc<Vec<usize>> {
-        if let Some(roots) = self.contested.borrow().get(top) {
-            return roots.clone();
-        }
-        let holds = |at: &usize| {
-            let entry = (self.roots[*at].path.as_path(), None);
-            self.search(top, std::iter::once(entry)) != Found::NotFound
-        };
-        let mut roots: Vec<usize> = (0..self.roots.len()).filter(holds).collect();
-        if roots.len() < 2 {
-            roots.clear();
-        }
-        let roots = Rc::new(roots);
-        self.contested
-            .borrow_mut()
-            .insert(top.to_owned(), roots.clone());
-        roots
-    }
-
-    /// The first names that more than one root holds of what was found since this was asked last.
-    pub(crate) fn turned_on(&self) -> BTreeSet<String> {
-        std::mem::take(&mut *self.turned_on.borrow_mut())
-    }
-
-    /// Every order of the roots that can decide what modules of the first names `tops` are found as, the
-    /// order given first. Each name is found by whichever of the roots that hold it comes first, so an order is
-    /// told by those: all of them where they are three or fewer, else the first two.
-    pub(crate) fn orders_over(&self, tops: &BTreeSet<String>) -> Vec<Order> {
-        let contested: Vec<Rc<Vec<usize>>> = tops
-            .iter()
-            .map(|top| self.contested(top))
-            .filter(|roots| !roots.is_empty())
-            .collect();
-        let roots: BTreeSet<usize> = contested
-            .iter()
-            .flat_map(|roots| roots.iter().copied())
-            .collect();
-        let slots = if roots.len() > 3 {
-            contested.len().min(2)
-        } else {
-            roots.len()
-        };
-        let mut orders = vec![Order::default()];
-        for slot in 0..slots {
-            let longer = orders.iter().flat_map(|order| {
-                let free = roots.iter().filter(|root| !order.0.contains(&Some(**root)));
-                free.map(|root| {
-                    let mut order = *order;
-                    order.0[slot] = Some(*root);
-                    order
-                })
-            });
-            orders = longer.collect();
-        }
-        if slots > 0 {
-            orders.insert(0, Order::default());
-        }
-        orders
-    }
-
-    /// Those of `orders` that load `file` as the module it is, for it runs as no other; every one for a file
-    /// that is no module.
-    pub(crate) fn that_load(&self, file: &Path, mut orders: Vec<Order>) -> Vec<Order> {
-        if let Some((own, _)) = self.module_of(file) {
-            orders.retain(|order| self.loads(&own, file, *order));
-        }
-        orders
-    }
-
-    /// Whether the module `own`, found in `order`, is the file `file`.
-    fn loads(&self, own: &str, file: &Path, order: Order) -> bool {
-        matches!(self.find_by_finders(own, order), Found::File { path, .. } if normal(&path) == normal(file))
-    }
-
     /// What the import of `module`, `level` dots up from the file `file` (0 for an absolute
     /// import), names; with `name`, the `x` of `from … import x`.
     pub fn resolve_import(
@@ -434,8 +356,9 @@ impl Resolver {
         let order = match level {
             0 => Order::default(),
             _ => {
-                let own = self.module_of(file).map(|(own, _)| first_name(&own));
-                let orders = self.orders_over(&own.into_iter().collect());
+                let own = self.own(file);
+                let own = own.as_ref().map(|(own, root)| (own.as_str(), *root));
+                let orders = self.orders_over(own, &BTreeSet::new()).orders;
                 let orders = self.that_load(file, orders);
                 orders.first().copied().unwrap_or_default()
             }
@@ -487,9 +410,10 @@ impl Resolver {
                 Some(frozen) if frozen_package || locations(&found).is_some() => frozen,
                 _ => {
                     let locations = locations(&found)?;
+                    self.ask(&full);
                     let searched =
                         self.search(name, locations.iter().map(|path| (path.as_path(), None)));
-                    self.unless_assigned(searched, &found, &absolute)
+                    self.unless_assigned(searched, &absolute, order)
                 }
             };
             matches!(
@@ -516,6 +440,11 @@ impl Resolver {
             origin,
             submodule,
         }
+    }
+
+    /// Where the module `name` comes from.
+    pub(crate) fn owner_of(&self, name: &str) -> Option<ModuleOrigin> {
+        self.origin_of(&self.find(name))
     }
 
     /// Where `found` comes from.
@@ -545,36 +474,52 @@ impl Resolver {
         }
     }
 
-    /// `searched`, a submodule of `parent` (found as `found`); declined when no file holds it and
-    /// the package's `__init__` names its own `__path__`, which the files cannot answer.
-    fn unless_assigned(&self, searched: Found, found: &Found, parent: &str) -> Found {
-        let Found::File {
-            path,
-            package: true,
-            ..
-        } = found
-        else {
+    /// `searched`, a submodule of `parent`; declined when no file holds it and the `__init__` of a package over
+    /// it, however far up, names its own `__path__`, which the files cannot answer.
+    fn unless_assigned(&self, searched: Found, parent: &str, order: Order) -> Found {
+        if searched != Found::NotFound {
             return searched;
+        }
+        let over = std::iter::successors(Some(parent), |name| {
+            name.rsplit_once('.').map(|(parent, _)| parent)
+        });
+        let assigns = |name: &&str| match self.find_by_finders(name, order) {
+            Found::File {
+                path,
+                package: true,
+                ..
+            } => self.assigns_path_at(&path),
+            _ => false,
         };
-        if searched != Found::NotFound || !self.assigns_path_at(path) {
-            return searched;
-        }
-        Found::Declined {
-            reason: Decline::AssignsPath,
-            by: parent.to_owned(),
-        }
+        over.into_iter()
+            .find(assigns)
+            .map_or(Found::NotFound, |by| Found::Declined {
+                reason: Decline::AssignsPath,
+                by: by.to_owned(),
+            })
     }
 
-    /// Whether the package `__init__` at `path` names its own `__path__`, read once.
+    /// Whether the package `__init__` at `path` names its own `__path__`.
     pub(crate) fn assigns_path_at(&self, path: &Path) -> bool {
+        self.path_use_at(path).is_some()
+    }
+
+    /// What the package `__init__` at `path` does with its own `__path__`, read once; `None` where it does not
+    /// name it.
+    pub(crate) fn path_use_at(&self, path: &Path) -> Option<PathUse> {
         if let Some(read) = self.assigners.borrow().get(path) {
             return *read;
         }
-        let read = std::fs::read(path)
-            .ok()
-            .is_some_and(|source| assigns_path(&String::from_utf8_lossy(&source)));
+        let source = std::fs::read(path).unwrap_or_default();
+        let source = String::from_utf8_lossy(&source);
+        let read = assigns_path(&source).then(|| path_use(&source));
         self.assigners.borrow_mut().insert(path.to_path_buf(), read);
         read
+    }
+
+    /// The suffixes an extension module's file ends in.
+    pub(crate) fn extension_suffixes(&self) -> &[String] {
+        &self.environment.extension_suffixes
     }
 
     /// The absolute name of a relative import, `level` dots up from `file`'s package; `None` past
@@ -611,11 +556,9 @@ impl Resolver {
     /// it in `sys.modules` (`provided`): a package whose folder is read says what it holds.
     pub(crate) fn find_named(&self, name: &str, version: PyVersion) -> Found {
         let found = self.find(name);
-        if !matches!(found, Found::NotFound | Found::Stdlib) {
+        // Declined in the order given, it may still be found in another.
+        if let Some(found) = self.found_in_any(name).into_iter().next() {
             return found;
-        }
-        if let Some(other) = self.found_in_any(name).into_iter().next() {
-            return other;
         }
         match (found, name.rsplit_once('.')) {
             (Found::Stdlib, Some((parent, _))) if !provided(name, version) => {
@@ -639,7 +582,7 @@ impl Resolver {
         if top == "__main__" {
             return all;
         }
-        for order in self.orders_over(&BTreeSet::from([top.to_owned()])) {
+        for order in self.orders_deciding(name) {
             let found = self.find_by_finders(name, order);
             let placed = !matches!(
                 found,
@@ -702,11 +645,16 @@ impl Resolver {
         }
     }
 
-    fn find_by_finders(&self, name: &str, order: Order) -> Found {
-        let top = first_name(name);
-        if !self.contested(&top).is_empty() {
-            self.turned_on.borrow_mut().insert(top);
+    /// Keeps what decides `name` among the roots, for [`Resolver::turned_on`].
+    fn ask(&self, name: &str) {
+        if let Some(question) = self.question(name) {
+            let name = question.name().to_owned();
+            self.turned_on.borrow_mut().insert(name);
         }
+    }
+
+    fn find_by_finders(&self, name: &str, order: Order) -> Found {
+        self.ask(name);
         let key = (name.to_owned(), order);
         if let Some(found) = self.found.borrow().get(&key) {
             return found.clone();
@@ -725,9 +673,7 @@ impl Resolver {
         }
         match name.rsplit_once('.') {
             None => {
-                let first = order.0.into_iter().flatten();
-                let rest = (0..self.roots.len()).filter(|at| !order.0.contains(&Some(*at)));
-                let roots = first.chain(rest).filter_map(|at| {
+                let roots = order.over(self.roots.len()).filter_map(|at| {
                     let root = self.roots.get(at)?;
                     Some((root.path.as_path(), Some(Entry::Root(at))))
                 });
@@ -745,11 +691,12 @@ impl Resolver {
                     Some(locations) => {
                         let searched =
                             self.search(tail, locations.iter().map(|path| (path.as_path(), None)));
-                        self.unless_assigned(searched, &parent, parent_name)
+                        self.unless_assigned(searched, parent_name, order)
                     }
                     None => match parent {
                         declined @ Found::Declined { .. } => declined,
-                        _ => Found::NotFound,
+                        // A module that is no package holds none, but another may be found first.
+                        _ => self.unless_assigned(Found::NotFound, parent_name, order),
                     },
                 }
             }
@@ -915,7 +862,7 @@ pub(crate) fn first_name(name: &str) -> String {
 /// The module that lies at `relative` from a search entry, a file or a namespace package's `folder`: its
 /// dotted name, a package's for its `__init__`; `None` for a file of another suffix, the entry's own
 /// `__init__`, and where a part of the path is no name.
-fn module_at(relative: &Path, folder: bool, suffixes: &[&str]) -> Option<String> {
+pub(crate) fn module_at(relative: &Path, folder: bool, suffixes: &[&str]) -> Option<String> {
     let mut parts: Vec<&str> = relative
         .components()
         .map(|part| part.as_os_str().to_str())
@@ -932,21 +879,78 @@ fn module_at(relative: &Path, folder: bool, suffixes: &[&str]) -> Option<String>
     (!parts.is_empty() && parts.iter().all(|part| is_name(part))).then(|| parts.join("."))
 }
 
-/// Whether Python `version` has the module `name` only because another puts it in `sys.modules`, so that
-/// no finder finds it: measured on each Python eess-py reads, by importing each module of the standard
-/// library and asking the finders for what it left there (the reviews of plan 0686's tasks 33 to 37).
+/// The modules Python has only because another puts them in `sys.modules`, so that no finder finds them, with
+/// the versions each is there in: measured on each Python eess-py reads, by importing each module of the
+/// standard library and asking the finders for what it left there (the reviews of plan 0686's tasks 33 to 37).
+const PROVIDED: &[(&str, &[PyVersion])] = &[
+    ("os.path", &PyVersion::ALL),
+    ("pyexpat.errors", &PyVersion::ALL),
+    ("pyexpat.model", &PyVersion::ALL),
+    ("xml.parsers.expat.errors", &PyVersion::ALL),
+    ("xml.parsers.expat.model", &PyVersion::ALL),
+    (
+        "collections.abc",
+        &[PyVersion::Py313, PyVersion::Py314, PyVersion::Py315],
+    ),
+    ("typing.io", &[PyVersion::Py312]),
+    ("typing.re", &[PyVersion::Py312]),
+    ("math.integer", &[PyVersion::Py315]),
+];
+
+/// The modules Python `version` puts under `module` itself ([`PROVIDED`]).
+pub(crate) fn provided_under(
+    module: &str,
+    version: PyVersion,
+) -> impl Iterator<Item = &'static str> {
+    let provided = PROVIDED.iter().filter(move |(name, versions)| {
+        let parent = name.rsplit_once('.').map(|(parent, _)| parent);
+        parent == Some(module) && versions.contains(&version)
+    });
+    provided.map(|(name, _)| *name)
+}
+
+/// Whether Python `version` has the module `name` only because another puts it in `sys.modules`.
 fn provided(name: &str, version: PyVersion) -> bool {
-    match name {
-        "os.path"
-        | "pyexpat.errors"
-        | "pyexpat.model"
-        | "xml.parsers.expat.errors"
-        | "xml.parsers.expat.model" => true,
-        "collections.abc" => version != PyVersion::Py312,
-        "typing.io" | "typing.re" => version == PyVersion::Py312,
-        "math.integer" => version == PyVersion::Py315,
-        _ => false,
+    let module = name.rsplit_once('.').map_or("", |(module, _)| module);
+    provided_under(module, version).any(|provided| provided == name)
+}
+
+/// What a package's `__init__` does with its own `__path__`, by the words of each line that names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PathUse {
+    /// Nothing, or only reads it (`iter_modules(__path__)`).
+    Reads,
+    /// Adds folders after its own, so that a module its folder holds is still the one found
+    /// (`extend_path(…)`, `__path__.append(…)`, `declare_namespace(…)`).
+    Adds,
+    /// Anything else: another folder's module may be found before its own.
+    Replaces,
+}
+
+fn path_use(source: &str) -> PathUse {
+    let mut all = PathUse::Reads;
+    for line in source.lines() {
+        let holds = |words: &[&str]| words.iter().any(|word| line.contains(word));
+        if holds(&[
+            "extend_path(",
+            "__path__.append(",
+            "__path__.extend(",
+            "__path__ +=",
+            "declare_namespace",
+        ]) {
+            all = PathUse::Adds;
+        } else if holds(&["__path__"])
+            && !holds(&[
+                "iter_modules(",
+                "walk_packages(",
+                "in __path__",
+                "(__path__[0])",
+            ])
+        {
+            return PathUse::Replaces;
+        }
     }
+    all
 }
 
 /// Whether `text` is a name or a dotted name.

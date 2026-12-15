@@ -174,7 +174,7 @@
      "findings": 6
     },
     "the package imports no test": {
-     "causes": 85,
+     "causes": 74,
      "examined": 909,
      "findings": 0
     }
@@ -278,7 +278,7 @@
      "findings": 6
     },
     "the package imports no test": {
-     "causes": 84,
+     "causes": 73,
      "examined": 909,
      "findings": 0
     }

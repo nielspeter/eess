@@ -75,6 +75,8 @@ impl Modules<'_> {
         };
         let (names, any_other) = match self.facts_at(path) {
             None => (Vec::new(), true),
+            // Bound by what is not read as a change of it: a tuple's target, a loop's, a function's `global`.
+            Some(facts) if binds_all_unread(&facts) => (Vec::new(), true),
             Some(facts) if !facts.all.is_empty() => (
                 facts
                     .all
@@ -108,7 +110,7 @@ impl Modules<'_> {
                 modules: others
                     .map(|name| format!("{module}.{name}"))
                     .filter_map(|name| match self.resolver.find_in(&name, order) {
-                        found @ (Found::File { .. } | Found::Namespace { .. }) => Some(self.module(&name, &found)),
+                        found @ (Found::File { .. } | Found::Namespace { .. }) => Some(self.imported(written, &name, &found)),
                         _ => None,
                     })
                     .collect(),
@@ -295,6 +297,9 @@ impl Modules<'_> {
         let Some(facts) = self.facts_at(path) else {
             return Binds::Unknown;
         };
+        if binds_all_unread(&facts) {
+            return Binds::Unknown;
+        }
         if !facts.all.is_empty() {
             let listed = facts.all.iter().any(|change| lists(change, name));
             return match facts.all.iter().all(|change| change.names.is_some()) {
@@ -332,6 +337,12 @@ fn lists(change: &AllChange, name: &str) -> bool {
     names.is_some_and(|names| names.iter().any(|listed| listed == name))
 }
 
+/// Whether the module binds `__all__` by something the facts do not read as a change of it.
+fn binds_all_unread(facts: &Facts) -> bool {
+    let bound = is_symbol(facts, "__all__") || set_in_a_function(&facts.scopes, "__all__");
+    bound && facts.all.is_empty()
+}
+
 /// Whether the module's scope has a symbol `name` that something in it assigns or imports.
 fn is_symbol(facts: &Facts, name: &str) -> bool {
     let bound = |flag: &&str| matches!(*flag, "assigned" | "imported");
@@ -346,18 +357,6 @@ fn is_symbol(facts: &Facts, name: &str) -> bool {
 /// function's `global`. `None` where its scope has the name bound by what the facts do not list.
 /// `above`: only what is written above this line, where its scope says nothing.
 fn binds_otherwise(facts: &Facts, name: &str, above: Option<usize>) -> Option<bool> {
-    fn set_in_a_function(scope: &crate::scopes::Scope, name: &str) -> bool {
-        scope.children.iter().any(|scope| {
-            let has = |flags: &[&str], flag: &str| flags.contains(&flag);
-            let sets = |symbol: &crate::scopes::Symbol| {
-                let flags = symbol.flags.as_slice();
-                symbol.name == name
-                    && has(flags, "declared_global")
-                    && (has(flags, "assigned") || has(flags, "imported"))
-            };
-            scope.symbols.iter().any(sets) || set_in_a_function(scope, name)
-        })
-    }
     let is_above = |line: usize| above.is_none_or(|above| line < above);
     let mut variables = facts
         .variables
@@ -382,4 +381,18 @@ fn binds_otherwise(facts: &Facts, name: &str, above: Option<usize>) -> Option<bo
         return None;
     }
     Some(false)
+}
+
+/// Whether a function in `scope` declares `name` global and binds it.
+fn set_in_a_function(scope: &crate::scopes::Scope, name: &str) -> bool {
+    scope.children.iter().any(|scope| {
+        let has = |flags: &[&str], flag: &str| flags.contains(&flag);
+        let sets = |symbol: &crate::scopes::Symbol| {
+            let flags = symbol.flags.as_slice();
+            symbol.name == name
+                && has(flags, "declared_global")
+                && (has(flags, "assigned") || has(flags, "imported"))
+        };
+        scope.symbols.iter().any(sets) || set_in_a_function(scope, name)
+    })
 }

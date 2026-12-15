@@ -7474,6 +7474,18 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import files 'src/dyn/**' or third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 2,
+       "message": "what `from vendored_dyn import hook` imports is not known: no folder holds `vendored_dyn.hook`, and the package `vendored_dyn` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -7528,6 +7540,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -15243,6 +15267,18 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import files 'src/dyn/**' or third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 2,
+       "message": "what `from vendored_dyn import hook` imports is not known: no folder holds `vendored_dyn.hook`, and the package `vendored_dyn` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -15297,6 +15333,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -23022,6 +23070,18 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import files 'src/dyn/**' or third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 2,
+       "message": "what `from vendored_dyn import hook` imports is not known: no folder holds `vendored_dyn.hook`, and the package `vendored_dyn` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -23076,6 +23136,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -30805,6 +30877,18 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should only import files 'src/dyn/**' or third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 2,
+       "message": "what `from vendored_dyn import hook` imports is not known: no folder holds `vendored_dyn.hook`, and the package `vendored_dyn` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -30859,6 +30943,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "modules that reside in 'src/app/importers/dyn_from.py' should not import third-party modules",
+       "ruleId": null,
+       "file": "proj/src/app/importers/dyn_from.py",
+       "element": "app.importers.dyn_from",
+       "line": 1,
+       "message": "what `from dyn import plugin` imports is not known: no folder holds `dyn.plugin`, and the package `dyn` sets its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,

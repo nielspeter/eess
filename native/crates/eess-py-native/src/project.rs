@@ -298,7 +298,8 @@ pub(crate) fn holds_python(folder: &Path, suffixes: &[&str]) -> bool {
         for entry in entries.flatten() {
             let (name, at) = (entry.file_name(), entry.path());
             if at.is_dir() {
-                inside.push(at);
+                // What Python compiled and left: no module is loaded from it once its source is gone.
+                inside.extend((name != "__pycache__").then_some(at));
             } else if suffixes
                 .iter()
                 .any(|suffix| name.to_string_lossy().ends_with(suffix))
@@ -678,6 +679,19 @@ mod tests {
 
     fn call(options: Value) -> Result<ProjectCall, String> {
         project_call(&json!({ "chain": [{ "name": "project", "args": [options] }] }))
+    }
+
+    /// Git stores no compiled file here, so no recorded case can hold one.
+    #[test]
+    fn a_folder_of_what_python_compiled_and_left_holds_no_python() {
+        let dir = std::env::temp_dir().join(format!("eess-py-left-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("gone/__pycache__")).unwrap();
+        std::fs::write(dir.join("gone/__pycache__/db.cpython-312.pyc"), "").unwrap();
+        assert!(!holds_python(&dir, &[".py", ".pyc"]));
+        std::fs::write(dir.join("gone/db.pyc"), "").unwrap();
+        assert!(holds_python(&dir, &[".py", ".pyc"]));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

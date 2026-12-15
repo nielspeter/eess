@@ -352,6 +352,8 @@ jobs:
           --skip ledger_gate_on_every_recorded_mutation
           --skip crossval_gate_on_every_recorded_mutation
       # The shapes no recorded case holds. It prints its seed, and how to make the same projects again.
+      # A red run is a finding, not a flake: make the project again with that seed and `--keep`, record its
+      # shape as a case of `cases/py-rules/identity`, then fix what it found.
       - name: eess-py's import rules over projects made at random
         if: matrix.name == 'py'
         run: python3 -I native/conformance/record/py/random_rules.py python3

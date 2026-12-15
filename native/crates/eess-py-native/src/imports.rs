@@ -4,6 +4,7 @@
 //! where the condition needs to know it, never an import that passes.
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::rc::Rc;
 
 use eess_kernel::glob::Glob;
 
@@ -12,7 +13,7 @@ use crate::globs;
 use crate::modules::{Asked, Module, Modules, Named, Place, Thing};
 use crate::names::{self, Names};
 use crate::project;
-use crate::resolve::{Found, ModuleOrigin};
+use crate::resolve::{Found, ModuleOrigin, Order};
 use crate::targets::Target;
 
 /// What a condition says of one import, or of one call that imports.
@@ -177,7 +178,18 @@ impl<'r, 'p> Condition<'r, 'p> {
     /// What the condition says of one import: what it says under every order of the roots, where that is
     /// one answer.
     fn say(&self, file: &Path, import: &Import) -> Option<Said> {
-        let readings = self.modules.readings(file, import);
+        let (readings, every) = self.modules.readings(file, import);
+        if !every {
+            // An order not tried may answer otherwise: running out is a finding, never a pass (ADR-016).
+            return Some(Said {
+                line: import.line,
+                message: format!(
+                    "what `{}` imports is not known: too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own, or set project(root=…) to a folder that holds fewer",
+                    statement(import)
+                ),
+                cause: true,
+            });
+        }
         let mut answers: Vec<Option<(String, bool)>> = readings
             .iter()
             .map(|named| {
@@ -204,10 +216,21 @@ impl<'r, 'p> Condition<'r, 'p> {
                 let lies: BTreeSet<String> =
                     readings.iter().map(|named| self.lies(named)).collect();
                 let lies: Vec<String> = lies.into_iter().collect();
+                let which = match lies.as_slice() {
+                    // One module, which binds one thing or another.
+                    [one] => {
+                        format!("what {one} gives by that name turns on which root comes first")
+                    }
+                    [first @ .., _, _] if first.len() > 2 => format!(
+                        "it is {} or one of {} others, by which root comes first",
+                        lies[..3].join(", "),
+                        lies.len() - 3
+                    ),
+                    all => format!("it is {}, by which root comes first", all.join(" or ")),
+                };
                 let message = format!(
-                    "what `{}` imports is not known: it is {}, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+                    "what `{}` imports is not known: {which}; give the modules names of their own, or set project(root=…) to a folder that holds one",
                     statement(import),
-                    lies.join(" or ")
                 );
                 (message, true)
             }
@@ -286,6 +309,10 @@ impl<'r, 'p> Condition<'r, 'p> {
     fn forbids(&self, target: &Compared<'_>, thing: &Thing) -> Answer {
         match (thing, &target.asks) {
             (Thing::Module(module), asks) => forbids_module(asks, module),
+            (Thing::Perhaps { spans: true, .. }, Asks::Owner(_)) => Answer::Unknown,
+            (Thing::Perhaps { name, .. }, asks @ Asks::Files(_)) if self.bears(asks, name) => {
+                Answer::Unknown
+            }
             (Thing::May { modules, .. }, asks) => {
                 let known = modules
                     .iter()
@@ -318,6 +345,14 @@ impl<'r, 'p> Condition<'r, 'p> {
         }
     }
 
+    /// Whether a file of the project that bears `name`, under a root nobody gave, is one a target names.
+    fn bears(&self, asks: &Asks, name: &str) -> bool {
+        let bearing = self.modules.bearing(name);
+        bearing
+            .iter()
+            .any(|place| names_rival(asks, place) == Answer::Yes)
+    }
+
     /// Whether the name `name`, which nothing holds, is certainly none of what `target` names.
     fn settles(&self, target: &Target, name: &str) -> bool {
         let Target::ModulesNamed(names) = target else {
@@ -341,7 +376,10 @@ impl<'r, 'p> Condition<'r, 'p> {
                     .all(|module| self.allows_module(module) == Answer::Yes);
                 if known { Answer::Yes } else { Answer::Unknown }
             }
-            Thing::Perhaps { name, owner, .. } => some(&|asks| match (asks, owner) {
+            Thing::Perhaps {
+                name, owner, spans, ..
+            } => some(&|asks| match (asks, owner) {
+                (Asks::Owner(_), _) if *spans => Answer::Unknown,
                 (Asks::Modules(asked), _) => Answer::of(asked.holds(name)),
                 (_, None) | (Asks::Files(_), Some(ModuleOrigin::Project)) => Answer::Unknown,
                 (Asks::Files(_), _) => Answer::No,
@@ -363,13 +401,24 @@ impl<'r, 'p> Condition<'r, 'p> {
 
     /// Whether each file of `module` is one some target names.
     fn allows_module(&self, module: &Module) -> Answer {
-        Answer::all(places(module).map(|place| {
+        let all = Answer::all(places(module).map(|place| {
             Answer::any(
                 self.targets
                     .iter()
                     .map(|target| names_place(&target.asks, module, place)),
             )
-        }))
+        }));
+        let allowed = |rival: &Rc<Place>| {
+            let names = |target: &Compared<'_>| names_rival(&target.asks, rival) == Answer::Yes;
+            self.targets.iter().any(names)
+        };
+        match all {
+            // What may be found in its place is not allowed, or is not known.
+            Answer::Yes if module.replaced.is_some() || !module.rivals.iter().all(allowed) => {
+                Answer::Unknown
+            }
+            all => all,
+        }
     }
 
     fn written(&self, path: &str) -> String {
@@ -424,6 +473,18 @@ impl<'r, 'p> Condition<'r, 'p> {
     /// Why a module that is found is not known to be what a target names.
     fn why_open(&self, module: &Module) -> String {
         let name = &module.name;
+        if let Some(package) = &module.replaced {
+            return format!(
+                "the package `{package}` sets its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in"
+            );
+        }
+        let rival = module.rivals.iter().flat_map(|rival| &rival.paths).next();
+        if let Some(rival) = rival {
+            return format!(
+                "`{name}` is found outside the project, and the project's `{}` is a module of that name too, under a root that is not given; give the root that holds it",
+                self.written(rival)
+            );
+        }
         for place in &module.places {
             if let Some(behind) = &place.behind {
                 return format!(
@@ -476,18 +537,46 @@ fn names_place(asks: &Asks, module: &Module, place: Option<&Place>) -> Answer {
     }
 }
 
+/// Whether a target names a file of the project that bears a module's name.
+fn names_rival(asks: &Asks, rival: &Place) -> Answer {
+    match asks {
+        Asks::Modules(asked) => Answer::of(rival.names.iter().any(|name| asked.holds(name))),
+        Asks::Files(globs) => {
+            let matched = |path: &String| globs.iter().any(|glob| glob.is_match(path));
+            Answer::of(rival.paths.iter().any(matched))
+        }
+        Asks::Owner(asked) => Answer::of(*asked == ModuleOrigin::Project),
+    }
+}
+
 /// Whether a target names any file of a module; whose a namespace package is, only where its folders are
-/// all one's.
+/// all one's. Where it names none, whether it names what may be found in the module's place.
 fn forbids_module(asks: &Asks, module: &Module) -> Answer {
     let mut answers = places(module).map(|place| names_place(asks, module, place));
-    if !matches!(asks, Asks::Owner(_)) {
-        return Answer::any(answers);
-    }
-    let first = answers.next().unwrap_or(Answer::No);
-    if answers.all(|answer| answer == first) {
-        first
+    let named = if matches!(asks, Asks::Owner(_)) {
+        let first = answers.next().unwrap_or(Answer::No);
+        if answers.all(|answer| answer == first) {
+            first
+        } else {
+            Answer::Unknown
+        }
     } else {
-        Answer::Unknown
+        Answer::any(answers)
+    };
+    let of_the_project = match asks {
+        Asks::Files(_) => true,
+        Asks::Modules(asked) => asked.projects,
+        Asks::Owner(_) => false,
+    };
+    let rivals = || {
+        module
+            .rivals
+            .iter()
+            .any(|rival| names_rival(asks, rival) == Answer::Yes)
+    };
+    match named {
+        Answer::No if rivals() || of_the_project && module.replaced.is_some() => Answer::Unknown,
+        named => named,
     }
 }
 
@@ -538,7 +627,13 @@ fn fault(name: &String, missing: &BTreeSet<&String>, modules: &Modules<'_>) -> O
         (Found::NotFound | Found::Declined { .. }, true) => None,
         (Found::NotFound, false) => Some(Fault::Dead {
             message: format!(
-                "modulesNamed('{name}') names no module: no root and no folder of the environment's path holds `{name}`"
+                "modulesNamed('{name}') names no module: {}",
+                match modules.empty_of(name, Order::default()) {
+                    Some(folder) =>
+                        format!("the folder `{}` holds no Python", modules.shown(&folder)),
+                    None =>
+                        format!("no root and no folder of the environment's path holds `{name}`"),
+                }
             ),
             fix: format!(
                 "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('{name}')."

@@ -1,14 +1,15 @@
 """eess-py's import rules over projects made at random (the testing review of plan 0686's tasks 33 to 37):
 each rule judged by the engine, through the seam's own `judge`, and by the reference evaluator
 (`rules.py`), their findings compared whole; each import of each project run by Python itself, which the
-evaluator must read as Python ran it; and the laws of `crates/eess-py-native/tests/rule_laws.rs` asked of the
-engine on the same rules. The rule cases hold the shapes somebody thought of; this looks for the others.
+evaluator must read as Python ran it; and four of the laws of `crates/eess-py-native/tests/rule_laws.rs`
+asked of the engine on the same rules (conditions apart, the order of the targets, the order of the roots, and
+two imports of one file, by importlib's answers). The rule cases hold the shapes somebody thought of; this looks for the others.
 
     python3 -I random_rules.py <python> [--projects 80] [--rules 6] [--seed <n>] [--keep <folder>]
 
 A project is a few packages and modules of few names under several folders, so that names collide: with and
 without an `__init__`, which binds what the package's modules are named, or lists them; links of files and
-of folders, into what is installed and from it; folders the walk leaves out; one to three roots in any order;
+of folders, into what is installed and from it; folders the walk leaves out; one to four roots in any order;
 a path that may hold folders of the project; an `ignore`. The seed is printed, and where something
 differs, the project it was and how to run it again: `--seed` makes the same projects, `--keep` leaves them.
 `cargo` must be on the PATH.
@@ -48,7 +49,8 @@ FOLDERS = ("src", "libs", ".", "tests/a", "tests/b", ".gen", "env")
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
          "def {m}() -> None: ...\n", "def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n",
-         "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n")
+         "__path__ = [__path__[0] + '/core']\n", "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
+         "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n")
 
 
 class Made:
@@ -75,11 +77,11 @@ class Made:
         importers |= {os.path.dirname(path) + "/uses.py" for path in rnd.sample([p for p in self.files if p.startswith("proj/")] * 2, 2)}
         for path in sorted(importers):
             self.files[os.path.normpath(path)] = "".join(self.statement() for _ in range(5))
-        for _ in range(rnd.choice((0, 1, 1, 2))):
+        for _ in range(rnd.choice((0, 1, 2, 3))):
             self.link(folders)
         self.root_link = rnd.random() < 0.15
         self.write()
-        self.roots = [os.path.normpath(f"{self.project}/{f}") for f in rnd.sample(folders, min(len(folders), rnd.choice((1, 2, 2, 3))))]
+        self.roots = [os.path.normpath(f"{self.project}/{f}") for f in rnd.sample(folders, min(len(folders), rnd.choices((1, 2, 3, 4), (20, 55, 21, 4))[0]))]
         self.sys_path = ["site"] + [os.path.normpath(f"proj/{f}") for f in rnd.sample(folders, 1) if rnd.random() < 0.35]
         rnd.shuffle(self.sys_path)
         self.ignore = [rnd.choice(self.globs())] if rnd.random() < 0.25 else []
@@ -93,6 +95,8 @@ class Made:
         # An extension or a compiled file is found and never read; a stub is neither.
         for module in rnd.sample(MODULES, rnd.choice((1, 2))):
             self.add(f"{at}/{module}{rnd.choice(('.py', '.py', '.py', '.py', '.so', '.pyi'))}", "X = 1\n")
+            if rnd.random() < 0.08:
+                self.add(f"{at}/{module}.so", "")
         if rnd.random() < 0.65:
             self.add(f"{at}/__init__.py", rnd.choice(INITS).format(m=rnd.choice(MODULES), t=rnd.choice(TOPS)))
         if depth < 1 and rnd.random() < 0.5:
@@ -100,6 +104,8 @@ class Made:
 
     def statement(self) -> str:
         rnd = self.rnd
+        if rnd.random() < 0.06:
+            return rnd.choice(("from os import path\n", "import os.path\n", "from os import *\n"))
         top, parts = rnd.choice((*TOPS, *TOPS, "tests", "src", "util")), [rnd.choice(MODULES) for _ in range(rnd.choice((0, 1, 1, 2)))]
         module = ".".join([top, *parts])
         name = rnd.choice((*MODULES, "X", "missing", "*"))
@@ -144,7 +150,7 @@ class Made:
         if kind == "files":
             return wide_rules.made(kind, *rnd.sample(self.globs(), rnd.choice((1, 1, 2)) if len(self.globs()) > 1 else 1))
         if kind == "modulesNamed":
-            names = [*TOPS, *(f"{t}.{m}" for t in TOPS for m in MODULES), "src.app", "libs.lib.db", "tests.a", "os", "gone"]
+            names = [*TOPS, *(f"{t}.{m}" for t in TOPS for m in MODULES), "src.app", "libs.lib.db", "tests.a", "os", "os.path", "gone"]
             return wide_rules.made(kind, *rnd.sample(names, rnd.choice((1, 1, 2))))
         return wide_rules.made(kind)
 
@@ -173,8 +179,8 @@ class Made:
 
 
 def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: str) -> tuple:
-    """The evaluator's receipt of each rule of a project; the imports Python ran; and the imports that reach one
-    real file, each by its file and line."""
+    """The evaluator's receipt of each rule of a project; how many of its imports Python ran; and the imports that
+    reach one real file."""
     base = made.base
     every = sorted({*rules.python_paths(base), *(rules.python_paths(base / "rooted") if made.root_link else ())})
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
@@ -182,11 +188,64 @@ def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: s
     named = sorted({name for rule in made.rules for name in rules.named_modules(made.plan(*rule))})
     resolved = rules.resolutions(python, base, made.roots, {**environment, "sys_path": made.sys_path}, facts, named)
     ran = rules.ran_as_found(python, base, made.roots, resolved, facts)
-    receipts = []
+    receipts, judged = [], set()
     for asked in made.rules:
         rule, refused = rules.read_rule(made.plan(*asked))
         receipts.append(refused or rules.judge(rule, base, made.roots, reads, facts, resolved))
-    return receipts, ran
+        if not refused:
+            root = base / made.project
+            named, refused = rules.named_folders(root, base, rule["project"], made.roots)
+            walked, refused = (None, refused) if refused else rules.walk(root, made.ignore, named, rule["project"])
+            judged = set() if refused else {
+                # `**` selects no module of a folder whose name starts with a dot.
+                str(root / path) for path in walked[0] if not any(part.startswith(".") for part in path.split("/"))}
+    return receipts, ran, of_one_file(made, resolved[0], {file: read for file, read in facts.items() if file in judged})
+
+
+def of_one_file(made: Made, readings: list, facts: dict) -> list:
+    """The imports that reach the same files by importlib's own answers, whatever order the roots are in: each
+    group by the file and the line of each."""
+    def reached(answer: dict):
+        at = [answer["path"]] if answer["found"] == "file" else answer.get("portions")
+        return at and frozenset(map(os.path.realpath, at))
+
+    groups = collections.defaultdict(list)
+    for file, read in facts.items():
+        lines = collections.Counter(row["line"] for row in read["imports"])
+        for row in read["imports"]:
+            key = row["line"], row["level"], row["module"], row["name"]
+            # An import that shares its line, one that may fail, and what a package binds are other questions.
+            if lines[row["line"]] > 1 or row["try_import_error"] or row["name"] == "*":
+                continue
+            answers = [reading.rows[file][key] for reading in readings]
+            files = {(reached(a), reached(a["submodule"]) if a["submodule"] else None) for a in answers}
+            (module, submodule), *other = files
+            if not other and module and (submodule or row["name"] is None):
+                groups[module, submodule].append((os.path.relpath(file, made.base), row["line"]))
+    return [group for group in groups.values() if len(set(group)) > 1]
+
+
+# What is said of one way to a file and not of another: the link it is behind, the order of the roots, the name
+# another file bears, the package over that name.
+OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets its own `__path__`", "no order of the roots")
+
+
+def answered_alike(made: Made, groups: list, conditions: list, findings: list) -> tuple:
+    """The groups of imports of one file that one condition answers otherwise; and how many were asked."""
+    at = collections.defaultdict(list)
+    for finding in findings:
+        at[finding["file"], finding["line"]].append(finding)
+    asked, out = 0, []
+    for group in groups:
+        kinds = {}
+        for place in group:
+            here = at[place]
+            if not any(word in f["message"] for f in here for word in OF_THE_WAY):
+                kinds[place] = "passes" if not here else "a cause" if here[0].get("bypassFilters") else "a violation"
+        asked += len(kinds) > 1
+        if len(set(kinds.values())) > 1:
+            out.append(f"one file, answered otherwise by {conditions[0][0]}: {kinds}")
+    return asked, out
 
 
 def places(findings: list) -> set:
@@ -206,6 +265,8 @@ def laws(made: Made, environment: dict) -> list:
         # A name a condition names is declared missing in each rule that names it, so each stands alone as it does together.
         asked.append({
             "whole": ask(conditions), "reversed": ask(conditions[::-1]), "apart": [ask([one]) for one in conditions],
+            # Every module asked, for what one file imports is compared with what another does.
+            "wide": [made.request(made.plan([one], missing, "**"), environment, made.roots) for one in conditions],
             "targets": ask([(name, targets[::-1]) for name, targets in conditions]), "roots": ask(conditions, made.roots[::-1]),
             "conditions": conditions,
         })
@@ -256,22 +317,28 @@ def main() -> int:
         with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
             theirs = list(pool.map(evaluate, projects))
         asked = [laws(made, environment) for made in projects]
-        flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"])]
+        flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"])]
         answers = iter(wide_resolve.native(flat))
         for number, (made, want, of) in enumerate(zip(projects, theirs, asked)):
             at = f"project {number} (roots {made.roots}, path {made.sys_path}, ignore {made.ignore})"
             if isinstance(want, SystemExit):
                 failures.append(f"{at}: {want}")
             else:
-                counted["imports"] += want[1]
+                counted += want[1]
             for index, rule in enumerate(of):
                 mine = {key: next(answers) for key in ("whole", "reversed", "targets", "roots")}
                 mine["apart"] = [next(answers) for _ in rule["apart"]]
+                mine["wide"] = [next(answers) for _ in rule["wide"]]
                 counted["rules"] += 1
                 name = f"{at}: {json.dumps(made.plan(*made.rules[index])['chain'][3:])}"
                 failures += [f"{name}: {law}" for law in broken(rule, mine)]
                 if isinstance(want, SystemExit):
                     continue
+                for one, answer in zip(rule["conditions"], mine["wide"]):
+                    if answer["judged"]:
+                        alike, otherwise = answered_alike(made, want[2], [one], answer["findings"])
+                        counted["alike"] += alike
+                        failures += [f"{name}: {law}" for law in otherwise]
                 receipt, whole = want[0][index], mine["whole"]
                 if "refusedFor" in receipt or not whole["judged"]:
                     if ("refusedFor" in receipt) == whole["judged"]:
@@ -283,13 +350,17 @@ def main() -> int:
                 if engine != evaluator or whole["examined"] != receipt["examined"]:
                     failures.append(f"{name}:\n    the engine's alone: {list((engine - evaluator))[:3]}\n    the evaluator's alone: {list((evaluator - engine))[:3]}")
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red; "
-          f"{counted['imports']} imports run by Python · {len(failures)} differ ({time.time() - started:.0f} s)")
+          f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
+          f"{counted['alike']} groups of one file asked · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
         print("  " + failure)
     if failures:
         print(f"  again: random_rules.py {args.python} --projects {args.projects} --rules {args.rules} --seed {seed} --keep <folder>")
     if counted["red"] * 4 < counted["rules"]:
         print("  fewer than one rule in four is red: the projects say too little")
+        return 1
+    if not counted["bound"] or not counted["raised"] or counted["bound"] < counted["skipped"] or counted["alike"] < counted["rules"] // 20:
+        print("  too few imports were run by Python, or too few reach one file: the projects say too little")
         return 1
     return 1 if failures else 0
 
