@@ -163,13 +163,56 @@ fn python_files_in(folder: &Path) -> usize {
         .count()
 }
 
-/// Why a symbolic link to a folder is not walked, saying whether it links a package (spike 0695,
-/// point 3: links to folders are not followed; the enforcement review of tasks 30 to 32).
-fn folder_link_reason(target: &Path) -> String {
-    if target.join("__init__.py").is_file() || target.join("__init__.pyi").is_file() {
-        "a symbolic link to a package, not followed".to_owned()
+/// How a symbolic link to a folder is disclosed (spike 0695, point 3: not followed): a link whose
+/// target the walk enters under its own path says so, with no count, for none of its files is left
+/// out; one whose target is left out says whether it links a package, with the count of the `.py`
+/// files there; one whose target lies outside the project's root says so, uncounted, so a link to a
+/// large tree is never walked to count it (the reviews of tasks 30 to 32).
+fn folder_link(root: &Path, path: &str, not_walked: &[(String, NotWalked)]) -> LeftOut {
+    let link = root.join(path);
+    let what = if link.join("__init__.py").is_file() || link.join("__init__.pyi").is_file() {
+        "a package"
     } else {
-        "a symbolic link to a folder, not followed".to_owned()
+        "a folder"
+    };
+    let inside = std::fs::canonicalize(&link)
+        .ok()
+        .zip(std::fs::canonicalize(root).ok())
+        .and_then(|(target, root)| {
+            target.strip_prefix(&root).ok().map(|rel| {
+                rel.components()
+                    .map(|c| c.as_os_str().to_string_lossy())
+                    .collect::<Vec<_>>()
+                    .join("/")
+            })
+        });
+    let Some(target) = inside else {
+        return LeftOut {
+            path: path.to_owned(),
+            reason: format!("a symbolic link to {what} outside the project, not followed"),
+            files: None,
+        };
+    };
+    let left_out = not_walked
+        .iter()
+        .any(|(gone, _)| target == *gone || target.starts_with(&format!("{gone}/")));
+    if left_out {
+        LeftOut {
+            path: path.to_owned(),
+            reason: format!("a symbolic link to {what}, not followed"),
+            files: Some(python_files_in(&link)),
+        }
+    } else {
+        let target = if target.is_empty() {
+            ".".to_owned()
+        } else {
+            target
+        };
+        LeftOut {
+            path: path.to_owned(),
+            reason: format!("a symbolic link to `{target}`, which the walk enters there"),
+            files: None,
+        }
     }
 }
 
@@ -182,7 +225,7 @@ fn from_cwd(root: &str, path: &str) -> String {
 }
 
 /// A path with its `.` parts gone and its `..` parts applied, as a root's path is compared.
-fn normal(path: &Path) -> std::path::PathBuf {
+pub(crate) fn normal(path: &Path) -> std::path::PathBuf {
     let mut out = std::path::PathBuf::new();
     for part in path.components() {
         match part {
@@ -208,17 +251,42 @@ impl Named {
         let root = normal(root);
         let cwd = normal(cwd);
         let mut named = Vec::new();
-        // A `scriptDirs` entry is among the roots (`plan::judge` checks it first), so the roots' own
-        // check below finds one that is not there.
+        // A `scriptDirs` entry is walked, so it lies under the project's root and is a folder: one
+        // outside the root would never be examined, which no `leftOut` could show.
         for dir in &call.script_dirs {
-            named.push(normal(&root.join(dir)));
+            let path = normal(&root.join(dir));
+            if !path.starts_with(&root) {
+                return Err(format!(
+                    "project({{ scriptDirs }}) names `{dir}`, outside the project's root `{}`: the walk reads only that root, so its scripts would never be examined; set the root to a folder that holds both",
+                    root.strip_prefix(&cwd).unwrap_or(&root).display()
+                ));
+            }
+            if !path.is_dir() {
+                return Err(format!(
+                    "project({{ scriptDirs }}) names `{dir}`, which is no folder: give a folder the caller runs scripts from"
+                ));
+            }
+            named.push(path);
         }
         for given in roots {
             let path = normal(&given.path);
+            let shown = path.strip_prefix(&cwd).unwrap_or(&path).display();
             if path.starts_with(&root) && !path.is_dir() {
                 return Err(format!(
-                    "the request's root `{}` ({}) is no folder: the host derives the roots from folders that are there",
-                    path.strip_prefix(&cwd).unwrap_or(&path).display(),
+                    "the request's root `{shown}` ({}) is no folder: the host derives the roots from folders that are there",
+                    given.reason
+                ));
+            }
+            // A root spelled through another path than the working directory's (a link, a real
+            // path) would be read as outside the project, and its folder left out by its marker.
+            let under_by_another_path = !path.starts_with(&root)
+                && std::fs::canonicalize(&path)
+                    .ok()
+                    .zip(std::fs::canonicalize(&root).ok())
+                    .is_some_and(|(path, root)| path.starts_with(root));
+            if under_by_another_path {
+                return Err(format!(
+                    "the request's root `{shown}` ({}) lies under the project's root by another path: send it as the working directory spells it",
                     given.reason
                 ));
             }
@@ -252,32 +320,38 @@ impl Named {
         })
     }
 
-    /// The marker of a folder the walk enters only because a named folder lies under it, if it is
-    /// one: what lies beside the way is left out by that marker.
-    fn passed_through(&self, folder: &Path, relative: &str) -> Option<String> {
-        if self.is_named(relative) || !self.on_the_way(relative) {
-            return None;
+    /// Whether what lies at `relative` is beside the way through a marked folder the walk enters only
+    /// toward a named folder: the nearest such ancestor and its marker. The ancestors are read from
+    /// the nearest up, stopping at a named one, below which the markers apply as anywhere.
+    fn beside_the_way(&self, root: &Path, relative: &str) -> Option<(String, String)> {
+        let mut at = relative;
+        while let Some((ancestor, _)) = at.rsplit_once('/') {
+            if self.is_named(ancestor) {
+                return None;
+            }
+            if self.on_the_way(ancestor)
+                && let Some(marker) = leave_out(&root.join(ancestor), ancestor)
+            {
+                return Some((ancestor.to_owned(), marker));
+            }
+            at = ancestor;
         }
-        leave_out(folder, relative)
+        None
     }
 
     /// A folder the rule names is walked, or the rule is refused by name: never only disclosed.
     fn reached(&self, walked: &Walked, project_root: &str) -> Result<(), String> {
         for name in &self.0 {
+            // Only a link can stand on the way: a named folder and the folders on the way to one are
+            // never left out, a broken link is no folder (`Named::of`), and an unreadable one is a
+            // cause (`plan::judge`).
             let blocked = walked.not_walked.iter().find(|(path, why)| {
-                !matches!(why, NotWalked::Unreadable(_))
+                matches!(why, NotWalked::FolderLink)
                     && (name == path || name.starts_with(&format!("{path}/")))
             });
-            if let Some((path, why)) = blocked {
-                let what = match why {
-                    NotWalked::FolderLink => {
-                        "a symbolic link to a folder, which the walk does not follow"
-                    }
-                    NotWalked::BrokenLink => "a symbolic link to nothing",
-                    NotWalked::LeftOut(_) | NotWalked::Unreadable(_) => "left out",
-                };
+            if let Some((path, _)) = blocked {
                 return Err(format!(
-                    "`{}` is a folder the rule names (a root or a scriptDirs entry), and the walk cannot enter it: `{}` is {what}; name the folder it links to",
+                    "`{}` is a folder the rule names (a root or a scriptDirs entry), and the walk cannot enter it: `{}` is a symbolic link to a folder, and the walk follows no link; set project(root=…) to the folder the link names, or to one that holds it",
                     from_cwd(project_root, name),
                     from_cwd(project_root, path),
                 ));
@@ -289,7 +363,7 @@ impl Named {
     /// How the walk decides on a folder: a named folder and each folder on the way to one are
     /// walked; what lies in a folder passed through is left out by its marker; anything else by
     /// its own.
-    fn decide(&self, folder: &Path, relative: &str) -> Option<String> {
+    fn decide(&self, root: &Path, folder: &Path, relative: &str) -> Option<String> {
         if self.is_named(relative) || self.on_the_way(relative) {
             return None;
         }
@@ -297,10 +371,9 @@ impl Named {
         if own.is_some() {
             return own;
         }
-        let (parent, _) = relative.rsplit_once('/')?;
-        let marker = self.passed_through(folder.parent()?, parent)?;
+        let (ancestor, marker) = self.beside_the_way(root, relative)?;
         Some(format!(
-            "in `{parent}`, {marker}, which the walk enters only toward a folder the rule names"
+            "in `{ancestor}`, {marker}, which the walk enters only toward a folder the rule names"
         ))
     }
 }
@@ -331,10 +404,11 @@ pub fn load(
     let named = Named::of(Path::new(cwd), &root_path, call, roots)?;
     let root = root_path.to_string_lossy().into_owned();
     let walked = walk_marked("", &root, &root, &|folder, relative| {
-        named.decide(folder, relative)
+        named.decide(&root_path, folder, relative)
     });
     named.reached(&walked, &call.root)?;
     let mut project = Project::default();
+    let not_walked = walked.not_walked.clone();
     for (path, why) in walked.not_walked {
         match why {
             NotWalked::LeftOut(reason) => {
@@ -346,12 +420,9 @@ pub fn load(
                 });
             }
             NotWalked::FolderLink => {
-                let target = root_path.join(&path);
-                project.left_out.push(LeftOut {
-                    reason: folder_link_reason(&target),
-                    files: Some(python_files_in(&target)),
-                    path,
-                });
+                project
+                    .left_out
+                    .push(folder_link(&root_path, &path, &not_walked));
             }
             NotWalked::BrokenLink => project.left_out.push(LeftOut {
                 path,
@@ -367,14 +438,18 @@ pub fn load(
     let mut ignored: Vec<(String, usize)> = Vec::new();
     for path in walked.files.into_iter().filter(|p| p.ends_with(".py")) {
         let parent = path.rsplit_once('/').map_or("", |(parent, _)| parent);
-        if let Some(reason) = named.passed_through(&root_path.join(parent), parent) {
+        if let Some((ancestor, marker)) = named.beside_the_way(&root_path, &path) {
             match passed.iter_mut().find(|l| l.path == parent) {
                 Some(LeftOut { files: Some(n), .. }) => *n += 1,
                 _ => passed.push(LeftOut {
                     path: parent.to_owned(),
-                    reason: format!(
-                        "{reason}; the walk enters it only toward a folder the rule names"
-                    ),
+                    reason: if ancestor == parent {
+                        format!("{marker}; the walk enters it only toward a folder the rule names")
+                    } else {
+                        format!(
+                            "in `{ancestor}`, {marker}, which the walk enters only toward a folder the rule names"
+                        )
+                    },
                     files: Some(1),
                 }),
             }
@@ -485,12 +560,20 @@ mod tests {
             (".github/workflows/x.py", ""),
             ("elsewhere/pkg/__init__.py", ""),
             ("elsewhere/pkg/m.py", ""),
+            (".old/pkg/__init__.py", ""),
+            (".old/pkg/o.py", ""),
+            (".github/actions/x.py", ""),
+            (".github/actions/deploy/d.py", ""),
+            (".github/actions/other/y.py", ""),
+            ("tools/t.py", ""),
         ] {
             let path = dir.join(file);
             std::fs::create_dir_all(path.parent().unwrap()).unwrap();
             std::fs::write(path, text).unwrap();
         }
         std::os::unix::fs::symlink(dir.join("elsewhere/pkg"), dir.join("app/linked")).unwrap();
+        std::os::unix::fs::symlink(dir.join(".old/pkg"), dir.join("app/old")).unwrap();
+        std::os::unix::fs::symlink(std::env::temp_dir(), dir.join("app/outside")).unwrap();
         let cwd = dir.to_string_lossy().into_owned();
         let root = |path: &str| Root {
             path: dir.join(path),
@@ -507,11 +590,63 @@ mod tests {
         };
         let unnamed = loaded(&[], &["."]).unwrap();
         let named = loaded(
-            &[".ci", ".github/scripts"],
-            &[".", ".ci", ".github/scripts", "lib"],
+            &[".ci", ".github/scripts", ".github/actions/deploy"],
+            &[
+                ".",
+                ".ci",
+                ".github/scripts",
+                ".github/actions/deploy",
+                "lib",
+            ],
         );
         let behind_a_link = loaded(&[], &[".", "app/linked"]);
         let not_there = loaded(&["gone"], &[".", "gone"]);
+        let root_not_there = loaded(&[], &[".", "gone"]);
+        // The refusal's remedy: the folder the link names as the project's root is walked.
+        let remedy = load(
+            &cwd,
+            &ProjectCall {
+                root: "elsewhere/pkg".to_owned(),
+                script_dirs: Vec::new(),
+                ignore: Vec::new(),
+            },
+            &[root("elsewhere/pkg")],
+            PyVersion::Py312,
+        )
+        .unwrap();
+        // A scriptDirs entry outside the project's root, spelled either way.
+        let outside = |dir: &str| {
+            load(
+                &cwd,
+                &ProjectCall {
+                    root: "app".to_owned(),
+                    script_dirs: vec![dir.to_owned()],
+                    ignore: Vec::new(),
+                },
+                &[root("app"), root("tools")],
+                PyVersion::Py312,
+            )
+        };
+        let outside_relative = outside("../tools");
+        let outside_absolute = outside(&dir.join("tools").to_string_lossy());
+        // A root under the project's, sent by another path than the working directory's.
+        let through =
+            std::env::temp_dir().join(format!("eess-py-named-link-{}", std::process::id()));
+        let _ = std::fs::remove_file(&through);
+        std::os::unix::fs::symlink(&dir, &through).unwrap();
+        let by_another_path = load(
+            &through.to_string_lossy(),
+            &call(&[]),
+            &[
+                Root {
+                    path: through.clone(),
+                    reason: "the test's".to_owned(),
+                },
+                root("lib"),
+            ],
+            PyVersion::Py312,
+        );
+        let _ = std::fs::remove_file(&through);
         let _ = std::fs::remove_dir_all(&dir);
         let paths = |p: &Project| p.files.iter().map(|f| f.path.clone()).collect::<Vec<_>>();
         let left = |p: &Project| {
@@ -525,24 +660,40 @@ mod tests {
             vec![
                 "app/__init__.py",
                 "elsewhere/pkg/__init__.py",
-                "elsewhere/pkg/m.py"
+                "elsewhere/pkg/m.py",
+                "tools/t.py"
             ]
         );
-        assert!(left(&unnamed).contains(&(
+        // A link is disclosed by where its target lies: walked under its own path (no count), left
+        // out (a package, counted), or outside the project (uncounted).
+        let links = left(&unnamed);
+        assert!(links.contains(&(
             "app/linked".to_owned(),
+            "a symbolic link to `elsewhere/pkg`, which the walk enters there".to_owned(),
+            None
+        )));
+        assert!(links.contains(&(
+            "app/old".to_owned(),
             "a symbolic link to a package, not followed".to_owned(),
             Some(2)
+        )));
+        assert!(links.contains(&(
+            "app/outside".to_owned(),
+            "a symbolic link to a folder outside the project, not followed".to_owned(),
+            None
         )));
         let named = named.unwrap();
         assert_eq!(
             paths(&named),
             vec![
                 ".ci/deploy.py",
+                ".github/actions/deploy/d.py",
                 ".github/scripts/s.py",
                 "app/__init__.py",
                 "elsewhere/pkg/__init__.py",
                 "elsewhere/pkg/m.py",
-                "lib/l.py"
+                "lib/l.py",
+                "tools/t.py"
             ]
         );
         let left = left(&named);
@@ -560,15 +711,48 @@ mod tests {
             !left.iter().any(|(p, _, _)| p == ".ci" || p == "lib"),
             "{left:?}"
         );
+        // Beside the way, at every level: what a marked folder passed through holds is left out,
+        // however deep the folder on the way that holds it.
+        assert!(left.contains(&(
+            ".github/actions".to_owned(),
+            "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names".to_owned(),
+            Some(1)
+        )));
+        assert!(left.contains(&(
+            ".github/actions/other".to_owned(),
+            "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names".to_owned(),
+            Some(1)
+        )));
+        let behind_a_link = behind_a_link.unwrap_err();
         assert!(
-            behind_a_link
-                .unwrap_err()
-                .contains("`app/linked` is a symbolic link to a folder")
+            behind_a_link.contains("`app/linked` is a symbolic link to a folder")
+                && behind_a_link.contains("set project(root=…) to the folder the link names"),
+            "{behind_a_link}"
         );
+        assert_eq!(paths(&remedy), vec!["__init__.py", "m.py"]);
         assert!(
             not_there
                 .unwrap_err()
+                .contains("project({ scriptDirs }) names `gone`, which is no folder")
+        );
+        assert!(
+            root_not_there
+                .unwrap_err()
                 .contains("the request's root `gone` (the test's) is no folder")
+        );
+        for refused in [outside_relative, outside_absolute] {
+            assert!(
+                refused
+                    .as_ref()
+                    .unwrap_err()
+                    .contains("outside the project's root `app`"),
+                "{refused:?}"
+            );
+        }
+        assert!(
+            by_another_path
+                .unwrap_err()
+                .contains("lies under the project's root by another path")
         );
     }
 

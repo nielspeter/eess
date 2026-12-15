@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "2c13d0139c570997eabc2e70f8cee0b4412e60ae347f873ec6a6ad2a7467fb15",
+  "rules.json": "ff871efcd11ed534f912487de30d7d8ea26042e2f21fc92e031962f4ad1276cf",
   "fixture": "146b76d0e4b1cee6dc751be9caad80cdead1abefdabb147a97b584579b474452"
  },
  "rules": [
@@ -17,7 +17,8 @@
   "a folder holding a syntax error",
   "a folder holding a file not UTF-8",
   "the whole project",
-  "everything but what does not read"
+  "everything but what does not read",
+  "a refusal under a project root"
  ],
  "answers": {
   "3.12": {
@@ -505,6 +506,10 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a refusal under a project root": {
+     "refusedFor": "task 37",
+     "path": "`broken/bad.py`"
     }
    }
   },
@@ -982,6 +987,10 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a refusal under a project root": {
+     "refusedFor": "task 37",
+     "path": "`broken/bad.py`"
     }
    }
   },
@@ -1469,6 +1478,10 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a refusal under a project root": {
+     "refusedFor": "task 37",
+     "path": "`broken/bad.py`"
     }
    }
   },
@@ -1960,6 +1973,10 @@
      "findings": [],
      "red": true,
      "leftOut": []
+    },
+    "a refusal under a project root": {
+     "refusedFor": "task 37",
+     "path": "`broken/bad.py`"
     }
    }
   }

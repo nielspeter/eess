@@ -1174,13 +1174,15 @@ request (`eess_py_native::plan::rule_request`: the plan, each interpreter's reco
 the case's roots), on a thread of 512 KiB, and compares the answer and the verdict of the kernel's
 `terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
 of its messages (an assertion-less finding whose advice is none of the three is `unrecognised`), any
-other finding by its file, element and line against `findings`. A rule the recorder does not judge
+other finding by its rule, file, element, line and message against `findings`. A rule the recorder does not judge
 must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
 refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is
 removed and the verdict holds; every `breaks` case and every pending one carries its verdict. A set is
 whole: recorded and answered on each CPython eess-py claims, at least one rule, `rules.json` naming
 exactly the rules recorded, and `rules.json` and the fixture the bytes recorded (`inputs`: the
 SHA-256 of `rules.json`, and a digest of the fixture, each entry by its path, kind and content, links
-not followed). A set's `known-differences.json` (`{"cases": {"<rule> · <minor>": cause}}`) names the
-answers the engine is known to give otherwise, each with its cause (the latin-1 cookie of
-`encodings`, until task 8); a listed answer that agrees fails, so the list only shrinks.
+not followed). A set's `known-differences.json` (`{"cases": {"<rule> · <minor>": {"cause", "engine"}}}`) names
+the answers the engine is known to give otherwise, each with its cause (the latin-1 cookie of
+`encodings`, until task 8) and the engine's whole answer as it stands; a listed answer that agrees
+fails, so the list only shrinks, and one the engine now gives otherwise fails, so no second
+difference hides behind a listed cause.

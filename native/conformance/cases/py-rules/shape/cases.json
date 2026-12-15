@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "0b1a0cd7efc29505a2895364e006fc554ed604ec5c220e9fcdae953a4ae5a46c",
-  "fixture": "765460ecf2bd9bbafd803e9bc809965c11f0a5fde5527bf84f6561ac7aa956df"
+  "rules.json": "7b3d3ca1faf023c33315e6417d5c0be5f73f222f6ca531cf67907d3e82306bdf",
+  "fixture": "d4a8a5d3e7d8fb837e60b8b6c2119e40bc93164a6b58bc030bc147a8b456a96b"
  },
  "rules": [
   "no condition",
@@ -36,7 +36,10 @@
   "a folder on the way to one the rule names",
   "a request root a venv marker would leave out",
   "a root behind a link",
-  "a script folder that is not there"
+  "a script folder that is not there",
+  "a script folder outside the project's root",
+  "two levels beside the way",
+  "an ignore glob over a hidden package"
  ],
  "answers": {
   "3.12": {
@@ -510,7 +513,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -523,13 +526,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -555,7 +566,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -568,13 +579,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -600,7 +619,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -613,13 +632,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -645,7 +672,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -658,13 +685,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -690,7 +725,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -703,13 +738,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -735,7 +778,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -748,13 +791,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -780,7 +831,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -793,13 +844,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -825,7 +884,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -838,13 +897,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -868,7 +935,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -881,13 +948,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -913,7 +988,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -926,13 +1001,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -958,7 +1041,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -971,13 +1054,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1013,7 +1104,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1026,13 +1117,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1067,7 +1166,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1080,13 +1179,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1112,7 +1219,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1125,13 +1232,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1157,7 +1272,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1170,13 +1285,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1202,7 +1325,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1215,13 +1338,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1247,7 +1378,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1260,13 +1391,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1290,6 +1429,11 @@
        "files": 1
       },
       {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 3
+      },
+      {
        "path": ".github/workflows",
        "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
        "files": 1
@@ -1305,13 +1449,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1321,7 +1473,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -1342,7 +1494,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1355,13 +1507,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       }
      ]
     },
@@ -1370,8 +1530,138 @@
      "path": "`linked`"
     },
     "a script folder that is not there": {
-     "refusedFor": "no folder",
+     "refusedFor": "which is no folder",
      "path": "`nothere`"
+    },
+    "a script folder outside the project's root": {
+     "refusedFor": "outside the project's root",
+     "path": "`../tools`"
+    },
+    "two levels beside the way": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions/other",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/scripts",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "an ignore glob over a hidden package": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     }
    }
   },
@@ -1835,7 +2125,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1848,13 +2138,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1880,7 +2178,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1893,13 +2191,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1925,7 +2231,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1938,13 +2244,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -1970,7 +2284,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -1983,13 +2297,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2015,7 +2337,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2028,13 +2350,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2060,7 +2390,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2073,13 +2403,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2105,7 +2443,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2118,13 +2456,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2150,7 +2496,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2163,13 +2509,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2193,7 +2547,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2206,13 +2560,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2238,7 +2600,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2251,13 +2613,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2283,7 +2653,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2296,13 +2666,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2338,7 +2716,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2351,13 +2729,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2392,7 +2778,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2405,13 +2791,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2437,7 +2831,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2450,13 +2844,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2482,7 +2884,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2495,13 +2897,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2527,7 +2937,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2540,13 +2950,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2572,7 +2990,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2585,13 +3003,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2615,6 +3041,11 @@
        "files": 1
       },
       {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 3
+      },
+      {
        "path": ".github/workflows",
        "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
        "files": 1
@@ -2630,13 +3061,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -2646,7 +3085,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -2667,7 +3106,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -2680,13 +3119,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       }
      ]
     },
@@ -2695,8 +3142,138 @@
      "path": "`linked`"
     },
     "a script folder that is not there": {
-     "refusedFor": "no folder",
+     "refusedFor": "which is no folder",
      "path": "`nothere`"
+    },
+    "a script folder outside the project's root": {
+     "refusedFor": "outside the project's root",
+     "path": "`../tools`"
+    },
+    "two levels beside the way": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions/other",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/scripts",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "an ignore glob over a hidden package": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     }
    }
   },
@@ -3170,7 +3747,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3183,13 +3760,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3215,7 +3800,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3228,13 +3813,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3260,7 +3853,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3273,13 +3866,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3305,7 +3906,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3318,13 +3919,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3350,7 +3959,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3363,13 +3972,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3395,7 +4012,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3408,13 +4025,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3440,7 +4065,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3453,13 +4078,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3485,7 +4118,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3498,13 +4131,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3528,7 +4169,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3541,13 +4182,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3573,7 +4222,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3586,13 +4235,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3618,7 +4275,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3631,13 +4288,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3673,7 +4338,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3686,13 +4351,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3727,7 +4400,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3740,13 +4413,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3772,7 +4453,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3785,13 +4466,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3817,7 +4506,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3830,13 +4519,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3862,7 +4559,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3875,13 +4572,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3907,7 +4612,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -3920,13 +4625,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3950,6 +4663,11 @@
        "files": 1
       },
       {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 3
+      },
+      {
        "path": ".github/workflows",
        "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
        "files": 1
@@ -3965,13 +4683,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -3981,7 +4707,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -4002,7 +4728,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4015,13 +4741,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       }
      ]
     },
@@ -4030,8 +4764,138 @@
      "path": "`linked`"
     },
     "a script folder that is not there": {
-     "refusedFor": "no folder",
+     "refusedFor": "which is no folder",
      "path": "`nothere`"
+    },
+    "a script folder outside the project's root": {
+     "refusedFor": "outside the project's root",
+     "path": "`../tools`"
+    },
+    "two levels beside the way": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions/other",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/scripts",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "an ignore glob over a hidden package": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     }
    }
   },
@@ -4509,7 +5373,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4522,13 +5386,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4554,7 +5426,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4567,13 +5439,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4599,7 +5479,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4612,13 +5492,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4644,7 +5532,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4657,13 +5545,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4689,7 +5585,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4702,13 +5598,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4734,7 +5638,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4747,13 +5651,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4779,7 +5691,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4792,13 +5704,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4824,7 +5744,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4837,13 +5757,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4867,7 +5795,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4880,13 +5808,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4912,7 +5848,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4925,13 +5861,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -4957,7 +5901,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -4970,13 +5914,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -5012,7 +5964,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -5025,13 +5977,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -5066,7 +6026,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -5079,13 +6039,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -5111,7 +6079,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -5124,13 +6092,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -5156,7 +6132,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -5169,13 +6145,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -5201,7 +6185,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -5214,13 +6198,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -5246,7 +6238,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -5259,13 +6251,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -5289,6 +6289,11 @@
        "files": 1
       },
       {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 3
+      },
+      {
        "path": ".github/workflows",
        "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
        "files": 1
@@ -5304,13 +6309,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       },
       {
        "path": "vlib",
@@ -5320,7 +6333,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
-       "files": 1
+       "files": 2
       }
      ]
     },
@@ -5341,7 +6354,7 @@
       {
        "path": ".github",
        "reason": "a hidden folder",
-       "files": 3
+       "files": 7
       },
       {
        "path": ".tox",
@@ -5354,13 +6367,21 @@
        "files": 1
       },
       {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
        "path": "gone.py",
        "reason": "a symbolic link to nothing"
       },
       {
        "path": "linked",
-       "reason": "a symbolic link to a package, not followed",
-       "files": 3
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
       }
      ]
     },
@@ -5369,8 +6390,138 @@
      "path": "`linked`"
     },
     "a script folder that is not there": {
-     "refusedFor": "no folder",
+     "refusedFor": "which is no folder",
      "path": "`nothere`"
+    },
+    "a script folder outside the project's root": {
+     "refusedFor": "outside the project's root",
+     "path": "`../tools`"
+    },
+    "two levels beside the way": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github/actions/other",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/scripts",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github/workflows",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": ".github/actions",
+       "reason": "in `.github`, a hidden folder, which the walk enters only toward a folder the rule names",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder; the walk enters it only toward a folder the rule names",
+       "files": 2
+      }
+     ]
+    },
+    "an ignore glob over a hidden package": {
+     "examined": 10,
+     "sourceEmpty": false,
+     "kernel": [
+      "asserts-nothing: no condition"
+     ],
+     "findings": [],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".github",
+       "reason": "a hidden folder",
+       "files": 7
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "gone.py",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app`, which the walk enters there"
+      },
+      {
+       "path": "outside",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      },
+      {
+       "path": "vlib",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      }
+     ]
     }
    }
   }

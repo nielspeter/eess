@@ -795,6 +795,105 @@
     ".",
     "nothere"
    ]
+  },
+  {
+   "name": "a script folder outside the project's root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "app",
+            "scriptDirs": [
+             "../tools"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "app",
+    "tools"
+   ]
+  },
+  {
+   "name": "two levels beside the way",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "scriptDirs": [
+             ".github/actions/deploy"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    ".",
+    ".github/actions/deploy"
+   ]
+  },
+  {
+   "name": "an ignore glob over a hidden package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "ignore": [
+             "**/m.py"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
   }
  ]
 }

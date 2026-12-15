@@ -1,9 +1,121 @@
 {
- "about": "The rules the engine answers otherwise than the reference evaluator, each with its cause (tests/rule_cases.rs).",
+ "about": "The rules the engine answers otherwise than the reference evaluator, each with its cause and the engine's answer as it stands, which must not change while the cause holds (tests/rule_cases.rs).",
  "cases": {
-  "a latin-1 cookie · 3.12": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
-  "a latin-1 cookie · 3.13": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
-  "a latin-1 cookie · 3.14": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
-  "a latin-1 cookie · 3.15": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it"
+  "a latin-1 cookie · 3.12": {
+   "cause": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
+   "engine": {
+    "judged": true,
+    "findings": [
+     {
+      "rule": "modules that reside in 'cookie_latin.py'",
+      "element": "modules that reside in 'cookie_latin.py'",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'modules that reside in 'cookie_latin.py'' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true,
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters"
+      ]
+     }
+    ],
+    "examined": 1,
+    "sourceEmpty": false,
+    "declaredEmpty": false
+   }
+  },
+  "a latin-1 cookie · 3.13": {
+   "cause": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
+   "engine": {
+    "judged": true,
+    "findings": [
+     {
+      "rule": "modules that reside in 'cookie_latin.py'",
+      "element": "modules that reside in 'cookie_latin.py'",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'modules that reside in 'cookie_latin.py'' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true,
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters"
+      ]
+     }
+    ],
+    "examined": 1,
+    "sourceEmpty": false,
+    "declaredEmpty": false
+   }
+  },
+  "a latin-1 cookie · 3.14": {
+   "cause": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
+   "engine": {
+    "judged": true,
+    "findings": [
+     {
+      "rule": "modules that reside in 'cookie_latin.py'",
+      "element": "modules that reside in 'cookie_latin.py'",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'modules that reside in 'cookie_latin.py'' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true,
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters"
+      ]
+     }
+    ],
+    "examined": 1,
+    "sourceEmpty": false,
+    "declaredEmpty": false
+   }
+  },
+  "a latin-1 cookie · 3.15": {
+   "cause": "plan 0686, decision 3 and task 8: a cookie naming a codec other than UTF-8 declines the file, which then refuses the rule (task 37); until task 8 the engine reads the ASCII body as UTF-8 and judges it",
+   "engine": {
+    "judged": true,
+    "findings": [
+     {
+      "rule": "modules that reside in 'cookie_latin.py'",
+      "element": "modules that reside in 'cookie_latin.py'",
+      "file": "",
+      "line": 0,
+      "message": "Rule 'modules that reside in 'cookie_latin.py'' selects subjects but asserts nothing about them, so it cannot fail and certifies nothing.",
+      "suggestion": "This rule reached .should() but no condition follows, so it asserts nothing and can never fail. Add a condition after .should() — or, if this rule is generated from configuration, skip generating it when there is nothing to assert. (`.expectNonEmpty()` also satisfies this gate, but asserts only that the corpus is non-empty — it is not a substitute for the condition you meant.) This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+      "bypassFilters": true,
+      "keys": [
+       "rule",
+       "element",
+       "file",
+       "line",
+       "message",
+       "suggestion",
+       "bypassFilters"
+      ]
+     }
+    ],
+    "examined": 1,
+    "sourceEmpty": false,
+    "declaredEmpty": false
+   }
+  }
  }
 }

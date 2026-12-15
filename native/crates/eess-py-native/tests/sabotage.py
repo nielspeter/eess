@@ -159,13 +159,22 @@ ROWS = [
     ("rule: the package rule dropped", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', "if false {"),
     ("rule: a stub package not a package", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', 'if folder.join("__init__.py").is_file() {'),
     ("rule: a folder the rule names left out by its marker", PROJECT, "        if self.is_named(relative) || self.on_the_way(relative) {\n            return None;\n        }\n        let own", "        if false {\n            return None;\n        }\n        let own"),
-    ("rule: what lies beside the way walked", PROJECT, "        if let Some(reason) = named.passed_through(&root_path.join(parent), parent) {", "        if let Some(reason) = named.passed_through(&root_path.join(parent), parent).filter(|_| false) {"),
-    ("rule: a named folder behind a link judged", PROJECT, "            if let Some((path, why)) = blocked {", "            if let Some((path, why)) = blocked.filter(|_| false) {"),
-    ("rule: a link to a package read as a folder", PROJECT, '    if target.join("__init__.py").is_file() || target.join("__init__.pyi").is_file() {\n        "a symbolic link to a package', '    if false {\n        "a symbolic link to a package'),
+    ("rule: what lies beside the way walked", PROJECT, "        if let Some((ancestor, marker)) = named.beside_the_way(&root_path, &path) {", "        if let Some((ancestor, marker)) = named.beside_the_way(&root_path, &path).filter(|_| false) {"),
+    ("rule: a named folder behind a link judged", PROJECT, "            if let Some((path, _)) = blocked {", "            if let Some((path, _)) = blocked.filter(|_| false) {"),
+    ("rule: a link to a package read as a folder", PROJECT, '    let what = if link.join("__init__.py").is_file() || link.join("__init__.pyi").is_file() {', "    let what = if false {"),
+    ("rule: a link whose target is walked disclosed as left out", PROJECT, "    if left_out {\n        LeftOut {", "    if true {\n        LeftOut {"),
     ("rule: a left-out count passes links over", PROJECT, '    walk_marked("", &dir, &dir, &|_, _| None)\n        .files\n        .iter()', '    eess_kernel::file_walk::walk_files("", &dir, &dir, &|_| false)\n        .iter()'),
     ("rule: doNotResideIn read as resideIn", PLAN, '            if matched != (*name == "resideIn") {', "            if !matched {"),
     ("rule: sourceEmpty never set", PLAN, "                    source_empty: project.source_empty(),", "                    source_empty: false,"),
     ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args)?;", "    let args = read_args(name, Args::Glob, args)?;"),
+    ("rule: an unreadable folder judged", PLAN, "        if let Some((path, error)) = project.unreadable.first() {", "        if let Some((path, error)) = project.unreadable.first().filter(|_| false) {"),
+    ("rule: a refusal names its path from the project's root", PROJECT, '    if root == "." || root.is_empty() {\n        return path.to_owned();', '    if true {\n        return path.to_owned();'),
+    ("rule: an ignore glob reads a hidden name", PROJECT, "        .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))", "        .map(|g| Glob::new(g, true).map(|glob| (g.clone(), glob)))"),
+    ("rule: a passed-through count stays at one", PROJECT, "                Some(LeftOut { files: Some(n), .. }) => *n += 1,\n                _ => passed.push", "                Some(LeftOut { files: Some(_), .. }) => {}\n                _ => passed.push"),
+    ("rule: only the nearest folder beside the way", PROJECT, "            at = ancestor;\n        }\n        None", "            at = ancestor;\n            break;\n        }\n        None"),
+    ("rule: a scriptDirs entry outside the root walked", PROJECT, "            if !path.starts_with(&root) {\n                return Err(format!(\n                    \"project({{ scriptDirs }}) names `{dir}`, outside", "            if false {\n                return Err(format!(\n                    \"project({{ scriptDirs }}) names `{dir}`, outside"),
+    ("rule: a missing scriptDirs entry read as a root", PROJECT, "            if !path.is_dir() {\n                return Err(format!(\n                    \"project({{ scriptDirs }})", "            if false {\n                return Err(format!(\n                    \"project({{ scriptDirs }})"),
+    ("rule: a root by another path read as outside", PROJECT, "            if under_by_another_path {", "            if false {"),
     # The kernel's walk and reader, which eess-py is the first to use (their own unit tests hold them).
     ("walk: a folder it cannot read passed over", WALK, "                .push((from_root(dir), NotWalked::Unreadable(error.to_string())));", "                .push((from_root(dir), NotWalked::BrokenLink));"),
     ("walk: a folder left out walked", WALK, "            match leave_out(&std::path::Path::new(cwd).join(&path), &relative) {", "            match None::<String> {"),
@@ -196,7 +205,7 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     either is."""
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     crate = subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-py-native", "--lib", "--test", "facts_cases", "--test", "resolve_cases",
+        ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "facts_cases", "--test", "resolve_cases",
          "--test", "resolve_limits", "--test", "rule_cases"],
         cwd=tree, env=env, capture_output=True, text=True,
     )
@@ -250,7 +259,9 @@ def main() -> int:
                 survived.append(what)
             else:
                 verdict = "red: " + (differ.group(0) if differ else (f"{panicked.group(1)}: {panicked.group(2)[:60]}" if panicked else "red"))
-            print(f"{verdict:32} {time.time() - started:4.1f} s  {what}", flush=True)
+            # Every test the row reds (`--no-fail-fast`), so which suite holds it can be read here.
+            held = sorted(set(re.findall(r"thread '([^']+)'[^\n]*panicked", out)))
+            print(f"{verdict:32} {time.time() - started:4.1f} s  {what}" + (f"  [held by: {', '.join(held)}]" if held else ""), flush=True)
     print(f"{len(rows) - len(survived)} of {len(rows)} rows red")
     return 1 if survived else 0
 

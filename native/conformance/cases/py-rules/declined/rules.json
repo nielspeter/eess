@@ -159,6 +159,40 @@
      }
     ]
    }
+  },
+  {
+   "name": "a refusal under a project root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "**"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   }
   }
  ]
 }

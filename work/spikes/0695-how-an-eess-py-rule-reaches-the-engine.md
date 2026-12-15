@@ -84,7 +84,8 @@ says which finding it settles.
    else the rule is refused by name: the host derived them from the call, and the two must agree.
 3. **The files** (architecture I4, enforcement C3, C4, C5). The kernel's walk
    (`eess-kernel-native/src/file_walk.rs`, extended to see a folder's path) lists every `.py` under
-   `root`. It leaves a folder out only by a marker, never by a name a package can have: a folder
+   `root` (amended by [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 30 to 32 after their review: a folder the rule
+   names, and each on the way to it, is walked whatever marks it). It leaves a folder out only by a marker, never by a name a package can have: a folder
    holding `pyvenv.cfg` (a venv, by Python's own marker), a hidden folder (`.*`), `node_modules`
    and `__pycache__`, and the caller's `ignore`; a folder holding `__init__.py` or `__init__.pyi` is
    never left out. What it leaves out (each folder, its reason and its count of `.py` files), each symbolic link to a folder (not followed) are listed in the answer (`leftOut`), which the run's explanation prints (tasks 42 and 57). A symbolic link to a file is followed. An unreadable folder is a cause, as an unreadable file is, where the path filters admit its path (point 8). `.pyi` files are not subjects: importlib never loads one, and a stub's

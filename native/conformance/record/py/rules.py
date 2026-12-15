@@ -55,7 +55,14 @@ for path in json.load(sys.stdin):
     try:
         codec, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
     except SyntaxError:
-        out[path] = "syntax"
+        # With no cookie, bytes that are not UTF-8 on the first two lines fail here: decision 3's
+        # `not-utf-8`, as anywhere else in the file.
+        cookie = b"coding" in b"\n".join(data.splitlines()[:2])
+        try:
+            data.decode("utf-8")
+            out[path] = "syntax"
+        except UnicodeDecodeError:
+            out[path] = "syntax" if cookie else "not-utf-8"
         continue
     if codec in ("utf-8", "utf-8-sig"):
         try:
@@ -165,18 +172,21 @@ def from_cwd(project: dict, path: str) -> str:
 
 def named_folders(root: pathlib.Path, fixture: pathlib.Path, project: dict, roots: list):
     """The folders the rule names under the project's root (its `scriptDirs`, the request's roots),
-    each from the root with `/`, or why the rule is refused: each must be a folder."""
+    each from the root with `/`, or why the rule is refused: a `scriptDirs` entry must be a folder
+    under the project's root, and a root under the project's must be a folder."""
     named = []
+    base = pathlib.Path(os.path.normpath(root))
     for folder in project.get("scriptDirs", []):
         path = pathlib.Path(os.path.normpath(root / folder))
+        if not path.is_relative_to(base):
+            return None, {"refusedFor": "outside the project's root", "path": f"`{folder}`"}
         if not path.is_dir():
-            return None, {"refusedFor": "no folder", "path": f"`{folder}`"}
+            return None, {"refusedFor": "which is no folder", "path": f"`{folder}`"}
         named.append(path)
-    base = pathlib.Path(os.path.normpath(root))
     for folder in roots:
         path = pathlib.Path(os.path.normpath(fixture / folder))
         if path.is_relative_to(base) and not path.is_dir():
-            return None, {"refusedFor": "no folder", "path": f"`{os.path.normpath(folder)}`"}
+            return None, {"refusedFor": "is no folder: the host derives", "path": f"`{os.path.normpath(folder)}`"}
         named.append(path)
     relative = sorted({p.relative_to(base).as_posix() for p in named if p.is_relative_to(base)} - {"."})
     return relative, None
@@ -186,27 +196,36 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
     """The `.py` files under `root` (paths from it, in the order the engine lists them: names by their
     bytes), and what is not walked, each with why. A folder the rule names, and each on the way to one,
     is walked whatever marks it; what lies beside the way in a folder passed through is left out."""
-    files, left_out, unreadable = [], [], []
+    files, left_out, unreadable, links = [], [], [], []
 
     def on_the_way(relative):
         return any(n.startswith(relative + "/") for n in named)
 
-    def passed_through(folder, relative):
-        if relative in named or not on_the_way(relative):
-            return None
-        return leave_out(folder, relative.rsplit("/", 1)[-1])
+    def beside_the_way(relative):
+        """The nearest marked ancestor the walk enters only toward a named folder, and its marker,
+        read from the nearest up and stopping at a named one."""
+        at = relative
+        while "/" in at:
+            ancestor = at.rsplit("/", 1)[0]
+            if ancestor in named:
+                return None
+            if on_the_way(ancestor):
+                marker = leave_out(root / ancestor, ancestor.rsplit("/", 1)[-1])
+                if marker is not None:
+                    return ancestor, marker
+            at = ancestor
+        return None
 
     def decide(folder, relative):
         if relative in named or on_the_way(relative):
             return None
         own = leave_out(folder, relative.rsplit("/", 1)[-1])
-        if own is not None or "/" not in relative:
+        if own is not None:
             return own
-        parent = relative.rsplit("/", 1)[0]
-        marker = passed_through(folder.parent, parent)
-        if marker is None:
+        beside = beside_the_way(relative)
+        if beside is None:
             return None
-        return f"in `{parent}`, {marker}, which the walk enters only toward a folder the rule names"
+        return f"in `{beside[0]}`, {beside[1]}, which the walk enters only toward a folder the rule names"
 
     def into(folder: pathlib.Path, relative: str):
         try:
@@ -219,9 +238,9 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
             if entry.is_symlink():
                 target = pathlib.Path(entry.path)
                 if target.is_dir():
-                    package = (target / "__init__.py").is_file() or (target / "__init__.pyi").is_file()
-                    left_out.append({"path": path, "reason": f"a symbolic link to {'a package' if package else 'a folder'}, not followed",
-                                     "files": python_files(target)})
+                    entry_out = {"path": path}
+                    links.append((entry_out, target))
+                    left_out.append(entry_out)
                 elif target.is_file():
                     files.append(path)
                 else:
@@ -236,6 +255,24 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
                 files.append(path)
 
     into(root, "")
+    # A link to a folder is disclosed by where its target lies, once the walk is done: walked under
+    # its own path (no count), left out (counted), or outside the project (uncounted).
+    base = root.resolve()
+    for entry_out, target in links:
+        what = "a package" if (target / "__init__.py").is_file() or (target / "__init__.pyi").is_file() else "a folder"
+        real = target.resolve()
+        if not real.is_relative_to(base):
+            entry_out["reason"] = f"a symbolic link to {what} outside the project, not followed"
+            continue
+        rel = real.relative_to(base).as_posix()
+        rel = "" if rel == "." else rel
+        gone = any(rel == g["path"] or rel.startswith(g["path"] + "/") for g in left_out if g is not entry_out) \
+            or any(rel == u or rel.startswith(u + "/") for u in unreadable)
+        if gone:
+            entry_out["reason"] = f"a symbolic link to {what}, not followed"
+            entry_out["files"] = python_files(target)
+        else:
+            entry_out["reason"] = f"a symbolic link to `{rel or '.'}`, which the walk enters there"
     for name in named:
         for gone in left_out:
             if name == gone["path"] or name.startswith(gone["path"] + "/"):
@@ -245,9 +282,12 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
         if not path.endswith(".py"):
             continue
         parent = path.rsplit("/", 1)[0] if "/" in path else ""
-        marker = passed_through(root / parent, parent) if parent else None
-        if marker is not None:
-            entry = passed.setdefault(parent, {"path": parent, "reason": f"{marker}; the walk enters it only toward a folder the rule names", "files": 0})
+        beside = beside_the_way(path)
+        if beside is not None:
+            ancestor, marker = beside
+            reason = (f"{marker}; the walk enters it only toward a folder the rule names" if ancestor == parent
+                      else f"in `{ancestor}`, {marker}, which the walk enters only toward a folder the rule names")
+            entry = passed.setdefault(parent, {"path": parent, "reason": reason, "files": 0})
             entry["files"] += 1
             continue
         glob = next((g for g in ignore if matches(g, path)), None)
@@ -331,7 +371,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict):
         if rule["expect"] == "expectEmpty":
             outcome.append("expired-expect-empty")
     # No condition is judged yet, so no finding but the kernel's: a condition's findings are written
-    # here, each by its file, element and line, as tasks 33 to 41 judge them.
+    # here, each by its rule, file, element, line and message, as tasks 33 to 41 judge them.
     return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "findings": [],
             "red": bool(outcome), "leftOut": left_out}
 

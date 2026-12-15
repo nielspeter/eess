@@ -371,13 +371,14 @@ fn read_step(subject: &'static str, name: &str, args: &[Value]) -> Result<PyStep
 }
 
 /// eess-py's `.excluding()` takes texts until plan 0686's task 80 settles how a plan writes a
-/// pattern (ADR-027 clause 4): a pattern is refused here, naming that task, before the kernel's
-/// reader sees it.
+/// pattern (ADR-027 clause 4): a pattern (an object) is refused here, naming that task, before the
+/// kernel's reader sees it; any other value that is not a text, `null` among them, is the kernel's
+/// to refuse, as a never rather than a not-yet.
 fn excluding_texts(steps: &[Value]) -> Result<(), String> {
     for step in steps.iter().filter(|s| s["name"] == "excluding") {
         if let Some(pattern) = step["args"]
             .as_array()
-            .and_then(|args| args.iter().find(|a| !a.is_string()))
+            .and_then(|args| args.iter().find(|a| a.is_object()))
         {
             return Err(format!(
                 "excluding() was given {pattern}, which is not a text: eess-py waives by text until plan 0686's task 80 settles how a plan writes a pattern (ADR-027 clause 4)"
@@ -514,8 +515,9 @@ impl PyRule {
     /// written: a filter after `.should()` narrows the selection too, as `recordPredicate` does.
     fn admits(&self, path: &str) -> Result<bool, String> {
         for step in &self.steps.steps {
+            // The two path filters by name: another step that takes a glob is no path filter.
             let RuleStep::Dialect(PyStep {
-                name,
+                name: name @ ("resideIn" | "doNotResideIn"),
                 args: PyArgs::Glob(glob),
                 ..
             }) = step
@@ -592,7 +594,8 @@ impl PyRule {
 /// Whether every `scriptDirs` entry of `call` is among the request's `roots` (spike 0695, point 2):
 /// the host derived the roots from the call, so the two must agree.
 fn script_dirs_in_roots(call: &ProjectCall, roots: &[Root], cwd: &str) -> Result<(), String> {
-    let normal = |p: &std::path::Path| p.components().collect::<std::path::PathBuf>();
+    // Compared as `project::load` compares a folder the rule names: `.` and `..` applied.
+    let normal = crate::project::normal;
     for dir in &call.script_dirs {
         let wanted = normal(&std::path::Path::new(cwd).join(&call.root).join(dir));
         if !roots.iter().any(|root| normal(&root.path) == wanted) {
@@ -777,6 +780,48 @@ mod tests {
                 json!([step("excluding", json!([{ "regex": "x", "flags": "" }]))])
             ))
             .contains("task 80")
+        );
+        assert!(
+            refused(chain("modules", json!([step("excluding", json!([null]))])))
+                .contains("by leaving it out")
+        );
+    }
+
+    /// A folder the walk cannot read refuses the rule, naming the folder and task 37, wherever the
+    /// filters point: here the selection is `app/**` and the folder `locked`. Run as root, a folder
+    /// of mode 000 can be read, so the test fails rather than pass unseen.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_the_walk_cannot_read_refuses_the_rule() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("eess-py-unreadable-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for file in ["app/a.py", "locked/b.py"] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), "").unwrap();
+        }
+        let locked = dir.join("locked");
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+        let readable_anyway = std::fs::read_dir(&locked).is_ok();
+        let plan = json!({ "chain": chain(
+            "modules",
+            json!([step("resideIn", json!(["app/**"])), step("should", json!([]))])
+        ) });
+        let roots = [Root {
+            path: dir.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let judged = judge(&plan, &dir.to_string_lossy(), PyVersion::Py312, &roots);
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(
+            !readable_anyway,
+            "a folder of mode 000 can be read here (run as root?): this test cannot see the refusal"
+        );
+        let reason = judged.err().unwrap_or_default();
+        assert!(
+            reason.contains("the folder `locked` cannot be read") && reason.contains("task 37"),
+            "{reason}"
         );
     }
 

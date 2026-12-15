@@ -85,9 +85,16 @@ fn verdict_kind(findings: &[Value]) -> &'static str {
     }
 }
 
-/// A finding that is not the kernel's, by what identifies it.
+/// A finding that is not the kernel's, by what identifies it: the rule, the place, and the message,
+/// so a finding of the wrong condition at the right place is not taken for the right one.
 fn identity(finding: &Value) -> Value {
-    json!({ "file": finding["file"], "element": finding["element"], "line": finding["line"] })
+    json!({
+        "rule": finding["rule"],
+        "file": finding["file"],
+        "element": finding["element"],
+        "line": finding["line"],
+        "message": finding["message"],
+    })
 }
 
 /// A folder's bytes as one digest: each entry by its path from the folder (`/`, in byte order), its
@@ -265,6 +272,8 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
                 let reason = (said["judged"] == false)
                     .then(|| said["reason"].as_str().unwrap_or_default().to_owned());
                 let mut differs = Vec::new();
+                // What the engine answered, whole, as a listed difference records it.
+                let engine = said.clone();
                 if let Some(task) = case["pending"].as_str() {
                     // A hand-written verdict the engine does not judge yet: refused, naming its task.
                     pending += 1;
@@ -351,14 +360,22 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
                 // A difference a listed cause explains is held, and must still be there.
                 let key = format!("{name} · {minor}");
                 match (listed.get(&key), differs.is_empty()) {
-                    (Some(_), false) => {
+                    (Some(listed), false) if listed["engine"] == engine => {
                         known += 1;
                         seen_listed.push(key);
                     }
-                    (Some(cause), true) => {
+                    (Some(listed), false) => {
                         seen_listed.push(key);
                         failures.push(format!(
-                            "{at}: answers as the evaluator does, yet known-differences.json lists it ({cause}): remove it"
+                            "{at}: differs otherwise than known-differences.json records ({}): the engine now answers {engine}",
+                            listed["cause"]
+                        ));
+                    }
+                    (Some(listed), true) => {
+                        seen_listed.push(key);
+                        failures.push(format!(
+                            "{at}: answers as the evaluator does, yet known-differences.json lists it ({}): remove it",
+                            listed["cause"]
                         ));
                     }
                     (None, false) => {
