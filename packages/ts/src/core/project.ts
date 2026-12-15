@@ -1,6 +1,6 @@
 import { ArchConfigError } from '@nielspeter/eess'
 import type { Project, SourceFile, CompilerOptions } from 'ts-morph'
-import { loadedTsMorph } from '../ts-morph-lazy.js'
+import { adopterTsMorph, madeByTsMorphAt, tsMorphAnchorFor } from '../native-typescript.js'
 import path from 'node:path'
 import {
   nativeCalled,
@@ -12,6 +12,7 @@ import {
   nativeKernelDecided,
 } from '@nielspeter/eess/internal'
 import { nativeGlue } from './native-hooks.js'
+import { member } from '../native-read.js'
 
 /**
  * A loaded TypeScript project. Returned by `project()`.
@@ -73,7 +74,7 @@ export function project(tsConfigPath: string): ArchProject {
     const tsMorph = (): Project => {
       if (nativeProbing()) throw nativeProbeStop('probing')
       if (loaded === undefined) {
-        loaded = new (loadedTsMorph().Project)({ tsConfigFilePath: resolved })
+        loaded = tsMorphProject(resolved)
         loadedFrom.set(loaded, [resolved])
       }
       return loaded
@@ -93,7 +94,10 @@ export function project(tsConfigPath: string): ArchProject {
     }
 
     cache.set(resolved, archProject)
-    ownTsMorph.set(resolved, { make: tsMorph, made: () => loaded }) // finding 4675: the checker reads it without handing it out
+    ownTsMorph.set(resolved, {
+      make: tsMorph,
+      made: () => (callerHeld.has(archProject) ? loaded : undefined),
+    }) // finding 4675: the checker reads it without handing it out; bug 0725: only once the caller holds it
     return archProject
   })
 }
@@ -132,7 +136,49 @@ function optionsOf(
 export function tsMorphProjectOf(tsconfig: string): Project | undefined {
   return ownTsMorph.get(path.resolve(tsconfig))?.make() // not `_project`, which would hand the project out to the caller (`heldByCaller`)
 }
-const ownTsMorph = new Map<string, { make: () => Project; made: () => Project | undefined }>() // each project()'s own ts-morph project, by its resolved tsconfig; each workspace()'s, by its resolved tsconfigs (finding 4791)
+const ownTsMorph = new Map<string, { make: () => Project; made: () => Project | undefined }>()
+
+/**
+ * A ts-morph project of `tsconfig`, for a caller who asked for one (`_project`) or for an element of
+ * a file the engine builds no view of (finding 4923): made with the adopter's own ts-morph, since
+ * eess-ts depends on none (bug 0725); refused by name where none resolves.
+ */
+function tsMorphProject(tsconfig: string): Project {
+  // The ts-morph the project resolves, as its views' kinds and its checker's numbering do (bug 0734);
+  // the working directory's where it resolves none.
+  const anchor = tsMorphAnchorFor(tsconfig)
+  const tsMorph = adopterTsMorph(anchor)
+  const Made = member(tsMorph, 'Project')
+  if (tsMorph !== undefined && typeof Made !== 'function')
+    throw new ArchConfigError(
+      'project',
+      `the ts-morph that resolves from ${path.dirname(anchor)} exports no \`Project\`, so no ts-morph project of ${tsconfig} can be made. Fix: reinstall ts-morph`,
+    )
+  if (typeof Made !== 'function')
+    throw new ArchConfigError(
+      'project',
+      `a ts-morph project of ${tsconfig} was asked for (\`_project\`, or a file the native engine builds no view of, ` +
+        `whose nodes are ts-morph's own), and no ts-morph resolves from ${path.dirname(tsconfig)} or ${process.cwd()}: eess-ts makes it with the ` +
+        "ts-morph your project resolves. Fix: add `ts-morph` to your project's devDependencies.",
+    )
+  const made: unknown = Reflect.construct(Made, [{ tsConfigFilePath: tsconfig }])
+  if (!isTsMorphProject(made))
+    throw new ArchConfigError(
+      'project',
+      `the ts-morph that resolves from ${path.dirname(anchor)} made no project of ${tsconfig}`,
+    )
+  madeByTsMorphAt(made, anchor)
+  return made
+}
+
+/** Whether `v` is a ts-morph `Project` (ADR-005: read by its members, no cast). */
+function isTsMorphProject(v: unknown): v is Project {
+  return (
+    typeof member(v, 'getSourceFiles') === 'function' &&
+    typeof member(v, 'getProgram') === 'function' &&
+    typeof member(v, 'addSourceFilesFromTsConfig') === 'function'
+  )
+} // each project()'s own ts-morph project, by its resolved tsconfig; each workspace()'s, by its resolved tsconfigs (finding 4791)
 
 /** The ts-morph project `workspace(tsconfigs)` holds, made now if it has not been; `undefined` when no `workspace()` names them (finding 4791). */
 export function tsMorphWorkspaceOf(tsconfigs: readonly string[]): Project | undefined {
@@ -140,10 +186,14 @@ export function tsMorphWorkspaceOf(tsconfigs: readonly string[]): Project | unde
 }
 
 /**
- * The ts-morph project `project()` holds for this tsconfig if one was made (the caller asked for
- * `_project`), never made here: the native view's type reads are answered from its program where
- * there is one, so a process holds one TypeScript program for a tsconfig, not two (finding 4521),
- * and from a program of the checker's own where there is none (finding 4345).
+ * The ts-morph project `project()` holds for this tsconfig if the caller took it in hand (`_project`,
+ * read outside a rule), never made here: the native view's type reads are answered from its program
+ * where there is one, so a process holds one TypeScript program for a tsconfig, not two (finding
+ * 4521), and from a program of the checker's own where there is none (finding 4345). A project
+ * eess-ts made itself, for an element of a file the engine builds no view of (finding 4923), is not
+ * shared (bug 0725): it is the adopter's ts-morph's, with that ts-morph's TypeScript and lib files,
+ * and the same type read must not answer otherwise after such a file was met. A caller who holds
+ * the ts-morph project reads the types of ts-morph's world, as its own nodes are ts-morph's.
  */
 export function tsMorphProjectHeld(tsconfig: string): Project | undefined {
   return ownTsMorph.get(path.resolve(tsconfig))?.made()
@@ -165,11 +215,13 @@ function workspaceKey(tsconfigs: readonly string[]): string {
 // ─── Workspace (multi-tsconfig) ─────────────────────────────────
 
 /** Each `workspace()`'s ts-morph project, by itself: its tsconfigs, sorted (finding 5206). */
-const workspaceOf = new WeakMap<Project, readonly string[]>()
+const workspaceOf = new WeakMap<object, readonly string[]>()
 
 /** The tsconfigs of the `workspace()` whose ts-morph project `project` is; `undefined` for any other. */
 export function workspaceTsconfigsOf(project: object): readonly string[] | undefined {
-  if (project instanceof loadedTsMorph().Project) return workspaceOf.get(project)
+  // A ts-morph project `project()` or `workspace()` made (of the adopter's ts-morph, bug 0725: so told
+  // by `loadedFrom`, not by `instanceof`).
+  if (loadedFrom.has(project)) return workspaceOf.get(project)
   // A view's project (finding 4345): a workspace()'s stands for its tsconfigs, all of them.
   const viewed = nativeGlue('workspaceTsconfigsOf()').viewTsconfigs(project)
   return viewed?.workspace === true ? viewed.tsconfigs : undefined
@@ -179,11 +231,11 @@ export function workspaceTsconfigsOf(project: object): readonly string[] | undef
  * The tsconfigs each ts-morph project `project()` or `workspace()` made was loaded from: what the
  * engine reads a file's project root by (`rootOf`, finding 5209). A project the caller made has none.
  */
-const loadedFrom = new WeakMap<Project, readonly string[]>()
+const loadedFrom = new WeakMap<object, readonly string[]>()
 
 /** The tsconfigs `project` was loaded from by `project()` or `workspace()`; `undefined` for any other. */
 export function loadedTsconfigsOf(project: object): readonly string[] | undefined {
-  return project instanceof loadedTsMorph().Project
+  return loadedFrom.has(project)
     ? loadedFrom.get(project)
     : nativeGlue('loadedTsconfigsOf()').viewTsconfigs(project)?.tsconfigs
 }
@@ -253,7 +305,7 @@ export function workspace(tsConfigPaths: string[]): ArchProject {
     const tsMorph = (): Project => {
       if (nativeProbing()) throw nativeProbeStop('probing')
       if (loaded === undefined) {
-        const made = new (loadedTsMorph().Project)({ tsConfigFilePath: primaryConfig })
+        const made = tsMorphProject(primaryConfig)
         // Add source files from remaining tsconfigs
         for (let i = 1; i < resolvedPaths.length; i++) {
           const configPath = resolvedPaths[i]
@@ -281,7 +333,10 @@ export function workspace(tsConfigPaths: string[]): ArchProject {
     }
 
     workspaceCache.set(cacheKey, archProject)
-    ownTsMorph.set(cacheKey, { make: tsMorph, made: () => loaded }) // finding 4791: the checker reads it without handing it out
+    ownTsMorph.set(cacheKey, {
+      make: tsMorph,
+      made: () => (callerHeld.has(archProject) ? loaded : undefined),
+    }) // finding 4791: the checker reads it without handing it out; bug 0725: only once the caller holds it
     return archProject
   })
 }

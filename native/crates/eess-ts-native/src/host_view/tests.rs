@@ -239,6 +239,7 @@ fn asking<'a, 'h>(
         source,
         sent,
         project: Value::Null,
+        content: serde_json::Value::Null,
         own_nodes: false,
     }
 }
@@ -634,6 +635,7 @@ fn a_call_names_the_project_and_a_wanted_file_is_sent_before_the_call_is_asked_a
             source: &source,
             sent: &mut sent,
             project: json!({ "tsconfig": "/p/tsconfig.json" }),
+            content: serde_json::Value::Null,
             own_nodes: false,
         };
         let marker = json!({ "match": 1, "elements": [{ "file": "f.ts", "node": 1 }] }).to_string();
@@ -679,17 +681,7 @@ fn a_want_the_engine_cannot_answer_declines_never_a_loop() {
         let mut calls = Vec::new();
         let mut host = host_saying(answers, &mut calls);
         let mut sent = Sent::default();
-        let err = matched(
-            &marker,
-            &mut Asking {
-                host: &mut host,
-                source: &source,
-                sent: &mut sent,
-                project: Value::Null,
-                own_nodes: false,
-            },
-        )
-        .unwrap_err();
+        let err = matched(&marker, &mut asking(&source, &mut host, &mut sent)).unwrap_err();
         assert!(err.contains(says), "{says}: {err}");
     }
 }
@@ -714,6 +706,7 @@ fn a_wanted_file_the_checker_reads_from_memory_is_built_from_the_text_the_host_s
                 source: &source,
                 sent: &mut Sent::default(),
                 project: Value::Null,
+                content: serde_json::Value::Null,
                 own_nodes: false,
             },
         )
@@ -735,6 +728,7 @@ fn a_wanted_file_the_checker_reads_from_memory_is_built_from_the_text_the_host_s
             source: &source,
             sent: &mut Sent::default(),
             project: Value::Null,
+            content: serde_json::Value::Null,
             own_nodes: false,
         },
     )
@@ -775,17 +769,7 @@ fn a_declaration_outside_the_project_is_read_from_the_disk_as_typescript_reads_i
         let mut host = host_saying(&answers, &mut calls);
         let mut sent = Sent::default();
         let marker = json!({ "match": 1, "elements": [{ "file": "f.ts", "node": 1 }] }).to_string();
-        matched(
-            &marker,
-            &mut Asking {
-                host: &mut host,
-                source: &source,
-                sent: &mut sent,
-                project: Value::Null,
-                own_nodes: false,
-            },
-        )
-        .unwrap();
+        matched(&marker, &mut asking(&source, &mut host, &mut sent)).unwrap();
     }
     assert_eq!(calls[1]["files"][0]["path"], path);
     std::fs::remove_dir_all(&dir).unwrap();
@@ -1413,17 +1397,8 @@ fn a_wanted_file_holding_a_form_the_walk_now_rebuilds_is_sent() {
             let mut host = host_saying(&answers, &mut calls);
             let marker =
                 json!({ "match": 1, "elements": [{ "file": "f.ts", "node": 1 }] }).to_string();
-            let (_, kept) = matched(
-                &marker,
-                &mut Asking {
-                    host: &mut host,
-                    source: &source,
-                    sent: &mut sent,
-                    project: Value::Null,
-                    own_nodes: false,
-                },
-            )
-            .unwrap_or_else(|e| panic!("{path}: {e}"));
+            let (_, kept) = matched(&marker, &mut asking(&source, &mut host, &mut sent))
+                .unwrap_or_else(|e| panic!("{path}: {e}"));
             assert!(kept["f.ts"].contains(&1), "{path}");
         }
         assert_eq!(calls.len(), 2, "{path}");
@@ -1663,6 +1638,7 @@ fn tested_by_hand(
             source,
             sent,
             project: json!({ "held": 1 }),
+            content: serde_json::Value::Null,
             own_nodes,
         };
         tested(marker, &mut ask, None).map(|(_, kept, _)| kept)
@@ -1898,6 +1874,7 @@ fn calls_and_jsx_elements_of_a_project_the_caller_holds_are_handed_by_file() {
                 source: &source,
                 sent: &mut sent,
                 project: json!({ "held": 1 }),
+                content: serde_json::Value::Null,
                 own_nodes,
             };
             tested(marker, &mut ask, Some(&project)).map(|(_, kept, _)| kept)
@@ -1981,4 +1958,42 @@ fn utf16_at_gives_the_table_s_offset_of_every_byte() {
         assert_eq!(sparse.at(len + 1), None, "{text:?}");
         assert_eq!(sparse.units(), table.last().copied(), "{text:?}");
     }
+}
+
+/// Spike 0726: a project whose read holds another text of a file the host was sent makes the host
+/// forget every view, told once; one whose texts are those sent, or that holds no file sent, does
+/// not.
+#[test]
+fn a_read_of_another_text_of_a_file_sent_makes_the_host_forget_its_views() {
+    let dir = std::env::temp_dir().join(format!("eess-ts-meet-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("tsconfig.json"), r#"{ "include": ["src"] }"#).unwrap();
+    std::fs::write(dir.join("src/a.ts"), "export const a = 1\n").unwrap();
+    std::fs::write(dir.join("src/b.ts"), "export const b = 2\n").unwrap();
+    let tsconfigs = vec![dir.join("tsconfig.json").to_string_lossy().into_owned()];
+    let read = || {
+        crate::loading::read(&tsconfigs, false, &crate::reader::Matchers::none())
+            .unwrap()
+            .0
+    };
+    let first = read();
+    let b = first
+        .files
+        .iter()
+        .find(|f| f.path.ends_with("/b.ts"))
+        .unwrap();
+    let mut sent = Sent::default();
+    sent.0.insert(b.path.clone(), text_key(&b.facts.source));
+    sent.0.insert("/elsewhere/c.ts".to_string(), 7);
+    sent.meet(&first);
+    assert!(!sent.take_forget(), "the texts sent");
+    assert_eq!(sent.len(), 2);
+    std::fs::write(dir.join("src/b.ts"), "export const b = 3\n").unwrap();
+    sent.meet(&read());
+    assert!(sent.take_forget(), "another text of b.ts");
+    assert!(!sent.take_forget(), "told once");
+    assert!(sent.is_empty(), "every view sent again");
+    sent.meet(&read());
+    assert!(!sent.take_forget(), "nothing held to forget");
+    std::fs::remove_dir_all(&dir).unwrap();
 }

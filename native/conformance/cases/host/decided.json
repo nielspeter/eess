@@ -539,6 +539,58 @@
     ],
     "stderr": ""
    }
+  },
+  "eess-ts.json#a-lib-declaration-read-by-hand": {
+   "record": "bug 0725",
+   "cause": "intended (bug 0725, ADR-025 clause 6, the owner's decision of 2026-12-14): a type read is answered by a program built with the `typescript` the rule's project resolves, whose own lib files it reads; stock 8595143 read ts-morph 27's compacted copies of TypeScript 5.9.2's lib files from memory at `/node_modules/typescript/lib`. The case's tsconfig is in a temporary folder that resolves no `typescript`, so eess-ts's own answers, from the folder this tree's eess-ts resolves (`<EESS-TS-TYPESCRIPT>`, filled by the replay); the text and the lines (1347, 1077) are TypeScript 5.9.3's `lib.es5.d.ts`, the repository's `typescript`, and move with a bump of it",
+   "answer": {
+    "inRule": {
+     "value": [
+      [
+       "List",
+       36,
+       "MethodSignature",
+       "<EESS-TS-TYPESCRIPT>/lib/lib.es5.d.ts",
+       "push(...items: T[]): number;",
+       1347,
+       null
+      ],
+      [
+       "Failure",
+       5,
+       "PropertySignature",
+       "<EESS-TS-TYPESCRIPT>/lib/lib.es5.d.ts",
+       "message: string;",
+       1077,
+       null
+      ]
+     ],
+     "stderr": ""
+    },
+    "outside": {
+     "value": [
+      [
+       "List",
+       36,
+       "MethodSignature",
+       "<EESS-TS-TYPESCRIPT>/lib/lib.es5.d.ts",
+       "push(...items: T[]): number;",
+       1347,
+       null
+      ],
+      [
+       "Failure",
+       5,
+       "PropertySignature",
+       "<EESS-TS-TYPESCRIPT>/lib/lib.es5.d.ts",
+       "message: string;",
+       1077,
+       null
+      ]
+     ],
+     "stderr": ""
+    }
+   }
   }
  }
 }

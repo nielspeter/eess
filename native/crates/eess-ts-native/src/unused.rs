@@ -900,7 +900,7 @@ fn is_declaration(path: &str) -> bool {
 /// as the project read it, its facts shared; only a file it reaches outside itself is read here
 /// (finding 4650: every file was read again, from disk, with the reader's whole walk).
 fn program_of(project: &Project) -> Program<'_> {
-    let resolver = project::resolver(
+    let resolver = crate::judging::resolver(
         &project.custom_conditions,
         project.maps_paths.then_some(project.config_path.as_str()),
     );
@@ -939,7 +939,7 @@ fn program_of(project: &Project) -> Program<'_> {
                 // The file's module format (finding 5745), from the texts its program reads.
                 let texts = |p: &str| match &project.held {
                     Some(program) => program.text(project, p),
-                    None => project::disk_text(p),
+                    None => crate::disk::disk_text(p),
                 };
                 let file = project::file_mode(path, resolution, &texts);
                 let map = specifiers(&source)
@@ -1042,13 +1042,13 @@ fn resolve_one(
         (Some(program), Some(resolver)) => {
             program.resolve_in(project, resolver, path, specifier, mode)
         }
-        _ => project::resolve_imported_in(
+        _ => crate::judging::resolve_imported_in(
             resolver,
             path,
             specifier,
             &project.takes_js,
             mode,
-            &project::disk_text,
+            &crate::disk::disk_text,
         ),
     }
 }

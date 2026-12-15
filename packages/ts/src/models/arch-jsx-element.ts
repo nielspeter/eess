@@ -1,6 +1,6 @@
 import type { JsxElement, JsxSelfClosingElement, SourceFile, Node } from 'ts-morph'
 import { nativeCalled, nativeDecline, nativePassed } from '@nielspeter/eess/internal'
-import { loadedTsMorph } from '../ts-morph-lazy.js'
+import { isJsxElement, isJsxSelfClosingElement } from '../node-kinds.js'
 import { answeredFor, askedOfFile, heldNodesOf } from '../native-call.js'
 import { list, rec, str } from '../native-read.js'
 
@@ -286,17 +286,13 @@ export function collectJsxElements(sourceFile: SourceFile): ArchJsxElement[] {
       const held =
         answered.length === 0
           ? new Map<string, Node>()
-          : heldNodesOf(sourceFile, [
-              loadedTsMorph().SyntaxKind.JsxElement,
-              loadedTsMorph().SyntaxKind.JsxSelfClosingElement,
-            ])
+          : heldNodesOf(sourceFile, ['JsxElement', 'JsxSelfClosingElement'])
       return answered.map((v): ArchJsxElement => {
         const e = rec(v)
         const kind = str(e['kind']) ?? ''
         const found = held.get(`${String(e['start'])}:${String(e['end'])}`)
         const el =
-          loadedTsMorph().Node.isJsxElement(found) ||
-          loadedTsMorph().Node.isJsxSelfClosingElement(found)
+          isJsxElement(found) || isJsxSelfClosingElement(found)
             ? found
             : nativeDecline(
                 'eess-ts',

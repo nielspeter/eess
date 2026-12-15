@@ -51,6 +51,13 @@
 //! `files` holds the view of each file an element lies in that this host has not been sent (or
 //! was sent with another text): once per handle ([`Sent`]). A refusal or a throw declines the
 //! rule by that reason; nothing is judged in its place.
+//!
+//! Every call names the read the rule is judged on by its content (`"content"`,
+//! [`crate::project::Project::content`]): the host hands out no view of another read, and refuses
+//! an answer about the project of another content inside the call (the project changed while the
+//! rule ran). Where the read holds another text of a file the host was sent, the first call or
+//! answer that hands it views says first to forget every view it holds (`"forget": true`,
+//! [`Sent::meet`], spike 0726).
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 
@@ -1203,7 +1210,8 @@ fn view_parts(path: &str, source: &str) -> Result<ViewParts, String> {
 pub type HostFn<'a> = dyn FnMut(String) -> Result<String, String> + 'a;
 
 /// What a call back needs: the host, the text the project read each file from, the views this
-/// host holds, the project the rule reads (the call's `project`), and whether the host hands the
+/// host holds, the project the rule reads (the call's `project`) and its read's content (the call's
+/// `content`, [`crate::project::Project::content`], `Null` for none), and whether the host hands the
 /// caller its own nodes of that project (`own_nodes`, a project the caller built by hand and holds:
 /// [`Asking::handed_own`]).
 pub struct Asking<'a, 'h> {
@@ -1211,7 +1219,17 @@ pub struct Asking<'a, 'h> {
     pub source: &'a dyn Fn(&str) -> Option<String>,
     pub sent: &'a mut Sent,
     pub project: Value,
+    pub content: Value,
     pub own_nodes: bool,
+}
+
+/// `text`, a call or an answer the host is handed (a JSON object), told first to forget every view
+/// it holds where `forget` ([`Sent::take_forget`]).
+pub(crate) fn forgetting(text: String, forget: bool) -> String {
+    match text.strip_prefix('{') {
+        Some(rest) if forget => format!("{{\"forget\":true,{rest}"),
+        _ => text,
+    }
 }
 
 /// The file extensions a declaration the checker names can be read from.
@@ -1302,9 +1320,11 @@ impl Asking<'_, '_> {
     /// [`Asking::handed_own`] hands them, and the host finds them as it would have been handed.
     fn ask_spans(&mut self, mut request: Value, own: &str) -> Result<Option<String>, String> {
         request["project"] = self.project.clone();
+        request["content"] = self.content.clone();
         let written = request.to_string();
         let body = written.strip_suffix('}').unwrap_or(&written);
-        let text = (self.host)(format!("{body},\"own\":{own}}}"))?;
+        let forget = self.sent.take_forget();
+        let text = (self.host)(forgetting(format!("{body},\"own\":{own}}}"), forget))?;
         Ok((!text.starts_with("{\"wants\"")).then_some(text))
     }
 
@@ -1353,6 +1373,9 @@ impl Asking<'_, '_> {
         marked: &[Value],
     ) -> Result<String, String> {
         request["project"] = self.project.clone();
+        request["content"] = self.content.clone();
+        // Told once, in the first round: a later round's views add to those the first handed.
+        let mut forget = self.sent.take_forget();
         let viewless: Vec<String> = request["elements"]
             .as_array()
             .map_or(&[][..], Vec::as_slice)
@@ -1364,7 +1387,10 @@ impl Asking<'_, '_> {
         let mut asked = request.to_string();
         let mut files = files;
         loop {
-            let text = (self.host)(with_files(&asked, files))?;
+            let text = (self.host)(forgetting(
+                with_files(&asked, files),
+                std::mem::take(&mut forget),
+            ))?;
             if !text.starts_with("{\"wants\"") {
                 return Ok(text);
             }
@@ -1582,14 +1608,18 @@ pub const HOST_MARK: &str = "\u{0}host";
 ///
 /// A host with no views ([`Sent::spans`], the command line's checker) is handed every element by
 /// its span, as an element of a file whose view is not built: no view is sent.
+///
+/// Last, whether the host is to forget every view it holds ([`Sent::meet`], spike 0726): set when
+/// a project is judged whose read holds another text of a file the host was sent, and told the
+/// host once, with the next call or answer that hands it views (`"forget": true`), before them.
 #[derive(Default)]
-pub struct Sent(HashMap<String, u64>, NodeCache, bool);
+pub struct Sent(HashMap<String, u64>, NodeCache, bool, bool);
 
 /// By file: the hash of the text its nodes were found in, and each element's node and
 /// function-like node, by what the marker asked.
 type NodeCache = HashMap<String, (u64, HashMap<String, (usize, Option<usize>)>)>;
 
-fn text_key(text: &str) -> u64 {
+pub(crate) fn text_key(text: &str) -> u64 {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     text.hash(&mut h);
     h.finish()
@@ -1598,7 +1628,34 @@ fn text_key(text: &str) -> u64 {
 impl Sent {
     /// What a host that holds no views is handed: each element by its span.
     pub fn spans() -> Sent {
-        Sent(HashMap::new(), NodeCache::new(), true)
+        Sent(HashMap::new(), NodeCache::new(), true, false)
+    }
+
+    /// A project about to be judged for this host: where the read holds another text of a file
+    /// the host holds a view of, the host forgets every view and is sent again what it is handed
+    /// (spike 0726). A view the host holds of a file of the project is then always of this read: its
+    /// own, or one of another project's read that holds the same text. The host is told with the
+    /// next call or answer that hands it views ([`Sent::take_forget`]); until then nothing is sent
+    /// on the views it held, and a later project met first changes nothing of that.
+    pub fn meet(&mut self, project: &crate::project::Project) {
+        if self.0.is_empty() || project.text_keys.len() != project.files.len() {
+            return;
+        }
+        let other = project
+            .files
+            .iter()
+            .zip(&project.text_keys)
+            .any(|(f, key)| self.0.get(&f.path).is_some_and(|held| held != key));
+        if other {
+            self.0.clear();
+            self.3 = true;
+        }
+    }
+
+    /// Whether the host is to forget its views before those this call or answer hands it: told
+    /// once ([`Sent::meet`]).
+    pub fn take_forget(&mut self) -> bool {
+        std::mem::take(&mut self.3)
     }
 
     fn wants(&self, path: &str, text: &str) -> Option<u64> {

@@ -15,63 +15,64 @@
  * The file data stays for the handle it was sent to; a node's object lives for one callback only
  * ({@link Views.release}), so identity (`a.getParent() === b.getParent()`) holds within a call.
  */
-import { createRequire } from 'node:module'
-import { join } from 'node:path'
 import type * as tsMorph from 'ts-morph'
-import { loadedTsMorph } from './ts-morph-lazy.js'
+import {
+  commentKind,
+  kindsAt,
+  scanningTypescript,
+  TypescriptUnreadable,
+  viewKinds,
+  WORKING_DIRECTORY,
+} from './native-typescript.js'
+import { KINDS, NODE, PROTOS } from './ts-morph-shape.js'
 import type { ts } from 'ts-morph'
 import type { Checker, SymbolView, TypeView } from './native-checker.js'
 import { isRecord, nativeAskRead } from '@nielspeter/eess/internal'
 import {
   callMethod,
-  member,
   refusing,
   InvalidOperationError,
   ArgumentOutOfRangeError,
 } from './native-read.js'
 
-/**
- * The kind numbers `getKind()` answers: the adopter's own ts-morph's `SyntaxKind`, which its guards
- * compare with (`Node.isCallExpression(n)`), resolved from the working directory the process had
- * when this module loaded, as its code would resolve it; eess-ts's own where the adopter has none.
- * Resolved on the first view, not when eess-ts is imported: resolving it costs a process that makes
- * no view some 20 ms (finding 5161, every entry `check:bun-load` imports).
- */
-const LOADED_IN = process.cwd()
-let kindsTable: Record<string, number | string | undefined> | undefined
-function kinds(): Record<string, number | string | undefined> {
-  kindsTable ??= (() => {
-    try {
-      const theirs = member(
-        createRequire(join(LOADED_IN, 'package.json'))('ts-morph'),
-        'SyntaxKind',
-      )
-      if (isRecord(theirs)) return kindTable(theirs)
-    } catch (error) {
-      void error // deliberate: no ts-morph of the adopter's, so eess-ts's own
-    }
-    return kindTable(loadedTsMorph().SyntaxKind)
-  })()
-  return kindsTable
-}
-/** An enum of kinds (`SyntaxKind`) as the table it is at run time: each name's number, each number's name. */
-function kindTable(kinds: object): Record<string, number | string | undefined> {
-  return Object.fromEntries(
-    Object.entries(kinds).filter(
-      (e): e is [string, number | string] => typeof e[1] === 'number' || typeof e[1] === 'string',
-    ),
-  )
-}
-const kindNamed = (kind: number): string => {
-  const name = kinds()[kind]
+/** A kind table (`native-typescript.ts`'s `kindsAt`): each name's number, each number's name. */
+type KindTable = Record<string, number | string | undefined>
+
+/** A kind number's name in `table`, or the number where it names none. */
+const kindNamed = (table: KindTable, kind: number): string => {
+  const name = table[kind]
   return typeof name === 'string' ? name : String(kind)
 }
 
-/** A kind's name as ts-morph's `getKindName()` gives it: the enum's name for it that is no `First…`/`Last…` alias. */
+/**
+ * A kind number's name as ts-morph's `getKindName()` gives it (no `First…`/`Last…` alias), in the
+ * numbering of reads that name no project (the working directory's: a matcher the adopter wrote).
+ */
 export function kindNameOf(kind: number): string | undefined {
-  for (const [name, value] of Object.entries(kinds()))
+  for (const [name, value] of Object.entries(viewKinds()))
     if (value === kind && !/^(First|Last)/.test(name)) return name
   return undefined
+}
+
+/**
+ * The anchor the adopter's ts-morph is resolved from for views of a call's project (bug 0734): its
+ * tsconfig (a workspace's first, in codepoint order); the working directory for a project built by
+ * hand or none.
+ */
+function anchorOf(p: ProjectData): string {
+  if (p === undefined || p === null || 'held' in p) return WORKING_DIRECTORY
+  if ('tsconfig' in p) return p.tsconfig
+  return [...p.tsconfigs].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[0] ?? WORKING_DIRECTORY
+}
+
+/** The kind numbers of views anchored at `anchor`; one that cannot be numbered is refused by name. */
+function kindsFor(anchor: string): KindTable {
+  try {
+    return kindsAt(anchor)
+  } catch (error) {
+    if (error instanceof TypescriptUnreadable) throw new EessViewError(error.message)
+    throw error
+  }
 }
 
 /** How many refusals were thrown in this process: a call that made one is declined, caught or not. */
@@ -254,9 +255,9 @@ const CLASS_MEMBERS = new Set([
   'ClassStaticBlockDeclaration',
 ])
 
-/** The first node kind and the first JSDoc kind of the kinds `getKind()` answers. */
-const nodeKindFirst = (): number => Number(kinds()['FirstNode'])
-const jsdocKindFirst = (): number => Number(kinds()['FirstJSDocNode'])
+/** The first node kind and the first JSDoc kind of a kind table. */
+const nodeKindFirst = (t: KindTable): number => Number(t['FirstNode'])
+const jsdocKindFirst = (t: KindTable): number => Number(t['FirstJSDocNode'])
 
 class FileView {
   readonly nodes: (NodeView | undefined)[]
@@ -267,6 +268,8 @@ class FileView {
   private subtreeEnd: Int32Array | undefined
   private inJsDoc: Uint8Array | undefined
   readonly kindNumber: number[]
+  /** The kind numbers of this file's views: those of the adopter's ts-morph of the call's project. */
+  readonly kinds: KindTable
   /** Whether a node object was made in the callback in progress. */
   private touched = false
   /** The nodes by their span, `start` then `end`, then walk order: what {@link at} searches. */
@@ -285,8 +288,9 @@ class FileView {
   ) {
     this.data = sharedHeld(data)
     this.nodes = new Array<NodeView | undefined>(data.k.length)
+    this.kinds = kindsFor(anchorOf(owner?.project))
     this.kindNumber = data.kinds.map((name) => {
-      const n = kinds()[name]
+      const n = this.kinds[name]
       if (typeof n !== 'number')
         throw new EessViewError(`the view names a kind this TypeScript does not have: ${name}`)
       return n
@@ -622,9 +626,14 @@ class CommentRangeView {
   getWidth(): number {
     return this.#range.end - this.#range.pos
   }
-  /** ts-morph's `CommentRange.getKind()`, over the view's file. */
+  /** ts-morph's `CommentRange.getKind()`, over the view's file: numbered as the view numbers kinds. */
   getKind(): number {
-    return this.#range.kind
+    try {
+      return commentKind(this.#range.kind, anchorOf(this.#file.owner?.project))
+    } catch (error) {
+      if (error instanceof TypescriptUnreadable) throw new EessViewError(error.message)
+      throw error
+    }
   }
   /** ts-morph's `CommentRange.getText()`, over the view's file. */
   getText(): string {
@@ -715,7 +724,7 @@ export class NodeCore {
   asKindOrThrow(kind: number): this {
     if (this.getKind() !== kind)
       throw new InvalidOperationError(
-        `Expected the node to be of kind ${kindNamed(kind)}, but it was ${this.getKindName()}.`,
+        `Expected the node to be of kind ${kindNamed(this._file.kinds, kind)}, but it was ${this.getKindName()}.`,
       )
     return this
   }
@@ -760,7 +769,7 @@ export class NodeCore {
   getLeadingCommentRanges(): CommentRangeView[] {
     if (this.getKindName() === 'SourceFile') return []
     const found =
-      loadedTsMorph().ts.getLeadingCommentRanges(this._file.data.text, this.getFullStart()) ?? []
+      scanningTypescript().getLeadingCommentRanges(this._file.data.text, this.getFullStart()) ?? []
     const own = this.getKindName().endsWith('CommentTrivia')
       ? found.filter((r) => r.pos < this.getPos())
       : found
@@ -770,7 +779,7 @@ export class NodeCore {
   getTrailingCommentRanges(): CommentRangeView[] {
     if (this.getKindName() === 'SourceFile') return []
     return (
-      loadedTsMorph().ts.getTrailingCommentRanges(this._file.data.text, this.getEnd()) ?? []
+      scanningTypescript().getTrailingCommentRanges(this._file.data.text, this.getEnd()) ?? []
     ).map((r) => new CommentRangeView(this._file, r))
   }
   /** ts-morph's `Node.getStartLineNumber()`, as the native view answers it. */
@@ -1071,7 +1080,9 @@ class NodeTree extends NodeImports {
     const views = this._file.owner
     if (views === undefined)
       return this.refuse('getProject', 'a view outside any handle names no project')
-    return views.projectView((why) => this.refuse('getProject', why))
+    const refuse = (why: string): never => this.refuse('getProject', why)
+    views.stillHolds(this._file, refuse)
+    return views.projectView(refuse)
   }
   /**
    * ts-morph's `onModified()`: a view never changes (the engine sends a changed file as another
@@ -1132,7 +1143,9 @@ class NodeTree extends NodeImports {
     // ts-morph searches a node kind by `forEachChild`, which skips JSDoc; a token or JSDoc kind by
     // `getChildren()` (`useParseTreeSearchForKind`).
     const parse =
-      kind >= nodeKindFirst() && kind < jsdocKindFirst() && this.getKindName() !== 'SyntaxList'
+      kind >= nodeKindFirst(f.kinds) &&
+      kind < jsdocKindFirst(f.kinds) &&
+      this.getKindName() !== 'SyntaxList'
     const out: NodeView[] = []
     for (let j = this._i + 1; j < f.end(this._i); j++) {
       if (f.kind(j) !== kind) continue
@@ -1159,7 +1172,7 @@ class NodeTree extends NodeImports {
   }
   /** ts-morph's `Node.getChildrenOfKind()`, as the native view answers it. */
   getChildrenOfKind(kind: number): NodeView[] {
-    if (kind >= nodeKindFirst() && kind < jsdocKindFirst())
+    if (kind >= nodeKindFirst(this._file.kinds) && kind < jsdocKindFirst(this._file.kinds))
       this.refuse(
         'getChildrenOfKind',
         'a node kind is searched by forEachChild, which the native view does not read yet',
@@ -1530,7 +1543,9 @@ class NodeParts extends NodeStatements {
   getInitializerIfKindOrThrow(kind: number): NodeView {
     const i = this.getInitializerIfKind(kind)
     if (i === undefined)
-      throw new InvalidOperationError(`Expected to find an initializer of kind ${kindNamed(kind)}.`)
+      throw new InvalidOperationError(
+        `Expected to find an initializer of kind ${kindNamed(this._file.kinds, kind)}.`,
+      )
     return i
   }
 }
@@ -1887,11 +1902,12 @@ export class NodeView extends NodeDeclarations {
     if (this.getKindName() !== 'SourceFile')
       return this.refuse('getExportedDeclarations', `not a method of a ${this.getKindName()}`)
     const views = this._file.owner
-    const native = views?.natively((why) => this.refuse('getExportedDeclarations', why))
-    if (views !== undefined && native !== undefined)
-      return nativeExportedDeclarations(views, this._file.data.path, native, (why) =>
-        this.refuse('getExportedDeclarations', why),
-      )
+    const native = views?.natively()
+    if (views !== undefined && native !== undefined) {
+      const refuse = (why: string): never => this.refuse('getExportedDeclarations', why)
+      views.stillHolds(this._file, refuse)
+      return nativeExportedDeclarations(views, this._file.data.path, native, refuse)
+    }
     return this.checked('getExportedDeclarations', (c, n) =>
       checkers().exported(c, n, 'getExportedDeclarations'),
     )
@@ -1997,52 +2013,18 @@ export class NodeView extends NodeDeclarations {
 }
 
 /**
- * The members ts-morph's node of a kind has (finding 5571): the prototype chain of the class
- * eess-ts's own ts-morph wraps a node of that kind in (`createWrappedNode` of a stand-in compiler
- * node, read once per kind), as stock's nodes are eess-ts's ts-morph's.
+ * The members ts-morph's node of a kind has (finding 5571): the own members of each prototype on the
+ * chain of the class ts-morph wraps a node of that kind in, as stock's nodes are ts-morph's. Read from
+ * `ts-morph-shape.ts`, which `scripts/ts-morph-shape.mjs` reads from ts-morph itself (bug 0725:
+ * eess-ts loads no ts-morph); a kind it does not name has `Node`'s members, as ts-morph wraps none.
  */
 const kindMembers = new Map<string, Set<string>>()
-let standInFile: ts.SourceFile | undefined
 function membersOfKind(kindName: string): Set<string> {
   let names = kindMembers.get(kindName)
   if (names === undefined) {
     names = new Set<string>()
-    const kind: unknown = Reflect.get(loadedTsMorph().SyntaxKind, kindName)
-    let made: unknown
-    try {
-      if (typeof kind !== 'number')
-        throw new EessViewError(`the view names a kind this TypeScript does not have: ${kindName}`)
-      standInFile ??= loadedTsMorph().ts.createSourceFile(
-        '/eess-kind.ts',
-        '',
-        loadedTsMorph().ts.ScriptTarget.Latest,
-        true,
-      )
-      const file = standInFile
-      made =
-        kindName === 'SourceFile'
-          ? loadedTsMorph().createWrappedNode(file)
-          : loadedTsMorph().createWrappedNode(
-              Object.assign(loadedTsMorph().ts.factory.createIdentifier(''), {
-                kind,
-                parent: file,
-              }),
-              { sourceFile: file },
-            )
-    } catch (error) {
-      void error // deliberate: a kind ts-morph cannot wrap alone (a syntax list) has its class's members
-      made =
-        kindName === 'SyntaxList'
-          ? Object.create(loadedTsMorph().SyntaxList.prototype)
-          : Object.create(loadedTsMorph().Node.prototype)
-    }
-    for (
-      let p: unknown = Object.getPrototypeOf(made);
-      typeof p === 'object' && p !== null && p !== Object.prototype;
-      p = Object.getPrototypeOf(p)
-    ) {
-      for (const n of Object.getOwnPropertyNames(p)) names.add(n)
-    }
+    for (const p of (KINDS[kindName] ?? NODE).split(' '))
+      for (const n of (PROTOS[Number(p)] ?? '').split(' ')) if (n !== '') names.add(n)
     kindMembers.set(kindName, names)
   }
   return names
@@ -2051,24 +2033,7 @@ function membersOfKind(kindName: string): Set<string> {
 /** Every member of every node class ts-morph exports: a view's member outside it is the host's own helper. */
 let anyNodeMembers: Set<string> | undefined
 function nodeMembers(): Set<string> {
-  anyNodeMembers ??= (() => {
-    const names = new Set<string>()
-    for (const v of Object.values(loadedTsMorph())) {
-      if (
-        typeof v !== 'function' ||
-        !(v === loadedTsMorph().Node || v.prototype instanceof loadedTsMorph().Node)
-      )
-        continue
-      for (
-        let p: unknown = v.prototype;
-        typeof p === 'object' && p !== null && p !== Object.prototype;
-        p = Object.getPrototypeOf(p)
-      ) {
-        for (const n of Object.getOwnPropertyNames(p)) names.add(n)
-      }
-    }
-    return names
-  })()
+  anyNodeMembers ??= new Set(PROTOS.flatMap((p) => p.split(' ')).filter((n) => n !== ''))
   return anyNodeMembers
 }
 
@@ -2408,8 +2373,53 @@ class ViewsState {
   protected heldCheckers = new WeakMap<object, Map<number, Checker>>()
   /** Each project view a node's `getProject()` answered for a project built by hand, by the caller's ts-morph project, then its number (finding 6014). */
   protected readonly heldViews = new WeakMap<object, Map<number, object>>()
-  /** Whether a file was sent again with another text: a program read before may hold the old one. */
+  /**
+   * Whether a file was sent again with another text, or every view forgotten ({@link Views.forget}):
+   * a program read before may hold the old text.
+   */
   protected changed = false
+  /**
+   * The engine's read the views in hand are of, by its content (spike 0726): a call back's or a
+   * selection's (the engine's `content`), or the list's outside any rule. An answer about the
+   * project of another read is refused ({@link Views.sameRead}); `undefined` where the engine names
+   * none (a project built by hand).
+   */
+  protected readContent: string | undefined
+  get content(): string | undefined {
+    return this.readContent
+  }
+  set content(c: string | undefined) {
+    // A project's checker is of the read it was built under: another read of the project drops it,
+    // and the next reads the disk again (spike 0726 finding 9). Per project, so a handle that judges
+    // two projects in turn keeps each one's.
+    const p = this.callProject
+    if (c !== undefined && p !== undefined && p !== null && !('held' in p)) {
+      const key = projectKey(p)
+      const was = this.readByProject.get(key)
+      if (was !== undefined && was !== c) {
+        this.checkers.delete(key)
+        this.changed = true
+      }
+      this.readByProject.set(key, c)
+    }
+    this.readContent = c
+  }
+  /** The content each project's views and checker were last of, by the project's key. */
+  protected readonly readByProject = new Map<string, string>()
+  /**
+   * How each view came: `sent` by the engine with a call back or a selection (it then holds the
+   * text the engine judged the call's project on, `Sent::meet`), or asked for, of the read whose
+   * content it names; either way the content of the read it came from.
+   */
+  protected readonly readOf = new Map<string, { content: string | undefined; sent: boolean }>()
+  protected outsideRule = false
+  /** Whether these are the views of a project's files outside any rule (`getSourceFiles()`). */
+  get outside(): boolean {
+    return this.outsideRule
+  }
+  set outside(on: boolean) {
+    this.outsideRule = on
+  }
   protected callProject: ProjectData
   /** The project of the call in progress. */
   get project(): ProjectData {
@@ -2421,9 +2431,7 @@ class ViewsState {
   /** The files a checker named in this call that this handle holds no view of, each with the program's text: asked of the engine. */
   readonly wanted = new Map<string, string>()
   protected inCall = false
-  protected fetcher:
-    | ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[])
-    | undefined
+  protected fetcher: Fetcher | undefined
   /** Whether a call back is in progress: a file a checker names then is asked for with `wants` unless {@link fetched} has it. */
   get calling(): boolean {
     return this.inCall
@@ -2443,17 +2451,47 @@ class ViewsState {
    * How the views a checker names are asked of the engine now (`{"fileViews"}`: read from the disk,
    * or from `texts`, the program's text of a file the disk does not hold, finding 5610).
    */
-  get fetch():
-    | ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[])
-    | undefined {
+  get fetch(): Fetcher | undefined {
     return this.fetcher
   }
-  set fetch(
-    f: ((paths: readonly string[], texts?: ReadonlyMap<string, string>) => FileData[]) | undefined,
-  ) {
+  set fetch(f: Fetcher | undefined) {
     this.fetcher = f
   }
+  /**
+   * Forget every view, and the checkers built beside them (spike 0726): the engine says so first,
+   * with a call or a selection (`"forget": true`), where the project it judges holds another text of
+   * a file it sent these views, and sends again what it hands after.
+   */
+  forget(): void {
+    this.files.clear()
+    this.readOf.clear()
+    this.checkers.clear()
+    this.heldCheckers = new WeakMap()
+    this.changed = true
+  }
+  /** Refuse an answer of the read whose content is `content` where the views in hand are of another. */
+  sameRead(content: string | undefined, refuse: (why: string) => never): void {
+    if (this.readContent !== undefined && content !== this.readContent) refuse(this.otherRead())
+  }
+  /** Why an answer of another read is refused: the project changed since the views in hand were read. */
+  protected otherRead(): string {
+    if (this.outsideRule)
+      return 'the project changed on the disk since getSourceFiles() listed it: list its files again'
+    return this.inCall
+      ? 'the project changed while the rule ran: run the rule again'
+      : "the project changed on the disk since the engine read this rule's elements: ask for them again"
+  }
 }
+
+/**
+ * How views are asked of the engine (`{"fileViews"}`), with the call's project where it reads one:
+ * the views, the content of the read that served them (a file the read holds is its read's text,
+ * spike 0726), and why the engine refused the project, if it did.
+ */
+type Fetcher = (
+  paths: readonly string[],
+  texts?: ReadonlyMap<string, string>,
+) => { files: FileData[]; content: string | undefined; refused?: string }
 
 /**
  * Each file's view, by path, for the handle that sent it: a file sent again replaces its view. The
@@ -2467,19 +2505,43 @@ export class Views extends ViewsState {
    * (a `project()`'s or a `workspace()`'s, with no TypeScript program); none for a project built by
    * hand, whose own program answers.
    */
-  natively(
-    refuse: (why: string) => never,
-  ): { tsconfig: string } | { tsconfigs: string[] } | undefined {
+  natively(): { tsconfig: string } | { tsconfigs: string[] } | undefined {
     const p = this.project
     if (this.native === undefined || p === undefined || p === null || 'held' in p) return undefined
-    if (this.changed) return refuse('a file of the project changed since the engine read it')
     return p
   }
-  /** The views of the files at `paths` this handle does not hold, asked of the engine now, as it reads them from the disk. */
-  fetchPaths(paths: readonly string[]): void {
-    const missing = paths.filter((p) => !this.files.has(p))
+  /**
+   * Refuse an element whose view the handle no longer holds (forgotten, or sent again with another
+   * text): it is of an older read than any answer about its project now (spike 0726).
+   */
+  stillHolds(file: FileView, refuse: (why: string) => never): void {
+    // Named for the element, inside a call back too: running the rule again does not renew it.
+    if (this.natively() !== undefined && this.files.get(file.data.path) !== file)
+      refuse(
+        "the project changed on the disk since the engine read this element: ask for the rule's elements again",
+      )
+  }
+  /**
+   * The views of the files at `paths` that this handle holds none of, or holds one asked for of
+   * another read than `content`'s, asked of the engine now, as the read of the call's project holds
+   * them; an answer of another read is refused. A view the engine sent is kept: it is of a text the
+   * read holds (`Sent::meet`).
+   */
+  fetchPaths(
+    paths: readonly string[],
+    content: string | undefined,
+    refuse: (why: string) => never,
+  ): void {
+    const missing = paths.filter((p) => {
+      if (!this.files.has(p)) return true
+      const from = this.readOf.get(p)
+      return from !== undefined && !from.sent && from.content !== content
+    })
     if (this.fetcher === undefined || missing.length === 0) return
-    for (const data of this.fetcher(missing)) this.add(data)
+    const got = this.fetcher(missing)
+    if (got.refused !== undefined) refuse(got.refused)
+    if (got.content !== content) refuse(this.otherRead())
+    for (const data of got.files) this.add(data, { content: got.content, sent: false })
   }
   /** The view of `path` asked of the engine now, as {@link fetchAll} asks it. */
   fetched(path: string, text: string): FileView | undefined {
@@ -2495,11 +2557,25 @@ export class Views extends ViewsState {
   fetchAll(files: readonly { fileName: string; text: string }[]): void {
     if (this.fetcher === undefined || files.length === 0) return
     const texts = new Map(files.map((f) => [f.fileName, f.text]))
-    for (const data of this.fetcher([...texts.keys()], texts))
-      if (!this.inCall || texts.get(data.path) === data.text) this.add(data)
+    const got = this.fetcher([...texts.keys()], texts)
+    if (got.refused !== undefined) throw new EessViewError(got.refused)
+    if (
+      this.readContent !== undefined &&
+      got.content !== undefined &&
+      got.content !== this.readContent
+    )
+      throw new EessViewError(this.otherRead())
+    for (const data of got.files)
+      if (!this.inCall || texts.get(data.path) === data.text)
+        this.add(data, { content: got.content, sent: false })
   }
-  /** Hold a file's view as the engine sent it; a file sent again with another text drops the checkers. */
-  add(data: FileData | HeldData): void {
+  /**
+   * Hold a file's view: as the engine sent it with a call or a selection (`from` left out, of the
+   * views' read), or asked for, of the read `from` names; a file sent again with another text drops
+   * the checkers.
+   */
+  add(data: FileData | HeldData, from?: { content: string | undefined; sent: boolean }): void {
+    this.readOf.set(data.path, from ?? { content: this.readContent, sent: true })
     const before = this.files.get(data.path)
     if (before !== undefined && before.data.text !== data.text) {
       this.checkers.clear()
@@ -2524,11 +2600,14 @@ export class Views extends ViewsState {
   }
   /**
    * The view of `path` that `other` holds (a handle's, sent for a rule's functions), held here too
-   * without asking the engine again (finding 4345), where this holds none.
+   * without asking the engine again (finding 4345), where this holds none and `other`'s came from
+   * the read whose content is `content` (spike 0726).
    */
-  takeFrom(other: Views, path: string): void {
-    const f = this.files.has(path) ? undefined : other.file(path)
-    if (f !== undefined) this.add(f.data)
+  takeFrom(other: Views, path: string, content: string | undefined): void {
+    if (content === undefined || this.files.has(path)) return
+    const f = other.file(path)
+    if (f !== undefined && other.readOf.get(path)?.content === content)
+      this.add(f.data, { content, sent: false })
   }
   /** The view's text, the program's own where its file there has the same: held once (finding 4523). */
   private share(view: FileView, c: Checker): void {
@@ -2652,6 +2731,8 @@ interface CheckerMakers {
   workspace: (tsconfigs: readonly string[], views: Views, ownProgram: boolean) => Checker
   held: (name: string, views: Views, project: object) => Checker
   options: (tsconfigs: readonly string[]) => ts.CompilerOptions
+  /** A checker's program's options, written in the numbering of the adopter's ts-morph (bug 0734). */
+  programOptions: (c: Checker) => ts.CompilerOptions
 }
 
 /**
@@ -2664,8 +2745,11 @@ interface NativeProjectReads {
     path: string,
     project: object,
     refuse: (why: string) => never,
-  ) => [string, [string, string, number, number][]][]
-  files: (project: object, refuse: (why: string) => never) => string[]
+  ) => { exports: [string, [string, string, number, number][]][]; content: string | undefined }
+  files: (
+    project: object,
+    refuse: (why: string) => never,
+  ) => { paths: string[]; content: string | undefined }
 }
 
 /** ts-morph's `getExportedDeclarations()` of the file at `path`, as the engine answers it for `views`' handle, each declaration as its view. */
@@ -2677,8 +2761,10 @@ function nativeExportedDeclarations(
 ): Map<string, NodeView[]> {
   const reads = views.native
   if (reads === undefined) return refuse('the engine is not asked here')
-  const exports = reads.exports(path, project, refuse)
-  views.fetchPaths([...new Set(exports.flatMap(([, ds]) => ds.map((d) => d[0])))])
+  // The exports of the read the views in hand are of, mapped onto that read's views (bug 0727).
+  const { exports, content } = reads.exports(path, project, refuse)
+  views.sameRead(content, refuse)
+  views.fetchPaths([...new Set(exports.flatMap(([, ds]) => ds.map((d) => d[0])))], content, refuse)
   const out = new Map<string, NodeView[]>()
   for (const [name, ds] of exports) {
     out.set(
@@ -2707,8 +2793,10 @@ function nativeProjectFiles(
 ): NodeView[] {
   const reads = views.native
   if (reads === undefined) return refuse('the engine is not asked here')
-  const paths = reads.files(project, refuse)
-  views.fetchPaths(paths)
+  // The files of the read the views in hand are of, each as that read holds it (bug 0720).
+  const { paths, content } = reads.files(project, refuse)
+  views.sameRead(content, refuse)
+  views.fetchPaths(paths, content, refuse)
   return paths.map((path) =>
     (views.file(path) ?? refuse(`the engine did not send the view of ${path}`)).node(0),
   )
@@ -2750,7 +2838,7 @@ function projectViewOf(
     /** ts-morph's `Project.getCompilerOptions()`: the options its program was made with. */
     getCompilerOptions: () =>
       tsconfigs === undefined
-        ? ofChecker().program.getCompilerOptions()
+        ? checkers().programOptions(ofChecker())
         : checkers().options(tsconfigs),
     /**
      * ts-morph's `Project.getSourceFiles()`: the project's files, each as its view (finding 4791);
@@ -2760,7 +2848,7 @@ function projectViewOf(
       const refuse = (why: string): never => {
         throw new EessViewError(`getSourceFiles() on the project of a native view: ${why}`)
       }
-      const native = views.natively(refuse)
+      const native = views.natively()
       return native === undefined
         ? ofChecker().sourceFiles('getSourceFiles')
         : nativeProjectFiles(views, native, refuse)

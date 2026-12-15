@@ -9,6 +9,7 @@ pub mod class_params;
 pub mod cli_args;
 pub mod cross_project;
 pub mod deferred;
+pub mod disk;
 pub mod element_at;
 pub mod element_reads;
 pub mod elements_only;
@@ -22,6 +23,7 @@ pub mod graphql;
 pub mod held;
 pub mod host_view;
 pub mod hosted;
+pub mod judging;
 /// `JSON.stringify` as JavaScript writes it: the kernel's (`eess_kernel::js_json`).
 pub use eess_kernel::js_json as json_text;
 pub mod loading;

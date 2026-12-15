@@ -111,39 +111,6 @@ fn one_handle_shared_by_two_threads_answers_each_as_alone() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-/// A handle keeps the projects a suite judges its rules over in turn (finding 4541): sixteen
-/// projects judged one after another, and again, are each read once, so a file added to the first
-/// meanwhile is not seen by the second round, as a link that holds a project sees no change to it
-/// (finding 4379). At eight, the earliest-read went first and each was read again.
-#[test]
-fn a_handle_keeps_sixteen_projects_judged_round_and_round() {
-    let dir = scratch("round");
-    let rules: Vec<String> = (0..16)
-        .map(|i| {
-            let project = dir.join(format!("p{i}"));
-            ts_project(&project, 1, true);
-            request(
-                "eess-ts",
-                "rule",
-                Some(&project),
-                json!({ "id": "t/strict", "plan": strict_plan() }),
-            )
-            .to_string()
-        })
-        .collect();
-    let engine = Engine::new();
-    let first = answers(&engine, &rules);
-    std::fs::write(dir.join("p0/src/added.ts"), "export const added = 1\n").unwrap();
-    let again = answers(&engine, &rules);
-    assert_eq!(first, again, "every project held, none read again");
-    assert_ne!(
-        blank(&eess_seam::judge(&rules[0])),
-        first[0],
-        "a fresh read sees the added file"
-    );
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
 #[test]
 fn a_handle_past_its_bound_judges_the_projects_it_dropped_as_before() {
     let dir = scratch("bound");
@@ -167,5 +134,42 @@ fn a_handle_past_its_bound_judges_the_projects_it_dropped_as_before() {
     assert_eq!(first, again);
     let fresh: Vec<String> = rules.iter().map(|r| blank(&eess_seam::judge(r))).collect();
     assert_eq!(first, fresh, "as a fresh engine judges each");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// Bug 0720: a handle's `check` keeps the projects its runs read, and a later run judges on one only
+/// while its read holds: a file added after a run is judged by the next run on the same handle, as a
+/// fresh handle judges it.
+#[test]
+fn a_check_on_a_reused_handle_reads_a_changed_project_again() {
+    let dir = scratch("check-again");
+    ts_project(&dir, 1, true);
+    let none = json!({ "chain": [
+        { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
+            { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },
+        ] }] },
+        { "name": "should", "args": [] },
+        { "name": "notExist", "args": [] },
+    ] });
+    let check = request(
+        "eess-ts",
+        "check",
+        Some(&dir),
+        json!({ "plans": [{ "file": "a.rules.ts", "plan": [{ "id": "t/none", "plan": none }] }] }),
+    )
+    .to_string();
+    // A read of files changed less than two seconds before is never kept.
+    std::thread::sleep(std::time::Duration::from_millis(2100));
+    let engine = Engine::new();
+    let one = blank(&engine.judge(&check));
+    assert!(one.contains("f0.ts"), "{one}");
+    std::fs::write(dir.join("src/added.ts"), "export const added = 1\n").unwrap();
+    let again = blank(&engine.judge(&check));
+    assert!(again.contains("added.ts"), "the added file judged: {again}");
+    assert_eq!(
+        again,
+        blank(&eess_seam::judge(&check)),
+        "as a fresh handle judges it"
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }

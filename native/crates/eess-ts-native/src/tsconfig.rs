@@ -1,4 +1,6 @@
-//! Read a tsconfig and list the files it names, the way the TypeScript compiler does.
+//! Read a tsconfig and list the files it names, the way the TypeScript compiler does. Every path
+//! the read touches is asked through its door ([`crate::disk`], bug 0716).
+#![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 use std::collections::hash_map::Entry;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -6,8 +8,11 @@ use std::path::{Path, PathBuf};
 use regress::Regex;
 use serde_json::Value;
 
-/// Compared whole when a shared project is reused (`loading::shared`, finding 4375).
-#[derive(PartialEq)]
+use crate::disk::{Door, Reading};
+
+/// A tsconfig as read: its files, folders and the options the project's read takes from it. A shared
+/// project is reused while its read's fingerprint holds, which covers the tsconfigs it read (bug
+/// 0716), not by comparing these.
 pub struct Config {
     pub path: String,
     /// The directory the tsconfig sits in: a project root.
@@ -58,6 +63,10 @@ pub struct Config {
     pub arbitrary_extensions: bool,
     /// The library the program reads (finding 5858).
     pub libraries: Libraries,
+    /// The compiler options as written, `extends` folded in, hashed: part of what names a read by
+    /// its content ([`crate::project::name_by_content`]), so a host's checker built over other
+    /// options is not handed out after they change (spike 0726).
+    pub options_key: u64,
 }
 
 /// The library a program reads (finding 5858): `target` and `lib` as written, lower-cased (a host
@@ -144,15 +153,17 @@ fn strings(value: Option<&Value>) -> Option<Vec<String>> {
 /// One tsconfig with its `extends` chain folded in: the nearest file's `include`, `exclude`
 /// and `files` win whole, and compiler options merge key by key.
 /// A tsconfig that cannot be read or parsed is an error naming the file.
-fn load(path: &Path) -> Result<Raw, String> {
-    load_extending(path, &mut Vec::new())
+fn load(path: &Path, door: Door) -> Result<Raw, String> {
+    load_extending(path, &mut Vec::new(), door)
 }
 
 /// [`load`], with the tsconfigs whose `extends` led here (`extending`, outermost first): a base that
 /// is one of them is a circle, which the compiler reports ("Circularity detected while resolving
 /// configuration") and this engine refuses by name, never following it again (finding 5020).
-fn load_extending(path: &Path, extending: &mut Vec<PathBuf>) -> Result<Raw, String> {
-    let seen = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+fn load_extending(path: &Path, extending: &mut Vec<PathBuf>, door: Door) -> Result<Raw, String> {
+    let seen = door
+        .canonicalize(path)
+        .unwrap_or_else(|_| path.to_path_buf());
     if extending.contains(&seen) {
         let chain: Vec<String> = extending
             .iter()
@@ -166,14 +177,16 @@ fn load_extending(path: &Path, extending: &mut Vec<PathBuf>) -> Result<Raw, Stri
         ));
     }
     extending.push(seen);
-    let raw = load_one(path, extending);
+    let raw = load_one(path, extending, door);
     extending.pop();
     raw
 }
 
 /// One tsconfig, its bases read by [`load_extending`].
-fn load_one(path: &Path, extending: &mut Vec<PathBuf>) -> Result<Raw, String> {
-    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+fn load_one(path: &Path, extending: &mut Vec<PathBuf>, door: Door) -> Result<Raw, String> {
+    let text = door
+        .read_to_string(path)
+        .map_err(|e| format!("{}: {e}", path.display()))?;
     let json: Value = json5::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
     let dir = path
         .parent()
@@ -203,10 +216,10 @@ fn load_one(path: &Path, extending: &mut Vec<PathBuf>) -> Result<Raw, String> {
     };
     let mut inherited: Option<Raw> = None;
     for extends in bases {
-        let Some(base_path) = base_config(&dir, &extends) else {
+        let Some(base_path) = base_config(&dir, &extends, door) else {
             continue;
         };
-        let base = load_extending(&base_path, extending)?;
+        let base = load_extending(&base_path, extending, door)?;
         inherited = Some(match inherited {
             None => base,
             Some(earlier) => merge(earlier, base),
@@ -220,19 +233,19 @@ fn load_one(path: &Path, extending: &mut Vec<PathBuf>) -> Result<Raw, String> {
 
 /// Where an `extends` entry points: a path beside the tsconfig, or a package's tsconfig found the
 /// way Node finds a package.
-fn base_config(dir: &Path, extends: &str) -> Option<PathBuf> {
+fn base_config(dir: &Path, extends: &str, door: Door) -> Option<PathBuf> {
     let with_json = |path: PathBuf| -> Option<PathBuf> {
-        if path.is_file() {
+        if door.is_file(&path) {
             return Some(path);
         }
         let mut named = path.clone().into_os_string();
         named.push(".json");
         let named = PathBuf::from(named);
-        if named.is_file() {
+        if door.is_file(&named) {
             return Some(named);
         }
         let inside = path.join("tsconfig.json");
-        inside.is_file().then_some(inside)
+        door.is_file(&inside).then_some(inside)
     };
     if extends.starts_with('.') || extends.starts_with('/') {
         return with_json(dir.join(extends));
@@ -477,29 +490,38 @@ fn base_of(spec: &str) -> String {
 /// walked folder adds nothing and a link loop ends (finding 5035). The real paths are keyed as
 /// ts-morph's parse host keys them, without regard to case ([`file_name_key`]): of two folders
 /// whose paths differ only in case, the first in the walk's order is entered (finding 5473).
+struct Walk<'w> {
+    excluded: &'w [Regex],
+    covered: Option<&'w Regex>,
+    door: Door<'w>,
+}
+
 fn walk(
     dir: &Path,
-    excluded: &[Regex],
-    covered: Option<&Regex>,
+    how: &Walk,
     real: &mut HashSet<String>,
     visited: &mut Vec<String>,
     visit: &mut dyn FnMut(String),
 ) {
+    let Walk {
+        excluded,
+        covered,
+        door,
+    } = *how;
     // `realpath` of a path it cannot resolve is the path itself.
-    let canonical = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    let canonical = door.canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
     if !real.insert(file_name_key(&canonical.to_string_lossy())) {
         return;
     }
-    let Ok(entries) = std::fs::read_dir(dir) else {
+    let Ok(entries) = door.read_dir(dir) else {
         return;
     };
     visited.push(dir.to_string_lossy().into_owned());
     let mut files = BTreeSet::new();
     let mut dirs = BTreeSet::new();
-    for entry in entries.flatten() {
-        let path = entry.path();
+    for path in entries {
         let text = path.to_string_lossy().into_owned();
-        match std::fs::metadata(&path) {
+        match door.metadata(&path) {
             Ok(meta) if meta.is_dir() => {
                 dirs.insert(text);
             }
@@ -519,20 +541,35 @@ fn walk(
         if covered.is_none_or(|r| r.find(&sub).is_some())
             && !excluded.iter().any(|r| r.find(&sub).is_some())
         {
-            walk(Path::new(&sub), excluded, covered, real, visited, visit);
+            walk(Path::new(&sub), how, real, visited, visit);
         }
     }
 }
 
 /// The compiler options a tsconfig resolves to, `extends` folded in, as written.
 pub fn options(path: &str) -> Result<serde_json::Map<String, Value>, String> {
-    Ok(load(Path::new(path))?.options)
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a tsconfig's options read for a caller that keeps no read of them"
+    )]
+    let reading = Reading::new();
+    Ok(load(Path::new(path), reading.door())?.options)
 }
 
 /// The files and directories a tsconfig names; one that cannot be read, or holds a spec this
 /// reader cannot compile, is an error naming it.
 pub fn read(path: &str) -> Result<Config, String> {
-    let raw = load(Path::new(path))?;
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "a tsconfig read for a caller that keeps no read of it; one kept is read through its read's door"
+    )]
+    let reading = Reading::new();
+    read_through(path, reading.door())
+}
+
+/// [`read`], every path it touches asked through `door`.
+pub fn read_through(path: &str, door: Door) -> Result<Config, String> {
+    let raw = load(Path::new(path), door)?;
     let dir = raw.dir.clone();
     let flag = |key: &str| raw.options.get(key).and_then(Value::as_bool);
     let allow_js = flag("allowJs").unwrap_or_else(|| flag("checkJs").unwrap_or(false));
@@ -560,7 +597,7 @@ pub fn read(path: &str) -> Result<Config, String> {
             }
         }
     }
-    let (included, directories) = included(path, &raw, &extensions)?;
+    let (included, directories) = included(path, &raw, &extensions, door)?;
     for file in included {
         if let Entry::Vacant(slot) = seen.entry(file_name_key(&file)) {
             slot.insert(files.len());
@@ -598,6 +635,7 @@ pub fn read(path: &str) -> Result<Config, String> {
         no_lib: flag("noLib").unwrap_or(false),
         arbitrary_extensions: flag("allowArbitraryExtensions").unwrap_or(false),
         libraries: Libraries::of(&raw.options),
+        options_key: crate::host_view::text_key(&Value::Object(raw.options.clone()).to_string()),
         custom_conditions: custom_conditions(&raw.options),
         verbatim_module_syntax: raw
             .options
@@ -614,6 +652,7 @@ fn included(
     path: &str,
     raw: &Raw,
     extensions: &[&str],
+    door: Door,
 ) -> Result<(Vec<String>, Vec<String>), String> {
     let dir = &raw.dir;
     let include = match (&raw.include, &raw.files) {
@@ -668,11 +707,15 @@ fn included(
     let mut visited: Vec<String> = Vec::new();
     let mut real = HashSet::new();
     let mut per_spec: Vec<Vec<String>> = vec![Vec::new(); patterns.len()];
+    let how = Walk {
+        excluded: &excluded,
+        covered: covered.as_ref(),
+        door,
+    };
     for root in walk_roots(&specs, dir) {
         walk(
             Path::new(&root),
-            &excluded,
-            covered.as_ref(),
+            &how,
             &mut real,
             &mut visited,
             &mut |file| {

@@ -1525,7 +1525,7 @@ impl<'p> World<'p> {
     /// the caller keeps it only while the read and the disk under it are what they were.
     pub fn keeping(project: &'p Project, kept: Option<WorldKept>) -> World<'p> {
         let kept = kept.unwrap_or_else(|| WorldKept {
-            resolver: crate::project::resolver(
+            resolver: crate::judging::resolver(
                 &project.custom_conditions,
                 project.maps_paths.then_some(project.config_path.as_str()),
             ),
@@ -1629,7 +1629,7 @@ impl<'p> World<'p> {
                 e.specifier == specifier && matches!(e.kind, "import" | "reexport" | "require")
             }) {
                 Some(edge) => edge.resolved_path.clone(),
-                None => crate::project::resolve(
+                None => crate::judging::resolve(
                     &self.resolver,
                     &file.path,
                     specifier,
@@ -1637,7 +1637,7 @@ impl<'p> World<'p> {
                     &|to| self.index.contains_key(to),
                 ),
             },
-            At::Out(outside) => crate::project::resolve(
+            At::Out(outside) => crate::judging::resolve(
                 &self.resolver,
                 &outside.path,
                 specifier,
@@ -1937,7 +1937,7 @@ impl<'p> World<'p> {
         // (the module's own symbol, which `getExportedDeclarations()` reads of it, holds none).
         for file in &self.project.files {
             for (specifier, names) in &file.facts.augments {
-                if crate::project::resolve(
+                if crate::judging::resolve(
                     &self.resolver,
                     &file.path,
                     specifier,

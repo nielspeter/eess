@@ -25,11 +25,22 @@
  * .getBaseClass()`, `TypeChecker.getTypeText()`'s default format), each recorded from ts-morph as
  * `ts-view` type cases.
  */
-import { createRequire } from 'node:module'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readFileSync, readdirSync, realpathSync, statSync, type Dirent } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import type { ts as tsm } from 'ts-morph'
-import { loadedTsMorph } from './ts-morph-lazy.js'
+import {
+  described,
+  type Producer,
+  type Refuse,
+  flagsIn,
+  flagsOut,
+  optionsOut,
+  tsMorphTypescript,
+  typescriptFor,
+  TypescriptUnreadable,
+  type LoadedTypescript,
+  tsMorphAnchorOf,
+} from './native-typescript.js'
 import {
   EessViewError,
   registerCheckers,
@@ -38,7 +49,7 @@ import {
   type Views,
 } from './native-view.js'
 import { tsMorphProjectHeld, tsMorphWorkspaceHeld } from './core/project.js'
-import { writeStderr, isRecord, nativeEnvironmentVariable } from '@nielspeter/eess/internal'
+import { writeStderr, nativeEnvironmentVariable } from '@nielspeter/eess/internal'
 import { member, callMethod, list, refusing, InvalidOperationError } from './native-read.js'
 
 type Ts = typeof tsm
@@ -59,6 +70,12 @@ function kindNames(ts: Ts): Map<number, string> {
   return names
 }
 
+/** The TypeScript a checker reads with, and where the adopter's ts-morph is resolved from for its numbers. */
+interface Numbering {
+  readonly typescript: LoadedTypescript
+  readonly anchor: string
+}
+
 /**
  * A checker's program and its reads of nodes ({@link Checker}'s first half, split off so each class
  * stays within eess's class-length rule): the program, its type checker, and the nodes and views of
@@ -72,20 +89,32 @@ class CheckerProgram {
   /** ts-morph's `Project.getSourceFiles()` of the project this checker reads: none for a program of its own. */
   protected projectFiles: (() => readonly tsm.SourceFile[]) | undefined
 
+  readonly ts: Ts
+  readonly typescript: LoadedTypescript
+  /**
+   * Where the adopter's ts-morph is resolved from for this checker's numbers (bug 0734): the rule's
+   * tsconfig (a workspace's first); the working directory for a project built by hand.
+   */
+  readonly anchor: string
+
   protected constructor(
-    readonly ts: Ts,
+    numbering: Numbering,
     readonly tsconfig: string,
     readonly views: Views,
     shared?: tsm.Program,
   ) {
     const started = performance.now()
-    this.program = shared ?? stockProgramOf([tsconfig])
+    const typescript = numbering.typescript
+    this.typescript = typescript
+    this.anchor = numbering.anchor
+    this.ts = typescript.ts
+    this.program = shared ?? stockProgramOf([tsconfig], typescript.ts)
     this.checker = this.program.getTypeChecker()
-    this.names = kindNames(ts)
+    this.names = kindNames(this.ts)
     const ms = performance.now() - started
     if (nativeEnvironmentVariable('EESS_VIEW_CHECKER_LOG') !== undefined) {
       writeStderr(
-        `[eess-view] TypeScript ${ts.version} checker for ${tsconfig}: ${this.program.getSourceFiles().length} files, ${ms.toFixed(0)} ms\n`,
+        `[eess-view] ${described(typescript)} checker for ${tsconfig}: ${this.program.getSourceFiles().length} files, ${ms.toFixed(0)} ms\n`,
       )
     }
   }
@@ -178,12 +207,38 @@ class CheckerProgram {
       )
     return file.node(i)
   }
+
+  /** ts-morph's `ReturnTypedNode.getReturnType()`: the return type of the node's signature. */
+  returnType(node: tsm.Node): tsm.Type {
+    if (node.kind === this.ts.SyntaxKind.CallExpression) return this.checker.getTypeAtLocation(node)
+    const signature = this.ts.isFunctionLike(node)
+      ? this.checker.getSignatureFromDeclaration(node)
+      : undefined
+    if (signature === undefined)
+      throw new InvalidOperationError('Expected the node to have a signature.')
+    return signature.getReturnType()
+  }
+
+  /** ts-morph's `TypeChecker.getTypeText()`: its default format when none is given. */
+  text(t: tsm.Type, enclosing?: tsm.Node, flags?: number): string {
+    const F = this.ts.TypeFormatFlags
+    let format = flags
+    if (format === undefined) {
+      format =
+        F.UseTypeOfFunction |
+        F.NoTruncation |
+        F.UseFullyQualifiedType |
+        F.WriteTypeArgumentsOfSignature
+      if (enclosing?.kind === this.ts.SyntaxKind.TypeAliasDeclaration) format |= F.InTypeAlias
+    }
+    return this.checker.typeToString(t, enclosing, format)
+  }
 }
 
 /** A TypeScript program's checker, as the views read it: its program and nodes ({@link CheckerProgram}), and its types and symbols. */
 export class Checker extends CheckerProgram {
-  private constructor(ts: Ts, tsconfig: string, views: Views, shared?: tsm.Program) {
-    super(ts, tsconfig, views, shared)
+  private constructor(numbering: Numbering, tsconfig: string, views: Views, shared?: tsm.Program) {
+    super(numbering, tsconfig, views, shared)
   }
 
   /**
@@ -194,17 +249,28 @@ export class Checker extends CheckerProgram {
   static build(tsconfig: string, views: Views, ownProgram = false): Checker {
     const shared = ownProgram ? undefined : tsMorphProjectHeld(tsconfig)
     if (shared !== undefined) {
-      // ts-morph's TypeScript (ts-morph 27: 5.9), as ts-morph itself reads the program.
+      // The TypeScript of the adopter's ts-morph that made the project, as ts-morph itself reads it.
       return Checker.over(
-        new Checker(loadedTsMorph().ts, tsconfig, views, shared.getProgram().compilerObject),
+        new Checker(
+          {
+            typescript: readable(() => tsMorphTypescript(tsMorphAnchorOf(shared))),
+            anchor: tsconfig,
+          },
+          tsconfig,
+          views,
+          shared.getProgram().compilerObject,
+        ),
         () => shared.getSourceFiles(),
       )
     }
+    const typescript = readable(() => typescriptFor(tsconfig))
     return new Checker(
-      loadedTsMorph().ts,
+      { typescript, anchor: tsconfig },
       tsconfig,
       views,
-      ownProgram ? undefined : keptProgram(tsconfig, () => stockProgramOf([tsconfig])),
+      ownProgram
+        ? undefined
+        : keptProgram(tsconfig, () => stockProgramOf([tsconfig], typescript.ts)),
     )
   }
 
@@ -217,15 +283,26 @@ export class Checker extends CheckerProgram {
   static workspace(tsconfigs: readonly string[], views: Views, ownProgram = false): Checker {
     const name = `workspace(${tsconfigs.join(', ')})`
     const shared = ownProgram ? undefined : tsMorphWorkspaceHeld(tsconfigs)
+    const [primary] = sortedOf(tsconfigs)
+    if (primary === undefined) throw new EessViewError(`${name}: a workspace of no tsconfig`)
     if (shared !== undefined)
       return Checker.over(
-        new Checker(loadedTsMorph().ts, name, views, shared.getProgram().compilerObject),
+        new Checker(
+          {
+            typescript: readable(() => tsMorphTypescript(tsMorphAnchorOf(shared))),
+            anchor: primary,
+          },
+          name,
+          views,
+          shared.getProgram().compilerObject,
+        ),
         () => shared.getSourceFiles(),
       )
-    if (tsconfigs.length === 0) throw new EessViewError(`${name}: a workspace of no tsconfig`)
-    const make = (): tsm.Program => stockProgramOf(tsconfigs)
+    // The workspace's TypeScript is its first tsconfig's project's, whose options it reads with.
+    const typescript = readable(() => typescriptFor(primary))
+    const make = (): tsm.Program => stockProgramOf(tsconfigs, typescript.ts)
     return new Checker(
-      loadedTsMorph().ts,
+      { typescript, anchor: primary },
       name,
       views,
       ownProgram ? make() : keptProgram(name, make),
@@ -239,8 +316,17 @@ export class Checker extends CheckerProgram {
       throw new EessViewError(
         `the project built by hand that ${name} names has no TypeScript program`,
       )
-    return Checker.over(new Checker(loadedTsMorph().ts, name, views, program), () =>
-      list(callMethod(project, 'getSourceFiles')),
+    return Checker.over(
+      new Checker(
+        {
+          typescript: readable(() => tsMorphTypescript(tsMorphAnchorOf(project))),
+          anchor: tsMorphAnchorOf(project),
+        },
+        name,
+        views,
+        program,
+      ),
+      () => list(callMethod(project, 'getSourceFiles')),
     )
   }
 
@@ -317,32 +403,31 @@ export class Checker extends CheckerProgram {
         ((e.flags & this.ts.SymbolFlags.Alias) !== 0 && this.checker.getAliasedSymbol(e) === own),
     )
   }
+}
 
-  /** ts-morph's `ReturnTypedNode.getReturnType()`: the return type of the node's signature. */
-  returnType(node: tsm.Node): tsm.Type {
-    if (node.kind === this.ts.SyntaxKind.CallExpression) return this.checker.getTypeAtLocation(node)
-    const signature = this.ts.isFunctionLike(node)
-      ? this.checker.getSignatureFromDeclaration(node)
-      : undefined
-    if (signature === undefined)
-      throw new InvalidOperationError('Expected the node to have a signature.')
-    return signature.getReturnType()
+/** A refusal of `method()` on the view, by name (`EessViewError`). */
+function refusingFor(method: string): Refuse {
+  return (why) => {
+    throw new EessViewError(`${method}(): ${why}`)
   }
+}
 
-  /** ts-morph's `TypeChecker.getTypeText()`: its default format when none is given. */
-  text(t: tsm.Type, enclosing?: tsm.Node, flags?: number): string {
-    const F = this.ts.TypeFormatFlags
-    let format = flags
-    if (format === undefined) {
-      format =
-        F.UseTypeOfFunction |
-        F.NoTruncation |
-        F.UseFullyQualifiedType |
-        F.WriteTypeArgumentsOfSignature
-      if (enclosing?.kind === this.ts.SyntaxKind.TypeAliasDeclaration) format |= F.InTypeAlias
-    }
-    return this.checker.typeToString(t, enclosing, format)
-  }
+/**
+ * A flags value `c` answers (`TypeFlags`, `ObjectFlags`, `SymbolFlags`) in the numbering of the
+ * adopter's ts-morph, as 1.0.2 answered it (bug 0734); refused by name where it has no counterpart.
+ */
+function numberedOut(c: Producer, name: string, value: number, method: string): number {
+  return flagsOut(c, name, value, refusingFor(method))
+}
+
+/** A flags value the adopter passes, from its ts-morph's numbering into `c`'s. */
+function numberedIn(c: Producer, name: string, value: number, method: string): number {
+  return flagsIn(c, name, value, refusingFor(method))
+}
+
+/** A checker's program's options in the numbering of the adopter's ts-morph (bug 0734). */
+function optionsAnswered(c: Producer, options: tsm.CompilerOptions): tsm.CompilerOptions {
+  return optionsOut(c, options, refusingFor('getCompilerOptions'))
 }
 
 /**
@@ -451,188 +536,220 @@ function keptProgram(key: string, make: () => tsm.Program): tsm.Program {
   return made
 }
 
-let commonLoaded: unknown
-/**
- * `@ts-morph/common` as ts-morph loads it (resolved from ts-morph's own folder): the TypeScript, the
- * file system with the lib files in memory, the tsconfig reader and the compiler host stock eess-ts's
- * ts-morph `Project` builds its program with (finding 5572). Loaded on its first read, as ts-morph
- * is (finding 6150).
- */
-function common(): unknown {
-  commonLoaded ??= createRequire(createRequire(import.meta.url).resolve('ts-morph'))(
-    '@ts-morph/common',
-  )
-  return commonLoaded
-}
-
-/** An instance of a class of `@ts-morph/common`, by its name; one it lacks is refused by name. */
-function commonNew(name: string, ...args: unknown[]): unknown {
-  const made: unknown = Reflect.construct(commonPart(name), args)
-  return made
-}
-
-/** A function of `@ts-morph/common`, by its name, called with `args`. */
-function commonCall(name: string, ...args: unknown[]): unknown {
-  const out: unknown = Reflect.apply(commonPart(name), undefined, args)
-  return out
-}
-
-/** A class or function of `@ts-morph/common`, by its name; one it lacks is refused by name. */
-function commonPart(name: string) {
-  const part = member(common(), name)
-  if (typeof part !== 'function')
-    throw new EessViewError(
-      `the \`@ts-morph/common\` ts-morph loads has no ${name}, which stock's project reads its program with`,
-    )
-  return part
-}
-
-/** ts-morph's file system over the disk, with the lib files in memory at `/node_modules/typescript/lib`. */
-function fileSystemOf(): unknown {
-  return commonNew('TransactionalFileSystem', {
-    fileSystem: commonNew('RealFileSystemHost'),
-    skipLoadingLibFiles: undefined,
-    libFolderPath: undefined,
-  })
-}
-
 /** Tsconfigs as stock's `workspace()` orders them: resolved, in codepoint order; the first's options are the project's. */
 function sortedOf(tsconfigs: readonly string[]): string[] {
   return tsconfigs.map((p) => resolve(p)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 }
 
+/** A TypeScript `read` loads, a `typescript` eess-ts cannot read with refused by name (the rule declined, not the file). */
+function readable(read: () => LoadedTypescript): LoadedTypescript {
+  try {
+    return read()
+  } catch (error) {
+    if (error instanceof TypescriptUnreadable) throw new EessViewError(error.message)
+    throw error
+  }
+}
+
+/** A path as ts-morph's file system standardizes it: absolute, normalized, with forward slashes. */
+function standardized(p: string): string {
+  return resolve(p).replaceAll('\\', '/')
+}
+
+/** Whether `p` is a file on the disk (a link followed). */
+function isFile(p: string): boolean {
+  try {
+    return statSync(p).isFile()
+  } catch (error) {
+    void error // deliberate: what the disk does not hold is no file
+    return false
+  }
+}
+
+/** Whether `p` is a folder on the disk (a link followed). */
+function isFolder(p: string): boolean {
+  try {
+    return statSync(p).isDirectory()
+  } catch (error) {
+    void error // deliberate: what the disk does not hold is no folder
+    return false
+  }
+}
+
+/** `p` with its links resolved, or `p` where it cannot be (as ts-morph's `realpathSync` answers). */
+function realOf(p: string): string {
+  try {
+    return realpathSync(p)
+  } catch (error) {
+    void error // deliberate: a path that does not resolve stands for itself
+    return p
+  }
+}
+
+/** A folder's files and folders by name, each link read as what it names (ts-morph's `readDirSync`). */
+function entriesOf(dir: string): { files: string[]; directories: string[] } {
+  const files: string[] = []
+  const directories: string[] = []
+  let entries: Dirent[]
+  try {
+    entries = readdirSync(dir, { withFileTypes: true })
+  } catch (error) {
+    // A folder that is not there holds nothing, as ts-morph reads it; one it cannot read is thrown,
+    // as ts-morph throws it, never read as empty.
+    const code = member(error, 'code')
+    if (code === 'ENOENT' || code === 'ENOTDIR') return { files, directories }
+    throw error
+  }
+  for (const e of entries) {
+    const linked = e.isSymbolicLink()
+    if (linked ? isFile(join(dir, e.name)) : e.isFile()) files.push(e.name)
+    else if (linked ? isFolder(join(dir, e.name)) : e.isDirectory()) directories.push(e.name)
+  }
+  return { files, directories }
+}
+
+/** The text of `p` in `encoding`, `undefined` where the disk holds no such file. */
+function textOf(p: string, encoding: BufferEncoding): string | undefined {
+  return isFile(p) ? readFileSync(p, encoding) : undefined
+}
+
+/** A tsconfig's `charset`, as Node names an encoding; `utf-8` (ts-morph's default) for none or one Node does not read. */
+function encodingOf(options: tsm.CompilerOptions): BufferEncoding {
+  const charset = options.charset ?? 'utf-8'
+  return isEncoding(charset) ? charset : 'utf-8'
+}
+function isEncoding(s: string): s is BufferEncoding {
+  return Buffer.isEncoding(s)
+}
+
 /**
- * The program stock eess-ts's ts-morph `Project` answers its type reads with (finding 5572), built
- * as ts-morph 27 builds it (`Project`, `LanguageService`, `CompilerFactory`, `Program`), without its
- * wrappers: ts-morph's TypeScript (`@ts-morph/common`'s); its file system, which serves the lib files
- * from memory at `/node_modules/typescript/lib` (finding 5573); the tsconfig's options and files as
- * its `TsConfigResolver` reads them; each file read and parsed as its `CompilerFactory` and
- * `DocumentRegistry` do; its compiler host (`createHosts`); and the root files the project held when
- * it made its program. `project(tsconfig)`: the tsconfig's files, the program `new Project()` makes
- * resolving their dependencies, which stock reads to the end. `workspace(tsconfigs)`: that program
- * of the first; each other tsconfig's files then added and, where one is new, a program of every
- * file the project holds, in the order it read them, made over the first, as its next read makes it.
+ * How a tsconfig's files are found, as ts-morph's `TsConfigResolver` finds them: TypeScript's
+ * `matchFiles` over the disk, its globs matched without regard to letter case (ts-morph's host is
+ * not case-sensitive); TypeScript's own `sys.readDirectory` where its `typescript` exports no
+ * `matchFiles`.
  */
-function stockProgramOf(named: readonly string[]): tsm.Program {
+function parseHost(ts: Ts): tsm.ParseConfigHost {
+  const matchFiles = member(ts, 'matchFiles')
+  return {
+    useCaseSensitiveFileNames: false,
+    readDirectory: (rootDir, extensions, excludes, includes, depth) => {
+      if (typeof matchFiles !== 'function')
+        return ts.sys.readDirectory(rootDir, extensions, excludes, includes, depth)
+      const found: unknown = Reflect.apply(matchFiles, undefined, [
+        rootDir,
+        extensions,
+        excludes ?? [],
+        includes,
+        false,
+        standardized(process.cwd()),
+        depth,
+        (p: string) => entriesOf(standardized(p)),
+        (p: string) => realOf(standardized(p)),
+      ])
+      return list(found).filter((f): f is string => typeof f === 'string')
+    },
+    fileExists: (p) => isFile(standardized(p)),
+    readFile: (p) => textOf(standardized(p), 'utf-8'),
+  }
+}
+
+/** A tsconfig as ts-morph's `TsConfigResolver` reads it: its options, its errors, and its files that exist. */
+interface Tsconfig {
+  options: tsm.CompilerOptions
+  errors: readonly tsm.Diagnostic[]
+  paths: string[]
+}
+
+/** {@link Tsconfig} of `tsconfig`, read with `ts`; a tsconfig TypeScript cannot read is refused by name. */
+function tsconfigOf(ts: Ts, tsconfig: string): Tsconfig {
+  const path = standardized(tsconfig)
+  const unread = (why: string): EessViewError =>
+    new EessViewError(`TypeScript could not read ${tsconfig}: ${why}`)
+  const text = textOf(path, 'utf-8')
+  if (text === undefined) throw unread(`File not found: ${path}`)
+  const json = ts.parseConfigFileTextToJson(path, text)
+  if (json.error !== undefined)
+    throw unread(ts.flattenDiagnosticMessageText(json.error.messageText, '\n'))
+  let parsed: tsm.ParsedCommandLine
+  try {
+    parsed = ts.parseJsonConfigFileContent(
+      json.config,
+      parseHost(ts),
+      dirname(path),
+      undefined,
+      path,
+    )
+  } catch (error) {
+    throw unread(error instanceof Error ? error.message : String(error))
+  }
+  const paths = parsed.fileNames.map(standardized).filter(isFile)
+  return { options: parsed.options, errors: parsed.errors, paths: [...new Set(paths)] }
+}
+
+/**
+ * The program stock eess-ts's ts-morph `Project` answered its type reads with (finding 5572), built
+ * with `ts`, the project's own TypeScript (bug 0725, ADR-025 clause 6), as ts-morph 27 builds it
+ * (`Project`, `LanguageService`, `CompilerFactory`, `Program`): the tsconfig's options and files as
+ * its `TsConfigResolver` reads them ({@link tsconfigOf}); each file read once, by its standardized
+ * path, its byte order mark dropped, and parsed as its `DocumentRegistry` parses it
+ * (`createLanguageServiceSourceFile`, the options' `target`, parents set); its compiler host
+ * (`createHosts`), which reads the disk; and the root files the project held when it made its
+ * program. The lib files are `ts`'s own, where `ts` finds them, as `tsc` reads them (ts-morph served
+ * copies of its own from memory at `/node_modules/typescript/lib`). `project(tsconfig)`: the
+ * tsconfig's files, the program resolving their dependencies. `workspace(tsconfigs)`: that program of
+ * the first; each other tsconfig's files then added and, where one is new, a program of every file
+ * the project holds, in the order it read them, made over the first, as its next read makes it.
+ */
+function stockProgramOf(named: readonly string[], ts: Ts): tsm.Program {
   const [primary, ...rest] = sortedOf(named)
   if (primary === undefined) throw new EessViewError('a workspace of no tsconfig')
-  if (member(common(), 'ts') !== loadedTsMorph().ts)
-    throw new EessViewError("the `@ts-morph/common` ts-morph loads is not ts-morph's TypeScript")
-  const fileSystem = fileSystemOf()
-  const read = (tsconfig: string): { resolver: unknown; options: tsm.CompilerOptions } => {
-    const resolver = commonNew(
-      'TsConfigResolver',
-      fileSystem,
-      callMethod(fileSystem, 'getStandardizedAbsolutePath', tsconfig),
-      'utf-8',
-    )
-    return { resolver, options: optionsRead(resolver, tsconfig) }
-  }
-  const first = read(primary)
-  const container = commonNew('CompilerOptionsContainer')
-  callMethod(container, 'set', first.options)
-  const settings = (): tsm.CompilerOptions => {
-    const options = callMethod(container, 'get')
-    if (!isCompilerOptions(options))
-      throw new EessViewError(`the compiler options of ${primary} are not an object`)
-    return options
-  }
-  const encoding = String(callMethod(container, 'getEncoding'))
-  const registry = commonNew('DocumentRegistry', fileSystem)
-  const strings = member(common(), 'StringUtils')
-  const dirOf = (p: string): string =>
-    String(callMethod(member(common(), 'FileUtils'), 'getDirPath', p))
+  const first = tsconfigOf(ts, primary)
+  const options = first.options
+  const encoding = encodingOf(options)
   // ts-morph's `CompilerFactory`: each file read once, by its standardized path, held in the order read.
   const files = new Map<string, tsm.SourceFile>()
   const dirs = new Set<string>()
   const addOrGet = (path: string): tsm.SourceFile | undefined => {
     const kept = files.get(path)
     if (kept !== undefined) return kept
-    const raw = callMethod(fileSystem, 'readFileIfExistsSync', path, encoding)
-    if (typeof raw !== 'string') return undefined
-    const text =
-      callMethod(strings, 'hasBom', raw) === true
-        ? String(callMethod(strings, 'stripBom', raw))
-        : raw
-    const sf = callMethod(
-      registry,
-      'createOrUpdateSourceFile',
+    const raw = textOf(path, encoding)
+    if (raw === undefined) return undefined
+    const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw
+    const sf = ts.createLanguageServiceSourceFile(
       path,
-      settings(),
-      loadedTsMorph().ts.ScriptSnapshot.fromString(text),
-      undefined,
+      ts.ScriptSnapshot.fromString(text),
+      options.target ?? ts.ScriptTarget.Latest,
+      '0',
+      true,
     )
-    if (!isSourceFile(sf))
-      throw new EessViewError(`ts-morph's document registry made no source file of ${path}`)
     files.set(sf.fileName, sf)
-    dirs.add(dirOf(sf.fileName))
+    dirs.add(dirname(sf.fileName))
     return sf
   }
-  const sourceFileContainer = {
-    addOrGetSourceFileFromFilePath: (p: string): Promise<tsm.SourceFile | undefined> =>
-      Promise.resolve(addOrGet(p)),
-    addOrGetSourceFileFromFilePathSync: (p: string): tsm.SourceFile | undefined => addOrGet(p),
-    containsDirectoryAtPath: (d: string): boolean => dirs.has(d),
-    containsSourceFileAtPath: (p: string): boolean => files.has(p),
-    getSourceFileFromCacheFromFilePath: (p: string): tsm.SourceFile | undefined => files.get(p),
-    getSourceFilePaths: (): Iterable<string> => files.keys(),
-    getSourceFileVersion: (sf: tsm.SourceFile): unknown =>
-      callMethod(registry, 'getSourceFileVersion', sf),
-    getChildDirectoriesOfDirectory: (): string[] => [],
-  }
-  const hosts = commonCall('createHosts', {
-    transactionalFileSystem: fileSystem,
-    sourceFileContainer,
-    compilerOptions: container,
+  const host: tsm.CompilerHost = {
+    getSourceFile: (fileName) => addOrGet(standardized(fileName)),
+    getDefaultLibFileName: (o) => standardized(ts.getDefaultLibFilePath(o)),
+    writeFile: (fileName) => {
+      throw new EessViewError(`the checker's program does not write files (${fileName})`)
+    },
+    getCurrentDirectory: () => standardized(process.cwd()),
+    getDirectories: (p) => entriesOf(standardized(p)).directories,
+    fileExists: (p) => files.has(standardized(p)) || isFile(standardized(p)),
+    readFile: (p) => files.get(standardized(p))?.text ?? textOf(standardized(p), encoding),
+    getCanonicalFileName: standardized,
+    useCaseSensitiveFileNames: () => true,
     getNewLine: () => '\n',
-    getProjectVersion: () => '0',
-    resolutionHost: {},
-    libFolderPath: undefined,
-    skipLoadingLibFiles: undefined,
-  })
-  const host = member(hosts, 'compilerHost')
-  if (!isCompilerHost(host))
-    throw new EessViewError("ts-morph's `createHosts` made no compiler host")
-  const errors = list(callMethod(first.resolver, 'getErrors')).filter(isDiagnostic)
-  for (const p of pathsOf(first.resolver, first.options)) addOrGet(p)
-  const program = loadedTsMorph().ts.createProgram(
-    [...files.keys()],
-    settings(),
-    host,
-    undefined,
-    errors,
-  )
-  const held = files.size
-  for (const more of rest) {
-    const next = read(more)
-    for (const p of pathsOf(next.resolver, next.options)) addOrGet(p)
+    directoryExists: (d) => dirs.has(standardized(d)) || isFolder(standardized(d)),
+    realpath: (p) => realOf(standardized(p)),
   }
+  for (const p of first.paths) addOrGet(p)
+  const program = ts.createProgram([...files.keys()], options, host, undefined, first.errors)
+  const held = files.size
+  for (const more of rest) for (const p of tsconfigOf(ts, more).paths) addOrGet(p)
   // A file new to the project resets its program: its next read makes one of every file it holds.
   return files.size > held
-    ? loadedTsMorph().ts.createProgram([...files.keys()], settings(), host, program, errors)
+    ? ts.createProgram([...files.keys()], options, host, program, first.errors)
     : program
-}
-
-/** A `TsConfigResolver`'s compiler options; a tsconfig it cannot read is refused by name. */
-function optionsRead(resolver: unknown, tsconfig: string): tsm.CompilerOptions {
-  let options: unknown
-  try {
-    options = callMethod(resolver, 'getCompilerOptions')
-  } catch (error) {
-    throw new EessViewError(
-      `TypeScript could not read ${tsconfig}: ${error instanceof Error ? error.message : String(error)}`,
-    )
-  }
-  if (!isCompilerOptions(options))
-    throw new EessViewError(`TypeScript read no compiler options from ${tsconfig}`)
-  return options
-}
-
-/** A `TsConfigResolver`'s files of the tsconfig, in its order. */
-function pathsOf(resolver: unknown, options: tsm.CompilerOptions): string[] {
-  return list(member(callMethod(resolver, 'getPaths', options), 'filePaths')).filter(
-    (p): p is string => typeof p === 'string',
-  )
 }
 
 /**
@@ -648,7 +765,7 @@ const optionsByTsconfig = new Map<string, tsm.CompilerOptions>()
  * (`TsConfigResolver`, finding 5572), once per tsconfig, without a program or a ts-morph project;
  * each call a copy, as ts-morph's is.
  */
-export function compilerOptionsOf(tsconfigs: readonly string[]): tsm.CompilerOptions {
+function compilerOptionsOf(tsconfigs: readonly string[]): tsm.CompilerOptions {
   const [primary] = sortedOf(tsconfigs)
   if (primary === undefined)
     throw new EessViewError('the compiler options of a workspace of no tsconfig')
@@ -663,19 +780,28 @@ export function compilerOptionsOf(tsconfigs: readonly string[]): tsm.CompilerOpt
   const key = `${primary}\0${text}`
   let options = optionsByTsconfig.get(key)
   if (options === undefined) {
-    const fileSystem = fileSystemOf()
-    options = optionsRead(
-      commonNew(
-        'TsConfigResolver',
-        fileSystem,
-        callMethod(fileSystem, 'getStandardizedAbsolutePath', primary),
-        'utf-8',
-      ),
-      primary,
-    )
+    options = tsconfigOf(readable(() => typescriptFor(primary)).ts, primary).options
     optionsByTsconfig.set(key, options)
   }
   return { ...options }
+}
+
+/**
+ * {@link compilerOptionsOf} as a caller reads it (`project()`'s and a view's `getCompilerOptions()`):
+ * each option TypeScript numbers in the numbering of the adopter's ts-morph (bug 0734), as 1.0.2
+ * answered them.
+ */
+export function compilerOptionsAnswered(tsconfigs: readonly string[]): tsm.CompilerOptions {
+  const [primary] = sortedOf(tsconfigs)
+  const options = compilerOptionsOf(tsconfigs)
+  if (primary === undefined) return options
+  return optionsOut(
+    { ts: readable(() => typescriptFor(primary)).ts, anchor: primary },
+    options,
+    (why) => {
+      throw new EessViewError(`getCompilerOptions(): ${why}`)
+    },
+  )
 }
 
 /** The innermost node of `sf` with this span (`getStart()` to its end) that `wanted` holds for (the last the walk reaches). */
@@ -725,25 +851,6 @@ function isProgram(v: unknown): v is tsm.Program {
   )
 }
 
-/** Whether `v` is a compiler host (`createHosts`' `compilerHost`). */
-function isCompilerHost(v: unknown): v is tsm.CompilerHost {
-  return (
-    typeof member(v, 'getSourceFile') === 'function' &&
-    typeof member(v, 'getDefaultLibFileName') === 'function' &&
-    typeof member(v, 'fileExists') === 'function'
-  )
-}
-
-/** Whether `v` is a set of compiler options (an object of them, as TypeScript reads a tsconfig). */
-function isCompilerOptions(v: unknown): v is tsm.CompilerOptions {
-  return isRecord(v)
-}
-
-/** Whether `v` is a compiler diagnostic (a tsconfig's, as `TsConfigResolver.getErrors()` gives them). */
-function isDiagnostic(v: unknown): v is tsm.Diagnostic {
-  return isRecord(v) && typeof v['category'] === 'number' && 'messageText' in v
-}
-
 /**
  * ts-morph's `Type`, over the checker's: what eess-ts's type matchers and the census read. One class
  * per part of ts-morph's surface (its structure, its members, its kind), each on the one before:
@@ -762,22 +869,30 @@ class TypeCore {
   protected flag(f: number): boolean {
     return has(this._t.flags, f)
   }
-  /** Whether the type has the object flag `f`. */
+  /** Whether the type has the object flag `f` (the checker's own number). */
   protected objectFlag(f: number): boolean {
-    return has(this.getObjectFlags(), f)
+    return has(this.ownObjectFlags(), f)
   }
-  /** ts-morph's `Type.getText()`, as the native view answers it. */
+  /** ts-morph's `Type.getText()`, as the native view answers it; the format flags are the adopter's numbers. */
   getText(enclosingNode?: NodeView, typeFormatFlags?: number): string {
     const enclosing =
       enclosingNode === undefined ? undefined : this._c.nodeOf(enclosingNode, 'getText')
-    return this._c.text(this._t, enclosing, typeFormatFlags)
+    const format =
+      typeFormatFlags === undefined
+        ? undefined
+        : numberedIn(this._c, 'TypeFormatFlags', typeFormatFlags, 'getText')
+    return this._c.text(this._t, enclosing, format)
   }
-  /** ts-morph's `Type.getFlags()`, as the native view answers it. */
+  /** ts-morph's `Type.getFlags()`, in the numbering of the adopter's ts-morph (bug 0734). */
   getFlags(): number {
-    return this._t.flags
+    return numberedOut(this._c, 'TypeFlags', this._t.flags, 'getFlags')
   }
-  /** ts-morph's `Type.getObjectFlags()`, as the native view answers it. */
+  /** ts-morph's `Type.getObjectFlags()`, in the numbering of the adopter's ts-morph (bug 0734). */
   getObjectFlags(): number {
+    return numberedOut(this._c, 'ObjectFlags', this.ownObjectFlags(), 'getObjectFlags')
+  }
+  /** The type's object flags in the checker's own numbering, as its own reads test them. */
+  protected ownObjectFlags(): number {
     return this.flag(this._c.ts.TypeFlags.Object) ? objectFlagsOf(this._t) : 0
   }
   /** ts-morph's `Type.isUnion()`, as the native view answers it. */
@@ -1007,13 +1122,13 @@ export class SymbolView {
   getEscapedName(): string {
     return String(this._s.getEscapedName())
   }
-  /** ts-morph's `Symbol.getFlags()`, as the native view answers it. */
+  /** ts-morph's `Symbol.getFlags()`, in the numbering of the adopter's ts-morph (bug 0734). */
   getFlags(): number {
-    return this._s.getFlags()
+    return numberedOut(this._c, 'SymbolFlags', this._s.getFlags(), 'getFlags')
   }
-  /** ts-morph's `Symbol.hasFlags()`, as the native view answers it. */
+  /** ts-morph's `Symbol.hasFlags()`; `flags` in the numbering of the adopter's ts-morph (bug 0734). */
   hasFlags(flags: number): boolean {
-    return has(this._s.flags, flags)
+    return has(this._s.flags, numberedIn(this._c, 'SymbolFlags', flags, 'hasFlags'))
   }
   /** ts-morph's `Symbol.isAlias()`, as the native view answers it. */
   isAlias(): boolean {
@@ -1046,5 +1161,6 @@ registerCheckers({
   build: (tsconfig, views, ownProgram) => Checker.build(tsconfig, views, ownProgram),
   workspace: (tsconfigs, views, ownProgram) => Checker.workspace(tsconfigs, views, ownProgram),
   held: (name, views, project) => Checker.held(name, views, project),
-  options: (tsconfigs) => compilerOptionsOf(tsconfigs),
+  options: (tsconfigs) => compilerOptionsAnswered(tsconfigs),
+  programOptions: (c) => optionsAnswered(c, c.program.getCompilerOptions()),
 })

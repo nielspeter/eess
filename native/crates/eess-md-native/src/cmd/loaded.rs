@@ -48,6 +48,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, LazyLock, Mutex, MutexGuard, PoisonError};
 
+use eess_kernel::bounded::BoundedMap;
 use rayon::prelude::*;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -411,11 +412,16 @@ fn request_texts(request: &Value) -> Result<Option<HashMap<String, String>>, Str
 }
 
 /// The parses a link keeps of the texts its requests read, by the text's hash (bug 0701): each is
-/// read, or kept where none of its text is kept yet; none is removed or replaced but by
-/// [`KeptParses::trim`], which lends the map to [`eess_kernel::bounded::Arrivals::trim_grown`]. So
-/// the map only grows between trims, which that trim's skip relies on, by construction.
-#[derive(Default)]
-pub struct KeptParses(HashMap<String, Parsed>);
+/// read, or kept where none of its text is kept yet; none is replaced, and none removed but by
+/// [`KeptParses::trim`]. The kernel's [`BoundedMap`] holds that by its type (bug 0718), and its
+/// trim skips the walk that would remove nothing.
+pub struct KeptParses(BoundedMap<Parsed>);
+
+impl Default for KeptParses {
+    fn default() -> Self {
+        KeptParses(BoundedMap::new(|p| p.doc.text.len()))
+    }
+}
 
 impl KeptParses {
     pub fn new() -> KeptParses {
@@ -430,7 +436,7 @@ impl KeptParses {
     /// The parse kept of the text whose hash is `hash`, `parse` kept first where none is: a kept
     /// parse is never replaced.
     pub fn keep(&mut self, hash: String, parse: impl FnOnce() -> Parsed) -> &Parsed {
-        self.0.entry(hash).or_insert_with(parse)
+        self.0.keep(hash, parse)
     }
 
     /// How many parses are kept.
@@ -443,10 +449,14 @@ impl KeptParses {
     }
 
     /// The kept parses trimmed to `bytes` of text, the earliest-read going first, as
-    /// [`eess_kernel::bounded::Arrivals::trim_grown`] trims: the one way a kept parse leaves.
-    /// Answers how many it removed.
-    pub fn trim(&mut self, arrivals: &mut eess_kernel::bounded::Arrivals, bytes: usize) -> usize {
-        arrivals.trim_grown(&mut self.0, bytes, |p| p.doc.text.len())
+    /// [`BoundedMap::trim`] trims: the one way a kept parse leaves. Answers how many it removed.
+    pub fn trim(&mut self, bytes: usize) -> usize {
+        self.0.trim(bytes)
+    }
+
+    /// How many times [`KeptParses::trim`] has walked the kept parses (bug 0699).
+    pub fn walks(&self) -> usize {
+        self.0.walks()
     }
 }
 

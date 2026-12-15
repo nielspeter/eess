@@ -7,7 +7,13 @@ import type {
   Node,
   SetAccessorDeclaration,
 } from 'ts-morph'
-import { loadedTsMorph } from '../ts-morph-lazy.js'
+import {
+  isArrowFunction,
+  isFunctionExpression,
+  isGetAccessorDeclaration,
+  isMethodDeclaration,
+  isSetAccessorDeclaration,
+} from '../node-kinds.js'
 import { nativeCalled, nativeDecline, nativePassed } from '@nielspeter/eess/internal'
 import type { ArchFunction } from '../models/arch-function.js'
 import { fromCallableNode } from '../models/arch-function.js'
@@ -70,11 +76,11 @@ function callableOf(
   | GetAccessorDeclaration
   | SetAccessorDeclaration {
   if (
-    loadedTsMorph().Node.isArrowFunction(node) ||
-    loadedTsMorph().Node.isFunctionExpression(node) ||
-    loadedTsMorph().Node.isMethodDeclaration(node) ||
-    loadedTsMorph().Node.isGetAccessorDeclaration(node) ||
-    loadedTsMorph().Node.isSetAccessorDeclaration(node)
+    isArrowFunction(node) ||
+    isFunctionExpression(node) ||
+    isMethodDeclaration(node) ||
+    isGetAccessorDeclaration(node) ||
+    isSetAccessorDeclaration(node)
   )
     return node
   return nativeDecline(

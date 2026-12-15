@@ -33,7 +33,7 @@ fn answer(s: &Scratch, file: &str) -> Result<Exported, String> {
         p.is_file().then(|| p.to_string_lossy().into_owned())
     };
     let mut cache = Cache::new();
-    Reader::new(&resolve, &mut cache, Vec::new()).exported_declarations(&s.path(file))
+    Reader::new(&resolve, &|_| None, &mut cache, Vec::new()).exported_declarations(&s.path(file))
 }
 
 #[test]
@@ -90,11 +90,11 @@ fn a_file_read_again_with_another_text_is_read_again() {
             .filter(|p| !p.is_empty())
     };
     let mut cache = Cache::new();
-    let first = Reader::new(&resolve, &mut cache, Vec::new())
+    let first = Reader::new(&resolve, &|_| None, &mut cache, Vec::new())
         .exported_declarations(&s.path("a.ts"))
         .unwrap();
     std::fs::write(s.0.join("a.ts"), "export const b = 1\n").unwrap();
-    let second = Reader::new(&resolve, &mut cache, Vec::new())
+    let second = Reader::new(&resolve, &|_| None, &mut cache, Vec::new())
         .exported_declarations(&s.path("a.ts"))
         .unwrap();
     assert_eq!(first[0].0, "a");
@@ -120,11 +120,11 @@ fn an_augmentation_of_a_module_the_answer_does_not_read_declines_nothing() {
         p.is_file().then(|| p.to_string_lossy().into_owned())
     };
     let mut cache = Cache::new();
-    let found = Reader::new(&resolve, &mut cache, vec![s.path("b.ts")])
+    let found = Reader::new(&resolve, &|_| None, &mut cache, vec![s.path("b.ts")])
         .exported_declarations(&s.path("a.ts"))
         .unwrap();
     assert_eq!(found.len(), 1);
-    let why = Reader::new(&resolve, &mut cache, vec![s.path("b.ts")])
+    let why = Reader::new(&resolve, &|_| None, &mut cache, vec![s.path("b.ts")])
         .exported_declarations(&s.path("c.ts"))
         .unwrap_err();
     assert!(why.contains("is augmented by"), "{why}");

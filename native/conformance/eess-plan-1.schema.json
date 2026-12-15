@@ -68,15 +68,16 @@
               "properties": { "outside": { "$ref": "#/$defs/eess-ts-outside" }, "inertEmit": { "description": "`inertEmitEnabled()` of an inconsistent-siblings detector whose subclass, written outside eess-ts, overrides it: its answer, asked by the host (finding 4674). Absent: eess-ts's own, which does not emit the inert finding.", "type": "boolean" } }
             },
             "where": { "type": ["object", "array", "null"] },
-            "subjects": { "description": "A selection's elements, its conditions not run, answered as `builder.subjects()` gives them (finding 4378 for `functions()` and `within(…).functions()`; `modules()`, `classes()`, `types()`, `calls()` and `jsxElements()` as `select` hands them): `{\"judged\": true, \"subjects\": [<eess-ts-selected-element>…], \"files\": [<eess-ts-file-view>…]}`, the files those lie in that this handle's host has not been sent.", "type": "boolean" },
+            "subjects": { "description": "A selection's elements, its conditions not run, answered as `builder.subjects()` gives them (finding 4378 for `functions()` and `within(…).functions()`; `modules()`, `classes()`, `types()`, `calls()` and `jsxElements()` as `select` hands them): `{\"judged\": true, \"subjects\": [<eess-ts-selected-element>…], \"files\": [<eess-ts-file-view>…], \"project\", \"content\": <eess-ts-read-content>}`, the files those lie in that this handle's host has not been sent, after `\"forget\": true` where the host is to forget the views it holds first (`eess-ts-forget`).", "type": "boolean" },
             "zeroSubjectsAdvice": { "description": "`zeroSubjectsAdvice()` of an eess-ts builder (finding 4675): `{\"judged\": true, \"zeroSubjectsAdvice\": <text>}`, as the check gate words a rule that examined nothing, its count of loaded files the engine's.", "type": "boolean" },
-            "fileView": { "description": "The native view of the file at this path, read from the disk, for a host whose type checker names a node in a file it holds no view of (finding 4674): `{\"judged\": true, \"files\": [<eess-ts-file-view>]}`; the rule's `plan` is not read.", "type": "string" },
-            "fileViews": { "description": "The native views of the files at these paths, read from the disk and built side by side, for a host whose type checker names several files it holds no views of, inside a call back on a handle of its own (finding 5152): `{\"judged\": true, \"files\": [<eess-ts-file-view>…]}`, those that can be read and built, in their order; the rule's `plan` is not read.", "type": "array", "items": { "type": "string" } },
-            "exportedDeclarations": { "description": "ts-morph's `SourceFile.getExportedDeclarations()` of `file` (from the request's `cwd`) in the project a call back names, answered with no TypeScript program (finding 5160): `{\"judged\": true, \"exports\": [[name, [[path, kind, start, end]…]]…]}`, each name in ts-morph's order, each declaration's span in UTF-16 code units; what the engine does not read is `{\"judged\": true, \"refused\": <why>}`, for the view to refuse by that reason; the rule's `plan` is not read.", "type": "object", "properties": { "file": { "type": "string" }, "project": { "$ref": "#/$defs/eess-ts-host-project" } }, "required": ["file", "project"] },
-            "projectFiles": { "description": "ts-morph's `Project.getSourceFiles()` of the project a call back names, as the engine reads it (finding 5160): `{\"judged\": true, \"paths\": [path…]}` in its order, or `{\"judged\": true, \"refused\": <why>}`; the rule's `plan` is not read.", "$ref": "#/$defs/eess-ts-host-project" },
+            "fileView": { "description": "The native view of the file at this path, read from the disk, for a host whose type checker names a node in a file it holds no view of (finding 4674): `{\"judged\": true, \"files\": [<eess-ts-file-view>], \"content\": <eess-ts-read-content>}`; with `project`, a file the project's read holds is that read's text; the rule's `plan` is not read.", "type": "string" },
+            "fileViews": { "description": "The native views of the files at these paths, read from the disk and built side by side, for a host whose type checker names several files it holds no views of, inside a call back on a handle of its own (finding 5152): `{\"judged\": true, \"files\": [<eess-ts-file-view>…], \"content\": <eess-ts-read-content>}`, those that can be read and built, in their order; with `project`, a file the project's read holds is that read's text (spike 0726), and a project the engine cannot read is `{\"judged\": true, \"refused\": <why>, \"files\": []}`; the rule's `plan` is not read.", "type": "array", "items": { "type": "string" } },
+            "project": { "description": "With `fileView` or `fileViews`: the project of the call the views are asked for (spike 0726). A file its read holds is answered as that read holds it, not as the disk holds it now, and the answer names the read's `content`; any other file is read from the disk. The read is the one the engine keeps for the project, checked against the disk once a request (bug 0720).", "$ref": "#/$defs/eess-ts-host-project" },
+            "exportedDeclarations": { "description": "ts-morph's `SourceFile.getExportedDeclarations()` of `file` (from the request's `cwd`) in the project a call back names, answered with no TypeScript program (finding 5160): `{\"judged\": true, \"exports\": [[name, [[path, kind, start, end]…]]…], \"content\": <eess-ts-read-content>}`, each name in ts-morph's order, each declaration's span in UTF-16 code units, a file the read holds read as it holds it (bug 0727); what the engine does not read is `{\"judged\": true, \"refused\": <why>}`, for the view to refuse by that reason; the rule's `plan` is not read.", "type": "object", "properties": { "file": { "type": "string" }, "project": { "$ref": "#/$defs/eess-ts-host-project" } }, "required": ["file", "project"] },
+            "projectFiles": { "description": "ts-morph's `Project.getSourceFiles()` of the project a call back names, as the engine reads it (finding 5160): `{\"judged\": true, \"paths\": [path…], \"read\": n, \"content\": <eess-ts-read-content>}` in its order, `read` the number of the engine's read of the disk the list came from, never reset in the process (0 for a project built by hand): two answers of one number come from one read (bug 0705; eess-ts's tests read it to tell a kept list from a read again, and no host reads it yet), or `{\"judged\": true, \"refused\": <why>}`; the rule's `plan` is not read.", "$ref": "#/$defs/eess-ts-host-project" },
             "facts": { "description": "What an eess-ts builder says of itself, read off its plan (finding 5203): `{\"judged\": true, \"facts\": {<method>: {\"value\"} | {\"refused\": <why>}}}` for `describeRule`, `globs`, `assertsSomething`, `assertionAdvice`, `assertsCardinality` and `declaresEmpty`; the rule is not judged.", "type": "array", "items": { "enum": ["describeRule", "globs", "assertsSomething", "assertionAdvice", "assertsCardinality", "declaresEmpty"] } },
             "inertAdvice": { "description": "An inconsistent-siblings detector's `inertAdvice()` (finding 4675): `{\"judged\": true, \"inertAdvice\": <text>}`, the same derivation its inert finding is made from, `\"\"` when the rule is not inert.", "type": "boolean" },
-            "select": { "description": "A `calls()`, `modules()`, `classes()`, `types()` or `jsxElements()` builder's `select({ label, identify })` (finding 4641; a module is its file's root node `0`): `{\"judged\": true, \"select\": {\"elements\": [<eess-ts-selected-element>…], \"sourceEmpty\": <boolean>}, \"files\": [<eess-ts-file-view>…]}`, each element a call's node, the files those lie in that this handle's host has not been sent; the host makes the `Selection` with its own `label` and `identify`.", "type": "boolean" },
+            "select": { "description": "A `calls()`, `modules()`, `classes()`, `types()` or `jsxElements()` builder's `select({ label, identify })` (finding 4641; a module is its file's root node `0`): `{\"judged\": true, \"select\": {\"elements\": [<eess-ts-selected-element>…], \"sourceEmpty\": <boolean>}, \"files\": [<eess-ts-file-view>…], \"project\", \"content\": <eess-ts-read-content>}`, each element a call's node, the files those lie in that this handle's host has not been sent, after `\"forget\": true` where the host is to forget the views it holds first (`eess-ts-forget`); the host makes the `Selection` with its own `label` and `identify`.", "type": "boolean" },
             "ownNodes": { "description": "The rule's project is one the caller built by hand and the host holds its ts-morph project: a module its call back hands a hand-written condition or predicate is handed as the caller's own source file of its path (`eess-ts-host-element`'s `own`, finding 5690), any other element by its span as the caller's own node (`eess-ts-spanned-element`'s `own`, finding 5695), and no view of its file is written.", "const": true },
             "collect": { "type": "boolean" },
             "terminal": { "enum": ["violations", "check", "warn"] },
@@ -1291,6 +1292,8 @@
           "properties": {
             "call": { "const": "evaluate" },
             "project": { "$ref": "#/$defs/eess-ts-host-project" },
+            "content": { "$ref": "#/$defs/eess-ts-read-content" },
+            "forget": { "$ref": "#/$defs/eess-ts-forget" },
             "pairs": {
               "description": "A crossLayer pair condition (`satisfyPairCondition`, or one written whole): each pair `[left, right, leftLayer, rightLayer]`, `left` and `right` by their index in `elements` (each file of the layers once); `evaluate(pairs, context)` with `context.layers` from `layers`.",
               "type": "array",
@@ -1334,7 +1337,9 @@
             "read": { "description": "A `test`: how the context that reads the answer asks the predicate (findings 5712, 5713): `two`, `test()`'s truthiness; `three`, `membership`'s `judge` (`undecided`, then `test`) and its spread of a value that is not a boolean, answered as the causes it makes (none: `[]`); `not`, `not()`'s input.", "enum": ["two", "three", "not"] },
             "unbuilt": { "description": "The files of modules handed as the caller's own (`own`, `viewless`) whose views the host asked for and the engine does not build (finding 5690).", "type": "array", "items": { "type": "string" } },
             "files": { "type": "array", "items": { "$ref": "#/$defs/eess-ts-file-view" } },
-            "project": { "$ref": "#/$defs/eess-ts-host-project" }
+            "project": { "$ref": "#/$defs/eess-ts-host-project" },
+            "content": { "$ref": "#/$defs/eess-ts-read-content" },
+            "forget": { "$ref": "#/$defs/eess-ts-forget" }
           }
         },
         {
@@ -1359,7 +1364,9 @@
                 }
               }
             },
-            "project": { "$ref": "#/$defs/eess-ts-host-project" }
+            "project": { "$ref": "#/$defs/eess-ts-host-project" },
+            "content": { "$ref": "#/$defs/eess-ts-read-content" },
+            "forget": { "$ref": "#/$defs/eess-ts-forget" }
           }
         },
         {
@@ -1382,10 +1389,20 @@
             },
             "elements": { "type": "array", "items": { "$ref": "#/$defs/eess-ts-selected-element" } },
             "files": { "type": "array", "items": { "$ref": "#/$defs/eess-ts-file-view" } },
-            "project": { "$ref": "#/$defs/eess-ts-host-project" }
+            "project": { "$ref": "#/$defs/eess-ts-host-project" },
+            "content": { "$ref": "#/$defs/eess-ts-read-content" },
+            "forget": { "$ref": "#/$defs/eess-ts-forget" }
           }
         }
       ]
+    },
+    "eess-ts-read-content": {
+      "description": "The engine's read of a project's disk an answer or a call is of, named by its content (spike 0726): a hash of the read's files' paths in order, each file's text and each tsconfig's compiler options, `extends` folded in (16 hex digits). Two reads of the same paths, texts and options have the same content, however many reads apart; `null` for a project built by hand, or none. A host holds a view of a project's file as of the read it came from, and hands out none of another: inside a call back, an answer about the call's project of another content is refused (`the project changed while the rule ran`). An eess-ts library before it names none, and a host that ignores it reads as before.",
+      "type": ["string", "null"]
+    },
+    "eess-ts-forget": {
+      "description": "The host is to forget every view it holds before those this call or answer hands it (spike 0726): set first where the project the engine judges holds another text of a file it sent this host a view of, once; the engine then sends again every view it hands after. Absent: the views held are kept.",
+      "const": true
     },
     "eess-ts-host-project": {
       "description": "The project of the rule an `eess-ts-host-call` is made for (decision 4344, finding 4415): `tsconfig`, the absolute path of `project(…)`'s tsconfig; `tsconfigs`, a `workspace([…])`'s; `null`, a rule that reads none. A function that reads a type (`getType()`, `getSymbol()`, `getBaseClass()`, `getReturnType()`) is answered by the TypeScript checker the host builds for that tsconfig on the first such read of a handle, kept with the handle's views.",

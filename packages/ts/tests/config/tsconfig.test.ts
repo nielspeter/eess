@@ -2,7 +2,8 @@ import { describe, it, expect, afterEach } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { Project, ScriptTarget, ModuleKind, ModuleResolutionKind, ts } from 'ts-morph'
+import { Project, ScriptTarget, ModuleKind, ModuleResolutionKind } from 'ts-morph'
+import ts from 'typescript'
 import type { CompilerOptions } from 'ts-morph'
 import type { ArchProject } from '../../src/core/project.js'
 import { tsconfig } from '../../src/tsconfig/index.js'
@@ -122,7 +123,8 @@ describe('tsconfig().requires — strict-family resolution', () => {
 
   it('STRICT_FAMILY tracks the tsc strict family (guard against TS drift)', () => {
     // Count is a tripwire against accidental edits; the version pin is what
-    // actually forces a re-check when a TS release could add a strict flag.
+    // actually forces a re-check when a TS release could add a strict flag. The TypeScript pinned is
+    // eess-ts's own dependency (bug 0733), not the one ts-morph carries, which CI also runs as 28.
     expect(STRICT_FAMILY_SIZE).toBe(9)
     expect(ts.version).toMatch(/^5\.9\./)
   })

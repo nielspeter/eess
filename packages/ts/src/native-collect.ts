@@ -79,7 +79,7 @@ import { basename, dirname, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import type { ts } from 'ts-morph'
-import { loadedTsMorph } from './ts-morph-lazy.js'
+import { tsMorphAnchorOf, tsMorphKinds } from './native-typescript.js'
 import { typeReads } from './native-types.js'
 import { thrownOf, wellFormed } from './native-call.js'
 import {
@@ -869,9 +869,13 @@ function nodesOfKind(sf: object, name: string): KindWalk | undefined {
  */
 function compilerNodesOfKind(sf: object, name: string, by: 'start' | 'pos'): KindWalk | undefined {
   const root: unknown = member(sf, 'compilerNode')
-  const kind: unknown = Reflect.get(loadedTsMorph().ts.SyntaxKind, name)
+  const kinds = tsMorphKinds(tsMorphAnchorOf(sf))
+  const kind = kinds[name]
   if (typeof kind !== 'number') return undefined
-  if (!isCompilerSourceFile(root) || typeof member(sf, '_getNodeFromCompilerNode') !== 'function')
+  if (
+    !isCompilerSourceFile(root, kinds) ||
+    typeof member(sf, '_getNodeFromCompilerNode') !== 'function'
+  )
     return descendantsOfKind(sf, kind, by)
   const spans = new Map<string, ts.Node>()
   const docs = !IN_NO_JSDOC.has(name)
@@ -884,9 +888,9 @@ function compilerNodesOfKind(sf: object, name: string, by: 'start' | 'pos'): Kin
       const held: unknown = Reflect.get(k, 'jsDoc')
       if (Array.isArray(held)) for (const d of held) if (isCompilerNode(d)) visit(d)
     }
-    loadedTsMorph().ts.forEachChild(k, visit)
+    childrenOf(k, visit)
   }
-  loadedTsMorph().ts.forEachChild(root, visit)
+  childrenOf(root, visit)
   return (at) => {
     const k = spans.get(at)
     const node: unknown =
@@ -1700,6 +1704,7 @@ function subjectsNatively(builder: object): unknown[] {
   // The project a node's `getProject()` names: the one the engine read the selection from, named
   // before its views are held, so each is shared with that project's checker alone (finding 6022).
   views.project = held === undefined ? projectDataOf(line['project']) : { held }
+  heldAsOf(views, line)
   // The plan's project built by hand in hand while its elements are found (finding 6028).
   const elements = withHeld(handsOf(heldRefs(plan)), () => {
     for (const data of filesOf(line['files'])) views.add(data)
@@ -1915,14 +1920,15 @@ function ownSpanned(sf: object, e: Handed, at: Spanned | null): unknown {
  */
 function ownNodeAt(sf: object, at: Spanned): object | undefined {
   const root: unknown = member(sf, 'compilerNode')
-  if (!isCompilerSourceFile(root) || typeof member(sf, '_getNodeFromCompilerNode') !== 'function')
+  if (
+    !isCompilerSourceFile(root, tsMorphKinds(tsMorphAnchorOf(sf))) ||
+    typeof member(sf, '_getNodeFromCompilerNode') !== 'function'
+  )
     return spannedNodeIn(sf, at)
   let found: object | undefined
   let next: ts.Node = root
   for (;;) {
-    const child = loadedTsMorph().ts.forEachChild(next, (k) =>
-      k.pos <= at.start && at.start < k.end ? k : undefined,
-    )
+    const child = childrenOf(next, (k) => (k.pos <= at.start && at.start < k.end ? k : undefined))
     if (child === undefined) break
     next = child
     const start = next.getStart(root)
@@ -1941,13 +1947,32 @@ function ownNodeAt(sf: object, at: Spanned): object | undefined {
   return found
 }
 
-/** Whether `v` is a source file's compiler node, as this module's TypeScript numbers its kind. */
-function isCompilerSourceFile(v: unknown): v is ts.SourceFile {
+/**
+ * Whether `v` is a source file's compiler node, its kind numbered as the caller's ts-morph numbers
+ * kinds (the TypeScript it carries, which made it): one numbered otherwise is walked by its ts-morph's
+ * own methods, which name kinds as it numbers them.
+ */
+function isCompilerSourceFile(
+  v: unknown,
+  kinds: Readonly<Record<string, number | string | undefined>>,
+): v is ts.SourceFile {
   return (
-    member(v, 'kind') === loadedTsMorph().ts.SyntaxKind.SourceFile &&
+    member(v, 'kind') === kinds['SourceFile'] &&
     typeof member(v, 'getStart') === 'function' &&
+    typeof member(v, 'forEachChild') === 'function' &&
     typeof member(v, 'text') === 'string'
   )
+}
+
+/**
+ * TypeScript's `forEachChild` of a compiler node, through the node's own method: its children as the
+ * TypeScript that made it reads them, whatever TypeScript eess-ts loaded (bug 0725).
+ */
+function childrenOf<T>(node: ts.Node, visit: (child: ts.Node) => T | undefined): T | undefined {
+  // The walk stops at the first child `visit` answers for: what it answered last is that answer.
+  let found: T | undefined
+  callMethod(node, 'forEachChild', (k: ts.Node) => (found = visit(k)))
+  return found
 }
 
 /** The source file of `path` in the ts-morph project the call names; refused by name where there is none. */
@@ -2112,6 +2137,21 @@ function heldIdOf(plan: unknown): number | undefined {
   return heldIdOf(Object.values(plan))
 }
 
+/**
+ * The views of a call or a selection the engine hands with `said` are of its read (`content`, spike
+ * 0726): where it says to forget (`"forget": true`, the project it judges holds another text of a
+ * file it sent before), every view held goes first, and the checkers built beside them.
+ */
+function heldAsOf(views: Views, said: Record<string, unknown>): void {
+  if (said['forget'] === true) views.forget()
+  views.content = contentOf(said['content'])
+}
+
+/** The content of the read an engine's answer names, if it names one. */
+function contentOf(v: unknown): string | undefined {
+  return typeof v === 'string' ? v : undefined
+}
+
 /** The views each handle was sent: dropped with the handle (`clearNative()`), as the engine drops its record of them. */
 const viewsByHandle = new WeakMap<object, Views>()
 function viewsOf(handle: object): Views {
@@ -2142,6 +2182,18 @@ interface OutsideViews {
   unviewed: Map<string, object>
   listed: Map<string, object>
 }
+
+/** A project's new record of views outside any rule, of the read whose content is `content`. */
+function outsideRecord(
+  project: { tsconfig: string } | { tsconfigs: string[] },
+  content: string | undefined,
+): OutsideViews {
+  const views = asking(new Views())
+  views.project = project
+  views.outside = true
+  views.content = content
+  return { views, unviewed: new Map(), listed: new Map() }
+}
 /** How many files' views one request outside a rule asks for. */
 const OUTSIDE_BATCH = 64
 export function nativeProjectFiles(
@@ -2149,23 +2201,22 @@ export function nativeProjectFiles(
 ): object[] {
   const key =
     'tsconfig' in project ? project.tsconfig : `(workspace ${project.tsconfigs.join(', ')})`
-  let held = outsideViews.get(key)
-  if (held === undefined) {
-    const views = asking(new Views())
-    views.project = project
-    held = { views, unviewed: new Map(), listed: new Map() }
-    outsideViews.set(key, held)
-  }
-  const { views, unviewed, listed } = held
   const refuse = (why: string): never => {
     throw new EessViewError(
       `getSourceFiles() of ${'tsconfig' in project ? `project(${project.tsconfig})` : `workspace(${project.tsconfigs.join(', ')})`}: ${why}`,
     )
   }
-  const paths = views.native?.files(project, refuse) ?? refuse('the engine is not asked here')
-  // What the handle was already sent for a rule's functions is not asked again.
+  let held = outsideViews.get(key) ?? outsideRecord(project, undefined)
+  const { paths, content } =
+    held.views.native?.files(project, refuse) ?? refuse('the engine is not asked here')
+  // The record of another read is not handed out: the views, and the stand-ins a list handed, are
+  // of the read the engine answers now, or made again (bug 0722).
+  if (held.views.content !== content) held = outsideRecord(project, content)
+  outsideViews.set(key, held)
+  const { views, unviewed, listed } = held
+  // What the handle was already sent for a rule's functions, of this read, is not asked again.
   const sent = viewsOf(nativeHandle())
-  for (const path of paths) views.takeFrom(sent, path)
+  for (const path of paths) views.takeFrom(sent, path, content)
   const unviewedOf = (path: string): object => {
     let own = unviewed.get(path)
     if (own === undefined) {
@@ -2186,7 +2237,7 @@ export function nativeProjectFiles(
     // Asked in batches, so a project of thousands of files is never one answer of hundreds of
     // megabytes held as text and as objects at once.
     for (let at = 0; at < paths.length; at += OUTSIDE_BATCH)
-      views.fetchPaths(paths.slice(at, at + OUTSIDE_BATCH))
+      views.fetchPaths(paths.slice(at, at + OUTSIDE_BATCH), content, refuse)
     // Each file of the list is its `SourceFile` from now on, so a node's `getSourceFile()` hands the
     // list's object whichever of them the caller reads first.
     for (const resolve of resolvers) resolve()
@@ -2304,16 +2355,24 @@ function offDisk(
 function asking(v: Views): Views {
   // The views a checker names (a node's declaration read after `subjects()`, finding 4674; inside
   // a call back, on a handle of their own, finding 5152): asked of the engine at once.
-  v.fetch = (paths, texts) =>
-    filesOf(
-      nativeAskRead(DIALECT, "a file's view", {
-        op: 'rule',
-        id: '(view)',
-        plan: {},
-        fileViews: paths,
-        ...offDisk(paths, texts),
-      })['files'],
-    )
+  // A file the read of the call's project holds is its read's view (spike 0726).
+  v.fetch = (paths, texts) => {
+    const p = v.project
+    const answer = nativeAskRead(DIALECT, "a file's view", {
+      op: 'rule',
+      id: '(view)',
+      plan: {},
+      fileViews: paths,
+      ...(p === undefined || p === null || 'held' in p ? {} : { project: p }),
+      ...offDisk(paths, texts),
+    })
+    const refused = answer['refused']
+    return {
+      files: filesOf(answer['files']),
+      content: contentOf(answer['content']),
+      ...(typeof refused === 'string' ? { refused } : {}),
+    }
+  }
   // A file's exported declarations and a project's files, as the engine reads them (finding 5160).
   v.native = {
     exports: (path, project, refuse) => {
@@ -2330,16 +2389,19 @@ function asking(v: Views): Views {
           : refuse('the engine answered an export with no name, file or kind')
       const at = (x: unknown): number =>
         typeof x === 'number' ? x : refuse('the engine answered an export with no span')
-      return list(answer['exports']).map((e): [string, [string, string, number, number][]] => {
-        const [name, ds] = list(e)
-        return [
-          text(name),
-          list(ds).map((d): [string, string, number, number] => {
-            const [file, kind, start, end] = list(d)
-            return [text(file), text(kind), at(start), at(end)]
-          }),
-        ]
-      })
+      const exports = list(answer['exports']).map(
+        (e): [string, [string, string, number, number][]] => {
+          const [name, ds] = list(e)
+          return [
+            text(name),
+            list(ds).map((d): [string, string, number, number] => {
+              const [file, kind, start, end] = list(d)
+              return [text(file), text(kind), at(start), at(end)]
+            }),
+          ]
+        },
+      )
+      return { exports, content: contentOf(answer['content']) }
     },
     files: (project, refuse) => {
       const answer = nativeAskRead(DIALECT, "a project's files", {
@@ -2349,9 +2411,10 @@ function asking(v: Views): Views {
         projectFiles: project,
       })
       if (typeof answer['refused'] === 'string') return refuse(answer['refused'])
-      return list(answer['paths']).map((p) =>
+      const paths = list(answer['paths']).map((p) =>
         typeof p === 'string' ? p : refuse('the engine answered a file with no path'),
       )
+      return { paths, content: contentOf(answer['content']) }
     },
   }
   return v
@@ -2369,6 +2432,7 @@ function answerHost(
 ): Record<string, unknown> {
   const files = filesOf(call['files'])
   views.project = projectDataOf(call['project'])
+  heldAsOf(views, call)
   for (const data of files) views.add(data)
   views.wanted.clear()
   views.calling = true
@@ -2608,6 +2672,7 @@ function selectedNatively<T>(
   // The project a node's `getProject()` names: the one the engine read the selection from, named
   // before its views are held, so each is shared with that project's checker alone (finding 6022).
   views.project = held === undefined ? projectDataOf(line['project']) : { held }
+  heldAsOf(views, line)
   // The plan's project built by hand in hand while its elements are found (finding 6028).
   const elements = withHeld(handsOf(heldRefs(plan)), () => {
     for (const data of filesOf(line['files'])) views.add(data)

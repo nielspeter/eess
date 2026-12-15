@@ -50,7 +50,7 @@ import {
   nativeResolverFiles,
   nativeProjectFiles,
 } from './native-collect.js'
-import { compilerOptionsOf } from './native-checker.js'
+import { compilerOptionsAnswered } from './native-checker.js'
 import { projectViewTsconfigs } from './native-view.js'
 import type { SourceFile } from 'ts-morph'
 import { nativeDiagnose, nativeOrphanExclusions, nativeUniversePaths } from './native-diagnose.js'
@@ -79,7 +79,7 @@ declare module './core/native-hooks.js' {
     /** `project()`'s and `workspace()`'s `getSourceFiles()`: each file's view (`project.ts`, finding 4345). */
     projectFiles: typeof projectFiles
     /** `project()`'s and `workspace()`'s `getCompilerOptions()`, as TypeScript reads the tsconfig (finding 4345). */
-    compilerOptions: typeof compilerOptionsOf
+    compilerOptions: typeof compilerOptionsAnswered
     /** The tsconfigs a view's project stands for (`loadedTsconfigsOf`, `workspaceTsconfigsOf`). */
     viewTsconfigs: typeof projectViewTsconfigs
   }
@@ -306,7 +306,7 @@ const glue: NativeGlue = {
   orphanExclusions: nativeOrphanExclusions,
   universePaths: nativeUniversePaths,
   projectFiles,
-  compilerOptions: compilerOptionsOf,
+  compilerOptions: compilerOptionsAnswered,
   viewTsconfigs: projectViewTsconfigs,
 }
 registerNativeGlue(glue)

@@ -51,7 +51,7 @@ weight of one each, a handful of entries: checked, and not this defect.
 grows between calls: with no entry inserted since the last walk, and that walk leaving the map within
 its bound, a walk would remove nothing, so none is made; otherwise it is `trim`. `Arrivals` keeps the
 weight its last walk left (`bounded.rs:56`) and counts its walks (`walks()`, `bounded.rs:23`). The link
-trims with it (`native/crates/eess-md-native/src/cmd/serve.rs:196`): its kept parses are only inserted
+trims with it (`native/crates/eess-md-native/src/cmd/serve.rs:193`): its kept parses are only inserted
 between trims (a parse keyed by its text's hash; nothing but the trim removes one, checked), so the
 bound is kept exactly as before: an entry the last request brought in still stays, and a link over its
 bound is still walked at the next trim.

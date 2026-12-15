@@ -156,15 +156,11 @@ fn project_of(
     if let Some(read) = keeping.and_then(|k| k.hit(&key, base.as_ref())) {
         return Ok(read);
     }
-    let configs: Vec<crate::tsconfig::Config> = paths
-        .iter()
-        .map(|p| crate::tsconfig::read(p))
-        .collect::<Result<_, _>>()?;
-    if configs.is_empty() {
+    if paths.is_empty() {
         return Err("the elements name no project".to_string());
     }
     if matchers.reads_nothing() {
-        let read = crate::loading::shared_of(configs, call.workspace)?;
+        let read = crate::loading::shared_of(paths, call.workspace)?;
         return Ok(match kept.filter(|_| call.viewed) {
             Some(kept) => {
                 kept.checked = begun;
@@ -173,10 +169,10 @@ fn project_of(
             None => read,
         });
     }
-    let read = Arc::new(crate::project::load(&configs, call.workspace, matchers)?);
+    let (read, fingerprint) = crate::loading::read(&paths, call.workspace, matchers)?;
+    let read = Arc::new(read);
     if let Some(kept) = kept.filter(|_| call.viewed) {
-        let stamps = crate::loading::stamps(&read);
-        kept.keep(key, base.as_ref(), Arc::clone(&read), Some(stamps));
+        kept.keep(key, base.as_ref(), Arc::clone(&read), Some(fingerprint));
     }
     Ok(read)
 }
@@ -1111,9 +1107,9 @@ struct KeptRead {
     key: String,
     base: Option<std::sync::Weak<Project>>,
     read: Arc<Project>,
-    /// A read of the disk's files: their sizes and times when it was made, which it is used only
-    /// while they still have (finding 5646); `None` for a version of a project built by hand.
-    stamps: Option<crate::loading::Stamps>,
+    /// A read of the disk: what it depended on, which it is used only while it holds (finding 5646,
+    /// bug 0716); `None` for a version of a project built by hand.
+    fingerprint: Option<Arc<crate::disk::Fingerprint>>,
     /// [`ViewedRead::rules_begun`] when its files were last checked.
     checked: u64,
 }
@@ -1197,11 +1193,7 @@ impl ViewedRead {
         let mut read = self.reads.remove(at);
         let begun = self.rules_begun();
         if read.checked != begun {
-            if read
-                .stamps
-                .as_ref()
-                .is_some_and(|was| *was != crate::loading::stamps(&read.read))
-            {
+            if read.fingerprint.as_ref().is_some_and(|f| !f.holds()) {
                 return None;
             }
             read.checked = begun;
@@ -1261,14 +1253,14 @@ impl ViewedRead {
         kept.rules.push(KeptRule { key, begun, read });
     }
 
-    /// `read` kept as `key`, made beside `base`; `stamps`, its files' sizes and times where it is
-    /// a read of the disk.
+    /// `read` kept as `key`, made beside `base`; `fingerprint`, what it depended on where it is a
+    /// read of the disk.
     fn keep(
         &mut self,
         key: String,
         base: Option<&Arc<Project>>,
         read: Arc<Project>,
-        stamps: Option<crate::loading::Stamps>,
+        fingerprint: Option<Arc<crate::disk::Fingerprint>>,
     ) {
         self.reads.retain(|r| r.key != key);
         if self.reads.len() >= VIEWED_AT_MOST {
@@ -1279,7 +1271,7 @@ impl ViewedRead {
             key,
             base: base.map(Arc::downgrade),
             read,
-            stamps,
+            fingerprint,
             checked,
         });
     }
@@ -2006,6 +1998,8 @@ mod tests {
             viewed: false,
         };
         let none = crate::reader::Matchers::none();
+        // A read of files written less than two seconds before is never kept (bug 0716).
+        crate::disk::settle();
         let held = project_of(&call, &none, None).unwrap();
         let again = project_of(&call, &none, None).unwrap();
         assert!(Arc::ptr_eq(&held, &again), "read again while one was held");
@@ -2304,7 +2298,7 @@ mod tests {
         // the whole project again per element. The handle keeps the read made for it while the
         // rule's shared read is the one it was made beside; a new read of the rule's is read again.
         let (dir, file, tsconfig, plan, elements) = json_parse_project("5617");
-        let configs = || vec![crate::tsconfig::read(&tsconfig[0]).unwrap()];
+        let configs = || tsconfig.to_vec();
         let rule = crate::loading::shared_of(configs(), false).unwrap();
         let call = viewed_call("matches", &plan, &elements, &tsconfig);
         let mut kept = counting_its_own_rules();
@@ -2348,6 +2342,8 @@ mod tests {
         // keep their read; after a file changed, a later rule's are read again. The shared read a
         // link holds is checked the same way.
         let (dir, file, tsconfig, plan, elements) = json_parse_project("5646");
+        // Settled, so the read is kept for its own sake, never for being too new (bug 0716).
+        crate::disk::settle();
         let call = viewed_call("matches", &plan, &elements, &tsconfig);
         let mut kept = counting_its_own_rules();
         assert!(super::judge_keeping(&call, None, &mut kept).is_ok());
@@ -2368,7 +2364,9 @@ mod tests {
             "a later rule's views judged on a read of a file since changed"
         );
         // The shared read a link holds: checked when asked to, not handed out once a file changed.
-        let configs = || vec![crate::tsconfig::read(&tsconfig[0]).unwrap()];
+        let configs = || tsconfig.to_vec();
+        // The file the later rule read was written just before: settled, the read is kept.
+        crate::disk::settle();
         let held = crate::loading::shared_of(configs(), false).unwrap();
         assert!(
             crate::loading::held_read(&tsconfig, false, true)

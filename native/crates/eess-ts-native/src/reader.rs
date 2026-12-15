@@ -2629,7 +2629,13 @@ pub fn spans(path: &str) -> Vec<(u32, u32, u32, String)> {
 }
 
 pub fn read(path: &str, matchers: &Matchers) -> Facts {
-    let Ok(source) = source_text(path) else {
+    read_source(path, source_text(path), matchers)
+}
+
+/// [`read`], of the text `source` read of the file at `path` (a project's read reads it through
+/// its door, `crate::disk`): a file that cannot be read has an error and nothing else.
+pub fn read_source(path: &str, source: std::io::Result<String>, matchers: &Matchers) -> Facts {
+    let Ok(source) = source else {
         return Facts {
             file: path.to_string(),
             errors: 1,
@@ -2642,11 +2648,15 @@ pub fn read(path: &str, matchers: &Matchers) -> Facts {
 /// A source file's text as ts-morph reads it (Node's `fs.readFileSync(path, "utf-8")`): each
 /// sequence that is not UTF-8 a U+FFFD (finding 5032; never an empty file), a byte order mark kept.
 pub fn source_text(path: impl AsRef<std::path::Path>) -> std::io::Result<String> {
-    let bytes = std::fs::read(path)?;
-    Ok(match String::from_utf8(bytes) {
+    Ok(lossy(std::fs::read(path)?))
+}
+
+/// `bytes` as [`source_text`] reads a file's: each sequence that is not UTF-8 a U+FFFD.
+pub fn lossy(bytes: Vec<u8>) -> String {
+    match String::from_utf8(bytes) {
         Ok(text) => text,
         Err(e) => String::from_utf8_lossy(e.as_bytes()).into_owned(),
-    })
+    }
 }
 
 /// [`read`], of a text a host holds: a file of a project it built in its memory (`crate::held`).

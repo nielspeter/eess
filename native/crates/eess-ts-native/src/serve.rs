@@ -34,7 +34,7 @@
 //!                                            (findings 4862, 6016, 6017)
 //!   {"cwd"?, "expand": <a preset's call>}  → {"expanded": true, "builders", "built", "warnings"}
 //!                                            or {"expanded": false, "reason"}
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -52,10 +52,15 @@ pub struct Link {
     /// The projects of rules with no matcher, by working directory and project key: shared with
     /// every other link of the process that reads the same project (finding 4375).
     projects: HashMap<String, Arc<project::Project>>,
+    /// What each of them depended on: a project is handed to a later request only while it holds,
+    /// checked once a request (bug 0720).
+    holdings: HashMap<String, crate::loading::Holding<()>>,
+    /// The projects checked in this request.
+    checked: HashSet<String>,
     /// Their unused exports, once a rule asked.
     unused: HashMap<String, Unused>,
-    /// The projects a preset discovered its rules in, loaded once each.
-    discovered: HashMap<String, project::Project>,
+    /// The projects a preset discovered its rules in, each kept while its read holds.
+    discovered: HashMap<String, crate::loading::Holding<project::Project>>,
     /// The versions of the projects the host holds (finding 4745): each read once from the texts a
     /// request's `heldProjects` sent, and named after by `{"held": {"id", "version"}}`.
     held: HashMap<String, crate::held::Kept>,
@@ -67,11 +72,21 @@ pub struct Link {
     exported: crate::exported::Cache,
 }
 
-/// `{"diagnosed": true, "paths": [path…]}`: the files of `project`, in the order this engine reads
-/// them.
+/// `{"diagnosed": true, "paths": [path…], "content"}`: the files of `project`, in the order this
+/// engine reads them, and its read's content ([`project::Project::content`], `null` for none).
 fn listing(project: &project::Project) -> Value {
     let paths: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
-    serde_json::json!({ "diagnosed": true, "paths": paths })
+    serde_json::json!({ "diagnosed": true, "paths": paths, "content": content_of(project) })
+}
+
+/// `project`'s read's content as an answer names it ([`project::Project::content`]): `null` for a
+/// project read for no one, one a host holds, or none.
+fn content_of(project: &project::Project) -> Value {
+    if project.content.is_empty() {
+        Value::Null
+    } else {
+        Value::from(project.content.as_str())
+    }
 }
 
 /// The answer to a `select` or a `subjects` request answered by selected elements.
@@ -98,30 +113,48 @@ fn rule_is_selection(plan: &Value) -> bool {
 fn selection_answer(
     selected: Result<(Value, crate::host_view::Written), String>,
     subjects: bool,
-    project: &Value,
+    named: Named<'_>,
+    sent: &mut crate::host_view::Sent,
 ) -> Answer {
     match selected {
         Err(reason) => serde_json::json!({ "judged": false, "reason": reason }).into(),
         Ok((selected, files)) if subjects => {
-            elements_answer("subjects", &selected["elements"], files, project)
+            elements_answer("subjects", &selected["elements"], files, named, sent)
         }
-        Ok((selected, files)) => elements_answer("select", &selected, files, project),
+        Ok((selected, files)) => elements_answer("select", &selected, files, named, sent),
     }
 }
 
-/// `{"judged": true, <key>: elements, "files": [view…], "project"}`, written around the views'
-/// text: what `json!` of the views' values writes, byte for byte, without making them values. A
-/// selection's views are tens of megabytes of numbers, which as values took some 30 times their
-/// text (finding 4920).
+/// The project an answer that hands the host views names, and its read's content
+/// ([`project::Project::content`], `Null` for none): the host holds those views as of that read
+/// (spike 0726).
+#[derive(Clone, Copy)]
+struct Named<'a> {
+    project: &'a Value,
+    content: &'a Value,
+}
+
+/// `{"judged": true, <key>: elements, "files": [view…], "project", "content"}`, written around the
+/// views' text: what `json!` of the views' values writes, byte for byte, without making them values.
+/// A selection's views are tens of megabytes of numbers, which as values took some 30 times their
+/// text (finding 4920). `"forget": true` first, where the host is to forget the views it holds
+/// before these ([`crate::host_view::Sent::meet`]).
 fn elements_answer(
     key: &str,
     elements: &Value,
     files: crate::host_view::Written,
-    project: &Value,
+    named: Named<'_>,
+    sent: &mut crate::host_view::Sent,
 ) -> Answer {
+    let Named { project, content } = named;
+    let forget = if sent.take_forget() {
+        "\"forget\":true,"
+    } else {
+        ""
+    };
     Answer::Text(files.within(
-        &format!("{{\"judged\":true,\"{key}\":{elements},\"files\":["),
-        &format!("],\"project\":{project}}}"),
+        &format!("{{{forget}\"judged\":true,\"{key}\":{elements},\"files\":["),
+        &format!("],\"project\":{project},\"content\":{content}}}"),
     ))
 }
 
@@ -207,6 +240,8 @@ impl Link {
         Self {
             run,
             projects: HashMap::new(),
+            holdings: HashMap::new(),
+            checked: HashSet::new(),
             unused: HashMap::new(),
             discovered: HashMap::new(),
             held: HashMap::new(),
@@ -225,6 +260,8 @@ impl Link {
         discovered.trim(&mut self.discovered, cap, |_| 1);
         // A version the host names again after it went is sent again (`heldMissing`).
         held.trim(&mut self.held, cap, |_| 1);
+        let projects = &self.projects;
+        self.holdings.retain(|key, _| projects.contains_key(key));
     }
 
     /// The working directory the link is in.
@@ -303,6 +340,8 @@ impl Link {
         host: Option<&mut crate::host_view::HostFn<'_>>,
     ) -> Answer {
         let started = Instant::now();
+        // Each kept project is checked against the disk once in this request (bug 0720).
+        self.checked.clear();
         if let Some(dir) = request["cwd"].as_str() {
             self.enter(dir);
         }
@@ -471,11 +510,7 @@ impl Link {
         } else {
             eval::queries::marked(&rule, project, &world)?
         };
-        let texts: HashMap<&str, &str> = project
-            .files
-            .iter()
-            .map(|f| (f.path.as_str(), f.facts.source.as_str()))
-            .collect();
+        let texts = project.texts();
         let source = |path: &str| texts.get(path).map(ToString::to_string);
         crate::host_view::population(&marked, &source)
     }
@@ -496,9 +531,24 @@ impl Link {
             return Ok(kept);
         }
         let kept = format!("{}\u{0}{key}", self.run.cwd);
+        // A read kept since an earlier request is handed out again only while it holds, checked
+        // once a request: a rule is judged on one read (bug 0720).
+        if self.projects.contains_key(&kept)
+            && self.checked.insert(kept.clone())
+            && !self
+                .holdings
+                .get(&kept)
+                .is_none_or(crate::loading::Holding::holds)
+        {
+            self.projects.remove(&kept);
+            self.holdings.remove(&kept);
+            self.unused.remove(&kept);
+        }
         if !self.projects.contains_key(&kept) {
-            let project = shared(value, &self.run.cwd)?;
+            let (project, holding) = crate::loading::shared_held(value, &self.run.cwd)?.split();
             self.projects.insert(kept.clone(), project);
+            self.holdings.insert(kept.clone(), holding);
+            self.checked.insert(kept.clone());
         }
         Ok(kept)
     }
@@ -521,6 +571,31 @@ impl Link {
                 None => Err(unread),
             }
         })
+    }
+
+    /// The view of the file at `path` (from the link's directory): from `held`, the texts of a read
+    /// by their paths, where it holds the file, else as [`Self::view_of`] reads it.
+    fn view_in(
+        &self,
+        path: &str,
+        texts: Option<&Value>,
+        held: &HashMap<&str, &str>,
+    ) -> Result<String, String> {
+        let at = self.run.path(path).to_string_lossy().into_owned();
+        match held.get(at.as_str()) {
+            Some(text) => crate::host_view::file_view_text(&at, text),
+            None => self.view_of(path, texts),
+        }
+    }
+
+    /// The read of the project a host's call names (`{"tsconfig"}` or `{"tsconfigs"}`), kept by
+    /// the link as a rule's is, checked once a request (bug 0720).
+    fn read_of(&mut self, project: &Value) -> Result<Arc<project::Project>, String> {
+        let key = call_project_key(project)?;
+        let kept = self.keep(&key.to_string(), &key)?;
+        Ok(Arc::clone(
+            self.projects.get(&kept).ok_or("the project was not kept")?,
+        ))
     }
 
     /// What the host sent of the held project `value` names: the version the link keeps, or the
@@ -547,7 +622,8 @@ impl Link {
                 .get(&name)
                 .ok_or("a held project's version the link no longer keeps")?;
             let read = crate::held::load(&held.sent)?;
-            self.discovered.insert(key, read);
+            self.discovered
+                .insert(key, crate::loading::Holding::unchanging(read));
         }
         Ok(())
     }
@@ -568,14 +644,33 @@ impl Link {
     /// `{"projectFiles": project}`'s files: [`Link::paths`] of a project this link keeps (or the
     /// host holds); any other is read, or another link's read shared, listed and not kept
     /// (finding 6026): a rule file that asks only for its project's files does not hold the whole
-    /// read to the end of its run.
+    /// read to the end of its run. Its list is kept, while the read it came from holds
+    /// ([`crate::loading::listed`], bug 0705).
     fn listed(&mut self, plan: &Value) -> Result<Value, String> {
         let kept = format!("{}\u{0}{plan}", self.run.cwd);
-        if plan.get("held").is_some() || self.projects.contains_key(&kept) {
+        if plan.get("held").is_some() {
             return self.paths(plan);
         }
-        let project = shared(plan, &self.run.cwd)?;
-        Ok(listing(&project))
+        // The number of the read the list came from (bug 0705): one number, one read, so a host
+        // tells a list kept from one read again.
+        if self.projects.contains_key(&kept) {
+            let mut answer = self.paths(plan)?;
+            let read = self.projects.get(&kept).map_or(0, |p| p.read);
+            answer["read"] = Value::from(read);
+            return Ok(answer);
+        }
+        let Some((tsconfigs, workspace)) = crate::loading::tsconfigs_of(plan, &self.run.cwd)?
+        else {
+            return Ok(listing(&*shared(plan, &self.run.cwd)?));
+        };
+        // The list kept while its read holds, judged as a rule's shared read is (bug 0705).
+        let list = crate::loading::listed(tsconfigs, workspace)?;
+        Ok(serde_json::json!({
+            "diagnosed": true,
+            "paths": *list.paths,
+            "read": list.read,
+            "content": if list.content.is_empty() { Value::Null } else { Value::from(list.content) },
+        }))
     }
 
     /// What a host's view reads of the disk and of a call back's project, outside the rule: `None`
@@ -586,9 +681,32 @@ impl Link {
         // file it holds no view of (finding 4674), written as its text (finding 4520).
         // `"texts"`: the text of a file the host's checker reads from memory, by its path.
         let texts = request.get("texts");
+        // `"project"`: the call's project (`{"tsconfig"}` or `{"tsconfigs"}`), whose read serves a
+        // file it holds, so a view is of the text the rule and the list were judged on, and the
+        // answer names the read's content (`"content"`, spike 0726); any other file is read from
+        // the disk, as before. A project that cannot be read is refused by its reason.
+        let asks_views = request.get("fileView").is_some() || request.get("fileViews").is_some();
+        let read = match request.get("project").filter(|_| asks_views) {
+            Some(project) => match self.read_of(project) {
+                Ok(read) => Some(read),
+                Err(reason) => {
+                    return Some(
+                        serde_json::json!({ "judged": true, "refused": reason, "files": [] })
+                            .into(),
+                    );
+                }
+            },
+            None => None,
+        };
+        let content = read.as_deref().map_or(Value::Null, content_of);
+        let held: HashMap<&str, &str> = read
+            .as_deref()
+            .map_or_else(HashMap::new, project::Project::texts);
         if let Some(path) = request.get("fileView").and_then(Value::as_str) {
-            return Some(match self.view_of(path, texts) {
-                Ok(view) => Answer::Text(format!("{{\"judged\":true,\"files\":[{view}]}}")),
+            return Some(match self.view_in(path, texts, &held) {
+                Ok(view) => Answer::Text(format!(
+                    "{{\"judged\":true,\"files\":[{view}],\"content\":{content}}}"
+                )),
                 Err(reason) => serde_json::json!({ "judged": false, "reason": reason }).into(),
             });
         }
@@ -597,12 +715,12 @@ impl Link {
         // project's files asks for hundreds at once).
         if let Some(paths) = request.get("fileViews").and_then(Value::as_array) {
             let views: Vec<String> =
-                crate::pool::map(paths, |p| self.view_of(p.as_str()?, texts).ok())
+                crate::pool::map(paths, |p| self.view_in(p.as_str()?, texts, &held).ok())
                     .into_iter()
                     .flatten()
                     .collect();
             return Some(Answer::Text(format!(
-                "{{\"judged\":true,\"files\":[{}]}}",
+                "{{\"judged\":true,\"files\":[{}],\"content\":{content}}}",
                 views.join(",")
             )));
         }
@@ -636,9 +754,7 @@ impl Link {
         let file = asked["file"]
             .as_str()
             .ok_or("exportedDeclarations with no file")?;
-        let key = call_project_key(&asked["project"])?;
-        let kept = self.keep(&key.to_string(), &key)?;
-        let project = Arc::clone(self.projects.get(&kept).ok_or("the project was not kept")?);
+        let project = self.read_of(&asked["project"])?;
         // Bounded: a host that asks of project after project does not keep every file it read.
         if self.exported.len() > 1 << 12 {
             self.exported.clear();
@@ -655,7 +771,9 @@ impl Link {
                 serde_json::json!([name, ds])
             })
             .collect();
-        Ok(serde_json::json!({ "judged": true, "exports": exports }))
+        Ok(
+            serde_json::json!({ "judged": true, "exports": exports, "content": content_of(&project) }),
+        )
     }
 
     fn orphans(&mut self, asked: &Value) -> Result<Value, String> {
@@ -825,6 +943,10 @@ impl Link {
             Some(project::with_matchers(held, matchers))
         };
         let project = own.as_ref().unwrap_or(held);
+        // Where the read holds another text of a file the host was sent, the host forgets its views
+        // before this rule hands it any (spike 0726).
+        self.sent.meet(project);
+        let content = content_of(project);
         if eval::needs_exports(&rule) && !self.unused.contains_key(&kept) {
             self.unused.insert(kept.clone(), unused_by_file(project));
         }
@@ -859,10 +981,15 @@ impl Link {
         // than functions(), the same elements. A selection with predicates written by hand has them
         // answered first, below.
         if elements_of && !eval::needs_host(&rule) {
+            let selected = eval::queries::select(&rule, project, &world, &mut self.sent);
             return Ok(selection_answer(
-                eval::queries::select(&rule, project, &world, &mut self.sent),
+                selected,
                 subjects,
-                &crate::host_view::project_field(&value, &self.run.cwd),
+                Named {
+                    project: &crate::host_view::project_field(&value, &self.run.cwd),
+                    content: &content,
+                },
+                &mut self.sent,
             ));
         }
         let none = HashMap::new();
@@ -909,11 +1036,7 @@ impl Link {
                 );
             };
             let unused = self.unused.get(&kept).unwrap_or(&none);
-            let texts: HashMap<&str, &str> = project
-                .files
-                .iter()
-                .map(|f| (f.path.as_str(), f.facts.source.as_str()))
-                .collect();
+            let texts = project.texts();
             let source = |path: &str| texts.get(path).map(ToString::to_string);
             // Each call names the rule's project: where the host builds TypeScript's checker when
             // a function reads a type (decision 4344).
@@ -922,6 +1045,7 @@ impl Link {
                 source: &source,
                 sent: &mut self.sent,
                 project: crate::host_view::project_field(&value, &self.run.cwd),
+                content: content.clone(),
                 // A project the caller built by hand and holds: its modules are handed as the
                 // caller's own source files, no view written (finding 5690).
                 own_nodes: request["ownNodes"].as_bool() == Some(true)
@@ -947,11 +1071,12 @@ impl Link {
                 );
             }
             if elements_of {
-                return Ok(selection_answer(
-                    eval::queries::select(&rule, project, &world, ask.sent),
-                    subjects,
-                    &ask.project,
-                ));
+                let selected = eval::queries::select(&rule, project, &world, ask.sent);
+                let named = Named {
+                    project: &ask.project,
+                    content: &ask.content,
+                };
+                return Ok(selection_answer(selected, subjects, named, ask.sent));
             }
             if examined_of {
                 return Ok(examined(&rule, self.unused.get(&kept).unwrap_or(&none)).into());
@@ -969,7 +1094,11 @@ impl Link {
                         serde_json::json!({ "elements": elements, "sourceEmpty": project.files.is_empty() }),
                     )
                 };
-                return Ok(elements_answer(answer.0, &answer.1, files, &ask.project));
+                let named = Named {
+                    project: &ask.project,
+                    content: &ask.content,
+                };
+                return Ok(elements_answer(answer.0, &answer.1, files, named, ask.sent));
             }
             let answers = crate::host_view::answer(&rule, &calls, &mut ask)?;
             // Set once, on the rule this request made.
@@ -1509,12 +1638,18 @@ mod tests {
             whole.insert("files".into(), Value::Array(views.clone()));
             whole.insert("project".into(), project.clone());
             let mut whole = Value::Object(whole);
-            let text = elements_answer(key, &elements, files, &project).text();
+            whole["content"] = Value::Null;
+            let named = Named {
+                project: &project,
+                content: &Value::Null,
+            };
+            let mut sent = crate::host_view::Sent::default();
+            let text = elements_answer(key, &elements, files, named, &mut sent).text();
             assert_eq!(text, whole.to_string(), "{key}");
-            let answer = elements_answer(key, &elements, written().1, &project);
+            let answer = elements_answer(key, &elements, written().1, named, &mut sent);
             assert_eq!(answer.value(), whole, "{key}");
             whole["populations"] = population.clone();
-            let answer = elements_answer(key, &elements, written().1, &project);
+            let answer = elements_answer(key, &elements, written().1, named, &mut sent);
             assert_eq!(
                 answer.with("populations", population.clone()).text(),
                 whole.to_string(),
@@ -1522,15 +1657,21 @@ mod tests {
             );
         }
         // No views: an empty list.
+        let none = Named {
+            project: &Value::Null,
+            content: &Value::Null,
+        };
+        let mut sent = crate::host_view::Sent::default();
         let empty = elements_answer(
             "select",
             &Value::Null,
             crate::host_view::Written::default(),
-            &Value::Null,
+            none,
+            &mut sent,
         );
         assert_eq!(
             empty.text(),
-            r#"{"judged":true,"select":null,"files":[],"project":null}"#
+            r#"{"judged":true,"select":null,"files":[],"project":null,"content":null}"#
         );
         // A field set on an empty object, written or a value.
         assert_eq!(
@@ -2054,7 +2195,7 @@ mod tests {
         let view = crate::host_view::file_view(&path, &text).unwrap();
         assert_eq!(
             said,
-            serde_json::json!({ "judged": true, "files": [view.clone()] })
+            serde_json::json!({ "judged": true, "files": [view.clone()], "content": null })
         );
         // Several at once, side by side: those that can be read, in their order.
         let several = link.answer(&serde_json::json!({ "id": "(view)", "plan": {},
@@ -2091,6 +2232,8 @@ mod tests {
     #[test]
     fn a_projects_files_are_listed_and_the_read_not_kept() {
         let dir = siblings_project("listed");
+        // Settled, so a read the link keeps holds from one request to the next (bug 0720).
+        crate::disk::settle();
         let mut link = Link::new(Invocation::at(dir.to_string_lossy()));
         let tsconfig = dir.join("tsconfig.json").to_string_lossy().to_string();
         let files = serde_json::json!({ "id": "(view)", "plan": {},
@@ -2102,8 +2245,96 @@ mod tests {
             "exportedDeclarations": { "file": "src/f/s1.ts", "project": { "tsconfig": tsconfig } } }));
         assert_eq!(exports["judged"], true, "{exports}");
         assert_eq!(link.projects.len(), 1, "kept by the read that judges");
-        assert_eq!(link.answer(&files), listed, "from the kept read");
+        // The same files, from the read `exportedDeclarations` made and the link keeps: another read,
+        // so another number (bug 0705).
+        let again = link.answer(&files);
+        assert_eq!(again["paths"], listed["paths"], "from the kept read");
+        let number = |answer: &Value| answer["read"].as_u64().unwrap();
+        assert!(
+            number(&listed) > 0 && number(&again) > number(&listed),
+            "{listed} {again}"
+        );
+        assert_eq!(
+            number(&link.answer(&files)),
+            number(&again),
+            "the kept read again"
+        );
         assert_eq!(link.projects.len(), 1);
+        // Bug 0720: a file added since, the kept read no longer holds: read again, another number.
+        std::fs::write(dir.join("src/f/s5.ts"), "export class S5 {}\n").unwrap();
+        let changed = link.answer(&files);
+        assert_eq!(changed["paths"].as_array().unwrap().len(), 6, "{changed}");
+        assert!(number(&changed) > number(&again), "{again} {changed}");
+        assert_eq!(link.projects.len(), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Spike 0726: a read is named by its content, not its number: two reads of the same texts have
+    /// the same content and two numbers; a text changed, another content; put back, the first again.
+    #[test]
+    fn a_read_is_named_by_its_content_not_its_number() {
+        let dir = siblings_project("content");
+        let tsconfigs = vec![dir.join("tsconfig.json").to_string_lossy().into_owned()];
+        let read = || {
+            crate::loading::read(&tsconfigs, false, &reader::Matchers::none())
+                .unwrap()
+                .0
+        };
+        let (one, two) = (read(), read());
+        assert_ne!(one.read, two.read, "two reads");
+        assert!(!one.content.is_empty());
+        assert_eq!(one.content, two.content, "of the same texts");
+        assert_eq!(one.text_keys.len(), one.files.len());
+        let s1 = dir.join("src/f/s1.ts");
+        let text = std::fs::read_to_string(&s1).unwrap();
+        std::fs::write(&s1, text.replace("return 1", "return 7")).unwrap();
+        let changed = read();
+        assert_ne!(changed.content, one.content, "a text changed");
+        std::fs::write(&s1, &text).unwrap();
+        assert_eq!(read().content, one.content, "the text put back");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A project of [`siblings_project`] read, then its `S1` renamed `T1` in place on the disk: the
+    /// project's folder, the read and `s1.ts`'s path.
+    fn read_then_renamed(name: &str) -> (std::path::PathBuf, project::Project, String) {
+        let dir = siblings_project(name);
+        let tsconfigs = vec![dir.join("tsconfig.json").to_string_lossy().into_owned()];
+        let (project, _) =
+            crate::loading::read(&tsconfigs, false, &reader::Matchers::none()).unwrap();
+        let s1 = dir.join("src/f/s1.ts").to_string_lossy().into_owned();
+        let text = std::fs::read_to_string(&s1).unwrap();
+        std::fs::write(&s1, text.replace("class S1", "class T1")).unwrap();
+        (dir, project, s1)
+    }
+
+    /// Spike 0726: a file the read holds is viewed as the read holds it, whatever the disk holds now;
+    /// a file no read holds, as the disk does.
+    #[test]
+    fn a_files_view_is_the_reads_not_the_disks() {
+        let (dir, project, s1) = read_then_renamed("view-from-the-read");
+        let link = Link::new(Invocation::at(dir.to_string_lossy()));
+        let held = project.texts();
+        let view = link.view_in(&s1, None, &held).unwrap();
+        assert!(view.contains("class S1"), "the read's view: {view}");
+        assert!(
+            link.view_in(&s1, None, &HashMap::new())
+                .unwrap()
+                .contains("class T1"),
+            "the disk's, for a file no read holds"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bug 0727: a file the read holds is answered its exports as the read holds it, whatever the
+    /// disk holds now: an export renamed in place on the disk after the read is not the answer.
+    #[test]
+    fn a_files_exports_are_the_reads_not_the_disks() {
+        let (dir, project, s1) = read_then_renamed("exports-from-the-read");
+        let mut cache = crate::exported::Cache::new();
+        let exported = crate::exported::of_project(&project, &s1, &mut cache).unwrap();
+        let names: Vec<&str> = exported.iter().map(|(name, _)| name.as_str()).collect();
+        assert_eq!(names, ["S1"], "the read's export, not the disk's");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -2129,11 +2360,15 @@ mod tests {
             paths,
             ["s0", "s1", "s2", "s3", "s4"].map(|s| at(&format!("src/f/{s}.ts")))
         );
-        let exports = link.answer(&serde_json::json!({ "id": "(view)", "plan": {},
+        let mut exports = link.answer(&serde_json::json!({ "id": "(view)", "plan": {},
             "exportedDeclarations": { "file": "src/f/s1.ts", "project": { "tsconfigs": [tsconfig] } } }));
+        // Named by the content of the read it was answered from (spike 0726).
+        let content = exports["content"].take();
+        assert_eq!(content.as_str().map(str::len), Some(16), "{content}");
+        assert_eq!(content, files["content"], "the list's read");
         assert_eq!(
             exports,
-            serde_json::json!({ "judged": true, "exports": [["S1", [[at("src/f/s1.ts"), "ClassDeclaration", 0, 44]]]] })
+            serde_json::json!({ "judged": true, "exports": [["S1", [[at("src/f/s1.ts"), "ClassDeclaration", 0, 44]]]], "content": null })
         );
         let held = link.answer(&serde_json::json!({ "id": "(view)", "plan": {},
             "exportedDeclarations": { "file": "src/f/s1.ts", "project": { "held": 1 } } }));
@@ -2428,6 +2663,8 @@ export function f() {}
         .unwrap();
         std::fs::write(src.join("c.ts"), "export const c = () => fetch('/c')\n").unwrap();
         let real = std::fs::canonicalize(&dir).unwrap();
+        // Settled, so the link keeps its read from one request to the next (bug 0720).
+        crate::disk::settle();
         let mut link = Link::new(Invocation::at(real.to_string_lossy()));
         let project = serde_json::json!({ "chain": [
             { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },

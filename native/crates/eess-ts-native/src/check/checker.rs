@@ -117,11 +117,7 @@ impl Checker {
         world: &rest::World,
         unused: &HashMap<String, Vec<(String, u32)>>,
     ) -> Result<(), String> {
-        let texts: HashMap<&str, &str> = project
-            .files
-            .iter()
-            .map(|f| (f.path.as_str(), f.facts.source.as_str()))
-            .collect();
+        let texts = project.texts();
         let source = |path: &str| texts.get(path).map(ToString::to_string);
         let named = host_view::project_field(
             &loading::key_value(eval::project_key(rule)),
@@ -134,6 +130,7 @@ impl Checker {
             source: &source,
             sent: &mut sent,
             project: named,
+            content: serde_json::Value::Null,
             own_nodes: false,
         };
         let asked = crate::serve::selection_answered(rule, project, world, unused, &mut ask)

@@ -86,7 +86,7 @@ fn runs_at_import(plan: &Value) -> bool {
 pub fn load(
     plan: &Map<String, Value>,
     aggregating: bool,
-    discovered: &mut HashMap<String, Project>,
+    discovered: &mut HashMap<String, crate::loading::Holding<Project>>,
     run: &eess_kernel::Invocation,
 ) -> Result<Load, String> {
     let records = calls(plan).map_or(&[][..], Vec::as_slice);

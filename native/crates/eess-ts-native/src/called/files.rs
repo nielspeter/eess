@@ -17,6 +17,8 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use serde_json::{Value, json};
 
+use eess_kernel::bounded::BoundedMap;
+
 use crate::element_at::NameTable;
 
 /// What a held file's readings hold, in bytes a byte of its text: its text, the walk (which keeps
@@ -295,17 +297,27 @@ impl Offsets {
     }
 }
 
-/// The files one handle keeps for the calls about their nodes, by the host's realm, number and
-/// version of each, trimmed by weight as a link's projects are (finding 4164).
-#[derive(Default)]
+/// The files one handle keeps for the calls about their nodes, by the host's realm and number of
+/// each, with the version kept, trimmed by weight as a link's projects are (finding 4164). Another
+/// version sent replaces the one kept, which the kernel's map trims by a whole walk (bug 0718).
 pub struct HeldFiles {
-    files: HashMap<String, Arc<HeldFile>>,
-    /// The version kept of each file, by its realm and number: a later version replaces it.
-    versions: HashMap<String, u64>,
-    arrivals: eess_kernel::bounded::Arrivals,
-    /// A file was replaced by a later version since the last trim: the map did not only grow.
-    replaced: bool,
+    files: BoundedMap<Versioned>,
     parses: Arc<AtomicUsize>,
+}
+
+/// A file kept and the version of its text.
+struct Versioned {
+    version: u64,
+    file: Arc<HeldFile>,
+}
+
+impl Default for HeldFiles {
+    fn default() -> Self {
+        Self {
+            files: BoundedMap::new(|v| v.file.weight()),
+            parses: Arc::default(),
+        }
+    }
 }
 
 /// A file a node names: its realm and number, and the version of its text.
@@ -339,18 +351,10 @@ impl Named {
     fn file(&self) -> String {
         format!("{}\u{0}{}", self.realm, self.id)
     }
-
-    fn key(&self) -> String {
-        key_of(&self.file(), self.version)
-    }
-}
-
-fn key_of(file: &str, version: u64) -> String {
-    format!("{file}\u{0}{version}")
 }
 
 impl HeldFiles {
-    /// Keeps the file each node of `args` names and sends (`{"$node": {"held", "text"}}`), a later
+    /// Keeps the file each node of `args` names and sends (`{"$node": {"held", "text"}}`), another
     /// version replacing the one kept; answers `{"realm", "id", "version"}` of each file a node
     /// names that this handle does not keep and the node does not send (`heldMissing`).
     pub fn receive(&mut self, args: &[Value]) -> Result<Vec<Value>, String> {
@@ -359,8 +363,7 @@ impl HeldFiles {
             let Some(named) = Named::of(node)? else {
                 continue;
             };
-            let key = named.key();
-            if let Some(kept) = self.files.get(&key) {
+            if let Some(kept) = self.kept(&named) {
                 // A version names one path and one text: another under it is the host's defect,
                 // refused rather than answered from either.
                 let path = node["file"].as_str();
@@ -381,37 +384,36 @@ impl HeldFiles {
                 continue;
             };
             let parses = Some(Arc::clone(&self.parses));
-            let file = HeldFile::new(path.to_string(), text.to_string(), parses);
-            if let Some(was) = self.versions.insert(named.file(), named.version)
-                && self.files.remove(&key_of(&named.file(), was)).is_some()
-            {
-                self.replaced = true;
-            }
-            self.files.insert(key, Arc::new(file));
+            let held = HeldFile::new(path.to_string(), text.to_string(), parses);
+            let version = named.version;
+            self.files.replace(
+                named.file(),
+                Versioned {
+                    version,
+                    file: Arc::new(held),
+                },
+            );
         }
         Ok(missing)
     }
 
     /// The file `node` names, if this handle keeps it.
     fn get(&self, node: &Value) -> Result<Option<Arc<HeldFile>>, String> {
-        Ok(Named::of(node)?.and_then(|named| self.files.get(&named.key()).map(Arc::clone)))
+        Ok(Named::of(node)?.and_then(|named| self.kept(&named).map(Arc::clone)))
+    }
+
+    /// The file kept in the version `named` names.
+    fn kept(&self, named: &Named) -> Option<&Arc<HeldFile>> {
+        self.files
+            .get(&named.file())
+            .filter(|kept| kept.version == named.version)
+            .map(|kept| &kept.file)
     }
 
     /// Trims what the handle keeps to `cap` of weight ([`HeldFile::weight`]), the files that arrived
     /// first going first, never one that arrived since the last trim. Answers how many went.
     pub fn trim(&mut self, cap: usize) -> usize {
-        let weight = |f: &Arc<HeldFile>| f.weight();
-        let removed = if std::mem::take(&mut self.replaced) {
-            self.arrivals.trim(&mut self.files, cap, weight)
-        } else {
-            self.arrivals.trim_grown(&mut self.files, cap, weight)
-        };
-        if removed > 0 {
-            let files = &self.files;
-            self.versions
-                .retain(|file, version| files.contains_key(&key_of(file, *version)));
-        }
-        removed
+        self.files.trim(cap)
     }
 
     /// How many files the handle keeps.
@@ -636,6 +638,23 @@ mod tests {
         assert_eq!(files.trim(cap), 1);
         assert_eq!(files.receive(&[sent(1, 1, None)]).unwrap().len(), 1);
         assert!(files.receive(&[sent(2, 2, None)]).unwrap().is_empty());
+    }
+
+    /// Bug 0718: an older version sent after a later one in one call replaces it and arrived with
+    /// that call, so the trim after it keeps it; before, it took back its first arrival and could go.
+    #[test]
+    fn a_version_sent_again_after_a_later_one_is_kept_by_the_next_trim() {
+        let mut files = HeldFiles::default();
+        files.receive(&[sent(1, 1, Some(TEXT))]).unwrap();
+        files.receive(&[sent(2, 1, Some(TEXT))]).unwrap();
+        let cap = weight_of("/m/1.ts".len(), TEXT.len());
+        assert_eq!(files.trim(cap), 0, "both arrived");
+        files
+            .receive(&[sent(1, 2, Some("const a = 1\n")), sent(1, 1, Some(TEXT))])
+            .unwrap();
+        assert_eq!(files.trim(cap), 1, "file 2 goes");
+        assert!(files.receive(&[sent(1, 1, None)]).unwrap().is_empty());
+        assert_eq!(files.receive(&[sent(2, 1, None)]).unwrap().len(), 1);
     }
 
     /// Bug 0703: each reading of a file's version is made once for a handle, however many calls

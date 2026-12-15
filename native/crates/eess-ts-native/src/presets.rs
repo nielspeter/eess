@@ -1491,6 +1491,20 @@ pub fn load_project(project: &Value, run: &eess_kernel::Invocation) -> Result<Pr
     load_project_with(project, &crate::reader::Matchers::none(), run)
 }
 
+/// [`load_project`], with what its read depended on: `None` for a project the host holds.
+fn load_project_held(
+    project: &Value,
+    run: &eess_kernel::Invocation,
+) -> Result<crate::loading::Holding<Project>, String> {
+    if project.get("held").is_some() {
+        return load_project(project, run).map(crate::loading::Holding::unchanging);
+    }
+    let (paths, workspace) = preset_tsconfigs(project, run)?;
+    let (read, fingerprint) =
+        crate::loading::read(&paths, workspace, &crate::reader::Matchers::none())?;
+    Ok(crate::loading::Holding::read(read, fingerprint))
+}
+
 /// [`load_project`], read for what `matchers` match: the project the built rules are judged over.
 pub fn load_project_with(
     project: &Value,
@@ -1501,6 +1515,20 @@ pub fn load_project_with(
     if let Some(held) = project.get("held") {
         return crate::held::load_with(held, matchers);
     }
+    let (paths, workspace) = preset_tsconfigs(project, run)?;
+    let configs: Vec<crate::tsconfig::Config> = paths
+        .iter()
+        .map(|p| crate::tsconfig::read(p))
+        .collect::<Result<_, _>>()?;
+    crate::project::load(&configs, workspace, matchers)
+}
+
+/// The tsconfig paths of a preset's project made by `project()` or `workspace()`, from the run's
+/// working directory (a workspace's sorted), and whether it is a workspace.
+fn preset_tsconfigs(
+    project: &Value,
+    run: &eess_kernel::Invocation,
+) -> Result<(Vec<String>, bool), String> {
     let step = &project["chain"][0];
     let workspace = step["name"] == "workspace";
     let given: Vec<&str> = match &step["args"][0] {
@@ -1524,29 +1552,29 @@ pub fn load_project_with(
     if workspace {
         paths.sort();
     }
-    let configs: Vec<crate::tsconfig::Config> = paths
-        .iter()
-        .map(|p| crate::tsconfig::read(p))
-        .collect::<Result<_, _>>()?;
-    crate::project::load(&configs, workspace, matchers)
+    Ok((paths, workspace))
 }
 
 /// [`expand`], loading the project when the preset reads it, once per project and working
 /// directory (a relative tsconfig path names another project from another directory).
 pub fn expand_loading(
     call: &Call,
-    loaded: &mut std::collections::HashMap<String, Project>,
+    loaded: &mut std::collections::HashMap<String, crate::loading::Holding<Project>>,
     run: &eess_kernel::Invocation,
 ) -> Result<Expansion, String> {
     if !needs_project(call) {
         return expand(call, None);
     }
     let key = format!("{}\u{0}{}", run.cwd, call.project);
+    // A discovery read kept since an earlier expansion is used only while it holds (bug 0720).
+    if loaded.get(&key).is_some_and(|kept| !kept.holds()) {
+        loaded.remove(&key);
+    }
     if !loaded.contains_key(&key) {
-        let project = load_project(call.project, run)?;
+        let project = load_project_held(call.project, run)?;
         loaded.insert(key.clone(), project);
     }
-    expand(call, loaded.get(&key))
+    expand(call, loaded.get(&key).map(|kept| &kept.read))
 }
 
 /// What `deliver` merges when a preset runs its rules itself: each built rule judged over the
