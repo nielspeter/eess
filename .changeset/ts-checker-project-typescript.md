@@ -35,7 +35,7 @@ ts-morph bundles (5.9.2). What you may notice:
   a comment's kind and the program's numbered compiler options, and the flags you pass to
   `hasFlags()` and `getText()`. Nothing to edit: keep comparing with the enums you import from
   `ts-morph`. The ts-morph is the one your rule's project resolves (in a monorepo, the package's, not
-  the root's), and where it carries your project's TypeScript version nothing is translated. A
+  the root's; where the project installs none, the one the working directory resolves), and where it carries your project's TypeScript version nothing is translated. A
   project made for `project()._project` is made by that ts-morph too. If your packages install
   different ts-morph versions, keep each package's rule file in the package: a root rule file over
   such a package is answered in the package's numbering, and nothing refuses it yet (bug 0736). A value

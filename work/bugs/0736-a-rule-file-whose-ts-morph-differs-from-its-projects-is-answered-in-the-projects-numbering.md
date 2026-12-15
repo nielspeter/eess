@@ -16,7 +16,7 @@
 
 [Bug 0734](./fixed/0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md)
 writes every enum value the view crosses in the numbering of the ts-morph the rule's project resolves
-(its tsconfig). Three reads use another anchor, or the rule's constants come from another ts-morph,
+(its tsconfig), the working directory's where the project resolves none. Three layouts use another anchor, or the rule's constants come from another ts-morph,
 and nothing refuses:
 
 - **A rule file at a monorepo's root over a package** whose own ts-morph carries another TypeScript

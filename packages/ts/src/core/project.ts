@@ -149,6 +149,11 @@ function tsMorphProject(tsconfig: string): Project {
   const anchor = tsMorphAnchorFor(tsconfig)
   const tsMorph = adopterTsMorph(anchor)
   const Made = member(tsMorph, 'Project')
+  if (tsMorph !== undefined && typeof Made !== 'function')
+    throw new ArchConfigError(
+      'project',
+      `the ts-morph that resolves from ${path.dirname(anchor)} exports no \`Project\`, so no ts-morph project of ${tsconfig} can be made. Fix: reinstall ts-morph`,
+    )
   if (typeof Made !== 'function')
     throw new ArchConfigError(
       'project',

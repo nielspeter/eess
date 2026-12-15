@@ -542,6 +542,61 @@ describe("the view's numbers are the adopter ts-morph's (bug 0734)", () => {
     expect(fs.existsSync(path.join(dir, 'root-ts-morph-typescript-loaded-project'))).toBe(false)
   })
 
+  it('a project held inside a condition is read by the TypeScript of the ts-morph that made it', () => {
+    // Held inside the condition, the views' type reads go through the checker over that project's
+    // program, whose TypeScript must be the one that made it, not the working directory's.
+    const dir = project(
+      '',
+      {},
+      {
+        standIn: { real: true },
+        at: 'packages/x',
+        root: { version: '6.0.2', tables: OTHERWISE },
+        rules: RULES.replace(
+          "defineCondition('reads numbered answers', (cs, ctx) =>\n  cs.flatMap(",
+          "defineCondition('reads numbered answers', (cs, ctx) =>\n  void p._project || cs.flatMap(",
+        ),
+      },
+    )
+    expect(fs.readFileSync(path.join(dir, 'packages/x/arch.rules.ts'), 'utf8')).toContain(
+      'void p._project ||',
+    )
+    const r = checked(dir, 'packages/x/arch.rules.ts')
+    expect(r.messages).toEqual(RIGHT)
+    expect(fs.existsSync(path.join(dir, 'ts-morph-typescript-loaded-project'))).toBe(true)
+  })
+
+  it("a project that resolves no ts-morph is numbered by the working directory's, as its rule file imports", () => {
+    // A tools folder, whose ts-morph numbers as 6.0.2 does, checks an app that installs none.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eess-type-flags-'))
+    tmpDirs.push(dir)
+    const tools = path.join(dir, 'tools')
+    const app = path.join(dir, 'app')
+    fs.mkdirSync(path.join(app, 'src'), { recursive: true })
+    fs.mkdirSync(path.join(tools, 'node_modules', '@nielspeter'), { recursive: true })
+    fs.writeFileSync(
+      path.join(tools, 'package.json'),
+      JSON.stringify({ name: 'tools', type: 'module' }),
+    )
+    fs.writeFileSync(
+      path.join(app, 'tsconfig.json'),
+      JSON.stringify({ compilerOptions: { module: 'nodenext', strict: true }, include: ['src'] }),
+    )
+    fs.writeFileSync(path.join(app, 'src', 'a.ts'), SOURCE)
+    fs.writeFileSync(
+      path.join(tools, 'arch.rules.ts'),
+      RULES.replace('PROJECT', "'../app/tsconfig.json'"),
+    )
+    fs.symlinkSync(PKG, path.join(tools, 'node_modules', '@nielspeter', 'eess-ts'))
+    standIn(path.join(tools, 'node_modules'), {
+      version: '6.0.2',
+      tables: OTHERWISE,
+      marker: path.join(dir, 'ts-morph-typescript-loaded'),
+    })
+    const r = checked(tools)
+    expect(r.messages).toEqual(RIGHT)
+  })
+
   it("the adopter's ts-morph is the project's, not the working directory's", () => {
     // The command runs at a monorepo's root, whose ts-morph numbers as 5.9 does; the package's own
     // ts-morph, which its rule file imports, numbers as 6.0.2 does.

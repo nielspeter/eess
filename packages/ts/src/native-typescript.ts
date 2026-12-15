@@ -224,6 +224,16 @@ export function tsMorphAnchorFor(tsconfig: string): string {
   return adopterTsMorphAt(tsconfig) === undefined ? WORKING_DIRECTORY : tsconfig
 }
 
+/**
+ * The adopter's ts-morph for the project of `anchor`, as every reader resolves it (bug 0734's one
+ * resolver): the one the project resolves; the working directory's where it resolves none, as
+ * {@link tsMorphAnchorFor} makes its ts-morph project with, so the views and a project the caller holds
+ * answer in one numbering. A rule file whose own ts-morph differs from both is bug 0736.
+ */
+function adopterFor(anchor: string): AdopterTsMorph | undefined {
+  return adopterTsMorphAt(anchor) ?? adopterTsMorphAt(WORKING_DIRECTORY)
+}
+
 /** The anchor (tsconfig) each ts-morph project eess-ts made was made from, by the ts-morph it resolves. */
 const tsMorphProjectAnchors = new WeakMap<object, string>()
 
@@ -300,7 +310,7 @@ export function tsMorphTypescript(anchor: string = WORKING_DIRECTORY): LoadedTyp
  * resolves, and the producer's numbers stand (bug 0734, ADR-025 clause 6).
  */
 function numberingFor(anchor: string, producer: Ts): Ts | undefined {
-  const theirs = adopterTsMorphAt(anchor)
+  const theirs = adopterFor(anchor)
   if (theirs === undefined) return undefined
   if (theirs.carried !== undefined && theirs.carried === member(producer, 'versionMajorMinor'))
     return producer
@@ -364,12 +374,12 @@ export function kindsAt(anchor: string): Record<string, number | string | undefi
   const at = dirname(anchor)
   let table = kindTables.get(at)
   if (table === undefined) {
-    const theirs = adopterTsMorphAt(anchor)
+    const theirs = adopterFor(anchor)
     const project = projectNumbers(anchor)
     if (theirs === undefined) {
       if (project.kinds === undefined)
         throw new TypescriptUnreadable(
-          `the \`typescript\` at ${project.dir} numbers no kinds (it has no \`SyntaxKind\`), and no ts-morph resolves from ${at} to number them. Fix: add \`ts-morph\` to the project's devDependencies (its TypeScript then numbers the kinds), or use a \`typescript\` with TypeScript's JavaScript API`,
+          `the \`typescript\` at ${project.dir} numbers no kinds (it has no \`SyntaxKind\`), and no ts-morph resolves from ${at} or the working directory to number them. Fix: add \`ts-morph\` to the project's devDependencies (its TypeScript then numbers the kinds), or use a \`typescript\` with TypeScript's JavaScript API`,
         )
       table = kindTable(project.kinds)
     } else

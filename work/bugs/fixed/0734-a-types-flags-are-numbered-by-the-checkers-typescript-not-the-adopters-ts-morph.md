@@ -75,9 +75,10 @@ and clause 6) and gated by two Enforcement rows.
 - **One resolver** (`packages/ts/src/native-typescript.ts`). The adopter's ts-morph is resolved from the
   rule's project (its tsconfig, a workspace's first), not the working directory: a monorepo's package
   with its own ts-morph is numbered by it, and a ts-morph project eess-ts makes for a rule that holds
-  one (`_project`, or a file the engine builds no view of) is made by that ts-morph (the working
-  directory's where the project resolves none, as before), its compiler nodes' kinds and its checker's
-  TypeScript read with the one that made it. Kinds, flags, options and comment kinds read from it. The working
+  one (`_project`, or a file the engine builds no view of) is made by that ts-morph, its compiler
+  nodes' kinds and its checker's TypeScript read with the one that made it. Where the project resolves
+  no ts-morph, every reader (views, numbering, `_project`) takes the working directory's, so a held
+  project and the views answer in one numbering. Kinds, flags, options and comment kinds read from it. The working
   directory still anchors a project the caller built by hand and a hand-written matcher's kinds
   ([bug 0736](../0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)).
   Where the ts-morph carries the producer's major and minor version (its `@ts-morph/common`'s manifest,
@@ -112,8 +113,8 @@ and clause 6) and gated by two Enforcement rows.
   answered methods of `CommentRangeView` and the project view from their source text. A member that
   returns an object holding an enum (a diagnostic's category), one of ts-morph's own numeric enums
   (`StructureKind`), or a getter or a method reference is not seen; nor is a new node member that maps
-  a kind through the working directory's table. Recorded with the gate; enumerating the real objects
-  would close it.
+  a kind through the working directory's table. Noted in the gate's file; enumerating the real
+  objects would close it.
 - **Refusals carry a remedy**: compare by name with the view's named checks (`type.isUnion()`, …), or
   install a ts-morph of the project's TypeScript. `docs/custom-rules.md` says so.
 - **ts-morph 28 is admitted** (`^27.0.2 || ^28.0.0`): measured below. CI keeps 27, the version the
@@ -171,10 +172,14 @@ and clause 6) and gated by two Enforcement rows.
       not refused, and translation off with ts-morph 28 installed (the real-package test). The suite:
       3,631 of 3,631 on ts-morph 27 (1 min 25 s); on 28, 3,630 of 3,631 at first (the `_project` test's
       stand-in made a program its TypeScript did not number; it now uses the real ts-morph with a
-      marker), then that file 13 of 13. The kinds of a held
-      project's compiler nodes and a hand-held project's checker, anchored at the project eess-ts
-      made, have no test that can tell the anchors apart (a stand-in cannot make a program of other
-      numbers): reviewed, not gated.
+      marker), then that file 13 of 13. After the third round: `it('a project held inside a condition is read by the TypeScript of the ts-morph that made it')`
+      (red with the shared checker reading the working directory's TypeScript) and
+      `it("a project that resolves no ts-morph is numbered by the working directory's, as its rule file imports")`
+      (red without that fallback). Reviewed, not gated: a `workspace()`'s shared checker (the same
+      code as `project()`'s), the kinds of a held project's compiler nodes (a wrong table makes the
+      span lookup miss and throw, never answer), and which table numbers the kinds on TypeScript 7
+      with a ts-morph (27's and eess-ts's own `SyntaxKind` are equal, so the test catches the old
+      refusal only).
 - [x] ts-morph 28, before admitting it: this repository's suite with 28 installed, 3,621 of 3,621, and
       its `tsc` 0 errors; the first adopter, `tsc` over its 65 files that import eess 0 errors in 2.5 s
       (1.0.2: 0, 2.5 s), its 958 architecture tests on 28, all passing (3 min 39 s); the second adopter, after

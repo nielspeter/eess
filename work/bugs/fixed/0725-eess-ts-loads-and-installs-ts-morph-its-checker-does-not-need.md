@@ -98,7 +98,8 @@ recipe onto the project's TypeScript.
   ts-morph nodes uses their own `forEachChild` and reads kinds back by name.
 - ts-morph is loaded only for a ts-morph project: `project()`'s `_project` (internal), or an element
   of a file the engine builds no view of (finding 4923), both made with the ts-morph that resolves
-  from the working directory, and refused by name, with the remedy, where none does. The checker
+  from the working directory (amended by [bug 0734](./0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md): the project's, the working directory's only
+  where the project resolves none), and refused by name, with the remedy, where none does. The checker
   shares such a project's program only once the caller holds it (`_project`, read outside a rule): a
   project eess-ts made for itself carries ts-morph's TypeScript and lib copies, and must not change a
   later type read (the architecture review measured `Error.message` move from the real
@@ -184,7 +185,9 @@ ships its own view types, which only A does, and needs rewording if B is chosen.
 **Left as they are** (residual, each a decision or pre-existing): no supported range of `typescript`
 is declared (a project on a TypeScript older than a kind the view names refuses that kind by name; a
 TypeScript without the JavaScript API, as TypeScript 7's may be, refuses every type read); the kind
-numbers come from the working directory, not the rule file's folder, as on `main`; a project the
+numbers come from the working directory, not the rule file's folder, as on `main` (amended by
+[bug 0734](./0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md): from the rule's project; the rule file's folder is
+[bug 0736](../0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)); a project the
 caller built by hand from a ts-morph of another TypeScript is numbered by the working directory's
 (nodes missed, not misread, as on `main`); `isTypescript` checks ten functions and then reads the
 whole API. The rule that should confine the raw API cannot see a `require`:

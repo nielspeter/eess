@@ -17,6 +17,12 @@ import { TypeView, SymbolView } from '../../src/native-checker.js'
  *
  * Kinds (`SyntaxKind`) a node member takes or answers are the view's kind table by construction (its
  * file's `kinds`, the adopter's numbering): they are listed apart, as members, not one by one.
+ *
+ * Its reach (bug 0734): enums by their declared names, one level deep, and the answered methods of the
+ * comment range and the project view read from their source text. It does not see a member that
+ * returns an object holding an enum (a diagnostic's category), one of ts-morph's own numeric enums
+ * (`StructureKind`), a getter or a method reference, nor a node member that maps a kind through the
+ * working directory's table. Enumerating the real objects would close that.
  */
 
 /** The enum-valued members the view answers, each routed: `<view>.<member>: <enums>`. */
