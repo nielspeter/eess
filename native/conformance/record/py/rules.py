@@ -338,7 +338,8 @@ def read_rule(plan):
     if subject not in SUBJECTS or subject not in JUDGED:
         return None, {"notJudged": f"{subject}()"}
     project = head["args"][0]["chain"][0]["args"][0]
-    rule = {"subject": subject, "project": project, "steps": [], "expect": None, "id": None, "select": False}
+    rule = {"subject": subject, "project": project, "steps": [], "expect": None, "id": None, "select": False,
+            "because": None, "suggestion": None, "docs": None}
     asserting = False
     for step in steps:
         name = step["name"]
@@ -349,7 +350,10 @@ def read_rule(plan):
                 asserting = name == "should"
                 rule["steps"].append((name, []))
             elif name == "rule":
-                rule["id"] = step["args"][0].get("id")
+                for key in ("id", "because", "suggestion", "docs"):
+                    rule[key] = step["args"][0].get(key, rule[key])
+            elif name == "because":
+                rule["because"] = step["args"][0]
         elif name in JUDGED[subject]:
             refused = (misread_targets if name in ("notImport", "onlyImport") else misread_options)(name, step["args"])
             if refused:
@@ -541,6 +545,20 @@ def not_have_type_hints(function, facts, _options):
     return [f"`{function['qualname']}` has a type hint for {listed(hinted)}"] if hinted else []
 
 
+# What each condition's finding says to do, where the rule gives no suggestion of its own.
+FIXES = {
+    "haveTypeHints": "Annotate each place named with its type; a function that returns nothing returns `None`.",
+    "notHaveTypeHints": "Remove the annotations named.",
+    "notImport": "Remove the import, or move what needs it to a module the rule does not select.",
+    "onlyImport": "Remove the import, or allow what it names.",
+}
+FIX_THE_CAUSE = "Fix the cause the message names, so the rule can judge this subject."
+# The family's words on a finding nothing suppresses (the kernel's `UNSUPPRESSABLE`).
+UNSUPPRESSABLE = (
+    "This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or "
+    "diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it "
+    "is a permanent decision that never expires.")
+
 CONDITIONS = {"haveTypeHints": have_type_hints, "notHaveTypeHints": not_have_type_hints}
 
 YES, NO, UNKNOWN = "yes", "no", "unknown"
@@ -720,7 +738,8 @@ class Project:
 
 
 def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path, files: list, left_out: list, seen: dict):
-    """What is wrong with the rule's targets themselves: the findings' messages, and the causes'."""
+    """What is wrong with the rule's targets themselves: the findings' messages and what each says to do, and
+    the causes' messages."""
     faults, causes = [], []
     missing = {name for step, args in rule["steps"] if step == "expectMissing" for name in args}
     for kind, texts in targets_of(rule):
@@ -728,7 +747,7 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
             if kind == "files":
                 if not any(matches(text, path) for path in files):
                     why = diagnose(text, root, rule["project"], files, left_out, seen)
-                    faults.append(f"this rule's target files('{text}') names no file: {why}")
+                    faults.append((f"this rule's target files('{text}') names no file: {why}", "Correct the glob."))
                 continue
             answer = project.finds[text]
             declined = project.why_declined(text) if answer["found"] == "not-found" or text == "__main__" else None
@@ -737,15 +756,16 @@ def target_faults(rule, project: Project, cwd: pathlib.Path, root: pathlib.Path,
                     at = {"file": lambda: [answer["path"]], "namespace": lambda: answer["portions"]}.get(answer["found"], list)()
                     shown = [pathlib.Path(p).relative_to(cwd).as_posix() if pathlib.Path(p).is_relative_to(cwd) else p for p in at]
                     is_ = " and ".join(f"`{p}`" for p in shown) or "the standard library's"
-                    faults.append(f"this rule's .expectMissing('{text}') has expired: `{text}` is {is_}. Remove the declaration.")
+                    faults.append((f"this rule's .expectMissing('{text}') has expired: `{text}` is {is_}. Remove the declaration.", "Remove the declaration."))
             elif text in missing:
                 continue
             elif declined:
                 causes.append(f"whether the target modulesNamed('{text}') names a module is not known: {declined}, "
                               f"or declare it with .expectMissing('{text}')")
             else:
-                faults.append(f"this rule's target modulesNamed('{text}') names no module: no root and no folder of the "
-                              f"environment's path holds `{text}`")
+                faults.append((f"this rule's target modulesNamed('{text}') names no module: no root and no folder of the "
+                               f"environment's path holds `{text}`",
+                               f"Correct the name; where no environment is meant to hold it, declare it with .expectMissing('{text}')."))
     return faults, causes
 
 
@@ -999,6 +1019,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
         faults, open_ = target_faults(rule, imports, fixture, root, files, left_out, seen)
         causes += [{"file": "", "element": rule["id"] or sentence(rule), "line": 0, "message": message} for message in open_]
     said = sentence(rule)
+    meant = {"because": rule["because"], "docs": rule["docs"]}
     if not asserts_nothing and conditions:
         judged = set()
         for name, args in conditions:
@@ -1021,17 +1042,18 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                         causes.append({"file": file, "element": element_name, "line": line, "message": message})
                         continue
                     findings.append({"rule": said, "ruleId": rule["id"], "file": file, "element": element_name, "line": line,
-                                     "message": message})
+                                     "message": message, **meant, "suggestion": rule["suggestion"] or FIXES[name]})
         examined = len(judged)
     if rule["select"]:
         return select(rule, selected, undecided, selecting, excluding, project, root, at_roots, files, left_out)
     findings += [{"rule": said, "ruleId": rule["id"], "file": "", "element": rule["id"] or said, "line": 0, "message": fault,
-                  "unsuppressable": True} for fault in faults]
+                  **meant, "suggestion": f"{fix} {UNSUPPRESSABLE}", "unsuppressable": True} for fault, fix in faults]
     # One finding for each cause, whatever asks it twice; those of subjects are what is counted.
     told = {}
     for cause in undecided + causes:
         told.setdefault((cause["file"], cause["line"], cause["message"]),
-                        {"rule": said, "ruleId": rule["id"], **cause, "unsuppressable": True})
+                        {"rule": said, "ruleId": rule["id"], **cause, **meant, "suggestion": f"{FIX_THE_CAUSE} {UNSUPPRESSABLE}",
+                         "unsuppressable": True})
     counted = {(cause["file"], cause["line"], cause["message"]) for cause in undecided}
     findings += told.values()
     if examined == 0:
@@ -1087,11 +1109,15 @@ def sha256(data: bytes) -> str:
 def tree_digest(folder: pathlib.Path) -> str:
     """A folder's bytes as one digest, as the runner computes it: each entry by its path from the
     folder (`/`, in byte order), its kind and what it holds (a file's SHA-256, a link's target),
-    links not followed."""
+    links not followed. A fixture holds nothing git does not store, or a fresh checkout would not be what
+    was recorded: an empty folder stops the recording (the crate's own tests make such a folder)."""
     entries = []
 
     def walk(at: pathlib.Path, rel: str):
-        for entry in os.scandir(at):
+        held = list(os.scandir(at))
+        if not held:
+            raise SystemExit(f"{at} is an empty folder, which git does not store: remove it, or put a file in it")
+        for entry in held:
             path = f"{rel}/{entry.name}" if rel else entry.name
             if entry.is_symlink():
                 entries.append((path, "link", os.readlink(entry.path)))
@@ -1159,6 +1185,9 @@ def main() -> None:
         sys.exit("usage: rules.py <case set> <python> [<python> ...]")
     fixture = folder / "fixture"
     rules = json.loads((folder / "rules.json").read_text(encoding="utf-8"))["rules"]
+    twice = sorted({case["name"] for case in rules if sum(other["name"] == case["name"] for other in rules) > 1})
+    if twice:
+        sys.exit(f"{', '.join(twice)}: two rules of one name, and an answer is kept by its name")
     every = sorted(python_paths(fixture))
     answers, full = {}, {}
     oracle, driver = load("facts").ORACLE, load("wide").DRIVER

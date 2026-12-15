@@ -101,9 +101,9 @@ fn verdict_kind(findings: &[Value]) -> &'static str {
     }
 }
 
-/// A finding that is not the kernel's, by what identifies it: the rule and its id, the place, and the message,
-/// so a finding of the wrong condition at the right place is not taken for the right one; and whether
-/// nothing suppresses it. What a syntax error says in its parentheses is the parser's own words, which
+/// A finding that is not the kernel's, by what identifies it: the rule and its id, the place, the message,
+/// so a finding of the wrong condition at the right place is not taken for the right one, why the rule is
+/// and what to do, which is what an agent acts on; and whether nothing suppresses it. What a syntax error says in its parentheses is the parser's own words, which
 /// CPython's are not.
 fn identity(finding: &Value) -> Value {
     let message = finding["message"].as_str().unwrap_or_default();
@@ -120,6 +120,9 @@ fn identity(finding: &Value) -> Value {
         "element": finding["element"],
         "line": finding["line"],
         "message": message,
+        "because": finding["because"],
+        "docs": finding["docs"],
+        "suggestion": finding["suggestion"],
     });
     if finding["bypassFilters"] == true {
         out["unsuppressable"] = json!(true);
@@ -272,15 +275,32 @@ fn check_the_set_is_whole(set: &str, dir: &Path, rules: &Value, doc: &Value) {
         RULES.recorder
     );
     for case in rules["rules"].as_array().unwrap() {
-        if set == "breaks" || case.get("pending").is_some() {
+        let verdict = &case["verdict"];
+        if set == "breaks" || case.get("pending").is_some() || !verdict.is_null() {
             assert!(
-                case["verdict"]["red"].is_boolean() && case["verdict"]["kind"].is_string(),
+                verdict["red"].is_boolean() && verdict["kind"].is_string(),
                 "{set} · {}: a case written by hand, or pending, carries its verdict",
                 case["name"]
             );
             assert!(
-                case["verdict"]["red"] == true || case["verdict"]["leftOut"].is_array(),
+                verdict["red"] == true || verdict["leftOut"].is_array(),
                 "{set} · {}: a green verdict says what was left out (`leftOut`), as a pass rests on it",
+                case["name"]
+            );
+            // Its subject and its reason; the kernel's finding of a rule's shape may have the reason alone.
+            let least = if verdict["kind"] == "config" { 1 } else { 2 };
+            let says = |why: &Value| {
+                why["says"]
+                    .as_array()
+                    .is_some_and(|says| says.len() >= least)
+            };
+            assert!(
+                verdict["red"] == false
+                    || case.get("pending").is_some()
+                    || verdict["because"]
+                        .as_array()
+                        .is_some_and(|all| !all.is_empty() && all.iter().all(says)),
+                "{set} · {}: a red verdict says why (`because`): each finding's file and line, and what it says of its subject and its reason",
                 case["name"]
             );
         }
@@ -452,10 +472,35 @@ fn the_rule_cases_answer_as_the_reference_evaluator_does() {
     assert!(refused > 0, "no rule refused by name");
 }
 
+/// Whether each finding is one a verdict's `because` writes, and each it writes is a finding: its file, its
+/// line, and every fragment of what it says.
+fn says_why(because: &[Value], findings: &[Value]) -> bool {
+    let is = |why: &Value, finding: &Value| {
+        let message = finding["message"].as_str().unwrap_or_default();
+        why["file"] == finding["file"]
+            && why["line"] == finding["line"]
+            && why["says"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|part| message.contains(part.as_str().unwrap()))
+    };
+    let mut left: Vec<&Value> = findings.iter().collect();
+    for why in because {
+        let Some(at) = left.iter().position(|finding| is(why, finding)) else {
+            return false;
+        };
+        left.remove(at);
+    }
+    left.is_empty()
+}
+
 /// How the engine's answer differs from a verdict written by hand, if it does: red or green, the kind
-/// of what reds it, and, where the verdict says, what the walk left out, each path with its count.
+/// of what reds it, why, finding by finding, and, where the verdict says, what the walk left out, each
+/// path with its count.
 fn differs_from(verdict: &Value, said: &Value, red: Option<bool>) -> Option<String> {
-    let kind = verdict_kind(said["findings"].as_array().unwrap());
+    let findings = said["findings"].as_array().unwrap();
+    let kind = verdict_kind(findings);
     let left_out: Vec<Value> = said["leftOut"]
         .as_array()
         .into_iter()
@@ -465,13 +510,23 @@ fn differs_from(verdict: &Value, said: &Value, red: Option<bool>) -> Option<Stri
             None => json!({ "path": left["path"] }),
         })
         .collect();
+    let because = verdict["because"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default();
     let holds = verdict["red"] == json!(red)
         && verdict["kind"] == kind
+        && says_why(because, findings)
         && (verdict["leftOut"].is_null() || verdict["leftOut"] == json!(left_out));
     (!holds).then(|| {
+        let said: Vec<String> = findings
+            .iter()
+            .map(|f| format!("\n      {}:{} {}", f["file"], f["line"], f["message"]))
+            .collect();
         format!(
-            "the verdict written by hand is {verdict}, the engine's is red {red:?}, {kind}, left out {}",
-            json!(left_out)
+            "the verdict written by hand is {verdict}, the engine's is red {red:?}, {kind}, left out {}{}",
+            json!(left_out),
+            said.concat()
         )
     })
 }
@@ -514,6 +569,34 @@ fn the_verdicts_written_by_hand_hold() {
         failures.len(),
         failures.join("\n")
     );
+}
+
+/// A verdict's reasons hold only where each is a finding's and no finding is left over: a finding at another
+/// line, of another file or with other words is none of them.
+#[test]
+fn a_verdict_holds_for_the_reasons_it_gives() {
+    let finding =
+        |line: u32, message: &str| json!({ "file": "a.py", "line": line, "message": message });
+    let why = |line: u32, says: &[&str]| json!({ "file": "a.py", "line": line, "says": says });
+    let found = [
+        finding(1, "`import a` imports `a`"),
+        finding(1, "`import b` imports `b`"),
+    ];
+    let (a, b) = (why(1, &["`import a`", "imports"]), why(1, &["`import b`"]));
+    assert!(says_why(&[b.clone(), a.clone()], &found));
+    for wrong in [
+        vec![a.clone()],
+        vec![a.clone(), a.clone()],
+        vec![a.clone(), why(2, &["`import b`"])],
+        vec![a.clone(), why(1, &["`import c`"])],
+        vec![a, b, why(1, &["imports"])],
+    ] {
+        assert!(!says_why(&wrong, &found), "{wrong:?}");
+    }
+    assert!(!says_why(
+        &[json!({ "file": "b.py", "line": 1, "says": ["a"] })],
+        &found[..1]
+    ));
 }
 
 /// The hand-written verdicts are read by kind: the kernel's finding of the rule's shape is `config`

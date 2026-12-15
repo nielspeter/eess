@@ -550,7 +550,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -558,7 +561,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -566,7 +572,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -574,7 +583,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -582,7 +594,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -590,7 +605,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -598,7 +616,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -606,7 +627,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -614,7 +638,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -622,7 +649,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -630,7 +660,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -638,7 +671,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -676,7 +712,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -684,7 +723,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -692,7 +734,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -700,7 +745,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -708,7 +756,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -746,7 +797,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are async should have type hints",
@@ -754,7 +808,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -823,7 +880,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -831,7 +891,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -839,7 +902,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -847,7 +913,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -885,7 +954,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -923,7 +995,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.lru_cache', 'app.deco.login' should have type hints",
@@ -931,7 +1006,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.lru_cache', 'app.deco.login' should have type hints",
@@ -939,7 +1017,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -977,7 +1058,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1015,7 +1099,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1053,7 +1140,10 @@
        "file": "app/deco.py",
        "element": "C.p",
        "line": 12,
-       "message": "`C.p` has no type hint for `a`, its return"
+       "message": "`C.p` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1091,7 +1181,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1129,7 +1222,10 @@
        "file": "app/deco.py",
        "element": "home",
        "line": 7,
-       "message": "`home` has no type hint for `a`, its return"
+       "message": "`home` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1167,7 +1263,10 @@
        "file": "app/deco.py",
        "element": "home",
        "line": 7,
-       "message": "`home` has no type hint for `a`, its return"
+       "message": "`home` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1205,7 +1304,10 @@
        "file": "app/relative.py",
        "element": "one",
        "line": 6,
-       "message": "`one` has no type hint for `a`, its return"
+       "message": "`one` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/relative.py' and have decorator 'app.deco.login' should have type hints",
@@ -1213,7 +1315,10 @@
        "file": "app/relative.py",
        "element": "two",
        "line": 10,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1283,6 +1388,9 @@
        "element": "one",
        "line": 4,
        "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1322,6 +1430,9 @@
        "element": "two",
        "line": 8,
        "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1392,6 +1503,9 @@
        "element": "one",
        "line": 12,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1430,7 +1544,10 @@
        "file": "app/twice.py",
        "element": "two",
        "line": 16,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1499,7 +1616,10 @@
        "file": "app/nameless.py",
        "element": "two",
        "line": 10,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
@@ -1508,6 +1628,9 @@
        "element": "one",
        "line": 6,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `@decorators[0]` is no name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -1578,6 +1701,9 @@
        "element": "one",
        "line": 4,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -2324,7 +2450,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2332,7 +2461,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2340,7 +2472,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2348,7 +2483,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2356,7 +2494,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2364,7 +2505,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2372,7 +2516,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2380,7 +2527,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2388,7 +2538,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2396,7 +2549,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2404,7 +2560,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2412,7 +2571,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2420,7 +2582,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2428,7 +2593,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2436,7 +2604,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -2444,7 +2615,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -2547,7 +2721,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2555,7 +2732,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2563,7 +2743,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2571,7 +2754,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2579,7 +2765,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2587,7 +2776,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2595,7 +2787,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2603,7 +2798,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2611,7 +2809,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2619,7 +2820,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2627,7 +2831,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2635,7 +2842,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2643,7 +2853,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2651,7 +2864,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2659,7 +2875,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -2667,7 +2886,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -2769,7 +2991,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2777,7 +3002,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2785,7 +3013,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2793,7 +3024,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2801,7 +3035,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2809,7 +3046,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2817,7 +3057,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2825,7 +3068,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2833,7 +3079,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2841,7 +3090,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2849,7 +3101,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2857,7 +3112,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2865,7 +3123,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2873,7 +3134,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2881,7 +3145,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -2889,7 +3156,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -3691,7 +3961,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3699,7 +3972,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3707,7 +3983,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3715,7 +3994,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3723,7 +4005,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3731,7 +4016,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3739,7 +4027,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3747,7 +4038,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3755,7 +4049,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3763,7 +4060,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3771,7 +4071,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -3779,7 +4082,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -3817,7 +4123,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -3825,7 +4134,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -3833,7 +4145,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -3841,7 +4156,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -3849,7 +4167,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -3887,7 +4208,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are async should have type hints",
@@ -3895,7 +4219,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -3964,7 +4291,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -3972,7 +4302,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -3980,7 +4313,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -3988,7 +4324,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4026,7 +4365,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4064,7 +4406,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.lru_cache', 'app.deco.login' should have type hints",
@@ -4072,7 +4417,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.lru_cache', 'app.deco.login' should have type hints",
@@ -4080,7 +4428,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4118,7 +4469,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4156,7 +4510,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4194,7 +4551,10 @@
        "file": "app/deco.py",
        "element": "C.p",
        "line": 12,
-       "message": "`C.p` has no type hint for `a`, its return"
+       "message": "`C.p` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4232,7 +4592,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4270,7 +4633,10 @@
        "file": "app/deco.py",
        "element": "home",
        "line": 7,
-       "message": "`home` has no type hint for `a`, its return"
+       "message": "`home` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4308,7 +4674,10 @@
        "file": "app/deco.py",
        "element": "home",
        "line": 7,
-       "message": "`home` has no type hint for `a`, its return"
+       "message": "`home` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4346,7 +4715,10 @@
        "file": "app/relative.py",
        "element": "one",
        "line": 6,
-       "message": "`one` has no type hint for `a`, its return"
+       "message": "`one` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/relative.py' and have decorator 'app.deco.login' should have type hints",
@@ -4354,7 +4726,10 @@
        "file": "app/relative.py",
        "element": "two",
        "line": 10,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4424,6 +4799,9 @@
        "element": "one",
        "line": 4,
        "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4463,6 +4841,9 @@
        "element": "two",
        "line": 8,
        "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4533,6 +4914,9 @@
        "element": "one",
        "line": 12,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4571,7 +4955,10 @@
        "file": "app/twice.py",
        "element": "two",
        "line": 16,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4640,7 +5027,10 @@
        "file": "app/nameless.py",
        "element": "two",
        "line": 10,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
@@ -4649,6 +5039,9 @@
        "element": "one",
        "line": 6,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `@decorators[0]` is no name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4719,6 +5112,9 @@
        "element": "one",
        "line": 4,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -5465,7 +5861,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5473,7 +5872,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5481,7 +5883,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5489,7 +5894,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5497,7 +5905,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5505,7 +5916,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5513,7 +5927,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5521,7 +5938,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5529,7 +5949,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5537,7 +5960,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5545,7 +5971,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5553,7 +5982,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5561,7 +5993,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5569,7 +6004,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5577,7 +6015,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -5585,7 +6026,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -5688,7 +6132,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5696,7 +6143,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5704,7 +6154,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5712,7 +6165,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5720,7 +6176,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5728,7 +6187,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5736,7 +6198,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5744,7 +6209,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5752,7 +6220,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5760,7 +6231,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5768,7 +6242,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5776,7 +6253,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5784,7 +6264,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5792,7 +6275,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5800,7 +6286,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -5808,7 +6297,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -5910,7 +6402,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5918,7 +6413,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5926,7 +6424,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5934,7 +6435,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5942,7 +6446,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5950,7 +6457,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5958,7 +6468,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5966,7 +6479,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5974,7 +6490,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5982,7 +6501,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5990,7 +6512,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -5998,7 +6523,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -6006,7 +6534,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -6014,7 +6545,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -6022,7 +6556,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -6030,7 +6567,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -6842,7 +7382,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6850,7 +7393,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6858,7 +7404,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6866,7 +7415,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6874,7 +7426,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6882,7 +7437,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6890,7 +7448,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6898,7 +7459,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6906,7 +7470,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6914,7 +7481,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6922,7 +7492,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -6930,7 +7503,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -6968,7 +7544,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -6976,7 +7555,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -6984,7 +7566,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -6992,7 +7577,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -7000,7 +7588,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7038,7 +7629,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are async should have type hints",
@@ -7046,7 +7640,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7115,7 +7712,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -7123,7 +7723,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -7131,7 +7734,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -7139,7 +7745,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7177,7 +7786,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7215,7 +7827,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.lru_cache', 'app.deco.login' should have type hints",
@@ -7223,7 +7838,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.lru_cache', 'app.deco.login' should have type hints",
@@ -7231,7 +7849,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7269,7 +7890,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7307,7 +7931,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7345,7 +7972,10 @@
        "file": "app/deco.py",
        "element": "C.p",
        "line": 12,
-       "message": "`C.p` has no type hint for `a`, its return"
+       "message": "`C.p` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7383,7 +8013,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7421,7 +8054,10 @@
        "file": "app/deco.py",
        "element": "home",
        "line": 7,
-       "message": "`home` has no type hint for `a`, its return"
+       "message": "`home` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7459,7 +8095,10 @@
        "file": "app/deco.py",
        "element": "home",
        "line": 7,
-       "message": "`home` has no type hint for `a`, its return"
+       "message": "`home` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7497,7 +8136,10 @@
        "file": "app/relative.py",
        "element": "one",
        "line": 6,
-       "message": "`one` has no type hint for `a`, its return"
+       "message": "`one` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/relative.py' and have decorator 'app.deco.login' should have type hints",
@@ -7505,7 +8147,10 @@
        "file": "app/relative.py",
        "element": "two",
        "line": 10,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7575,6 +8220,9 @@
        "element": "one",
        "line": 4,
        "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7614,6 +8262,9 @@
        "element": "two",
        "line": 8,
        "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7684,6 +8335,9 @@
        "element": "one",
        "line": 12,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7722,7 +8376,10 @@
        "file": "app/twice.py",
        "element": "two",
        "line": 16,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -7791,7 +8448,10 @@
        "file": "app/nameless.py",
        "element": "two",
        "line": 10,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
@@ -7800,6 +8460,9 @@
        "element": "one",
        "line": 6,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `@decorators[0]` is no name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -7870,6 +8533,9 @@
        "element": "one",
        "line": 4,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -8616,7 +9282,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8624,7 +9293,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8632,7 +9304,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8640,7 +9315,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8648,7 +9326,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8656,7 +9337,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8664,7 +9348,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8672,7 +9359,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8680,7 +9370,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8688,7 +9381,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8696,7 +9392,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8704,7 +9403,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8712,7 +9414,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8720,7 +9425,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8728,7 +9436,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -8736,7 +9447,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -8839,7 +9553,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8847,7 +9564,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8855,7 +9575,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8863,7 +9586,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8871,7 +9597,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8879,7 +9608,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8887,7 +9619,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8895,7 +9630,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8903,7 +9641,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8911,7 +9652,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8919,7 +9663,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8927,7 +9674,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8935,7 +9685,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8943,7 +9696,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8951,7 +9707,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -8959,7 +9718,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -9061,7 +9823,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9069,7 +9834,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9077,7 +9845,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9085,7 +9856,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9093,7 +9867,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9101,7 +9878,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9109,7 +9889,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9117,7 +9900,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9125,7 +9911,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9133,7 +9922,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9141,7 +9933,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9149,7 +9944,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9157,7 +9955,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9165,7 +9966,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9173,7 +9977,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -9181,7 +9988,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -9997,7 +10807,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10005,7 +10818,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10013,7 +10829,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10021,7 +10840,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10029,7 +10851,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10037,7 +10862,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10045,7 +10873,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10053,7 +10884,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10061,7 +10895,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10069,7 +10906,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10077,7 +10917,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are public should have type hints",
@@ -10085,7 +10928,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10123,7 +10969,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -10131,7 +10980,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -10139,7 +10991,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -10147,7 +11002,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are methods should have type hints",
@@ -10155,7 +11013,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10193,7 +11054,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and are async should have type hints",
@@ -10201,7 +11065,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10270,7 +11137,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -10278,7 +11148,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -10286,7 +11159,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.cache' should have type hints",
@@ -10294,7 +11170,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10332,7 +11211,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10370,7 +11252,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.lru_cache', 'app.deco.login' should have type hints",
@@ -10378,7 +11263,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and have decorator 'functools.lru_cache', 'app.deco.login' should have type hints",
@@ -10386,7 +11274,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10424,7 +11315,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10462,7 +11356,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10500,7 +11397,10 @@
        "file": "app/deco.py",
        "element": "C.p",
        "line": 12,
-       "message": "`C.p` has no type hint for `a`, its return"
+       "message": "`C.p` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10538,7 +11438,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10576,7 +11479,10 @@
        "file": "app/deco.py",
        "element": "home",
        "line": 7,
-       "message": "`home` has no type hint for `a`, its return"
+       "message": "`home` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10614,7 +11520,10 @@
        "file": "app/deco.py",
        "element": "home",
        "line": 7,
-       "message": "`home` has no type hint for `a`, its return"
+       "message": "`home` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10652,7 +11561,10 @@
        "file": "app/relative.py",
        "element": "one",
        "line": 6,
-       "message": "`one` has no type hint for `a`, its return"
+       "message": "`one` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/relative.py' and have decorator 'app.deco.login' should have type hints",
@@ -10660,7 +11572,10 @@
        "file": "app/relative.py",
        "element": "two",
        "line": 10,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10730,6 +11645,9 @@
        "element": "one",
        "line": 4,
        "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -10769,6 +11687,9 @@
        "element": "two",
        "line": 8,
        "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -10839,6 +11760,9 @@
        "element": "one",
        "line": 12,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -10877,7 +11801,10 @@
        "file": "app/twice.py",
        "element": "two",
        "line": 16,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10946,7 +11873,10 @@
        "file": "app/nameless.py",
        "element": "two",
        "line": 10,
-       "message": "`two` has no type hint for `a`, its return"
+       "message": "`two` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/nameless.py' and have decorator 'functools.cache' should have type hints",
@@ -10955,6 +11885,9 @@
        "element": "one",
        "line": 6,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `@decorators[0]` is no name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -11025,6 +11958,9 @@
        "element": "one",
        "line": 4,
        "message": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -11771,7 +12707,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11779,7 +12718,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11787,7 +12729,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11795,7 +12740,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11803,7 +12751,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11811,7 +12762,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11819,7 +12773,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11827,7 +12784,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11835,7 +12795,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11843,7 +12806,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11851,7 +12817,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11859,7 +12828,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11867,7 +12839,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11875,7 +12850,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11883,7 +12861,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and do not reside in 'tests/**' should have type hints",
@@ -11891,7 +12872,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -11994,7 +12978,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12002,7 +12989,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12010,7 +13000,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12018,7 +13011,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12026,7 +13022,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12034,7 +13033,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12042,7 +13044,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12050,7 +13055,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12058,7 +13066,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12066,7 +13077,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12074,7 +13088,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12082,7 +13099,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12090,7 +13110,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12098,7 +13121,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12106,7 +13132,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' and reside in '!tests/**' should have type hints",
@@ -12114,7 +13143,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -12216,7 +13248,10 @@
        "file": "app/api.py",
        "element": "plain",
        "line": 9,
-       "message": "`plain` has no type hint for `a`, its return"
+       "message": "`plain` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12224,7 +13259,10 @@
        "file": "app/api.py",
        "element": "_private",
        "line": 12,
-       "message": "`_private` has no type hint for `a`, its return"
+       "message": "`_private` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12232,7 +13270,10 @@
        "file": "app/api.py",
        "element": "waits",
        "line": 15,
-       "message": "`waits` has no type hint for `a`, its return"
+       "message": "`waits` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12240,7 +13281,10 @@
        "file": "app/api.py",
        "element": "cached",
        "line": 18,
-       "message": "`cached` has no type hint for `a`, its return"
+       "message": "`cached` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12248,7 +13292,10 @@
        "file": "app/api.py",
        "element": "renamed",
        "line": 22,
-       "message": "`renamed` has no type hint for `a`, its return"
+       "message": "`renamed` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12256,7 +13303,10 @@
        "file": "app/api.py",
        "element": "qualified",
        "line": 26,
-       "message": "`qualified` has no type hint for `a`, its return"
+       "message": "`qualified` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12264,7 +13314,10 @@
        "file": "app/api.py",
        "element": "called",
        "line": 30,
-       "message": "`called` has no type hint for `a`, its return"
+       "message": "`called` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12272,7 +13325,10 @@
        "file": "app/api.py",
        "element": "both",
        "line": 34,
-       "message": "`both` has no type hint for `a`, its return"
+       "message": "`both` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12280,7 +13336,10 @@
        "file": "app/api.py",
        "element": "logged_in",
        "line": 39,
-       "message": "`logged_in` has no type hint for `a`, its return"
+       "message": "`logged_in` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12288,7 +13347,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 44,
-       "message": "`Model.name` has no type hint for `a`, its return"
+       "message": "`Model.name` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12296,7 +13358,10 @@
        "file": "app/api.py",
        "element": "Model.name",
        "line": 47,
-       "message": "`Model.name` has no type hint for `value`, its return"
+       "message": "`Model.name` has no type hint for `value`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12304,7 +13369,10 @@
        "file": "app/api.py",
        "element": "Model.parse",
        "line": 50,
-       "message": "`Model.parse` has no type hint for `a`, its return"
+       "message": "`Model.parse` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12312,7 +13380,10 @@
        "file": "app/api.py",
        "element": "Model._load",
        "line": 53,
-       "message": "`Model._load` has no type hint for `a`, its return"
+       "message": "`Model._load` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12320,7 +13391,10 @@
        "file": "app/api.py",
        "element": "Model._Meta.of",
        "line": 56,
-       "message": "`Model._Meta.of` has no type hint for `a`, its return"
+       "message": "`Model._Meta.of` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12328,7 +13402,10 @@
        "file": "app/api.py",
        "element": "outer",
        "line": 59,
-       "message": "`outer` has no type hint for `a`, its return"
+       "message": "`outer` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       },
       {
        "rule": "functions that reside in 'app/api.py' should have type hints",
@@ -12336,7 +13413,10 @@
        "file": "app/api.py",
        "element": "outer.<locals>.inner",
        "line": 60,
-       "message": "`outer.<locals>.inner` has no type hint for `a`, its return"
+       "message": "`outer.<locals>.inner` has no type hint for `a`, its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,

@@ -120,7 +120,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "from myapp.infrastructure import db"
+    "note": "from myapp.infrastructure import db",
+    "because": [
+     {
+      "file": "plain/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -181,7 +191,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "from ..infrastructure import db"
+    "note": "from ..infrastructure import db",
+    "because": [
+     {
+      "file": "relative/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from ..infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -242,7 +262,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "import myapp.infrastructure.db as d"
+    "note": "import myapp.infrastructure.db as d",
+    "because": [
+     {
+      "file": "aliased/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`import myapp.infrastructure.db as d` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -303,7 +333,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "from myapp import infrastructure: the submodule is the import"
+    "note": "from myapp import infrastructure: the submodule is the import",
+    "because": [
+     {
+      "file": "submodule/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp import infrastructure` imports `myapp.infrastructure`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -364,7 +404,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "from myapp.infrastructure.db import *"
+    "note": "from myapp.infrastructure.db import *",
+    "because": [
+     {
+      "file": "star/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure.db import *` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -425,7 +475,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "the domain is a namespace package (no __init__.py)"
+    "note": "the domain is a namespace package (no __init__.py)",
+    "because": [
+     {
+      "file": "namespace/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -486,7 +546,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "a package named build, which the walk keeps, imports the layer"
+    "note": "a package named build, which the walk keeps, imports the layer",
+    "because": [
+     {
+      "file": "named-build/src/myapp/domain/build/w.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -547,7 +617,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a literal importlib.import_module of the layer: a dynamic import is an undecided cause (spike 0695 point 8; task 37)"
+    "note": "a literal importlib.import_module of the layer: a dynamic import is an undecided cause (spike 0695 point 8; task 37)",
+    "because": [
+     {
+      "file": "dynamic/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`importlib.import_module`",
+       "imports a module by name when it runs"
+      ]
+     }
+    ]
    }
   },
   {
@@ -608,7 +688,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "an unresolved import whose name lies in the layer, part by part"
+    "note": "an unresolved import whose name lies in the layer, part by part",
+    "because": [
+     {
+      "file": "into-the-layer/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure.nope import x` imports `myapp.infrastructure.nope`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -669,7 +759,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a syntax error after the import: no facts, never a recovered tree"
+    "note": "a syntax error after the import: no facts, never a recovered tree",
+    "because": [
+     {
+      "file": "syntax/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`syntax/src/myapp/domain/a.py`",
+       "a syntax error"
+      ]
+     }
+    ]
    }
   },
   {
@@ -730,7 +830,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a syntax error before the import: no facts"
+    "note": "a syntax error before the import: no facts",
+    "because": [
+     {
+      "file": "syntax-first/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`syntax-first/src/myapp/domain/a.py`",
+       "a syntax error"
+      ]
+     }
+    ]
    }
   },
   {
@@ -791,7 +901,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a file not UTF-8 (decision 3): no facts"
+    "note": "a file not UTF-8 (decision 3): no facts",
+    "because": [
+     {
+      "file": "latin/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`latin/src/myapp/domain/a.py`",
+       "not UTF-8"
+      ]
+     }
+    ]
    }
   },
   {
@@ -852,7 +972,18 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "an import of the project that resolves to nothing"
+    "note": "an import of the project that resolves to nothing",
+    "because": [
+     {
+      "file": "missing/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructur import db`",
+       "no root and no folder of the environment",
+       "`myapp.infrastructur`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -913,7 +1044,17 @@
    "verdict": {
     "red": true,
     "kind": "config",
-    "note": "the selector names domian: it examines nothing"
+    "note": "the selector names domian: it examines nothing",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "resideIn('src/myapp/domian/**')",
+       "a segment is misspelt"
+      ]
+     }
+    ]
    }
   },
   {
@@ -974,7 +1115,17 @@
    "verdict": {
     "red": true,
     "kind": "target",
-    "note": "modulesNamed names a module no environment holds (ADR-018); spike 0695 point 7's finding of its own message, never the kernel's (task 36)"
+    "note": "modulesNamed names a module no environment holds (ADR-018); spike 0695 point 7's finding of its own message, never the kernel's (task 36)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('myapp.infrastucture')",
+       "names no module"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1035,7 +1186,18 @@
    "verdict": {
     "red": true,
     "kind": "target",
-    "note": "files() names a folder that is not there; spike 0695 point 7's finding of its own message, never the kernel's (task 36)"
+    "note": "files() names a folder that is not there; spike 0695 point 7's finding of its own message, never the kernel's (task 36)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "files('src/myapp/infrastructur/**')",
+       "names no file",
+       "a segment is misspelt"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1153,7 +1315,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "a hidden scriptDirs folder imports the layer: the folder the caller named is walked whatever marks it"
+    "note": "a hidden scriptDirs folder imports the layer: the folder the caller named is walked whatever marks it",
+    "because": [
+     {
+      "file": "scriptdir/.ci/deploy.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1279,7 +1451,16 @@
    "verdict": {
     "red": true,
     "kind": "config",
-    "note": "a walk that keeps no Python file is the kernel's zero-loaded finding, whatever the rule declares"
+    "note": "a walk that keeps no Python file is the kernel's zero-loaded finding, whatever the rule declares",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "loaded zero units"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1329,7 +1510,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "neither the parameter nor the return has one"
+    "note": "neither the parameter nor the return has one",
+    "because": [
+     {
+      "file": "hints/app/api.py",
+      "line": 1,
+      "says": [
+       "`fetch`",
+       "no type hint for `url`, its return"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1430,7 +1621,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "a static method has no receiver"
+    "note": "a static method has no receiver",
+    "because": [
+     {
+      "file": "hints/app/static.py",
+      "line": 2,
+      "says": [
+       "`Model.parse`",
+       "no type hint for `text`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1480,7 +1681,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "one hinted parameter is a hint"
+    "note": "one hinted parameter is a hint",
+    "because": [
+     {
+      "file": "hints/tests/test_api.py",
+      "line": 1,
+      "says": [
+       "`test_fetch`",
+       "has a type hint for `url`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1534,7 +1745,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "`url: Any` says nothing of what it takes"
+    "note": "`url: Any` says nothing of what it takes",
+    "because": [
+     {
+      "file": "hints/options/any.py",
+      "line": 4,
+      "says": [
+       "`fetch`",
+       "only `Any` for `url`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1588,7 +1809,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "only `*args` is passed over"
+    "note": "only `*args` is passed over",
+    "because": [
+     {
+      "file": "hints/options/star.py",
+      "line": 1,
+      "says": [
+       "`fetch`",
+       "no type hint for `url`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1642,7 +1873,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "only the return is passed over"
+    "note": "only the return is passed over",
+    "because": [
+     {
+      "file": "hints/options/init.py",
+      "line": 2,
+      "says": [
+       "`Model.__init__`",
+       "no type hint for `name`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1696,7 +1937,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "`fetch` is public; `_parse` is passed over"
+    "note": "`fetch` is public; `_parse` is passed over",
+    "because": [
+     {
+      "file": "hints/options/public.py",
+      "line": 1,
+      "says": [
+       "`fetch`",
+       "no type hint for `url`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1750,7 +2001,16 @@
    "verdict": {
     "red": true,
     "kind": "config",
-    "note": "no function is judged, so the rule examined nothing"
+    "note": "no function is judged, so the rule examined nothing",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "examined zero units"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1800,7 +2060,17 @@
    "verdict": {
     "red": true,
     "kind": "config",
-    "note": "the folder is `app`: the rule examines nothing, and says why"
+    "note": "the folder is `app`: the rule examines nothing, and says why",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "resideIn('api/**')",
+       "a segment is misspelt"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1856,7 +2126,17 @@
    "verdict": {
     "red": true,
     "kind": "config",
-    "note": "every function selected is hinted; the glob that leaves nothing out is what reds the rule"
+    "note": "every function selected is hinted; the glob that leaves nothing out is what reds the rule",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "doNotResideIn('generated/**')",
+       "leaves nothing out"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1909,7 +2189,17 @@
    "verdict": {
     "red": true,
     "kind": "config",
-    "note": "every function selected is hinted; the project's ignore that matches nothing is what reds the rule"
+    "note": "every function selected is hinted; the project's ignore that matches nothing is what reds the rule",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "project({ ignore }) glob 'generated/**'",
+       "leaves nothing out"
+      ]
+     }
+    ]
    }
   },
   {
@@ -1965,7 +2255,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the `*` import may bind `staticmethod`, so whether the function is selected is not known"
+    "note": "the `*` import may bind `staticmethod`, so whether the function is selected is not known",
+    "because": [
+     {
+      "file": "hints/app/starred.py",
+      "line": 5,
+      "says": [
+       "a decorator of `Parser.parse` is `staticmethod`",
+       "a `*` import may bind"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2026,7 +2326,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "a dependency the type checker needs is still written in the domain: no condition passes it over"
+    "note": "a dependency the type checker needs is still written in the domain: no condition passes it over",
+    "because": [
+     {
+      "file": "type-checking/src/myapp/domain/a.py",
+      "line": 4,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2087,7 +2397,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "`infra` is a link to `infrastructure`: one file has one identity, whichever name reaches it"
+    "note": "`infra` is a link to `infrastructure`: one file has one identity, whichever name reaches it",
+    "because": [
+     {
+      "file": "linked/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infra import db` imports `myapp.infra.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2148,7 +2468,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the link leads to a file the walk does not read, so what the import names is not known"
+    "note": "the link leads to a file the walk does not read, so what the import names is not known",
+    "because": [
+     {
+      "file": "behind-a-link/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infra import db`",
+       "reached through a link to what the walk does not read"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2271,7 +2601,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "an import the code handles the absence of is an import"
+    "note": "an import the code handles the absence of is an import",
+    "because": [
+     {
+      "file": "optional-layer/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "modules named 'myapp.infrastructure'"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2330,7 +2670,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "the layer is not the standard library"
+    "note": "the layer is not the standard library",
+    "because": [
+     {
+      "file": "allowed/src/myapp/domain/a.py",
+      "line": 3,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure`",
+       "none of what the rule allows: the standard library"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2464,7 +2814,25 @@
    "verdict": {
     "red": true,
     "kind": "target",
-    "note": "the project's ignore leaves the layer out, so the glob names no file the walk read"
+    "note": "the project's ignore leaves the layer out, so the glob names no file the walk read",
+    "because": [
+     {
+      "file": "plain/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructure import db` imports `myapp.infrastructure.db`",
+       "files 'src/myapp/infrastructure/**'"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "files('src/myapp/infrastructure/**')",
+       "2 Python files the project's ignore leaves out"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2599,7 +2967,18 @@
    "verdict": {
     "red": true,
     "kind": "target",
-    "note": "the declaration has expired: the name has a module"
+    "note": "the declaration has expired: the name has a module",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('myapp.infrastructure')",
+       "has expired",
+       "clean/src/myapp/infrastructure/__init__.py"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2665,7 +3044,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "setuptools puts a finder of its own in most environments: an import no folder holds is still no pass"
+    "note": "setuptools puts a finder of its own in most environments: an import no folder holds is still no pass",
+    "because": [
+     {
+      "file": "missing/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructur import db`",
+       "_distutils_hack.DistutilsMetaFinder"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2731,7 +3120,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the finder may know the name, so whether it names a module is not known, and the rule says so"
+    "note": "the finder may know the name, so whether it names a module is not known, and the rule says so",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('myapp.infrastucture')",
+       "_distutils_hack.DistutilsMetaFinder"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2792,7 +3191,17 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a name that is allowed does not mend an import that resolves to nothing"
+    "note": "a name that is allowed does not mend an import that resolves to nothing",
+    "because": [
+     {
+      "file": "missing/src/myapp/domain/a.py",
+      "line": 1,
+      "says": [
+       "`from myapp.infrastructur import db`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
    }
   }
  ]
