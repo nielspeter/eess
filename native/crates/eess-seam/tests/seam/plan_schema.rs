@@ -257,6 +257,8 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
     };
     // A node naming its file neither way: refused by the engine, and outside the schema.
     requests.push(request("eess-ts", "call", Some(&loose), node(false, None)));
+    // Where the four answered node calls begin, so their checks read them by place, not from the end.
+    let node_calls = requests.len();
     requests.extend([
         request("eess-ts", "call", Some(&loose), node(false, Some(text))),
         request("eess-ts", "call", Some(&loose), node(true, Some(text))),
@@ -416,7 +418,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         ),
         "{not_a_list}"
     );
-    let calls: Vec<Value> = (requests.len() - 4..requests.len())
+    let calls: Vec<Value> = (node_calls..node_calls + 4)
         .map(|i| serde_json::from_str(said(i)["stdout"].as_str().unwrap()).unwrap())
         .collect();
     assert_eq!(
