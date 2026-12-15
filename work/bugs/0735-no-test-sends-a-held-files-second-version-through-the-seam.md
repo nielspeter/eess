@@ -1,4 +1,4 @@
-# Bug 0722: no test sends a held file's second version through the seam
+# Bug 0735: no test sends a held file's second version through the seam
 
 ## Status
 

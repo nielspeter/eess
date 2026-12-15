@@ -119,4 +119,4 @@ among them, are not in it.
 
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
-Deferred: none. The testing review found that no test sends a held file's second version through the seam, a gap older than this fix: [bug 0722](../0722-no-test-sends-a-held-files-second-version-through-the-seam.md).
+Deferred: none. The testing review found that no test sends a held file's second version through the seam, a gap older than this fix: [bug 0735](../0735-no-test-sends-a-held-files-second-version-through-the-seam.md).
