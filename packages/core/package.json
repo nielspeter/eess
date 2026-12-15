@@ -1,6 +1,6 @@
 {
   "name": "@nielspeter/eess",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "eess kernel — the dialect-independent rule engine (RuleBuilder, Predicate, Condition, baseline, formatters). Specifications you can run.",
   "type": "module",
   "exports": {
@@ -43,6 +43,6 @@
     "specification"
   ],
   "dependencies": {
-    "@nielspeter/eess-binding": "1.0.2"
+    "@nielspeter/eess-binding": "1.0.3"
   }
 }

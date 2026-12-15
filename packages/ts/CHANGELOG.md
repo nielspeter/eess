@@ -1,5 +1,103 @@
 # @nielspeter/eess-ts
 
+## 1.0.3
+
+### Patch Changes
+
+- 2785b17: `getExportedDeclarations()` answers a file's exports from the read its view came from (bug 0727): on
+  1.0.1 an export renamed in place was answered by its new name with its old declaration (`q`, whose
+  node read `b = 2`).
+- 2785b17: A rule judged on a handle that judged the same project before now sees the project as it is (bug
+  0720): after a file was added, deleted or edited, the next rule's selection was the first rule's read on
+  1.0.1, though its `getSourceFiles()` was fresh. Every read a handle keeps between requests (a rule's
+  project, a preset's discovery of its rules, a check run's projects, eess-crossvalidate's projects) is
+  handed out again only while every path it touched is as it was, checked once a request. The engine
+  names each answer's read by its content, and a hand-written function's `getProject().getSourceFiles()`
+  hands each file as the read the rule was judged on holds it: no longer one file's new text beside
+  another's old, and a type it reads is of that read too. A project that changes while a rule runs
+  is refused by name ("the project changed while the rule ran: run the rule again"), and an element a
+  caller kept from before a change and a later rule refuses its project and its exports ("… ask for the rule's elements
+  again"); 1.0.1's refusal "a file of the project changed since the engine read it" is gone. A reused
+  handle's later rule pays the check, about 1.7 ms on a project of 775 files.
+- 2785b17: `p.getSourceFiles()` outside a rule hands each file as the engine reads the project now (bug 0722):
+  after a file was edited, a second list named the new files but handed the edited file's old text and
+  statements on 1.0.1. A file object a caller kept from an older list is refused by name when it is read
+  further ("the project changed on the disk since getSourceFiles() listed it: list its files again").
+- 2785b17: A project's read is handed out again, to a rule and to `project(tsconfig).getSourceFiles()`, only
+  while every path it touched is as it was: each file, folder and `package.json` it read, each folder its
+  include walk listed, and each path module resolution probed and found absent, by its length, times of
+  modification and of change, inode and device (bugs 0716 and 0717). A file created where an import now
+  resolves (`lib/e.ts` beside the `lib/e/index.ts` it found), or a same-length edit that puts the time of
+  modification back, is now seen by the next rule and by `getSourceFiles()`, as a fresh process sees it;
+  1.0.1 kept the old read. `getSourceFiles()` of a project that has not changed answers from the list it
+  kept, with no read: about 2 ms a call on this repository's `packages/ts`, where 1.0.1 read the whole
+  project each time, about 150 ms (bug 0705). A path changed less than two seconds before it was read is
+  not trusted, so a project read just after a build is read again until then.
+- 2785b17: A rule's type read is answered by TypeScript's checker built with the `typescript` package your
+  project resolves, as ADR-025 decided (bug 0725). Before, every project was checked with the TypeScript
+  ts-morph bundles (5.9.2). What you may notice:
+  - **Which `typescript`.** The checker resolves `typescript` from the folder of the rule's tsconfig
+    (for `workspace([...])`, from the alphabetically first one, whose options it reads). Where that
+    resolves none, eess-ts's own, which it now depends on (`~5.9.3`): if your project is on another
+    TypeScript, npm installs this one under eess-ts. `EESS_VIEW_CHECKER_LOG=1` writes which TypeScript
+    each checker used.
+  - **Type answers follow your TypeScript.** On TypeScript 5.9 nothing changes but the lib files (below).
+    On another version, a type's text, a lib declaration and a tsconfig's options are that version's. A
+    message that holds a type text, or (on 5.9 too) a lib declaration's file, text or line, may differ,
+    and a `withBaseline` entry for it then reads as new: regenerate the baseline.
+  - **Lib files are your TypeScript's.** A declaration your function reads from a lib file names the
+    real file: `<your project>/node_modules/typescript/lib/lib.es5.d.ts`, its text as written, at its
+    line (`push` at 1347 in TypeScript 5.9.3; another version, another line), where it named ts-morph's copy in memory,
+    `/node_modules/typescript/lib/lib.es5.d.ts` (compacted, `push` at line 4). A check written against
+    that path (`getFilePath().startsWith('/node_modules/typescript/lib')`) matches nothing now: use
+    `getSourceFile().isDeclarationFile()` and the file's name (`lib.es5.d.ts`).
+  - **A `typescript` eess-ts cannot read** (one without TypeScript's JavaScript compiler API) refuses each
+    rule that reads a type, by name, with the remedy; a rule that reads only nodes still runs where your
+    ts-morph or that `typescript` numbers the kinds. With neither (TypeScript 7's package, which exports
+    only its version, and no ts-morph installed) it is refused by name: add `ts-morph` to your
+    devDependencies.
+  - **ts-morph is no longer loaded** to judge, to scan comments or to check types. ts-morph itself is
+    loaded only when your code asks for a ts-morph project (`project()._project`), or for a file the
+    engine builds no view of (its nodes are ts-morph's own); where none resolves, that is refused, and
+    the remedy is to add `ts-morph` to your devDependencies.
+  - **Every number the view hands you is in your ts-morph's numbering, exactly as in 1.0.2** (bug
+    0734): a node's `getKind()`, a type's `getFlags()` and `getObjectFlags()`, a symbol's `getFlags()`,
+    a comment's kind and the program's numbered compiler options, and the flags you pass to
+    `hasFlags()` and `getText()`. Nothing to edit: keep comparing with the enums you import from
+    `ts-morph`. The ts-morph is the one your rule's project resolves (in a monorepo, the package's, not
+    the root's; where the project installs none, the one the working directory resolves), and where it carries your project's TypeScript version nothing is translated. A
+    project made for `project()._project` is made by that ts-morph too. If your packages install
+    different ts-morph versions, keep each package's rule file in the package: a root rule file over
+    such a package is answered in the package's numbering, and nothing refuses it yet (bug 0736). A value
+    your ts-morph's TypeScript has no name for (a TypeScript 6 project's `target: es2025` with ts-morph 27) is refused by name with the remedy; the named checks (`type.isUnion()`, `Node.isClassDeclaration()`)
+    never depend on numbering.
+  - **ts-morph is a peer dependency now**: see the changeset of bug 0732 in this release.
+
+- 2785b17: **ts-morph is now a peer dependency of eess-ts** (bug 0732), no longer a dependency, with the range
+  `^27.0.2 || ^28.0.0`. eess-ts's types refer to ts-morph's (the nodes your own predicates and conditions
+  receive are typed as ts-morph's), so it is a package you and eess-ts share, at the version you choose.
+  Nothing to edit.
+  - **npm 7 and later install it for you.** A fresh install picks 28; a lockfile that holds 27 keeps it
+    until you run `npm update ts-morph`. A package manager or setting that does not install peers (Yarn,
+    npm with `legacy-peer-deps`, pnpm with `auto-install-peers` off) leaves it out: add `ts-morph` to your
+    devDependencies. Without it, `tsc` reports `Cannot find module 'ts-morph'` in eess-ts's declarations,
+    or, with `skipLibCheck` on, reads the node types as `any` and stays green (measured).
+  - **ts-morph 28 clears the `npm audit` advisories** of ts-morph 27 → `@ts-morph/common` → `minimatch`:
+    28 brings `@ts-morph/common` 0.29.1 and `minimatch` 11.0.13, outside their range. On 27 they stay.
+  - **ts-morph 28 carries TypeScript 6.0**, whose numbers differ from 5.9's for a type's flags; the view
+    writes every number in your ts-morph's numbering (bug 0734), so a 28 on a TypeScript 5.9 project, or a
+    27 on a TypeScript 6 project, answers as your imports expect.
+  - **If your code imports ts-morph** (`SyntaxKind`, `Node`, its types), declare it in your own
+    devDependencies anyway, as pnpm's isolated layout and Yarn PnP require. A ts-morph you pin outside the
+    range makes npm refuse the install (`ERESOLVE`).
+
+  Measured on two adopters' repositories with the peer at 28: `tsc` over every file that imports an eess
+  package, 0 errors as on 1.0.2, in the same time (2.5 s); one adopter's 958 architecture tests pass; the
+  other's `npm audit` goes from 4 moderate advisories to none after `npm update ts-morph`.
+
+- Updated dependencies [ced88de]
+  - @nielspeter/eess@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

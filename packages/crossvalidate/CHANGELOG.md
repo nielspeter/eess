@@ -1,5 +1,14 @@
 # @nielspeter/eess-crossvalidate
 
+## 1.0.3
+
+### Patch Changes
+
+- 96cf088: Its peer floors on `@nielspeter/eess-ts` and `@nielspeter/eess-md` are the versions this release ships,
+  so it is never installed beside a dialect built against the previous kernel.
+- Updated dependencies [ced88de]
+  - @nielspeter/eess@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

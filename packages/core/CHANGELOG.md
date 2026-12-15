@@ -1,5 +1,18 @@
 # @nielspeter/eess
 
+## 1.0.3
+
+### Patch Changes
+
+- ced88de: Uses `@nielspeter/eess-binding` 1.0.3, the engine this release ships: eess-ts's and eess-md's fixes in it
+  reach a project that installs the kernel alone.
+- Updated dependencies [2785b17]
+- Updated dependencies [2785b17]
+- Updated dependencies [2785b17]
+- Updated dependencies [2785b17]
+- Updated dependencies [2785b17]
+  - @nielspeter/eess-binding@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes

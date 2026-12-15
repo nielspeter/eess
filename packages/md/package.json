@@ -1,6 +1,6 @@
 {
   "name": "@nielspeter/eess-md",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Architecture testing for a Markdown corpus — the Markdown dialect of the eess family. Links resolve, code pointers ground, ADRs declare enforcement.",
   "type": "module",
   "exports": {
@@ -53,7 +53,7 @@
     "eess"
   ],
   "dependencies": {
-    "@nielspeter/eess": "^1.0.2",
+    "@nielspeter/eess": "^1.0.3",
     "@types/mdast": "^4.0.4"
   },
   "devDependencies": {
