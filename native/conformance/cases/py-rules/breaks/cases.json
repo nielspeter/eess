@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-rules/1",
- "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top); the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
  "recorder": "native/conformance/record/py/rules.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "db1e64ad1648cbfd06f27ee0ad1dfeb10dc25aeb48fec493f1a53c05e2005f30",
-  "fixture": "1d30ad0fec6e8acbcf579f5ffc5af893c9615633bd24f19b7a592728bb661d19"
+  "rules.json": "5de1fe14b05d7b71723f11edc2a16e113cc5445b801bb6e1fdc967d12544a39f",
+  "fixture": "b7917f8d89245d08d65c2b6528f9960b0d93f305f151de1659e3d12b766ddb53"
  },
  "rules": [
   "clean",
@@ -33,7 +33,11 @@
   "a call through an alias",
   "a script folder a marker would leave out",
   "a file in a left-out folder",
-  "an empty root under expectEmpty"
+  "an empty root under expectEmpty",
+  "a function with no hint",
+  "a method's receiver with no hint",
+  "a static method's first parameter with no hint",
+  "a test with a hint"
  ],
  "answers": {
   "3.12": {
@@ -552,6 +556,65 @@
     },
     "an empty root under expectEmpty": {
      "notJudged": "notImport()"
+    },
+    "a function with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/api.py' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/api.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`, its return"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method's receiver with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a static method's first parameter with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/static.py' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/static.py",
+       "element": "Model.parse",
+       "line": 2,
+       "message": "`Model.parse` has no type hint for `text`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a test with a hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'tests/**' should not have type hints",
+       "ruleId": null,
+       "file": "hints/tests/test_api.py",
+       "element": "test_fetch",
+       "line": 1,
+       "message": "`test_fetch` has a type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -1060,6 +1123,65 @@
     },
     "an empty root under expectEmpty": {
      "notJudged": "notImport()"
+    },
+    "a function with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/api.py' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/api.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`, its return"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method's receiver with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a static method's first parameter with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/static.py' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/static.py",
+       "element": "Model.parse",
+       "line": 2,
+       "message": "`Model.parse` has no type hint for `text`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a test with a hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'tests/**' should not have type hints",
+       "ruleId": null,
+       "file": "hints/tests/test_api.py",
+       "element": "test_fetch",
+       "line": 1,
+       "message": "`test_fetch` has a type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -1578,6 +1700,65 @@
     },
     "an empty root under expectEmpty": {
      "notJudged": "notImport()"
+    },
+    "a function with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/api.py' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/api.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`, its return"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method's receiver with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a static method's first parameter with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/static.py' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/static.py",
+       "element": "Model.parse",
+       "line": 2,
+       "message": "`Model.parse` has no type hint for `text`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a test with a hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'tests/**' should not have type hints",
+       "ruleId": null,
+       "file": "hints/tests/test_api.py",
+       "element": "test_fetch",
+       "line": 1,
+       "message": "`test_fetch` has a type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -2100,6 +2281,65 @@
     },
     "an empty root under expectEmpty": {
      "notJudged": "notImport()"
+    },
+    "a function with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/api.py' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/api.py",
+       "element": "fetch",
+       "line": 1,
+       "message": "`fetch` has no type hint for `url`, its return"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a method's receiver with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a static method's first parameter with no hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'app/static.py' should have type hints",
+       "ruleId": null,
+       "file": "hints/app/static.py",
+       "element": "Model.parse",
+       "line": 2,
+       "message": "`Model.parse` has no type hint for `text`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a test with a hint": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "functions that reside in 'tests/**' should not have type hints",
+       "ruleId": null,
+       "file": "hints/tests/test_api.py",
+       "element": "test_fetch",
+       "line": 1,
+       "message": "`test_fetch` has a type hint for `url`"
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   }

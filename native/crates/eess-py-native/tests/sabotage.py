@@ -1,8 +1,8 @@
 """The sabotage matrix of eess-py's scopes, names, resolution and rules (plan 0686, tasks 17 to 19,
-24 to 27 and 30 to 32; spikes 0693 and 0695).
+24 to 27 and 30 to 33; spikes 0693 and 0695).
 
-Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`
-or `src/project.rs`, or of the kernel's walk and rule reader that eess-py is the first to use, by one
+Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
+`src/project.rs`, `src/judge.rs`, `src/hints.rs` or `src/facts.rs`, or of the kernel's walk and rule reader that eess-py is the first to use, by one
 text replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`)
 or the kernel's `file_walk` and `recorded_rule` tests must go red under it: a row that stays green
@@ -36,6 +36,9 @@ NAMES = f"{CRATE}/src/scopes/names.rs"
 RESOLVE = f"{CRATE}/src/resolve.rs"
 PLAN = f"{CRATE}/src/plan.rs"
 PROJECT = f"{CRATE}/src/project.rs"
+JUDGE = f"{CRATE}/src/judge.rs"
+HINTS = f"{CRATE}/src/hints.rs"
+FACTS = f"{CRATE}/src/facts.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 
@@ -155,7 +158,7 @@ ROWS = [
     # The rules (tasks 30 to 32): the rule cases must see each.
     ("rule: misplaced filters ignored", PLAN, "                    misplaced.push(s.describe())", "                    drop(s)"),
     ("rule: hidden folders walked", PROJECT, "    } else if name.starts_with('.') {", "    } else if name.starts_with('.') && false {"),
-    ("rule: a step points at the wrong task", PLAN, 'judged_on: &[],\n        task: 36,\n    },\n    StepDef {\n        name: "onlyImport"', 'judged_on: &[],\n        task: 37,\n    },\n    StepDef {\n        name: "onlyImport"'),
+    ("rule: a step points at the wrong task", PLAN, 'name: "notImport",\n        kind: Kind::Condition,\n        subjects: &["modules"],\n        args: Args::MadeValue,\n        pending: &[("modules", 36)],', 'name: "notImport",\n        kind: Kind::Condition,\n        subjects: &["modules"],\n        args: Args::MadeValue,\n        pending: &[("modules", 37)],'),
     ("rule: the package rule dropped", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', "if false {"),
     ("rule: a stub package not a package", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', 'if folder.join("__init__.py").is_file() {'),
     ("rule: a folder the rule names left out by its marker", PROJECT, "        if self.is_named(relative) || self.on_the_way(relative) {\n            return None;\n        }\n        let own", "        if false {\n            return None;\n        }\n        let own"),
@@ -164,10 +167,10 @@ ROWS = [
     ("rule: a link to a package read as a folder", PROJECT, '    let what = if link.join("__init__.py").is_file() || link.join("__init__.pyi").is_file() {', "    let what = if false {"),
     ("rule: a link whose target is walked disclosed as left out", PROJECT, "    if left_out {\n        LeftOut {", "    if true {\n        LeftOut {"),
     ("rule: a left-out count passes links over", PROJECT, '    walk_marked("", &dir, &dir, &|_, _| None)\n        .files\n        .iter()', '    eess_kernel::file_walk::walk_files("", &dir, &dir, &|_| false)\n        .iter()'),
-    ("rule: doNotResideIn read as resideIn", PLAN, '            if matched != (*name == "resideIn") {', "            if !matched {"),
-    ("rule: sourceEmpty never set", PLAN, "                    source_empty: project.source_empty(),", "                    source_empty: false,"),
+    ("rule: doNotResideIn read as resideIn", JUDGE, '                    inside: step.name == "resideIn",', "                    inside: true,"),
+    ("rule: sourceEmpty never set", JUDGE, "                    source_empty: project.source_empty(),", "                    source_empty: false,"),
     ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args)?;", "    let args = read_args(name, Args::Glob, args)?;"),
-    ("rule: an unreadable folder judged", PLAN, "        if let Some((path, error)) = project.unreadable.first() {", "        if let Some((path, error)) = project.unreadable.first().filter(|_| false) {"),
+    ("rule: an unreadable folder judged", JUDGE, "        if let Some((path, error)) = project.unreadable.first() {", "        if let Some((path, error)) = project.unreadable.first().filter(|_| false) {"),
     ("rule: a refusal names its path from the project's root", PROJECT, '    if root == "." || root.is_empty() {\n        return path.to_owned();', '    if true {\n        return path.to_owned();'),
     ("rule: an ignore glob reads a hidden name", PROJECT, "        .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))", "        .map(|g| Glob::new(g, true).map(|glob| (g.clone(), glob)))"),
     ("rule: a passed-through count stays at one", PROJECT, "                Some(LeftOut { files: Some(n), .. }) => *n += 1,\n                _ => passed.push", "                Some(LeftOut { files: Some(_), .. }) => {}\n                _ => passed.push"),
@@ -181,7 +184,22 @@ ROWS = [
     ("walk: a link to a folder followed", WALK, "                Ok(target) if target.is_dir() => {\n                    walked\n                        .not_walked\n                        .push((from_root(&path), NotWalked::FolderLink));\n                }", "                Ok(target) if target.is_dir() => walk_marked_into(cwd, &path, root, leave_out, walked),"),
     ("reader: .should() takes no reason from rule()", READER, "                if let Some(Some(because)) = &metadata_because {", "                if let Some(Some(because)) = &None::<Option<String>> {"),
     ("reader: null read as absent", READER, "        if let Some(Value::Null) = args.iter().find(|a| a.is_null()) {", "        if let Some(Value::Null) = None::<&Value> {"),
-    ("rule: a declined file judged", PLAN, "            if let Read::Facts(_) = file.read {", "            if let Read::Facts(_) | Read::Syntax { .. } | Read::Declined(_) = file.read {"),
+    ("rule: a file with no facts passed over", JUDGE, "        if let Some(cause) = undecided.first() {", "        if let Some(cause) = undecided.first().filter(|_| false) {"),
+    # `functions()` and its type hints (task 33).
+    ("hints: a condition before .should() counted", PLAN, "    conditions_assert(&steps)?;\n", ""),
+    ("hints: a condition after a second .that() counted", PLAN, "            RuleStep::That => asserting = false,\n            RuleStep::Dialect(step) if step.kind == Kind::Condition", "            RuleStep::That => {}\n            RuleStep::Dialect(step) if step.kind == Kind::Condition"),
+    ("hints: the receiver asked for a hint", HINTS, "        .skip(usize::from(has_receiver(def, facts)))\n", ""),
+    ("hints: a static method has a receiver", HINTS, "\n        && !is_static(def, facts)", ""),
+    ("hints: a staticmethod of the project's own read as the builtin", HINTS, "read.resolved.declined.is_some()", "true"),
+    ("hints: a staticmethod a `*` import may rebind passed over", HINTS, "read.resolved.declined.is_some()", "false"),
+    ("hints: `*args` read as the receiver", HINTS, "matches!(p.kind, ParamKind::PositionalOnly | ParamKind::Positional)", "p.name != \"\""),
+    ("hints: a nested function has a receiver", HINTS, "    def.in_class\n        && params", "    params"),
+    ("hints: the return not asked for", HINTS, "            annotation: returns.as_deref(),", "            annotation: returns.as_deref().or(Some(\"\")),"),
+    ("hints: a receiver's hint passed over", HINTS, "    let hinted: Vec<&Place<'_>> = places\n        .iter()", "    let hinted: Vec<&Place<'_>> = places\n        .iter()\n        .skip(1)"),
+    ("hints: a class read as a function", JUDGE, "                    .filter(|def| matches!(def.kind, DefKind::Function { .. }))\n", ""),
+    ("hints: a finding on the `def`, not the first decorator", JUDGE, "def.first_line, message, fix", "def.line, message, fix"),
+    ("facts: a definition's first line its keyword's", FACTS, "            |first| self.line(first.expression.start()),", "            |_| self.keyword_line(stmt, decorators),"),
+    ("facts: a decorator's name after one call taken off", FACTS, "                    named = &call.func;\n", "                    named = &call.func;\n                    break;\n"),
     ("a `*` import's decline bound as an import", NAMES, "        Origin::Declined(reason @ \"star-import\") => (\"none\", None, Some(*reason)),", "        Origin::Declined(reason @ \"star-import\") => (\"import\", None, Some(*reason)),"),
 ]
 
@@ -230,7 +248,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="eess-py-sabotage-") as tmp:
         tree = pathlib.Path(tmp)
         copy_tree(tree)
-        originals = {path: (tree / path).read_text() for path in {SCOPES, NAMES, RESOLVE, PLAN, PROJECT, WALK, READER}}
+        originals = {path: (tree / path).read_text() for path in {row[1] for row in ROWS}}
         for what, path, old, _ in rows:
             if originals[path].count(old) != 1:
                 print(f"row does not apply once: {what}", file=sys.stderr)

@@ -117,6 +117,14 @@ pub struct Def {
     /// statement of the scope around it names.
     pub qualname: String,
     pub decorators: Vec<String>,
+    /// Each decorator's name, as `decorators` orders them (plan 0686, task 33): the dotted name left
+    /// once its calls are taken off (`functools.cache` of `@functools.cache`, `app.route` of
+    /// `@app.route("/")`), written where its reference is; `None` for one that names nothing
+    /// (`@decorators[0]`).
+    pub decorator_names: Vec<Option<NameAt>>,
+    /// The line it starts on, as CPython's `co_firstlineno`: its first decorator's expression's, or
+    /// `line` where it has none.
+    pub first_line: usize,
     /// Its type parameters (`def f[T](...)`, `class C[T]`), in order.
     pub type_params: Vec<TypeParamFact>,
     #[serde(flatten)]
@@ -124,6 +132,14 @@ pub struct Def {
     /// In a class's scope: a method, or a nested class, under an `if` or a `try` of the class's
     /// body too.
     pub in_class: bool,
+}
+
+/// A dotted name where it is written: the place and the parts of its reference.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct NameAt {
+    pub line: usize,
+    pub col: usize,
+    pub parts: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -557,6 +573,32 @@ impl Collector<'_> {
             .collect()
     }
 
+    /// Each decorator's dotted name, its calls taken off, where its reference is.
+    fn decorator_names(&self, decorators: &[Decorator]) -> Vec<Option<NameAt>> {
+        decorators
+            .iter()
+            .map(|decorator| {
+                let mut named = &decorator.expression;
+                while let Expr::Call(call) = named {
+                    named = &call.func;
+                }
+                dotted_parts(named).map(|parts| NameAt {
+                    line: self.line(named.start()),
+                    col: self.col(named.start()),
+                    parts,
+                })
+            })
+            .collect()
+    }
+
+    /// The line a definition starts on: its first decorator's expression's, else its keyword's.
+    fn first_line(&self, stmt: TextRange, decorators: &[Decorator]) -> usize {
+        decorators.first().map_or_else(
+            || self.keyword_line(stmt, decorators),
+            |first| self.line(first.expression.start()),
+        )
+    }
+
     fn param(&self, parameter: &ParameterWithDefault, kind: ParamKind) -> Param {
         Param {
             name: parameter.parameter.name.id.to_string(),
@@ -644,6 +686,8 @@ impl Collector<'_> {
             name: function.name.id.to_string(),
             qualname: qualname.clone(),
             decorators: self.texts(&function.decorator_list),
+            decorator_names: self.decorator_names(&function.decorator_list),
+            first_line: self.first_line(function.range, &function.decorator_list),
             type_params: self.type_params(function.type_params.as_deref()),
             kind: DefKind::Function {
                 is_async: function.is_async,
@@ -700,6 +744,8 @@ impl Collector<'_> {
             name: class.name.id.to_string(),
             qualname: qualname.clone(),
             decorators: self.texts(&class.decorator_list),
+            decorator_names: self.decorator_names(&class.decorator_list),
+            first_line: self.first_line(class.range, &class.decorator_list),
             type_params: self.type_params(class.type_params.as_deref()),
             kind: DefKind::Class { bases },
             in_class: self.in_class(),

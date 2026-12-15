@@ -1240,6 +1240,37 @@ Every expected answer is recorded from Python (The proof). By kind:
         refused as not among the roots rather than as N2's other path; a link to a folder whose
         files are partly left out still reads "which the walk enters there" (those files have
         their own entries). Each for the task that prints the run's explanation (42, 57).
+  - [x] Task 33: `functions()` with `haveTypeHints` and `notHaveTypeHints`. A rule is judged in its own
+        module now (`src/judge.rs`, `plan.rs` reading the plan): the subject's elements over the
+        facts, selected by the kernel's own three-valued membership (`eess_kernel::undecided`,
+        [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 2), a file with no facts an element only a path filter can decide, then each
+        condition (`src/hints.rs`). A function is hinted where each parameter but its receiver, and
+        its return, has an annotation; one partly hinted fails both conditions, each finding naming
+        the places. The receiver is a method's first positional parameter, whatever its name, but for
+        a `staticmethod`'s, the decorator's name read through the scopes (the project's own
+        `staticmethod` makes no static method; one a `*` import may rebind is read as written, so its
+        first parameter is asked for its hint). One finding per function, on its first decorator's
+        line ([spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 10). `notHaveTypeHints` takes no option
+        until task 34 decides them. A condition written before `.should()`, or after a second
+        `.that()`, is refused by name, in the engine and the evaluator. `STEPS` names, for each
+        subject a step is not judged on yet, its task (`pending`; `steps.json`'s `progress` too): one
+        task a step could not say that `haveTypeHints` on `variables()` is task 41's.
+        The facts gain, for each definition, `decorator_names` (each decorator's dotted name once its
+        calls are taken off, where its reference is) and `first_line` (CPython's `co_firstlineno`),
+        recorded again on the four interpreters with no earlier answer changed, and equal on the wide
+        job's projects (9,753 files the same on 3.12 and 9,839 on 3.15, 0 differing, as before).
+        The evaluator reads CPython's facts (`facts.py`'s oracle, run by each interpreter) and writes
+        each finding by its rule, rule id, file, element, line and message, which the runner compares
+        whole. Proven: the `hints` set (17 rules: rule 1's two halves, each kind of parameter,
+        receiver and static method, a filter after `.should()`, `expectEmpty` and its expiry, the
+        three refusals of a condition's place, a project under a root), 4 `breaks` verdicts, and the
+        seam's `a_functions_type_hints_are_judged_through_the_seam`; each new case red on the commit
+        before. Sabotage: 14 new rows (`hints:`, `facts:`), each red, and the five rows the move
+        touched, red again. Measured ([spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 13): one
+        rule over Django's 2,922 files takes 1.07 s (`quick` profile, one thread, 5 rules in 5.37 s),
+        nearly all of it walking and parsing every file again for each rule, task 42's to weigh.
+        Residual: a method made static by an assignment (`f = staticmethod(f)`) is read as having a
+        receiver; a `lambda` is no element.
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).

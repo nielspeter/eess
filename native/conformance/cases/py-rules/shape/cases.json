@@ -1,6 +1,6 @@
 {
  "schema": "eess-py-rules/1",
- "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top); the rules judged in Python by `record/py/rules.py` (spike 0695)",
+ "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
  "recorder": "native/conformance/record/py/rules.py",
  "pythons": {
   "3.12": "3.12.15",
@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "7b3d3ca1faf023c33315e6417d5c0be5f73f222f6ca531cf67907d3e82306bdf",
+  "rules.json": "0f1b383c890dd53508d97b0d97c77defac2f56d5b2846fbd56e66b556ab40128",
   "fixture": "d4a8a5d3e7d8fb837e60b8b6c2119e40bc93164a6b58bc030bc147a8b456a96b"
  },
  "rules": [
@@ -1146,7 +1146,7 @@
      ]
     },
     "a subject not judged yet": {
-     "notJudged": "functions()"
+     "notJudged": "calls()"
     },
     "a condition not judged yet": {
      "notJudged": "notImport()"
@@ -2758,7 +2758,7 @@
      ]
     },
     "a subject not judged yet": {
-     "notJudged": "functions()"
+     "notJudged": "calls()"
     },
     "a condition not judged yet": {
      "notJudged": "notImport()"
@@ -4380,7 +4380,7 @@
      ]
     },
     "a subject not judged yet": {
-     "notJudged": "functions()"
+     "notJudged": "calls()"
     },
     "a condition not judged yet": {
      "notJudged": "notImport()"
@@ -6006,7 +6006,7 @@
      ]
     },
     "a subject not judged yet": {
-     "notJudged": "functions()"
+     "notJudged": "calls()"
     },
     "a condition not judged yet": {
      "notJudged": "notImport()"

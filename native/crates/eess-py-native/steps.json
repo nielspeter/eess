@@ -181,7 +181,7 @@
     "subjects": [
       {
         "name": "functions",
-        "task": 33
+        "task": null
       },
       {
         "name": "modules",
@@ -211,102 +211,210 @@
     "steps": [
       {
         "name": "resideIn",
-        "judgedOn": [
-          "modules"
-        ],
-        "task": 35
+        "pending": [
+          {
+            "subject": "calls",
+            "task": 39
+          },
+          {
+            "subject": "references",
+            "task": 39
+          },
+          {
+            "subject": "exceptHandlers",
+            "task": 40
+          },
+          {
+            "subject": "variables",
+            "task": 41
+          },
+          {
+            "subject": "comments",
+            "task": 41
+          }
+        ]
       },
       {
         "name": "doNotResideIn",
-        "judgedOn": [
-          "modules"
-        ],
-        "task": 35
+        "pending": [
+          {
+            "subject": "calls",
+            "task": 39
+          },
+          {
+            "subject": "references",
+            "task": 39
+          },
+          {
+            "subject": "exceptHandlers",
+            "task": 40
+          },
+          {
+            "subject": "variables",
+            "task": 41
+          },
+          {
+            "subject": "comments",
+            "task": 41
+          }
+        ]
       },
       {
         "name": "arePublic",
-        "judgedOn": [],
-        "task": 35
+        "pending": [
+          {
+            "subject": "functions",
+            "task": 35
+          },
+          {
+            "subject": "variables",
+            "task": 35
+          }
+        ]
       },
       {
         "name": "areMethods",
-        "judgedOn": [],
-        "task": 35
+        "pending": [
+          {
+            "subject": "functions",
+            "task": 35
+          }
+        ]
       },
       {
         "name": "areAsync",
-        "judgedOn": [],
-        "task": 35
+        "pending": [
+          {
+            "subject": "functions",
+            "task": 35
+          }
+        ]
       },
       {
         "name": "haveDecorator",
-        "judgedOn": [],
-        "task": 35
+        "pending": [
+          {
+            "subject": "functions",
+            "task": 35
+          }
+        ]
       },
       {
         "name": "areClassFields",
-        "judgedOn": [],
-        "task": 35
+        "pending": [
+          {
+            "subject": "variables",
+            "task": 35
+          }
+        ]
       },
       {
         "name": "catchBroadly",
-        "judgedOn": [],
-        "task": 40
+        "pending": [
+          {
+            "subject": "exceptHandlers",
+            "task": 40
+          }
+        ]
       },
       {
         "name": "areTypeIgnores",
-        "judgedOn": [],
-        "task": 41
+        "pending": [
+          {
+            "subject": "comments",
+            "task": 41
+          }
+        ]
       },
       {
         "name": "haveTypeHints",
-        "judgedOn": [],
-        "task": 33
+        "pending": [
+          {
+            "subject": "variables",
+            "task": 41
+          }
+        ]
       },
       {
         "name": "notHaveTypeHints",
-        "judgedOn": [],
-        "task": 33
+        "pending": [
+          {
+            "subject": "variables",
+            "task": 41
+          }
+        ]
       },
       {
         "name": "notImport",
-        "judgedOn": [],
-        "task": 36
+        "pending": [
+          {
+            "subject": "modules",
+            "task": 36
+          }
+        ]
       },
       {
         "name": "onlyImport",
-        "judgedOn": [],
-        "task": 36
+        "pending": [
+          {
+            "subject": "modules",
+            "task": 36
+          }
+        ]
       },
       {
         "name": "beFreeOfCycles",
-        "judgedOn": [],
-        "task": 38
+        "pending": [
+          {
+            "subject": "modules",
+            "task": 38
+          }
+        ]
       },
       {
         "name": "notCall",
-        "judgedOn": [],
-        "task": 39
+        "pending": [
+          {
+            "subject": "calls",
+            "task": 39
+          }
+        ]
       },
       {
         "name": "notRead",
-        "judgedOn": [],
-        "task": 39
+        "pending": [
+          {
+            "subject": "references",
+            "task": 39
+          }
+        ]
       },
       {
         "name": "notBeSilent",
-        "judgedOn": [],
-        "task": 40
+        "pending": [
+          {
+            "subject": "exceptHandlers",
+            "task": 40
+          }
+        ]
       },
       {
         "name": "haveAReason",
-        "judgedOn": [],
-        "task": 41
+        "pending": [
+          {
+            "subject": "comments",
+            "task": 41
+          }
+        ]
       },
       {
         "name": "expectMissing",
-        "judgedOn": [],
-        "task": 36
+        "pending": [
+          {
+            "subject": "modules",
+            "task": 36
+          }
+        ]
       }
     ]
   }

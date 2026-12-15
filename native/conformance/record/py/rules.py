@@ -15,23 +15,42 @@ the request carries, and for each rule what the engine must answer (`eess-py-rul
 
 What is CPython's answer: whether each file reads (`ast.parse` of its bytes by each interpreter, so its
 byte-order mark and coding cookie are CPython's to read; not UTF-8, and a cookie of another codec, are
-eess-py's declines, decision 3). What is eess-py's rule semantics, written here from spike 0695 and the
-kernel's rules for a rule's shape, apart from the engine's code: the walk (a folder left out only by a
-marker), the globs (picomatch's rules, implemented here), the filters, `examined`, and the kernel's
+eess-py's declines, decision 3), and each file's facts (`facts.py`'s oracle, run by each interpreter: its
+definitions, their annotations and decorators, and what each decorator's name resolves to). What is
+eess-py's rule semantics, written here from spike 0695 and the kernel's rules for a rule's shape, apart
+from the engine's code: the walk (a folder left out only by a marker), the globs (picomatch's rules,
+implemented here), the filters, the conditions and what each finding says, `examined`, and the kernel's
 outcome for the rule's shape. A rule this evaluator does not judge yet is written as such, naming the
 step, and the engine must refuse it by name.
 """
 
 import hashlib
+import importlib.util
 import json
 import os
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
-# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, task 30).
-JUDGED = {"modules": {"resideIn", "doNotResideIn"}}
+# `facts.py` and `wide.py` are loaded from here, for CPython's facts: no bytecode written beside them.
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# eess-py's own steps judged so far, on the subjects they are judged on (plan 0686, tasks 30 and 33).
+JUDGED = {
+    "functions": {"resideIn", "doNotResideIn", "haveTypeHints", "notHaveTypeHints"},
+    "modules": {"resideIn", "doNotResideIn"},
+}
 SUBJECTS = ("functions", "modules", "calls", "references", "exceptHandlers", "variables", "comments")
 SHARED = {"that", "and", "should", "andShould", "because", "rule", "excluding", "expectEmpty",
           "expectNonEmpty", "expectAllExcluded"}
@@ -301,30 +320,109 @@ def walk(root: pathlib.Path, ignore: list, named: list, project: dict):
 
 
 def read_rule(plan):
-    """The rule's subject, `project()` and steps, or why this evaluator does not judge it."""
+    """The rule's subject, `project()` and steps, or why this evaluator does not judge it, or why the
+    rule is refused."""
     head, *steps = plan["chain"]
     subject = head["name"]
-    if subject not in SUBJECTS:
-        return None, {"notJudged": f"{subject}()"}
-    if subject not in JUDGED:
+    if subject not in SUBJECTS or subject not in JUDGED:
         return None, {"notJudged": f"{subject}()"}
     project = head["args"][0]["chain"][0]["args"][0]
-    rule = {"subject": subject, "project": project, "steps": [], "expect": None}
+    rule = {"subject": subject, "project": project, "steps": [], "expect": None, "id": None}
+    asserting = False
     for step in steps:
         name = step["name"]
         if name in ("expectEmpty", "expectNonEmpty"):
             rule["expect"] = name
         elif name in SHARED:
             if name in ("that", "should"):
-                rule["steps"].append((name, None))
+                asserting = name == "should"
+                rule["steps"].append((name, []))
+            elif name == "rule":
+                rule["id"] = step["args"][0].get("id")
         elif name in JUDGED[subject]:
-            rule["steps"].append((name, step["args"][0]))
+            if any(isinstance(arg, dict) for arg in step["args"]):
+                return None, {"notJudged": f"{name}()"}
+            # A condition asserts, so it is written after `.should()`: before it, it is refused.
+            if name not in FILTERS and not asserting:
+                return None, {"refusedFor": "written before .should()", "path": f"`{name}()`"}
+            rule["steps"].append((name, step["args"]))
         else:
             return None, {"notJudged": f"{name}()"}
     return rule, None
 
 
-def judge(rule, fixture: pathlib.Path, roots: list, reads: dict):
+def words(name: str) -> str:
+    """A step's name as a rule's sentence reads it: `doNotResideIn` is `do not reside in`."""
+    return re.sub("[A-Z]", lambda m: " " + m.group(0).lower(), name)
+
+
+def sentence(rule) -> str:
+    """The rule as one sentence: the subject, its filters after "that", its conditions after "should"."""
+    said, asserting = {False: [], True: []}, False
+    for name, args in rule["steps"]:
+        if name in ("that", "should"):
+            asserting = name == "should"
+        else:
+            said[asserting].append(" ".join([words(name), *(f"'{arg}'" for arg in args)]))
+    out = rule["subject"]
+    if said[False]:
+        out += " that " + " and ".join(said[False])
+    if said[True]:
+        out += " should " + " and ".join(said[True])
+    return out
+
+
+def is_static(function, facts) -> bool:
+    """Whether a decorator of `function` is the builtin `staticmethod`, as the scopes resolve its name; one
+    a `*` import may rebind is read as it is written, so its first parameter is asked for its hint."""
+    for name in function["decorator_names"]:
+        for read in facts["references"] if name else []:
+            if (read["line"], read["col"], read["parts"]) == (name["line"], name["col"], name["parts"]):
+                if read["qualified"] in ("staticmethod", "builtins.staticmethod"):
+                    return True
+                if read["declined"] and name["parts"][-1] == "staticmethod":
+                    return True
+    return False
+
+
+def hints(function, facts):
+    """Each place of `function` a type hint can be, in order, with its annotation: its parameters, as a
+    reader writes them (`*args`), and its return; and the receiver, which needs none: the first
+    positional parameter of a method that is not static."""
+    places = [({"vararg": "*", "kwarg": "**"}.get(p["kind"], "") + p["name"], p["annotation"]) for p in function["params"]]
+    receiver = (function["in_class"] and not is_static(function, facts)
+                and bool(function["params"]) and function["params"][0]["kind"] in ("posonly", "arg"))
+    return places, ("its return", function["returns"]), receiver
+
+
+def listed(places) -> str:
+    return ", ".join(p if p == "its return" else f"`{p}`" for p in places)
+
+
+def have_type_hints(function, facts):
+    places, returns, receiver = hints(function, facts)
+    lacking = [place for place, annotation in [*places[receiver:], returns] if annotation is None]
+    return [f"`{function['qualname']}` has no type hint for {listed(lacking)}"] if lacking else []
+
+
+def not_have_type_hints(function, facts):
+    places, returns, _ = hints(function, facts)
+    hinted = [place for place, annotation in [*places, returns] if annotation is not None]
+    return [f"`{function['qualname']}` has a type hint for {listed(hinted)}"] if hinted else []
+
+
+CONDITIONS = {"haveTypeHints": have_type_hints, "notHaveTypeHints": not_have_type_hints}
+
+
+def admitted_path(rule, path: str) -> bool:
+    return all(
+        matches(args[0], path) if name == "resideIn" else not matches(args[0], path)
+        for name, args in rule["steps"]
+        if name in ("resideIn", "doNotResideIn")
+    )
+
+
+def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict):
     """The receipt the engine must give, the kernel's outcome for the rule's shape among it."""
     project = rule["project"]
     root = fixture / project.get("root", ".")
@@ -337,26 +435,29 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict):
     files, left_out, unreadable = walked
     if unreadable:
         return {"refusedFor": "task 37", "path": f"`{from_cwd(project, unreadable[0])}`"}
-    examined, asserting, should, misplaced, conditions = 0, False, False, [], 0
-    for name, _ in rule["steps"]:
+    asserting, should, misplaced, conditions = False, False, [], []
+    for name, args in rule["steps"]:
         if name == "should":
             asserting, should = True, True
         elif name == "that":
             asserting = False
-        elif asserting and name in FILTERS:
+        elif name not in FILTERS:
+            conditions.append(CONDITIONS[name])
+        elif asserting:
             misplaced.append(name)
+    # What the conditions run over: each element its file's path from the working directory, its facts
+    # and the fact it is (a module is its file).
+    selected = []
     for path in files:
-        admitted = all(
-            matches(arg, path) if name == "resideIn" else not matches(arg, path)
-            for name, arg in rule["steps"]
-            if name in ("resideIn", "doNotResideIn")
-        )
-        if not admitted:
+        if not admitted_path(rule, path):
             continue
         if reads[str(root / path)] != "facts":
             return {"refusedFor": "task 37", "path": f"`{from_cwd(project, path)}`"}
-        examined += 1
-    outcome = []
+        read = facts[str(root / path)]
+        elements = [d for d in read["defs"] if d["kind"] == "function"] if rule["subject"] == "functions" else [None]
+        selected += [(from_cwd(project, path), read, element) for element in elements]
+    examined = len(selected)
+    outcome, findings = [], []
     source_empty = not files
     if examined == 0:
         if source_empty:
@@ -365,15 +466,20 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict):
             outcome.append("unmet-expect-non-empty")
         elif rule["expect"] is None:
             outcome.append("zero-examined")
+    elif rule["expect"] is None and (not conditions or misplaced):
+        outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
     else:
-        if rule["expect"] is None and (conditions == 0 or misplaced):
-            outcome.append("asserts-nothing: " + ("misplaced" if misplaced else "no condition" if should else "no should"))
+        said = sentence(rule)
+        findings = [
+            {"rule": said, "ruleId": rule["id"], "file": file, "element": element["qualname"], "line": element["first_line"], "message": message}
+            for condition in conditions
+            for file, read, element in selected
+            for message in condition(element, read)
+        ]
         if rule["expect"] == "expectEmpty":
             outcome.append("expired-expect-empty")
-    # No condition is judged yet, so no finding but the kernel's: a condition's findings are written
-    # here, each by its rule, file, element, line and message, as tasks 33 to 41 judge them.
-    return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "findings": [],
-            "red": bool(outcome), "leftOut": left_out}
+    return {"examined": examined, "sourceEmpty": source_empty, "kernel": outcome, "findings": findings,
+            "red": bool(outcome or findings), "leftOut": left_out}
 
 
 def python_paths(folder: pathlib.Path):
@@ -417,6 +523,21 @@ def interpreter(python: str, script: str, stdin: str = "") -> str:
                           text=True, cwd="/").stdout
 
 
+def facts_of(python: str, oracle: str, driver: str, paths: list) -> dict:
+    """CPython's facts of each file, by `facts.py`'s oracle in one process of the interpreter."""
+    with tempfile.TemporaryDirectory(prefix="eess-py-rules-") as tmp:
+        into = pathlib.Path(tmp)
+        (into / "oracle.py").write_text(oracle, encoding="utf-8")
+        (into / "files.txt").write_text("".join(f"{path}\n" for path in paths), encoding="utf-8")
+        subprocess.run([python, "-I", "-B", "-c", driver, *(str(into / name) for name in ("oracle.py", "files.txt", "out.jsonl"))],
+                       check=True, cwd="/")
+        rows = [json.loads(line) for line in (into / "out.jsonl").read_text(encoding="utf-8").splitlines()]
+    for row in rows:
+        if "defs" not in row["answer"]:
+            raise SystemExit(f"{row['file']}: {python} reads it, and its facts are {row['answer']}")
+    return {row["file"]: row["answer"] for row in rows}
+
+
 def main() -> None:
     folder = pathlib.Path(sys.argv[1]).resolve()
     pythons = sys.argv[2:]
@@ -426,19 +547,21 @@ def main() -> None:
     rules = json.loads((folder / "rules.json").read_text(encoding="utf-8"))["rules"]
     every = sorted(python_paths(fixture))
     answers, full = {}, {}
+    oracle, driver = load("facts").ORACLE, load("wide").DRIVER
     for python in pythons:
         environment = json.loads(interpreter(python, ENVIRONMENT))
         minor = ".".join(map(str, environment["version_info"][:2]))
         full[minor] = ".".join(map(str, environment["version_info"]))
         reads = json.loads(interpreter(python, READER, json.dumps(every)))
+        facts = facts_of(python, oracle, driver, [path for path in every if reads[path] == "facts"])
         judged = {}
         for case in rules:
             rule, not_judged = read_rule(case["plan"])
-            judged[case["name"]] = not_judged if rule is None else judge(rule, fixture, case.get("roots", ["."]), reads)
+            judged[case["name"]] = not_judged if rule is None else judge(rule, fixture, case.get("roots", ["."]), reads, facts)
         answers[minor] = {"environment": environment, "rules": judged}
     doc = {
         "schema": "eess-py-rules/1",
-        "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top); the rules judged in Python by `record/py/rules.py` (spike 0695)",
+        "oracle": "CPython's `ast.parse` of each file's bytes, by each interpreter, for whether each file reads (decision 3's declines on top), and `facts.py`'s oracle for its facts; the rules judged in Python by `record/py/rules.py` (spike 0695)",
         "recorder": "native/conformance/record/py/rules.py",
         "pythons": full,
         "inputs": {"rules.json": sha256((folder / "rules.json").read_bytes()), "fixture": tree_digest(fixture)},

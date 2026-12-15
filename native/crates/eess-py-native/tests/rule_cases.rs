@@ -1,6 +1,6 @@
 //! The rule cases (plan 0686, task 32; spike 0695 point 12): each recorded rule of
 //! `conformance/cases/py-rules` sent as the seam reads a rule request
-//! (`eess_py_native::plan::rule_request`, the plan with each interpreter's recorded environment and
+//! (`eess_py_native::judge::rule_request`, the plan with each interpreter's recorded environment and
 //! the case's roots beside it), and the seam's answer and the kernel terminal's verdict compared with
 //! the reference evaluator's (`record/py/rules.py`). A rule the evaluator does not judge yet must be
 //! refused by name, naming the same step; a case whose verdict is written by hand and still `pending`
@@ -25,7 +25,7 @@ use eess_kernel::report::OutputFormat;
 use eess_kernel::session::Session;
 use eess_kernel::terminal;
 use eess_py_native::PyVersion;
-use eess_py_native::plan;
+use eess_py_native::judge;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -85,11 +85,12 @@ fn verdict_kind(findings: &[Value]) -> &'static str {
     }
 }
 
-/// A finding that is not the kernel's, by what identifies it: the rule, the place, and the message,
+/// A finding that is not the kernel's, by what identifies it: the rule and its id, the place, and the message,
 /// so a finding of the wrong condition at the right place is not taken for the right one.
 fn identity(finding: &Value) -> Value {
     json!({
         "rule": finding["rule"],
+        "ruleId": finding["ruleId"],
         "file": finding["file"],
         "element": finding["element"],
         "line": finding["line"],
@@ -162,7 +163,7 @@ fn judged(case: &Value, environment: &Value, fixture: &Path) -> (Value, Option<b
     std::thread::Builder::new()
         .stack_size(STACK)
         .spawn(move || {
-            let answered = plan::rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
+            let answered = judge::rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
             let red = answered.judged.map(|(rule, collected)| {
                 terminal::check(
                     &mut Session::new(cwd.clone()),

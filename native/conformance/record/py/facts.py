@@ -539,6 +539,14 @@ def dotted_parts(expr):
     return None
 
 
+def decorator_name(expr):
+    # The dotted name left once a decorator's calls are taken off, where its reference is.
+    while isinstance(expr, ast.Call):
+        expr = expr.func
+    parts = dotted_parts(expr)
+    return None if parts is None else {"line": expr.lineno, "col": expr.col_offset, "parts": parts}
+
+
 def is_constant(expr):
     if isinstance(expr, ast.Constant):
         return True
@@ -940,6 +948,8 @@ class Facts:
         self.defs.append({
             "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
             "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
+            "decorator_names": [decorator_name(d) for d in stmt.decorator_list],
+            "first_line": stmt.decorator_list[0].lineno if stmt.decorator_list else stmt.lineno,
             "type_params": type_params(getattr(stmt, "type_params", [])), "kind": "function", "async": isinstance(stmt, ast.AsyncFunctionDef),
             "params": self.params(stmt.args),
             "returns": segment(stmt.returns) if stmt.returns is not None else None,
@@ -973,6 +983,8 @@ class Facts:
         self.defs.append({
             "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
             "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
+            "decorator_names": [decorator_name(d) for d in stmt.decorator_list],
+            "first_line": stmt.decorator_list[0].lineno if stmt.decorator_list else stmt.lineno,
             "type_params": type_params(getattr(stmt, "type_params", [])), "kind": "class", "bases": [text for _, text in items],
         })
         for decorator in stmt.decorator_list:

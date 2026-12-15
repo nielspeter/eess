@@ -511,6 +511,48 @@ fn a_misplaced_filter_and_an_empty_project_are_the_kernels_findings() {
     assert_eq!(empty["findings"].as_array().unwrap().len(), 1, "{empty}");
 }
 
+/// A rule with a condition, through the seam (plan 0686, task 33): each finding the host's object,
+/// with the rule's id and reason, on the line its definition starts on.
+#[test]
+fn a_functions_type_hints_are_judged_through_the_seam() {
+    let dir = scratch("py-rule-hints");
+    project_files(
+        &dir,
+        &[(
+            "app/a.py",
+            b"import functools\n\n\n@functools.cache\ndef f(x): ...\n\n\ndef g() -> None: ...\n",
+        )],
+    );
+    let said = said(&rule_request(
+        &dir,
+        "functions",
+        json!({}),
+        json!([
+            step("should", json!([])),
+            step("haveTypeHints", json!([])),
+            step(
+                "rule",
+                json!([{ "id": "py/hints", "because": "a reader needs them" }])
+            )
+        ]),
+        12,
+    ));
+    assert_eq!(said["examined"], 2, "{said}");
+    let findings = said["findings"].as_array().unwrap();
+    assert_eq!(findings.len(), 1, "{said}");
+    assert_eq!(
+        json!([
+            findings[0]["element"],
+            findings[0]["file"],
+            findings[0]["line"],
+            findings[0]["ruleId"],
+            findings[0]["because"],
+        ]),
+        json!(["f", "app/a.py", 4, "py/hints", "a reader needs them"]),
+        "{said}"
+    );
+}
+
 /// What a rule cannot be judged on is refused by name, never judged in part (ADR-025 clause 5): a
 /// file with no facts (task 37's cause, until it is built), a subject or step not judged yet, a step
 /// on a subject that does not read it, a function the caller wrote, `select`, a script folder the
@@ -536,14 +578,7 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
         refused(rule_request(&dir, "modules", json!({}), should.clone(), 12)).contains("task 37")
     );
     assert!(
-        refused(rule_request(
-            &dir,
-            "functions",
-            json!({}),
-            should.clone(),
-            12
-        ))
-        .contains("task 33")
+        refused(rule_request(&dir, "calls", json!({}), should.clone(), 12)).contains("task 39")
     );
     assert!(
         refused(rule_request(&dir, "classes", json!({}), should.clone(), 12))

@@ -174,10 +174,10 @@ fn resolved(file: &str, path: &Path, version: PyVersion, resolver: &Resolver) ->
 }
 
 /// `{"op": "rule"}` (spike 0695): the plan judged with the environment and the roots beside it,
-/// read as `eess_py_native::plan::rule_request` reads them; a Python eess-py does not read refuses
+/// read as `eess_py_native::judge::rule_request` reads them; a Python eess-py does not read refuses
 /// the rule by name.
 fn rule(request: &Map<String, Value>, select: bool, cwd: &str) -> Result<Value, Refused> {
-    eess_py_native::plan::rule_request(request, select, cwd)
+    eess_py_native::judge::rule_request(request, select, cwd)
         .map(|answered| answered.said)
         .map_err(Refused::from)
 }

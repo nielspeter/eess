@@ -1007,8 +1007,10 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 
 - `imports`: `line`, `kind`, `module`, `level`, `name`, `asname`, `lazy` (PEP 810, Python 3.15),
   and the contexts `type_checking`, `try_import_error`, `function`;
-- `defs`: `line`, `name`, `qualname`, `in_class`, `decorators`, `type_params`, `kind`, and a
-  class's `bases` or a function's `async`, `params` and `returns`;
+- `defs`: `line`, `name`, `qualname`, `in_class`, `decorators`, `decorator_names` (each
+  decorator's dotted name once its calls are taken off, as `line`, `col` and `parts`, where its
+  reference is; null for one that names nothing), `first_line` (its first decorator's, else `line`),
+  `type_params`, `kind`, and a class's `bases` or a function's `async`, `params` and `returns`;
 - `type_aliases`: `line`, `col`, `name`, `type_params`, `value`, each `type` statement (a type
   parameter is `name`, `kind`, `bound`, `default`);
 - `variables`: `line`, `col`, `name`, `qualname`, `annotation`, `has_value`, `in_class`, each name an
@@ -1153,16 +1155,21 @@ of the rule's shape; `none`) and, while the engine refuses it,
 `environment` each request carries, and for each rule either `{"examined", "sourceEmpty", "kernel",
 "findings", "red", "leftOut"}`, `{"notJudged": "<step>()"}` or `{"refusedFor", "path"}`: refused, the reason
 naming what (`task 37` for a file or folder with no facts, `the walk cannot enter it` for a folder
-the rule names behind a link, `no folder` for a root under the project's that is not there) and the
-path in backticks, written from the working directory.
+the rule names behind a link, `no folder` for a root under the project's that is not there, `written
+before .should()` for a condition there) and the path, written from the working directory, or the
+step, in backticks. `findings` holds each condition's finding: `rule` (the rule as a sentence),
+`ruleId`, `file`, `element`, `line`, `message`.
 
 **What is CPython's answer**: whether each file of the fixture reads (`ast.parse` of its bytes by each
 interpreter, so its byte-order mark and its coding cookie are CPython's to read; decision 3's declines
-on top: bytes not UTF-8 with no cookie, a cookie of another codec but an ASCII cookie over ASCII). **What is eess-py's rule semantics**, which the recorder
+on top: bytes not UTF-8 with no cookie, a cookie of another codec but an ASCII cookie over ASCII), and
+its facts (`eess-py-facts/1`, by the same oracle). **What is eess-py's rule semantics**, which the recorder
 writes from spike 0695 and the kernel's rules for a rule's shape, apart from the engine's code: the walk
 (a folder left out only by a marker; a folder the rule names, a `scriptDirs` entry or a root, walked
 whatever marks it, and each folder on the way to one), the globs (picomatch's rules, implemented in the recorder), the
-filters, `examined`, `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
+filters, the conditions and what each finding says (`functions()`: a function partly hinted fails
+both `haveTypeHints` and `notHaveTypeHints`; a method's first positional parameter is its receiver,
+which needs no hint, but for a `staticmethod`'s), `examined`, `leftOut`, and the kernel's outcome for the rule's shape (`kernel`: zero loaded,
 zero examined, the `expect*` declarations, a rule that asserts nothing and why). The recorder and the
 engine share those semantics, so the cases check that the two agree, not that the semantics are right:
 for that, the break classes of
@@ -1170,11 +1177,11 @@ for that, the break classes of
 ([ADR-025](../../adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause 7).
 
 The runner, `crates/eess-py-native/tests/rule_cases.rs`, sends each rule as the seam reads a rule
-request (`eess_py_native::plan::rule_request`: the plan, each interpreter's recorded `environment`,
+request (`eess_py_native::judge::rule_request`: the plan, each interpreter's recorded `environment`,
 the case's roots), on a thread of 512 KiB, and compares the answer and the verdict of the kernel's
 `terminal::check` over the receipt behind it with the recording: the kernel's findings by the openings
 of its messages (an assertion-less finding whose advice is none of the three is `unrecognised`), any
-other finding by its rule, file, element, line and message against `findings`. A rule the recorder does not judge
+other finding by its rule, rule id, file, element, line and message against `findings`. A rule the recorder does not judge
 must be refused, naming the same step; a refusal names its path in backticks; a `pending` case must be
 refused naming "task N judges it", and once the engine judges it, the runner fails until `pending` is
 removed and the verdict holds; every `breaks` case and every pending one carries its verdict. A set is

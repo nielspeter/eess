@@ -433,7 +433,7 @@
    "plan": {
     "chain": [
      {
-      "name": "functions",
+      "name": "calls",
       "args": [
        {
         "chain": [
