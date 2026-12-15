@@ -43,11 +43,7 @@ fn walk_into(
     let Ok(entries) = std::fs::read_dir(std::path::Path::new(cwd).join(dir)) else {
         return;
     };
-    let mut listed: Vec<(std::ffi::OsString, std::fs::FileType)> = entries
-        .flatten()
-        .filter_map(|e| Some((e.file_name(), e.file_type().ok()?)))
-        .collect();
-    listed.sort_by(|a, b| a.0.as_encoded_bytes().cmp(b.0.as_encoded_bytes()));
+    let listed = listed_sorted(entries);
     for (name, kind) in listed {
         let path = dir.join(&name);
         if kind.is_dir() {
@@ -134,11 +130,7 @@ fn walk_marked_into(
             return;
         }
     };
-    let mut listed: Vec<(std::ffi::OsString, std::fs::FileType)> = entries
-        .flatten()
-        .filter_map(|e| Some((e.file_name(), e.file_type().ok()?)))
-        .collect();
-    listed.sort_by(|a, b| a.0.as_encoded_bytes().cmp(b.0.as_encoded_bytes()));
+    let listed = listed_sorted(entries);
     for (name, kind) in listed {
         let path = dir.join(&name);
         if kind.is_symlink() {
@@ -165,6 +157,16 @@ fn walk_marked_into(
             walked.files.push(from_root(&path));
         }
     }
+}
+
+/// A folder's entries that report their kind, by name in byte order: every walk lists a folder so.
+fn listed_sorted(entries: std::fs::ReadDir) -> Vec<(std::ffi::OsString, std::fs::FileType)> {
+    let mut listed: Vec<(std::ffi::OsString, std::fs::FileType)> = entries
+        .flatten()
+        .filter_map(|e| Some((e.file_name(), e.file_type().ok()?)))
+        .collect();
+    listed.sort_by(|a, b| a.0.as_encoded_bytes().cmp(b.0.as_encoded_bytes()));
+    listed
 }
 
 #[cfg(test)]

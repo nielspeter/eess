@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use eess_kernel::collect_result::{CollectResult, Evidence};
 use eess_kernel::glob::Glob;
 use eess_kernel::recorded_rule::{
-    RuleStep, RuleSteps, Stopped, read_rule_steps, receipt_answer, stopped_answer,
+    RuleStep, RuleSteps, Stopped, described_answer, read_rule_steps, receipt_answer, stopped_answer,
 };
 use eess_kernel::terminal::{self, TerminalRule};
 
@@ -544,13 +544,7 @@ pub fn answer(plan: &Value, select: bool, cwd: &str, version: PyVersion, roots: 
 /// The seam's answer to `{"op": "rule", "plan": {"chain"}, "describe": true}`: `describeRule()`
 /// read off the plan, loading nothing.
 pub fn describe_answer(plan: &Value) -> Value {
-    let Some(chain) = plan["chain"].as_array() else {
-        return stopped_answer(Stopped::Refused("a plan with no chain".to_owned()));
-    };
-    match read(chain) {
-        Ok(rule) => json!({ "judged": true, "described": rule.describe() }),
-        Err(why) => stopped_answer(Stopped::Refused(why)),
-    }
+    described_answer(plan, |chain| read(chain).map(|rule| rule.describe()))
 }
 
 #[cfg(test)]

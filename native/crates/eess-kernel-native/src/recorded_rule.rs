@@ -140,6 +140,23 @@ pub fn stopped_answer(stopped: Stopped) -> Value {
     }
 }
 
+/// The seam's answer to `{"op": "rule", "plan": {"chain"}, "describe": true}`: `describeRule()` of
+/// the rule `describe` reads off the plan's chain, `{"judged": true, "described": …}`, or
+/// `{"judged": false, "reason"}` for a plan with no chain or one the dialect does not read. One
+/// answer for every dialect that reads its rule off the chain alone, loading nothing.
+pub fn described_answer(
+    plan: &Value,
+    describe: impl FnOnce(&[Value]) -> Result<Value, String>,
+) -> Value {
+    let Some(chain) = plan["chain"].as_array() else {
+        return stopped_answer(Stopped::Refused("a plan with no chain".to_owned()));
+    };
+    match describe(chain) {
+        Ok(described) => json!({ "judged": true, "described": described }),
+        Err(why) => stopped_answer(Stopped::Refused(why)),
+    }
+}
+
 /// One step of a rule's chain after its subject, as the steps every builder of the family shares
 /// leave it: a phase marker, or a step of the dialect's own.
 #[derive(Clone, Debug, PartialEq)]

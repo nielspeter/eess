@@ -7,7 +7,9 @@ use serde_json::Value;
 
 use crate::builder::{Excluded, ScenarioRule, Step};
 use crate::load::{self, FeatureSet};
-use eess_kernel::recorded_rule::{Host, Stopped, receipt_answer, selection_answer, stopped_answer};
+use eess_kernel::recorded_rule::{
+    Host, Stopped, described_answer, receipt_answer, selection_answer, stopped_answer,
+};
 
 /// `features({ cwd, roots })` as a plan names it: its roots, and its `cwd` (absent: the run's).
 pub struct FeaturesCall {
@@ -225,13 +227,7 @@ pub fn answer(plan: &Value, select: bool, from: &str, host: Option<&mut Host<'_>
 /// "imperative"?}}`; `{"judged": false, "reason"}` for a chain this crate does not read. It loads no
 /// feature set: stock's `describeRule()` reads none.
 pub fn describe_answer(plan: &Value) -> Value {
-    let Some(chain) = plan["chain"].as_array() else {
-        return stopped_answer(Stopped::Refused("a plan with no chain".to_string()));
-    };
-    match read(chain) {
-        Ok((rule, _)) => serde_json::json!({ "judged": true, "described": rule.describe() }),
-        Err(why) => stopped_answer(Stopped::Refused(why)),
-    }
+    described_answer(plan, |chain| read(chain).map(|(rule, _)| rule.describe()))
 }
 
 #[cfg(test)]
