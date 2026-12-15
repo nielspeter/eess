@@ -1587,7 +1587,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         where too little was run. It found seven faults of the engine's more: an extension read as source, a name declined in
         one order and found in another, a package further up that sets its path, the folder that is no package under one that
         adds to its path, a submodule looked up without its order being asked of, a folder with no Python under one root
-        hiding the module under another, and such a folder called dead where a package over it adds to its path. The set `identity` has 256 rules now, 46 more verdicts are written by hand, and 366 sabotage rows
+        hiding the module under another, and such a folder called dead where a package over it adds to its path. The set `identity` has 257 rules now, 47 more verdicts are written by hand, and 366 sabotage rows
         hold it all.
 
         **For task 38, first:** what an import depends on becomes a method of `Named`, so a cycle reads the

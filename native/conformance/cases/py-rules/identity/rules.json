@@ -13253,7 +13253,7 @@
     "leftOut": [
      {
       "path": "site",
-      "files": 19
+      "files": 21
      }
     ]
    }
@@ -14536,7 +14536,7 @@
     "leftOut": [
      {
       "path": "site",
-      "files": 19
+      "files": 21
      }
     ]
    }
@@ -15528,7 +15528,7 @@
     "leftOut": [
      {
       "path": "site",
-      "files": 19
+      "files": 21
      }
     ]
    }
@@ -15606,6 +15606,79 @@
        "whether the target modulesNamed('wide.notes') names a module is not known",
        "sets its own `__path__`"
       ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of an installed package, and a file of that name under a root that is given",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stands"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/taken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/taken/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stands/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stands/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python looked in `src/` too, and took the installed package, which has an `__init__`, for certain",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 21
      }
     ]
    }
@@ -16348,7 +16421,7 @@
     "leftOut": [
      {
       "path": "site",
-      "files": 19
+      "files": 21
      }
     ]
    }
@@ -17363,7 +17436,7 @@
          {
           "name": "modulesNamed",
           "args": [
-           "half"
+           "pack.half"
           ]
          }
         ]
@@ -17385,7 +17458,7 @@
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "`tests/b/half/` is a package, so the target names something, and nothing here imports it",
+    "note": "`tests/b/pack/half.py` is a module for whoever puts that root first, so the target names something, and nothing here imports it",
     "leftOut": []
    }
   },
