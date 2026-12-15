@@ -165,6 +165,7 @@ ROWS = [
     ("rule: a left-out count passes links over", PROJECT, '    walk_marked("", &dir, &dir, &|_, _| None)\n        .files\n        .iter()', '    eess_kernel::file_walk::walk_files("", &dir, &dir, &|_| false)\n        .iter()'),
     ("rule: doNotResideIn read as resideIn", PLAN, '            if matched != (*name == "resideIn") {', "            if !matched {"),
     ("rule: sourceEmpty never set", PLAN, "                    source_empty: project.source_empty(),", "                    source_empty: false,"),
+    ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args)?;", "    let args = read_args(name, Args::Glob, args)?;"),
     # The kernel's walk and reader, which eess-py is the first to use (their own unit tests hold them).
     ("walk: a folder it cannot read passed over", WALK, "                .push((from_root(dir), NotWalked::Unreadable(error.to_string())));", "                .push((from_root(dir), NotWalked::BrokenLink));"),
     ("walk: a folder left out walked", WALK, "            match leave_out(&std::path::Path::new(cwd).join(&path), &relative) {", "            match None::<String> {"),

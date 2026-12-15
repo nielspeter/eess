@@ -337,6 +337,18 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         ),
         py_rule(json!([{ "name": "areAsync", "args": [] }]), false),
     ]);
+    // A rule judged needs the environment and the roots, which the schema requires as the engine
+    // does (the architecture review of tasks 30 to 32); described, it needs neither.
+    for (missing, describe) in [("environment", false), ("roots", false), ("both", true)] {
+        let mut r = py_rule(json!([{ "name": "should", "args": [] }]), describe);
+        let object = r.as_object_mut().unwrap();
+        for key in ["environment", "roots"] {
+            if missing == key || missing == "both" {
+                object.remove(key);
+            }
+        }
+        requests.push(r);
+    }
     requests.extend([
         request(
             "eess-py",
@@ -486,7 +498,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (25, 16, 4),
+        (26, 18, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();

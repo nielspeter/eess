@@ -253,6 +253,11 @@ pub type DialectStep<'a, T> = dyn FnMut(&str, &[Value]) -> Result<T, String> + '
 /// non-empty `m.because`; `.should()` takes `m.because` when the metadata gives one (`fork()`).
 /// `.excluding()` takes texts only (a pattern waits on ADR-027 clause 4's settlement of how a plan
 /// writes one).
+///
+/// This is eess-py's subset of what the family reads, eess-py its one user: eess-gherkin,
+/// eess-mermaid, eess-md, eess-ts and eess-crossvalidate read these steps their own way, wider here
+/// (`excluding()` patterns, `null` read as absent, `satisfy()`), and moving them onto one reader is
+/// bug 0738's.
 pub fn read_rule_steps<T>(
     steps: &[Value],
     dialect: &mut DialectStep<'_, T>,

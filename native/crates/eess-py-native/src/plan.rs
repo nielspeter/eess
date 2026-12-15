@@ -40,15 +40,35 @@ pub enum Kind {
     Declaration,
 }
 
+/// What a step takes, as the plan writes it: the step table's one statement of a step's
+/// arguments, which the reader reads them by (the architecture review of tasks 30 to 32; ADR-027
+/// clause 2's typed parameter list).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Args {
+    /// Nothing.
+    None,
+    /// One glob, matched against a path from the project's root (`!` negates it).
+    Glob,
+    /// One or more names, as texts (`notCall('os.getenv')`, `expectMissing('x')`).
+    Names,
+    /// One made value: `files(…)`, `modulesNamed(…)`, `stdlib()`, `thirdParty()`.
+    MadeValue,
+    /// At most one options object, each key absent when not given.
+    Options,
+}
+
 /// One of eess-py's own steps: its name as the plan writes it (TypeScript's spelling, ADR-027
-/// clause 2), its kind, the subjects that read it, and the subjects it is judged on now, beside the
-/// task of plan 0686 that judges it on the rest.
-#[derive(Clone, Copy, Debug, Serialize)]
+/// clause 2), its kind, the subjects that read it, what it takes, and the subjects it is judged on
+/// now, beside the task of plan 0686 that judges it on the rest. The first four are eess-py's API,
+/// which task 81's description must equal; the last two are the build's progress, which it does
+/// not (`steps.json` writes them apart).
+#[derive(Clone, Copy, Debug)]
 pub struct StepDef {
     pub name: &'static str,
     pub kind: Kind,
     pub subjects: &'static [&'static str],
-    #[serde(rename = "judgedOn")]
+    pub args: Args,
     pub judged_on: &'static [&'static str],
     pub task: u32,
 }
@@ -70,6 +90,7 @@ pub const STEPS: &[StepDef] = &[
         name: "resideIn",
         kind: Kind::Filter,
         subjects: ALL,
+        args: Args::Glob,
         judged_on: &["modules"],
         task: 35,
     },
@@ -77,6 +98,7 @@ pub const STEPS: &[StepDef] = &[
         name: "doNotResideIn",
         kind: Kind::Filter,
         subjects: ALL,
+        args: Args::Glob,
         judged_on: &["modules"],
         task: 35,
     },
@@ -84,6 +106,7 @@ pub const STEPS: &[StepDef] = &[
         name: "arePublic",
         kind: Kind::Filter,
         subjects: &["functions", "variables"],
+        args: Args::None,
         judged_on: &[],
         task: 35,
     },
@@ -91,6 +114,7 @@ pub const STEPS: &[StepDef] = &[
         name: "areMethods",
         kind: Kind::Filter,
         subjects: &["functions"],
+        args: Args::None,
         judged_on: &[],
         task: 35,
     },
@@ -98,6 +122,7 @@ pub const STEPS: &[StepDef] = &[
         name: "areAsync",
         kind: Kind::Filter,
         subjects: &["functions"],
+        args: Args::None,
         judged_on: &[],
         task: 35,
     },
@@ -105,6 +130,7 @@ pub const STEPS: &[StepDef] = &[
         name: "haveDecorator",
         kind: Kind::Filter,
         subjects: &["functions"],
+        args: Args::Names,
         judged_on: &[],
         task: 35,
     },
@@ -112,6 +138,7 @@ pub const STEPS: &[StepDef] = &[
         name: "areClassFields",
         kind: Kind::Filter,
         subjects: &["variables"],
+        args: Args::None,
         judged_on: &[],
         task: 35,
     },
@@ -119,6 +146,7 @@ pub const STEPS: &[StepDef] = &[
         name: "catchBroadly",
         kind: Kind::Filter,
         subjects: &["exceptHandlers"],
+        args: Args::None,
         judged_on: &[],
         task: 40,
     },
@@ -126,6 +154,7 @@ pub const STEPS: &[StepDef] = &[
         name: "areTypeIgnores",
         kind: Kind::Filter,
         subjects: &["comments"],
+        args: Args::None,
         judged_on: &[],
         task: 41,
     },
@@ -133,6 +162,7 @@ pub const STEPS: &[StepDef] = &[
         name: "haveTypeHints",
         kind: Kind::Condition,
         subjects: &["functions", "variables"],
+        args: Args::Options,
         judged_on: &[],
         task: 33,
     },
@@ -140,6 +170,7 @@ pub const STEPS: &[StepDef] = &[
         name: "notHaveTypeHints",
         kind: Kind::Condition,
         subjects: &["functions", "variables"],
+        args: Args::Options,
         judged_on: &[],
         task: 33,
     },
@@ -147,6 +178,7 @@ pub const STEPS: &[StepDef] = &[
         name: "notImport",
         kind: Kind::Condition,
         subjects: &["modules"],
+        args: Args::MadeValue,
         judged_on: &[],
         task: 36,
     },
@@ -154,6 +186,7 @@ pub const STEPS: &[StepDef] = &[
         name: "onlyImport",
         kind: Kind::Condition,
         subjects: &["modules"],
+        args: Args::MadeValue,
         judged_on: &[],
         task: 36,
     },
@@ -161,6 +194,7 @@ pub const STEPS: &[StepDef] = &[
         name: "beFreeOfCycles",
         kind: Kind::Condition,
         subjects: &["modules"],
+        args: Args::Options,
         judged_on: &[],
         task: 38,
     },
@@ -168,6 +202,7 @@ pub const STEPS: &[StepDef] = &[
         name: "notCall",
         kind: Kind::Condition,
         subjects: &["calls"],
+        args: Args::Names,
         judged_on: &[],
         task: 39,
     },
@@ -175,6 +210,7 @@ pub const STEPS: &[StepDef] = &[
         name: "notRead",
         kind: Kind::Condition,
         subjects: &["references"],
+        args: Args::Names,
         judged_on: &[],
         task: 39,
     },
@@ -182,6 +218,7 @@ pub const STEPS: &[StepDef] = &[
         name: "notBeSilent",
         kind: Kind::Condition,
         subjects: &["exceptHandlers"],
+        args: Args::None,
         judged_on: &[],
         task: 40,
     },
@@ -189,6 +226,7 @@ pub const STEPS: &[StepDef] = &[
         name: "haveAReason",
         kind: Kind::Condition,
         subjects: &["comments"],
+        args: Args::None,
         judged_on: &[],
         task: 41,
     },
@@ -196,17 +234,28 @@ pub const STEPS: &[StepDef] = &[
         name: "expectMissing",
         kind: Kind::Declaration,
         subjects: &["modules"],
+        args: Args::Names,
         judged_on: &[],
         task: 36,
     },
 ];
+
+/// A step's arguments, read by its [`Args`].
+#[derive(Clone, Debug, PartialEq)]
+pub enum PyArgs {
+    None,
+    Glob(String),
+    Names(Vec<String>),
+    MadeValue(Value),
+    Options(Option<serde_json::Map<String, Value>>),
+}
 
 /// A step of eess-py's own, as read: its definition and its arguments.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PyStep {
     pub name: &'static str,
     pub kind: Kind,
-    pub glob: Option<String>,
+    pub args: PyArgs,
 }
 
 /// A rule read off its plan: the subject, the project it reads, and its steps.
@@ -233,10 +282,56 @@ fn words(name: &str) -> String {
 
 impl PyStep {
     fn describe(&self) -> String {
-        match &self.glob {
-            Some(glob) => format!("{} '{glob}'", words(self.name)),
-            None => words(self.name),
+        match &self.args {
+            PyArgs::Glob(glob) => format!("{} '{glob}'", words(self.name)),
+            PyArgs::Names(names) => format!(
+                "{} {}",
+                words(self.name),
+                names
+                    .iter()
+                    .map(|n| format!("'{n}'"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+            PyArgs::None | PyArgs::MadeValue(_) | PyArgs::Options(_) => words(self.name),
         }
+    }
+}
+
+/// A step's arguments read by what the table says it takes, or refused by name.
+fn read_args(name: &str, takes: Args, args: &[Value]) -> Result<PyArgs, String> {
+    let given = || Value::from(args.to_vec());
+    match (takes, args) {
+        (Args::None, []) => Ok(PyArgs::None),
+        (Args::None, _) => Err(format!("{name}() takes nothing; it was given {}", given())),
+        (Args::Glob, [Value::String(glob)]) => {
+            Glob::negatable(glob, false).map_err(|e| format!("{name}({glob:?}): {e}"))?;
+            Ok(PyArgs::Glob(glob.clone()))
+        }
+        (Args::Glob, _) => Err(format!(
+            "{name}() takes one glob, a text; it was given {}",
+            given()
+        )),
+        (Args::Names, [_, ..]) => args
+            .iter()
+            .map(|a| a.as_str().map(str::to_owned))
+            .collect::<Option<Vec<_>>>()
+            .map(PyArgs::Names)
+            .ok_or_else(|| format!("{name}() takes names, as texts; it was given {}", given())),
+        (Args::Names, []) => Err(format!("{name}() takes at least one name")),
+        (Args::MadeValue, [value]) if value["chain"].is_array() => {
+            Ok(PyArgs::MadeValue(value.clone()))
+        }
+        (Args::MadeValue, _) => Err(format!(
+            "{name}() takes one of files(), modulesNamed(), stdlib() or thirdParty(); it was given {}",
+            given()
+        )),
+        (Args::Options, []) => Ok(PyArgs::Options(None)),
+        (Args::Options, [Value::Object(options)]) => Ok(PyArgs::Options(Some(options.clone()))),
+        (Args::Options, _) => Err(format!(
+            "{name}() takes at most one options object; it was given {}",
+            given()
+        )),
     }
 }
 
@@ -259,31 +354,19 @@ fn read_step(subject: &'static str, name: &str, args: &[Value]) -> Result<PyStep
             .join(", ");
         return Err(format!("{name}() reads on {readers}, not on {subject}()"));
     }
+    // What the step takes is read before whether it is judged, so a step written wrong is refused
+    // for what it was given whether or not it is judged yet.
+    let args = read_args(name, def.args, args)?;
     if !def.judged_on.contains(&subject) {
         return Err(format!(
             "{name}() on {subject}() is not judged yet: plan 0686's task {} judges it",
             def.task
         ));
     }
-    let glob = match name {
-        "resideIn" | "doNotResideIn" => match args {
-            [Value::String(glob)] => {
-                Glob::negatable(glob, false).map_err(|e| format!("{name}({glob:?}): {e}"))?;
-                Some(glob.clone())
-            }
-            _ => {
-                return Err(format!(
-                    "{name}() takes one glob, a text; it was given {}",
-                    Value::from(args.to_vec())
-                ));
-            }
-        },
-        _ => None,
-    };
     Ok(PyStep {
         name: def.name,
         kind: def.kind,
-        glob,
+        args,
     })
 }
 
@@ -433,7 +516,7 @@ impl PyRule {
         for step in &self.steps.steps {
             let RuleStep::Dialect(PyStep {
                 name,
-                glob: Some(glob),
+                args: PyArgs::Glob(glob),
                 ..
             }) = step
             else {
@@ -648,7 +731,13 @@ mod tests {
         assert!(
             refused(chain(
                 "modules",
-                json!([step("should", json!([])), step("notImport", json!([]))])
+                json!([
+                    step("should", json!([])),
+                    step(
+                        "notImport",
+                        json!([{ "chain": [{ "name": "modulesNamed", "args": ["os"] }] }])
+                    )
+                ])
             ))
             .contains("task 36")
         );
@@ -666,6 +755,18 @@ mod tests {
         assert!(
             refused(chain("modules", json!([step("resideIn", json!([1]))]))).contains("one glob")
         );
+        // A step not judged yet is still refused for what it was given, by the table's shape.
+        assert!(
+            refused(chain(
+                "modules",
+                json!([step("should", json!([])), step("notImport", json!(["os"]))])
+            ))
+            .contains("takes one of files(), modulesNamed()")
+        );
+        assert!(
+            refused(chain("modules", json!([step("expectMissing", json!([]))])))
+                .contains("at least one name")
+        );
         assert!(
             refused(chain("modules", json!([step("because", json!([null]))]))).contains("null")
         );
@@ -679,13 +780,23 @@ mod tests {
         );
     }
 
-    /// The table of which subject reads which step is written out as data, which task 81's
-    /// description must equal (spike 0695, point 5): a change to it is a change to this file.
+    /// The table of which subject reads which step, and what each takes, is written out as data
+    /// (spike 0695, point 5): `subjects` and `steps` are eess-py's API, which task 81's description
+    /// must equal; `progress` is the build's, which it does not. A change to the table is a change to
+    /// this file.
     #[test]
     fn the_step_table_is_the_committed_one() {
         let table = json!({
-            "subjects": SUBJECTS.iter().map(|(s, task)| json!({ "name": s, "task": task })).collect::<Vec<_>>(),
-            "steps": STEPS,
+            "subjects": SUBJECTS.iter().map(|(s, _)| s).collect::<Vec<_>>(),
+            "steps": STEPS.iter().map(|d| json!({
+                "name": d.name, "kind": d.kind, "subjects": d.subjects, "args": d.args,
+            })).collect::<Vec<_>>(),
+            "progress": {
+                "subjects": SUBJECTS.iter().map(|(s, task)| json!({ "name": s, "task": task })).collect::<Vec<_>>(),
+                "steps": STEPS.iter().map(|d| json!({
+                    "name": d.name, "judgedOn": d.judged_on, "task": d.task,
+                })).collect::<Vec<_>>(),
+            },
         });
         let written = format!("{}\n", serde_json::to_string_pretty(&table).unwrap());
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("steps.json");
@@ -697,6 +808,50 @@ mod tests {
         assert_eq!(
             committed, written,
             "steps.json is not the table: run with EESS_PY_WRITE_STEPS=1 after changing it on purpose"
+        );
+        // `ALL`, which a step every subject reads names, is the subjects' list.
+        assert_eq!(ALL, SUBJECTS.iter().map(|(s, _)| *s).collect::<Vec<_>>());
+    }
+
+    /// A step's arguments are read by what the table says it takes, and refused by name otherwise.
+    #[test]
+    fn a_steps_arguments_are_read_by_the_table() {
+        assert_eq!(
+            read_args("resideIn", Args::Glob, &[json!("app/**")]),
+            Ok(PyArgs::Glob("app/**".to_owned()))
+        );
+        assert!(
+            read_args("areAsync", Args::None, &[json!(1)])
+                .unwrap_err()
+                .contains("takes nothing")
+        );
+        assert!(
+            read_args("notCall", Args::Names, &[])
+                .unwrap_err()
+                .contains("at least one name")
+        );
+        assert!(
+            read_args("notCall", Args::Names, &[json!(1)])
+                .unwrap_err()
+                .contains("as texts")
+        );
+        assert_eq!(
+            read_args("notImport", Args::MadeValue, &[json!({ "chain": [] })]),
+            Ok(PyArgs::MadeValue(json!({ "chain": [] })))
+        );
+        assert!(
+            read_args("notImport", Args::MadeValue, &[json!("os")])
+                .unwrap_err()
+                .contains("modulesNamed()")
+        );
+        assert_eq!(
+            read_args("haveTypeHints", Args::Options, &[]),
+            Ok(PyArgs::Options(None))
+        );
+        assert!(
+            read_args("haveTypeHints", Args::Options, &[json!(1), json!(2)])
+                .unwrap_err()
+                .contains("at most one")
         );
     }
 
