@@ -1667,7 +1667,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **A literal `import_module("a.b")` is an import**, for all three conditions, where the text is its one argument; one of a computed name,
         and `pkgutil.resolve_name`, stay causes. The facts gained `text` of a call, `eager` of an import (3.15's bytecode says it) and `lazy_modules`.
         **Limits**, for `docs/python.md` (task 71): a package with a `__getattr__` and a submodule of the name gives the submodule; a
-        compiled module with no source imports nothing; a file that `ignore` leaves out is still followed. Until task 7, `lazy import` is read on
+        compiled module with no source imports nothing; an import in a class's body is read as binding the module's name, which gives a cause
+        where a submodule has it; a file that `ignore` leaves out is still followed. Until task 7, `lazy import` is read on
         3.12 to 3.14, where Python refuses the file (`cycles/known-differences.json`, six answers). A name that a module may take away again (`del`) is a
         cause, 29 of them in `oracledb`. Over 285 installed packages, each taken as a project, the option leaves 1,560 causes in 17 of them, 1,363 in the folder `debugpy` ships its own copies in.
   - [x] Task 39: `notCall` and `notRead`, through the scopes (`src/names.rs`, rewritten; `src/defined.rs`).
@@ -1689,7 +1690,9 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         is said. `os.gettenv` is dead because the environment may send `loaded_names`, `dir()` of what the interpreter has loaded as
         it starts: the host reads it in task 49, and [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1 is owed it with `builtin_names`.
         **On real code**, no cause for the environment, `open`, `print`, `eval`, `time.sleep` and `subprocess.run` rules on
-        pydantic, Django, attrs, fastapi and langchain-core (37,355 calls and 113,459 reads in Django alone); grep found no real one the engine misses.
+        pydantic, Django, attrs, fastapi and langchain-core (37,355 calls and 113,459 reads in Django alone); grep found no real one the engine misses. The wide run judges
+        these rules too, on 3.12 and 3.15. Of the installed packages taken as projects, 98 causes fewer: 70 of a module built beside its source, which is
+        that module now, and 91 of a literal `import_module`, less 62 of those that name what is not installed, and one `resolve_name` more.
         **Limits**, for `docs/python.md` (task 71): an object's attribute (`self.get`), a parameter and its default, what a list or a dict
         holds, `getattr`, a third-party package's re-exports, and a name of more than five parts reached by assigning a name from itself.
         **Recorded answers that changed** in tasks 38 and 39. `py-facts`: 51 inputs, every value as before, with the fields `text`, `eager`,
@@ -1697,7 +1700,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         violation (a literal `import_module`); `a call through an alias`, judged now; `a decorator a star import may bind`, a cause to a violation (the module the `*` takes is
         read and binds no `staticmethod`). `imports`: the four rules that met a literal `import_module`, each cause to
         what the import is, and a computed one's causes in the new file `computed.py`; one rule new. `filters`: two `*`-import decorators, a cause to a violation, and
-        `a selection a filter leaves undecided`, edited to a decorator that still is. `identity`: one, a new finding beside the old, `yaml.deco` names nothing; its
+        `a selection a filter leaves undecided`, edited to a decorator that still is. `identity`: one, a new finding beside the old, `yaml.deco` names nothing; four of its rules declare the name they ask for missing, with the answer as before; its
         `uses_dynamic.py` computes its names now, so what it proves stays. `shape`: two rules of what is not judged yet, moved to task 41's subjects.
 
 - [ ] E. The Python packages (tasks 46 to 62).

@@ -1842,7 +1842,8 @@ class Cycles:
         """It with the project's files read: what each leads to."""
         project = self.project
         self.reads, self.deferred, self.minor = reads, deferred, minor
-        for path in sorted(project.kept_files):
+        # A file of several paths is named by the first, folder by folder: `lib/util.py` before `lib.py`.
+        for path in sorted(project.kept_files, key=lambda path: path.split("/")):
             self.file(str(project.root / path), path)
         todo = [each for node in self.nodes.values() for link in node["links"] for way in link["ways"] for each in way]
         while todo:
@@ -2814,6 +2815,16 @@ warnings.simplefilter("ignore")
 asked = ast.literal_eval(sys.stdin.read())
 sys.path[:] = asked["search"] + [path for path in sys.path if "site-packages" not in path]
 out = {}
+
+
+def holds(held, name):
+    # A `__getattr__` that raises gives nothing, as one that is not there.
+    try:
+        return hasattr(held, name)
+    except Exception:
+        return False
+
+
 for name in asked["names"]:
     parts = name.split(".")
     for n in range(len(parts), 0, -1):
@@ -2822,7 +2833,7 @@ for name in asked["names"]:
             held = importlib.import_module(module)
         except BaseException:
             continue
-        out[name] = {"module": module, "holds": n == len(parts) or hasattr(held, parts[n])}
+        out[name] = {"module": module, "holds": n == len(parts) or holds(held, parts[n])}
         break
 print("\n" + repr(out))
 """

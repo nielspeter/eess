@@ -4193,6 +4193,69 @@
    }
   },
   {
+   "name": "a compiled module that the project's ignore leaves out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "built_out",
+            "ignore": [
+             "src/app/fast.*"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "built_out/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "its imports are in the source beside it, and the cause is there",
+    "because": [
+     {
+      "file": "built_out/src/app/fast.py",
+      "line": 2,
+      "says": [
+       "`import app.gone`",
+       "no root and no folder of the environment's path holds `app.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a module under a root that is not given",
    "plan": {
     "chain": [

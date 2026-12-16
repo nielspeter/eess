@@ -134,11 +134,13 @@ impl<'r, 'p> Cycles<'r, 'p> {
 
     /// The node of the file at `place`: the source beside an extension, which is the module with it.
     fn node(&mut self, place: &Rc<Place>) -> usize {
+        // A compiled module is named by the source beside it, where its imports are written.
         let source = self.modules.resolver.source_beside(&place.file);
-        let file = source.unwrap_or_else(|| place.file.clone());
+        let file = source.clone().unwrap_or_else(|| place.file.clone());
         if let Some(node) = self.index.get(&file) {
             return *node;
         }
+        let place = &source.map_or_else(|| place.clone(), |file| self.modules.place(&file, false));
         let node = self.nodes.len();
         self.nodes.push(Node {
             path: place.paths.first().map_or_else(

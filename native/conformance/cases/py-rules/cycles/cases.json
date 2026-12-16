@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "43fc0228983d942a33a0dc5110ecc9685c758be4a24592330ea56bc0b8a54e01",
-  "fixture": "b88c9f9b715a5588a43faf97e62c3041cb4609fb05aa0cd7b181cba04bc4e5c3"
+  "rules.json": "eb92bb87fc5d09999213dc58574b4c4965b21794e63f5287469841e1ecc7fbc6",
+  "fixture": "08082557c9e2410d54dd7f567b394320308ab03faa0cd7d33d0ef98c0e2b4043"
  },
  "rules": [
   "two modules",
@@ -78,6 +78,7 @@
   "a computed import that nothing leads to",
   "a folder that a build gives another name",
   "a name that a module which is no package lacks",
+  "a compiled module that the project's ignore leaves out",
   "a module under a root that is not given",
   "a module in a folder the walk leaves out",
   "a folder whose modules take each other by relative imports",
@@ -2374,6 +2375,34 @@
      "findings": [],
      "red": false,
      "leftOut": []
+    },
+    "a compiled module that the project's ignore leaves out": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "built_out/src/app/fast.py",
+       "element": "app.fast",
+       "line": 2,
+       "message": "what `import app.gone` imports is not known: no root and no folder of the environment's path holds `app.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/app/fast.*",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
     },
     "a module under a root that is not given": {
      "examined": 1,
@@ -5032,6 +5061,34 @@
      "findings": [],
      "red": false,
      "leftOut": []
+    },
+    "a compiled module that the project's ignore leaves out": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "built_out/src/app/fast.py",
+       "element": "app.fast",
+       "line": 2,
+       "message": "what `import app.gone` imports is not known: no root and no folder of the environment's path holds `app.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/app/fast.*",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
     },
     "a module under a root that is not given": {
      "examined": 1,
@@ -7700,6 +7757,34 @@
      "findings": [],
      "red": false,
      "leftOut": []
+    },
+    "a compiled module that the project's ignore leaves out": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "built_out/src/app/fast.py",
+       "element": "app.fast",
+       "line": 2,
+       "message": "what `import app.gone` imports is not known: no root and no folder of the environment's path holds `app.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/app/fast.*",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
     },
     "a module under a root that is not given": {
      "examined": 1,
@@ -10372,6 +10457,34 @@
      "findings": [],
      "red": false,
      "leftOut": []
+    },
+    "a compiled module that the project's ignore leaves out": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/*.py' should be free of cycles",
+       "ruleId": null,
+       "file": "built_out/src/app/fast.py",
+       "element": "app.fast",
+       "line": 2,
+       "message": "what `import app.gone` imports is not known: no root and no folder of the environment's path holds `app.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/app/fast.*",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
     },
     "a module under a root that is not given": {
      "examined": 1,
