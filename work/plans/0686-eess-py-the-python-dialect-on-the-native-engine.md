@@ -536,7 +536,7 @@ before task 58.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | 63  | `changes` gains `py`; `native-test` gains its `py` group; `native`'s `needs` gain the new jobs                                                                      | a pull request touching only `packages/py/` runs the Python jobs and the summary passes |
 | 64  | `py-tests` on 3.12 and 3.15                                                                                                                                         | green, with its time                                                                    |
-| 65  | `py-wide`, with its caches, `wide_rules.py` among what it runs (tasks 34 to 37; 5 min for both interpreters, each installed package as the project, 65 s, among it) | green, with its time                                                                    |
+| 65  | `py-wide`, with its caches, `wide_rules.py` among what it runs (tasks 34 to 37; 4 min for both interpreters, each installed package as the project, 18 s, among it) | green, with its time                                                                    |
 | 66  | `native-platforms` builds the mixed and fallback `eess-binding` wheels and the `eess-py` wheel                                                                      | `inspect-library.sh` passes on each platform's wheel                                    |
 | 67  | `native-platforms` smoke: `eess-py` installed from files on 3.12 and 3.15 on each platform, one rule judged; the fallback's refusal                                 | green on linux-x64, linux-arm64 and darwin-arm64                                        |
 | 68  | `publish.yml`'s `publish-pypi` job (above), the action pinned by commit                                                                                             | read statically: it waits on `native-platforms`, runs in `release`, only at a tag       |
@@ -1603,7 +1603,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         one false, for a line like `__locals = locals()` (`httpx`, `trio`, `sqlalchemy`). Now 705 stay, in 12 packages: 452 for a module in a folder that is
         no package, under a package that reads `sys.modules` (`setuptools`, `chromadb`), and 253 for a name no folder holds (`zmq`, `psutil`, `filelock`). Reading
         `sys.modules.pop('x')` and `assert __spec__` as harmless would take 306 of them; recorded, not built. `wide_rules.py` takes
-        each installed package as the project now (65 s), so the next such rule shows it.
+        each installed package as the project now (18 s), so the next such rule shows it.
 
         Limits, for `docs/python.md` (71) too. A change of the path that does not name it and puts a folder before the package's own is not seen:
         put together as it runs (`'__pa' + 'th__'`), given by a `*` from a module whose `__all__` is not read, even where that names it
