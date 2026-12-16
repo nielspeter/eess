@@ -3,7 +3,12 @@
 //! return, has an annotation; a function partly hinted is neither hinted nor without hints, so each
 //! of the two conditions reports it. `haveTypeHints()`'s three options (task 34) each ask for less, or
 //! take less for a hint ([`crate::plan`]'s table says what each means).
-use crate::facts::{Def, DefKind, Facts, ImportKind, NameAt, Param, ParamKind, Reference};
+use ruff_python_ast::Expr;
+use ruff_python_parser::parse_expression;
+
+use crate::facts::{
+    Def, DefKind, Facts, ImportKind, NameAt, Param, ParamKind, Reference, dotted_parts,
+};
 use crate::plan::PyStep;
 
 /// A place of a function a type hint can be, as a finding names it.
@@ -105,25 +110,31 @@ pub(crate) fn is_public(qualname: &str) -> bool {
     })
 }
 
-/// The text a string annotation holds (`"Any"`), or the annotation itself.
-fn unquoted(annotation: &str) -> &str {
-    ['"', '\'']
-        .into_iter()
-        .find_map(|quote| annotation.strip_prefix(quote)?.strip_suffix(quote))
-        .unwrap_or(annotation)
+/// An annotation's tree, as it is written: in parentheses, as one over several lines is read where it stands.
+fn tree(annotation: &str) -> Option<Expr> {
+    let parsed = parse_expression(&format!("({annotation}\n)")).ok()?;
+    Some(*parsed.into_syntax().body)
 }
 
-/// Whether `annotation` is exactly `Any`: a name whose last part, read through the module's imports, is
-/// `Any` (`Any`, `t.Any` of `import typing as t`, `Whatever` of `from typing import Any as Whatever`,
-/// a re-export's among them), but for an `Any` the module defines itself.
+/// Whether `annotation` is exactly `Any`, itself or as the text of a string (`"Any"`): a name whose last part, read
+/// through the module's imports, is `Any` (`Any`, `t.Any` of `import typing as t`, `Whatever` of `from typing
+/// import Any as Whatever`, a re-export's among them), but for an `Any` the module defines itself.
 fn is_any(annotation: &str, facts: &Facts) -> bool {
-    let name: String = unquoted(annotation.trim()).split_whitespace().collect();
-    if let Some(path) = name.strip_suffix(".Any") {
-        return path.split('.').all(crate::resolve::is_name);
-    }
+    let tree = match tree(annotation) {
+        Some(Expr::StringLiteral(text)) => self::tree(text.value.to_str()),
+        tree => tree,
+    };
+    let name = match tree {
+        Some(Expr::Name(name)) => name.id,
+        Some(dotted @ Expr::Attribute(_)) => {
+            return dotted_parts(&dotted)
+                .is_some_and(|parts| parts.last().is_some_and(|last| last == "Any"));
+        }
+        _ => return false,
+    };
     let imported = facts.imports.iter().find(|import| {
         import.kind == ImportKind::From
-            && import.asname.as_deref().or(import.name.as_deref()) == Some(&name)
+            && import.asname.as_deref().or(import.name.as_deref()) == Some(name.as_str())
     });
     match imported {
         Some(import) => import.name.as_deref() == Some("Any"),

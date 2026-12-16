@@ -604,7 +604,15 @@ fn loaded(
             reason: root.reason.clone(),
         })
         .collect();
-    let resolver = Resolver::new(environment.clone(), roots);
+    let root = project::normal(&project.root_path);
+    let real = |path: &String| {
+        let path = root.join(path);
+        std::fs::canonicalize(&path).unwrap_or(path)
+    };
+    let files = project.files.iter().map(|file| &file.path);
+    let walked = files.chain(&project.ignored).chain(&project.others);
+    let walked = walked.map(real).collect();
+    let resolver = Resolver::new(environment.clone(), roots, version).of_the_project(walked);
     Ok((rule, project, resolver))
 }
 

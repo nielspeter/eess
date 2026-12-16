@@ -7,12 +7,12 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_except_handler, walk_stmt};
-use ruff_python_ast::{Alias, ExceptHandler, Expr, Stmt};
+use ruff_python_ast::{ExceptHandler, Expr, Stmt};
 
 use crate::PyVersion;
 use crate::facts::{AllChange, Facts, Import, ImportKind, bound_names};
 use crate::modules::{Modules, Place, Thing, Written};
-use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order};
+use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
 
 /// Whether a module binds a name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -342,7 +342,7 @@ fn lists(change: &AllChange, name: &str) -> bool {
 }
 
 /// Whether the module binds `__all__` by something the facts do not read as a change of it.
-fn binds_all_unread(facts: &Facts) -> bool {
+pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
     let bound = is_symbol(facts, "__all__") || set_in_a_function(&facts.scopes, "__all__");
     bound && facts.all.is_empty()
 }
@@ -401,29 +401,46 @@ fn set_in_a_function(scope: &crate::scopes::Scope, name: &str) -> bool {
     })
 }
 
-/// Whether the source at `path` binds `name` by a statement that runs whenever the module does, one of the
-/// module's own body, under no `if`, `try` or other block; and nothing in it may unbind it again.
-pub(crate) fn always_binds(path: &Path, name: &str, version: PyVersion) -> bool {
+/// Whether the `__init__` at `path`, of the package `package`, binds `name` by a statement that runs whenever it
+/// does, one of the module's own body, under no `if`, `try` or other block; and nothing in it may unbind it again.
+/// An import of the package's own submodule of that name is no other binding: it is the module itself.
+pub(crate) fn always_binds(path: &Path, package: &str, name: &str, version: PyVersion) -> bool {
     let source = std::fs::read_to_string(path).unwrap_or_default();
     let Ok(parsed) = crate::module(&source, version) else {
         return false;
     };
     let body = &parsed.syntax().body;
-    let mut unbinds = Unbinds { name, found: false };
+    let mut unbinds = Unbinds {
+        name,
+        of_the_module: true,
+        found: false,
+    };
     unbinds.visit_body(body);
-    !unbinds.found && body.iter().any(|statement| binds_here(statement, name))
+    !unbinds.found && body.iter().any(|stmt| binds_here(stmt, package, name))
 }
 
-/// Whether `statement` itself binds `name`.
-fn binds_here(statement: &Stmt, name: &str) -> bool {
-    let imported = |alias: &Alias| {
-        let first = || alias.name.split('.').next();
-        alias.asname.as_deref().or_else(first) == Some(name)
+/// Whether `statement` itself, in the `__init__` of `package`, binds `name` to something that is not the submodule
+/// of that name.
+fn binds_here(statement: &Stmt, package: &str, name: &str) -> bool {
+    let itself = format!("{package}.{name}");
+    let is_it = |target: &Expr| {
+        let mut names = Vec::new();
+        bound_names(target, &mut names);
+        names.iter().any(|bound| bound.id == name)
     };
-    let is_it = |target: &Expr| matches!(target, Expr::Name(target) if target.id == name);
     match statement {
-        Stmt::Import(import) => import.names.iter().any(imported),
-        Stmt::ImportFrom(import) => import.names.iter().any(imported),
+        Stmt::Import(import) => import.names.iter().any(|alias| match &alias.asname {
+            Some(asname) => asname == name && alias.name != itself,
+            None => alias.name.split('.').next() == Some(name),
+        }),
+        Stmt::ImportFrom(import) => {
+            let module = import.module.as_deref();
+            let module = absolute_from(package, import.level, module).unwrap_or_default();
+            import.names.iter().any(|alias| {
+                alias.asname.as_ref().unwrap_or(&alias.name) == name
+                    && format!("{module}.{}", alias.name) != itself
+            })
+        }
         Stmt::FunctionDef(def) => def.name.as_str() == name,
         Stmt::ClassDef(def) => def.name.as_str() == name,
         Stmt::Assign(assign) => assign.targets.iter().any(is_it),
@@ -432,28 +449,63 @@ fn binds_here(statement: &Stmt, name: &str) -> bool {
     }
 }
 
-/// Looks for what takes a name away again, wherever it lies: a `del` of it, or an `except … as` it, whose end
-/// unbinds it.
+/// Looks for what takes a name of the module away again: a `del` of it, or an `except … as` it, whose end unbinds
+/// it; in a function or a class, only where that says the name is `global`, for else it is its own.
 struct Unbinds<'a> {
+    name: &'a str,
+    of_the_module: bool,
+    found: bool,
+}
+
+/// Looks for a `global` of a name in one scope.
+struct SaysGlobal<'a> {
     name: &'a str,
     found: bool,
 }
 
+impl<'a> StatementVisitor<'a> for SaysGlobal<'_> {
+    fn visit_stmt(&mut self, statement: &'a Stmt) {
+        match statement {
+            Stmt::Global(global) => self.found |= global.names.iter().any(|name| name == self.name),
+            // Another scope says it for itself.
+            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
+            _ => walk_stmt(self, statement),
+        }
+    }
+}
+
 impl<'a> StatementVisitor<'a> for Unbinds<'_> {
     fn visit_stmt(&mut self, statement: &'a Stmt) {
+        let inner = match statement {
+            Stmt::FunctionDef(function) => Some(&function.body),
+            Stmt::ClassDef(class) => Some(&class.body),
+            _ => None,
+        };
+        if let Some(body) = inner {
+            let mut says = SaysGlobal {
+                name: self.name,
+                found: false,
+            };
+            says.visit_body(body);
+            let around = std::mem::replace(&mut self.of_the_module, says.found);
+            self.visit_body(body);
+            self.of_the_module = around;
+            return;
+        }
         if let Stmt::Delete(delete) = statement {
             let mut names = Vec::new();
             for target in &delete.targets {
                 bound_names(target, &mut names);
             }
-            self.found |= names.iter().any(|deleted| deleted.id == self.name);
+            let is_it = names.iter().any(|deleted| deleted.id == self.name);
+            self.found |= self.of_the_module && is_it;
         }
         walk_stmt(self, statement);
     }
 
     fn visit_except_handler(&mut self, handler: &'a ExceptHandler) {
         let ExceptHandler::ExceptHandler(caught) = handler;
-        self.found |= caught.name.as_deref() == Some(self.name);
+        self.found |= self.of_the_module && caught.name.as_deref() == Some(self.name);
         walk_except_handler(self, handler);
     }
 }

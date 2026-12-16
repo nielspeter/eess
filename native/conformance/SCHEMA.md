@@ -1224,9 +1224,20 @@ a copy; else the installed one is meant, as Python 3 means it (`import celery` i
 whose `__init__` replaces its `__path__`, or adds to it where a folder with no `__init__` lies between, since
 another may be found first, whatever the target; a name such a package binds is what is imported only where the
 statement that binds it is one of the module's own body, under no `if`, `try` or other block, and nothing in the module
-takes the name away again (a `del`, an `except … as`); a package that only reads its `__path__` is as any other. And a module no folder holds, under any package that sets its `__path__`. A
+takes the name away again (a `del`, an `except … as`; a function's or a class's own name is not it), an import of the package's own submodule of that name being no such statement. And a module no folder holds, under any package that sets its `__path__`. A
 namespace package is asked folder by folder: `notImport` forbids it where one is forbidden, `onlyImport`
 allows it where each is allowed, and whose it is is not known where its folders are not all one's.
+
+What a package does with its own `__path__` is read from the parse of its `__init__`, each use by the node that holds it, and never by
+the text of a line (`src/own_path.rs`; the recorder's `own_path.py` reads it from the child up, and CPython runs each fixture). It
+**only reads** it where it is the argument of `pkgutil.iter_modules` or `walk_packages` (by what the name resolves to), iterated, one
+folder of it taken (`__path__[0]`), or annotated with no value. It **adds** to it with `__path__ = extend_path(__path__, __name__)`,
+`.append(…)`, `.extend(…)`, `+=` and `declare_namespace(__name__)`. **Every other use replaces it**, a text that holds its name and a source that
+does not parse among them. What may change it without naming it replaces it too, but for an installed package's (a limit, below):
+`exec` and `eval`; the module's names as a whole (`globals()`, `locals()`, `vars()`), but to read or set one by a text; the module itself
+(`sys.modules[…]` but to read one of its own names, `import_module(__name__)`, `__spec__`); and a `*` import of a module whose `__all__` lists
+`__path__`, is not read, or is put together from anything but texts and the lists of other modules, which are followed. In the
+module's own `__getattr__`, which Python calls once the module has run and for a name it lacks, those are not asked, `exec` apart.
 
 An import is resolved under every order of the roots that loads its own file as the module it is (the
 host sends the roots in one order, and a runner may put any first): one answer is the answer, two

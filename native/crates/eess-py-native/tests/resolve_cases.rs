@@ -11,8 +11,8 @@
 
 use std::path::{Path, PathBuf};
 
-use eess_py_native::facts;
 use eess_py_native::resolve::{Environment, Resolver, Root, qualify_relative};
+use eess_py_native::{PyVersion, facts};
 use serde_json::{Value, json};
 
 #[expect(
@@ -33,7 +33,7 @@ fn set() -> PathBuf {
 
 /// Each version's recorded environment, the fixture's roots and its `sys.path`, whose last entry is
 /// inside a root.
-fn resolver(tree: &Path, environment: &Value) -> Resolver {
+fn resolver(tree: &Path, environment: &Value, version: PyVersion) -> Resolver {
     let names = |key: &str| {
         environment[key]
             .as_array()
@@ -63,6 +63,7 @@ fn resolver(tree: &Path, environment: &Value) -> Resolver {
                 reason: "the fixture's".to_owned(),
             })
             .collect(),
+        version,
     )
 }
 
@@ -145,7 +146,7 @@ fn the_resolution_cases_answer_as_importlib_does() {
     let mut executed = std::collections::HashMap::new();
     let mut differing = Vec::new();
     for (name, answer) in doc["answers"].as_object().unwrap() {
-        let resolver = resolver(&tree, &answer["environment"]);
+        let resolver = resolver(&tree, &answer["environment"], version(name));
         for file in &files {
             let path = tree.join(file);
             let source = std::fs::read_to_string(&path).unwrap();

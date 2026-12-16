@@ -25,9 +25,11 @@ use serde::Serialize;
 
 use crate::PyVersion;
 use crate::facts::{Facts, ImportKind};
+use crate::own_path::{self, PathUse};
 use crate::project::normal;
 
 mod orders;
+mod stars;
 use orders::Question;
 pub(crate) use orders::{Order, Orders};
 
@@ -125,7 +127,9 @@ impl Decline {
                 format!("no folder holds `{name}`, and what a `.pth` line runs (`{by}`) may")
             }
             Decline::AssignsPath => {
-                format!("no folder holds `{name}`, and the package `{by}` sets its own `__path__`")
+                format!(
+                    "no folder holds `{name}`, and the package `{by}` sets, or may set, its own `__path__`"
+                )
             }
             Decline::Main => "`__main__` is whichever script runs".to_owned(),
             Decline::StdlibByName => {
@@ -214,6 +218,9 @@ struct SearchEntry {
     root: bool,
 }
 
+/// What a module is found as, and the questions about the order of the roots that turned on.
+type Answer = (Found, BTreeSet<String>);
+
 /// The resolver of one project: its environment, its roots, and the folders it has read.
 pub struct Resolver {
     environment: Environment,
@@ -221,7 +228,7 @@ pub struct Resolver {
     /// The roots, then the path's entries.
     entries: Vec<SearchEntry>,
     /// Each module found, by its name and the order of the roots it was found in.
-    found: RefCell<BTreeMap<(String, Order), Found>>,
+    found: RefCell<BTreeMap<(String, Order), Answer>>,
     /// What decides each name asked of among the roots, where their order does; and those names among what
     /// was found since [`Resolver::turned_on`] was asked last.
     questions: RefCell<BTreeMap<String, Option<Rc<Question>>>>,
@@ -231,12 +238,16 @@ pub struct Resolver {
     /// Each folder read, as read (`None`: missing or unreadable), and the entries that are files.
     listings: RefCell<BTreeMap<PathBuf, Option<Rc<Listing>>>>,
     files: RefCell<BTreeSet<PathBuf>>,
-    /// What each package `__init__` read does with its own `__path__`.
-    assigners: RefCell<BTreeMap<PathBuf, Option<PathUse>>>,
+    /// How each package `__init__` read uses its own `__path__`.
+    own_paths: RefCell<BTreeMap<PathBuf, Rc<own_path::OwnPath>>>,
+    /// The Python that reads them.
+    version: PyVersion,
+    /// The files the walk of the project met, each its real path: none of them is an installed one.
+    walked: BTreeSet<PathBuf>,
 }
 
 impl Resolver {
-    pub fn new(environment: Environment, roots: Vec<Root>) -> Self {
+    pub fn new(environment: Environment, roots: Vec<Root>, version: PyVersion) -> Self {
         let entry = |path: &Path, root: bool| SearchEntry {
             given: normal(path),
             real: std::fs::canonicalize(path).unwrap_or_else(|_| normal(path)),
@@ -257,8 +268,23 @@ impl Resolver {
             owners: RefCell::new(BTreeMap::new()),
             listings: RefCell::new(BTreeMap::new()),
             files: RefCell::new(BTreeSet::new()),
-            assigners: RefCell::new(BTreeMap::new()),
+            own_paths: RefCell::new(BTreeMap::new()),
+            version,
+            walked: BTreeSet::new(),
         }
+    }
+
+    /// With the files the walk of the project met, each its real path.
+    pub(crate) fn of_the_project(self, walked: BTreeSet<PathBuf>) -> Self {
+        Resolver { walked, ..self }
+    }
+
+    /// Whether the file at `path` lies in what is installed, and is none the walk of the project met.
+    fn is_installed(&self, path: &Path) -> bool {
+        let owner = self.owner_at(path);
+        let real = || std::fs::canonicalize(path).unwrap_or_else(|_| normal(path));
+        matches!(owner, Some(ModuleOrigin::ThirdParty | ModuleOrigin::Stdlib))
+            && !self.walked.contains(&real())
     }
 
     /// The module a file of the project is, by the longest root that holds it (pytest's reading):
@@ -475,7 +501,7 @@ impl Resolver {
     }
 
     /// `searched`, a submodule of `parent`; declined when no file holds it and the `__init__` of a package over
-    /// it, however far up, names its own `__path__`, which the files cannot answer.
+    /// it, however far up, sets its own `__path__`, or may, which the files cannot answer.
     fn unless_assigned(&self, searched: Found, parent: &str, order: Order) -> Found {
         if searched != Found::NotFound {
             return searched;
@@ -488,7 +514,7 @@ impl Resolver {
                 path,
                 package: true,
                 ..
-            } => self.assigns_path_at(&path),
+            } => self.path_use(name, &path, order) != PathUse::Reads,
             _ => false,
         };
         over.into_iter()
@@ -499,27 +525,36 @@ impl Resolver {
             })
     }
 
-    /// Whether the package `__init__` at `path` names its own `__path__`.
-    pub(crate) fn assigns_path_at(&self, path: &Path) -> bool {
-        self.path_use_at(path).is_some()
-    }
-
-    /// What the package `__init__` at `path` does with its own `__path__`, read once; `None` where it does not
-    /// name it.
-    pub(crate) fn path_use_at(&self, path: &Path) -> Option<PathUse> {
-        if let Some(read) = self.assigners.borrow().get(path) {
-            return *read;
+    /// What the package `name`, whose `__init__` is at `path`, does with its own `__path__` ([`PathUse`]). What may
+    /// change it without naming it is asked of each package but an installed one: what that does in ways it does not
+    /// say is a limit the plan states.
+    pub(crate) fn path_use(&self, name: &str, path: &Path, order: Order) -> PathUse {
+        let known = self.own_paths.borrow().get(path).cloned();
+        let read = known.unwrap_or_else(|| {
+            let at = self.source_beside(path);
+            let source = std::fs::read(at.as_deref().unwrap_or(path));
+            // A byte that is not UTF-8 stands in a text or a comment, or the parse fails.
+            let source = source.map(|source| String::from_utf8_lossy(&source).into_owned());
+            let read = source.map(|source| own_path::read(&source, self.version));
+            let read = Rc::new(read.unwrap_or_else(|_| own_path::OwnPath::not_read()));
+            self.own_paths
+                .borrow_mut()
+                .insert(path.to_path_buf(), read.clone());
+            read
+        });
+        let may_change = || read.unseen || self.may_give_a_path(name, &read.stars, order);
+        if read.how != PathUse::Replaces && !self.is_installed(path) && may_change() {
+            return PathUse::Replaces;
         }
-        let source = std::fs::read(path).unwrap_or_default();
-        let source = String::from_utf8_lossy(&source);
-        let read = assigns_path(&source).then(|| path_use(&source));
-        self.assigners.borrow_mut().insert(path.to_path_buf(), read);
-        read
+        read.how
     }
 
-    /// The suffixes an extension module's file ends in.
-    pub(crate) fn extension_suffixes(&self) -> &[String] {
-        &self.environment.extension_suffixes
+    /// The Python source beside the extension module at `path`, if it is one and has one.
+    pub(crate) fn source_beside(&self, path: &Path) -> Option<PathBuf> {
+        let name = path.file_name()?.to_str()?;
+        let mut suffixes = self.environment.extension_suffixes.iter();
+        let stem = suffixes.find_map(|suffix| name.strip_suffix(suffix.as_str()))?;
+        Some(path.with_file_name(format!("{stem}.py"))).filter(|source| source.is_file())
     }
 
     /// The absolute name of a relative import, `level` dots up from `file`'s package; `None` past
@@ -677,17 +712,33 @@ impl Resolver {
     }
 
     fn find_by_finders(&self, name: &str, order: Order) -> Found {
-        self.ask(name);
         let key = (name.to_owned(), order);
-        if let Some(found) = self.found.borrow().get(&key) {
-            return found.clone();
-        }
-        let found = self.search_by_finders(name, order);
-        self.found.borrow_mut().insert(key, found.clone());
+        let known = self.found.borrow().get(&key).cloned();
+        let (found, asked) = known.unwrap_or_else(|| {
+            // What decided it among the roots is kept with it, for whoever is told it again turns on that too.
+            let outer = self.turned_on();
+            self.ask(name);
+            let found = self.search_by_finders(name, order);
+            let asked = self.turned_on.replace(outer);
+            let answer = (found, asked);
+            self.found.borrow_mut().insert(key, answer.clone());
+            answer
+        });
+        self.turned_on.borrow_mut().extend(asked);
         found
     }
 
     fn search_by_finders(&self, name: &str, order: Order) -> Found {
+        match (self.by_files(name, order), name.rsplit_once('.')) {
+            (Found::NotFound, Some((parent, _))) => {
+                self.unless_assigned(Found::NotFound, parent, order)
+            }
+            (found, _) => found,
+        }
+    }
+
+    /// What `name` is found as by its files alone, whatever a package over it does with its path.
+    fn by_files(&self, name: &str, order: Order) -> Found {
         if !name.contains('.') && self.environment.builtin_module_names.contains(name) {
             return Found::Builtin;
         }
@@ -709,17 +760,14 @@ impl Resolver {
                 self.search(name, roots.chain(path))
             }
             Some((parent_name, tail)) => {
-                let parent = self.find_by_finders(parent_name, order);
+                let parent = self.by_files(parent_name, order);
                 match locations(&parent) {
                     Some(locations) => {
-                        let searched =
-                            self.search(tail, locations.iter().map(|path| (path.as_path(), None)));
-                        self.unless_assigned(searched, parent_name, order)
+                        self.search(tail, locations.iter().map(|path| (path.as_path(), None)))
                     }
                     None => match parent {
                         declined @ Found::Declined { .. } => declined,
-                        // A module that is no package holds none, but another may be found first.
-                        _ => self.unless_assigned(Found::NotFound, parent_name, order),
+                        _ => Found::NotFound,
                     },
                 }
             }
@@ -877,6 +925,15 @@ fn relative_to(package: &str, level: u32, module: Option<&str>) -> Option<String
     Some(parts.join("."))
 }
 
+/// The absolute name of the module an import written in the `__init__` of `package` is from; `None` past the
+/// top-level package.
+pub(crate) fn absolute_from(package: &str, level: u32, module: Option<&str>) -> Option<String> {
+    if level == 0 {
+        return module.map(str::to_owned);
+    }
+    relative_to(package, level, module)
+}
+
 /// The first part of a dotted name.
 pub(crate) fn first_name(name: &str) -> String {
     name.split('.').next().unwrap_or_default().to_owned()
@@ -938,72 +995,6 @@ fn provided(name: &str, version: PyVersion) -> bool {
     provided_under(module, version).any(|provided| provided == name)
 }
 
-/// What a package's `__init__` does with its own `__path__`, by the words of each line that names it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum PathUse {
-    /// Nothing, or only reads it (`iter_modules(__path__)`).
-    Reads,
-    /// Adds folders after its own, so that a module its folder holds is still the one found
-    /// (`extend_path(…)`, `__path__.append(…)`, `declare_namespace(…)`).
-    Adds,
-    /// Anything else: another folder's module may be found before its own.
-    Replaces,
-}
-
-fn path_use(source: &str) -> PathUse {
-    let mut all = PathUse::Reads;
-    let lines = source.lines().map(str::trim_start);
-    for line in lines.filter(|line| line.contains("__path__") || line.contains("declare_namespace"))
-    {
-        let holds = |words: &[&str]| words.iter().any(|word| line.contains(word));
-        let starts = |words: &[&str]| words.iter().any(|word| line.starts_with(word));
-        let extends = line.strip_prefix("__path__ = ").is_some_and(|value| {
-            let call = value
-                .split_once("extend_path(__path__,")
-                .map(|(call, _)| call);
-            call.is_some_and(|call| {
-                let module = call.strip_suffix('.');
-                call.is_empty()
-                    || matches!(call, "__import__('pkgutil')." | "__import__(\"pkgutil\").")
-                    || module.is_some_and(is_dotted)
-            })
-        });
-        let adds = ["__path__.append(", "__path__.extend(", "__path__ +="];
-        if extends || starts(&adds) || holds(&["declare_namespace"]) {
-            all = PathUse::Adds;
-        } else if changes_path(line)
-            || !holds(&[
-                "iter_modules(",
-                "walk_packages(",
-                "in __path__",
-                "(__path__[0])",
-            ])
-        {
-            return PathUse::Replaces;
-        }
-    }
-    all
-}
-
-/// Whether a line sets the `__path__` it names, or part of it, calls a method of it or deletes something.
-fn changes_path(line: &str) -> bool {
-    let sets = |after: &str| {
-        let after = after.trim_start();
-        let after = match after.strip_prefix('[') {
-            Some(index) => index
-                .split_once(']')
-                .map_or("", |(_, after)| after)
-                .trim_start(),
-            None => after,
-        };
-        let annotated = after
-            .strip_prefix(':')
-            .is_some_and(|after| after.contains('='));
-        after.starts_with('=') || after.starts_with('.') || annotated
-    };
-    line.contains("del ") || line.split("__path__").skip(1).any(sets)
-}
-
 /// Whether `text` is a name or a dotted name.
 pub(crate) fn is_dotted(text: &str) -> bool {
     text.split('.').all(is_name)
@@ -1063,15 +1054,6 @@ pub fn qualify_relative(facts: &mut Facts, resolutions: &[ImportResolution]) {
             _ => resolution.declined = Some("imported-twice"),
         }
     }
-}
-
-/// Whether a package's `__init__`, by its source, names its own `__path__` or declares a namespace
-/// (`__path__ = extend_path(…)`, `__path__[:] = …`, `__path__.append(…)`,
-/// `sys.modules[__name__].__path__`, `declare_namespace(…)`): which submodules it has is then not the
-/// files' to say. Read by the word, as no form of it is left out; a package that only reads its
-/// `__path__` is declined too, which fails closed.
-pub fn assigns_path(source: &str) -> bool {
-    source.contains("__path__") || source.contains("declare_namespace")
 }
 
 /// The calls that import a module by name when they run (`importlib.import_module(…)`,

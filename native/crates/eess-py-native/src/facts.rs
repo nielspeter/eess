@@ -970,7 +970,7 @@ impl Collector<'_> {
 }
 
 /// Where a dotted name's first name is: in `(os).environ`, after the parenthesis.
-fn first_name_start(expr: &Expr) -> TextSize {
+pub(crate) fn first_name_start(expr: &Expr) -> TextSize {
     match expr {
         Expr::Attribute(attribute) => first_name_start(&attribute.value),
         _ => expr.start(),
@@ -978,7 +978,7 @@ fn first_name_start(expr: &Expr) -> TextSize {
 }
 
 /// A dotted name's names, outermost first; `None` for an expression that is no dotted name.
-fn dotted_parts(expr: &Expr) -> Option<Vec<String>> {
+pub(crate) fn dotted_parts(expr: &Expr) -> Option<Vec<String>> {
     match expr {
         Expr::Name(name) => Some(vec![name.id.to_string()]),
         Expr::Attribute(attribute) => {
@@ -1166,7 +1166,7 @@ pub(crate) fn bound_names<'a>(target: &'a Expr, names: &mut Vec<&'a ruff_python_
 }
 
 /// A name or a dotted name, loaded: a reference (`Reference`).
-fn is_loaded_name(expr: &Expr) -> bool {
+pub(crate) fn is_loaded_name(expr: &Expr) -> bool {
     match expr {
         Expr::Name(name) => name.ctx == ExprContext::Load,
         Expr::Attribute(attribute) => {

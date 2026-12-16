@@ -14,9 +14,10 @@ use std::rc::Rc;
 use crate::PyVersion;
 use crate::bindings::{Binds, always_binds};
 use crate::facts::{Facts, Import};
+use crate::own_path::PathUse;
 use crate::project::{self, Project, Read, from_root, normal};
 use crate::resolve::{
-    Found, ImportResolution, ModuleOrigin, Order, Orders, PathUse, Resolver, first_name, locations,
+    Found, ImportResolution, ModuleOrigin, Order, Orders, Resolver, first_name, locations,
     module_at, provided_under,
 };
 
@@ -49,7 +50,7 @@ pub(crate) struct Module {
     /// The project's own files that bear its name, where it is found outside the project: one of them is
     /// what the code means where a root is not given, and an installed copy stands in for it.
     pub rivals: Vec<Rc<Place>>,
-    /// The package over it that sets its own `__path__`, so that another file of its name may be found first.
+    /// The package over it that sets, or may set, its own `__path__`, so that another file of its name may be found first.
     pub replaced: Option<String>,
 }
 
@@ -231,7 +232,7 @@ impl<'p> Modules<'p> {
             self.not_kept(&mut place, &written, at.as_deref(), is_at.as_deref());
         }
         // An extension built beside its source hides it, and both are the module.
-        if let Some(source) = self.source_beside(&real) {
+        if let Some(source) = self.resolver.source_beside(&real) {
             let seen = from_root(&source, &self.real_root).filter(|path| self.seen.contains(path));
             let kept = self.kept.get(&source).cloned().unwrap_or_default();
             for path in kept.into_iter().chain(seen) {
@@ -255,16 +256,6 @@ impl<'p> Modules<'p> {
             .collect();
         place.file = real;
         place
-    }
-
-    /// The Python source beside the extension module at `path`, if it is one and has one.
-    fn source_beside(&self, path: &Path) -> Option<PathBuf> {
-        let name = path.file_name()?.to_str()?;
-        let suffixes = self.resolver.extension_suffixes().iter();
-        let stem = suffixes
-            .filter_map(|suffix| name.strip_suffix(suffix.as_str()))
-            .next()?;
-        Some(path.with_file_name(format!("{stem}.py"))).filter(|source| source.is_file())
     }
 
     /// Where a path the walk did not keep lies: `at` in the project as it is reached, `is_at` as the file it
@@ -383,10 +374,10 @@ impl<'p> Modules<'p> {
             let Found::File { path, .. } = found else {
                 continue;
             };
-            let sets = match self.resolver.path_use_at(&path) {
-                Some(PathUse::Replaces) => true,
-                Some(PathUse::Adds) => folder,
-                Some(PathUse::Reads) | None => false,
+            let sets = match self.resolver.path_use(parent, &path, order) {
+                PathUse::Replaces => true,
+                PathUse::Adds => folder,
+                PathUse::Reads => false,
             };
             if sets && self.place(&path, false).owner == Some(ModuleOrigin::Project) {
                 module.replaced = Some(parent.to_owned());
@@ -686,11 +677,9 @@ impl<'p> Modules<'p> {
                 alone,
             );
         }
-        if self.resolver.assigns_path_at(path) {
+        if self.resolver.path_use(module, path, order) != PathUse::Reads {
             // What the package binds whenever it runs is what is imported, whatever its path holds.
-            // One that only reads its path gives what it binds, as any package does.
-            let sets = self.resolver.path_use_at(path) != Some(PathUse::Reads);
-            if binds() == Binds::Yes && (!sets || always_binds(path, name, self.version)) {
+            if binds() == Binds::Yes && always_binds(path, module, name, self.version) {
                 return (Vec::new(), false);
             }
             let why = match self.resolver.find_in(&full, order) {
@@ -725,12 +714,12 @@ impl<'p> Modules<'p> {
         let owner = self.place(path, false).owner;
         let package = path.file_stem().is_some_and(|stem| stem == "__init__");
         let entries: Vec<PathBuf> = entry_of(module, path, package).into_iter().collect();
-        let sets = self.resolver.path_use_at(path);
+        // A module that is no package has no path.
+        let sets = package && self.resolver.path_use(module, path, written.order) != PathUse::Reads;
         Thing::Perhaps {
             rivals: self.bearing(&full, written.file, &entries),
             // Python's own package (`importlib`) puts no one else's folder on its path.
-            spans: owner != Some(ModuleOrigin::Stdlib)
-                && matches!(sets, Some(PathUse::Adds | PathUse::Replaces)),
+            spans: sets && owner != Some(ModuleOrigin::Stdlib),
             name: full,
             owner,
             why,
@@ -753,7 +742,7 @@ impl<'p> Modules<'p> {
         if let Some(read) = self.read.borrow().get(&place.file) {
             return read.clone();
         }
-        let source = self.source_beside(path);
+        let source = self.resolver.source_beside(path);
         let path = source.as_deref().unwrap_or(path);
         // What is compiled is never read as source.
         let is_source = path.extension().is_some_and(|suffix| suffix == "py");
@@ -916,18 +905,22 @@ impl Named {
 }
 
 impl Thing {
-    /// What tells it from another: its names, the files they are, and whether each is known.
+    /// What tells it from another: its names, the files they are, whether each is known, and why one is not.
     fn key(&self) -> Vec<Told> {
         let of = |module: &Module| {
             let known = |place: &Rc<Place>| (place.file.clone(), place.behind.is_none());
             let files = module.places.iter().map(known);
-            (module.name.clone(), files.collect())
+            let replaced = module.replaced.as_deref().unwrap_or_default();
+            (format!("{} {replaced}", module.name), files.collect())
         };
         match self {
             Thing::Module(module) => vec![of(module)],
             Thing::May { modules, .. } => modules.iter().map(of).collect(),
-            Thing::Perhaps { name, .. } => vec![(format!("{name}?"), BTreeSet::new())],
-            Thing::Unplaced { names, .. } => vec![(names.join(" "), BTreeSet::new())],
+            // Missing under one order and not known under another are two answers.
+            Thing::Perhaps { name, why, .. } => vec![(format!("{name}? {why}"), BTreeSet::new())],
+            Thing::Unplaced { names, why, .. } => {
+                vec![(format!("{} {why}", names.join(" ")), BTreeSet::new())]
+            }
         }
     }
 }

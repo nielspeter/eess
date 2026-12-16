@@ -435,11 +435,12 @@ for _ in range(len(typed) + 1):
         if not e.lineno or e.lineno in UNKNOWN_TYPE_COMMENTS or e.lineno > len(typed):
             break
         UNKNOWN_TYPE_COMMENTS.append(e.lineno)
-        line = typed[e.lineno - 1]
-        hash_at = line.find("#")
-        if hash_at < 0:
+        # The comment by its token: a `#` in a string is none.
+        at = [t.start[1] for t in tokenize.generate_tokens(io.StringIO(source, newline="").readline)
+              if t.type == tokenize.COMMENT and t.start[0] == e.lineno]
+        if not at:
             break
-        typed[e.lineno - 1] = line[:hash_at] + "\n"
+        typed[e.lineno - 1] = typed[e.lineno - 1][:at[0]] + "\n"
 
 
 # The source's lines with their ends, split as `ast.get_source_segment` splits them (at `\n`, `\r`

@@ -241,7 +241,7 @@ mod tests {
             }
         });
         let roots = roots.collect();
-        let resolver = Resolver::new(Environment::default(), roots);
+        let resolver = Resolver::new(Environment::default(), roots, crate::PyVersion::Py312);
         (dir, resolver)
     }
 

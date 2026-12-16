@@ -13599,7 +13599,7 @@
       "line": 1,
       "says": [
        "`import moved.db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -13924,7 +13924,7 @@
       "line": 1,
       "says": [
        "`from moved import db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -14309,7 +14309,7 @@
       "line": 1,
       "says": [
        "`from wide import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -14456,7 +14456,7 @@
       "line": 1,
       "says": [
        "`import wide.sub.one`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -14672,7 +14672,7 @@
       "line": 1,
       "says": [
        "`from lent import own`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -14747,7 +14747,7 @@
       "line": 1,
       "says": [
        "`from lent import own`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -14824,7 +14824,7 @@
       "line": 1,
       "says": [
        "`import lent.own`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -14899,7 +14899,7 @@
       "line": 1,
       "says": [
        "`import lent.own`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -14976,7 +14976,7 @@
       "line": 1,
       "says": [
        "`import way_insert.db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15053,7 +15053,7 @@
       "line": 1,
       "says": [
        "`import way_listed.db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15130,7 +15130,7 @@
       "line": 1,
       "says": [
        "`import way_each.db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15207,7 +15207,7 @@
       "line": 1,
       "says": [
        "`import way_before.db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15282,7 +15282,7 @@
       "line": 1,
       "says": [
        "`import moved.db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15365,7 +15365,7 @@
       "line": 1,
       "says": [
        "`from may_tried import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15448,7 +15448,7 @@
       "line": 1,
       "says": [
        "`from may_typed import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15604,7 +15604,7 @@
       "line": 0,
       "says": [
        "whether the target modulesNamed('wide.notes') names a module is not known",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15752,7 +15752,7 @@
       "line": 1,
       "says": [
        "`import lent_path.db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -15829,7 +15829,7 @@
       "line": 1,
       "says": [
        "`import lent_path.db`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -16347,7 +16347,7 @@
       "line": 1,
       "says": [
        "`import moved.sub.gone`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -18035,7 +18035,7 @@
     "leftOut": [
      {
       "path": "site",
-      "files": 14
+      "files": 32
      }
     ]
    }
@@ -18108,7 +18108,7 @@
     "leftOut": [
      {
       "path": "site",
-      "files": 14
+      "files": 32
      }
     ]
    }
@@ -18181,7 +18181,7 @@
     "leftOut": [
      {
       "path": "site",
-      "files": 14
+      "files": 32
      }
     ]
    }
@@ -18255,7 +18255,7 @@
       "line": 1,
       "says": [
        "`from gone_plain import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -18330,7 +18330,7 @@
       "line": 1,
       "says": [
        "`from gone_imported import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -18405,7 +18405,7 @@
       "line": 1,
       "says": [
        "`from gone_defined import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -18480,7 +18480,7 @@
       "line": 1,
       "says": [
        "`from gone_tuple import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -18555,7 +18555,7 @@
       "line": 1,
       "says": [
        "`from gone_loop import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]
@@ -18630,7 +18630,3088 @@
       "line": 1,
       "says": [
        "`from gone_caught import plugin`",
-       "sets its own `__path__`"
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: helped",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/helped.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/helped/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: `more` puts `v2/` first in the list it is handed, and `iter_modules` reads what it gives back",
+    "because": [
+     {
+      "file": "ways/src/importers/helped.py",
+      "line": 1,
+      "says": [
+       "`import helped.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: passed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/passed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/passed/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: what it is passed to may change it",
+    "because": [
+     {
+      "file": "ways/src/importers/passed.py",
+      "line": 1,
+      "says": [
+       "`import passed.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: alias",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/alias.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/alias/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: `where` is the same list",
+    "because": [
+     {
+      "file": "ways/src/importers/alias.py",
+      "line": 1,
+      "says": [
+       "`import alias.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: named_so",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/named_so.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/named_so/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: the function is the package's own, not `pkgutil`'s",
+    "because": [
+     {
+      "file": "ways/src/importers/named_so.py",
+      "line": 1,
+      "says": [
+       "`import named_so.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: setattr",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/setattr.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/setattr/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: the module is given another path",
+    "because": [
+     {
+      "file": "ways/src/importers/setattr.py",
+      "line": 1,
+      "says": [
+       "`import setattr.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: globals",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/globals.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/globals/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: the module is given another path",
+    "because": [
+     {
+      "file": "ways/src/importers/globals.py",
+      "line": 1,
+      "says": [
+       "`import globals.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: updated",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/updated.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/updated/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: the name is put together as it runs",
+    "because": [
+     {
+      "file": "ways/src/importers/updated.py",
+      "line": 1,
+      "says": [
+       "`import updated.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: sliced",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/sliced.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/sliced/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: every folder is replaced",
+    "because": [
+     {
+      "file": "ways/src/importers/sliced.py",
+      "line": 1,
+      "says": [
+       "`import sliced.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: item",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/item.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/item/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: the first folder is replaced",
+    "because": [
+     {
+      "file": "ways/src/importers/item.py",
+      "line": 1,
+      "says": [
+       "`import item.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: annotated",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/annotated.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/annotated/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: an assignment, whatever its type",
+    "because": [
+     {
+      "file": "ways/src/importers/annotated.py",
+      "line": 1,
+      "says": [
+       "`import annotated.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: in_function",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/in_function.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/in_function/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: the function says `global`",
+    "because": [
+     {
+      "file": "ways/src/importers/in_function.py",
+      "line": 1,
+      "says": [
+       "`import in_function.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: two_lines",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/two_lines.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/two_lines/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: one statement, over two lines",
+    "because": [
+     {
+      "file": "ways/src/importers/two_lines.py",
+      "line": 1,
+      "says": [
+       "`import two_lines.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: deleted",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/deleted.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/deleted/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: its own folder goes",
+    "because": [
+     {
+      "file": "ways/src/importers/deleted.py",
+      "line": 1,
+      "says": [
+       "`import deleted.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: starred",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/starred.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/starred/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: `where` lists `__path__` in its `__all__`",
+    "because": [
+     {
+      "file": "ways/src/importers/starred.py",
+      "line": 1,
+      "says": [
+       "`import starred.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: executed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/executed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/executed/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: what `exec` runs is put together as it runs",
+    "because": [
+     {
+      "file": "ways/src/importers/executed.py",
+      "line": 1,
+      "says": [
+       "`import executed.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: summed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/summed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/summed/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: `lists` puts its `__all__` together from that of `more`, which lists `__path__`",
+    "because": [
+     {
+      "file": "ways/src/importers/summed.py",
+      "line": 1,
+      "says": [
+       "`import summed.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: all_it_has",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/all_it_has.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/all_it_has/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: `dir()` gives every name of a package, its path among them",
+    "because": [
+     {
+      "file": "ways/src/importers/all_it_has.py",
+      "line": 1,
+      "says": [
+       "`import all_it_has.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: spec",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/spec.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/spec/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: the spec holds the same list",
+    "because": [
+     {
+      "file": "ways/src/importers/spec.py",
+      "line": 1,
+      "says": [
+       "`import spec.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that moves its own path, what Python finds forbidden: module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/module.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/module/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `v2/db.py`: the module, by another name",
+    "because": [
+     {
+      "file": "ways/src/importers/module.py",
+      "line": 1,
+      "says": [
+       "`import module.db`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: renamed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/renamed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/renamed/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: `modules` is `pkgutil.iter_modules`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: by_keyword",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/by_keyword.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/by_keyword/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: the path is read",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: iterated",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/iterated.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/iterated/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: the path is read",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: element",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/element.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/element/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: a folder of it is read",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: told",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/told.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/told/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: a docstring and a comment do nothing",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: only_typed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/only_typed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/only_typed/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: an annotation alone assigns nothing",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: lazy",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/lazy.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/lazy/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: `__getattr__` is called for a name the module lacks, which `__path__` never is",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: plain_star",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/plain_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/plain_star/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: `*` takes no name that starts with an underscore",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: summed_plain",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/summed_plain.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/summed_plain/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: neither of the lists that `__all__` is put together from holds `__path__`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: lazy_table",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/lazy_table.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/lazy_table/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: Python calls `__getattr__` once the module has run, for a name it lacks; what it sets by a computed name is not read, a stated limit",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: added",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/added.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/added/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: `extend_path` adds after the package's own folder",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a package whose own module Python finds first, another forbidden: grown",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/grown.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/grown/v2/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python finds `db.py`: the folder comes after the package's own",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a name a plain module may bind, which takes a path from elsewhere, third parties forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/nothing.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`lists.py` is no package, so it has no path, and it is the project's",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "an installed package that moves its own path, only third parties allowed: far_alias",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/far_alias.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "its path is named and changed, so `plugin` may be anyone's: `where` is the same list",
+    "because": [
+     {
+      "file": "paths/src/importers/far_alias.py",
+      "line": 1,
+      "says": [
+       "`from far_alias import plugin`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an installed package that moves its own path, only third parties allowed: far_helper",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/far_helper.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "its path is named and changed, so `plugin` may be anyone's: what it is passed to may change it",
+    "because": [
+     {
+      "file": "paths/src/importers/far_helper.py",
+      "line": 1,
+      "says": [
+       "`from far_helper import plugin`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an installed package that moves its own path, only third parties allowed: far_unseen",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/far_unseen.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a stated limit: what an installed package may do to its path without naming it is not asked; 41 of 306 installed ones use their names as a whole, and none of them for that",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 32
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name beside a package's own path: pair",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/pair.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the package binds `plugin` whenever it runs: bound in a tuple",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 32
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name beside a package's own path: listed_pair",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/listed_pair.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the package binds `plugin` whenever it runs: bound in a list, starred",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 32
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name beside a package's own path: own_local",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/own_local.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the package binds `plugin` whenever it runs: only a function's and a class's own `plugin` go",
+    "leftOut": [
+     {
+      "path": "site",
+      "files": 32
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name beside a package's own path: its_own",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/its_own.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python gives the installed `plugin.py`: the `if` does not run, and `from . import plugin` is the installed module itself",
+    "because": [
+     {
+      "file": "paths/src/importers/its_own.py",
+      "line": 1,
+      "says": [
+       "`from its_own import plugin`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name beside a package's own path: its_own_name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/its_own_name.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python gives the installed `plugin.py`: the `if` does not run, and the import is of the installed module itself",
+    "because": [
+     {
+      "file": "paths/src/importers/its_own_name.py",
+      "line": 1,
+      "says": [
+       "`from its_own_name import plugin`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name beside a package's own path: by_global",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/by_global.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "paths/site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python gives the installed `plugin.py`: the function takes the module's own `plugin` away",
+    "because": [
+     {
+      "file": "paths/src/importers/by_global.py",
+      "line": 1,
+      "says": [
+       "`from by_global import plugin`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "annotations that are Any and nothing else, however they are written",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "typed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "any.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "refuseAny": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "typed"
+   ],
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each text holds `Any` alone, as Python reads it; `list[Any]` says more, and a text within a text is no annotation",
+    "because": [
+     {
+      "file": "typed/any.py",
+      "line": 5,
+      "says": [
+       "`raw`",
+       "only `Any` for `a`"
+      ]
+     },
+     {
+      "file": "typed/any.py",
+      "line": 8,
+      "says": [
+       "`joined`",
+       "only `Any` for `a`"
+      ]
+     },
+     {
+      "file": "typed/any.py",
+      "line": 11,
+      "says": [
+       "`long`",
+       "only `Any` for `a`"
+      ]
+     },
+     {
+      "file": "typed/any.py",
+      "line": 14,
+      "says": [
+       "`escaped`",
+       "only `Any` for `a`"
+      ]
+     },
+     {
+      "file": "typed/any.py",
+      "line": 17,
+      "says": [
+       "`noted`",
+       "only `Any` for `a`"
+      ]
+     },
+     {
+      "file": "typed/any.py",
+      "line": 25,
+      "says": [
+       "`whole`",
+       "only `Any` for `a`"
       ]
      }
     ]
@@ -18702,7 +21783,7 @@
     "leftOut": [
      {
       "path": "site",
-      "files": 14
+      "files": 32
      }
     ]
    }
@@ -19010,6 +22091,177 @@
       "says": [
        "`from helpers.db import X`",
        "`many/tests/b/helpers/db.py` or `many/tests/legacy/helpers/db.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of what two roots hold, asked of twice",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "many"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "tests/a/helpers/star_use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "xml"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "many/tests/a",
+    "many/tests/b"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the other root's `star_src` lists `__path__`, whichever condition asks first",
+    "because": [
+     {
+      "file": "many/tests/a/helpers/star_use.py",
+      "line": 1,
+      "says": [
+       "`import star_one.gone`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name missing under one order of the roots, and not known under the other",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "many"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "tests/a/helpers/odd_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "many/tests/b",
+    "many/tests/a"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one root's `odd` sets its path, so another may hold `gone`",
+    "because": [
+     {
+      "file": "many/tests/a/helpers/odd_one.py",
+      "line": 1,
+      "says": [
+       "`import odd.gone`",
+       "sets, or may set, its own `__path__`"
       ]
      }
     ]

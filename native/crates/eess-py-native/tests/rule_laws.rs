@@ -514,7 +514,7 @@ fn by_real_file(context: &Context) -> BTreeMap<Vec<BTreeSet<PathBuf>>, Vec<(Stri
     let cwd = context.cwd.to_string_lossy().into_owned();
     let environment = request::environment(Some(&context.environment), &cwd).unwrap();
     let roots = request::roots(Some(&json!(context.roots)), &context.cwd).unwrap();
-    let resolver = Resolver::new(environment, roots);
+    let resolver = Resolver::new(environment, roots, PYTHON.1);
     let root = context.project["root"].as_str().unwrap_or(".");
     let mut imports: BTreeMap<_, Vec<(String, i64)>> = BTreeMap::new();
     for file in files_of(context) {

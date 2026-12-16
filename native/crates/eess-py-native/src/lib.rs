@@ -16,6 +16,7 @@ mod imports;
 pub mod judge;
 mod modules;
 mod names;
+pub mod own_path;
 pub mod plan;
 pub mod project;
 pub mod request;

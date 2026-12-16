@@ -89,7 +89,7 @@ fn judge(op: &str, request: &Map<String, Value>, run: &Invocation) -> Result<Val
         return Ok(json!({ "judged": true, "files": read }));
     }
     let roots = roots(request.get("roots"), cwd)?;
-    let resolver = Resolver::new(environment, roots);
+    let resolver = Resolver::new(environment, roots, version);
     let read: Vec<Value> = files
         .iter()
         .map(|file| resolved(file, &cwd.join(file), version, &resolver))

@@ -34,7 +34,7 @@ struct Gone {
 }
 
 /// The last part of a dotted name.
-fn last_part(name: &str) -> &str {
+pub(crate) fn last_part(name: &str) -> &str {
     name.rsplit('.').next().unwrap_or(name)
 }
 

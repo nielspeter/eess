@@ -486,7 +486,7 @@ impl<'r, 'p> Condition<'r, 'p> {
         let name = &module.name;
         if let Some(package) = &module.replaced {
             return format!(
-                "the package `{package}` sets its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in"
+                "the package `{package}` sets, or may set, its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in"
             );
         }
         let rival = module.rivals.iter().flat_map(|rival| &rival.paths).next();

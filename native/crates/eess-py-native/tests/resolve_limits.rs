@@ -11,9 +11,7 @@ use std::path::{Path, PathBuf};
 
 use eess_py_native::PyVersion;
 use eess_py_native::facts;
-use eess_py_native::resolve::{
-    Decline, Environment, Found, Resolver, Root, assigns_path, dynamic_imports,
-};
+use eess_py_native::resolve::{Decline, Environment, Found, Resolver, Root, dynamic_imports};
 
 /// A fresh tree of its own under the test's temporary folder.
 fn tree(name: &str) -> PathBuf {
@@ -45,6 +43,7 @@ fn resolver_in(tree: &Path, environment: Environment) -> Resolver {
             path: tree.join("root"),
             reason: "given".to_owned(),
         }],
+        PyVersion::Py312,
     )
 }
 
@@ -173,19 +172,6 @@ fn the_running_script_and_a_package_that_assigns_its_path_are_declined() {
             }
         );
     }
-    // Every form that names `__path__`, or declares a namespace, is read as assigning it.
-    for source in [
-        "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
-        "__path__[:] = []\n",
-        "__path__.append('x')\n",
-        "__path__ += ['x']\n",
-        "import sys\nsys.modules[__name__].__path__ = []\n",
-        "globals()['__path__'] = []\n",
-        "__import__('pkg_resources').declare_namespace(__name__)\n",
-    ] {
-        assert!(assigns_path(source), "{source}");
-    }
-    assert!(!assigns_path("import os\nos.sep\n"));
     // A submodule no file holds, of such a package, is declined; one a file holds is found.
     fs::write(
         tree.join("root/pkg/__init__.py"),

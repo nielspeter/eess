@@ -54,6 +54,20 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          "__path__ = [__path__[0] + '/core']\n", "__path__ = __import__('pkgutil').extend_path(__path__, __name__)\n",
          "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\ntry:\n    from gone import {m}\nexcept ImportError:\n    pass\n",
          "import pathlib\n__path__.insert(0, str(pathlib.Path(__path__[0]) / 'core'))\n",
+         # Each form the path is used in, moving it to a folder the package may hold: an alias, a helper's, ….
+         *("import sys\nHERE = __path__[0] + '/core'\n" + form + "\n" for form in (
+             "where = __path__\nwhere.insert(0, HERE)", "def more(path):\n    path.insert(0, HERE)\n    return path\nmore(__path__)",
+             "def more(path):\n    path.insert(0, HERE)\n    return path\nfrom pkgutil import iter_modules\nlist(iter_modules(more(__path__)))",
+             "def iter_modules(path):\n    path.insert(0, HERE)\niter_modules(__path__)", "__path__[:] = [HERE]", "__path__[0] = HERE",
+             "__path__: list[str] = [HERE]", "setattr(sys.modules[__name__], '__path__', [HERE])", "globals()['__path__'] = [HERE]",
+             "globals().update({{'__pa' + 'th__': [HERE]}})", "exec('__pa' + 'th__.insert(0, HERE)')", "__spec__.submodule_search_locations.insert(0, HERE)",
+             "this = sys.modules[__name__]\nsetattr(this, '__pa' + 'th__', [HERE])", "def move():\n    global __path__\n    __path__ = [HERE]\nmove()",
+             "del __path__[0]\n__path__.append(HERE)")),
+         # And each that only reads it, or adds after its own.
+         "import pkgutil as tools\nN = [each.name for each in tools.walk_packages(path=__path__)]\n", "A = [each for each in __path__]\nB = str(__path__[0])\n",
+         "__path__: list[str]\n", "def __getattr__(name):\n    if name != 'late':\n        raise AttributeError(name)\n    globals()[name] = 1\n    return 1\n",
+         "__path__ += [__path__[0] + '/core']\n", "from pkgutil import extend_path as more\n__path__ = more(__path__, __name__)\n",
+         "{m}, Y = 1, 2\n__path__.append('x')\n", "__path__.append('x')\nfrom . import {m}\nif not {m}:\n    {m} = 1\n",
          "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n{m} = 1\ndel {m}\n",
          "from pkgutil import iter_modules\nlist(iter_modules(__path__))\ntry:\n    {m} = 1\nexcept ImportError as {m}:\n    pass\n",
          "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n")
@@ -243,7 +257,7 @@ def of_one_file(made: Made, readings: list, facts: dict) -> list:
 
 # What is said of one way to a file and not of another: the link it is behind, the order of the roots, the name
 # another file bears, the package over that name.
-OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets its own `__path__`", "no order of the roots")
+OF_THE_WAY = ("reached through a link", "which root comes first", "is a module of that name too", "sets, or may set, its own `__path__`", "no order of the roots")
 
 
 def answered_alike(made: Made, groups: list, conditions: list, findings: list) -> tuple:
