@@ -606,6 +606,24 @@ OF_EVERY_MODULE = set(dir(types.ModuleType)) | {
 SOURCES = (".pyi", ".pyc", ".py")
 
 
+# Runs in the interpreter being recorded: whether a source gives its module names it does not write (`null`), and else each
+# module it takes all of.
+SAYS = r"""
+import ast, json, sys
+
+tree = ast.parse(open(sys.stdin.read(), "rb").read())
+nodes = list(ast.walk(tree))
+names = {node.id for node in nodes if isinstance(node, ast.Name)} | {node.attr for node in nodes if isinstance(node, ast.Attribute)}
+held = {"globals", "locals", "vars", "exec", "setattr", "_convert_", "_convert"} & names or any(
+    isinstance(node, ast.Attribute) and node.attr == "modules" and isinstance(node.value, ast.Name) and node.value.id == "sys" for node in nodes)
+serves = any(isinstance(node, ast.FunctionDef) and node.name == "__getattr__" for node in tree.body)
+stars = [[node.level, node.module] for node in nodes if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names)]
+print(json.dumps(None if held or serves else stars))
+"""
+# What it said of each source, by its path.
+SAID = {}
+
+
 class Reading:
     """What importlib finds each import and each name asked of it as, under one order of the roots."""
 
@@ -1752,21 +1770,18 @@ class Project:
         path = beside(path, self.environment["extension_suffixes"]) or path if path else None
         if path is None or path.suffix != ".py" or depth > 8:
             return False
-        tree = ast.parse(path.read_bytes())
-        names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)} | {
-            node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
-        held = {"globals", "locals", "vars", "exec", "setattr", "_convert_", "_convert"} & names or any(
-            isinstance(node, ast.Attribute) and node.attr == "modules" and isinstance(node.value, ast.Name) and node.value.id == "sys" for node in ast.walk(tree))
-        if held or any(isinstance(node, ast.FunctionDef) and node.name == "__getattr__" for node in tree.body):
+        # Read by the interpreter recorded: no other need parse its library (`lazy import`).
+        if path not in SAID:
+            SAID[path] = json.loads(interpreter(self.stdlib["python"], SAYS, str(path)))
+        if SAID[path] is None:
             return False
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names):
-                base = module if path.name == "__init__.py" else module.rpartition(".")[0]
-                star = absolute_module({"level": node.level, "module": node.module}, base, True) if node.level else node.module
-                found = [answer for answer in self.found(star)]
-                # One that only another platform has gives nothing.
-                if (found or star in self.environment["builtin_module_names"]) and not self.says_what_it_holds(star, found, depth + 1):
-                    return False
+        for level, taken in SAID[path]:
+            base = module if path.name == "__init__.py" else module.rpartition(".")[0]
+            star = absolute_module({"level": level, "module": taken}, base, True) if level else taken
+            found = [answer for answer in self.found(star)]
+            # One that only another platform has gives nothing.
+            if (found or star in self.environment["builtin_module_names"]) and not self.says_what_it_holds(star, found, depth + 1):
+                return False
         return True
 
     def asks(self, read, facts, file: str, own, texts: list, whole: bool, as_written=False) -> tuple:
@@ -2915,7 +2930,7 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
     dotted_names = sorted({name for name in readings[0].finds if "." in name and name.partition(".")[0] in environment["stdlib_module_names"]})
     taken = sorted({row["module"] + ".*" for read in facts.values() for row in read["imports"] if row["name"] == "*" and not row["level"]
                     and row["module"].partition(".")[0] in environment["stdlib_module_names"]})
-    stdlib = json.loads(interpreter(python, STDLIB, json.dumps(dotted_names + taken)))
+    stdlib = json.loads(interpreter(python, STDLIB, json.dumps(dotted_names + taken))) | {"python": python}
     if defined:
         ran = interpreter(python, DEFINED_HERE, repr({"search": [*map(str, at_roots), *path], "names": sorted(defined)}))
         stdlib["defined"] = {name: {"holds": False} for name in defined} | ast.literal_eval(ran.strip().splitlines()[-1])
