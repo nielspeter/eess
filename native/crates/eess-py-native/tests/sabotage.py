@@ -596,7 +596,7 @@ ROWS = [
     ("names: what is imported in a function is the module's", NAMED, 'let runs = |import: &&Import| !import.context.function;', 'let runs = |_: &&Import| true;'),
     ('names: what its module assigns it not followed', NAMED, 'facts.aliases.iter().filter(|alias| alias.name == *first)', 'facts.aliases.iter().filter(|_| false)'),
     ("names: what its module's `*` import gives not followed", NAMED, 'first, &mut Vec::new()) == Binds::Yes {', 'first, &mut Vec::new()) == Binds::No {'),
-    ('names: what its module may bind passes', NAMED, '            if modules.binds(written, module, &path, first).bound() == Binds::Unknown {', '            if false {'),
+    ('names: what its module may bind passes', NAMED, '    if modules.binds(written, module, path, first).bound() == Binds::Unknown {', '    if false {'),
     ('names: of two that its module takes the first', NAMED, '        [one] => one.clone(),\n        _ => {\n            let each', '        [one, ..] => one.clone(),\n        _ => {\n            let each'),
     ('names: a name imported past the package by its module passes', NAMED, '                unnamed: import.name.iter().map(|name| vec![name.clone()]).collect(),', '                unnamed: BTreeSet::new(),'),
     ('names: an imported name assigned too is only the import', NAMED, '                held.doubt(alias, &why);\n', ''),

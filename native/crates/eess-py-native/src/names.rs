@@ -396,9 +396,9 @@ fn may_be(
 }
 
 /// `name`, and what is taken of it.
-fn longer(name: String, rest: &[String]) -> String {
+fn longer(name: &str, rest: &[String]) -> String {
     let taken = rest.iter().map(String::as_str);
-    let parts: Vec<&str> = std::iter::once(name.as_str()).chain(taken).collect();
+    let parts: Vec<&str> = std::iter::once(name).chain(taken).collect();
     parts.join(".")
 }
 
@@ -515,6 +515,29 @@ impl Held {
     }
 }
 
+/// What is known of `first` in the module of the project at `path` that nothing in it gives the name: that it may be bound all
+/// the same, where what binds it there is not read.
+fn not_said(module: &str, path: &Path, first: &str, order: Order, modules: &Modules<'_>) -> Held {
+    // Asked once the module has run, as another's import of it is.
+    let mut asking = import_of(module, 0);
+    asking.context.function = true;
+    let written = Written {
+        file: path,
+        import: &asking,
+        order,
+    };
+    let mut held = Held::default();
+    if modules.binds(written, module, path, first).bound() == Binds::Unknown {
+        held.gone.push(Gone {
+            module: format!("{module}.{first}"),
+            missing: false,
+            why: not_read(module, first),
+            parts: vec![first.to_owned()],
+        });
+    }
+    held
+}
+
 /// What the module of the project that the dotted name `name` is of gives it, where it takes it from elsewhere: by an
 /// import, an assignment or a `*` import in it. And which of those names are the module's own that an assignment gives, for
 /// what is assigned to them is among them.
@@ -579,7 +602,7 @@ fn taken_from(name: &str, order: Order, modules: &Modules<'_>) -> (Held, BTreeSe
             above.any(|module| own.contains(module))
         };
         let all = held.names.iter().chain(held.perhaps.keys());
-        followed.extend(all.filter(is_own).cloned().map(|name| longer(name, rest)));
+        followed.extend(all.filter(is_own).map(|name| longer(name, rest)));
         given.push(held);
     }
     for star in imports.filter(|import| import.name.as_deref() == Some("*")) {
@@ -597,26 +620,7 @@ fn taken_from(name: &str, order: Order, modules: &Modules<'_>) -> (Held, BTreeSe
     }
     given.dedup();
     let held = match given.as_slice() {
-        [] => {
-            // Asked once the module has run, as another's import of it is.
-            let mut asking = import_of(module, 0);
-            asking.context.function = true;
-            let written = Written {
-                file: &path,
-                import: &asking,
-                order,
-            };
-            let mut held = Held::default();
-            if modules.binds(written, module, &path, first).bound() == Binds::Unknown {
-                held.gone.push(Gone {
-                    module: format!("{module}.{first}"),
-                    missing: false,
-                    why: not_read(module, first),
-                    parts: vec![first.clone()],
-                });
-            }
-            held
-        }
+        [] => not_said(module, &path, first, order, modules),
         [one] => one.clone(),
         _ => {
             let each: BTreeSet<&String> = given.iter().flat_map(|held| &held.names).collect();
