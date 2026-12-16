@@ -36,7 +36,7 @@ know which of ts-morph's members are properties, or which a type or a symbol has
 ## Measured
 
 Read from the declarations of ts-morph 27.0.2 and 28.0.0 (277 classes, 227 of them nodes), which are alike
-here, against the view of 1.0.3. The view hands out five kinds of ts-morph's objects, and eess-ts's own
+here, against the view of 3c2d1019, which is 1.0.3 in this. The view hands out five kinds of ts-morph's objects, and eess-ts's own
 `ArchFunction`, whose members are all answered.
 
 | the view of    | properties ts-morph declares              | 1.0.3 answered                                 | methods | silent methods                                 |
@@ -99,16 +99,17 @@ error printer read `asymmetricMatch`, `$$typeof`, `nodeType`, `tagName`, `hasAtt
 ## Verification
 
 - [x] Red test written first: both members, through `eess-ts check`, refused by name.
-      `packages/ts/tests/cli/compiler-objects.test.ts`, committed red (baf7e522) over the source of 1.0.3 with
+      `packages/ts/tests/cli/compiler-objects.test.ts`, committed red (baf7e522) over 3c2d1019 with
       ts-morph 27 and 28, through the built command line and a script that calls `.check()`: the run was
       green, `1 rule across 1 file · 0 failing`, over a class that breaks the rule. 12 of 14 red.
 - [x] The view's other properties ts-morph declares (not methods), listed and refused.
       `packages/ts/tests/core/view-members.test.ts` reads ts-morph's declarations: each property against the
       list above, each method, `in`, each kind of object the view hands out, the uses, the printers, and
       ts-morph's guards. 12 of 12 red before.
-- [x] Each branch broken once and its test seen red: 33 rows. Eight were green first: seven are pinned now,
-      and `constructor` among the names a printer reads was never reached, and is gone.
-- [x] Time, one ts-morph, 1.0.3 against this, side by side on a loaded machine, the fastest pass of each run:
+- [x] Each branch broken once and its test seen red: 37 rows. 11 were green first: 9 are pinned now, and
+      two branches that nothing reached are gone (`constructor` among the names a printer reads, and
+      `Symbol.toPrimitive` of a `compilerNode`).
+- [x] Time, one ts-morph, 3c2d1019 against this, side by side on a loaded machine, the fastest pass of each run:
       eleven members of every node of 12 files (73,113 nodes), median 1,417 ms and 1,313 ms; the types and
       symbols of 13,700 identifiers, 328 ms and 334 ms (fastest 312 ms and 297 ms). No slowdown measured.
       No ts-morph is loaded where it was not (`packages/ts/tests/cli/ts-morph-unloaded.test.ts`).

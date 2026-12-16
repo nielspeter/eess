@@ -197,7 +197,8 @@ const views = (): [label: string, of: string, view: object][] => [
   ['Project', 'Project', handed.project],
   ...[...handed.nodes].map(([kind, view]): [string, string, object] => [
     'Node',
-    handed.real.get(kind)?.constructor.name ?? kind,
+    // ts-morph 28 reads `</` as two tokens, the view as one (bug 0749): a token is a plain `Node`.
+    handed.real.get(kind)?.constructor.name ?? 'Node',
     view,
   ]),
 ]
@@ -261,7 +262,10 @@ describe.each(TS_MORPHS)('what the view answers of the members of %s (bug 0743)'
     }
     for (const [kind, view] of handed.nodes)
       for (const m of ofNodes)
-        if (!(m in (handed.real.get(kind) ?? {})) && (m in view || read(view, m) !== undefined))
+        if (
+          !(m in (handed.real.get(kind) ?? Node.prototype)) &&
+          (m in view || read(view, m) !== undefined)
+        )
           wrong.push(`${m} is in a ${kind}`)
     expect(wrong).toEqual([])
   })
