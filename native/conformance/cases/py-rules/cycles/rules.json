@@ -7468,6 +7468,79 @@
    }
   },
   {
+   "name": "a module and another name it may have, of one file",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "one_file"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "b/pkg/core.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "one_file/a"
+   ],
+   "environment": {
+    "sys_path": [
+     "one_file/b"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whichever it is, the link is known; what `util.py` imports is not",
+    "because": [
+     {
+      "file": "one_file/b/pkg/util.py",
+      "line": 5,
+      "says": [
+       "what `from .. import core` imports is not known",
+       "past the top-level package"
+      ]
+     },
+     {
+      "file": "one_file/a/pkg.py",
+      "line": 5,
+      "says": [
+       "what `from .. import core` imports is not known",
+       "past the top-level package"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a file that is left out and does not parse",
    "plan": {
     "chain": [

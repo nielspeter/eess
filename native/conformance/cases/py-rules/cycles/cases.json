@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "1f5c0129270de274e421d391181c8c193d445390bc5acc976e240ec93203e586",
-  "fixture": "8720258a1e144c438f01a9979795d6b47dfae42e68a9dd0897922a71f62388e9"
+  "rules.json": "86a2d7747a8a8776ed33c7b2c2eda856a9a9d5099e16205b56175a6607db7414",
+  "fixture": "bdd49ab27f7ba5548752924a506109935ad546710d52ba3943706e746acd4014"
  },
  "rules": [
   "two modules",
@@ -128,6 +128,7 @@
   "a package whose own path is changed, or not: lambda",
   "all that a package takes of itself, beside what is not there",
   "all of a folder, which gives none of its modules",
+  "a module and another name it may have, of one file",
   "a file that is left out and does not parse",
   "a folder that a build renames, beside a file that does not parse",
   "a relative import of a file that is no module",
@@ -3642,6 +3643,40 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a module and another name it may have, of one file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/pkg/core.py' should be free of cycles",
+       "ruleId": null,
+       "file": "one_file/a/pkg.py",
+       "element": "pkg",
+       "line": 5,
+       "message": "what `from .. import core` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/pkg/core.py' should be free of cycles",
+       "ruleId": null,
+       "file": "one_file/b/pkg/util.py",
+       "element": "one_file/b/pkg/util.py",
+       "line": 5,
+       "message": "what `from .. import core` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a file that is left out and does not parse": {
@@ -7863,6 +7898,40 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a module and another name it may have, of one file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/pkg/core.py' should be free of cycles",
+       "ruleId": null,
+       "file": "one_file/a/pkg.py",
+       "element": "pkg",
+       "line": 5,
+       "message": "what `from .. import core` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/pkg/core.py' should be free of cycles",
+       "ruleId": null,
+       "file": "one_file/b/pkg/util.py",
+       "element": "one_file/b/pkg/util.py",
+       "line": 5,
+       "message": "what `from .. import core` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a file that is left out and does not parse": {
@@ -12094,6 +12163,40 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a module and another name it may have, of one file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/pkg/core.py' should be free of cycles",
+       "ruleId": null,
+       "file": "one_file/a/pkg.py",
+       "element": "pkg",
+       "line": 5,
+       "message": "what `from .. import core` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/pkg/core.py' should be free of cycles",
+       "ruleId": null,
+       "file": "one_file/b/pkg/util.py",
+       "element": "one_file/b/pkg/util.py",
+       "line": 5,
+       "message": "what `from .. import core` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a file that is left out and does not parse": {
@@ -16333,6 +16436,40 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a module and another name it may have, of one file": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'b/pkg/core.py' should be free of cycles",
+       "ruleId": null,
+       "file": "one_file/a/pkg.py",
+       "element": "pkg",
+       "line": 5,
+       "message": "what `from .. import core` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'b/pkg/core.py' should be free of cycles",
+       "ruleId": null,
+       "file": "one_file/b/pkg/util.py",
+       "element": "one_file/b/pkg/util.py",
+       "line": 5,
+       "message": "what `from .. import core` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a file that is left out and does not parse": {

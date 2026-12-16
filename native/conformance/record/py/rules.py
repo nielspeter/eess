@@ -2075,7 +2075,9 @@ class Cycles:
         ways, any_, whys = [], False, []
         for named in every:
             each, may_be_any, doubt = self.one(named, row["name"] == "*", file, written)
-            ways += [way for way in each if way not in ways]
+            for way in each:
+                # One file by two names is one way.
+                ways += [way] if way not in ways else []
             any_ = any_ or may_be_any
             whys += [doubt] if doubt else []
         why = min(whys) if whys else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
@@ -3280,8 +3282,14 @@ for name in asked["names"]:
         if half:
             for loaded in set(sys.modules) - keep:
                 del sys.modules[loaded]
+            at = error.__traceback__
+            while at.tb_next:
+                at = at.tb_next
             try:
-                out.append((name, half[1], getattr(find(half[1]), "origin", None)))
+                origin = getattr(find(half[1]), "origin", None)
+                # A module that takes a name of itself, and has none, is said to be partly run too: no cycle.
+                if at.tb_frame.f_code.co_filename != origin:
+                    out.append((name, half[1], origin))
             except BaseException:
                 pass
 print("\n" + repr(out))
@@ -3308,6 +3316,11 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
     wrong = []
     for name, half, at in ast.literal_eval(out.strip().splitlines()[-1]):
         real = at and os.path.realpath(at)
+        # A package that adds folders to its own path may load a file of another root, by a name that a module of its own root
+        # has too (bug 0746): not read.
+        over = reading.find(half.rpartition(".")[0]) if "." in half else {"found": "not-found"}
+        if over["found"] == "file" and over["package"] and project.path_use(over, reading.finds) != own_path.READS:
+            continue
         met = closure(to, real) if real in to else {real}
         if real not in met and not (met | {real}) & any_to:
             wrong.append(f"{name}, the roots {[os.path.basename(root) for root in order]}: Python finds `{half}` only partly run, and no cycle goes through it")
