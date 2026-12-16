@@ -8190,6 +8190,73 @@
    }
   },
   {
+   "name": "the name asked for, taken of what a loop walks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "spiral_end.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "each way left out is followed by a `getenv`",
+    "because": [
+     {
+      "file": "open/spiral_end.py",
+      "line": 12,
+      "says": [
+       "what `n()` calls is not known",
+       "it may be more names than are followed"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a parameter that a loop takes apart, by the name asked for",
    "plan": {
     "chain": [

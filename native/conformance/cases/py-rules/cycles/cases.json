@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "a778f4752c6d1670137555de15f8cf698c3fa73009b7aae74a98fcf515d0fd97",
-  "fixture": "4faa89c9beefb4c5643886c62531b53080d1c8a0611f215a548b511172f7dcdf"
+  "rules.json": "4e32c6b35d6c49012fab0073537e46fc63da46c2c5124642ea30f1dd45a78b83",
+  "fixture": "d67311c4dbfb0d5aa7c5c26452cd61e657124613f8267e6b353703074d0c6909"
  },
  "rules": [
   "two modules",
@@ -3198,7 +3198,7 @@
        "file": "handed_on/src/app/given.py",
        "element": "app.given",
        "line": 4,
-       "message": "`run(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "message": "`start(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -6512,7 +6512,7 @@
        "file": "handed_on/src/app/given.py",
        "element": "app.given",
        "line": 4,
-       "message": "`run(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "message": "`start(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -9836,7 +9836,7 @@
        "file": "handed_on/src/app/given.py",
        "element": "app.given",
        "line": 4,
-       "message": "`run(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "message": "`start(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -13165,7 +13165,7 @@
        "file": "handed_on/src/app/given.py",
        "element": "app.given",
        "line": 4,
-       "message": "`run(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "message": "`start(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."

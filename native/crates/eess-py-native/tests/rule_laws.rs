@@ -817,7 +817,8 @@ fn projects_with_names() -> Vec<(Context, Vec<String>)> {
         })
         .map(|(mut context, conditions)| {
             // What is written to run out of ways takes as long as all the rest, for every name asked; its own cases ask it.
-            let bounds = "{dig,rooted_late,walk,spiral,peel,asked_apart,maze,forks,whole}.py";
+            let bounds =
+                "{dig,rooted_late,walk,spiral,spiral_end,peel,asked_apart,maze,forks,whole}.py";
             if context.project["root"] == "open" {
                 context.selection = vec![json!({ "name": "doNotResideIn", "args": [bounds] })];
             }

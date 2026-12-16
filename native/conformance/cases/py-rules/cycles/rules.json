@@ -5970,7 +5970,7 @@
       "file": "handed_on/src/app/given.py",
       "line": 4,
       "says": [
-       "`run(\"app.db\")` imports `app.db`",
+       "`start(\"app.db\")` imports `app.db`",
        "the rule forbids"
       ]
      }

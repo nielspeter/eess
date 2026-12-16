@@ -1,4 +1,4 @@
 from app.wild import load as taken
 
-run = taken
-run("app.db")
+start = taken
+start("app.db")
