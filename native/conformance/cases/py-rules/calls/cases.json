@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b7f2b773114a41813dc2eb1a5449f6a220b34b07109540be94ac2deb1c21d264",
+  "rules.json": "d2b37791f19049722ecca2ccf2d41e9d5c3d78bba448c0c29ad7febfb13c5bcc",
   "fixture": "d8ad75607f9d757c46f0e82640cb660df4bb325da18956ceec77b81e6d6cf16f"
  },
  "rules": [
@@ -90,6 +90,7 @@
   "a name that a module may add: not said to be nothing",
   "a name that a compiled module may give: not said to be nothing",
   "a name of every module: not said to be nothing",
+  "a name that a function binds for its module",
   "a private name, by a star import",
   "a name that an enumeration may give its module",
   "a name that a folder has no module of",
@@ -4351,6 +4352,15 @@
      "leftOut": []
     },
     "a name of every module: not said to be nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a function binds for its module": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -9180,6 +9190,15 @@
      "red": false,
      "leftOut": []
     },
+    "a name that a function binds for its module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
     "a private name, by a star import": {
      "examined": 1,
      "sourceEmpty": false,
@@ -13998,6 +14017,15 @@
      "leftOut": []
     },
     "a name of every module: not said to be nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a function binds for its module": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -18874,6 +18902,15 @@
      "leftOut": []
     },
     "a name of every module: not said to be nothing": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a function binds for its module": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
