@@ -3861,7 +3861,7 @@
       "line": 3,
       "says": [
        "what `x()` calls is not known",
-       "`x` may be more names than are followed"
+       "it may be more names than are followed"
       ]
      }
     ]
@@ -6941,7 +6941,336 @@
       "line": 5,
       "says": [
        "what `node()` calls is not known",
-       "it is assigned what is taken of itself, and is followed for 4 parts of it"
+       "it may be more names than are followed"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name assigned what is taken of itself, as far as it is followed",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "loop.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "tree.next.next.next.next"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "four parts are followed",
+    "because": [
+     {
+      "file": "open/loop.py",
+      "line": 5,
+      "says": [
+       "what `node()` calls is not known",
+       "`node` is assigned"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a long name that a loop takes nothing of",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "loop.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "chain.of.many.modules.deep.next"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "chain.of.many.modules.deep.next"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the loop gives parts that the name has not",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a long name that a loop takes nothing of, read",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "loop.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "chain.of.many.modules.deep.next"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "chain.of.many.modules.deep.next"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the same",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a module of the project that is named as Python's",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shadow"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "logging.mine"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shadow"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the project's is the one that is imported",
+    "because": [
+     {
+      "file": "shadow/use.py",
+      "line": 3,
+      "says": [
+       "`logging.mine()` calls `logging.mine`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name of Python's module that the project's hides",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shadow"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "logging.getLogger"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shadow"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the project's has none",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target notCall('logging.getLogger') names nothing",
+       "`logging` binds no `getLogger`"
       ]
      }
     ]
@@ -7003,6 +7332,527 @@
     "kind": "none",
     "note": "what is further has more parts than any name asked for",
     "leftOut": []
+   }
+  },
+  {
+   "name": "a name that a loop walks, and what it is at last",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "rooted_late.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what it is before anything is taken of it is followed first",
+    "because": [
+     {
+      "file": "open/rooted_late.py",
+      "line": 11,
+      "says": [
+       "what `node()` calls is not known",
+       "`node` is assigned"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a tree that a loop walks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "walk.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "no way through it ends in a `getenv`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a tree that a loop walks, read",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "walk.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "no way through it goes by an `environ`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a name asked for that the project takes from one of two",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "either_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "either.old"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which of the two `either.old` is turns on an import that may fail",
+    "because": [
+     {
+      "file": "open/either_user.py",
+      "line": 3,
+      "says": [
+       "what `old()` calls is not known",
+       "the rule asks for `either.old`, and `either` takes `old` from"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name of a module that is named as a builtin",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "format_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "format.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`format.py` is the project's, so what is not there may be it",
+    "because": [
+     {
+      "file": "open/format_user.py",
+      "line": 3,
+      "says": [
+       "what `run()` calls is not known",
+       "is no module eess-py finds"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that a module named as a builtin lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "some.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "format.rnu"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it can match nothing, so the rule would pass for ever",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target notCall('format.rnu') names nothing",
+       "`format` binds no `rnu`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name under a module that Python cannot import",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "some.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "xml.dom.Node"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "named_stdlib_modules": {
+     "xml": null
+    }
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it can match nothing, so the rule would pass for ever",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target notCall('xml.dom.Node') names nothing",
+       "`xml` is a module of the standard library that this Python cannot import"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that the project takes from more than are followed",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "some.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "fork0.x"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "running out is a finding",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('fork0.x') names anything is not known",
+       "the project's modules take it from more others than are followed"
+      ]
+     }
+    ]
    }
   },
   {
@@ -7124,7 +7974,7 @@
       "line": 11,
       "says": [
        "what `node()` calls is not known",
-       "it is assigned in more ways than are followed"
+       "it may be more names than are followed"
       ]
      }
     ]

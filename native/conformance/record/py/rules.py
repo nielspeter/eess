@@ -1432,8 +1432,10 @@ class Project:
     def by_name(self, file: str, facts: dict, own):
         """Each read of what imports a module by name when it runs, asked as `notCall` asks it; with the import it makes, as a
         row of the facts, where it is called with one module's name and nothing else."""
-        # One that a name of the module is given is followed wherever that name is read.
-        given_on = {alias["reference"] for alias in facts["aliases"]}
+        # One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read; a `:=`
+        # hands it on besides.
+        given_on = {alias["reference"] for alias in facts["aliases"] for each in facts["variables"]
+                    if each["qualname"] == alias["name"] and each["has_value"] and each["line"] == facts["references"][alias["reference"]]["line"]}
         for at, read in enumerate(facts["references"]):
             if at in given_on or not self.may_import(read, facts, file, own):
                 continue
@@ -1583,7 +1585,9 @@ class Project:
         out = []
         for text in texts:
             parts = text.split(".")
-            if plain(text).partition(".")[0] in {*self.environment["builtin_names"], "__builtins__"}:
+            top = plain(text).partition(".")[0]
+            # A dotted name of a module that is found is that module's, whatever builtin the module is named as.
+            if top == "__builtins__" or top in self.environment["builtin_names"] and not ("." in text and self.known(top)):
                 out.append("builtins")
                 continue
             prefixes = [".".join(parts[:n]) for n in range(len(parts), 0, -1)]
@@ -1673,26 +1677,29 @@ class Project:
         """What a read may name under one order of the roots: by its imports, by the `*` imports, or as the module's own,
         with what assignments give it."""
         first, *rest = read["parts"]
-        aliases, long, cut = [], False, None
-        for at in read.get("aliases", []) if not names_nothing(facts, read.get("aliases", [])) else []:
+        aliases, long, spread, cut = [], set(), set(), None
+        given_by = read.get("aliases", []) if not names_nothing(facts, read.get("aliases", [])) else []
+        # Those that do not come back to themselves first: what the name is before anything is taken of it.
+        for at in sorted(given_by, key=lambda at: comes_back(facts, at)):
             # Each read is followed to once for what is taken of it: names that are given each other come back in more ways
             # than can be walked. And what a name is given of itself is followed for four parts: `node = node.next`.
             taken, more = (*rest, *after), back + (len(rest) if at in way else 0)
-            if more > 4:
-                long = True
+            if len(followed) >= 512 and any(at == other for other, _ in followed):
+                # As many ways as steps: what is left out ends in a part that is taken on the way.
+                spread |= parts_taken(facts, read["aliases"]) | set(rest)
                 continue
-            if len(followed) >= 4096:
-                cut = "it is assigned in more ways than are followed"
+            if more > 4:
+                long |= set(taken)
                 continue
             if (at, taken) in followed:
                 continue
             followed.add((at, taken))
             given = longer(self.names_held(facts["references"][at], facts, file, own, False, reading, followed, taken, (*way, at), more), rest)
-            long, given = long or given["long"], {**given, "long": False}
+            long, spread, given = long | given["long"], spread | given["spread"], {**given, "long": set(), "spread": set()}
             # Of a name that names nothing here nothing is said: the name is read as the other it is given.
             aliases += [given] if given not in aliases and given != nothing() else []
         held = self.names_bound(read, facts, file, own, as_written, reading, aliases)
-        return {**held, "long": held["long"] or long, "cut": held["cut"] or cut}
+        return {**held, "long": held["long"] | long, "spread": held["spread"] | spread, "cut": held["cut"] or cut}
 
     def names_bound(self, read, facts, file: str, own, as_written: bool, reading: Reading, aliases: list) -> dict:
         first = read["parts"][0]
@@ -1769,7 +1776,7 @@ class Project:
     def names_of_read(self, read, facts, file: str, own, as_written: bool) -> "Names":
         """What a read may name under each order of the roots, followed through the modules of the project that take it
         from elsewhere, each module by every name its file has."""
-        options, why, perhaps, unnamed, gone, long, cut = [], None, {}, [], [], False, None
+        options, why, perhaps, unnamed, gone, long, spread, cut = [], None, {}, [], [], set(), set(), None
         for reading in self.orders(file, own) or self.readings:
             held = self.names_held(read, facts, file, own, as_written, reading, set())
             # What is certain first, for each name is followed once.
@@ -1787,9 +1794,16 @@ class Project:
                 # A name that no module takes from elsewhere is not followed, and not counted.
                 count += given != nothing()
                 if count > 256:
-                    return Names(options, None, cut=f"`{'.'.join(read['parts'])}` may be more names than are followed")
+                    # What is left of one that a module gives whole may be any name; of one that something is taken of, it ends in
+                    # what is taken.
+                    for left in {name, *sure, *(each for _, each in todo)}:
+                        parts = left.split(".")
+                        over = next((n for n in range(len(parts) - 1, 0, -1) if reading.find(".".join(parts[:n]))["found"] == "file"), None)
+                        held["cut"] = held["cut"] or ("it may be more names than are followed" if over == len(parts) - 1 else None)
+                        held["spread"] = held["spread"] | {parts[-1]}
+                    break
                 held["gone"], held["unnamed"], held["open"] = held["gone"] + given["gone"], held["unnamed"] + given["unnamed"], held["open"] or given["open"]
-                held["long"], held["cut"] = held["long"] or given["long"], held["cut"] or given["cut"]
+                held["long"], held["spread"], held["cut"] = held["long"] | given["long"], held["spread"] | given["spread"], held["cut"] or given["cut"]
                 for each in given["names"]:
                     if doubted is None:
                         held["names"].add(each)
@@ -1803,24 +1817,48 @@ class Project:
             options.append(set().union(*(self.spelled(name, reading) for name in held["names"])))
             for name, reason in held["perhaps"].items():
                 may_be(perhaps, {each: reason for each in self.spelled(name, reading)})
-            long, cut = long or held["long"], cut or held["cut"]
+            long, spread, cut = long | held["long"], spread | held["spread"], cut or held["cut"]
             why, unnamed, gone = why or held["open"], unnamed + held["unnamed"], gone + [each for each in held["gone"] if each not in gone]
-        return Names(options, why, perhaps, unnamed, gone, cut, long)
+        return Names(options, why, perhaps, unnamed, gone, cut, long, spread)
 
-    def taken_in_the_project(self, name: str, reading: Reading) -> set:
-        """Each name of the project's that a name a rule writes is taken from for certain, module by module."""
-        met, todo = set(), [name]
-        while todo and len(met) <= 256:
-            given, followed = self.taken_from(todo.pop(), reading)
-            new = given["names"] - met
-            met |= new
-            todo += new - followed
-        ours = set()
-        for taken in met - {name}:
+    def taken_in_the_project(self, name: str, reading: Reading) -> tuple:
+        """Each name of the project's that a name a rule writes is taken from, module by module: for certain, or perhaps, with
+        why; and whether each was followed."""
+        names, perhaps, met, count, sure, todo, every = {name}, {}, set(), 0, [name], set(), True
+        while sure or todo:
+            doubted, each = (None, sure.pop()) if sure else min(todo)
+            todo -= {(doubted, each)}
+            if each in met:
+                continue
+            met.add(each)
+            given, followed = self.taken_from(each, reading)
+            count += given != nothing()
+            if count > 256:
+                every = False
+                break
+            if doubted is None:
+                names |= given["names"]
+                sure += [other for other in given["names"] if other not in followed]
+            else:
+                may_be(perhaps, {other: doubted for other in given["names"]})
+                todo |= {(doubted, other) for other in given["names"] if other not in followed}
+            may_be(perhaps, given["perhaps"])
+            todo |= {(why, other) for other, why in given["perhaps"].items() if other not in followed}
+
+        def ours(taken):
             parts = taken.split(".")
             over = next((answer for n in range(len(parts) - 1, 0, -1) for answer in [reading.find(".".join(parts[:n]))] if answer["found"] == "file"), None)
-            ours |= {taken} if over and self.place(over["path"], False)["owner"] == "project" else set()
-        return ours
+            return bool(over) and self.place(over["path"], False)["owner"] == "project"
+
+        return {each for each in names - {name} if ours(each)}, {each: why for each, why in perhaps.items() if ours(each)}, every
+
+    def known(self, module: str) -> bool:
+        return bool([answer for answer in self.found(module) if not self.only_folders(answer)]) or self.known_to_python(module)
+
+    def of_python(self, module: str, answers: list) -> bool:
+        """Whether a module is the standard library's, and not one of the project's by its name."""
+        return module.partition(".")[0] in self.environment["stdlib_module_names"] and (self.known_to_python(module) or bool(answers) and (
+            answers[0]["found"] in ("builtin", "frozen") or answers[0]["found"] == "file" and self.owner(answers[0]) == "stdlib"))
 
     def is_defined(self, name: str, called: bool, as_written: bool) -> tuple:
         """Whether a name that a rule asks for names anything, as the interpreter itself has it (`DEFINED_HERE`), or where
@@ -1828,8 +1866,8 @@ class Project:
         builtins, parts = set(self.environment.get("builtin_names", [])), plain(name).split(".")
         finds = self.readings[0].finds
         prefixes = [".".join(name.split(".")[:n]) for n in range(len(name.split(".")), 0, -1)]
-        # A module of the project of the name hides no builtin from another's code.
-        if parts[0] in builtins:
+        # A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
+        if parts[0] in builtins and not (len(parts) > 1 and self.known(parts[0])):
             return True, "a builtin"
         declined = None
         for module in prefixes:
@@ -1839,9 +1877,10 @@ class Project:
                 declined = declined or first
                 continue
             inside = name[len(module) + 1:].partition(".")[0]
-            of_python = module.partition(".")[0] in self.environment["stdlib_module_names"] and (self.known_to_python(module) or bool(answers) and (answers[0]["found"] in ("builtin", "frozen") or answers[0]["found"] == "file" and self.owner(answers[0]) == "stdlib"))
-            if of_python and self.environment["named_stdlib_modules"].get(module, ()) is None:
-                return False, f"`{module}` is a module of the standard library that this Python cannot import, as one of another platform"
+            of_python = self.of_python(module, answers)
+            over = next((name for name in prefixes if f"{module}.".startswith(name + ".") and self.environment["named_stdlib_modules"].get(name, ()) is None), None)
+            if of_python and over:
+                return False, f"`{over}` is a module of the standard library that this Python cannot import, as one of another platform"
             if not inside:
                 return (False, f"`{module}` is a module, which nothing calls; name what it defines (`{module}.…`)") if called else (True, f"the module `{module}`")
             if of_python and not self.environment["named_stdlib_modules"].get(module):
@@ -1866,7 +1905,7 @@ class Project:
     def says_what_it_holds(self, module: str, answers: list, met: frozenset = frozenset()) -> bool:
         """Whether the names a module has are read: by the interpreter's word for one of the standard library's, by its source where
         nothing in that gives it names it does not write, and by those of the modules it takes all of."""
-        if self.environment["named_stdlib_modules"].get(module) is not None or module in met:
+        if self.of_python(module, answers) and self.environment["named_stdlib_modules"].get(module) is not None or module in met:
             return True
         at = [answer["path"] for answer in answers if answer["found"] == "file"]
         if answers and not at and all(answer["found"] == "namespace" for answer in answers):
@@ -1895,15 +1934,18 @@ class Project:
         and which, as the rule writes it."""
         key = tuple(texts)
         if key not in self.spellings:
-            spelled = {}
+            spelled, asked_may = {}, {}
             for text in texts:
                 for reading in self.readings:
                     # And by what the project's own modules take it from: one function, whichever of them is asked for.
-                    for taken in [text, *sorted(self.taken_in_the_project(text, reading))]:
+                    certain, perhaps, _ = self.taken_in_the_project(text, reading)
+                    for taken in [text, *sorted(certain)]:
                         for name in sorted(self.spelled(taken, reading)):
                             spelled.setdefault(plain(name), text)
-            self.spellings[key] = spelled
-        return self.names_of_read(read, facts, file, own, as_written).asked(self.spellings[key], texts, whole, self)
+                    for taken, why in perhaps.items():
+                        may_be(asked_may, {plain(name): f"the rule asks for `{text}`, and {why}" for name in self.spelled(taken, reading)})
+            self.spellings[key] = spelled, asked_may
+        return self.names_of_read(read, facts, file, own, as_written).asked(self.spellings[key][0], texts, whole, self, self.spellings[key][1])
 
     def module_names_of(self, file: str) -> set:
         return self.place(file, False)["names"]
@@ -2244,7 +2286,7 @@ def binds_anywhere(scope: dict, name: str) -> bool:
 
 def nothing() -> dict:
     """What a read names before anything gives it a name."""
-    return {"names": set(), "open": None, "perhaps": {}, "unnamed": [], "gone": [], "long": False, "cut": None}
+    return {"names": set(), "open": None, "perhaps": {}, "unnamed": [], "gone": [], "long": set(), "spread": set(), "cut": None}
 
 
 def longer(held: dict, rest: list) -> dict:
@@ -2252,7 +2294,7 @@ def longer(held: dict, rest: list) -> dict:
     if not rest:
         return held
     tail = "." + ".".join(rest)
-    return {**held, "names": {name + tail for name in held["names"]}, "open": held["open"], "perhaps": {name + tail: why for name, why in held["perhaps"].items()},
+    return {**held, **{key: held[key] | set(rest) if held[key] else held[key] for key in ("long", "spread")}, "names": {name + tail for name in held["names"]}, "open": held["open"], "perhaps": {name + tail: why for name, why in held["perhaps"].items()},
             "unnamed": [[*parts, *rest] for parts in held["unnamed"]], "gone": [(module, missing, why, [*parts, *rest]) for module, missing, why, parts in held["gone"]]}
 
 
@@ -2262,7 +2304,32 @@ def join(held: dict, other: dict) -> None:
     held["unnamed"] += other["unnamed"]
     held["gone"] += other["gone"]
     held["open"] = held["open"] or other["open"]
-    held["long"], held["cut"] = held["long"] or other["long"], held["cut"] or other["cut"]
+    held["long"], held["spread"], held["cut"] = held["long"] | other["long"], held["spread"] | other["spread"], held["cut"] or other["cut"]
+
+
+def comes_back(facts: dict, at: int) -> bool:
+    """Whether a read is given, by way of others, what is itself given by it."""
+    met, todo = set(), list(facts["references"][at].get("aliases", []))
+    while todo:
+        other = todo.pop()
+        if other == at:
+            return True
+        if other not in met:
+            met.add(other)
+            todo += facts["references"][other].get("aliases", [])
+    return False
+
+
+def parts_taken(facts: dict, aliases: list) -> set:
+    """What is taken of a name by any read of some, and by those they are given."""
+    met, todo, parts = set(), list(aliases), set()
+    while todo:
+        at = todo.pop()
+        if at not in met:
+            met.add(at)
+            parts |= set(facts["references"][at]["parts"][1:])
+            todo += facts["references"][at].get("aliases", [])
+    return parts
 
 
 def names_nothing(facts: dict, aliases: list) -> bool:
@@ -2324,11 +2391,11 @@ def plain(name: str) -> str:
 class Names:
     """The names a read may have under each order of the roots, those it may have besides, and why which is not known."""
 
-    def __init__(self, options: list, why, perhaps=None, unnamed=(), gone=(), cut=None, long=False):
-        self.cut, self.long = cut, long
+    def __init__(self, options: list, why, perhaps=None, unnamed=(), gone=(), cut=None, long=frozenset(), spread=frozenset()):
+        self.cut, self.long, self.spread = cut, long, spread
         self.options, self.why, self.perhaps, self.unnamed, self.gone = options, why, perhaps or {}, unnamed, gone
 
-    def asked(self, spelled: dict, texts: list, whole: bool, project) -> tuple:
+    def asked(self, spelled: dict, texts: list, whole: bool, project, asked_may: dict) -> tuple:
         """Whether one of `texts` (`spelled`, by every name each has) is what is named, or where `whole` what holds it: true,
         false, or why it is not known; and which."""
         def is_(name):
@@ -2350,12 +2417,18 @@ class Names:
             return True, some
         elif some:
             return "which module it comes from turns on which root comes first", some
-        may = sorted(why for name, why in self.perhaps.items() if is_(name))
+        may = [why for name, why in self.perhaps.items() if is_(name)]
+        # And what a name the rule asks for may be, where the project takes it from one of several.
+        for name in {*set().union(*self.options), *self.perhaps} if asked_may else ():
+            parts = plain(name).split(".")
+            may += [asked_may[".".join(parts[:n])] for n in (range(len(parts), 0, -1) if whole else [len(parts)]) if ".".join(parts[:n]) in asked_may][:1]
+        may = sorted(may)
         if may:
             return may[0], None
-        # What is taken of a name by way of itself names only what has more parts than were followed.
-        if self.long and max(text.count(".") + 1 for text in texts) > 5:
-            return "it is assigned what is taken of itself, and is followed for 4 parts of it", None
+        # What is taken of a name by way of itself, past what was followed, ends in five parts that were all taken on the way.
+        # And what was not followed of many ways ends in a part that one of them takes.
+        if any(text.count(".") > 4 and set(text.split(".")[-5:]) <= self.long or text.rpartition(".")[2] in self.spread for text in texts):
+            return "it may be more names than are followed", None
         for module, missing, why, parts in self.gone:
             meant = [text for text in texts if text.rpartition(".")[2] in (parts if whole else parts[-1:])]
             if meant and not (missing and project.settles(project.modules_of_names(meant), module.partition(".")[0],
@@ -2549,6 +2622,8 @@ def names_faults(rule, project: Project):
     for step, args in rule["steps"]:
         for name in args if step in DEFINED else ():
             is_there, said = project.is_defined(name, step != "notRead", step == "haveDecorator")
+            if is_there is True and not all(project.taken_in_the_project(name, reading)[2] for reading in project.readings):
+                is_there, said = UNKNOWN, "the project's modules take it from more others than are followed"
             if is_there is True and name in missing:
                 yield f"this rule's .expectMissing('{name}') has expired: `{name}` is {said}.", "Remove the declaration."
             elif is_there is False and name not in missing:

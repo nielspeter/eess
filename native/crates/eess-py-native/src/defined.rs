@@ -8,7 +8,7 @@ use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
 use crate::facts::{Facts, Reference};
 use crate::imports::Fault;
 use crate::modules::Modules;
-use crate::names::prefixes;
+use crate::names::{prefixes, taken_in_the_project};
 use crate::project::Read;
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 use crate::scopes::Scope;
@@ -38,11 +38,23 @@ enum Is {
     Unsaid,
 }
 
+/// Whether the project's modules take the name `wanted` from more others than are followed, under some order of the roots.
+fn is_cut(wanted: Wanted<'_>, modules: &Modules<'_>) -> bool {
+    let mut orders = modules.resolver.orders_deciding(wanted.name).into_iter();
+    orders.any(|order| !taken_in_the_project(wanted.name, order, modules).every)
+}
+
 /// What is wrong with the name `wanted`, if anything: a name that is not known to be there is a cause only where what
 /// may serve its module is not read, as a `modulesNamed`'s is.
 pub(crate) fn fault(wanted: Wanted<'_>, modules: &Modules<'_>) -> Option<Fault> {
     let Wanted { step, name, .. } = wanted;
-    match (is_there(wanted, modules), wanted.missing) {
+    let is = match is_there(wanted, modules) {
+        Is::There(_) if is_cut(wanted, modules) => Is::Unknown(
+            "the project's modules take it from more others than are followed".to_owned(),
+        ),
+        is => is,
+    };
+    match (is, wanted.missing) {
         (Is::Nowhere(why), false) => Some(Fault::Dead {
             message: format!("{step}('{name}') names nothing: {why}"),
             fix: format!(
@@ -64,8 +76,9 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>) -> Is {
     let builtin = name.strip_prefix("builtins.").unwrap_or(name);
     let known = &modules.resolver.environment().builtin_names;
     let first = first_name(builtin);
-    // A module of the project of the name hides no builtin from another's code.
-    if known.contains(&first) {
+    // A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
+    let of_a_module = builtin.contains('.') && modules.find_named(&first) != Found::NotFound;
+    if known.contains(&first) && !of_a_module {
         return Is::There("a builtin".to_owned());
     }
     let mut declined = None;
@@ -100,15 +113,15 @@ fn of_the_module(wanted: Wanted<'_>, module: &str, found: &Found, modules: &Modu
     let inside = wanted.name[module.len()..].trim_start_matches('.');
     // What the standard library's hold, the interpreter says: much of it is compiled, or put together as it runs.
     let environment = modules.resolver.environment();
-    let of_python = modules.resolver.origin_of(found) == Some(ModuleOrigin::Stdlib)
-        && environment
-            .stdlib_module_names
-            .contains(&first_name(module));
+    let of_python = is_of_python(module, found, modules);
     let said = &environment.named_stdlib_modules;
-    match said.get(module).filter(|_| of_python) {
+    // One under a module that cannot be imported cannot be either.
+    let over = prefixes(module).find(|over| said.get(*over) == Some(&None));
+    let module_or_over = over.unwrap_or(module);
+    match said.get(module_or_over).filter(|_| of_python) {
         Some(None) => {
             return Is::Nowhere(format!(
-                "`{module}` is a module of the standard library that this Python cannot import, as one of another platform"
+                "`{module_or_over}` is a module of the standard library that this Python cannot import, as one of another platform"
             ));
         }
         None if of_python && !inside.is_empty() => {
@@ -134,6 +147,13 @@ fn of_the_module(wanted: Wanted<'_>, module: &str, found: &Found, modules: &Modu
     }
 }
 
+/// Whether the module `module`, found as `found`, is the standard library's, and not one of the project's by its name.
+fn is_of_python(module: &str, found: &Found, modules: &Modules<'_>) -> bool {
+    let of_python = modules.resolver.origin_of(found) == Some(ModuleOrigin::Stdlib);
+    let names = &modules.resolver.environment().stdlib_module_names;
+    of_python && names.contains(&first_name(module))
+}
+
 /// Whether the module `module`, found as `found`, binds the name `first`, where its source or the interpreter says.
 fn holds(
     module: &str,
@@ -146,7 +166,9 @@ fn holds(
         return Some(true);
     }
     let environment = modules.resolver.environment();
-    if let Some(Some(names)) = environment.named_stdlib_modules.get(module) {
+    if is_of_python(module, found, modules)
+        && let Some(Some(names)) = environment.named_stdlib_modules.get(module)
+    {
         return Some(names.contains(first));
     }
     let path = match found {

@@ -18,11 +18,14 @@ use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 const MOST: usize = 256;
 
 /// How many parts a name may be given by assignments that come back to it: `node = node.next` has no end. What is further
-/// names only what has more parts than this, so it is not known where a name that long is asked for, and only there.
+/// ends in more parts than this, each of them one that was taken on the way, so it is not known where a name that ends so is
+/// asked for, and only there.
 const TAKEN: usize = 4;
 
-/// How many reads a name is followed to through assignments, before it is said that more may be.
-const READS: usize = 4096;
+/// How many reads a name is followed to through assignments, before one that was followed to already, for what else was taken
+/// of it, is not again: a walk of a tree (`node = node.left`, `node = node.right`) has as many ways as steps. What is left
+/// out ends in a part that is taken on the way, so it is not known where a name that ends in one is asked for, and only there.
+const READS: usize = 512;
 
 /// The reads that a name was followed to through assignments, each by its index and what is taken of it (`after`): each
 /// is followed once, for names that are given each other come back to one another in more ways than can be walked.
@@ -30,12 +33,18 @@ const READS: usize = 4096;
 struct Followed {
     after: Vec<String>,
     met: BTreeSet<(usize, Vec<String>)>,
+    seen: BTreeSet<usize>,
     /// The reads on the way to this one, and how many parts were taken by coming back to one of them.
     way: Vec<usize>,
     taken: usize,
 }
 
 impl Followed {
+    /// Whether the read `at` was followed to already, and as many were as are followed more than once.
+    fn is_enough(&self, at: usize) -> bool {
+        self.met.len() >= READS && self.seen.contains(&at)
+    }
+
     /// What `held` gives for the read `at`, of which `rest` is taken, where it was not followed to so already.
     fn to(&mut self, at: usize, rest: &[String], held: impl FnOnce(&mut Self) -> Held) -> Held {
         let after = [rest, &self.after].concat();
@@ -43,16 +52,11 @@ impl Followed {
         let taken = self.taken + if comes_back { rest.len() } else { 0 };
         if taken > TAKEN {
             return Held {
-                long: true,
+                long: after.into_iter().collect(),
                 ..Held::default()
             };
         }
-        if self.met.len() >= READS {
-            return Held {
-                cut: Some("it is assigned in more ways than are followed".to_owned()),
-                ..Held::default()
-            };
-        }
+        self.seen.insert(at);
         if !self.met.insert((at, after.clone())) {
             return Held::default();
         }
@@ -112,6 +116,8 @@ pub(crate) struct Asked {
     held: Vec<String>,
     /// Those of them that the rule declares missing (`.expectMissing()`).
     missing: BTreeSet<String>,
+    /// Each name that one of them may be, where the project's modules take it from one of several, with why that is not known.
+    perhaps: BTreeMap<String, String>,
     asks: Asks,
 }
 
@@ -123,17 +129,26 @@ impl Asked {
         asks: Asks,
         modules: &Modules<'_>,
     ) -> Asked {
-        let mut all = BTreeMap::new();
+        let (mut all, mut may) = (BTreeMap::new(), BTreeMap::new());
         for (at, name) in names.iter().enumerate() {
             for order in modules.resolver.orders_deciding(name) {
                 for spelled in spelled(name, order, modules) {
                     all.entry(plain(&spelled).to_owned()).or_insert(at);
                 }
                 // And by what the project's own modules take it from: one function, whichever of them is asked for.
-                for taken in taken_in_the_project(name, order, modules) {
+                let taken = taken_in_the_project(name, order, modules);
+                for taken in taken.certain {
                     for spelled in spelled(&taken, order, modules) {
                         all.entry(plain(&spelled).to_owned()).or_insert(at);
                     }
+                }
+                for (taken, why) in taken.perhaps {
+                    let why = format!("the rule asks for `{name}`, and {why}");
+                    let spelled = spelled(&taken, order, modules).into_iter();
+                    may_be(
+                        &mut may,
+                        spelled.map(|name| (plain(&name).to_owned(), why.clone())),
+                    );
                 }
             }
         }
@@ -146,6 +161,7 @@ impl Asked {
                 .map(|name| module_of_name(name, modules))
                 .collect(),
             missing: missing.map(|name| module_of_name(name, modules)).collect(),
+            perhaps: may,
             asks,
         }
     }
@@ -157,6 +173,14 @@ impl Asked {
             Asks::WhatItHolds => prefixes(plain(name)).find_map(|name| self.spelled.get(name)),
         };
         held.and_then(|at| self.names.get(*at)).map(String::as_str)
+    }
+
+    /// Why one of them may be the one that `name` is, where it is not known.
+    fn may_be_named(&self, name: &str) -> Option<&String> {
+        match self.asks {
+            Asks::It => self.perhaps.get(plain(name)),
+            Asks::WhatItHolds => prefixes(plain(name)).find_map(|name| self.perhaps.get(name)),
+        }
     }
 
     /// Whether one of them may be what a name of these parts defines, whatever module it is of.
@@ -186,8 +210,10 @@ pub(crate) struct Candidates {
     open: Option<String>,
     /// Why more was not tried, where it was not: what is named may then be any name.
     cut: Option<String>,
-    /// Whether it is assigned what is taken of itself, further than it is followed.
-    long: bool,
+    /// The parts that are taken of it by way of itself, where that goes further than it is followed.
+    long: BTreeSet<String>,
+    /// The parts that may be taken of it on ways that were not followed, where not all were.
+    spread: BTreeSet<String>,
     /// Each name it may have, with why that is not known.
     perhaps: BTreeMap<String, String>,
     /// What it names of a module that has no name here: an import past the top-level package.
@@ -252,13 +278,21 @@ impl Candidates {
                 let why = perhaps
                     .filter(|(name, _)| asked.named(name).is_some())
                     .map(|(_, why)| why);
-                let why = why.min().cloned();
+                let read = self.readings.iter().flatten().chain(self.perhaps.keys());
+                let asked_of = read.filter_map(|name| asked.may_be_named(name));
+                let why = why.chain(asked_of).min().cloned();
                 // What is taken of a name by way of itself names only what has more parts than were followed.
-                let longest = asked.names.iter().map(|name| name.split('.').count()).max();
-                let further = self.long && longest.is_some_and(|longest| longest > TAKEN + 1);
-                let further = further.then(|| {
-                    format!("it is assigned what is taken of itself, and is followed for {TAKEN} parts of it")
-                });
+                let is_further = |name: &String| {
+                    let mut last = name.rsplit('.').take(TAKEN + 1);
+                    name.split('.').count() > TAKEN + 1 && last.all(|part| self.long.contains(part))
+                };
+                let is_one_left = |name: &String| self.spread.contains(last_part(name));
+                let is_further = |name: &String| is_further(name) || is_one_left(name);
+                let further = asked
+                    .names
+                    .iter()
+                    .any(is_further)
+                    .then(|| "it may be more names than are followed".to_owned());
                 why.or(further).map_or(Names::No, Names::Open)
             }
         }
@@ -288,7 +322,9 @@ pub(crate) fn names_one_of(asked: &Asked, candidates: &Candidates, modules: &Mod
 fn module_of_name(name: &str, modules: &Modules<'_>) -> String {
     let builtins = &modules.resolver.environment().builtin_names;
     let first = first_name(plain(name));
-    if builtins.contains(&first) || first == "__builtins__" {
+    // A dotted name of a module that is found is that module's, whatever builtin the module is named as (`format.py`).
+    let of_a_module = name.contains('.') && !matches!(modules.find_named(&first), Found::NotFound);
+    if builtins.contains(&first) && !of_a_module || first == "__builtins__" {
         return "builtins".to_owned();
     }
     let held = prefixes(name).find(|prefix| {
@@ -351,9 +387,7 @@ pub(crate) fn candidates(
     let written = read.parts.join(".");
     under_the_orders(file, modules, &written, |order| {
         let mut held = reading.held(read, order, own, &mut Followed::default());
-        if !held.follow(order, modules, &modules.place(file, false).names) {
-            held.cut = Some(format!("`{written}` may be more names than are followed"));
-        }
+        held.follow(order, modules, &modules.place(file, false).names);
         let names = std::mem::take(&mut held.names).into_iter();
         held.names = names
             .flat_map(|name| spelled(&name, order, modules))
@@ -383,7 +417,8 @@ fn under_the_orders(
         candidates.unnamed.extend(held.unnamed);
         candidates.open = candidates.open.or(held.open);
         candidates.cut = candidates.cut.or(held.cut);
-        candidates.long |= held.long;
+        candidates.long.extend(held.long);
+        candidates.spread.extend(held.spread);
         for gone in held.gone {
             if !candidates.gone.contains(&gone) {
                 candidates.gone.push(gone);
@@ -435,8 +470,10 @@ struct Held {
     open: Option<String>,
     /// Why more was not tried, where it was not: what is named may then be any name.
     cut: Option<String>,
-    /// Whether it is assigned what is taken of itself, further than it is followed.
-    long: bool,
+    /// The parts that are taken of it by way of itself, where that goes further than it is followed.
+    long: BTreeSet<String>,
+    /// The parts that may be taken of it on ways that were not followed, where not all were.
+    spread: BTreeSet<String>,
     perhaps: BTreeMap<String, String>,
     unnamed: BTreeSet<Vec<String>>,
     gone: Vec<Gone>,
@@ -449,6 +486,11 @@ impl Held {
             return self;
         }
         let tail = rest.join(".");
+        for parts in [&mut self.long, &mut self.spread] {
+            if !parts.is_empty() {
+                parts.extend(rest.iter().cloned());
+            }
+        }
         let longer = |name: String| format!("{name}.{tail}");
         self.names = self.names.into_iter().map(longer).collect();
         let perhaps = self.perhaps.into_iter();
@@ -478,12 +520,14 @@ impl Held {
         self.gone.extend(other.gone);
         self.open = self.open.take().or(other.open);
         self.cut = self.cut.take().or(other.cut);
-        self.long |= other.long;
+        self.long.extend(other.long);
+        self.spread.extend(other.spread);
     }
 
     /// Adds the names that the modules of the project it is taken from give each, where they take it from elsewhere. What
     /// the reading module itself gives a name, by one of its names `own`, is followed already. Whether every name was
-    /// followed.
+    /// followed: what is left of one that a module gives whole may be any name, and of one that something is taken of, ends in
+    /// what is taken.
     fn follow(&mut self, order: Order, modules: &Modules<'_>, own: &BTreeSet<String>) -> bool {
         // What is certain first, for each name is followed once.
         let (mut met, mut count) = (BTreeSet::new(), 0);
@@ -512,6 +556,21 @@ impl Held {
             }
             count += 1;
             if count > MOST {
+                let left = certain
+                    .into_iter()
+                    .chain(perhaps.into_iter().map(|(_, name)| name));
+                for name in left.chain([name]) {
+                    let is_module = |module: &&str| {
+                        matches!(modules.resolver.find_in(module, order), Found::File { .. })
+                    };
+                    let module = prefixes(&name).skip(1).find(is_module);
+                    let taken = module.map(|module| name[module.len() + 1..].contains('.'));
+                    if taken == Some(false) {
+                        let why = "it may be more names than are followed";
+                        self.cut.get_or_insert_with(|| why.to_owned());
+                    }
+                    self.spread.insert(last_part(&name).to_owned());
+                }
                 return false;
             }
             for name in std::mem::take(&mut given.names) {
@@ -535,9 +594,11 @@ impl Held {
 
 /// Each name of the project's that the dotted name `name`, which a rule writes, is taken from for certain, module by
 /// module: `app.old`, which `app/__init__.py` takes from `app.legacy`, is `app.legacy.old`.
-fn taken_in_the_project(name: &str, order: Order, modules: &Modules<'_>) -> Vec<String> {
+///
+/// And each that it may be, where one of them takes it from one of several; and whether each was followed.
+pub(crate) fn taken_in_the_project(name: &str, order: Order, modules: &Modules<'_>) -> TakenIn {
     let mut held = Held::one(name.to_owned());
-    held.follow(order, modules, &BTreeSet::new());
+    let every = held.follow(order, modules, &BTreeSet::new());
     let ours = |name: &String| {
         let mut over = prefixes(name).skip(1);
         let found = over.find_map(|module| match modules.resolver.find_in(module, order) {
@@ -546,10 +607,22 @@ fn taken_in_the_project(name: &str, order: Order, modules: &Modules<'_>) -> Vec<
         });
         found.is_some_and(|path| modules.place(&path, false).owner == Some(ModuleOrigin::Project))
     };
-    held.names
-        .into_iter()
-        .filter(|taken| taken != name && ours(taken))
-        .collect()
+    let certain = held.names.into_iter();
+    let perhaps = held.perhaps.into_iter();
+    TakenIn {
+        certain: certain
+            .filter(|taken| taken != name && ours(taken))
+            .collect(),
+        perhaps: perhaps.filter(|(taken, _)| ours(taken)).collect(),
+        every,
+    }
+}
+
+/// What the project's modules take a name from ([`taken_in_the_project`]).
+pub(crate) struct TakenIn {
+    certain: Vec<String>,
+    perhaps: BTreeMap<String, String>,
+    pub every: bool,
 }
 
 /// What is known of `first` in the module of the project at `path` that nothing in it gives the name: that it may be bound all
@@ -675,7 +748,8 @@ impl Held {
     fn is_nothing(&self) -> bool {
         *self
             == Held {
-                long: self.long,
+                long: self.long.clone(),
+                spread: self.spread.clone(),
                 ..Held::default()
             }
     }
@@ -739,14 +813,34 @@ impl Reading<'_, '_, '_> {
         let mut aliases = || {
             let mut to = Vec::new();
             let some = !self.names_nothing(&read.resolved.aliases);
-            for at in read.resolved.aliases.iter().filter(|_| some) {
+            // Those that do not come back to themselves first: what the name is before anything is taken of it.
+            let (comes_back, plain): (Vec<usize>, Vec<usize>) = read
+                .resolved
+                .aliases
+                .iter()
+                .filter(|_| some)
+                .partition(|at| self.comes_back(**at));
+            for at in plain.iter().chain(&comes_back) {
+                if followed.is_enough(*at) {
+                    let mut spread = self.parts_taken(&read.resolved.aliases);
+                    spread.extend(rest.iter().cloned());
+                    to.push(Held {
+                        spread,
+                        ..Held::default()
+                    });
+                    continue;
+                }
                 if let Some(read) = self.facts.references.get(*at) {
                     to.push(followed.to(*at, rest, |followed| {
                         self.held(read.into(), order, OfItsOwn::ByItsModule, followed)
                     }));
                 }
             }
-            let long = to.iter().any(|held| held.long);
+            let mut left = Held::default();
+            for held in &to {
+                left.long.extend(held.long.iter().cloned());
+                left.spread.extend(held.spread.iter().cloned());
+            }
             let mut given: Vec<Held> = to
                 .into_iter()
                 // Of a name that names nothing here (`x.annotation`), nothing is said: the name is read as the other it is
@@ -754,7 +848,7 @@ impl Reading<'_, '_, '_> {
                 .filter(|held| !held.is_nothing())
                 .collect();
             given.dedup();
-            (given, long)
+            (given, left)
         };
         if read.resolved.bound == Some("import") {
             let mut held = self.imported(read, order);
@@ -765,8 +859,8 @@ impl Reading<'_, '_, '_> {
                 let names: Vec<_> = names.map(|name| (name, why.clone())).collect();
                 may_be(&mut held.perhaps, names);
             }
-            let (given, long) = aliases();
-            held.long |= long;
+            let (given, left) = aliases();
+            held.and(left);
             for alias in given {
                 let why = format!("`{first}` is imported, and assigned too");
                 held.doubt(alias, &why);
@@ -788,8 +882,8 @@ impl Reading<'_, '_, '_> {
             }
             held
         };
-        let (given, long) = aliases();
-        held.long |= long;
+        let (given, left) = aliases();
+        held.and(left);
         match given.as_slice() {
             [] => {}
             [one] => held.and(one.clone()),
@@ -803,6 +897,37 @@ impl Reading<'_, '_, '_> {
             }
         }
         held
+    }
+
+    /// Whether the read `at` is given, by way of others, what is itself given by it.
+    fn comes_back(&self, at: usize) -> bool {
+        let given = |at: usize| {
+            let read = self.facts.references.get(at);
+            read.map_or(&[][..], |read| read.resolved.aliases.as_slice())
+        };
+        let (mut met, mut queue) = (BTreeSet::new(), given(at).to_vec());
+        while let Some(next) = queue.pop() {
+            if next == at {
+                return true;
+            }
+            if met.insert(next) {
+                queue.extend(given(next));
+            }
+        }
+        false
+    }
+
+    /// What is taken of a name by any of the reads `aliases`, and by those they are given.
+    fn parts_taken(&self, aliases: &[usize]) -> BTreeSet<String> {
+        let (mut met, mut queue) = (BTreeSet::new(), aliases.to_vec());
+        let mut parts = BTreeSet::new();
+        while let Some(at) = queue.pop() {
+            if let Some(read) = self.facts.references.get(at).filter(|_| met.insert(at)) {
+                parts.extend(read.parts.iter().skip(1).cloned());
+                queue.extend(&read.resolved.aliases);
+            }
+        }
+        parts
     }
 
     /// Whether none of the reads `aliases`, nor any that they are given, names anything: a parameter that a loop takes apart

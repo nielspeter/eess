@@ -201,7 +201,8 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
     requests, names = [], []
     with tempfile.TemporaryDirectory(prefix="as-projects-", dir=cache) as tmp:
         for name, folder in installed.items():
-            if sum(len(files) for _, _, files in os.walk(folder / name)) > LARGEST:
+            # As it is installed: what an interpreter compiled there says nothing of its size.
+            if sum(len(files) for at, _, files in os.walk(folder / name) if not at.endswith("__pycache__")) > LARGEST:
                 continue
             project, beside = pathlib.Path(tmp) / name / "project", pathlib.Path(tmp) / name / "site"
             beside.mkdir(parents=True)

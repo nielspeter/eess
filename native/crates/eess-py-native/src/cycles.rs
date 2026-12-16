@@ -1,6 +1,6 @@
 //! `beFreeOfCycles`: the modules that import themselves by way of others (plan 0686, task 38). A module is the file
-//! it is, by whatever path it is reached, and what each import depends on is [`crate::modules`]'s to say
-//! ([`crate::modules::Named::depends_on`]); here those are the links of one graph over the project's files.
+//! it is, by whatever path it is reached, and what each import loads is [`crate::modules`]'s to say
+//! ([`crate::modules::Named::loads`]); here those are the links of one graph over the project's files.
 //!
 //! An import that leads back to its own module by links that are certain is found wrong. Where it leads back only by
 //! one that is not known, whether it is on a cycle is not known either, so that link is a cause: a cycle that may be
@@ -292,21 +292,19 @@ impl<'r, 'p> Cycles<'r, 'p> {
     ) -> (Vec<BTreeSet<usize>>, bool, Option<String>) {
         let (mut certain, mut ways) = (BTreeSet::new(), Vec::new());
         let (mut any, mut why) = (false, None);
-        // What else it names first, for that says why of the two.
-        let mut named_by_it = named.depends_on();
-        named_by_it.rotate_left(1);
-        for dependency in named_by_it {
-            if dependency.depends == Depends::No {
-                continue;
-            }
+        for dependency in named.loads() {
             let (files, may_be_any) = self.files_of(dependency.thing, importing);
             any |= may_be_any;
             let doubtful = dependency.depends == Depends::Perhaps && !files.is_empty();
             if doubtful || may_be_any {
-                why = why.or_else(|| self.why(named, written, dependency.thing));
+                why = why.or_else(|| match dependency.runs_only {
+                    true => Some(imports::cause(self.modules, written, dependency.thing)),
+                    false => self.why(named, written, dependency.thing),
+                });
             }
-            let one_of_two =
-                named.takes_either().is_some() && matches!(dependency.thing, Thing::Module(_));
+            let one_of_two = !dependency.runs_only
+                && named.takes_either().is_some()
+                && matches!(dependency.thing, Thing::Module(_));
             if one_of_two {
                 // The package or its module: the one is a way where the other is none of the project's files.
                 ways.push(files);
@@ -315,21 +313,6 @@ impl<'r, 'p> Cycles<'r, 'p> {
                 ways.extend(may_be_none(dependency.thing).then(BTreeSet::new));
             } else {
                 certain.extend(files);
-            }
-        }
-        // Each package it runs on the way, whichever of the two it takes.
-        for package in &named.runs {
-            let (files, may_be_any) = self.files_of(package, importing);
-            any |= may_be_any;
-            let known = matches!(package, Thing::Module(module) if module.is_the_one());
-            if !known && !files.is_empty() || may_be_any {
-                why = why.or_else(|| Some(imports::cause(self.modules, written, package)));
-            }
-            if known || files.is_empty() {
-                certain.extend(files);
-            } else {
-                ways.extend(files.into_iter().map(|file| BTreeSet::from([file])));
-                ways.extend(may_be_none(package).then(BTreeSet::new));
             }
         }
         if ways.is_empty() {

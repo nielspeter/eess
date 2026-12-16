@@ -117,8 +117,8 @@ pub(crate) enum Depends {
     Yes,
     /// Which of several it is, or whether it is one at all, is not known.
     Perhaps,
-    /// It is named and not taken: a package that only runs so that its submodule can be, or a submodule whose
-    /// name the package binds to something else.
+    /// It is named and not taken: a package that is named so that its submodule can be, or a submodule whose
+    /// name the package binds to something else. Whether Python runs that package is another question ([`Named::loads`]).
     No,
 }
 
@@ -128,7 +128,8 @@ pub(crate) enum Depends {
 pub(crate) struct Dependency<'n> {
     pub thing: &'n Thing,
     pub depends: Depends,
-    /// Whether it is the package of a submodule that the import names alone, which `onlyImport` does not ask for.
+    /// Whether it is a package that is there only so that what is under it can be: the one a submodule is named of, which
+    /// `onlyImport` does not ask for, and one that Python runs on the way ([`Named::loads`]).
     pub runs_only: bool,
 }
 
@@ -143,7 +144,7 @@ pub(crate) struct Named {
     star: bool,
     /// The packages over what it names, itself among them, that Python runs before it goes on: not the importing module,
     /// nor one over it, which are running already.
-    pub runs: Vec<Thing>,
+    runs: Vec<Thing>,
 }
 
 /// An import as a file writes it, and the order of the roots it is resolved in.
@@ -1084,7 +1085,9 @@ impl<'p> Modules<'p> {
                     _ => None,
                 })
                 .collect();
-            let every = facts.len() == self.project.files.len() && self.files_not_kept().is_empty();
+            let every = facts.len() == self.project.files.len()
+                && self.files_not_kept().is_empty()
+                && self.resolver.roots_lie_in(&self.real_root);
             (imports::called_by(&facts), every)
         })
     }
@@ -1371,6 +1374,24 @@ impl Named {
             runs_only: self.takes(&[Takes::Submodule]),
         };
         std::iter::once(module).chain(others).collect()
+    }
+
+    /// What the import loads: what it depends on of what it names, and each package that Python runs on the way. A cycle goes by
+    /// these, and `notImport` and `onlyImport` by what an import names ([`Named::depends_on`]).
+    pub(crate) fn loads(&self) -> Vec<Dependency<'_>> {
+        let mut loads = self.depends_on();
+        // What else it names first, for that says why of the two.
+        loads.rotate_left(1);
+        loads.retain(|dependency| dependency.depends != Depends::No);
+        loads.extend(self.runs.iter().map(|package| Dependency {
+            thing: package,
+            depends: match package {
+                Thing::Module(module) if module.is_the_one() => Depends::Yes,
+                _ => Depends::Perhaps,
+            },
+            runs_only: true,
+        }));
+        loads
     }
 
     /// Whether the two name the same files, and nothing besides where the other does not.

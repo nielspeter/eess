@@ -394,6 +394,12 @@ impl Resolver {
             .any(|root| normal(&root.path) == normal(folder))
     }
 
+    /// Whether every root lies in the folder `real`, its links followed.
+    pub(crate) fn roots_lie_in(&self, real: &Path) -> bool {
+        let mut roots = self.entries.iter().filter(|entry| entry.root);
+        roots.all(|root| root.real.starts_with(real))
+    }
+
     /// Whether a root holds `path` as it is written.
     pub(crate) fn under_a_root(&self, path: &Path) -> bool {
         self.holder(path, false) == Some(ModuleOrigin::Project)

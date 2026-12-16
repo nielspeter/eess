@@ -1,4 +1,4 @@
-import os
+from fork9 import x as y
 
-x = os.a
-x = os.b
+x = y.a
+x = y.getenv

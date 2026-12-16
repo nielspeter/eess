@@ -815,7 +815,12 @@ fn projects_with_names() -> Vec<(Context, Vec<String>)> {
             let key = json!([context.set, context.project["root"], context.roots]);
             met.insert(key.to_string())
         })
-        .map(|(context, conditions)| {
+        .map(|(mut context, conditions)| {
+            // What is written to run out of ways takes as long as all the rest, for every name asked; its own cases ask it.
+            let bounds = "{dig,rooted_late,walk,peel,maze,forks}.py";
+            if context.project["root"] == "open" {
+                context.selection = vec![json!({ "name": "doNotResideIn", "args": [bounds] })];
+            }
             let names = conditions.iter().flat_map(Condition::targets);
             let names: BTreeSet<String> = names
                 .map(|name| name.as_str().unwrap().to_owned())

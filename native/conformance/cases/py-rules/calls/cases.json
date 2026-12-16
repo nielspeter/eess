@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b5955594d39c8cc5937af3164e6f24bbb928765687ca8ec7ff8608d758f92c64",
-  "fixture": "16a6e91b0233418e7d14b9625aaf847988494a0fb5a27ac5e2c1d4839e3d84d8"
+  "rules.json": "07bbdc5e4d48ee48fe54d1caf5158f89487d5f08bf13b8090087f42e5102753b",
+  "fixture": "35bb15265562e0dff768ad121b629786388cf75946402fc05d016e9b06567a20"
  },
  "rules": [
   "calls by each import",
@@ -116,7 +116,20 @@
   "more than four parts taken of a name that is assigned",
   "more than four parts read of a name that is assigned",
   "a name assigned what is taken of itself, further than it is followed",
+  "a name assigned what is taken of itself, as far as it is followed",
+  "a long name that a loop takes nothing of",
+  "a long name that a loop takes nothing of, read",
+  "a module of the project that is named as Python's",
+  "a name of Python's module that the project's hides",
   "a name assigned what is taken of itself, not asked so far",
+  "a name that a loop walks, and what it is at last",
+  "a tree that a loop walks",
+  "a tree that a loop walks, read",
+  "a name asked for that the project takes from one of two",
+  "a name of a module that is named as a builtin",
+  "a name that a module named as a builtin lacks",
+  "a name under a module that Python cannot import",
+  "a name that the project takes from more than are followed",
   "a parameter that a loop takes apart",
   "a module that a loop takes apart in more ways than are followed",
   "a name of the standard library that the project hands on, asked for by the project's",
@@ -1807,7 +1820,73 @@
       "subn",
       "template"
      ],
-     "winreg": null
+     "winreg": null,
+     "xml": [
+      "__all__",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__path__",
+      "__spec__"
+     ],
+     "xml.dom": [
+      "DOMException",
+      "DOMSTRING_SIZE_ERR",
+      "DomstringSizeErr",
+      "EMPTY_NAMESPACE",
+      "EMPTY_PREFIX",
+      "HIERARCHY_REQUEST_ERR",
+      "HierarchyRequestErr",
+      "INDEX_SIZE_ERR",
+      "INUSE_ATTRIBUTE_ERR",
+      "INVALID_ACCESS_ERR",
+      "INVALID_CHARACTER_ERR",
+      "INVALID_MODIFICATION_ERR",
+      "INVALID_STATE_ERR",
+      "IndexSizeErr",
+      "InuseAttributeErr",
+      "InvalidAccessErr",
+      "InvalidCharacterErr",
+      "InvalidModificationErr",
+      "InvalidStateErr",
+      "NAMESPACE_ERR",
+      "NOT_FOUND_ERR",
+      "NOT_SUPPORTED_ERR",
+      "NO_DATA_ALLOWED_ERR",
+      "NO_MODIFICATION_ALLOWED_ERR",
+      "NamespaceErr",
+      "NoDataAllowedErr",
+      "NoModificationAllowedErr",
+      "Node",
+      "NotFoundErr",
+      "NotSupportedErr",
+      "SYNTAX_ERR",
+      "SyntaxErr",
+      "UserDataHandler",
+      "VALIDATION_ERR",
+      "ValidationErr",
+      "WRONG_DOCUMENT_ERR",
+      "WrongDocumentErr",
+      "XHTML_NAMESPACE",
+      "XMLNS_NAMESPACE",
+      "XML_NAMESPACE",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__path__",
+      "__spec__",
+      "domreg",
+      "getDOMImplementation",
+      "registerDOMImplementation"
+     ]
     }
    },
    "rules": {
@@ -3654,7 +3733,7 @@
        "file": "open/forks.py",
        "element": "x",
        "line": 3,
-       "message": "what `x()` calls is not known: `x` may be more names than are followed",
+       "message": "what `x()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4489,10 +4568,93 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: it is assigned what is taken of itself, and is followed for 4 parts of it",
+       "message": "what `node()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name assigned what is taken of itself, as far as it is followed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'loop.py' should not call 'tree.next.next.next.next'",
+       "ruleId": null,
+       "file": "open/loop.py",
+       "element": "node",
+       "line": 5,
+       "message": "what `node()` calls is not known: `node` is assigned `loop.node.next.next` and `tree.next` and `tree.next.next`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a long name that a loop takes nothing of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a long name that a loop takes nothing of, read": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a module of the project that is named as Python's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'use.py' should not call 'logging.mine'",
+       "ruleId": null,
+       "file": "shadow/use.py",
+       "element": "logging.mine",
+       "line": 3,
+       "message": "`logging.mine()` calls `logging.mine`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of Python's module that the project's hides": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'use.py' should not call 'logging.getLogger'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'use.py' should not call 'logging.getLogger'",
+       "line": 0,
+       "message": "this rule's target notCall('logging.getLogger') names nothing: `logging` binds no `getLogger`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('logging.getLogger'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -4506,6 +4668,156 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name that a loop walks, and what it is at last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rooted_late.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/rooted_late.py",
+       "element": "node",
+       "line": 11,
+       "message": "what `node()` calls is not known: `node` is assigned `os.getenv` and `rooted_late.node.a`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a tree that a loop walks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a tree that a loop walks, read": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name asked for that the project takes from one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'either_user.py' should not call 'either.old'",
+       "ruleId": null,
+       "file": "open/either_user.py",
+       "element": "old",
+       "line": 3,
+       "message": "what `old()` calls is not known: the rule asks for `either.old`, and `either` takes `old` from `either.legacy.old` and `either.new.old`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a module that is named as a builtin": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'format_user.py' should not call 'format.run'",
+       "ruleId": null,
+       "file": "open/format_user.py",
+       "element": "run",
+       "line": 3,
+       "message": "what `run()` calls is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module named as a builtin lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'format.rnu'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'format.rnu'",
+       "line": 0,
+       "message": "this rule's target notCall('format.rnu') names nothing: `format` binds no `rnu`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('format.rnu'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name under a module that Python cannot import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'xml.dom.Node'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'xml.dom.Node'",
+       "line": 0,
+       "message": "this rule's target notCall('xml.dom.Node') names nothing: `xml` is a module of the standard library that this Python cannot import, as one of another platform",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('xml.dom.Node'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that the project takes from more than are followed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'fork0.x'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'fork0.x'",
+       "line": 0,
+       "message": "whether the target notCall('fork0.x') names anything is not known: the project's modules take it from more others than are followed, or declare it with .expectMissing('fork0.x')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a parameter that a loop takes apart": {
@@ -4529,7 +4841,7 @@
        "file": "open/dig.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: it is assigned in more ways than are followed",
+       "message": "what `node()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -6682,7 +6994,73 @@
       "sub",
       "subn"
      ],
-     "winreg": null
+     "winreg": null,
+     "xml": [
+      "__all__",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__path__",
+      "__spec__"
+     ],
+     "xml.dom": [
+      "DOMException",
+      "DOMSTRING_SIZE_ERR",
+      "DomstringSizeErr",
+      "EMPTY_NAMESPACE",
+      "EMPTY_PREFIX",
+      "HIERARCHY_REQUEST_ERR",
+      "HierarchyRequestErr",
+      "INDEX_SIZE_ERR",
+      "INUSE_ATTRIBUTE_ERR",
+      "INVALID_ACCESS_ERR",
+      "INVALID_CHARACTER_ERR",
+      "INVALID_MODIFICATION_ERR",
+      "INVALID_STATE_ERR",
+      "IndexSizeErr",
+      "InuseAttributeErr",
+      "InvalidAccessErr",
+      "InvalidCharacterErr",
+      "InvalidModificationErr",
+      "InvalidStateErr",
+      "NAMESPACE_ERR",
+      "NOT_FOUND_ERR",
+      "NOT_SUPPORTED_ERR",
+      "NO_DATA_ALLOWED_ERR",
+      "NO_MODIFICATION_ALLOWED_ERR",
+      "NamespaceErr",
+      "NoDataAllowedErr",
+      "NoModificationAllowedErr",
+      "Node",
+      "NotFoundErr",
+      "NotSupportedErr",
+      "SYNTAX_ERR",
+      "SyntaxErr",
+      "UserDataHandler",
+      "VALIDATION_ERR",
+      "ValidationErr",
+      "WRONG_DOCUMENT_ERR",
+      "WrongDocumentErr",
+      "XHTML_NAMESPACE",
+      "XMLNS_NAMESPACE",
+      "XML_NAMESPACE",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__path__",
+      "__spec__",
+      "domreg",
+      "getDOMImplementation",
+      "registerDOMImplementation"
+     ]
     }
    },
    "rules": {
@@ -8529,7 +8907,7 @@
        "file": "open/forks.py",
        "element": "x",
        "line": 3,
-       "message": "what `x()` calls is not known: `x` may be more names than are followed",
+       "message": "what `x()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -9364,10 +9742,93 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: it is assigned what is taken of itself, and is followed for 4 parts of it",
+       "message": "what `node()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name assigned what is taken of itself, as far as it is followed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'loop.py' should not call 'tree.next.next.next.next'",
+       "ruleId": null,
+       "file": "open/loop.py",
+       "element": "node",
+       "line": 5,
+       "message": "what `node()` calls is not known: `node` is assigned `loop.node.next.next` and `tree.next` and `tree.next.next`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a long name that a loop takes nothing of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a long name that a loop takes nothing of, read": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a module of the project that is named as Python's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'use.py' should not call 'logging.mine'",
+       "ruleId": null,
+       "file": "shadow/use.py",
+       "element": "logging.mine",
+       "line": 3,
+       "message": "`logging.mine()` calls `logging.mine`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of Python's module that the project's hides": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'use.py' should not call 'logging.getLogger'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'use.py' should not call 'logging.getLogger'",
+       "line": 0,
+       "message": "this rule's target notCall('logging.getLogger') names nothing: `logging` binds no `getLogger`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('logging.getLogger'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -9381,6 +9842,156 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name that a loop walks, and what it is at last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rooted_late.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/rooted_late.py",
+       "element": "node",
+       "line": 11,
+       "message": "what `node()` calls is not known: `node` is assigned `os.getenv` and `rooted_late.node.a`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a tree that a loop walks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a tree that a loop walks, read": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name asked for that the project takes from one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'either_user.py' should not call 'either.old'",
+       "ruleId": null,
+       "file": "open/either_user.py",
+       "element": "old",
+       "line": 3,
+       "message": "what `old()` calls is not known: the rule asks for `either.old`, and `either` takes `old` from `either.legacy.old` and `either.new.old`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a module that is named as a builtin": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'format_user.py' should not call 'format.run'",
+       "ruleId": null,
+       "file": "open/format_user.py",
+       "element": "run",
+       "line": 3,
+       "message": "what `run()` calls is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module named as a builtin lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'format.rnu'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'format.rnu'",
+       "line": 0,
+       "message": "this rule's target notCall('format.rnu') names nothing: `format` binds no `rnu`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('format.rnu'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name under a module that Python cannot import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'xml.dom.Node'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'xml.dom.Node'",
+       "line": 0,
+       "message": "this rule's target notCall('xml.dom.Node') names nothing: `xml` is a module of the standard library that this Python cannot import, as one of another platform",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('xml.dom.Node'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that the project takes from more than are followed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'fork0.x'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'fork0.x'",
+       "line": 0,
+       "message": "whether the target notCall('fork0.x') names anything is not known: the project's modules take it from more others than are followed, or declare it with .expectMissing('fork0.x')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a parameter that a loop takes apart": {
@@ -9404,7 +10015,7 @@
        "file": "open/dig.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: it is assigned in more ways than are followed",
+       "message": "what `node()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -11582,7 +12193,73 @@
       "sub",
       "subn"
      ],
-     "winreg": null
+     "winreg": null,
+     "xml": [
+      "__all__",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__path__",
+      "__spec__"
+     ],
+     "xml.dom": [
+      "DOMException",
+      "DOMSTRING_SIZE_ERR",
+      "DomstringSizeErr",
+      "EMPTY_NAMESPACE",
+      "EMPTY_PREFIX",
+      "HIERARCHY_REQUEST_ERR",
+      "HierarchyRequestErr",
+      "INDEX_SIZE_ERR",
+      "INUSE_ATTRIBUTE_ERR",
+      "INVALID_ACCESS_ERR",
+      "INVALID_CHARACTER_ERR",
+      "INVALID_MODIFICATION_ERR",
+      "INVALID_STATE_ERR",
+      "IndexSizeErr",
+      "InuseAttributeErr",
+      "InvalidAccessErr",
+      "InvalidCharacterErr",
+      "InvalidModificationErr",
+      "InvalidStateErr",
+      "NAMESPACE_ERR",
+      "NOT_FOUND_ERR",
+      "NOT_SUPPORTED_ERR",
+      "NO_DATA_ALLOWED_ERR",
+      "NO_MODIFICATION_ALLOWED_ERR",
+      "NamespaceErr",
+      "NoDataAllowedErr",
+      "NoModificationAllowedErr",
+      "Node",
+      "NotFoundErr",
+      "NotSupportedErr",
+      "SYNTAX_ERR",
+      "SyntaxErr",
+      "UserDataHandler",
+      "VALIDATION_ERR",
+      "ValidationErr",
+      "WRONG_DOCUMENT_ERR",
+      "WrongDocumentErr",
+      "XHTML_NAMESPACE",
+      "XMLNS_NAMESPACE",
+      "XML_NAMESPACE",
+      "__builtins__",
+      "__cached__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__path__",
+      "__spec__",
+      "domreg",
+      "getDOMImplementation",
+      "registerDOMImplementation"
+     ]
     }
    },
    "rules": {
@@ -13429,7 +14106,7 @@
        "file": "open/forks.py",
        "element": "x",
        "line": 3,
-       "message": "what `x()` calls is not known: `x` may be more names than are followed",
+       "message": "what `x()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -14264,10 +14941,93 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: it is assigned what is taken of itself, and is followed for 4 parts of it",
+       "message": "what `node()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name assigned what is taken of itself, as far as it is followed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'loop.py' should not call 'tree.next.next.next.next'",
+       "ruleId": null,
+       "file": "open/loop.py",
+       "element": "node",
+       "line": 5,
+       "message": "what `node()` calls is not known: `node` is assigned `loop.node.next.next` and `tree.next` and `tree.next.next`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a long name that a loop takes nothing of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a long name that a loop takes nothing of, read": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a module of the project that is named as Python's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'use.py' should not call 'logging.mine'",
+       "ruleId": null,
+       "file": "shadow/use.py",
+       "element": "logging.mine",
+       "line": 3,
+       "message": "`logging.mine()` calls `logging.mine`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of Python's module that the project's hides": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'use.py' should not call 'logging.getLogger'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'use.py' should not call 'logging.getLogger'",
+       "line": 0,
+       "message": "this rule's target notCall('logging.getLogger') names nothing: `logging` binds no `getLogger`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('logging.getLogger'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -14281,6 +15041,156 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name that a loop walks, and what it is at last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rooted_late.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/rooted_late.py",
+       "element": "node",
+       "line": 11,
+       "message": "what `node()` calls is not known: `node` is assigned `os.getenv` and `rooted_late.node.a`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a tree that a loop walks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a tree that a loop walks, read": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name asked for that the project takes from one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'either_user.py' should not call 'either.old'",
+       "ruleId": null,
+       "file": "open/either_user.py",
+       "element": "old",
+       "line": 3,
+       "message": "what `old()` calls is not known: the rule asks for `either.old`, and `either` takes `old` from `either.legacy.old` and `either.new.old`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a module that is named as a builtin": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'format_user.py' should not call 'format.run'",
+       "ruleId": null,
+       "file": "open/format_user.py",
+       "element": "run",
+       "line": 3,
+       "message": "what `run()` calls is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module named as a builtin lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'format.rnu'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'format.rnu'",
+       "line": 0,
+       "message": "this rule's target notCall('format.rnu') names nothing: `format` binds no `rnu`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('format.rnu'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name under a module that Python cannot import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'xml.dom.Node'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'xml.dom.Node'",
+       "line": 0,
+       "message": "this rule's target notCall('xml.dom.Node') names nothing: `xml` is a module of the standard library that this Python cannot import, as one of another platform",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('xml.dom.Node'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that the project takes from more than are followed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'fork0.x'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'fork0.x'",
+       "line": 0,
+       "message": "whether the target notCall('fork0.x') names anything is not known: the project's modules take it from more others than are followed, or declare it with .expectMissing('fork0.x')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a parameter that a loop takes apart": {
@@ -14304,7 +15214,7 @@
        "file": "open/dig.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: it is assigned in more ways than are followed",
+       "message": "what `node()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16493,7 +17403,74 @@
       "sub",
       "subn"
      ],
-     "winreg": null
+     "winreg": null,
+     "xml": [
+      "__all__",
+      "__builtins__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__path__",
+      "__spec__",
+      "is_valid_name",
+      "is_valid_text",
+      "utils"
+     ],
+     "xml.dom": [
+      "DOMException",
+      "DOMSTRING_SIZE_ERR",
+      "DomstringSizeErr",
+      "EMPTY_NAMESPACE",
+      "EMPTY_PREFIX",
+      "HIERARCHY_REQUEST_ERR",
+      "HierarchyRequestErr",
+      "INDEX_SIZE_ERR",
+      "INUSE_ATTRIBUTE_ERR",
+      "INVALID_ACCESS_ERR",
+      "INVALID_CHARACTER_ERR",
+      "INVALID_MODIFICATION_ERR",
+      "INVALID_STATE_ERR",
+      "IndexSizeErr",
+      "InuseAttributeErr",
+      "InvalidAccessErr",
+      "InvalidCharacterErr",
+      "InvalidModificationErr",
+      "InvalidStateErr",
+      "NAMESPACE_ERR",
+      "NOT_FOUND_ERR",
+      "NOT_SUPPORTED_ERR",
+      "NO_DATA_ALLOWED_ERR",
+      "NO_MODIFICATION_ALLOWED_ERR",
+      "NamespaceErr",
+      "NoDataAllowedErr",
+      "NoModificationAllowedErr",
+      "Node",
+      "NotFoundErr",
+      "NotSupportedErr",
+      "SYNTAX_ERR",
+      "SyntaxErr",
+      "UserDataHandler",
+      "VALIDATION_ERR",
+      "ValidationErr",
+      "WRONG_DOCUMENT_ERR",
+      "WrongDocumentErr",
+      "XHTML_NAMESPACE",
+      "XMLNS_NAMESPACE",
+      "XML_NAMESPACE",
+      "__builtins__",
+      "__doc__",
+      "__file__",
+      "__loader__",
+      "__name__",
+      "__package__",
+      "__path__",
+      "__spec__",
+      "domreg",
+      "getDOMImplementation",
+      "registerDOMImplementation"
+     ]
     }
    },
    "rules": {
@@ -18340,7 +19317,7 @@
        "file": "open/forks.py",
        "element": "x",
        "line": 3,
-       "message": "what `x()` calls is not known: `x` may be more names than are followed",
+       "message": "what `x()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -19175,10 +20152,93 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: it is assigned what is taken of itself, and is followed for 4 parts of it",
+       "message": "what `node()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name assigned what is taken of itself, as far as it is followed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'loop.py' should not call 'tree.next.next.next.next'",
+       "ruleId": null,
+       "file": "open/loop.py",
+       "element": "node",
+       "line": 5,
+       "message": "what `node()` calls is not known: `node` is assigned `loop.node.next.next` and `tree.next` and `tree.next.next`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a long name that a loop takes nothing of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a long name that a loop takes nothing of, read": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a module of the project that is named as Python's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'use.py' should not call 'logging.mine'",
+       "ruleId": null,
+       "file": "shadow/use.py",
+       "element": "logging.mine",
+       "line": 3,
+       "message": "`logging.mine()` calls `logging.mine`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of Python's module that the project's hides": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'use.py' should not call 'logging.getLogger'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'use.py' should not call 'logging.getLogger'",
+       "line": 0,
+       "message": "this rule's target notCall('logging.getLogger') names nothing: `logging` binds no `getLogger`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('logging.getLogger'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
       }
      ],
@@ -19192,6 +20252,156 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name that a loop walks, and what it is at last": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'rooted_late.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/rooted_late.py",
+       "element": "node",
+       "line": 11,
+       "message": "what `node()` calls is not known: `node` is assigned `os.getenv` and `rooted_late.node.a`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a tree that a loop walks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a tree that a loop walks, read": {
+     "examined": 11,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name asked for that the project takes from one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'either_user.py' should not call 'either.old'",
+       "ruleId": null,
+       "file": "open/either_user.py",
+       "element": "old",
+       "line": 3,
+       "message": "what `old()` calls is not known: the rule asks for `either.old`, and `either` takes `old` from `either.legacy.old` and `either.new.old`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a module that is named as a builtin": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'format_user.py' should not call 'format.run'",
+       "ruleId": null,
+       "file": "open/format_user.py",
+       "element": "run",
+       "line": 3,
+       "message": "what `run()` calls is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module named as a builtin lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'format.rnu'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'format.rnu'",
+       "line": 0,
+       "message": "this rule's target notCall('format.rnu') names nothing: `format` binds no `rnu`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('format.rnu'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name under a module that Python cannot import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'xml.dom.Node'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'xml.dom.Node'",
+       "line": 0,
+       "message": "this rule's target notCall('xml.dom.Node') names nothing: `xml` is a module of the standard library that this Python cannot import, as one of another platform",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('xml.dom.Node'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that the project takes from more than are followed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'fork0.x'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'fork0.x'",
+       "line": 0,
+       "message": "whether the target notCall('fork0.x') names anything is not known: the project's modules take it from more others than are followed, or declare it with .expectMissing('fork0.x')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "a parameter that a loop takes apart": {
@@ -19215,7 +20425,7 @@
        "file": "open/dig.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: it is assigned in more ways than are followed",
+       "message": "what `node()` calls is not known: it may be more names than are followed",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

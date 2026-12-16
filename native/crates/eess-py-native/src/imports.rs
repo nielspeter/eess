@@ -178,6 +178,9 @@ fn may_be_one(read: &Reference, facts: &Facts, file: &Path, modules: &Modules<'_
         let mut imports = read.resolved.imports.iter();
         let mut imports = imports.by_ref().filter_map(|at| facts.imports.get(*at));
         // A file that the walk did not keep may give one another name, which is not among these.
+        if !all_read && read.resolved.declined == Some("star-import") {
+            return true;
+        }
         if imports.any(|import| {
             let taken = import.name.as_ref();
             taken.is_some_and(|name| names.contains(name))
@@ -210,8 +213,17 @@ pub(crate) fn importing<'f>(
         scope: None,
     });
     let (as_imports, by_name) = modules.imports_by_name();
-    // One that a name of the module is given is followed wherever that name is read, here and by another module of the project.
-    let given: BTreeSet<usize> = facts.aliases.iter().map(|alias| alias.reference).collect();
+    // One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read, here and by
+    // another module of the project; a `:=` hands it on besides.
+    let assigned = facts.aliases.iter().filter(|alias| {
+        let read = facts.references.get(alias.reference);
+        facts.variables.iter().any(|variable| {
+            variable.has_value
+                && variable.qualname == alias.name
+                && read.is_some_and(|read| read.line == variable.line)
+        })
+    });
+    let given: BTreeSet<usize> = assigned.map(|alias| alias.reference).collect();
     let reads = facts.references.iter().enumerate();
     let reads = reads.filter_map(move |(at, read)| {
         if given.contains(&at) || !may_be_one(read, facts, file, modules) {
