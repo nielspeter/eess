@@ -98,7 +98,16 @@ impl Context {
     /// What the engine answers of these conditions, over the context's modules.
     fn answer(&self, selection: &[Value], conditions: &[Condition], select: bool) -> Value {
         let made = json!({ "chain": [{ "name": "project", "args": [self.project] }] });
-        let mut chain = vec![json!({ "name": "modules", "args": [made] })];
+        // Each condition is of one subject, and a selection alone is of modules.
+        let subject = match conditions
+            .first()
+            .and_then(|condition| condition.step["name"].as_str())
+        {
+            Some("notCall") => "calls",
+            Some("notRead") => "references",
+            _ => "modules",
+        };
+        let mut chain = vec![json!({ "name": subject, "args": [made] })];
         chain.extend(selection.iter().cloned());
         if !conditions.is_empty() {
             chain.push(json!({ "name": "should", "args": [] }));
@@ -779,6 +788,105 @@ fn a_cycle_goes_by_the_imports_that_not_import_finds() {
         }
     }
     report("cycles by what notImport finds", asked, &broken);
+}
+
+/// The rule that forbids `names` to a call, or to a read.
+fn forbids(step: &str, names: &[String]) -> Condition {
+    Condition {
+        step: json!({ "name": step, "args": names }),
+        missing: BTreeSet::new(),
+    }
+}
+
+/// Each project recorded for what its calls and its reads name, over all its modules, with each name its rules ask for.
+fn projects_with_names() -> Vec<(Context, Vec<String>)> {
+    let every = whole(recorded_with(&["notCall", "notRead"])).into_iter();
+    every
+        .map(|(context, conditions)| {
+            let names = conditions.iter().flat_map(Condition::targets);
+            let names: BTreeSet<String> = names
+                .map(|name| name.as_str().unwrap().to_owned())
+                .collect();
+            (context, names.into_iter().collect())
+        })
+        .collect()
+}
+
+/// A rule that forbids several names finds where a rule of each does, in either order of them and of the roots, and of one
+/// file as of all: a violation where one of them is named, else a cause where one may be. A name of `builtins` is the name alone.
+#[test]
+fn several_names_are_found_where_each_is_whatever_their_order() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (context, names) in projects_with_names() {
+        for step in ["notCall", "notRead"] {
+            let all = forbids(step, &names);
+            let together = context.findings(std::slice::from_ref(&all));
+            let mut apart = BTreeMap::new();
+            for name in &names {
+                let one = context.findings(&[forbids(step, std::slice::from_ref(name))]);
+                asked += 1;
+                if !name.contains('.') {
+                    let of_builtins = format!("builtins.{name}");
+                    let same = context.findings(&[forbids(step, &[of_builtins])]);
+                    if places(&one) != places(&same) {
+                        broken.push(format!("{step} {name} and as a builtin's: {context:?}"));
+                    }
+                }
+                for (file, line, _, cause) in one {
+                    let only_a_cause = apart.entry((file, line)).or_insert(true);
+                    *only_a_cause &= cause;
+                }
+            }
+            let mut of_all = BTreeMap::new();
+            for (file, line, _, cause) in &together {
+                let only_a_cause = of_all.entry((file.clone(), *line)).or_insert(true);
+                *only_a_cause &= cause;
+            }
+            if of_all != apart {
+                broken.push(format!("{step} {names:?}, each alone: {context:?}"));
+            }
+            let reversed: Vec<String> = names.iter().rev().cloned().collect();
+            let mut roots = context.clone();
+            roots.roots.reverse();
+            for (what, other) in [
+                ("the names", context.findings(&[forbids(step, &reversed)])),
+                ("the roots", roots.findings(std::slice::from_ref(&all))),
+            ] {
+                if places(&other) != places(&together) {
+                    broken.push(format!("{step} {names:?}, {what} reversed: {context:?}"));
+                }
+            }
+            let files = files_of(&context);
+            let mut by_file = BTreeSet::new();
+            for file in &files {
+                let one = [json!({ "name": "resideIn", "args": [file] })];
+                let said = context.answer(&one, std::slice::from_ref(&all), false);
+                by_file.extend(findings(&said));
+            }
+            asked += files.len();
+            if !files.is_empty() && by_file != together {
+                broken.push(format!("{step} {names:?}, one file at a time: {context:?}"));
+            }
+        }
+    }
+    report("several names", asked, &broken);
+}
+
+/// A call of a name reads it: where `notCall` finds a name, `notRead` finds it too, as surely.
+#[test]
+fn what_is_called_is_read() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for (context, names) in projects_with_names() {
+        for name in &names {
+            let of = |step| places(&context.findings(&[forbids(step, std::slice::from_ref(name))]));
+            let (called, read) = (of("notCall"), of("notRead"));
+            asked += called.len();
+            for (file, line, cause) in called.difference(&read) {
+                broken.push(format!("{name} {file}:{line} cause {cause}: {context:?}"));
+            }
+        }
+    }
+    report("what is called is read", asked, &broken);
 }
 
 /// The folder the cases lie in is the one the runner of the cases reads.
