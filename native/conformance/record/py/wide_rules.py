@@ -73,6 +73,10 @@ def cycles(glob: str) -> dict:
     return {"no import cycle": over(), "no import cycle, deferred imports left out": over({"ignoring": "deferred-imports"})}
 
 
+# A name of more parts than a loop's is followed for: what `node = node.parent` leaves out may be none of it (the re-check of task 39).
+LONG = "xml.dom.minidom.Document.documentElement.firstChild.nextSibling"
+
+
 def names(glob: str) -> dict:
     """What the calls and the reads under `glob` name, followed through the project and what it installs (task 39)."""
     def forbids(subject, condition, *names):
@@ -80,7 +84,8 @@ def names(glob: str) -> dict:
     return {"no environment read by a call": forbids("calls", "notCall", "os.getenv", "os.environ.get", "os.environ.setdefault", "os.putenv"),
             "no environment read": forbids("references", "notRead", "os.environ"),
             "no print, open or eval": forbids("calls", "notCall", "print", "open", "builtins.eval", "exec"),
-            "no Any, argv or warning": forbids("references", "notRead", "typing.Any", "sys.argv", "warnings.warn")}
+            "no Any, argv or warning": forbids("references", "notRead", "typing.Any", "sys.argv", "warnings.warn"),
+            "no name of seven parts": forbids("references", "notRead", LONG)}
 
 
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
@@ -116,6 +121,8 @@ RULES = {
             but=("django/db/backends/**", "django/contrib/gis/db/backends/**")),
         "the package imports no test": imports("django/**", "notImport", made("files", "tests/**")),
         **cycles("django/**"), **names("django/**"),
+        "no user read by name": chain("references", ("that",), ("resideIn", "django/**"), ("should",), ("notRead", "django.contrib.auth.models.User.objects")),
+        "no raw query": chain("calls", ("that",), ("resideIn", "django/**"), ("should",), ("notCall", "django.db.models.query.QuerySet.raw")),
     },
     "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**"), **names("src/**")},
     "fastapi": {
@@ -196,9 +203,10 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
         for entry in sorted(folder.iterdir()):
             if entry.name.isidentifier() and (entry / "__init__.py").is_file():
                 installed.setdefault(entry.name, folder)
-    environment = rules.environment_for(python, ())
+    # The interpreter's own path beside them: the recorder's environment has none, for a case gives its own.
+    environment = {**rules.environment_for(python, (LONG,)), "sys_path": wide_resolve.environment_of(python)["sys_path"]}
     library = [entry for entry in environment["sys_path"] if not entry.endswith("site-packages")]
-    requests, names = [], []
+    requests, packages = [], []
     with tempfile.TemporaryDirectory(prefix="as-projects-", dir=cache) as tmp:
         for name, folder in installed.items():
             # As it is installed: what an interpreter compiled there says nothing of its size.
@@ -212,15 +220,15 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
             for entry in folder.iterdir():
                 if entry.name != name:
                     (beside / entry.name).symlink_to(entry)
-            names.append(name)
+            packages.append(name)
             requests.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(project),
                              "plan": imports(f"{name}/**", "notImport", made("files", "nobody_imports.py")),
                              "environment": {**environment, "sys_path": [str(beside), *library]}, "roots": [{"path": ".", "reason": "wide"}]})
-        no_cycle = cycles("**")["no import cycle, deferred imports left out"]
-        answers = wide_resolve.native([*requests, *({**request, "plan": no_cycle} for request in requests)])
-        answers, of_cycles = answers[:len(requests)], answers[len(requests):]
-    out = {"judged": len(names), "larger, not judged": len(installed) - len(names), "refused": 0, "causes": 0, "of a path": {}}
-    for name, said in zip(names, answers):
+        more = cycles("**")["no import cycle, deferred imports left out"], names("**")["no name of seven parts"]
+        answers = wide_resolve.native([{**request, "plan": plan or request["plan"]} for plan in (None, *more) for request in requests])
+        answers, of_cycles, of_long = (answers[at:at + len(requests)] for at in range(0, len(answers), len(requests)))
+    out = {"judged": len(packages), "larger, not judged": len(installed) - len(packages), "refused": 0, "causes": 0, "of a path": {}}
+    for name, said in zip(packages, answers):
         if not said["judged"]:
             out["refused"] += 1
             continue
@@ -228,9 +236,11 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
         of_a_path = sum("its own `__path__`" in message for message in causes)
         out["causes"] += len(causes)
         out["of a path"].update({name: of_a_path} if of_a_path else {})
-    # And what is not known of their cycles, as they load.
-    open_ = {name: sum(bool(finding.get("bypassFilters")) for finding in said["findings"]) for name, said in zip(names, of_cycles) if said["judged"]}
-    return {**out, "causes of cycles": {name: causes for name, causes in open_.items() if causes}}
+    # And what is not known of their cycles, as they load, and of what they read, where a long name is asked for.
+    for key, answers in (("causes of cycles", of_cycles), ("causes of a long name", of_long)):
+        open_ = {name: sum(bool(finding.get("bypassFilters") and finding["file"]) for finding in said["findings"]) for name, said in zip(packages, answers) if said["judged"]}
+        out[key] = {name: causes for name, causes in open_.items() if causes}
+    return out
 
 
 def wanted_by(plans: list) -> tuple:
