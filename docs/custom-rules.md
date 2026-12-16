@@ -51,12 +51,45 @@ Every number the view gives you or takes from you (a node's `getKind()`, a type'
 `getFlags()`, a compiler option) is in the numbering of the ts-morph your project installed, so
 compare it with the enums you import from `ts-morph`, not from `typescript`, while the answers
 themselves come from your project's own TypeScript. A value your ts-morph's TypeScript has no name
-for is refused by name rather than guessed. Prefer the named checks, `type.isUnion()`,
-`type.isString()`, `Node.isClassDeclaration()` and the rest: they never depend on numbering at all.
-In a monorepo whose packages install different ts-morph versions, keep a package's rule file in that
-package, so it imports the ts-morph its project installed: a rule file at the root that checks such a
-package is answered in the package's numbering, and nothing refuses it yet
-([bug 0736](../work/bugs/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)).
+for is refused by name rather than guessed. Prefer the checks that never depend on numbering:
+`type.isUnion()`, `type.isString()` and the rest of a type's, and `node.getKindName()`. ts-morph's own
+guards (`Node.isClassDeclaration(node)`) compare a node's kind, so they do depend on it; ts-morph 27 and
+28 number every kind alike.
+
+#### A repository with two ts-morph versions
+
+In a monorepo two packages can install different ts-morphs, and a tool can bring one of its own. The
+simplest is one version for all. ts-morph 27 and 28 give most type flags (`TypeFlags`) other numbers, so
+a rule that imports one and checks a project of the other would compare the two and be wrong. Such a
+value is refused by name: the enum, both ts-morphs with their version and folder, and what to do. A
+value they number alike, a check by name and a rule that reads no number are not refused.
+
+Which ts-morph a rule compares with, eess-ts knows so:
+
+- **A rule file that `eess-ts check` runs:** the ts-morph that file resolves, and each one the run has
+  loaded that none of its rule files resolves, since an import brought it. Keep a package's rule file in
+  that package, and its ts-morph is the project's own; two packages' rule files can be checked in one
+  run. Once a condition, a preset or a tool has brought a ts-morph of its own, a value it numbers
+  otherwise is refused, even if the rule was right: compare by name, or check those rules in a run that
+  does not import it. That holds for every rule file judged after it in the same run. Under `--watch`,
+  restart after you remove such an import, since the module stays loaded.
+- **A rule you run with `.check()`**, in a script or a test: every ts-morph the process has loaded,
+  since a rule can only compare with one that is loaded. A package's test is answered from any working
+  directory. A process that loads two whose numbers differ is refused on both sides, for a value they
+  number otherwise: run each package's rules in a process of its own. Vitest's `forks` and `threads`
+  pools do, a test file at a time, unless `isolate` is off or a setup file imports the other ts-morph.
+  Its `vmThreads` and `vmForks` pools share loaded modules between the files one worker runs.
+
+What is not compared, and can still pass wrongly:
+
+- an imported condition, matcher or preset whose ts-morph another rule file of the same run, or the config file,
+  also uses: it is taken to be that file's. Check the rule file that imports it in a run of its own, and
+  it is refused; if the config file imports that ts-morph, take the import out of it first;
+- the nodes of `project()._project`, and of a project you built yourself (`new Project(…)`): they are
+  that ts-morph's own nodes and answer its own numbers, so compare them with its constants. A named type
+  check of eess-ts over such a project is read with the ts-morph that made it;
+- a constant no loaded ts-morph shows: one written as a number, or by a bundler, into your rule's file;
+- a mask such as `ObjectFlags.ObjectTypeKindMask`, which the two define over different bits.
 
 ### Parameterized Predicates
 

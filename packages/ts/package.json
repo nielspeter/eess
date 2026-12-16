@@ -121,6 +121,9 @@
     "typescript": "~5.9.3"
   },
   "devDependencies": {
-    "ts-morph": "^27.0.2"
+    "ts-morph": "^27.0.2",
+    "ts-morph-24": "npm:ts-morph@24.0.0",
+    "ts-morph-27": "npm:ts-morph@27.0.2",
+    "ts-morph-28": "npm:ts-morph@28.0.0"
   }
 }

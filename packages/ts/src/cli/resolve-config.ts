@@ -2,6 +2,7 @@ import path from 'node:path'
 import { findConfigFile, extractSharedConfig, isRecord } from '@nielspeter/eess/internal'
 import { importRuleModule } from './import-rule-module.js'
 import type { CliConfig } from './config.js'
+import { loadingAside } from '../native-readers.js'
 
 /**
  * Resolve CLI configuration from an explicit path or by searching for one.
@@ -24,7 +25,10 @@ export async function resolveConfig(explicitPath?: string): Promise<CliConfig> {
   // Native `import()` first, jiti only if Node refuses the file's module format
   // — see `import-rule-module.ts`. A config in a `"type": "commonjs"` project is
   // bug 0074; a config in an ESM project must share the CLI's module registry.
+  // It names the rule files and compares nothing: a ts-morph it imports is no rule's (bug 0736).
+  const loadedAside = loadingAside()
   const mod: unknown = await importRuleModule(path.resolve(configPath), false)
+  loadedAside()
   return { ...extractSharedConfig(mod), ...tsOnlyFields(mod) }
 }
 

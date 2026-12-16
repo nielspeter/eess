@@ -1,5 +1,6 @@
 import { isDescribable, nativeCommandEnded } from '@nielspeter/eess/internal'
 import { loadRuleFiles } from '../load-rules.js'
+import { inRunOf } from '../../native-readers.js'
 
 interface ExplainArgs {
   ruleFiles: string[]
@@ -17,7 +18,7 @@ export async function runExplain(args: ExplainArgs): Promise<void> {
   // 0223). It fails closed either way; the reader is told what happened.
   let builders
   try {
-    builders = await loadRuleFiles(args.ruleFiles)
+    builders = await inRunOf(args.ruleFiles, async () => loadRuleFiles(args.ruleFiles))
   } catch (error: unknown) {
     const thrown = error instanceof Error ? error.message : String(error)
     const request = { run: 'eess-ts-explain', files: args.ruleFiles, thrown }
