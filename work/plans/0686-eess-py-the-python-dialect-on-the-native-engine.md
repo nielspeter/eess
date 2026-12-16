@@ -532,20 +532,20 @@ before task 58.
 
 ### F. CI, publishing, documents and the done run (12 tasks)
 
-| #   | task                                                                                                                                | proves                                                                                  |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| 63  | `changes` gains `py`; `native-test` gains its `py` group; `native`'s `needs` gain the new jobs                                      | a pull request touching only `packages/py/` runs the Python jobs and the summary passes |
-| 64  | `py-tests` on 3.12 and 3.15                                                                                                         | green, with its time                                                                    |
-| 65  | `py-wide`, with its caches, `wide_rules.py` among what it runs (tasks 34 to 37; 3 min for both interpreters)                        | green, with its time                                                                    |
-| 66  | `native-platforms` builds the mixed and fallback `eess-binding` wheels and the `eess-py` wheel                                      | `inspect-library.sh` passes on each platform's wheel                                    |
-| 67  | `native-platforms` smoke: `eess-py` installed from files on 3.12 and 3.15 on each platform, one rule judged; the fallback's refusal | green on linux-x64, linux-arm64 and darwin-arm64                                        |
-| 68  | `publish.yml`'s `publish-pypi` job (above), the action pinned by commit                                                             | read statically: it waits on `native-platforms`, runs in `release`, only at a tag       |
-| 69  | `RELEASING.md`'s Python section; `.changeset/config.json`'s `privatePackages`; the version-stamp check                              | `check:release` asks a changeset for a `packages/py/` change; a wrong stamp fails       |
-| 70  | the ratchets: code-quality and code-coverage baselines take the new crate                                                           | `check` passes on the raised baselines                                                  |
-| 71  | `docs/python.md` and its place in the VitePress sidebar                                                                             | `check:docs-code` runs its examples                                                     |
-| 72  | the native README, `CLAUDE.md`'s "What lives where", the PyPI README                                                                | `check:corpus` and `check:spec` pass                                                    |
-| 73  | the done run: the rule set over the Python adopter's `backend/`, on a copy, against the reference evaluator                         | every rule judged, no refusal, findings equal; each planted violation fails the run     |
-| 74  | the mutation run of `eess-py-native` (`code-quality/run.sh mutants -p eess-py-native`)                                              | the surviving mutants are each killed or recorded                                       |
+| #   | task                                                                                                                                                                | proves                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 63  | `changes` gains `py`; `native-test` gains its `py` group; `native`'s `needs` gain the new jobs                                                                      | a pull request touching only `packages/py/` runs the Python jobs and the summary passes |
+| 64  | `py-tests` on 3.12 and 3.15                                                                                                                                         | green, with its time                                                                    |
+| 65  | `py-wide`, with its caches, `wide_rules.py` among what it runs (tasks 34 to 37; 5 min for both interpreters, each installed package as the project, 65 s, among it) | green, with its time                                                                    |
+| 66  | `native-platforms` builds the mixed and fallback `eess-binding` wheels and the `eess-py` wheel                                                                      | `inspect-library.sh` passes on each platform's wheel                                    |
+| 67  | `native-platforms` smoke: `eess-py` installed from files on 3.12 and 3.15 on each platform, one rule judged; the fallback's refusal                                 | green on linux-x64, linux-arm64 and darwin-arm64                                        |
+| 68  | `publish.yml`'s `publish-pypi` job (above), the action pinned by commit                                                                                             | read statically: it waits on `native-platforms`, runs in `release`, only at a tag       |
+| 69  | `RELEASING.md`'s Python section; `.changeset/config.json`'s `privatePackages`; the version-stamp check                                                              | `check:release` asks a changeset for a `packages/py/` change; a wrong stamp fails       |
+| 70  | the ratchets: code-quality and code-coverage baselines take the new crate                                                                                           | `check` passes on the raised baselines                                                  |
+| 71  | `docs/python.md` and its place in the VitePress sidebar, the limits of tasks 33 to 37's entries among it (a package's `__path__`)                                   | `check:docs-code` runs its examples                                                     |
+| 72  | the native README, `CLAUDE.md`'s "What lives where", the PyPI README                                                                                                | `check:corpus` and `check:spec` pass                                                    |
+| 73  | the done run: the rule set over the Python adopter's `backend/`, on a copy, against the reference evaluator                                                         | every rule judged, no refusal, findings equal; each planted violation fails the run     |
+| 74  | the mutation run of `eess-py-native` (`code-quality/run.sh mutants -p eess-py-native`)                                                                              | the surviving mutants are each killed or recorded                                       |
 
 ### G. The builders generated, once for every host (6 tasks, in eess; finding 6220)
 
@@ -1590,17 +1590,30 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **A package's own `__path__`, from the tree** (2026-12-16). The re-check found a false green the repair had opened, and the third of
         its kind: `iter_modules(helper.more(__path__))` read as a read, because what a package does with its path was decided by matching
         the text of lines. It is read from the parse now (`src/own_path.rs`): a few forms are known to read the path or to add to it, and
-        every other replaces it, so a form nobody thought of is a cause and not a pass. On the code before, 14 of the new cases were wrong, six
-        of them green. With it, from the same re-check: a name bound in a tuple or a list is bound; a `del` in a function or a class
+        every other replaces it, so a form nobody thought of is a cause and not a pass. On the code before, 15 of the 61 new hand verdicts
+        were wrong, six of them green; two more were causes there for a word on their line, and fall under the first limit below. With it, from the same re-check: a name bound in a tuple or a list is bound; a `del` in a function or a class
         is of its own name; and `from . import x` is no other binding of `x`. The same habit was looked for everywhere: an annotation that is `Any` was read by its
         text (`r"Any"`, `"A" "ny"`, `"\x41ny"` and one over several lines passed `refuseAny`), and is read by its tree.
 
-        What may change the path without naming it replaces it as well, measured on the real projects first. Two ways of writing it cost
-        too much to be a cause, so they are read further: an `__all__` summed from other modules' lists is followed into them (Django's `django.db.models`,
-        29 causes a rule), and a module's own `__getattr__` is not asked of the names it computes (`pydantic/__init__.py`, 944 causes a rule). Limits: that
-        `__getattr__`; and an installed package, whose `exec`, `globals()` and the like are not asked: 41 of the 306 distributions the
-        projects install use their names as a whole, none to move its path (`httpx`, `openai`, `trio`), and asking them would add 5 causes
-        on the five projects, all for `anyio`. An installed package that names its path, by an alias or a helper too, is asked.
+        What may change the path without naming it (`exec`, the module's names as a whole, the module itself, a `*` whose `__all__` is not read)
+        is taken to add to it: a module the package's own folder holds is the one found, and one it lacks is not known. It replaced the path
+        at first, and the five projects showed no harm, but for an `__all__` summed from other modules' lists (`django.db.models`, 29 causes a
+        rule: such lists are followed now) and a module's own `__getattr__` (`pydantic/__init__.py`, 944 causes a rule: not asked of the names
+        it computes). The enforcement lens then took each of 285 installed packages as the project: 45 of them gained 20,753 causes, every
+        one false, for a line like `__locals = locals()` (`httpx`, `trio`, `sqlalchemy`). Now 705 stay, in 12 packages: 452 for a module in a folder that is
+        no package, under a package that reads `sys.modules` (`setuptools`, `chromadb`), and 253 for a name no folder holds (`zmq`, `psutil`, `filelock`). Reading
+        `sys.modules.pop('x')` and `assert __spec__` as harmless would take 306 of them; recorded, not built. `wide_rules.py` takes
+        each installed package as the project now (65 s), so the next such rule shows it.
+
+        Limits, for `docs/python.md` (71) too. A change of the path that does not name it and puts a folder before the package's own is not seen:
+        put together as it runs (`'__pa' + 'th__'`), or by way of `__globals__`, a frame, `builtins` under another name, or the package's own name as a
+        text (`sys.modules['app']`). Nor is one made outside the package's `__init__`: by a helper given its name (`grow(__name__)`), or by another
+        module, its own among them (`app.__path__.insert(…)` in `app/grower.py`). What a module's own `__getattr__` sets by a name it computes
+        is not read. Of an installed package only a change that names its path is asked, by an alias or a helper too, and not what a `*` import gives it. Whose a name of it is is then not known
+        (`thirdParty()`); a rule over `files()` is a cause only for `import ext.x` where no folder of its own holds `x`, and takes `from ext import x`, and
+        an `x` of its own, for the installed package's. Asking
+        the rest would make 41 of the 306 packages installed for 3.12 not known (the folders with an `__init__` at the top of the
+        environments; by their metadata, and over both Pythons, they are 358 distributions), `httpx`, `openai` and `trio` among them, and add 5 causes on the five projects.
 
         What an answer turns on is kept with it: a module looked up a second time forgot that the order of the roots decided it, so the second
         condition of a rule could try fewer orders than the first. And two readings that differ only in why a module is not known are two: one
