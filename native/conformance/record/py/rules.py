@@ -1709,7 +1709,8 @@ class Project:
         builtins, parts = set(self.environment.get("builtin_names", [])), plain(name).split(".")
         finds = self.readings[0].finds
         prefixes = [".".join(name.split(".")[:n]) for n in range(len(name.split(".")), 0, -1)]
-        if parts[0] in builtins and (len(parts) > 1 or plain(name) != name or not self.found(name)):
+        # A module of the project of the name hides no builtin from another's code.
+        if parts[0] in builtins:
             return True, "a builtin"
         declined = None
         for module in prefixes:
@@ -1728,7 +1729,9 @@ class Project:
             if there["holds"]:
                 return True, f"`{module}`'s `{inside}`"
             return (False, f"`{module}` binds no `{inside}`") if says else (UNKNOWN, None)
-        if as_written and any(binds_anywhere(facts["scopes"], parts[0]) for facts in self.facts_by_file.values()):
+        # A file of the project with no facts may bind it: what it binds is not read.
+        unread = any(os.path.realpath(self.root / path) not in self.facts_by_file for path in self.kept_files)
+        if as_written and (unread or any(binds_anywhere(facts["scopes"], parts[0]) for facts in self.facts_by_file.values())):
             return True, "a name of the project's"
         if declined:
             return UNKNOWN, declined

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "d062fe91ab5d16d00f20d62abad3a1df8dedc2f3ed1d395bd83fd7bd521d850e",
-  "fixture": "5dcc135f008ea5a7ff8aac9cb271188b55174ecb044a9b9c3927f6153ea2f1f2"
+  "rules.json": "b7f2b773114a41813dc2eb1a5449f6a220b34b07109540be94ac2deb1c21d264",
+  "fixture": "d8ad75607f9d757c46f0e82640cb660df4bb325da18956ceec77b81e6d6cf16f"
  },
  "rules": [
   "calls by each import",
@@ -90,6 +90,13 @@
   "a name that a module may add: not said to be nothing",
   "a name that a compiled module may give: not said to be nothing",
   "a name of every module: not said to be nothing",
+  "a private name, by a star import",
+  "a name that an enumeration may give its module",
+  "a name that a folder has no module of",
+  "a name the project has, and no module is asked of",
+  "a name of a frozen module, by its source",
+  "a package's module, by a star import",
+  "a builtin that a module of the project is named as",
   "a module of a package, read",
   "a name of an uninstalled package, declared",
   "a declared name that is there",
@@ -97,6 +104,7 @@
   "a name whose module a finder may serve",
   "a decorator's name that names nothing",
   "a decorator's name that is a local one",
+  "a decorator's name that a file with no facts may bind",
   "a decorator's name that is declared missing",
   "a decorator a star import may bind",
   "the calls selected",
@@ -4351,6 +4359,133 @@
      "red": false,
      "leftOut": []
     },
+    "a private name, by a star import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'takes_all._own'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'takes_all._own'",
+       "line": 0,
+       "message": "this rule's target notCall('takes_all._own') names nothing: `takes_all` binds no `_own`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('takes_all._own'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that an enumeration may give its module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a folder has no module of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'spaced.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'spaced.run'",
+       "line": 0,
+       "message": "this rule's target notCall('spaced.run') names nothing: `spaced` binds no `run`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('spaced.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name the project has, and no module is asked of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'fetch'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'fetch'",
+       "line": 0,
+       "message": "this rule's target notCall('fetch') names nothing: `fetch` is no builtin, and no module is named so",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('fetch'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a frozen module, by its source": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'iced.melt'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'iced.melt'",
+       "line": 0,
+       "message": "this rule's target notCall('iced.melt') names nothing: `iced` binds no `melt`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('iced.melt'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package's module, by a star import": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a builtin that a module of the project is named as": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'input_user.py' should not call 'input'",
+       "ruleId": null,
+       "file": "open/input_user.py",
+       "element": "input",
+       "line": 1,
+       "message": "`input()` calls `input`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a module of a package, read": {
      "examined": 2,
      "sourceEmpty": false,
@@ -4440,6 +4575,15 @@
      "leftOut": []
     },
     "a decorator's name that is a local one": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a decorator's name that a file with no facts may bind": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -9036,6 +9180,133 @@
      "red": false,
      "leftOut": []
     },
+    "a private name, by a star import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'takes_all._own'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'takes_all._own'",
+       "line": 0,
+       "message": "this rule's target notCall('takes_all._own') names nothing: `takes_all` binds no `_own`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('takes_all._own'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that an enumeration may give its module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a folder has no module of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'spaced.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'spaced.run'",
+       "line": 0,
+       "message": "this rule's target notCall('spaced.run') names nothing: `spaced` binds no `run`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('spaced.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name the project has, and no module is asked of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'fetch'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'fetch'",
+       "line": 0,
+       "message": "this rule's target notCall('fetch') names nothing: `fetch` is no builtin, and no module is named so",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('fetch'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a frozen module, by its source": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'iced.melt'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'iced.melt'",
+       "line": 0,
+       "message": "this rule's target notCall('iced.melt') names nothing: `iced` binds no `melt`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('iced.melt'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package's module, by a star import": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a builtin that a module of the project is named as": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'input_user.py' should not call 'input'",
+       "ruleId": null,
+       "file": "open/input_user.py",
+       "element": "input",
+       "line": 1,
+       "message": "`input()` calls `input`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a module of a package, read": {
      "examined": 2,
      "sourceEmpty": false,
@@ -9125,6 +9396,15 @@
      "leftOut": []
     },
     "a decorator's name that is a local one": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a decorator's name that a file with no facts may bind": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -13726,6 +14006,133 @@
      "red": false,
      "leftOut": []
     },
+    "a private name, by a star import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'takes_all._own'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'takes_all._own'",
+       "line": 0,
+       "message": "this rule's target notCall('takes_all._own') names nothing: `takes_all` binds no `_own`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('takes_all._own'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that an enumeration may give its module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a folder has no module of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'spaced.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'spaced.run'",
+       "line": 0,
+       "message": "this rule's target notCall('spaced.run') names nothing: `spaced` binds no `run`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('spaced.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name the project has, and no module is asked of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'fetch'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'fetch'",
+       "line": 0,
+       "message": "this rule's target notCall('fetch') names nothing: `fetch` is no builtin, and no module is named so",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('fetch'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a frozen module, by its source": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'iced.melt'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'iced.melt'",
+       "line": 0,
+       "message": "this rule's target notCall('iced.melt') names nothing: `iced` binds no `melt`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('iced.melt'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package's module, by a star import": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a builtin that a module of the project is named as": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'input_user.py' should not call 'input'",
+       "ruleId": null,
+       "file": "open/input_user.py",
+       "element": "input",
+       "line": 1,
+       "message": "`input()` calls `input`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a module of a package, read": {
      "examined": 2,
      "sourceEmpty": false,
@@ -13815,6 +14222,15 @@
      "leftOut": []
     },
     "a decorator's name that is a local one": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a decorator's name that a file with no facts may bind": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -18466,6 +18882,133 @@
      "red": false,
      "leftOut": []
     },
+    "a private name, by a star import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'takes_all._own'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'takes_all._own'",
+       "line": 0,
+       "message": "this rule's target notCall('takes_all._own') names nothing: `takes_all` binds no `_own`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('takes_all._own'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that an enumeration may give its module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a folder has no module of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'spaced.run'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'spaced.run'",
+       "line": 0,
+       "message": "this rule's target notCall('spaced.run') names nothing: `spaced` binds no `run`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('spaced.run'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name the project has, and no module is asked of": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'fetch'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'fetch'",
+       "line": 0,
+       "message": "this rule's target notCall('fetch') names nothing: `fetch` is no builtin, and no module is named so",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('fetch'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a frozen module, by its source": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'some.py' should not call 'iced.melt'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'some.py' should not call 'iced.melt'",
+       "line": 0,
+       "message": "this rule's target notCall('iced.melt') names nothing: `iced` binds no `melt`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('iced.melt'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package's module, by a star import": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a builtin that a module of the project is named as": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'input_user.py' should not call 'input'",
+       "ruleId": null,
+       "file": "open/input_user.py",
+       "element": "input",
+       "line": 1,
+       "message": "`input()` calls `input`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a module of a package, read": {
      "examined": 2,
      "sourceEmpty": false,
@@ -18555,6 +19098,15 @@
      "leftOut": []
     },
     "a decorator's name that is a local one": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a decorator's name that a file with no facts may bind": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,

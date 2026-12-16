@@ -9,7 +9,7 @@ use crate::imports::Fault;
 use crate::modules::Modules;
 use crate::names::prefixes;
 use crate::project::Read;
-use crate::resolve::{Found, Order};
+use crate::resolve::{Found, Order, first_name};
 use crate::scopes::Scope;
 
 /// A step's name, and what it may be.
@@ -62,12 +62,9 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>) -> Is {
     let name = wanted.name;
     let builtin = name.strip_prefix("builtins.").unwrap_or(name);
     let known = &modules.resolver.environment().builtin_names;
-    let (first, rest) = builtin
-        .split_once('.')
-        .map_or((builtin, None), |(first, rest)| (first, Some(rest)));
-    if known.contains(first)
-        && (rest.is_some() || builtin != name || modules.resolver.found_in_any(name).is_empty())
-    {
+    let first = first_name(builtin);
+    // A module of the project of the name hides no builtin from another's code.
+    if known.contains(&first) {
         return Is::There("a builtin".to_owned());
     }
     let mut declined = None;
@@ -80,7 +77,7 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>) -> Is {
             found => return of_the_module(wanted, module, &found, modules),
         }
     }
-    if wanted.as_written && is_bound_somewhere(first, modules) {
+    if wanted.as_written && is_bound_somewhere(&first, modules) {
         return Is::There("a name of the project's".to_owned());
     }
     match declined {
@@ -139,10 +136,7 @@ fn holds(
         _ => modules.resolver.source_of(module)?,
     };
     let facts = modules.any_facts_at(&path)?;
-    let binds_itself = is_symbol(&facts, first)
-        || is_set_elsewhere(&facts, first)
-        || facts.imported.iter().any(|given| given.name == first);
-    if binds_itself {
+    if is_symbol(&facts, first) || is_set_elsewhere(&facts, first) {
         return Some(true);
     }
     let is_init = is_init(&path);
