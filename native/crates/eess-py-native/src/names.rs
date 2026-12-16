@@ -526,7 +526,7 @@ impl Held {
 
     /// Adds the names that the modules of the project it is taken from give each, where they take it from elsewhere. What
     /// the reading module itself gives a name, by one of its names `own`, is followed already. Whether every name was
-    /// followed: what is left of one that a module gives whole may be any name, and of one that something is taken of, ends in
+    /// followed: what is left of one that a module gives whole may be any name, and of one that something is taken of, is by
     /// what is taken.
     fn follow(&mut self, order: Order, modules: &Modules<'_>, own: &BTreeSet<String>) -> bool {
         // What is certain first, for each name is followed once.
@@ -564,12 +564,13 @@ impl Held {
                         matches!(modules.resolver.find_in(module, order), Found::File { .. })
                     };
                     let module = prefixes(&name).skip(1).find(is_module);
-                    let taken = module.map(|module| name[module.len() + 1..].contains('.'));
-                    if taken == Some(false) {
+                    // What is taken of the module, each part of which `notRead` may ask for.
+                    let taken = module.map_or(name.as_str(), |module| &name[module.len() + 1..]);
+                    if module.is_some() && !taken.contains('.') {
                         let why = "it may be more names than are followed";
                         self.cut.get_or_insert_with(|| why.to_owned());
                     }
-                    self.spread.insert(last_part(&name).to_owned());
+                    self.spread.extend(taken.split('.').map(str::to_owned));
                 }
                 return false;
             }

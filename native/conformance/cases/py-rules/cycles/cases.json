@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "546e353aa1e52efcbd9225748a3583304edf2bcdabd89e7cf3feaf5dffd5cd2e",
-  "fixture": "ca238dab08e879fded69aea9b83af2782810cdc1cd995ee63ad34b7f3c7dc3ba"
+  "rules.json": "a778f4752c6d1670137555de15f8cf698c3fa73009b7aae74a98fcf515d0fd97",
+  "fixture": "4faa89c9beefb4c5643886c62531b53080d1c8a0611f215a548b511172f7dcdf"
  },
  "rules": [
   "two modules",
@@ -107,6 +107,7 @@
   "the one module that a star import may take",
   "a module the standard library lacks",
   "a computed import by a name given in the same breath",
+  "an import by another name that is given one of a file left out",
   "an import by another name that a star import of a file left out gives",
   "an import by another name that a root outside the project gives",
   "an import by a name that the project hands on",
@@ -3184,6 +3185,33 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "an import by another name that is given one of a file left out": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/given.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "handed_on/src/app/given.py",
+       "element": "app.given",
+       "line": 4,
+       "message": "`run(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/app/wild.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
     },
     "an import by another name that a star import of a file left out gives": {
      "examined": 1,
@@ -6471,6 +6499,33 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "an import by another name that is given one of a file left out": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/given.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "handed_on/src/app/given.py",
+       "element": "app.given",
+       "line": 4,
+       "message": "`run(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/app/wild.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
     },
     "an import by another name that a star import of a file left out gives": {
      "examined": 1,
@@ -9768,6 +9823,33 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "an import by another name that is given one of a file left out": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/given.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "handed_on/src/app/given.py",
+       "element": "app.given",
+       "line": 4,
+       "message": "`run(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/app/wild.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
     },
     "an import by another name that a star import of a file left out gives": {
      "examined": 1,
@@ -13070,6 +13152,33 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "an import by another name that is given one of a file left out": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/app/given.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "handed_on/src/app/given.py",
+       "element": "app.given",
+       "line": 4,
+       "message": "`run(\"app.db\")` imports `app.db` (`handed_on/src/app/db.py`), which the rule forbids: modules named 'app.db'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/app/wild.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
     },
     "an import by another name that a star import of a file left out gives": {
      "examined": 1,

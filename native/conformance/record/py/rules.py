@@ -1794,13 +1794,13 @@ class Project:
                 # A name that no module takes from elsewhere is not followed, and not counted.
                 count += given != nothing()
                 if count > 256:
-                    # What is left of one that a module gives whole may be any name; of one that something is taken of, it ends in
-                    # what is taken.
+                    # What is left of one that a module gives whole may be any name; of one that something is taken of, it is by
+                    # what is taken, each part of which `notRead` may ask for.
                     for left in {name, *sure, *(each for _, each in todo)}:
                         parts = left.split(".")
                         over = next((n for n in range(len(parts) - 1, 0, -1) if reading.find(".".join(parts[:n]))["found"] == "file"), None)
                         held["cut"] = held["cut"] or ("it may be more names than are followed" if over == len(parts) - 1 else None)
-                        held["spread"] = held["spread"] | {parts[-1]}
+                        held["spread"] = held["spread"] | set(parts[over or 0:])
                     break
                 held["gone"], held["unnamed"], held["open"] = held["gone"] + given["gone"], held["unnamed"] + given["unnamed"], held["open"] or given["open"]
                 held["long"], held["spread"], held["cut"] = held["long"] | given["long"], held["spread"] | given["spread"], held["cut"] or given["cut"]

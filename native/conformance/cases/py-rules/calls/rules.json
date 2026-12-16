@@ -3868,6 +3868,148 @@
    }
   },
   {
+   "name": "what is read of a name that more modules hand on than are followed",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "running out is a finding: any part of what is read of it may be the name's",
+    "because": [
+     {
+      "file": "open/whole.py",
+      "line": 5,
+      "says": [
+       "what `n0.os.environ.get` reads is not known",
+       "it may be more names than are followed"
+      ]
+     },
+     {
+      "file": "open/whole.py",
+      "line": 6,
+      "says": [
+       "what `n0` reads is not known",
+       "it may be more names than are followed"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that more modules hand on than are followed",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what is left is given whole, so it may be any name",
+    "because": [
+     {
+      "file": "open/whole.py",
+      "line": 6,
+      "says": [
+       "what `n0()` calls is not known",
+       "it may be more names than are followed"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "names given each other in every way",
    "plan": {
     "chain": [
@@ -7015,6 +7157,73 @@
    }
   },
   {
+   "name": "a long name whose end is taken after the loop",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "after_loop.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "tree.next.next.next.next.next.next.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the loop gives all but the last part, and the call the last",
+    "because": [
+     {
+      "file": "open/after_loop.py",
+      "line": 5,
+      "says": [
+       "what `node.run()` calls is not known",
+       "it may be more names than are followed"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a long name that a loop takes nothing of",
    "plan": {
     "chain": [
@@ -7850,6 +8059,259 @@
       "says": [
        "whether the target notCall('fork0.x') names anything is not known",
        "the project's modules take it from more others than are followed"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin's name that a class imports for itself",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "class_open.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "open"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "it is `os.open` in the class",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a tree that a loop walks, by the name asked for among others",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "spiral.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one of the ways left out ends in a `getenv`",
+    "because": [
+     {
+      "file": "open/spiral.py",
+      "line": 9,
+      "says": [
+       "what `n()` calls is not known",
+       "it may be more names than are followed"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a parameter that a loop takes apart, by the name asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "asked_apart.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what a parameter is given names nothing, whatever is taken of it",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a name under a package that Python cannot import, where its module is found",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "some.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "importlib.util.find_spec"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ],
+    "named_stdlib_modules": {
+     "importlib": null
+    }
+   },
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it can match nothing, so the rule would pass for ever",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "this rule's target notCall('importlib.util.find_spec') names nothing",
+       "`importlib` is a module of the standard library that this Python cannot import"
       ]
      }
     ]
