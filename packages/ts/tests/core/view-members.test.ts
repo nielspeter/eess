@@ -1,0 +1,391 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { createRequire } from 'node:module'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import util from 'node:util'
+import ts from 'typescript'
+import { Node, Project } from 'ts-morph'
+import { functions, project } from '../../src/index.js'
+import { EessViewError, NodeView, refusals } from '../../src/native-view.js'
+import { callMethod } from '../../src/native-read.js'
+import { isNode } from '../../src/node-kinds.js'
+import { SymbolView, TypeView } from '../../src/native-checker.js'
+
+/**
+ * Bug 0743, ADR-025 clause 6: what the native view answers for every public member ts-morph declares of
+ * every kind of object the view hands out, read from the declarations of ts-morph 27 and 28 (the peer
+ * range), not from memory. A member the view lacks is refused by name however it is used: a method when
+ * it is called, a property when it is read. A member a later ts-morph adds fails here until it is listed
+ * (a property) or the shape file is regenerated (`scripts/ts-morph-shape.mjs`).
+ *
+ * Its reach: ts-morph's public instance members, over one node of each kind the fixture below holds. The
+ * kinds of object are found by calling what the view answers without arguments, from a source file on;
+ * what a method hands out only for an argument is not reached.
+ */
+
+/** Each public property ts-morph declares of an object the view hands out, and what reading it does. */
+const PROPERTIES = {
+  'CommentRange.compilerObject': 'refused',
+  'Node.compilerNode': 'a stand-in that refuses each member', // `Node.isNode()` reads it
+  'Project.compilerOptions': 'refused',
+  'Project.manipulationSettings': 'refused',
+  'Symbol.compilerSymbol': 'refused',
+  'Type.compilerType': 'refused',
+}
+
+const SOURCE = `// a comment
+import { b as c } from './b.js'
+import * as ns from './b.js'
+export { c as d }
+/** doc */
+@dec() export abstract class A<T> extends c implements I {
+  static s = 1
+  readonly u: string | T = \`a\${1}\`
+  constructor(private p = 1) { super() }
+  get g(): number { return this.s1 }
+  set g(v) {}
+  [k: string]: unknown
+  async m?(...a: number[]): Promise<void> { for (const x of a) if (x) break; else continue }
+}
+interface I { (): void; new (): I; p?: 1n; m(): void; [k: string]: unknown }
+type T1 = { [K in 'a']-?: K extends infer U ? U : never } & typeof ns & [a: string, ...b: 1[]] & I['p']
+enum E { a = 1 }
+namespace N { export const { a, b: [e] } = { a: null, b: [/x/g], ...ns } }
+export const f = (a: string) => a satisfies string
+function g(this: A<1>) { try { switch (1) { case 1: default: } } catch (e) { throw e as Error } finally { do {} while (!1) } }
+const jsx = <div a="1" {...ns}><br />t{1}</div>
+label: while (true) { delete ns[0]; typeof f; void 0; new A!(); i++; (1, 2); a ? b : c; break label }
+`
+const require = createRequire(import.meta.url)
+
+interface Declared {
+  /** Each class's public members that are no methods. */
+  readonly properties: ReadonlyMap<string, readonly string[]>
+  readonly methods: ReadonlyMap<string, readonly string[]>
+}
+/** The public instance members each class of ts-morph \`major\` declares, its bases' and mixins' too. */
+function declared(major: 27 | 28): Declared {
+  const folder = path.dirname(require.resolve(`ts-morph-${String(major)}/package.json`))
+  const file = fs.realpathSync(path.join(folder, 'lib', 'ts-morph.d.ts'))
+  const options = { module: ts.ModuleKind.NodeNext, skipLibCheck: true, types: [] }
+  const program = ts.createProgram([file], options)
+  const checker = program.getTypeChecker()
+  const source = program.getSourceFile(file)
+  const module = source === undefined ? undefined : checker.getSymbolAtLocation(source)
+  if (source === undefined || module === undefined) throw new Error(`${file} was not read`)
+  const properties = new Map<string, string[]>()
+  const methods = new Map<string, string[]>()
+  for (const exported of checker.getExportsOfModule(module)) {
+    if ((exported.flags & ts.SymbolFlags.Class) === 0) continue
+    const members = checker
+      .getDeclaredTypeOfSymbol(exported)
+      .getProperties()
+      .filter((m) => /^[a-z]/i.test(m.name))
+    const callable = (m: ts.Symbol): boolean =>
+      checker.getTypeOfSymbolAtLocation(m, source).getCallSignatures().length > 0
+    const names = (of: ts.Symbol[]): string[] => [...new Set(of.map((m) => m.name))].sort()
+    properties.set(exported.name, names(members.filter((m) => !callable(m))))
+    methods.set(exported.name, names(members.filter(callable)))
+  }
+  return { properties, methods }
+}
+
+/** The views this file reads, one per kind of object, and one node of each kind of the fixture. */
+interface Handed {
+  readonly type: object
+  readonly symbol: object
+  readonly comment: object
+  readonly project: object
+  readonly function: object
+  readonly nodes: ReadonlyMap<string, object>
+  /** The class ts-morph wraps a node of each kind in. */
+  readonly classOf: ReadonlyMap<string, string>
+}
+let dir = ''
+let handed: Handed
+const versions = new Map<27 | 28, Declared>()
+
+beforeAll(() => {
+  versions.set(27, declared(27)).set(28, declared(28))
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eess-view-members-'))
+  fs.mkdirSync(path.join(dir, 'src'))
+  fs.writeFileSync(path.join(dir, 'src/a.tsx'), SOURCE)
+  fs.writeFileSync(path.join(dir, 'src/b.ts'), 'export class b {}\n')
+  const tsconfig = path.join(dir, 'tsconfig.json')
+  const compilerOptions = { strict: true, target: 'es2022', module: 'nodenext', jsx: 'preserve' }
+  fs.writeFileSync(tsconfig, JSON.stringify({ compilerOptions, include: ['src'] }))
+  const p = project(tsconfig)
+  const file = p.getSourceFiles().find((f) => f.getFilePath().endsWith('a.tsx'))
+  const real = new Project({ tsConfigFilePath: tsconfig }).getSourceFile('a.tsx')
+  const a = file?.getClass('A')
+  const symbol = a?.getSymbol()
+  const type = a?.getProperties()[1]?.getType()
+  const comment = file?.getStatements()[0]?.getLeadingCommentRanges()[0]
+  const fn = functions(p).subjects()[0]
+  if (!file || !real || !a || !symbol || !type || !comment || !fn) throw new Error('not read')
+  const nodes = new Map<string, object>()
+  for (const n of [file, ...file.getDescendants()]) nodes.set(n.getKindName(), n)
+  const classOf = new Map<string, string>()
+  for (const n of [real, ...real.getDescendants()]) classOf.set(n.getKindName(), n.constructor.name)
+  handed = { type, symbol, comment, project: file.getProject(), function: fn, nodes, classOf }
+})
+afterAll(() => {
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+/** A member of `o`, read as a rule written in JavaScript reads it. */
+const read = (o: object, name: string): unknown => Reflect.get(o, name)
+/** `v`, an object. */
+function objectOf(v: unknown): object {
+  if (typeof v !== 'object' || v === null) throw new Error(`${typeof v}, not an object`)
+  return v
+}
+let text = ''
+expect.extend({
+  isPrinted(received: unknown) {
+    text = this.utils.stringify(received, 2)
+    return { pass: true, message: () => text }
+  },
+})
+/** `v` as Vitest prints the values of a failed assertion. */
+function printed(v: object): string {
+  callMethod(expect(v), 'isPrinted')
+  return text
+}
+/** What `f` throws. */
+function thrown(f: () => unknown): unknown {
+  try {
+    f()
+  } catch (error) {
+    return error
+  }
+  return undefined
+}
+/** The refusal of `name` by name: the view's own error, which declines the rule, caught or not. */
+function refused(f: () => unknown, name: string): boolean {
+  const error = thrown(f)
+  return error instanceof EessViewError && error.message.startsWith(`${name} on `)
+}
+/** Each view with the ts-morph class it stands in for, and its label here. */
+const views = (): [label: string, of: string, view: object][] => [
+  ['Type', 'Type', handed.type],
+  ['Symbol', 'Symbol', handed.symbol],
+  ['CommentRange', 'CommentRange', handed.comment],
+  ['Project', 'Project', handed.project],
+  ...[...handed.nodes].map(([kind, view]): [string, string, object] => [
+    'Node',
+    handed.classOf.get(kind) ?? kind,
+    view,
+  ]),
+]
+const membersOf = (d: Declared, of: 'properties' | 'methods', name: string): readonly string[] => {
+  const members = d[of].get(name)
+  if (members === undefined) throw new Error(`ts-morph declares no ${name}`)
+  return members
+}
+
+describe.each([27, 28] as const)(
+  'what the view answers of ts-morph %i’s members (bug 0743)',
+  (v) => {
+    const of = (): Declared => versions.get(v) ?? declared(v)
+
+    it('every property ts-morph declares is listed, and answered or refused by name when read', () => {
+      const found: Record<string, string> = {}
+      for (const [label, name, view] of views())
+        for (const p of membersOf(of(), 'properties', name)) {
+          const said = refused(() => read(view, p), p)
+            ? 'refused'
+            : refused(() => Reflect.get(Object(read(view, p)), 'flags'), `${p}.flags()`)
+              ? 'a stand-in that refuses each member'
+              : `silent: ${typeof read(view, p)}`
+          expect([`${label}.${p}`, found[`${label}.${p}`] ?? said]).toEqual([`${label}.${p}`, said])
+          found[`${label}.${p}`] = said
+        }
+      expect(found).toEqual(PROPERTIES)
+      expect(handed.nodes.size).toBeGreaterThan(90)
+    })
+
+    it('every method ts-morph declares is a function of the view, which refuses by name where it has none', () => {
+      const answers: Record<string, (name: string) => boolean> = {
+        Type: (m) => m in TypeView.prototype,
+        Symbol: (m) => m in SymbolView.prototype,
+        Node: (m) => m in NodeView.prototype,
+        CommentRange: (m) => !['getSourceFile', 'wasForgotten'].includes(m),
+        Project: (m) => ['getCompilerOptions', 'getSourceFiles'].includes(m),
+      }
+      const wrong: string[] = []
+      const counted = { answered: 0, refused: 0 }
+      for (const [label, name, view] of views())
+        for (const m of membersOf(of(), 'methods', name)) {
+          const f = read(view, m)
+          const has = answers[label]?.(m) === true
+          counted[has ? 'answered' : 'refused']++
+          if (typeof f !== 'function') wrong.push(`${name}.${m} is ${typeof f}`)
+          else if (!has && !refused(() => Reflect.apply(f, view, []), `${m}()`))
+            wrong.push(`${name}.${m}() is not refused by name`)
+        }
+      expect(wrong).toEqual([])
+      expect(counted.answered).toBeGreaterThan(1000)
+      expect(counted.refused).toBeGreaterThan(1000)
+    })
+
+    it('a member is in the view where it is in ts-morph’s object, and not where it is not', () => {
+      const wrong: string[] = []
+      const ofNodes = new Set(
+        [...handed.classOf.values()].flatMap((c) => [...(of().methods.get(c) ?? [])]),
+      )
+      for (const [label, name, view] of views()) {
+        const has = new Set([
+          ...membersOf(of(), 'methods', name),
+          ...membersOf(of(), 'properties', name),
+        ])
+        for (const m of has) if (!(m in view)) wrong.push(`${m} is not in a ${name}`)
+        if (label !== 'Node') continue
+        for (const m of ofNodes)
+          if (!has.has(m) && (m in view || read(view, m) !== undefined))
+            wrong.push(`${m} is in a ${name}`)
+      }
+      expect(wrong).toEqual([])
+    })
+  },
+)
+
+/** The names of the methods `o` answers, its own or its classes'. */
+function methodsOf(o: object): string[] {
+  const names = new Set<string>()
+  for (let p: unknown = o; typeof p === 'object' && p !== null && p !== Object.prototype; ) {
+    for (const n of Object.getOwnPropertyNames(p))
+      if (!n.startsWith('_') && n !== 'constructor' && typeof read(o, n) === 'function')
+        names.add(n)
+    p = Object.getPrototypeOf(p)
+  }
+  return [...names]
+}
+/** What an object the view handed out is: which of the views above, or plain data (no methods). */
+function kindOf(o: object): string {
+  if (o instanceof NodeView) return 'Node'
+  if (o instanceof TypeView) return 'Type'
+  if (o instanceof SymbolView) return 'Symbol'
+  const methods = methodsOf(o)
+  if (methods.length === 0) return 'data'
+  if (methods.includes('getNode')) return 'ArchFunction'
+  if (methods.includes('getCompilerOptions')) return 'Project'
+  return o.constructor === handed.comment.constructor
+    ? 'CommentRange'
+    : `another: ${methods.join()}`
+}
+
+describe('the objects the view hands out (bug 0743)', () => {
+  it('each is of a kind listed above, behind the guard that refuses', () => {
+    const kinds = new Set<string>()
+    const bare = new Set<string>()
+    const seen = new Set<string>()
+    const queue: unknown[] = [...handed.nodes.values(), handed.function]
+    while (queue.length > 0) {
+      const o = queue.pop()
+      if (typeof o !== 'object' || o === null) continue
+      if (Array.isArray(o) || o instanceof Map) {
+        for (const each of o.values()) queue.push(each)
+        continue
+      }
+      const kind = kindOf(o)
+      const named = { Type: 'getText', Symbol: 'getName' }[kind]
+      const text = named === undefined ? '' : String(callMethod(o, named))
+      const key = `${kind} ${o instanceof NodeView ? o.getKindName() : text}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      kinds.add(kind)
+      if (kind !== 'data' && !util.types.isProxy(o)) bare.add(kind)
+      // What a method hands out for no argument; one that needs an argument throws, and hands nothing.
+      for (const m of methodsOf(o)) thrown(() => queue.push(callMethod(o, m)))
+    }
+    const listed = Object.keys(PROPERTIES).map((p) => p.split('.')[0] ?? '')
+    expect([...kinds].sort()).toEqual([...new Set(['ArchFunction', 'data', ...listed])].sort())
+    expect([...bare]).toEqual([])
+  })
+
+  it('a property the view lacks is refused by every use that reads it', () => {
+    const { type } = handed
+    const uses: Record<string, () => unknown> = {
+      truthiness: () => (read(type, 'compilerType') ? 1 : 2),
+      typeof: () => typeof read(type, 'compilerType'),
+      equality: () => read(type, 'compilerType') === undefined,
+      destructuring: () => {
+        const { compilerType }: { compilerType?: unknown } = type
+        return compilerType
+      },
+      'optional chaining': () => read(type, 'compilerType')?.toString(),
+    }
+    for (const [use, f] of Object.entries(uses))
+      expect([use, refused(f, 'compilerType')]).toEqual([use, true])
+    // A spread copies what the object owns: ts-morph's `compilerType` is its class's, so it has none either.
+    expect(Object.keys({ ...type })).not.toContain('compilerType')
+  })
+
+  it('a name ts-morph’s objects have not is refused too, as a later ts-morph may add it', () => {
+    for (const [label, , view] of [...views(), ['ArchFunction', '', handed.function] as const])
+      if (label !== 'Node')
+        expect([label, refused(() => read(view, 'aLaterMember'), 'aLaterMember')]).toEqual([
+          label,
+          true,
+        ])
+    // A node has none, as a member of another kind's node (finding 5571).
+    expect(read(handed.nodes.get('ClassDeclaration') ?? {}, 'aLaterMember')).toBeUndefined()
+  })
+
+  it('a node’s compilerNode is one object, and refuses each way its members are read', () => {
+    const node = handed.nodes.get('ClassDeclaration') ?? {}
+    const compilerNode = objectOf(read(node, 'compilerNode'))
+    expect(read(node, 'compilerNode') === compilerNode).toBe(true)
+    expect(read(handed.nodes.get('SourceFile') ?? {}, 'compilerNode') === compilerNode).toBe(false)
+    const uses: Record<string, () => unknown> = {
+      'compilerNode.kind()': () => read(compilerNode, 'kind'),
+      'compilerNode.name()': () => 'name' in compilerNode,
+      'compilerNode.toJSON()': () => JSON.stringify(compilerNode),
+      'compilerNode()': () => ({ ...compilerNode }),
+    }
+    for (const [says, f] of Object.entries(uses))
+      expect([says, refused(f, says)]).toEqual([says, true])
+    expect(refused(() => Object.keys(compilerNode), 'compilerNode()')).toBe(true)
+  })
+
+  it('ts-morph’s guards and eess-ts’s tell the views apart without a refusal', () => {
+    const node = handed.nodes.get('ClassDeclaration')
+    expect(Node.isNode(node) && Node.isClassDeclaration(node) && Node.hasStructure(node)).toBe(true)
+    for (const other of [
+      handed.type,
+      handed.symbol,
+      handed.comment,
+      handed.project,
+      handed.function,
+    ])
+      expect([Node.isNode(other), isNode(other), 'getKindName' in other]).toEqual([
+        false,
+        false,
+        false,
+      ])
+  })
+
+  it('printing, comparing, awaiting or serialising a view is no refusal', async () => {
+    const all = [
+      ...views().map(([label, , view]) => [label, view] as const),
+      ['ArchFunction', handed.function] as const,
+    ]
+    for (const [label, view] of all.filter(([l], i) => l !== 'Node' || i % 20 === 0)) {
+      const before = refusals
+      util.inspect(view, { depth: 1 })
+      util.inspect(view, { depth: 0, showProxy: true })
+      util.format('%s %o', label, { view: label })
+      expect(printed(view).length).toBeGreaterThan(10)
+      thrown(() => JSON.stringify(view, (k, v: unknown) => (k === '' ? v : undefined)))
+      expect(callMethod(view, 'toString')).toBe('[object Object]')
+      expect(Reflect.get(view, Symbol.toPrimitive)).toBeUndefined()
+      expect(await Promise.resolve(view)).toBe(view)
+      // What a failing assertion does with a view: compares it, then prints it.
+      for (const fails of [() => expect(view).toBe(1), () => expect(view).toEqual({ a: 1 })])
+        expect(thrown(fails)).toHaveProperty('name', 'AssertionError')
+      expect([label, refusals - before]).toEqual([label, 0])
+    }
+  })
+})
