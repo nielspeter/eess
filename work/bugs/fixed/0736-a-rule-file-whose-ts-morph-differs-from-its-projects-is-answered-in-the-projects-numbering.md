@@ -76,9 +76,12 @@ not touched.
   view's own (`EessViewError`, so a caught one still declines the rule), and names the value in both
   enums, both ts-morphs by version and folder, and the remedy.
 - **Whose constants** (`packages/ts/src/native-readers.ts`).
-  - The rule file's ts-morph, where the command line runs it (`check`, `baseline`, `doctor`, and while a
-    file loads). A run can load files with different ts-morphs, and each is compared with its own. The
-    file is kept on `globalThis`, versioned, as the kernel's registered texts are
+  - Where the command line runs the rule file (`check`, `baseline`, `doctor`, and while a file loads),
+    that file's ts-morph, and each loaded one that no rule file of the run resolves: an import brought
+    that one, a shared condition, a preset or a tool. The run's files are named before the first is
+    loaded, so two right rule files with different ts-morphs are answered in either order. What the
+    config file or eess-ts itself loads is not counted. Both facts are kept on `globalThis`, versioned, as
+    the kernel's registered texts are
     ([ADR-024](../../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md)), because a
     package manager that keeps peers apart installs eess-ts once per ts-morph, and the rule file then
     imports another copy than the command line's.
@@ -101,10 +104,18 @@ folder with a third ts-morph was answered in silence. A spike then ran 41 layout
 the first round and this, and this alone in 6 real npm and pnpm installs. Every correct rule is answered
 and every wrong one refused, with two exceptions: what
 [bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md) keeps, and
-one deliberate refusal, that a process which loads two ts-morphs whose numbers differ refuses both
+one deliberate refusal, that a process which loads two ts-morphs whose numbers differ (Vitest with
+`isolate` off, with a setup file that imports one, or in its `vmThreads` and `vmForks` pools) refuses both
 sides, because it cannot tell which the rule compares with. The call site
 (`util.getCallSites()`) was weighed and not used: it names the file that reads a number, not the one
 whose constants it is compared with.
+
+**The imported ts-morph was added last**, on the re-check. Without it this branch added a silent pass of
+its own: a matcher shared from a root with ts-morph 24, over a package of 28, which 1.0.3 read by the
+working directory's table and found, was read by the project's and passed. Its cost is a refusal of a
+right rule file that imports a tool with another ts-morph, and of the run's other files judged after it,
+for a value the two number otherwise. Both remedies the message names work: compare by name, or check
+the rules in a run that does not import the tool.
 
 **What it rests on.** Node documents `require.cache` for `require` only, and says of `import` that it
 "is not used"; in fact a CommonJS module that `import` loads is there. Each way a rule is commonly run is
@@ -114,14 +125,13 @@ and `vmThreads`, and with ts-morph inlined. Measured once and not pinned: tsx, J
 hook that returns its own source, Bun 1.4, and npm's and pnpm's real layouts.
 
 **What is not seen**, and so is not claimed, is in
-[bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md): under the
-command line a condition, preset or constant imported from a package that has its own ts-morph; however
-the rule is run, constants a bundler wrote into its file, and a mask whose bits are alike. A constant of
+[bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md), none of it
+ordinary. A constant of
 `typescript` itself is not ts-morph's, and the guide says to compare with ts-morph's. Two TypeScripts of
 one minor version are taken to number alike, as
 [bug 0734](./0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md)
 does. [Bug 0743](../0743-a-types-compilertype-answers-undefined-for-its-flags.md) and
-[bug 0745](../0745-node-path-chooses-the-numbering-of-a-project-with-no-ts-morph.md) were found beside
+[bug 0745](../0745-two-copies-of-eess-ts-in-one-process-lose-a-files-view.md) were found beside
 this and are their own.
 
 ## Verification

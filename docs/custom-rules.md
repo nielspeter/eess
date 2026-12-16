@@ -66,23 +66,26 @@ value they number alike, a check by name and a rule that reads no number are not
 
 Which ts-morph a rule compares with, eess-ts knows so:
 
-- **A rule file that `eess-ts check` runs:** the ts-morph that file resolves. Keep a package's rule file
-  in that package, and it is the project's own.
+- **A rule file that `eess-ts check` runs:** the ts-morph that file resolves, and each one the run has
+  loaded that none of its rule files resolves, since an import brought it. Keep a package's rule file in
+  that package, and its ts-morph is the project's own; two packages' rule files can be checked in one
+  run. A rule file that imports a condition, a preset or a tool with a ts-morph of its own is refused
+  where it reads a value the two number otherwise, even if the rule was right: compare by name, or check
+  those rules in a run that does not import it.
 - **A rule you run with `.check()`**, in a script or a test: every ts-morph the process has loaded,
   since a rule can only compare with one that is loaded. A package's test is answered from any working
   directory. A process that loads two whose numbers differ is refused on both sides, for a value they
-  number otherwise: run each package's rules in a process of its own. Vitest does, a file at a time,
-  unless you turn `isolate` off.
+  number otherwise: run each package's rules in a process of its own. Vitest's `forks` and `threads`
+  pools do, a test file at a time, unless `isolate` is off or a setup file imports the other ts-morph.
+  Its `vmThreads` and `vmForks` pools share loaded modules between the files one worker runs.
 
-What is not seen, and can still pass wrongly:
+What is not compared, and can still pass wrongly:
 
-- a condition, preset or constant imported from a package that has its own ts-morph, in a rule file that
-  `eess-ts check` runs. A root rule file that re-exports a package's rules is judged by the root's
-  ts-morph;
-- constants a bundler wrote into your rule's file, so that no ts-morph is loaded for them;
 - the nodes of `project()._project`, and of a project you built yourself (`new Project(…)`): they are
   that ts-morph's own nodes and answer its own numbers, so compare them with its constants. A named type
-  check of eess-ts over such a project is read with the ts-morph that made it.
+  check of eess-ts over such a project is read with the ts-morph that made it;
+- a constant no loaded ts-morph shows: one written as a number, or by a bundler, into your rule's file;
+- a mask such as `ObjectFlags.ObjectTypeKindMask`, which the two define over different bits.
 
 ### Parameterized Predicates
 

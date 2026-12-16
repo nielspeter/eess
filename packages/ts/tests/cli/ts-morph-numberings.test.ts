@@ -373,24 +373,56 @@ export const preset = (p) => [classes(p).should().satisfy(says).rule({ id: 'demo
   })
 
   it('a file another rule file of the run resolves the ts-morph of is answered before that one loads', () => {
-    // `index.mjs` brings 27 with the first file; the second, not yet loaded, is the one that resolves it.
+    // `index.mjs` brings 27 with the first file; the second, not yet loaded, is the one that resolves it,
+    // and is compared with it in its turn, though nothing more is loaded by then.
     const dir = monorepo({
       root: 27,
       pkg: 28,
       files: {
         'index.mjs': `import 'ts-morph'\n`,
-        'root.rules.ts': LOADS_ROOT,
+        'root.rules.ts': READS.replace('demo/says', 'demo/root'),
         'packages/x/x.rules.ts': `import '../../index.mjs'\n` + READS,
       },
     })
     const r = ran(dir, [BIN, 'check', 'packages/x/x.rules.ts', 'root.rules.ts'])
     expect(r.said).toContain('said true')
+    expect(r.said).not.toContain('said false')
+    expect(r.said).toMatch(/demo\/root.*root\.rules\.ts resolves ts-morph 27/)
+  })
+
+  it('a ts-morph a rule loads is seen by the next answer, the file already judged once', () => {
+    const dir = monorepo({
+      root: 28,
+      pkg: 28,
+      others: { tools: 27 },
+      files: {
+        'root.rules.ts':
+          `import { createRequire } from 'node:module'\n` +
+          IMPORTS +
+          PROJECT +
+          UNION +
+          `const late = classes(p).should().satisfy(
+  defineCondition('late', (cs, ctx) => {
+    const { TypeFlags } = createRequire(path.resolve('tools/x.js'))('ts-morph')
+    return cs.map((c) => createViolation(c, 'late said ' + String(${flag('u', 'Union')}), ctx))
+  }),
+).rule({ id: 'demo/late' })
+export default [rule, late]
+`,
+      },
+    })
+    const r = checked(dir, 'root.rules.ts')
+    expect(r.said).toContain('said true')
+    expect(r.said).not.toContain('late said')
+    expect(r.said).toMatch(/this run has loaded ts-morph 27/)
   })
 
   it('what a config file or eess-ts itself loads is not counted', () => {
+    // Both number kinds otherwise than the rule file's 24: the config's 28, and the ts-morph eess-ts
+    // loads for `_project`.
     const dir = monorepo({
-      root: 24,
-      pkg: 28,
+      root: 28,
+      pkg: 24,
       files: {
         'eess-ts.config.ts': `import { SyntaxKind } from 'ts-morph'
 import { defineConfig } from '@nielspeter/eess-ts'
