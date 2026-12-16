@@ -134,7 +134,7 @@ to hand is a shared condition whose ts-morph another rule file of the run resolv
 `typescript` itself is not ts-morph's, and the guide says to compare with ts-morph's. Two TypeScripts of
 one minor version are taken to number alike, as
 [bug 0734](./0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md)
-does. [Bug 0743](../0743-a-types-compilertype-answers-undefined-for-its-flags.md) and
+does. [Bug 0743](./0743-a-types-compilertype-answers-undefined-for-its-flags.md) and
 [bug 0745](../0745-two-copies-of-eess-ts-in-one-process-lose-a-files-view.md) were found beside
 this and are their own.
 
