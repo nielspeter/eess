@@ -1616,6 +1616,10 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         the rest would make 41 of the 306 packages installed for 3.12 not known (the folders with an `__init__` at the top of the
         environments; by their metadata, and over both Pythons, they are 358 distributions), `httpx`, `openai` and `trio` among them, and add 5 causes on the five projects.
 
+        Over the real projects the resolver still finds every import as importlib does (3.12 and 3.15, 0 differ), and declines 52 names
+        for a path where it declined 106: `django.core.management` only reads its own (`find_commands(__path__[0])`), and the 52 are of
+        `importlib`.
+
         What an answer turns on is kept with it: a module looked up a second time forgot that the order of the roots decided it, so the second
         condition of a rule could try fewer orders than the first. And two readings that differ only in why a module is not known are two: one
         missing under one order stood in for one not known under another. The random comparison found both.
