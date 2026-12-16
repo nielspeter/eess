@@ -14,7 +14,7 @@ use crate::globs;
 use crate::modules::{Asked, Dependency, Module, Modules, Named, Place, Thing};
 use crate::names::{self, Names};
 use crate::project;
-use crate::resolve::{Found, ModuleOrigin, Order, is_dotted};
+use crate::resolve::{Found, ModuleOrigin, is_dotted};
 use crate::targets::Target;
 
 /// What a condition says of one import, or of one call that imports.
@@ -722,7 +722,7 @@ fn fault(name: &String, missing: &BTreeSet<&String>, modules: &Modules<'_>) -> O
         (Found::NotFound, false) => Some(Fault::Dead {
             message: format!(
                 "modulesNamed('{name}') names no module: {}",
-                match modules.empty_of(name, Order::default()) {
+                match modules.empty_in_any(name) {
                     Some(folder) =>
                         format!("the folder `{}` holds no Python", modules.shown(&folder)),
                     None =>

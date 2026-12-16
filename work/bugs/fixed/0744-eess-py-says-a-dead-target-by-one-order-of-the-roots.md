@@ -2,11 +2,11 @@
 
 ## Status
 
-- **State:** Draft — reproduced by a random project; the verdict is right, its reason is not the whole one.
+- **State:** Fixed — 2026-12-16, on the branch `eess-py`: the folder is looked for under every order of the roots that decides the name.
 - **Severity:** Low — the finding is made, and blocks, as it must. Its words say that no folder holds the
   module, where one does and holds no Python.
-- **Origin:** self-found · the random projects of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39
-- **Reported:** 2026-12-16
+- **Origin:** self-found · the random projects of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39
+- **Reported:** 2026-12-16 · **Fixed:** 2026-12-16
 
 ## Symptom
 
@@ -34,7 +34,7 @@ Ask `empty_of` under each order of `orders_deciding(name)`, and say the first fo
 
 ## Verification
 
-- [ ] Red test written first: a rule of the set `identity` over such roots, and its hand-written verdict.
-- [ ] The random project above differs in nothing.
+- [x] Red test written first: `a target that one root holds with no Python, whichever comes first` in the set `identity`, and its hand-written verdict.
+- [x] The random project above differs in nothing.
 
 Deferred: none

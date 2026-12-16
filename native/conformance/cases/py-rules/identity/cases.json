@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "3a0cfc53e26acd173b2b5dff83ca0c39259802ee686083a886d6ccfd85e71c3c",
-  "fixture": "0e5ac047beb5061aa09ffaf36fd0d309b52434cefaebf59a69c5470a4a874933"
+  "rules.json": "4c402bbd4c79a66e0b84be1b5b65eec21ae8aa4c61d4f42ff4d90454b426349b",
+  "fixture": "3a75f7fdf5f860bf69fd8e44621d42953006259b04b8345b4a84e26c5f7d6b60"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -349,7 +349,8 @@
   "a name one order of the roots declines and the other finds, declared missing",
   "a module Python puts under another, taken from it",
   "a module Python puts under another, taken from it, the other forbidden",
-  "a module Python puts under another, all of that taken"
+  "a module Python puts under another, all of that taken",
+  "a target that one root holds with no Python, whichever comes first"
  ],
  "answers": {
   "3.12": {
@@ -9620,6 +9621,28 @@
        "reason": "a symbolic link to a package outside the project, not followed"
       }
      ]
+    },
+    "a target that one root holds with no Python, whichever comes first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'one/use.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'one/use.py' should not import modules named 'app.db'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('app.db') names no module: the folder `emptied/two/app/db` holds no Python",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('app.db'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -18892,6 +18915,28 @@
        "reason": "a symbolic link to a package outside the project, not followed"
       }
      ]
+    },
+    "a target that one root holds with no Python, whichever comes first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'one/use.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'one/use.py' should not import modules named 'app.db'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('app.db') names no module: the folder `emptied/two/app/db` holds no Python",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('app.db'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -28174,6 +28219,28 @@
        "reason": "a symbolic link to a package outside the project, not followed"
       }
      ]
+    },
+    "a target that one root holds with no Python, whichever comes first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'one/use.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'one/use.py' should not import modules named 'app.db'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('app.db') names no module: the folder `emptied/two/app/db` holds no Python",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('app.db'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   },
@@ -37448,6 +37515,28 @@
        "reason": "a symbolic link to a package outside the project, not followed"
       }
      ]
+    },
+    "a target that one root holds with no Python, whichever comes first": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'one/use.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "",
+       "element": "modules that reside in 'one/use.py' should not import modules named 'app.db'",
+       "line": 0,
+       "message": "this rule's target modulesNamed('app.db') names no module: the folder `emptied/two/app/db` holds no Python",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('app.db'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     }
    }
   }

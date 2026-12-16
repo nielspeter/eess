@@ -833,6 +833,13 @@ impl<'p> Modules<'p> {
         }
     }
 
+    /// [`Modules::empty_of`] under whichever order of the roots finds one: which root comes first says nothing of where
+    /// the folder is.
+    pub(crate) fn empty_in_any(&self, name: &str) -> Option<PathBuf> {
+        let mut orders = self.resolver.orders_deciding(name).into_iter();
+        orders.find_map(|order| self.empty_of(name, order))
+    }
+
     /// A path as a finding writes it: from the working directory, where that holds it.
     pub(crate) fn shown(&self, path: &Path) -> String {
         let path = normal(path);

@@ -23789,6 +23789,78 @@
      "stdlib"
     ]
    }
+  },
+  {
+   "name": "a target that one root holds with no Python, whichever comes first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "emptied"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "one/use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "emptied/one",
+    "emptied/two"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the folder is what to look at, though the other root comes first",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('app.db') names no module",
+       "the folder `emptied/two/app/db` holds no Python"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
