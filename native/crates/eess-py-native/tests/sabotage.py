@@ -686,7 +686,6 @@ ROWS = [
     ('cycles: a computed import in a function has no way out', CYCLES, 'Some(self.unnamed(&importing.written, later))', 'Some(self.unnamed(&importing.written, false))'),
     ('cycles: what a comprehension imports is deferred', CYCLES, '            return is_in_a_function(&facts.scopes, scope);', '            return scope != "top" || is_in_a_function(&facts.scopes, scope);'),
     ('cycles: what a `*` import may take it takes', CYCLES, '        Thing::May { .. } => true,', '        Thing::May { .. } => false,'),
-    ("cycles: what the standard library lacks may be the project's", CYCLES, '            if modules.find_named(over) == Found::Stdlib {\n                return (places, false);\n            }\n', ''),
     ('facts: a bare decorator calls nothing', FACTS, '        self.facts.calls.push(call);\n    }\n\n    /// `expr`, a dotted name', '        let _ = call;\n    }\n\n    /// `expr`, a dotted name'),
     ('facts: what a handler catches is written nowhere', FACTS, '                    _ => vec![self.name_at(type_)],', '                    _ => vec![self.name_at(type_).map(|name| NameAt { line: 0, ..name })],'),
     ('dead names: a folder may bind', DEFINED, '        Found::Namespace { .. } => return Some(false),', '        Found::Namespace { .. } => return None,'),

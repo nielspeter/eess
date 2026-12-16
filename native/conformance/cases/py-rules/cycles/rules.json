@@ -5714,7 +5714,7 @@
    }
   },
   {
-   "name": "an import in a comprehension, ignoring deferred imports",
+   "name": "an import in a generator expression, ignoring deferred imports",
    "plan": {
     "chain": [
      {
@@ -5764,7 +5764,7 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "a comprehension runs where it stands",
+    "note": "it is read as running where it stands",
     "because": [
      {
       "file": "listed/src/app/a.py",

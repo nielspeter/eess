@@ -15,7 +15,7 @@ use crate::facts::{AllOp, Facts, Import};
 use crate::imports::{self, Importing};
 use crate::modules::{Depends, Modules, Named, Place, Thing};
 use crate::project::{self, PyFile, Read};
-use crate::resolve::{Found, ModuleOrigin, Order, first_name};
+use crate::resolve::{ModuleOrigin, Order, first_name};
 use crate::scopes::{Scope, ScopeKind};
 
 /// What the condition says of one place: a finding, or a cause.
@@ -403,9 +403,6 @@ impl<'r, 'p> Cycles<'r, 'p> {
                     .filter(|module| module.package || module.namespace);
                 let any = lacks.flat_map(|module| &module.places).any(ours);
                 return (places, any);
-            }
-            if modules.find_named(over) == Found::Stdlib {
-                return (places, false);
             }
             if over != name && !borne(&over.to_owned()).is_empty() {
                 return (places, true);

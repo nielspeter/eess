@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "7dd749c8ed3ce360db06a5485afc1a242979ec9291a34f6a9e92f24a76c0105d",
-  "fixture": "565eb0f873b2e5a611fac5099616492a246f4996b022b31eee75954466004c2d"
+  "rules.json": "d00dd1eeb3fa6429da4427c0a0071d2550aee2fb460efd1db24e57a93e6facda",
+  "fixture": "db539fe0fd1aa523a33c850b1460c67e4e8d2eb018631b428bd3c522b7b26357"
  },
  "rules": [
   "two modules",
@@ -104,7 +104,7 @@
   "a package that runs for a relative import",
   "a package that re-exports its own module",
   "what is imported where no type is checked",
-  "an import in a comprehension, ignoring deferred imports",
+  "an import in a generator expression, ignoring deferred imports",
   "the one module that a star import may take",
   "a module the standard library lacks",
   "a computed import by a name given in the same breath",
@@ -2822,7 +2822,7 @@
        "file": "twin/src/kit/c.py",
        "element": "src.kit.c",
        "line": 1,
-       "message": "what `import kit.sub.leaf` imports is not known: `kit.sub.leaf` is found outside the project, and the project's `twin/src/kit/sub/leaf.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "message": "what `import kit.sub.leaf` imports is not known: `kit` is found outside the project, and the project's `twin/src/kit/__init__.py` is a module of that name too, under a root that is not given; give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3128,7 +3128,7 @@
      "red": true,
      "leftOut": []
     },
-    "an import in a comprehension, ignoring deferred imports": {
+    "an import in a generator expression, ignoring deferred imports": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -6151,7 +6151,7 @@
        "file": "twin/src/kit/c.py",
        "element": "src.kit.c",
        "line": 1,
-       "message": "what `import kit.sub.leaf` imports is not known: `kit.sub.leaf` is found outside the project, and the project's `twin/src/kit/sub/leaf.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "message": "what `import kit.sub.leaf` imports is not known: `kit` is found outside the project, and the project's `twin/src/kit/__init__.py` is a module of that name too, under a root that is not given; give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -6457,7 +6457,7 @@
      "red": true,
      "leftOut": []
     },
-    "an import in a comprehension, ignoring deferred imports": {
+    "an import in a generator expression, ignoring deferred imports": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -9490,7 +9490,7 @@
        "file": "twin/src/kit/c.py",
        "element": "src.kit.c",
        "line": 1,
-       "message": "what `import kit.sub.leaf` imports is not known: `kit.sub.leaf` is found outside the project, and the project's `twin/src/kit/sub/leaf.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "message": "what `import kit.sub.leaf` imports is not known: `kit` is found outside the project, and the project's `twin/src/kit/__init__.py` is a module of that name too, under a root that is not given; give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -9796,7 +9796,7 @@
      "red": true,
      "leftOut": []
     },
-    "an import in a comprehension, ignoring deferred imports": {
+    "an import in a generator expression, ignoring deferred imports": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -12837,7 +12837,7 @@
        "file": "twin/src/kit/c.py",
        "element": "src.kit.c",
        "line": 1,
-       "message": "what `import kit.sub.leaf` imports is not known: `kit.sub.leaf` is found outside the project, and the project's `twin/src/kit/sub/leaf.py` is a module of that name too, under a root that is not given; give the root that holds it",
+       "message": "what `import kit.sub.leaf` imports is not known: `kit` is found outside the project, and the project's `twin/src/kit/__init__.py` is a module of that name too, under a root that is not given; give the root that holds it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -13140,7 +13140,7 @@
      "red": true,
      "leftOut": []
     },
-    "an import in a comprehension, ignoring deferred imports": {
+    "an import in a generator expression, ignoring deferred imports": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,

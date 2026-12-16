@@ -796,7 +796,10 @@ impl<'p> Modules<'p> {
             let is_one = matches!(found, Found::File { package: true, .. });
             is_one.then(|| Thing::Module(self.imported(written, package, &found)))
         });
-        packages.collect()
+        // As Python runs them: the outermost first.
+        let mut packages: Vec<Thing> = packages.collect();
+        packages.reverse();
+        packages
     }
 
     fn named_things(

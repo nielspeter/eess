@@ -1,1 +1,1 @@
-import kit.c
+from .. import c
