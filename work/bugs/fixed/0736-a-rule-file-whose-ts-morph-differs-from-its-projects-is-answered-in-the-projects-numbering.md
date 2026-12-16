@@ -145,7 +145,9 @@ though the rule file, its project and its constants all agree.
       every node's `getKind()` and every class property's `getFlags()` there, median of 20: 1.76 s and
       1.79 s (processor time 3.37 s and 3.37 s), inside the spread of the runs. No ts-morph and no
       second TypeScript is loaded where there is one ts-morph version
-      (`packages/ts/tests/cli/ts-morph-unloaded.test.ts`, unchanged).
+      (`packages/ts/tests/cli/ts-morph-unloaded.test.ts`, whose
+      pattern now tells ts-morph's own files from a package npm nests under it).
+- [x] eess-ts's suite, 3,690 of 3,690 on ts-morph 27 (2 min 42 s) and on 28 (1 min 50 s).
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
 Deferred: none.
