@@ -1537,7 +1537,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         (`src/__init__.py`), for a file the copy does not hold, in `src/` (`src/other.py`) or out of it (`tests/`): such a file is
         laid out as `proj/tasks.py` beside `proj/celery.py` is, where the installed one is meant. Only the roots are tried in other orders, never the interpreter's path. A folder of the
         project with an installed package's name, the package not installed, is the project's (`docker/entry.py`), as
-        Python reads it there. What an installed package does with its own `__path__` is not read. A name a
+        Python reads it there. What an installed package does to its own `__path__` without naming it is not asked, nor what a module's own
+        `__getattr__` sets by a name it computes. A name a
         module binds only under an `if` or a `try` is read as bound, but where a package sets its `__path__`. A target inside an
         installed package is read for the names it holds, and one of its folders that cannot be read, or lies behind a link, is
         not said. A module that puts a folder on `sys.path` itself, and an import of a misspelt module of the
@@ -1586,10 +1587,26 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         the repair two of them, in `langchain_core`, had 11 such causes; now none has. The causes they hold, 98 on 3.12, are of other imports: a module
         that is not installed, beside a `.pth` line or a finder that may serve it (83), and an `import_module` or `__import__` (15).
 
-        Its re-check (nothing blocks) leaves, with tasks: for a package that sets its `__path__` (39, which reads bindings next), a line that hands
-        the path to another call inside `iter_modules(…)` read as only reading it, a false green; `from . import x` in its body beside an `x`
-        bound under an `if` that does not run, an older one; and two false causes, a name bound in a tuple and a `del` of a function's own local.
-        Also (39) an installed package that holds one file at the importing file's path taken for a copy: 11 false causes in three of 14
+        **A package's own `__path__`, from the tree** (2026-12-16). The re-check found a false green the repair had opened, and the third of
+        its kind: `iter_modules(helper.more(__path__))` read as a read, because what a package does with its path was decided by matching
+        the text of lines. It is read from the parse now (`src/own_path.rs`): a few forms are known to read the path or to add to it, and
+        every other replaces it, so a form nobody thought of is a cause and not a pass. On the code before, 14 of the new cases were wrong, six
+        of them green. With it, from the same re-check: a name bound in a tuple or a list is bound; a `del` in a function or a class
+        is of its own name; and `from . import x` is no other binding of `x`. The same habit was looked for everywhere: an annotation that is `Any` was read by its
+        text (`r"Any"`, `"A" "ny"`, `"\x41ny"` and one over several lines passed `refuseAny`), and is read by its tree.
+
+        What may change the path without naming it replaces it as well, measured on the real projects first. Two ways of writing it cost
+        too much to be a cause, so they are read further: an `__all__` summed from other modules' lists is followed into them (Django's `django.db.models`,
+        29 causes a rule), and a module's own `__getattr__` is not asked of the names it computes (`pydantic/__init__.py`, 944 causes a rule). Limits: that
+        `__getattr__`; and an installed package, whose `exec`, `globals()` and the like are not asked: 41 of the 306 distributions the
+        projects install use their names as a whole, none to move its path (`httpx`, `openai`, `trio`), and asking them would add 5 causes
+        on the five projects, all for `anyio`. An installed package that names its path, by an alias or a helper too, is asked.
+
+        What an answer turns on is kept with it: a module looked up a second time forgot that the order of the roots decided it, so the second
+        condition of a rule could try fewer orders than the first. And two readings that differ only in why a module is not known are two: one
+        missing under one order stood in for one not known under another. The random comparison found both.
+
+        Left, with tasks: an installed package that holds one file at the importing file's path taken for a copy (39): 11 false causes in three of 14
         installed packages, only where the rule asks about that folder; asking that it hold most of the package's files is the
         fix to measure. And for `docs/python.md` (71): in a project folder with no `__init__`, `proj/celery.py` makes `import celery` not known,
         since a script there does import its neighbour.
