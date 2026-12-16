@@ -1,5 +1,6 @@
 import { nativeRuleFiles } from '@nielspeter/eess/internal'
 import { loadRuleFiles } from './load-rules.js'
+import { inRuleFile } from '../native-typescript.js'
 
 /**
  * Each rule file as a command that reports once finds it, handed to the kernel's end of the run
@@ -24,7 +25,7 @@ export async function handedRuleFiles(
     found.loaded(file)
     for (const builder of builders) {
       try {
-        found.receipt(builder.violations())
+        found.receipt(inRuleFile(file, () => builder.violations()))
       } catch (error: unknown) {
         found.threw(error)
       }

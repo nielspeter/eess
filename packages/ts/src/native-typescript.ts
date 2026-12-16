@@ -13,12 +13,13 @@
  * depend on it); else by the project's `typescript`; else by eess-ts's own.
  */
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { realpathSync } from 'node:fs'
 import type { ts as tsm } from 'ts-morph'
 import { isRecord } from '@nielspeter/eess/internal'
 import { member } from './native-read.js'
 
-type Ts = typeof tsm
+export type Ts = typeof tsm
 
 /** A `typescript` package as it was loaded: the module, whose it is, and where it was read from. */
 export interface LoadedTypescript {
@@ -154,7 +155,7 @@ export const WORKING_DIRECTORY = join(LOADED_IN, 'package.json')
  * the major and minor version of the TypeScript it carries (its `@ts-morph/common`'s manifest, read
  * without loading anything), and that TypeScript, loaded on demand and once per folder.
  */
-interface AdopterTsMorph {
+export interface AdopterTsMorph {
   readonly dir: string
   readonly carried: string | undefined
   typescript(): LoadedTypescript
@@ -228,10 +229,74 @@ export function tsMorphAnchorFor(tsconfig: string): string {
  * The adopter's ts-morph for the project of `anchor`, as every reader resolves it (bug 0734's one
  * resolver): the one the project resolves; the working directory's where it resolves none, as
  * {@link tsMorphAnchorFor} makes its ts-morph project with, so the views and a project the caller holds
- * answer in one numbering. A rule file whose own ts-morph differs from both is bug 0736.
+ * answer in one numbering. A rule file whose own ts-morph numbers a value otherwise is refused when
+ * the value crosses (`native-numberings.ts`, bug 0736).
  */
-function adopterFor(anchor: string): AdopterTsMorph | undefined {
+export function adopterFor(anchor: string): AdopterTsMorph | undefined {
   return adopterTsMorphAt(anchor) ?? adopterTsMorphAt(WORKING_DIRECTORY)
+}
+
+// ─── Whose constants the answers are compared with: the rule file's (bug 0736) ─────────────────────
+
+/**
+ * Where the rule file the command line loads or runs now is kept: on `globalThis`, so every copy of
+ * eess-ts in one realm reads it. A package manager that installs peers strictly makes two copies of
+ * eess-ts for two ts-morph versions, and the copy whose command line runs is then not the copy the
+ * rule file imports.
+ */
+const RULE_FILE = Symbol.for('@nielspeter/eess-ts/rule-file')
+
+/** The rule file the command line loads or runs now; `undefined` for a rule run any other way. */
+export function ruleFileNow(): string | undefined {
+  const file: unknown = Reflect.get(globalThis, RULE_FILE)
+  return typeof file === 'string' ? file : undefined
+}
+
+/**
+ * Say the command line loads or runs `file` from now on, until the function this returns is called:
+ * by its real path, which Node resolves what the file imports from.
+ */
+export function enterRuleFile(file: string): () => void {
+  const outer = ruleFileNow()
+  let real = resolve(file)
+  try {
+    real = realpathSync(real)
+  } catch (error) {
+    void error // deliberate: a file that is not there is refused by its import, which names it
+  }
+  Reflect.set(globalThis, RULE_FILE, real)
+  return () => {
+    Reflect.set(globalThis, RULE_FILE, outer)
+  }
+}
+
+/** `run`, which runs rules of `file`: {@link enterRuleFile} for as long as it runs. */
+export function inRuleFile<T>(file: string, run: () => T): T {
+  const leave = enterRuleFile(file)
+  try {
+    return run()
+  } finally {
+    leave()
+  }
+}
+
+/**
+ * The anchor of the ts-morph whose constants a rule compares eess-ts's numbers with, as far as
+ * eess-ts can see it: the rule file's, where the command line runs one; the working directory's for
+ * a rule run any other way, and for a rule file that resolves no ts-morph. It numbers what names no
+ * project (a matcher's kinds outside a rule), and is the first ts-morph to read a project the caller
+ * built by hand with, which is checked before it is read.
+ */
+export function readerAnchor(): string {
+  const file = ruleFileNow()
+  if (file !== read.file) read = { file, anchor: anchorOfReader(file) }
+  return read.anchor
+}
+const anchorOfReader = (file: string | undefined): string =>
+  file === undefined ? WORKING_DIRECTORY : tsMorphAnchorFor(file)
+let read: { file: string | undefined; anchor: string } = {
+  file: undefined,
+  anchor: WORKING_DIRECTORY,
 }
 
 /** The anchor (tsconfig) each ts-morph project eess-ts made was made from, by the ts-morph it resolves. */
@@ -245,8 +310,9 @@ export function madeByTsMorphAt(project: object, anchor: string): void {
 /**
  * The anchor of the ts-morph that made `v` (a ts-morph project, or a node or file of one): the
  * tsconfig eess-ts made its project from (`_project`, finding 4923), so its kinds and its program are
- * read with that ts-morph's TypeScript; the working directory for a project the caller built by hand,
- * whose ts-morph eess-ts cannot see (bug 0736).
+ * read with that ts-morph's TypeScript; {@link readerAnchor} for a project the caller built by hand,
+ * whose ts-morph eess-ts cannot see: what is read with it is checked against the project's own
+ * numbers first (bug 0736).
  */
 export function tsMorphAnchorOf(v: unknown): string {
   if (typeof v === 'object' && v !== null) {
@@ -256,9 +322,9 @@ export function tsMorphAnchorOf(v: unknown): string {
     const project: unknown =
       typeof getProject === 'function' ? Reflect.apply(getProject, v, []) : undefined
     if (typeof project === 'object' && project !== null)
-      return tsMorphProjectAnchors.get(project) ?? WORKING_DIRECTORY
+      return tsMorphProjectAnchors.get(project) ?? readerAnchor()
   }
-  return WORKING_DIRECTORY
+  return readerAnchor()
 }
 
 /** The folder of the `@ts-morph/common` the ts-morph in `dir` resolves; refused by name where it resolves none. */
@@ -311,14 +377,18 @@ export function tsMorphTypescript(anchor: string = WORKING_DIRECTORY): LoadedTyp
  */
 function numberingFor(anchor: string, producer: Ts): Ts | undefined {
   const theirs = adopterFor(anchor)
-  if (theirs === undefined) return undefined
+  return theirs === undefined ? undefined : carriedBy(theirs, producer)
+}
+
+/** The TypeScript `theirs` carries, for a value `producer` wrote: `producer` where it is of the same version. */
+export function carriedBy(theirs: AdopterTsMorph, producer: Ts): Ts {
   if (theirs.carried !== undefined && theirs.carried === member(producer, 'versionMajorMinor'))
     return producer
   return theirs.typescript().ts
 }
 
 /** An enum of a TypeScript module by its name, as a list of its names and numbers (no reverse entries). */
-function enumOf(ts: unknown, name: string): readonly (readonly [string, number])[] {
+export function enumOf(ts: unknown, name: string): readonly (readonly [string, number])[] {
   const e = member(ts, name)
   return isRecord(e)
     ? Object.entries(e).flatMap(([k, v]): (readonly [string, number])[] =>
@@ -394,11 +464,6 @@ export function kindsAt(anchor: string): Record<string, number | string | undefi
   return table
 }
 
-/** The kind numbers of reads anchored at the working directory (no project named): {@link kindsAt}'s. */
-export function viewKinds(): Record<string, number | string | undefined> {
-  return kindsAt(WORKING_DIRECTORY)
-}
-
 /**
  * The kind numbers of a caller's own ts-morph nodes (a project it built by hand, or one `_project`
  * made): those of the TypeScript its ts-morph carries, which numbered them.
@@ -448,7 +513,7 @@ export interface Producer {
 
 /** Whether `a` and `b` number every name of the enum `name` alike, kept per pair: no translation then. */
 const sameNumbers = new WeakMap<object, WeakMap<object, Map<string, boolean>>>()
-function numberedAlike(a: Ts, b: Ts, name: string): boolean {
+export function numberedAlike(a: Ts, b: Ts, name: string): boolean {
   let byB = sameNumbers.get(a)
   if (byB === undefined) sameNumbers.set(a, (byB = new WeakMap<object, Map<string, boolean>>()))
   let byName = byB.get(b)
@@ -485,16 +550,18 @@ function whose(way: Way, ts: Ts): string {
   return `TypeScript ${ts.version} (${ts === way.checker ? "the project's checker" : 'your ts-morph'})`
 }
 
+/** What compares a value of the enum `name` by name, whatever numbers it. */
+export function namedCheck(name: string): string {
+  if (name === 'TypeFlags' || name === 'ObjectFlags')
+    return "the type's named checks (`type.isUnion()`, `type.isString()`, `type.isClass()`, …)"
+  if (name === 'SymbolFlags') return "the symbol's named checks (`symbol.isAlias()`, …)"
+  return name === 'SyntaxKind' ? "a node's `getKindName()`" : 'a named check'
+}
+
 /** The remedy of a refused translation of the enum `name`. */
 function remedy(name: string, way: Way): string {
   const morph = way.from === way.checker ? way.to : way.from
-  const named =
-    name === 'TypeFlags' || name === 'ObjectFlags'
-      ? "the type's named checks (`type.isUnion()`, `type.isString()`, `type.isClass()`, …)"
-      : name === 'SymbolFlags'
-        ? "the symbol's named checks (`symbol.isAlias()`, …)"
-        : 'a named check'
-  return ` Fix: compare by name with ${named}, which never depend on numbering; or install a ts-morph whose TypeScript numbers ${name} as TypeScript ${way.checker.version} does (yours carries ${morph.version}).`
+  return ` Fix: compare by name with ${namedCheck(name)}, which never depend on numbering; or install a ts-morph whose TypeScript numbers ${name} as TypeScript ${way.checker.version} does (yours carries ${morph.version}).`
 }
 
 /**
@@ -560,7 +627,7 @@ function flagsBetween(way: Way, name: string, value: number, refuse: Refuse): nu
  * one that cannot be read is refused by name, so a caught failure is still counted (ADR-021's
  * refusals), never a silent answer.
  */
-function numberingOf(p: Producer, refuse: Refuse): Ts | undefined {
+export function numberingOf(p: Producer, refuse: Refuse): Ts | undefined {
   try {
     return numberingFor(p.anchor, p.ts)
   } catch (error) {
@@ -591,7 +658,7 @@ export function flagsIn(p: Producer, name: string, value: number, refuse: Refuse
 }
 
 /** The compiler options whose values TypeScript numbers (`target`, `module`, …), by its option table. */
-function enumOptions(ts: Ts): Map<string, Map<string, number>> {
+export function enumOptions(ts: Ts): Map<string, Map<string, number>> {
   const out = new Map<string, Map<string, number>>()
   const declarations = member(ts, 'optionDeclarations')
   if (!Array.isArray(declarations)) return out

@@ -609,6 +609,55 @@ describe("the view's numbers are the adopter ts-morph's (bug 0734)", () => {
   })
 })
 
+describe("a value the rule file's ts-morph numbers otherwise is refused (bug 0736)", () => {
+  /** `packages/x` numbered as 6.0.2 does, checked by its rule file copied to the root, whose ts-morph numbers as `tables`. */
+  const atRoot = (tables: Record<string, Table>, source: string, rules?: string): string => {
+    const dir = project('6.0.2', OTHERWISE, {
+      at: 'packages/x',
+      root: { version: '6.1.0', tables: { ...OTHERWISE, ...tables } },
+      source,
+      ...(rules === undefined ? {} : { rules }),
+    })
+    fs.copyFileSync(path.join(dir, 'packages/x/arch.rules.ts'), path.join(dir, 'root.rules.ts'))
+    return dir
+  }
+  const GENERIC = 'export class B<T> {\n  t!: T\n}\n'
+
+  it('an alias the two split, whichever of them split it, and no other value', () => {
+    const Own = TS6_TYPE_FLAGS['TypeParameter'] ?? 0
+    for (const tables of [
+      // The reader's names one of the bit's two names elsewhere.
+      { TypeFlags: { ...TS6_TYPE_FLAGS, IncludesMissingType: 1 } },
+      // The reader's names the bit with a name the answer's keeps for another.
+      { TypeFlags: { ...TS6_TYPE_FLAGS, Never: Own } },
+    ]) {
+      const r = checked(atRoot(tables, GENERIC), 'root.rules.ts')
+      expect(r.status).not.toBe(0)
+      expect(r.said).toMatch(/holds the bit 524288, which is TypeFlags\.TypeParameter\//)
+      // The stand-ins agree on every bit this file's types hold.
+      expect(checked(atRoot(tables, SOURCE), 'root.rules.ts').messages).toEqual(RIGHT)
+    }
+  })
+
+  it("a comment's kind", () => {
+    const rules = `import { project, classes, defineCondition, createViolation } from '@nielspeter/eess-ts'
+const p = project(PROJECT)
+const comment = defineCondition('reads a comment', (cs, ctx) =>
+  cs.map((c) => createViolation(c, 'comment=' + String(c.getLeadingCommentRanges()[0]?.getKind()), ctx)),
+)
+export default [classes(p).should().satisfy(comment).rule({ id: 'demo/comment' })]
+`
+    const kinds = own('SyntaxKind')
+    const shifted = Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, v + 1000]))
+    const source = '// one\nexport class A {}\n'
+    const alike = checked(atRoot({}, source, rules), 'root.rules.ts')
+    expect(alike.messages).toEqual([`comment=${String(kinds['SingleLineCommentTrivia'])}`])
+    const apart = checked(atRoot({ SyntaxKind: shifted }, source, rules), 'root.rules.ts')
+    expect(apart.status).not.toBe(0)
+    expect(apart.said).toMatch(/SyntaxKind\.SingleLineCommentTrivia as eess-ts numbers it/)
+  })
+})
+
 describe('a numbering that cannot be read is refused, never answered (bug 0734)', () => {
   it('a ts-morph whose TypeScript cannot be loaded refuses each numbered answer through the caller', () => {
     // A version no TypeScript the producer can be (27's 5.9, 28's 6.0) carries, so its TypeScript is loaded.

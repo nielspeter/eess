@@ -41,6 +41,7 @@ import {
   type LoadedTypescript,
   tsMorphAnchorOf,
 } from './native-typescript.js'
+import { flagsCross, optionsCross, programApart, readWith } from './native-numberings.js'
 import {
   EessViewError,
   registerCheckers,
@@ -93,7 +94,7 @@ class CheckerProgram {
   readonly typescript: LoadedTypescript
   /**
    * Where the adopter's ts-morph is resolved from for this checker's numbers (bug 0734): the rule's
-   * tsconfig (a workspace's first); the working directory for a project built by hand.
+   * tsconfig (a workspace's first); `readerAnchor`'s for a project built by hand.
    */
   readonly anchor: string
 
@@ -316,10 +317,13 @@ export class Checker extends CheckerProgram {
       throw new EessViewError(
         `the project built by hand that ${name} names has no TypeScript program`,
       )
+    const typescript = readable(() => tsMorphTypescript(tsMorphAnchorOf(project)))
+    const apart = programApart(program, typescript.ts, readWith(project))
+    if (apart !== undefined) throw new EessViewError(`a type read of ${name}: ${apart}`)
     return Checker.over(
       new Checker(
         {
-          typescript: readable(() => tsMorphTypescript(tsMorphAnchorOf(project))),
+          typescript,
           anchor: tsMorphAnchorOf(project),
         },
         name,
@@ -414,20 +418,24 @@ function refusingFor(method: string): Refuse {
 
 /**
  * A flags value `c` answers (`TypeFlags`, `ObjectFlags`, `SymbolFlags`) in the numbering of the
- * adopter's ts-morph, as 1.0.2 answered it (bug 0734); refused by name where it has no counterpart.
+ * adopter's ts-morph, as 1.0.2 answered it (bug 0734); refused by name where it has no counterpart,
+ * or where the rule's file would compare it with another numbering (bug 0736).
  */
 function numberedOut(c: Producer, name: string, value: number, method: string): number {
-  return flagsOut(c, name, value, refusingFor(method))
+  const refuse = refusingFor(method)
+  return flagsCross(c, name, flagsOut(c, name, value, refuse), refuse)
 }
 
-/** A flags value the adopter passes, from its ts-morph's numbering into `c`'s. */
+/** A flags value the adopter passes, from its ts-morph's numbering into `c`'s; refused as {@link numberedOut} refuses. */
 function numberedIn(c: Producer, name: string, value: number, method: string): number {
-  return flagsIn(c, name, value, refusingFor(method))
+  const refuse = refusingFor(method)
+  return flagsIn(c, name, flagsCross(c, name, value, refuse), refuse)
 }
 
 /** A checker's program's options in the numbering of the adopter's ts-morph (bug 0734). */
 function optionsAnswered(c: Producer, options: tsm.CompilerOptions): tsm.CompilerOptions {
-  return optionsOut(c, options, refusingFor('getCompilerOptions'))
+  const refuse = refusingFor('getCompilerOptions')
+  return optionsCross(c, optionsOut(c, { ...options }, refuse), refuse)
 }
 
 /**
@@ -795,12 +803,9 @@ export function compilerOptionsAnswered(tsconfigs: readonly string[]): tsm.Compi
   const [primary] = sortedOf(tsconfigs)
   const options = compilerOptionsOf(tsconfigs)
   if (primary === undefined) return options
-  return optionsOut(
+  return optionsAnswered(
     { ts: readable(() => typescriptFor(primary)).ts, anchor: primary },
     options,
-    (why) => {
-      throw new EessViewError(`getCompilerOptions(): ${why}`)
-    },
   )
 }
 

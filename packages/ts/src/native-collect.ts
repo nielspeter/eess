@@ -58,7 +58,7 @@ import {
 import {
   EessViewError,
   Views,
-  kindNameOf,
+  matcherNames,
   refusals,
   viewFunction,
   heldProjectOf,
@@ -69,6 +69,7 @@ import {
   holdProject,
   filesOf,
   projectDataOf,
+  whileAnswering,
   type NodeView,
 } from './native-view.js'
 import { ViewWanted } from './native-checker.js'
@@ -80,6 +81,7 @@ import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import type { ts } from 'ts-morph'
 import { tsMorphAnchorOf, tsMorphKinds } from './native-typescript.js'
+import { callerKinds } from './native-numberings.js'
 import { typeReads } from './native-types.js'
 import { thrownOf, wellFormed } from './native-call.js'
 import {
@@ -350,7 +352,7 @@ function planContext(steps: readonly NativeStep[], hosts: object[]): NativePlanC
       // A file a crossLayer condition is handed its layers with (`haveMatchingCounterpart(layers)`),
       // which the engine reads from the rule's own layers: named by its path.
       if (isSourceFile(v)) return { file: v.getFilePath() }
-      const kinds = matcherKinds(v)
+      const kinds = matcherKinds(v, steps)
       if (kinds !== undefined) {
         hosts.push(v)
         return {
@@ -361,16 +363,11 @@ function planContext(steps: readonly NativeStep[], hosts: object[]): NativePlanC
         }
       }
       if (typeof member(v, 'getSourceFiles') !== 'function') return undefined
-      const own = nativeRecipes.get(v)
-      if (own !== undefined && projectCall(own) && !heldByCaller(v)) return undefined
-      if (own === undefined) {
-        // A stand-in the adopter wrote whose `_project` makes a `project()` call: that call.
-        const made = nativeProbe(() => member(v, '_project'))
-        const project = made.length === 1 ? made[0] : undefined
-        const steps = project === undefined ? undefined : nativeRecipes.get(project)
-        if (steps !== undefined)
-          return { chain: nativeChainToPlan(steps, { opaque: [], unrecorded: [] }) }
-      }
+      const call = projectCallOf(v)
+      if (call !== undefined)
+        return nativeRecipes.get(v) === undefined
+          ? { chain: nativeChainToPlan(call, { opaque: [], unrecorded: [] }) }
+          : undefined
       // A project the caller built by hand: its files' texts and its options (item 2 of this round).
       return heldPlan(v)
     },
@@ -393,6 +390,19 @@ function projectCall(steps: readonly NativeStep[]): boolean {
     first.from === FROM &&
     (first.name === 'project' || first.name === 'workspace')
   )
+}
+
+/**
+ * The `project(…)` or `workspace([…])` call the project `v` stands for: its own, unless the caller
+ * took its ts-morph project in hand, or the one a stand-in the adopter wrote makes as its `_project`;
+ * `undefined` for a project the caller built by hand.
+ */
+function projectCallOf(v: object): readonly NativeStep[] | undefined {
+  const own = nativeRecipes.get(v)
+  if (own !== undefined) return projectCall(own) && !heldByCaller(v) ? own : undefined
+  const made = nativeProbe(() => member(v, '_project'))
+  const project = made.length === 1 ? made[0] : undefined
+  return project === undefined ? undefined : nativeRecipes.get(project)
 }
 
 /** The number each project built by hand is named by, in its plan and in the engine's calls back. */
@@ -869,14 +879,15 @@ function nodesOfKind(sf: object, name: string): KindWalk | undefined {
  */
 function compilerNodesOfKind(sf: object, name: string, by: 'start' | 'pos'): KindWalk | undefined {
   const root: unknown = member(sf, 'compilerNode')
-  const kinds = tsMorphKinds(tsMorphAnchorOf(sf))
+  const kinds = callerKinds(sf)
+  if (kinds === undefined) return nodesBySpan(descendantsNamedIn(sf, name), by)
   const kind = kinds[name]
   if (typeof kind !== 'number') return undefined
   if (
     !isCompilerSourceFile(root, kinds) ||
     typeof member(sf, '_getNodeFromCompilerNode') !== 'function'
   )
-    return descendantsOfKind(sf, kind, by)
+    return nodesBySpan(list(callMethod(sf, 'getDescendantsOfKind', kind)), by)
   const spans = new Map<string, ts.Node>()
   const docs = !IN_NO_JSDOC.has(name)
   const visit = (k: ts.Node): void => {
@@ -928,10 +939,15 @@ const IN_NO_JSDOC: ReadonlySet<string> = new Set([
   'JsxSelfClosingElement',
 ])
 
-/** {@link compilerNodesOfKind} of a source file that is no ts-morph one: by its own `getDescendantsOfKind`. */
-function descendantsOfKind(sf: object, kind: number, by: 'start' | 'pos'): KindWalk {
+/** The nodes of `sf` whose kind is named `name`, in a file a ts-morph eess-ts cannot see numbered (bug 0736). */
+function descendantsNamedIn(sf: object, name: string): unknown[] {
+  return list(callMethod(sf, 'getDescendants')).filter((n) => callMethod(n, 'getKindName') === name)
+}
+
+/** {@link compilerNodesOfKind} of `nodes`, the file's own answer for the kind: each by its span. */
+function nodesBySpan(nodes: readonly unknown[], by: 'start' | 'pos'): KindWalk {
   const spans = new Map<string, object>()
-  for (const n of list(callMethod(sf, 'getDescendantsOfKind', kind))) {
+  for (const n of nodes) {
     if (typeof n !== 'object' || n === null) continue
     const at = `${String(callMethod(n, by === 'start' ? 'getStart' : 'getPos'))}:${String(callMethod(n, 'getEnd'))}`
     if (!spans.has(at)) spans.set(at, n)
@@ -1514,9 +1530,10 @@ export function replay(
 /**
  * A matcher the adopter wrote (`ExpressionMatcher`: `matches`, not made by eess-ts's recorded
  * factories), by the names of its `syntaxKinds`; `undefined` for anything else. A trivia matcher
- * (`matchedTriviaPositions`) is sent marked `trivia`, and the engine asks it for its positions.
+ * (`matchedTriviaPositions`) is sent marked `trivia`, and the engine asks it for its positions. Its
+ * kinds are read by the numbers the views of the project `rule` is over answer (bug 0736).
  */
-function matcherKinds(v: object): string[] | undefined {
+function matcherKinds(v: object, rule: readonly NativeStep[]): string[] | undefined {
   if (typeof member(v, 'matches') !== 'function') return undefined
   const steps = nativeRecipes.get(v)
   // eess-ts's own matcher is the engine's to read: its kinds are not asked here (finding 6150: the
@@ -1527,9 +1544,19 @@ function matcherKinds(v: object): string[] | undefined {
   const syntaxKinds = member(v, 'syntaxKinds')
   // A matcher without kinds is sent with none, and the engine declines it by that.
   if (!Array.isArray(syntaxKinds)) return []
-  return syntaxKinds.map((k: unknown) =>
-    typeof k === 'number' ? (kindNameOf(k) ?? String(k)) : String(k),
-  )
+  const over = rule[0]?.args[0]
+  if (typeof over !== 'object' || over === null) return matcherNames(syntaxKinds, undefined)
+  const call = projectCallOf(over)
+  if (call === undefined) {
+    if (typeof member(over, '_project') !== 'object') return matcherNames(syntaxKinds, undefined)
+    const { held } = heldPlan(over)
+    return withHeld(handsOf([rec(held)]), () =>
+      matcherNames(syntaxKinds, { held: num(member(held, 'id')) ?? 0 }),
+    )
+  }
+  const named = call[0]?.args[0]
+  const tsconfigs = (Array.isArray(named) ? strs(named) : strs([named])).map((t) => resolve(t))
+  return matcherNames(syntaxKinds, { tsconfigs })
 }
 
 /** A node the engine names by its span (`getStart()`, `getEnd()`) and the kinds it can be (none: any but a syntax list). */
@@ -2445,7 +2472,7 @@ function answerHost(
   owning = own
   let answered: Record<string, unknown>
   try {
-    answered = answerCall(call, hosts, views)
+    answered = whileAnswering(views.project, () => answerCall(call, hosts, views))
   } finally {
     views.calling = false
     owning = outer

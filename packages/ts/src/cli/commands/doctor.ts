@@ -2,6 +2,7 @@ import type { DiagnosableRule } from '../../core/diagnose.js'
 import { diagnose } from '../../core/diagnose.js'
 import { isArchRuleError } from '@nielspeter/eess'
 import { loadRuleFiles } from '../load-rules.js'
+import { inRuleFile } from '../../native-typescript.js'
 import { nativeCommandEnded } from '@nielspeter/eess/internal'
 import { orphanExclusions } from '../../core/orphan-exclusions.js'
 
@@ -49,7 +50,8 @@ export async function runDoctor(args: DoctorArgs): Promise<number> {
       // One at a time: a rule file may export more rules than a call takes arguments (bug 0667).
       for (const rule of loaded) rules.push(rule)
       count = loaded.length
-      files.push({ file, rules: count, findings: diagnose(loaded) })
+      const findings = inRuleFile(file, () => diagnose(loaded))
+      files.push({ file, rules: count, findings })
     } catch (error: unknown) {
       const atImport = isArchRuleError(error)
       const message = error instanceof Error ? error.message : String(error)

@@ -1,6 +1,7 @@
 import { ArchConfigError } from '@nielspeter/eess'
 import path from 'node:path'
 import { importRuleModule } from './import-rule-module.js'
+import { enterRuleFile } from '../native-typescript.js'
 import { isNullaryCallable } from '@nielspeter/eess/internal'
 import type { RuleBuilderLike } from '@nielspeter/eess'
 
@@ -28,10 +29,15 @@ export async function loadRuleFiles(
 
   for (const file of files) {
     const resolved = path.resolve(file)
-    const mod: unknown = await importRuleModule(resolved, options?.fresh === true)
-
-    const exported = extractDefault(mod)
-    const items = resolveExported(exported, file)
+    // What the file runs while it loads (a bare `.check()`, a factory) is its own (bug 0736).
+    const leave = enterRuleFile(resolved)
+    let items: unknown[]
+    try {
+      const mod: unknown = await importRuleModule(resolved, options?.fresh === true)
+      items = resolveExported(extractDefault(mod), file)
+    } finally {
+      leave()
+    }
     // A non-builder value in the default-export array is a LOUD ERROR, never a
     // silent skip (plan 0061 Phase 0). A silently-dropped rule is a
     // green-but-empty gate, which is the defect this tool exists to forbid — a
