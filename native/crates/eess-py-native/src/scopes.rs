@@ -224,6 +224,12 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Sco
             .chain(&walk.global_assigned)
             .map(|(name, given)| (name.clone(), given.clone()))
             .collect(),
+        module_imports: module
+            .imports
+            .iter()
+            .chain(&walk.global_imports)
+            .flat_map(|(name, imports)| imports.iter().map(|(_, at)| (name.clone(), *at)))
+            .collect(),
         ..Bindings::default()
     };
     let resolver = Resolver {

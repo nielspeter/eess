@@ -227,6 +227,12 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
     return out
 
 
+def wanted_by(plans: list) -> tuple:
+    """The dotted names that the steps of some rules ask for."""
+    steps = [step for plan in plans for step in plan["chain"] if step["name"] in ("haveDecorator", "notCall", "notRead")]
+    return tuple(sorted({name for step in steps for name in step["args"]}))
+
+
 def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int:
     wide.check_pins(cache)
     unknown = sorted(set(only) - set(RULES))
@@ -249,9 +255,10 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 took = time.time() - started
                 rule, refused = rules.read_rule(plan)
                 resolved = None
-                # The names its steps ask for, of which Python says whether each is there; and whether every read is asked of.
-                wanted = tuple(sorted({name for step, args in (rule or {"steps": []})["steps"] if step in ("haveDecorator", "notCall", "notRead") for name in args}))
-                every_read = bool(rule) and any(step in ("notCall", "notRead") for step, _ in rule["steps"])
+                # The names its steps ask for, of which Python says whether each is there; and whether every read is asked of,
+                # which takes longest, so it is asked once for all such rules of a project.
+                every_read = plan["chain"][0]["name"] in ("calls", "references")
+                wanted = wanted_by([each for each in RULES[project].values() if each["chain"][0]["name"] in ("calls", "references")] if every_read else [plan])
                 if rule and (rules.targets_of(rule) or wanted or any(name == "beFreeOfCycles" for name, _ in rule["steps"])):
                     facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
                     # What importlib finds turns on the names a rule gives, not on its files: asked once for each.

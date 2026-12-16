@@ -2865,6 +2865,532 @@
    }
   },
   {
+   "name": "a name that a function imports for its module",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "later_use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`global getenv` makes the import the module's",
+    "because": [
+     {
+      "file": "open/later_use.py",
+      "line": 3,
+      "says": [
+       "`getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that a class and a function import for themselves",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "theirs_use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the module's own `getenv` is the one it defines",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a call of what is in a name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "inside_it.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`os.environ.get()` calls what is in `os.environ`, and not it",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a star import past the top-level package",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_past.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nobody can say from where",
+    "because": [
+     {
+      "file": "open/star_past.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "a `*` import may bind `getenv`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function's own name, and the module's",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "mine.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "mine.fetch"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "in the function the name is its own",
+    "because": [
+     {
+      "file": "open/mine.py",
+      "line": 9,
+      "says": [
+       "`fetch()` calls `mine.fetch`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name assigned what another is in the same breath",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "chained.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`(second := os.getenv)` gives both",
+    "because": [
+     {
+      "file": "open/chained.py",
+      "line": 4,
+      "says": [
+       "`first()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "open/chained.py",
+      "line": 5,
+      "says": [
+       "`second()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that may be another for two reasons",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "reasons.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "of two reasons, the first by its words",
+    "because": [
+     {
+      "file": "open/reasons.py",
+      "line": 11,
+      "says": [
+       "what `outer()` calls is not known",
+       "`inner` is assigned `os.getenv` and `print`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is one for certain, and may be the same",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "surely.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the import says it, and the assignment says no other",
+    "because": [
+     {
+      "file": "open/surely.py",
+      "line": 6,
+      "says": [
+       "`pick()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name of a module that takes two of the name",
    "plan": {
     "chain": [

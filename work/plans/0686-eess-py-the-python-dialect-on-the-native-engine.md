@@ -1674,10 +1674,10 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **What runs the oracle.** The set `calls` is a project Python runs: `sys.monitoring` says what each call calls and the bytecode what each read
         reads, by identity, and the recorder's evaluator must say the same, with a list of what is missed. `record/py/random_names.py` makes
         projects that run, of every way a module gives a name another name, and asks the same of them. It found five silent greens that the hand-written cases
-        had not, and reading for their like two more: a name re-exported by a module that binds it twice; a name a `*` import gives beside an import or an assignment, read here and taken by
+        had not; reading the code for their like found two more, and a sabotage row that survived an eighth: a name re-exported by a module that binds it twice; a name a `*` import gives beside an import or an assignment, read here and taken by
         another module; a name that a `:=` in a comprehension binds; a name followed once though more was taken of it the second time; one past the first 64 names.
         And a name imported past the top-level package by the module it is taken of; and, under too many orders of the roots, a name
-        called by another name than the one asked for.
+        called by another name than the one asked for; and a name that a function imports for its module, under `global`.
         **Decided.** An alias (`get = os.getenv`) is followed, as eess-ts's is, through pairs, `:=`, `global` and `nonlocal`; an opaque local is
         read as it is written. **Re-exports are followed** through the modules of the project, over this task's row, which had them
         as a limit: [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md)'s point 7 asks what a name names, and `from app.compat import getenv` passed silently. `notRead` matches what is taken of the
@@ -1693,7 +1693,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **Limits**, for `docs/python.md` (task 71): an object's attribute (`self.get`), a parameter and its default, what a list or a dict
         holds, `getattr`, a third-party package's re-exports, and a name of more than five parts reached by assigning a name from itself.
         **Recorded answers that changed** in tasks 38 and 39. `py-facts`: 51 inputs, every value as before, with the fields `text`, `eager`,
-        `lazy_modules`, `aliases` and `opaque` added; three inputs new. `hints`, `declined` and `encodings`: none. `breaks`: `dynamic`, a cause to a
+        `lazy_modules`, `aliases`, `imported` and `opaque` added; three inputs new. `hints`, `declined` and `encodings`: none. `breaks`: `dynamic`, a cause to a
         violation (a literal `import_module`); `a call through an alias`, judged now; `a decorator a star import may bind`, a cause to a violation (the module the `*` takes is
         read and binds no `staticmethod`). `imports`: the four rules that met a literal `import_module`, each cause to
         what the import is, and a computed one's causes in the new file `computed.py`; one rule new. `filters`: two `*`-import decorators, a cause to a violation, and

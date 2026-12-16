@@ -1631,10 +1631,11 @@ class Project:
         if facts is None:
             return nothing(), set()
         module, package, (first, *rest) = over["module"], over["package"], parts[over["module"].count(".") + 1:]
-        rows = [row for row in facts["imports"] if not row["function"]]
+        rows = stars_of(facts)
         given, followed = [], set()
-        for row in rows:
-            if row["name"] != "*" and (row["asname"] or row["name"] or row["module"].partition(".")[0]) == first:
+        for each in facts["imported"]:
+            if each["name"] == first:
+                row = facts["imports"][each["import"]]
                 absolute = absolute_module(row, module, package)
                 given += [{**nothing(), "names": {named_by(row, absolute)}} if absolute else
                           {**nothing(), "unnamed": [[row["name"]]], "open": f"`{module}` imports `{first}` past the top-level package"}]

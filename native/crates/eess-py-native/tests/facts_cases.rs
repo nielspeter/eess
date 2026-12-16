@@ -33,7 +33,7 @@ const FACTS: Kind = Kind {
 const SETS: [&str; 1] = ["facts"];
 
 /// The lists, as CPython's recorder names them.
-const LISTS: [&str; 10] = [
+const LISTS: [&str; 12] = [
     "imports",
     "defs",
     "type_aliases",
@@ -43,6 +43,8 @@ const LISTS: [&str; 10] = [
     "handlers",
     "all",
     "lazy_modules",
+    "aliases",
+    "imported",
     "comments",
 ];
 

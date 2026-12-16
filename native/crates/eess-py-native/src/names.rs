@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use crate::bindings::{Binds, bound_by};
+use crate::bindings::Binds;
 use crate::facts::{Call, Facts, Import, ImportKind, Reference, Resolution};
 use crate::imports::import_of;
 use crate::modules::{Modules, Named, Thing, Written, not_read};
@@ -581,11 +581,9 @@ fn taken_from(name: &str, order: Order, modules: &Modules<'_>) -> (Held, BTreeSe
             },
         }
     };
-    let runs = |import: &&Import| !import.context.function;
-    let imports = facts.imports.iter().filter(runs);
-    let mut given: Vec<Held> = imports
-        .clone()
-        .filter(|import| bound_by(import) == Some(first))
+    let of_the_name = facts.imported.iter().filter(|given| given.name == *first);
+    let mut given: Vec<Held> = of_the_name
+        .filter_map(|given| facts.imports.get(given.import))
         .map(imported)
         .collect();
     for alias in facts.aliases.iter().filter(|alias| alias.name == *first) {
@@ -605,7 +603,7 @@ fn taken_from(name: &str, order: Order, modules: &Modules<'_>) -> (Held, BTreeSe
         followed.extend(all.filter(is_own).map(|name| longer(name, rest)));
         given.push(held);
     }
-    for star in imports.filter(|import| import.name.as_deref() == Some("*")) {
+    for star in stars_of(&facts) {
         let resolution = modules.resolve_in_it((module, package), star, order);
         if let (Some(from), Found::File { path: at, .. }) = (resolution.module, resolution.found) {
             let written = Written {

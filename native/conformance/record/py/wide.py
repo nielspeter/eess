@@ -76,7 +76,7 @@ KNOWN = {
 }
 
 LISTS = ["imports", "defs", "type_aliases", "variables", "calls", "references", "handlers", "all",
-         "lazy_modules", "comments"]
+         "lazy_modules", "aliases", "imported", "comments"]
 
 
 def oracle() -> str:

@@ -178,6 +178,9 @@ pub(crate) struct Bindings {
     pub calls: BTreeMap<TextSize, String>,
     /// What assignments give each name of the module, in its own code or in a function that declares the name global.
     pub of_the_module: Vec<(String, BTreeSet<Assigned>)>,
+    /// Each import that binds a name of the module, in its own code or in a function or a class that declares the name
+    /// global, with where the name is written.
+    pub module_imports: Vec<(String, TextSize)>,
 }
 
 impl Bindings {

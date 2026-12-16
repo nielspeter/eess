@@ -3,7 +3,7 @@
 //! its first part past its module; what is in that, no module's source says.
 use std::path::Path;
 
-use crate::bindings::{OF_EVERY_MODULE, bound_by, is_set_elsewhere, is_symbol};
+use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
 use crate::facts::{Facts, Reference};
 use crate::imports::Fault;
 use crate::modules::Modules;
@@ -141,10 +141,7 @@ fn holds(
     let facts = modules.any_facts_at(&path)?;
     let binds_itself = is_symbol(&facts, first)
         || is_set_elsewhere(&facts, first)
-        || facts
-            .imports
-            .iter()
-            .any(|import| bound_by(import) == Some(first));
+        || facts.imported.iter().any(|given| given.name == first);
     if binds_itself {
         return Some(true);
     }

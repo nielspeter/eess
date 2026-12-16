@@ -303,6 +303,15 @@ pub struct Alias {
     pub reference: usize,
 }
 
+/// A name of a module that an import gives it: one in its own code, not in a class's, or in a function or a class that
+/// declares the name global.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct ImportedName {
+    pub name: String,
+    /// The import that gives it, by its index in the module's imports.
+    pub import: usize,
+}
+
 /// The comments a rule reads.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -335,6 +344,8 @@ pub struct Facts {
     pub lazy_modules: Vec<AllChange>,
     /// The module's own names that an assignment gives another name's value (`getenv = os.getenv`).
     pub aliases: Vec<Alias>,
+    /// The module's own names that an import gives it.
+    pub imported: Vec<ImportedName>,
     pub comments: Vec<Comment>,
     /// The module's scope, and the scopes in it (task 17).
     pub scopes: crate::scopes::Scope,
@@ -353,6 +364,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             imports: Vec::new(),
             defs: Vec::new(),
             type_aliases: Vec::new(),
+            imported: Vec::new(),
             variables: Vec::new(),
             calls: Vec::new(),
             references: Vec::new(),
@@ -407,6 +419,15 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
     aliases.sort_by(|a, b| (&a.name, a.reference).cmp(&(&b.name, b.reference)));
     collector.facts.aliases = aliases;
     let index = &collector.import_index;
+    let imported = collector.bindings.module_imports.iter();
+    let mut imported: Vec<ImportedName> = imported
+        .filter_map(|(name, at)| {
+            let (name, import) = (name.clone(), *index.get(at)?);
+            Some(ImportedName { name, import })
+        })
+        .collect();
+    imported.sort();
+    collector.facts.imported = imported;
     let resolutions = collector
         .facts
         .calls

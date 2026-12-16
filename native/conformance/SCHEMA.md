@@ -1034,7 +1034,8 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   one, what assignments give the name it reads (task 39): `aliases`, the indices in `references` of the names
   assigned to it (`get = os.getenv`, a pair taken apart, a `:=`), and `opaque: true` where what no name says is (a
   call's answer, an item, a `for`'s, a `with`'s). `aliases` beside `references` lists the same of the module's own
-  names, `{ "name", "reference" }`, which another module may import;
+  names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
+  `{ "name", "import" }`: in its own code, not a class's, or under `global`;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as a dotted name's
   parts, or null), `body`, `raises`, `calls`, each `except` clause in source order;
 - `all`: `line`, `op`, `names`, each change of `__all__`; `lazy_modules`, the same of `__lazy_modules__`, whose

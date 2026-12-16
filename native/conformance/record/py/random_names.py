@@ -26,7 +26,7 @@ class Module:
         for _ in range(rnd.choice((2, 3, 4))):
             self.take()
         for _ in range(rnd.choice((2, 4, 6))):
-            rnd.choice((self.assign, self.assign, self.assign, self.pair, self.walrus, self.by_function, self.in_a_class, self.take))()
+            rnd.choice((self.assign, self.assign, self.assign, self.pair, self.walrus, self.by_function, self.import_by_function, self.import_in_a_class, self.in_a_class, self.take))()
         self.run()
 
     def fresh(self) -> str:
@@ -119,6 +119,17 @@ class Module:
             name, maker = self.fresh(), f"make{self.count}_{len(self.lines)}"
             self.lines.append(f"def {maker}() -> None:\n    global {name}\n    {name} = {value}\n\n\n{maker}()")
             self.hold(name, "call")
+
+    def import_by_function(self) -> None:
+        """An import that a function makes for its module, by `global`."""
+        name, maker, taken = self.fresh(), f"load{len(self.lines)}", self.rnd.choice(("getenv", "environ"))
+        self.lines.append(f"def {maker}() -> None:\n    global {name}\n    from os import {taken} as {name}\n\n\n{maker}()")
+        self.hold(name, "call" if taken == "getenv" else "environ")
+
+    def import_in_a_class(self) -> None:
+        """An import that is the class's own, of a name the module may have too."""
+        own = self.rnd.choice(sorted(self.held))
+        self.lines.append(f"class Took{len(self.lines)}:\n    from os import environ as {own}\n    value = {own}['A']")
 
     def in_a_class(self) -> None:
         value = self.written("call")

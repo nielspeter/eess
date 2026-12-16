@@ -1235,11 +1235,15 @@ names = {name for name, _ in ASSIGNED[id(tree)][0]} | {name for scope in scope_b
 MODULE_ALIASES = [{"name": name, "reference": at} for name in sorted(names)
                   for at in sorted({PLACES[value.lineno, value.col_offset] for value in
                                     assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global) if value is not OTHER})]
+IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for name in (each["asname"] or (each["name"] or each["module"].partition(".")[0])
+                                                                                      for each in facts.imports) if name != "*"}
+                   for at in {facts.alias_index[id(alias)] for _, alias in import_origins(tree.body, name, None, global_too=True) + global_import_origins(name)}),
+                  key=lambda given: (given["name"], given["import"]))
 answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "handlers": facts.handlers, "all": facts.all,
-    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "scopes": SCOPES,
+    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "scopes": SCOPES,
     "comments": comments,
 }
 if REMOVED:

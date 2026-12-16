@@ -90,3 +90,13 @@ class Fields:
     __private = os.getenv
     private = __private("A")
     names = [read for _ in "a"]
+
+
+def annotated():
+    bare: object
+    bare = os.getenv
+    chained = (inner := os.getenv)
+    return bare("A"), chained("A"), inner("A")
+
+
+annotated()
