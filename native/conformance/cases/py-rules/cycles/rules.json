@@ -4899,7 +4899,12 @@
     "red": false,
     "kind": "none",
     "note": "what a venv holds is none of the project's, however deep",
-    "leftOut": []
+    "leftOut": [
+     {
+      "path": "box",
+      "files": 2
+     }
+    ]
    }
   },
   {
