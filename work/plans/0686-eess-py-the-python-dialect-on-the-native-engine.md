@@ -1693,6 +1693,9 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         pydantic, Django, attrs, fastapi and langchain-core (37,355 calls and 113,459 reads in Django alone); grep found no real one the engine misses. The wide run judges
         these rules too, on 3.12 and 3.15. Of the installed packages taken as projects, 98 causes fewer: 70 of a module built beside its source, which is
         that module now, and 91 of a literal `import_module`, less 62 of those that name what is not installed, and one `resolve_name` more.
+        **Run at random**, 1,600 projects of each kind: 111,636 calls and reads as Python ran them, none otherwise; and of 9,600 rules of imports and cycles one
+        differs, in the reason of a dead target ([bug 0744](../bugs/0744-eess-py-says-a-dead-target-by-one-order-of-the-roots.md), from task 36, not fixed here). The first such run found a false cause of
+        a cycle, where a module hides a folder of its name, and a cause said of a compiled file and not of its source; each has its case.
         **Limits**, for `docs/python.md` (task 71): an object's attribute (`self.get`), a parameter and its default, what a list or a dict
         holds, `getattr`, a third-party package's re-exports, and a name of more than five parts reached by assigning a name from itself.
         **Recorded answers that changed** in tasks 38 and 39. `py-facts`: 51 inputs, every value as before, with the fields `text`, `eager`,

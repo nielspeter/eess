@@ -1,6 +1,6 @@
 {
  "3.12": {
-  "facts": 1436506,
+  "facts": 1493389,
   "files": 10405,
   "kinds": {
    "CPython refuses, eess-py reads": 295,
@@ -14,7 +14,7 @@
   }
  },
  "3.15": {
-  "facts": 1441711,
+  "facts": 1498714,
   "files": 10405,
   "kinds": {
    "CPython refuses, eess-py reads": 209,
@@ -27,8 +27,35 @@
    "type: ignore comments CPython cannot read": 0
   }
  },
+ "loads": {
+  "attrs": {
+   "imports as it loads": 36,
+   "modules that do not load": 0,
+   "on a cycle": 0
+  },
+  "django": {
+   "imports as it loads": 2751,
+   "modules that do not load": 91,
+   "on a cycle": 189
+  },
+  "fastapi": {
+   "imports as it loads": 177,
+   "modules that do not load": 0,
+   "on a cycle": 37
+  },
+  "langchain/core": {
+   "imports as it loads": 505,
+   "modules that do not load": 0,
+   "on a cycle": 0
+  },
+  "pydantic": {
+   "imports as it loads": 377,
+   "modules that do not load": 3,
+   "on a cycle": 2
+  }
+ },
  "packages": {
-  "causes": 8095,
+  "causes": 7997,
   "judged": 285,
   "larger, not judged": 16,
   "of a path": {
@@ -169,6 +196,30 @@
  "rules": {
   "3.12": {
    "attrs": {
+    "no Any, argv or warning": {
+     "examined": 3336,
+     "findings": 5
+    },
+    "no environment read": {
+     "examined": 3336,
+     "findings": 0
+    },
+    "no environment read by a call": {
+     "examined": 810,
+     "findings": 0
+    },
+    "no import cycle": {
+     "examined": 19,
+     "findings": 2
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 19,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "examined": 810,
+     "findings": 1
+    },
     "only the standard library and itself": {
      "causes": 1,
      "examined": 19,
@@ -183,6 +234,31 @@
     "hints": {
      "examined": 9622,
      "findings": 9622
+    },
+    "no Any, argv or warning": {
+     "examined": 113459,
+     "findings": 80
+    },
+    "no environment read": {
+     "examined": 113459,
+     "findings": 36
+    },
+    "no environment read by a call": {
+     "examined": 37355,
+     "findings": 20
+    },
+    "no import cycle": {
+     "causes": 47,
+     "examined": 909,
+     "findings": 1662
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 909,
+     "findings": 507
+    },
+    "no print, open or eval": {
+     "examined": 37355,
+     "findings": 64
     },
     "nothing beside it imports django/contrib/gis/geoip2.py": {
      "causes": 2,
@@ -223,6 +299,30 @@
     }
    },
    "fastapi": {
+    "no Any, argv or warning": {
+     "examined": 15292,
+     "findings": 589
+    },
+    "no environment read": {
+     "examined": 15292,
+     "findings": 1
+    },
+    "no environment read by a call": {
+     "examined": 3265,
+     "findings": 9
+    },
+    "no import cycle": {
+     "examined": 54,
+     "findings": 68
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 54,
+     "findings": 62
+    },
+    "no print, open or eval": {
+     "examined": 3265,
+     "findings": 1
+    },
     "nothing beside it imports fastapi/requests.py": {
      "causes": 9,
      "examined": 54,
@@ -248,10 +348,35 @@
      "examined": 13,
      "findings": 0
     },
+    "no Any, argv or warning": {
+     "examined": 46894,
+     "findings": 2166
+    },
+    "no environment read": {
+     "examined": 46894,
+     "findings": 15
+    },
+    "no environment read by a call": {
+     "examined": 10373,
+     "findings": 7
+    },
+    "no import cycle": {
+     "causes": 4,
+     "examined": 188,
+     "findings": 876
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 188,
+     "findings": 780
+    },
     "no partner imported": {
      "causes": 18,
      "examined": 188,
      "findings": 21
+    },
+    "no print, open or eval": {
+     "examined": 10373,
+     "findings": 26
     },
     "nothing beside it imports langchain_core/document_loaders/langsmith.py": {
      "causes": 2,
@@ -293,9 +418,34 @@
      "examined": 1908,
      "findings": 54
     },
+    "no Any, argv or warning": {
+     "examined": 38629,
+     "findings": 1809
+    },
+    "no environment read": {
+     "examined": 38629,
+     "findings": 6
+    },
+    "no environment read by a call": {
+     "examined": 8308,
+     "findings": 3
+    },
     "no hints in the tests": {
      "examined": 4652,
      "findings": 2230
+    },
+    "no import cycle": {
+     "causes": 5,
+     "examined": 106,
+     "findings": 755
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 106,
+     "findings": 651
+    },
+    "no print, open or eval": {
+     "examined": 8308,
+     "findings": 5
     },
     "nothing beside it imports pydantic/v1/annotated_types.py": {
      "causes": 72,
@@ -321,6 +471,30 @@
   },
   "3.15": {
    "attrs": {
+    "no Any, argv or warning": {
+     "examined": 3336,
+     "findings": 5
+    },
+    "no environment read": {
+     "examined": 3336,
+     "findings": 0
+    },
+    "no environment read by a call": {
+     "examined": 810,
+     "findings": 0
+    },
+    "no import cycle": {
+     "examined": 19,
+     "findings": 2
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 19,
+     "findings": 0
+    },
+    "no print, open or eval": {
+     "examined": 810,
+     "findings": 1
+    },
     "only the standard library and itself": {
      "examined": 19,
      "findings": 0
@@ -334,6 +508,31 @@
     "hints": {
      "examined": 9622,
      "findings": 9622
+    },
+    "no Any, argv or warning": {
+     "examined": 113459,
+     "findings": 80
+    },
+    "no environment read": {
+     "examined": 113459,
+     "findings": 36
+    },
+    "no environment read by a call": {
+     "examined": 37355,
+     "findings": 20
+    },
+    "no import cycle": {
+     "causes": 47,
+     "examined": 909,
+     "findings": 1662
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 909,
+     "findings": 507
+    },
+    "no print, open or eval": {
+     "examined": 37355,
+     "findings": 64
     },
     "nothing beside it imports django/contrib/gis/geoip2.py": {
      "causes": 2,
@@ -374,6 +573,30 @@
     }
    },
    "fastapi": {
+    "no Any, argv or warning": {
+     "examined": 15292,
+     "findings": 589
+    },
+    "no environment read": {
+     "examined": 15292,
+     "findings": 1
+    },
+    "no environment read by a call": {
+     "examined": 3265,
+     "findings": 9
+    },
+    "no import cycle": {
+     "examined": 54,
+     "findings": 68
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 54,
+     "findings": 62
+    },
+    "no print, open or eval": {
+     "examined": 3265,
+     "findings": 1
+    },
     "nothing third-party but its own": {
      "causes": 12,
      "examined": 5,
@@ -395,10 +618,35 @@
      "examined": 13,
      "findings": 0
     },
+    "no Any, argv or warning": {
+     "examined": 46894,
+     "findings": 2166
+    },
+    "no environment read": {
+     "examined": 46894,
+     "findings": 15
+    },
+    "no environment read by a call": {
+     "examined": 10373,
+     "findings": 7
+    },
+    "no import cycle": {
+     "causes": 4,
+     "examined": 188,
+     "findings": 876
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 188,
+     "findings": 780
+    },
     "no partner imported": {
      "causes": 334,
      "examined": 188,
      "findings": 21
+    },
+    "no print, open or eval": {
+     "examined": 10373,
+     "findings": 26
     }
    },
    "pydantic": {
@@ -426,9 +674,34 @@
      "examined": 1908,
      "findings": 54
     },
+    "no Any, argv or warning": {
+     "examined": 38629,
+     "findings": 1809
+    },
+    "no environment read": {
+     "examined": 38629,
+     "findings": 6
+    },
+    "no environment read by a call": {
+     "examined": 8308,
+     "findings": 3
+    },
     "no hints in the tests": {
      "examined": 4652,
      "findings": 2230
+    },
+    "no import cycle": {
+     "causes": 5,
+     "examined": 106,
+     "findings": 755
+    },
+    "no import cycle, deferred imports left out": {
+     "examined": 106,
+     "findings": 651
+    },
+    "no print, open or eval": {
+     "examined": 8308,
+     "findings": 5
     },
     "nothing beside it imports pydantic/v1/annotated_types.py": {
      "causes": 69,
