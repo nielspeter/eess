@@ -767,8 +767,38 @@ function commentRangeOf(file: FileView, range: ts.CommentRange): CommentRangeVie
 /** A view's kind number, as the view's own reads compare it: it crosses to no caller. */
 const kindOf = (v: NodeCore): number => v._file.kind(v._i)
 
+/** Refuse the member `asked` of the node `v` by name: what the native view does not answer, and why. */
+function refuseOn(v: NodeCore, asked: string, why: string): never {
+  throw new EessViewError(
+    `${asked} on a ${v.getKindName()} (${v._file.data.path}:${String(v.getStartLineNumber())}): ${why}`,
+  )
+}
+
 /** What stands in for each node's `compilerNode`, by the node's view. */
-const compilerNodes = new WeakMap<object, object>()
+const compilerNodes = new WeakMap<NodeCore, object>()
+/** {@link NodeCore.compilerNode}: an object that refuses each way its members are read (bug 0743). */
+function compilerNodeOf(v: NodeCore): object {
+  let standIn = compilerNodes.get(v)
+  if (standIn === undefined) {
+    const refuse = (member: string): never =>
+      refuseOn(
+        v,
+        `compilerNode${member}`,
+        'the native view has no TypeScript compiler node (decision 4340)',
+      )
+    standIn = new Proxy(
+      {},
+      {
+        get: (_t, k) => (k === 'then' ? undefined : refuse(`.${String(k)}`)),
+        has: (_t, k) => refuse(`.${String(k)}`),
+        getOwnPropertyDescriptor: (_t, k) => refuse(`.${String(k)}`),
+        ownKeys: () => refuse(''),
+      },
+    )
+    compilerNodes.set(v, standIn)
+  }
+  return standIn
+}
 
 /**
  * A node of the native view, as eess-ts reads ts-morph's `Node` (decision 4340). Its methods are
@@ -783,14 +813,7 @@ export class NodeCore {
 
   /** Refuse `method()` on this node by name: what the native view does not answer, and why. */
   protected refuse(method: string, why: string): never {
-    return this.refuseMember(`${method}()`, why)
-  }
-
-  /** {@link refuse} of a member named as it was asked for. */
-  private refuseMember(asked: string, why: string): never {
-    throw new EessViewError(
-      `${asked} on a ${this.getKindName()} (${this._file.data.path}:${String(this.getStartLineNumber())}): ${why}`,
-    )
+    return refuseOn(this, `${method}()`, why)
   }
 
   /** The child that fills `role`, for a kind whose roles the engine reads. */
@@ -817,25 +840,7 @@ export class NodeCore {
    * that reads a member of it, or asks which it has, is refused (bug 0743).
    */
   get compilerNode(): object {
-    let standIn = compilerNodes.get(this)
-    if (standIn === undefined) {
-      const refuse = (member: string): never =>
-        this.refuseMember(
-          `compilerNode${member}`,
-          'the native view has no TypeScript compiler node (decision 4340)',
-        )
-      standIn = new Proxy(
-        {},
-        {
-          get: (_t, k) => (k === 'then' ? undefined : refuse(`.${String(k)}`)),
-          has: (_t, k) => refuse(`.${String(k)}`),
-          getOwnPropertyDescriptor: (_t, k) => refuse(`.${String(k)}`),
-          ownKeys: () => refuse(''),
-        },
-      )
-      compilerNodes.set(this, standIn)
-    }
-    return standIn
+    return compilerNodeOf(this)
   }
 
   /** The rule's checker and this node's counterpart in its program; refused by name where there is none. */
