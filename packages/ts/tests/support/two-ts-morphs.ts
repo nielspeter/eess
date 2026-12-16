@@ -92,7 +92,8 @@ export function ran(
   const r = spawnSync(process.execPath, args, {
     cwd: path.join(dir, options.cwd ?? ''),
     encoding: 'utf8',
-    env: { ...process.env, NO_COLOR: '1', ...options.env },
+    // On GitHub the command line writes annotations, with no summary line: say the same everywhere.
+    env: { ...process.env, GITHUB_ACTIONS: undefined, NO_COLOR: '1', ...options.env },
   })
   return { status: r.status, said: r.stdout + r.stderr }
 }
