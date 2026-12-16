@@ -78,44 +78,26 @@ function own(target: object, key: PropertyKey, receiver: unknown): unknown {
 }
 
 /**
- * What a runtime or a test library probes an object of any kind for: answered `undefined`, as by a
- * plain object. `then` is `await`'s, `toJSON` is `JSON.stringify`'s, and the rest but the last are read
- * by Vitest, Jest and chai when they compare or print a value (bug 0743). `compilerNode` is what
- * ts-morph's `Node.isNode()` tells a node by: an object that stands in for no node has none.
+ * What the object a view stands in for has by a name: a method, a property, or nothing. ts-morph's own
+ * object is the one rule (bug 0743): what it has and the view lacks is refused, and what it has not is
+ * `undefined` here too. Libraries ask any value for names no ts-morph object has, to learn what it is:
+ * `then` (`await`), `toJSON`, `length` (lodash's, underscore's and Ramda's "is it a list?"), `message`,
+ * `nodeType` (Vitest's and chai's printers). No list of them ends. The price is a member a later
+ * ts-morph adds: `undefined` until the shape file has it, which `tests/core/view-members.test.ts` and
+ * `tests/core/ts-morph-shape.test.ts` fail on.
  */
-const PROBES = new Set([
-  'then',
-  'toJSON',
-  'asymmetricMatch',
-  'inspect',
-  'nodeType',
-  'nodeName',
-  'tagName',
-  'hasAttribute',
-  'compilerNode',
-])
-
-/**
- * What the object a view stands in for has by a name: a method, a property, nothing (`absent`), or
- * something nothing here says (`unknown`: a member a later ts-morph added, or none).
- */
-export type MemberIs = 'method' | 'property' | 'absent' | 'unknown'
+export type MemberIs = 'method' | 'property' | 'absent'
 
 /** A member as a refusal names it: a method by its call. */
 export const memberNamed = (name: string, is: MemberIs): string =>
   is === 'method' ? `${name}()` : name
 
-/** What a refusal calls the member asked for. */
-export const memberWord = (is: MemberIs): string =>
-  is === 'method' || is === 'property' ? is : 'member'
-
 /**
- * `target` behind a guard (decisions 4340, 4344; bug 0743): a member it has is its own; a probe
- * ({@link PROBES}, a `$$`/`@@` name) is `undefined`. A member it has not is what `is` says the object
- * it stands in for has, and is refused by `refuse`, never `undefined`: a method where it is called, as
- * ts-morph's own guards read one without calling it (`Node.hasStructure()`), and a property, or a name
- * nothing here knows, where it is read. One that object has not is `undefined` (finding 5571). `in`
- * answers as it would on that object, and a name nothing here knows is `in` it where `target` has it.
+ * `target` behind a guard (decisions 4340, 4344; bug 0743): a member it has is its own; one it has not
+ * is what `is` says of the object it stands in for ({@link MemberIs}). A method is refused by `refuse`
+ * where it is called, as ts-morph's own guards read one without calling it (`Node.hasStructure()`); a
+ * property where it is read; and a name that object has not is `undefined` (finding 5571). `in` answers
+ * as it would on that object.
  */
 export function refusing<T extends object>(
   target: T,
@@ -125,15 +107,13 @@ export function refusing<T extends object>(
   return new Proxy(target, {
     get(t, k, receiver) {
       if (typeof k !== 'string' || k in t) return own(t, k, receiver)
-      if (PROBES.has(k) || k.startsWith('$$') || k.startsWith('@@')) return undefined
       const member = is(k)
       if (member === 'absent') return undefined
       return member === 'method' ? () => refuse(k, member, t) : refuse(k, member, t)
     },
     has(t, k) {
-      const member = typeof k === 'string' ? is(k) : 'unknown'
-      if (member === 'unknown') return k in t
-      return member === 'absent' ? k in Object.prototype : true
+      if (typeof k !== 'string') return k in t
+      return is(k) !== 'absent' || k in Object.prototype
     },
   })
 }

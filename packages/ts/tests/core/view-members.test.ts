@@ -5,7 +5,13 @@ import os from 'node:os'
 import path from 'node:path'
 import util from 'node:util'
 import ts from 'typescript'
-import { Node, Project, type Symbol } from 'ts-morph'
+import {
+  CommentRange as tsMorphCommentRange,
+  Node,
+  Project,
+  Symbol as tsMorphSymbol,
+  Type as tsMorphType,
+} from 'ts-morph'
 import { functions, haveNameMatching, project, type ArchFunction } from '../../src/index.js'
 import { EessViewError, NodeView, refusals } from '../../src/native-view.js'
 import { callMethod } from '../../src/native-read.js'
@@ -100,7 +106,7 @@ function declared(tsMorph: TsMorph): Declared {
 interface Handed {
   readonly type: object
   readonly typeParameter: object
-  readonly symbol: Symbol
+  readonly symbol: tsMorphSymbol
   readonly comment: object
   readonly project: object
   readonly function: ArchFunction
@@ -283,9 +289,8 @@ describe.each(TS_MORPHS)('what the view answers of the members of %s (bug 0743)'
 function methodsOf(o: object): string[] {
   const names = new Set<string>()
   for (let p: unknown = o; typeof p === 'object' && p !== null && p !== Object.prototype; ) {
-    for (const n of Object.getOwnPropertyNames(p))
-      if (!n.startsWith('_') && n !== 'constructor' && typeof read(o, n) === 'function')
-        names.add(n)
+    for (const [n, d] of Object.entries(Object.getOwnPropertyDescriptors(p)))
+      if (!n.startsWith('_') && n !== 'constructor' && typeof d.value === 'function') names.add(n)
     p = Object.getPrototypeOf(p)
   }
   return [...names]
@@ -339,12 +344,19 @@ describe('the objects the view hands out (bug 0743)', () => {
     }
     const listed = Object.keys(PROPERTIES).map((p) => p.split('.')[0] ?? '')
     expect([...kinds].sort()).toEqual([...new Set(['ArchFunction', 'data', ...listed])].sort())
-    // A comment range refuses each member of ts-morph's itself: no proxy, so it can be cloned.
-    expect([...bare]).toEqual(['CommentRange'])
+    // No proxy: a comment range refuses each member of ts-morph's itself, so it can be cloned, and an
+    // `ArchFunction`, eess-ts's own, answers every member it has.
+    expect([...bare].sort()).toEqual(['ArchFunction', 'CommentRange'])
   })
 
   it("a comment range prints, serialises and is cloned as ts-morph's own, without its file", () => {
     const { comment } = handed
+    const real = handed.real.get('SourceFile')
+    const first = Node.isSourceFile(real) ? real.getStatements()[0] : undefined
+    const [own] = first?.getLeadingCommentRanges() ?? []
+    expect(own?.getText()).toBe('// a comment')
+    for (const answer of ['getPos', 'getEnd', 'getWidth', 'getText', 'getKind'])
+      expect([answer, callMethod(comment, answer)]).toEqual([answer, callMethod(own, answer)])
     expect(util.inspect(comment)).toBe('CommentRangeView {}')
     expect(JSON.stringify({ comment })).toBe('{"comment":{}}')
     expect(structuredClone(comment)).toEqual({})
@@ -376,17 +388,27 @@ describe('the objects the view hands out (bug 0743)', () => {
     expect(Object.keys({ ...type })).not.toContain('compilerType')
   })
 
-  it("a name ts-morph's objects have not is refused too, as a later ts-morph may add it", () => {
+  it("a name ts-morph's objects have not is undefined, as on them", () => {
+    const real: Record<string, object> = {
+      Type: tsMorphType.prototype,
+      Symbol: tsMorphSymbol.prototype,
+      CommentRange: tsMorphCommentRange.prototype,
+      Project: Project.prototype,
+      Node: Node.prototype,
+    }
+    // What lodash, Ramda, rxjs, mobx, Immutable, the printers and `await` ask of any value.
+    const asked = ['length', 'message', 'next', 'then', 'toJSON', 'lift', 'isMobXAtom', 'size', '0']
+    const printers = ['asymmetricMatch', 'inspect', 'nodeType', 'nodeName', 'tagName', '$$typeof']
     for (const [label, , view] of views())
-      if (label !== 'Node' && label !== 'CommentRange')
-        expect([label, refused(() => read(view, 'aLaterMember'), 'aLaterMember')]).toEqual([
+      for (const name of [...asked, ...printers, '@@__IMMUTABLE_ITERABLE__@@', 'aName']) {
+        expect([label, name, name in (real[label] ?? {})]).toEqual([label, name, false])
+        expect([label, name, name in view, read(view, name)]).toEqual([
           label,
-          true,
+          name,
+          false,
+          undefined,
         ])
-    // A node has none, as a member of another kind's node (finding 5571); a comment range is no proxy; and
-    // an `ArchFunction` is eess-ts's own, with each of its members answered.
-    for (const view of [handed.nodes.get('ClassDeclaration'), handed.comment, handed.function])
-      expect(read(view ?? {}, 'aLaterMember')).toBeUndefined()
+      }
   })
 
   it("a node's compilerNode is one object, and refuses each way its members are read", async () => {
@@ -449,11 +471,9 @@ describe('the objects the view hands out (bug 0743)', () => {
       expect(printed(view).length).toBeGreaterThan(10)
       thrown(() => JSON.stringify(view, (k, v: unknown) => (k === '' ? v : undefined)))
       expect(callMethod(view, 'toString')).toBe('[object Object]')
-      // `toEqual()`'s and the printers' questions, also those this Vitest asks only with `in`.
-      for (const asked of ['asymmetricMatch', 'inspect', 'nodeType', 'nodeName', 'toJSON', 'then'])
-        expect([asked, read(view, asked)]).toEqual([asked, undefined])
       expect(flattened([[view], view])).toEqual([view, view])
-      expect(['toString' in view, 'constructor' in view]).toEqual([true, true])
+      const asked = ['toString', 'constructor', Symbol.iterator, Symbol.toPrimitive]
+      expect(asked.map((name) => name in view)).toEqual([true, true, false, false])
       expect(await Promise.resolve(view)).toBe(view)
       // What a failing assertion does with a view: compares it, then prints it.
       for (const fails of [() => expect(view).toBe(1), () => expect(view).toEqual({ a: 1 })])

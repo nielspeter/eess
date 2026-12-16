@@ -57,7 +57,6 @@ import {
   callMethod,
   list,
   memberNamed,
-  memberWord,
   refusing,
   InvalidOperationError,
 } from './native-read.js'
@@ -526,7 +525,7 @@ function guarded<T extends object>(target: T, what: 'Type' | 'Symbol'): T {
     (k, is) => {
       const instead = is === 'property' ? `; ask the ${what} itself: ${INSTEAD[what]}` : ''
       throw new EessViewError(
-        `${memberNamed(k, is)} on a ${what}: the native view's ${what} does not answer this ${memberWord(is)} (decision 4344)${instead}`,
+        `${memberNamed(k, is)} on a ${what}: the native view's ${what} does not answer this ${is} (decision 4344)${instead}`,
       )
     },
   )

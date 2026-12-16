@@ -31,7 +31,6 @@ import { isRecord, nativeAskRead } from '@nielspeter/eess/internal'
 import {
   callMethod,
   memberNamed,
-  memberWord,
   refusing,
   InvalidOperationError,
   ArgumentOutOfRangeError,
@@ -719,27 +718,29 @@ const SLICE = (f: FileView, from: number, to: number): string => f.data.text.sli
 
 /** ts-morph's `CommentRange` over a view's file: its position, end, width, kind and text. */
 class CommentRangeView {
-  constructor(
-    private readonly _file: FileView,
-    private readonly _range: ts.CommentRange,
-  ) {}
+  readonly #file: FileView
+  readonly #range: ts.CommentRange
+  constructor(file: FileView, range: ts.CommentRange) {
+    this.#file = file
+    this.#range = range
+  }
   /** ts-morph's `CommentRange.getPos()`, over the view's file. */
   getPos(): number {
-    return this._range.pos
+    return this.#range.pos
   }
   /** ts-morph's `CommentRange.getEnd()`, over the view's file. */
   getEnd(): number {
-    return this._range.end
+    return this.#range.end
   }
   /** ts-morph's `CommentRange.getWidth()`, over the view's file. */
   getWidth(): number {
-    return this._range.end - this._range.pos
+    return this.#range.end - this.#range.pos
   }
   /** ts-morph's `CommentRange.getKind()`, over the view's file: numbered as the view numbers kinds. */
   getKind(): number {
     try {
-      const kind = commentKind(this._range.kind, anchorOf(this._file.owner?.project))
-      return this._file.kinds.crossed(kind, 'getKind')
+      const kind = commentKind(this.#range.kind, anchorOf(this.#file.owner?.project))
+      return this.#file.kinds.crossed(kind, 'getKind')
     } catch (error) {
       if (error instanceof TypescriptUnreadable) throw new EessViewError(error.message)
       throw error
@@ -747,21 +748,8 @@ class CommentRangeView {
   }
   /** ts-morph's `CommentRange.getText()`, over the view's file. */
   getText(): string {
-    return SLICE(this._file, this._range.pos, this._range.end)
+    return SLICE(this.#file, this.#range.pos, this.#range.end)
   }
-}
-
-/** A comment range of `file`, behind the guard of every view: a member it does not answer is refused by name (bug 0743). */
-function commentRangeOf(file: FileView, range: ts.CommentRange): CommentRangeView {
-  return refusing(
-    new CommentRangeView(file, range),
-    (k) => memberOfObject('CommentRange', k),
-    (k, is) => {
-      throw new EessViewError(
-        `${memberNamed(k, is)} on a CommentRange (${file.data.path}): the native view does not answer this ${memberWord(is)} (decision 4340)`,
-      )
-    },
-  )
 }
 
 /** A view's kind number, as the view's own reads compare it: it crosses to no caller. */
@@ -786,10 +774,13 @@ function compilerNodeOf(v: NodeCore): object {
         `compilerNode${member}`,
         'the native view has no TypeScript compiler node (decision 4340)',
       )
+    // What ts-morph's guards of its own comment nodes read (`Node.isCommentStatement()`): no other node has it.
+    const comment = v.getKindName().endsWith('CommentTrivia')
     standIn = new Proxy(
       {},
       {
-        get: (_t, k) => (k === 'then' ? undefined : refuse(`.${String(k)}`)),
+        get: (_t, k) =>
+          k === 'then' || (k === '_commentKind' && !comment) ? undefined : refuse(`.${String(k)}`),
         has: (_t, k) => refuse(`.${String(k)}`),
         getOwnPropertyDescriptor: (_t, k) => refuse(`.${String(k)}`),
         ownKeys: () => refuse(''),
@@ -922,14 +913,14 @@ export class NodeCore {
     const own = this.getKindName().endsWith('CommentTrivia')
       ? found.filter((r) => r.pos < this.getPos())
       : found
-    return own.map((r) => commentRangeOf(this._file, r))
+    return own.map((r) => new CommentRangeView(this._file, r))
   }
   /** ts-morph's `Node.getTrailingCommentRanges()`, as the native view answers it: TypeScript's own scan from the node's end. */
   getTrailingCommentRanges(): CommentRangeView[] {
     if (this.getKindName() === 'SourceFile') return []
     return (
       scanningTypescript().getTrailingCommentRanges(this._file.data.text, this.getEnd()) ?? []
-    ).map((r) => commentRangeOf(this._file, r))
+    ).map((r) => new CommentRangeView(this._file, r))
   }
   /** ts-morph's `Node.getStartLineNumber()`, as the native view answers it. */
   getStartLineNumber(includeJsDocComments?: boolean): number {
@@ -2192,22 +2183,39 @@ function membersOfKind(kindName: string): Set<string> {
 
 /** ts-morph's properties among the members `ts-morph-shape.ts` names: read, not called (bug 0743). */
 const properties = new Set(PROPERTIES.split(' '))
-const namedIn = (names: ReadonlySet<string>, name: string, otherwise: MemberIs): MemberIs =>
-  names.has(name) ? (properties.has(name) ? 'property' : 'method') : otherwise
+const namedIn = (names: ReadonlySet<string>, name: string): MemberIs =>
+  names.has(name) ? (properties.has(name) ? 'property' : 'method') : 'absent'
 
 /** The members of ts-morph's `Type`, `Symbol`, `CommentRange` and `Project`, each read once. */
 const objectMembers = new Map<string, ReadonlySet<string>>()
-/**
- * What ts-morph's object of the class `of` has by `name`. One ts-morph's own object has not is
- * `unknown`, not absent: a later ts-morph may have added it (bug 0743).
- */
+/** What ts-morph's object of the class `of` has by `name` (bug 0743). */
 export function memberOfObject(of: keyof typeof OBJECTS, name: string): MemberIs {
   let names = objectMembers.get(of)
   if (names === undefined) {
     names = new Set(OBJECTS[of].split(' '))
     objectMembers.set(of, names)
   }
-  return namedIn(names, name, 'unknown')
+  return namedIn(names, name)
+}
+
+/**
+ * Each member of ts-morph's `CommentRange` the view does not answer, made on the view's own class to
+ * refuse by name (bug 0743): a property when it is read, a method when it is called. A range stands
+ * behind no proxy, which could not be cloned (`structuredClone()`), as ts-morph's own can.
+ */
+for (const name of OBJECTS.CommentRange.split(' ')) {
+  if (name in CommentRangeView.prototype) continue
+  const is = memberOfObject('CommentRange', name)
+  const refuse = (): never => {
+    throw new EessViewError(
+      `${memberNamed(name, is)} on a CommentRange: the native view does not answer this ${is} (decision 4340)`,
+    )
+  }
+  Object.defineProperty(
+    CommentRangeView.prototype,
+    name,
+    is === 'method' ? { value: refuse } : { get: refuse },
+  )
 }
 
 /** Every member of every node class ts-morph exports: a view's member outside it is the host's own helper. */
@@ -2261,11 +2269,11 @@ function viewOf(file: FileView, i: number): NodeView {
   const ViewOfKind = viewClassOf(kindName)
   return refusing(
     new ViewOfKind(file, i),
-    (k) => namedIn(membersOfKind(kindName), k, 'absent'),
+    (k) => namedIn(membersOfKind(kindName), k),
     (k, is, t) => {
       const why = CHECKER.has(k)
         ? "it needs TypeScript's type checker, which the native engine does not run (decision 4340)"
-        : `the native view does not answer this ${memberWord(is)} (decision 4340)`
+        : `the native view does not answer this ${is} (decision 4340)`
       throw new EessViewError(
         `${memberNamed(k, is)} on a ${t.getKindName()} (${file.data.path}): ${why}`,
       )
@@ -2325,12 +2333,9 @@ export function viewFunction(
       return callMethod(fn, 'hasModifierNamed', 'AsyncKeyword') === true
     },
   }
-  // Every member of eess-ts's `ArchFunction` is answered above: any other is none it has.
-  return refusing(
-    target,
-    () => 'unknown',
-    (k) => refuse(k, 'an ArchFunction has no such member (decision 4340)'),
-  )
+  // Every member of eess-ts's own `ArchFunction` is answered above: any other is none it has, and no
+  // ts-morph adds one.
+  return target
 }
 
 /**
