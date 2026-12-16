@@ -25,11 +25,11 @@ how the command was started.
 An application on TypeScript 6.0 that installs no ts-morph, a tools folder with ts-morph 28, and
 `NODE_PATH` naming a folder with ts-morph 27. A rule reads `getFlags() & TypeFlags.Union` of a union:
 
-| the rule                                                    | without `NODE_PATH` | with it, 1.0.3  | with it, after bug 0736's fix |
-| ----------------------------------------------------------- | ------------------- | --------------- | ----------------------------- |
-| imports `TypeFlags` from ts-morph 28, by `.check()`         | right               | wrong, silently | refused                       |
-| the same, by `eess-ts check`                                | right               | wrong, silently | refused                       |
-| compares with the project's `typescript`'s own, no ts-morph | right               | wrong, silently | wrong, silently               |
+| the rule                                                    | without `NODE_PATH` | with it, 1.0.3  | with it, as this branch leaves it |
+| ----------------------------------------------------------- | ------------------- | --------------- | --------------------------------- |
+| imports `TypeFlags` from ts-morph 28, by `.check()`         | right               | wrong, silently | refused                           |
+| the same, by `eess-ts check`                                | right               | wrong, silently | refused                           |
+| compares with the project's `typescript`'s own, no ts-morph | right               | wrong, silently | wrong, silently                   |
 
 The first two are right rules refused; the third is a wrong answer left.
 

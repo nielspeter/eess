@@ -97,10 +97,11 @@ not touched.
 **The first round compared the working directory's ts-morph** for a rule run by `.check()`. The two
 reviews measured it wrong both ways: a package's own test run from the root was refused though its
 ts-morph and its project's agreed, also where only a tool had brought the other one; and a rule in a
-folder with a third ts-morph was answered in silence. A spike then ran 42 layouts with real installs on
-1.0.3, the first round and this: every correct rule is answered and every wrong one refused, but for the
-four that [bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md)
-keeps and one deliberate refusal: a process that loads two ts-morphs whose numbers differ refuses both
+folder with a third ts-morph was answered in silence. A spike then ran 41 layouts in plain Node and 19 under Vitest, on 1.0.3,
+the first round and this, and this alone in 6 real npm and pnpm installs. Every correct rule is answered
+and every wrong one refused, with two exceptions: what
+[bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md) keeps, and
+one deliberate refusal, that a process which loads two ts-morphs whose numbers differ refuses both
 sides, because it cannot tell which the rule compares with. The call site
 (`util.getCallSites()`) was weighed and not used: it names the file that reads a number, not the one
 whose constants it is compared with.
@@ -151,9 +152,19 @@ this and are their own.
 - [x] What must not be refused, in the same file: one ts-morph; a rule file beside its project's, run
       elsewhere; `it('a value ts-morph 27 and 28 number alike')`;
       `it('a named check, and a rule that reads no numbered value')`.
-SAB
-TIME
-SUITE
+- [x] Each branch of the final design broken once and its test seen red: 54 rows, 51 in the built output
+      and 3 in the source. Seven were green first and are pinned now: six because the loaded ts-morphs
+      alone answered every test of the rule file, until those tests ran a file of the other ts-morph
+      before it, and the shared object's version.
+- [x] Time, one ts-morph, 1.0.3 against this, alternating, median of 15: `eess-ts check` of a rule that
+      reads no number over this package's `src`, 0.182 s and 0.190 s; of a condition that reads every
+      node's `getKind()` and every class property's `getFlags()`, 1.411 s and 1.433 s; the same by
+      `.check()`, 1.345 s and 1.352 s; each inside the spread of the runs. Reading the cache, once a call
+      back that reads a number: 10 µs at 25 modules (a Vitest process here holds 29), 0.5 ms at 3,000.
+      No ts-morph is loaded where it was not before
+      (`packages/ts/tests/cli/ts-morph-unloaded.test.ts`, whose pattern now tells ts-morph's own files
+      from a package npm nests under it).
+- [x] eess-ts's suite, 3,715 of 3,715 on ts-morph 27 (2 min 22 s) and on 28 (3 min 12 s).
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 - [ ] A constant of a ts-morph that nothing shows, and ts-morph's own nodes: deferred→[bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md),
       and [bug 0740](../0740-the-nodes-of-a-ts-morph-project-eess-ts-made-answer-another-numbering.md).
