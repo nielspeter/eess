@@ -72,13 +72,16 @@ function asked(o: object, method: string): unknown {
   }
 }
 
-/** A ts-morph node (it has a kind name and a compiler node). */
+/**
+ * A ts-morph node (it has a compiler node and a kind name), asked in that order: a view that stands in
+ * for no node refuses to be read for a kind name (bug 0743), and has no compiler node.
+ */
 function isNode(v: unknown): v is object {
   return (
     typeof v === 'object' &&
     v !== null &&
-    typeof Reflect.get(v, 'getKindName') === 'function' &&
-    'compilerNode' in v
+    'compilerNode' in v &&
+    typeof Reflect.get(v, 'getKindName') === 'function'
   )
 }
 

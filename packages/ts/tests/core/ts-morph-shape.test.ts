@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import * as tsMorph from 'ts-morph'
 import { readFileSync } from 'node:fs'
-import { KINDS, NODE, PROTOS } from '../../src/ts-morph-shape.js'
+import { KINDS, NODE, OBJECTS, PROPERTIES, PROTOS } from '../../src/ts-morph-shape.js'
 import { shapeOf } from '../../scripts/ts-morph-shape.mjs'
 
 /**
@@ -13,7 +13,13 @@ import { shapeOf } from '../../scripts/ts-morph-shape.mjs'
 describe("the view's ts-morph shape is ts-morph's own (bug 0725)", () => {
   it('the shape file is the one ts-morph gives', () => {
     const live: unknown = shapeOf(tsMorph)
-    expect({ protos: PROTOS, kinds: KINDS, node: NODE }).toEqual(live)
+    expect({
+      protos: PROTOS,
+      kinds: KINDS,
+      node: NODE,
+      objects: OBJECTS,
+      properties: PROPERTIES,
+    }).toEqual(live)
     // The file names the ts-morph the lockfile pins for eess-ts's tests; the shape above is the one the
     // installed ts-morph gives, which CI also runs as 28 (bug 0734: their shapes are equal).
     const lock: unknown = JSON.parse(

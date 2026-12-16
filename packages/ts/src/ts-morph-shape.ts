@@ -691,8 +691,8 @@ export const PROTOS: readonly string[] = [
 export const KINDS: Readonly<Record<string, string>> = {
   Unknown: '0',
   EndOfFileToken: '0',
-  SingleLineCommentTrivia: '0',
-  MultiLineCommentTrivia: '0',
+  SingleLineCommentTrivia: '640 346 347 0',
+  MultiLineCommentTrivia: '640 346 347 0',
   NewLineTrivia: '0',
   WhitespaceTrivia: '0',
   ShebangTrivia: '0',
@@ -1058,3 +1058,18 @@ export const KINDS: Readonly<Record<string, string>> = {
 
 /** `Node`'s chain: the members of a node of a kind ts-morph does not name. */
 export const NODE = '0'
+
+/** The members of each other class of ts-morph the view stands in for, space-separated (bug 0743). */
+export const OBJECTS = {
+  Type: 'compilerType constructor getAliasSymbol getAliasSymbolOrThrow getAliasTypeArguments getApparentProperties getApparentProperty getApparentType getArrayElementType getArrayElementTypeOrThrow getAwaitedType getBaseTypeOfLiteralType getBaseTypes getCallSignatures getConstraint getConstraintOrThrow getConstructSignatures getDefault getDefaultOrThrow getFlags getIntersectionTypes getLiteralFreshType getLiteralFreshTypeOrThrow getLiteralRegularType getLiteralRegularTypeOrThrow getLiteralValue getLiteralValueOrThrow getNonNullableType getNumberIndexType getObjectFlags getProperties getProperty getPropertyOrThrow getStringIndexType getSymbol getSymbolOrThrow getTargetType getTargetTypeOrThrow getText getTupleElements getTypeArguments getUnionTypes isAnonymous isAny isArray isAssignableTo isBigInt isBigIntLiteral isBoolean isBooleanLiteral isClass isClassOrInterface isEnum isEnumLiteral isInterface isIntersection isLiteral isNever isNull isNullable isNumber isNumberLiteral isObject isReadonlyArray isString isStringLiteral isTemplateLiteral isTuple isTypeParameter isUndefined isUnion isUnionOrIntersection isUnknown isVoid',
+  Symbol:
+    'compilerSymbol constructor getAliasedSymbol getAliasedSymbolOrThrow getDeclarations getDeclaredType getEscapedName getExport getExportOrThrow getExportSymbol getExports getFlags getFullyQualifiedName getGlobalExport getGlobalExportOrThrow getGlobalExports getImmediatelyAliasedSymbol getImmediatelyAliasedSymbolOrThrow getJsDocTags getMember getMemberOrThrow getMembers getName getTypeAtLocation getValueDeclaration getValueDeclarationOrThrow hasFlags isAlias isOptional',
+  CommentRange:
+    '_forget compilerObject constructor getEnd getKind getPos getSourceFile getText getWidth wasForgotten',
+  Project:
+    'addDirectoryAtPath addDirectoryAtPathIfExists addSourceFileAtPath addSourceFileAtPathIfExists addSourceFilesAtPaths addSourceFilesFromTsConfig compilerOptions constructor createDirectory createSourceFile createWriter emit emitSync emitToMemory enableLogging forgetNodesCreatedInBlock formatDiagnosticsWithColorAndContext getAmbientModule getAmbientModuleOrThrow getAmbientModules getCompilerOptions getConfigFileParsingDiagnostics getDirectories getDirectory getDirectoryOrThrow getFileSystem getLanguageService getModuleResolutionHost getPreEmitDiagnostics getProgram getRootDirectories getSourceFile getSourceFileOrThrow getSourceFiles getTypeChecker manipulationSettings removeSourceFile resolveSourceFileDependencies save saveSync',
+}
+
+/** Of all of these, the properties (getters): read, not called (bug 0743). */
+export const PROPERTIES =
+  '_sourceFile compilerNode compilerObject compilerOptions compilerSymbol compilerType manipulationSettings'

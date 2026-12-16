@@ -68,7 +68,10 @@ describe.each([27, 28] as const)(
         pkg: v,
         files: { 'root.rules.ts': IMPORTS + PROJECT + forbids(read) + EXPORT },
       })
-      expectNamed(checked(dir, 'root.rules.ts'), 'compilerType', 'Type')
+      const r = checked(dir, 'root.rules.ts')
+      expect(r.said).toContain('a hand-written condition asked the native view what it does not')
+      expect(r.said).not.toContain('A has it')
+      expect(r.status).not.toBe(0)
     })
 
     it('what the view answers in their place finds what the rule forbids', () => {
