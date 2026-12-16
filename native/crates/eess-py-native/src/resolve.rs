@@ -218,8 +218,8 @@ struct SearchEntry {
     root: bool,
 }
 
-/// What a module is found as, and the questions about the order of the roots that turned on.
-type Answer = (Found, BTreeSet<String>);
+/// An answer, and the questions about the order of the roots that turned on.
+type Asked<T> = (T, BTreeSet<String>);
 
 /// The resolver of one project: its environment, its roots, and the folders it has read.
 pub struct Resolver {
@@ -228,7 +228,7 @@ pub struct Resolver {
     /// The roots, then the path's entries.
     entries: Vec<SearchEntry>,
     /// Each module found, by its name and the order of the roots it was found in.
-    found: RefCell<BTreeMap<(String, Order), Answer>>,
+    found: RefCell<BTreeMap<(String, Order), Asked<Found>>>,
     /// What decides each name asked of among the roots, where their order does; and those names among what
     /// was found since [`Resolver::turned_on`] was asked last.
     questions: RefCell<BTreeMap<String, Option<Rc<Question>>>>,
@@ -238,6 +238,8 @@ pub struct Resolver {
     /// Each folder read, as read (`None`: missing or unreadable), and the entries that are files.
     listings: RefCell<BTreeMap<PathBuf, Option<Rc<Listing>>>>,
     files: RefCell<BTreeSet<PathBuf>>,
+    /// What each package does with its own `__path__`, by its name, its `__init__` and the order it was found in.
+    path_uses: RefCell<BTreeMap<(String, PathBuf, Order), Asked<PathUse>>>,
     /// How each package `__init__` read uses its own `__path__`.
     own_paths: RefCell<BTreeMap<PathBuf, Rc<own_path::OwnPath>>>,
     /// The Python that reads them.
@@ -268,6 +270,7 @@ impl Resolver {
             owners: RefCell::new(BTreeMap::new()),
             listings: RefCell::new(BTreeMap::new()),
             files: RefCell::new(BTreeSet::new()),
+            path_uses: RefCell::new(BTreeMap::new()),
             own_paths: RefCell::new(BTreeMap::new()),
             version,
             walked: BTreeSet::new(),
@@ -525,11 +528,33 @@ impl Resolver {
             })
     }
 
+    /// What the package `name`, whose `__init__` is at `path`, does with its own `__path__`, asked once in each
+    /// order of the roots.
+    pub(crate) fn path_use(&self, name: &str, path: &Path, order: Order) -> PathUse {
+        let key = (name.to_owned(), path.to_path_buf(), order);
+        let known = self.path_uses.borrow().get(&key).cloned();
+        let (used, asked) = known.unwrap_or_else(|| {
+            let answer = self.turning_on(|| self.path_use_of(name, path, order));
+            self.path_uses.borrow_mut().insert(key, answer.clone());
+            answer
+        });
+        self.turned_on.borrow_mut().extend(asked);
+        used
+    }
+
+    /// What `ask` answers, and the questions about the order of the roots that turned on, which are kept with it:
+    /// whoever is told it again turns on them too.
+    fn turning_on<T>(&self, ask: impl FnOnce() -> T) -> (T, BTreeSet<String>) {
+        let outer = self.turned_on();
+        let answer = ask();
+        (answer, self.turned_on.replace(outer))
+    }
+
     /// What the package `name`, whose `__init__` is at `path`, does with its own `__path__` ([`PathUse`]). What may
     /// change it without naming it only adds to it, as far as is known: a module its own folder holds is taken for
     /// the one found, which is a limit the plan states; and of an installed package it is not asked at all, which is
     /// another.
-    pub(crate) fn path_use(&self, name: &str, path: &Path, order: Order) -> PathUse {
+    fn path_use_of(&self, name: &str, path: &Path, order: Order) -> PathUse {
         let known = self.own_paths.borrow().get(path).cloned();
         let read = known.unwrap_or_else(|| {
             let at = self.source_beside(path);
@@ -721,12 +746,10 @@ impl Resolver {
         let key = (name.to_owned(), order);
         let known = self.found.borrow().get(&key).cloned();
         let (found, asked) = known.unwrap_or_else(|| {
-            // What decided it among the roots is kept with it, for whoever is told it again turns on that too.
-            let outer = self.turned_on();
-            self.ask(name);
-            let found = self.search_by_finders(name, order);
-            let asked = self.turned_on.replace(outer);
-            let answer = (found, asked);
+            let answer = self.turning_on(|| {
+                self.ask(name);
+                self.search_by_finders(name, order)
+            });
             self.found.borrow_mut().insert(key, answer.clone());
             answer
         });

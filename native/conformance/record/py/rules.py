@@ -605,7 +605,13 @@ class Project:
         self.paths = [pathlib.Path(p) for p in self.environment["sys_path"]]
         self.facts_by_file = {os.path.realpath(path): read for path, read in facts.items()}
         self.kept, self.seen = {}, set(seen["ignored"]) | set(seen["others"])
-        self.kept_files, self.path_uses = set(kept), {}
+        self.kept_files, self.path_uses, self.moved = set(kept), {}, {}
+        # Each file by every name it would have under a folder over it: `a/b/c.py` by `c`, `b/c` and `a/b/c`.
+        self.by_tail = {}
+        for path in sorted(self.kept_files - {"__init__.py"}):
+            parts = path.removesuffix(".py").removesuffix("/__init__").split("/")
+            for n in range(1, len(parts) + 1):
+                self.by_tail.setdefault("/".join(parts[-n:]), []).append(path)
         for path in kept:
             self.kept.setdefault(os.path.realpath(root / path), []).append(path)
         for folder in sorted({"/".join(path.split("/")[:n]) for path in kept for n in range(1, path.count("/") + 1)}):
@@ -758,17 +764,23 @@ class Project:
         Python 3 imports a package's own module by its full name, so `proj/celery.py` is not what `import celery`
         means in `proj/`. A folder with no `__init__` holds no code that an import of its name could mean."""
         out, tail, within = [], name.replace(".", "/"), self.inside(pathlib.Path(os.path.realpath(file)), self.real) or ""
-        for path in sorted(self.kept_files):
+        for path in self.by_tail.get(tail, ()):
             as_module = path.removesuffix(".py").removesuffix("/__init__")
-            if path != "__init__.py" and (as_module == tail or as_module.endswith("/" + tail)):
-                root = as_module[:len(as_module) - len(tail)].rstrip("/")
-                at = within[len(root) + 1:] if root and within.startswith(root + "/") else within if not root else ""
-                copied = at.startswith(name.partition(".")[0] + "/") and any((entry / at).is_file() for entry in entries)
-                if copied or not (self.root / root / "__init__.py").is_file():
-                    out.append(self.place(str(self.root / path), False))
+            root = as_module[:len(as_module) - len(tail)].rstrip("/")
+            at = within[len(root) + 1:] if root and within.startswith(root + "/") else within if not root else ""
+            copied = at.startswith(name.partition(".")[0] + "/") and any((entry / at).is_file() for entry in entries)
+            if copied or not (self.root / root / "__init__.py").is_file():
+                out.append(self.place(str(self.root / path), False))
         return out
 
     def path_use(self, package: dict, finds: dict) -> str:
+        """What a package does with its own path (`moves_its_path`), asked once of each under each order of the roots."""
+        key = package["module"], package["path"], id(finds)
+        if key not in self.moved:
+            self.moved[key] = self.moves_its_path(package, finds)
+        return self.moved[key]
+
+    def moves_its_path(self, package: dict, finds: dict) -> str:
         """What a package does with its own `__path__` (`own_path.py`). What may change it without naming it only adds
         to it, as far as is known: a module its own folder holds is taken for the one found, which is a limit the plan
         states; and of an installed package it is not asked at all, which is another."""

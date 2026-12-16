@@ -463,6 +463,7 @@ ROWS = [
     ('own path: a `*` of what is not found gives none', STARS, 'Found::NotFound | Found::Declined { .. } => return PathUse::Adds,', 'Found::NotFound | Found::Declined { .. } => return PathUse::Reads,'),
     ("own path: any module's spec is the package's own", OWN_PATH, 'if attribute.attr.id != SAME || is_spec(&attribute.value) =>', 'if attribute.attr.id != SAME || true =>'),
     ('own path: an installed package asked what it does not say', RESOLVE, 'if read.how == PathUse::Replaces || self.is_installed(path) {', 'if read.how == PathUse::Replaces {'),
+    ('roots: what the use of a path turns on forgotten when it is told again', RESOLVE, '        self.turned_on.borrow_mut().extend(asked);\n        used\n', '        drop(asked);\n        used\n'),
     ('roots: what an answer turns on forgotten when it is told again', RESOLVE, '        self.turned_on.borrow_mut().extend(asked);\n        found\n', '        drop(asked);\n        found\n'),
     ("binds: a tuple's name is none", BINDINGS, 'names.iter().any(|bound| bound.id == name)', 'names.iter().any(|bound| bound.id == name) && target.is_name_expr()'),
     ("binds: a function's own name taken away is the module's", BINDINGS, 'std::mem::replace(&mut self.of_the_module, says.found)', 'std::mem::replace(&mut self.of_the_module, true)'),

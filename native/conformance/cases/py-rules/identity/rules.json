@@ -23391,6 +23391,14 @@
        "`import star_one.gone`",
        "sets, or may set, its own `__path__`"
       ]
+     },
+     {
+      "file": "many/tests/a/helpers/star_use.py",
+      "line": 2,
+      "says": [
+       "`from star_one import other`",
+       "turns on which root comes first"
+      ]
      }
     ]
    }

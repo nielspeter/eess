@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "6a39d8c1d5c54e71274eeff15ca8d6bb673f78776806fcdb206d6535307ad77d",
-  "fixture": "aaff1825e5de67c8874fe1b83b9914d3645e0a8121e7aebd80c958479d3f0b3e"
+  "rules.json": "97f009105fd12bafd39ccd4bbd296d41375729de63c5bd44a2ab39c2b2c98193",
+  "fixture": "75c83c15c0a30e7c535d11b674e9a453f5ffd7b9c830f540df0c119c5a4d552f"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -9453,6 +9453,18 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'tests/a/helpers/star_use.py' should not import modules named 'json' and not import modules named 'xml'",
+       "ruleId": null,
+       "file": "many/tests/a/helpers/star_use.py",
+       "element": "helpers.star_use",
+       "line": 2,
+       "message": "what `from star_one import other` imports is not known: what no module gives by that name turns on which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -18696,6 +18708,18 @@
        "element": "helpers.star_use",
        "line": 1,
        "message": "what `import star_one.gone` imports is not known: no folder holds `star_one.gone`, and the package `star_one` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'tests/a/helpers/star_use.py' should not import modules named 'json' and not import modules named 'xml'",
+       "ruleId": null,
+       "file": "many/tests/a/helpers/star_use.py",
+       "element": "helpers.star_use",
+       "line": 2,
+       "message": "what `from star_one import other` imports is not known: what no module gives by that name turns on which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -27957,6 +27981,18 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'tests/a/helpers/star_use.py' should not import modules named 'json' and not import modules named 'xml'",
+       "ruleId": null,
+       "file": "many/tests/a/helpers/star_use.py",
+       "element": "helpers.star_use",
+       "line": 2,
+       "message": "what `from star_one import other` imports is not known: what no module gives by that name turns on which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -37202,6 +37238,18 @@
        "element": "helpers.star_use",
        "line": 1,
        "message": "what `import star_one.gone` imports is not known: no folder holds `star_one.gone`, and the package `star_one` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'tests/a/helpers/star_use.py' should not import modules named 'json' and not import modules named 'xml'",
+       "ruleId": null,
+       "file": "many/tests/a/helpers/star_use.py",
+       "element": "helpers.star_use",
+       "line": 2,
+       "message": "what `from star_one import other` imports is not known: what no module gives by that name turns on which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

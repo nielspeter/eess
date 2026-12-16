@@ -27,6 +27,26 @@
    "type: ignore comments CPython cannot read": 0
   }
  },
+ "packages": {
+  "causes": 8095,
+  "judged": 285,
+  "larger, not judged": 16,
+  "of a path": {
+   "cairocffi": 16,
+   "chromadb": 194,
+   "debugpy": 23,
+   "filelock": 36,
+   "huggingface_hub": 24,
+   "oracledb": 30,
+   "psutil": 37,
+   "pygments": 1,
+   "setuptools": 278,
+   "trio": 2,
+   "zmq": 63,
+   "zstandard": 1
+  },
+  "refused": 0
+ },
  "resolve": {
   "3.12": {
    "bare venvs": [],
