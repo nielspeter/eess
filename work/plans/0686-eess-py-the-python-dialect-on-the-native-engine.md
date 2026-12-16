@@ -1606,7 +1606,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         each installed package as the project now (65 s), so the next such rule shows it.
 
         Limits, for `docs/python.md` (71) too. A change of the path that does not name it and puts a folder before the package's own is not seen:
-        put together as it runs (`'__pa' + 'th__'`), or by way of `__globals__`, a frame, `builtins` under another name, or the package's own name as a
+        put together as it runs (`'__pa' + 'th__'`), given by a `*` from a module whose `__all__` is not read, even where that names it
+        (`sorted(['__path__'])`), or by way of `__globals__`, a frame, `builtins` under another name, or the package's own name as a
         text (`sys.modules['app']`). Nor is one made outside the package's `__init__`: by a helper given its name (`grow(__name__)`), or by another
         module, its own among them (`app.__path__.insert(…)` in `app/grower.py`). What a module's own `__getattr__` sets by a name it computes
         is not read. Of an installed package only a change that names its path is asked, by an alias or a helper too, and not what a `*` import gives it. Whose a name of it is is then not known

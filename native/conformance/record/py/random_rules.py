@@ -234,7 +234,7 @@ def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: s
 
 def of_one_file(made: Made, readings: list, facts: dict) -> list:
     """The imports that reach the same files by importlib's own answers, whatever order the roots are in: each
-    group by the file and the line of each."""
+    group by the file and the line of each, with whether it is of submodules taken from their package."""
     def reached(answer: dict):
         at = [answer["path"]] if answer["found"] == "file" else answer.get("portions")
         return at and frozenset(map(os.path.realpath, at))
@@ -252,7 +252,7 @@ def of_one_file(made: Made, readings: list, facts: dict) -> list:
             (module, submodule), *other = files
             if not other and module and (submodule or row["name"] is None):
                 groups[module, submodule].append((os.path.relpath(file, made.base), row["line"]))
-    return [group for group in groups.values() if len(set(group)) > 1]
+    return [(submodule is not None, group) for (_, submodule), group in groups.items() if len(set(group)) > 1]
 
 
 # What is said of one way to a file and not of another: the link it is behind, the order of the roots, the name
@@ -266,7 +266,10 @@ def answered_alike(made: Made, groups: list, conditions: list, findings: list) -
     for finding in findings:
         at[finding["file"], finding["line"]].append(finding)
     asked, out = 0, []
-    for group in groups:
+    for taken, group in groups:
+        # What `onlyImport` asks of a `from` import turns on what its package binds by the name (`rule_laws.rs`).
+        if taken and conditions[0][0] == "onlyImport":
+            continue
         kinds = {}
         for place in group:
             here = at[place]
