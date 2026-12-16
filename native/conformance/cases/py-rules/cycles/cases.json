@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "0272dab35e7a7f0ee99be45b895e75349e64da82910976d5b763e48c1b60753d",
-  "fixture": "4c7913fdce6df76c0c635e674543e10f37ee7db5e7adcaab9498a92b60dc3c9a"
+  "rules.json": "43fc0228983d942a33a0dc5110ecc9685c758be4a24592330ea56bc0b8a54e01",
+  "fixture": "b88c9f9b715a5588a43faf97e62c3041cb4609fb05aa0cd7b181cba04bc4e5c3"
  },
  "rules": [
   "two modules",
@@ -2367,7 +2367,7 @@
      "leftOut": []
     },
     "a name that a module which is no package lacks": {
-     "examined": 3,
+     "examined": 4,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -5025,7 +5025,7 @@
      "leftOut": []
     },
     "a name that a module which is no package lacks": {
-     "examined": 3,
+     "examined": 4,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -7693,7 +7693,7 @@
      "leftOut": []
     },
     "a name that a module which is no package lacks": {
-     "examined": 3,
+     "examined": 4,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -10365,7 +10365,7 @@
      "leftOut": []
     },
     "a name that a module which is no package lacks": {
-     "examined": 3,
+     "examined": 4,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
