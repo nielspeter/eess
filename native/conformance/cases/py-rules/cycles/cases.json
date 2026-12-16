@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "4e32c6b35d6c49012fab0073537e46fc63da46c2c5124642ea30f1dd45a78b83",
-  "fixture": "d67311c4dbfb0d5aa7c5c26452cd61e657124613f8267e6b353703074d0c6909"
+  "rules.json": "c369002beb076eabe4b932e25cd156ab28f84d286dbc71c25c9a0161c34346ad",
+  "fixture": "565eb0f873b2e5a611fac5099616492a246f4996b022b31eee75954466004c2d"
  },
  "rules": [
   "two modules",
@@ -89,6 +89,7 @@
   "a module that two roots hold, each leading back",
   "a module not there for a reason that turns on the roots",
   "an installed copy of the project",
+  "a module that only a venv in the project holds",
   "a package that runs, and may be an installed copy's",
   "a package that sets its path",
   "a module only its path may find",
@@ -2793,6 +2794,21 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a module that only a venv in the project holds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "box",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
     },
     "a package that runs, and may be an installed copy's": {
      "examined": 1,
@@ -6107,6 +6123,21 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a module that only a venv in the project holds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "box",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
     },
     "a package that runs, and may be an installed copy's": {
      "examined": 1,
@@ -9431,6 +9462,21 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a module that only a venv in the project holds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "box",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
     },
     "a package that runs, and may be an installed copy's": {
      "examined": 1,
@@ -12763,6 +12809,21 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a module that only a venv in the project holds": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": "box",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 2
+      }
+     ]
     },
     "a package that runs, and may be an installed copy's": {
      "examined": 1,

@@ -679,6 +679,7 @@ ROWS = [
     ('imports: one that a name of the module is given is handed on', IMPORTS, 'if given.contains(&at) || !may_be_one(', 'if !may_be_one('),
     ('cycles: a package that runs on the way is no link', MODULES, '        loads.extend(self.runs.iter().map(|package| Dependency {', '        loads.extend(self.runs.iter().take(0).map(|package| Dependency {'),
     ("cycles: a package that runs and may be another's is the project's", CYCLES, '        Thing::Module(module) => !module.rivals.is_empty(),', '        Thing::Module(_) => false,'),
+    ("cycles: what a venv holds is the project's", MODULES, '                .filter(|path| !self.in_a_venv(path))\n', ''),
     ('cycles: a package over the importing module runs again', MODULES, 'let over = prefixes(module).filter(|package| !is_over(package));', 'let over = prefixes(module).filter(|package| !is_over(package) || true);'),
     ('cycles: a module by the path alone has no package over it', MODULES, '        let own = own.or_else(|| self.only_name(written.file));\n', ''),
     ('cycles: what is imported for type checking closes one', CYCLES, '            if import.is_some_and(|import| import.context.type_checking) {', '            if import.is_some_and(|import| import.context.type_checking && import.line == 0) {'),

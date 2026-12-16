@@ -711,7 +711,8 @@ class Project:
             at = root / left["path"]
             if at.is_dir() and not at.is_symlink():
                 for folder, inner, files in os.walk(at):
-                    inner[:] = sorted(each for each in inner if not (pathlib.Path(folder) / each / "pyvenv.cfg").is_file())
+                    # What a venv holds, however deep, is none of them.
+                    inner[:] = sorted(inner) if not (pathlib.Path(folder) / "pyvenv.cfg").is_file() else []
                     if not (pathlib.Path(folder) / "pyvenv.cfg").is_file():
                         self.not_kept += [(pathlib.Path(folder) / file).relative_to(root).as_posix() for file in sorted(files) if file.endswith(".py")]
         # Each link to a folder: where it lies, and the folder it leads to.

@@ -4852,6 +4852,57 @@
    }
   },
   {
+   "name": "a module that only a venv in the project holds",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "sealed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "sealed"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what a venv holds is none of the project's, however deep",
+    "leftOut": []
+   }
+  },
+  {
    "name": "a package that runs, and may be an installed copy's",
    "plan": {
     "chain": [
