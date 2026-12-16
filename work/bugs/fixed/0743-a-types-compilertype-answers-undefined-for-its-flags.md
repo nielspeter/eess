@@ -91,8 +91,8 @@ The enforcement review found that the first round refused right rules: lodash, u
 `length` of any value, to learn whether it is a list, and `R.flatten()` over types was refused where 1.0.3 found
 the violation. A list of such names was to be completed, so 72 libraries and Node's own functions were each
 handed a type, a symbol, a project, a comment range and an `ArchFunction`, in 17 argument shapes: 446,080 calls.
-Among those that 1.0.3 completed without a refusal, that complete with `undefined` too, and that the first round refused, 21,363 calls
-read 218 names: `length`, `message`, `next`, `0`, `size`, `value`, `lift` (rxjs), `isMobXAtom`, `isBigNumber`.
+21,363 of them completed on 1.0.3 without a refusal, were refused by the first round, and complete with `undefined`.
+They read 218 names: `length`, `message`, `next`, `0`, `size`, `value`, `lift` (rxjs), `isMobXAtom`, `isBigNumber`.
 Each library adds its own, so no list of them is complete.
 
 One rule decides each: what does ts-morph's own object answer? For all of them, `undefined`. So the guard holds
