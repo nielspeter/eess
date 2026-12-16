@@ -133,6 +133,21 @@ new Worker(new URL('./packages/x/check.mjs', import.meta.url))
     expect(called(dir, 'main.mjs').said).toContain('said true')
   })
 
+  it('where a file of another package is named as ts-morph names its own', () => {
+    const dir = monorepo({
+      ...OWN,
+      files: {
+        'packages/x/check.mjs': `import 'tool'\n` + SCRIPT,
+        'node_modules/tool/package.json': JSON.stringify({
+          name: 'tool',
+          main: 'dist/ts-morph.js',
+        }),
+        'node_modules/tool/dist/ts-morph.js': 'module.exports = {}\n',
+      },
+    })
+    expect(called(dir, 'packages/x/check.mjs').said).toContain('said true')
+  })
+
   it('where eess-ts itself loaded another ts-morph, for a ts-morph project the rule asked for', () => {
     // The rule's constants are 24's. eess-ts loads the ts-morph beside it (27, or 28 in CI's job),
     // whose kinds are numbered otherwise, and no rule imports it.
@@ -240,6 +255,44 @@ describe("a rule whose ts-morph is neither its project's nor the working directo
       },
     })
     expectRefused(called(dir, 'main.mjs'), 'TypeFlags.Union', [27, 28])
+  })
+
+  it('where a second ts-morph is loaded after the first answers were read', () => {
+    const other = `const other = createRequire(path.resolve('tools/x.js'))\n`
+    const REQUIRE = `import { createRequire } from 'node:module'\n`
+    const dir = monorepo({
+      ...TOOLS,
+      files: {
+        // Between two rules of one synchronous run.
+        'rules.mjs':
+          REQUIRE +
+          IMPORTS +
+          PROJECT +
+          other +
+          `${UNION}try { rule.check() } catch (error) { console.log('first ' + JSON.stringify(error.violations)) }
+other('ts-morph')
+rule.check()
+`,
+        // Between two reads outside any rule.
+        'reads.mjs':
+          REQUIRE +
+          IMPORTS +
+          PROJECT +
+          other +
+          `const type = p.getSourceFiles()[0].getClasses()[0].getProperties()[0].getType()
+console.log('first said ' + ((type.getFlags() & TypeFlags.Union) !== 0))
+await Promise.resolve()
+other('ts-morph')
+console.log('said ' + ((type.getFlags() & TypeFlags.Union) !== 0))
+`,
+      },
+    })
+    for (const script of ['rules.mjs', 'reads.mjs']) {
+      const r = called(dir, script)
+      expect(r.said).toMatch(/first .*said true/)
+      expect(r.said).not.toContain('said false')
+      expect(r.said).toContain('this process has loaded ts-morph 27.0.2')
+    }
   })
 })
 
