@@ -5,13 +5,8 @@ import os from 'node:os'
 import path from 'node:path'
 import util from 'node:util'
 import ts from 'typescript'
-import {
-  CommentRange as tsMorphCommentRange,
-  Node,
-  Project,
-  Symbol as tsMorphSymbol,
-  Type as tsMorphType,
-} from 'ts-morph'
+import * as tsMorph from 'ts-morph'
+import { Node, Project } from 'ts-morph'
 import { functions, haveNameMatching, project, type ArchFunction } from '../../src/index.js'
 import { EessViewError, NodeView, refusals } from '../../src/native-view.js'
 import { callMethod } from '../../src/native-read.js'
@@ -75,9 +70,9 @@ interface Declared {
 /** The ts-morphs read: the two pinned under an alias, and the one eess-ts's tests import. */
 const TS_MORPHS = ['ts-morph-27', 'ts-morph-28', 'ts-morph'] as const
 type TsMorph = (typeof TS_MORPHS)[number]
-/** The public instance members each class of `tsMorph` declares, its bases' and mixins' too. */
-function declared(tsMorph: TsMorph): Declared {
-  const folder = path.dirname(require.resolve(`${tsMorph}/package.json`))
+/** The public instance members each class of `name` declares, its bases' and mixins' too. */
+function declared(name: TsMorph): Declared {
+  const folder = path.dirname(require.resolve(`${name}/package.json`))
   const file = fs.realpathSync(path.join(folder, 'lib', 'ts-morph.d.ts'))
   const options = { module: ts.ModuleKind.NodeNext, skipLibCheck: true, types: [] }
   const program = ts.createProgram([file], options)
@@ -106,7 +101,7 @@ function declared(tsMorph: TsMorph): Declared {
 interface Handed {
   readonly type: object
   readonly typeParameter: object
-  readonly symbol: tsMorphSymbol
+  readonly symbol: tsMorph.Symbol
   readonly comment: object
   readonly project: object
   readonly function: ArchFunction
@@ -390,9 +385,9 @@ describe('the objects the view hands out (bug 0743)', () => {
 
   it("a name ts-morph's objects have not is undefined, as on them", () => {
     const real: Record<string, object> = {
-      Type: tsMorphType.prototype,
-      Symbol: tsMorphSymbol.prototype,
-      CommentRange: tsMorphCommentRange.prototype,
+      Type: tsMorph.Type.prototype,
+      Symbol: tsMorph.Symbol.prototype,
+      CommentRange: tsMorph.CommentRange.prototype,
       Project: Project.prototype,
       Node: Node.prototype,
     }

@@ -775,12 +775,14 @@ function compilerNodeOf(v: NodeCore): object {
         'the native view has no TypeScript compiler node (decision 4340)',
       )
     // What ts-morph's guards of its own comment nodes read (`Node.isCommentStatement()`): no other node has it.
-    const comment = v.getKindName().endsWith('CommentTrivia')
+    const comment = (): boolean => v.getKindName().endsWith('CommentTrivia')
     standIn = new Proxy(
       {},
       {
         get: (_t, k) =>
-          k === 'then' || (k === '_commentKind' && !comment) ? undefined : refuse(`.${String(k)}`),
+          k === 'then' || (k === '_commentKind' && !comment())
+            ? undefined
+            : refuse(`.${String(k)}`),
         has: (_t, k) => refuse(`.${String(k)}`),
         getOwnPropertyDescriptor: (_t, k) => refuse(`.${String(k)}`),
         ownKeys: () => refuse(''),
