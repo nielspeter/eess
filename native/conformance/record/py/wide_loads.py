@@ -51,8 +51,9 @@ def note(name, globals=None, locals=None, fromlist=(), level=0):
     return module
 
 
-exec(prelude)
+# What the prelude loads is loaded too, so it is noted.
 builtins.__import__, failed = note, []
+exec(prelude)
 for folder, folders, files in os.walk(os.path.join(root, package)):
     folders[:] = sorted(each for each in folders if each.isidentifier())
     for file in sorted(files):
