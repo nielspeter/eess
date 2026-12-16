@@ -73,6 +73,16 @@ def cycles(glob: str) -> dict:
     return {"no import cycle": over(), "no import cycle, deferred imports left out": over({"ignoring": "deferred-imports"})}
 
 
+def names(glob: str) -> dict:
+    """What the calls and the reads under `glob` name, followed through the project and what it installs (task 39)."""
+    def forbids(subject, condition, *names):
+        return chain(subject, ("that",), ("resideIn", glob), ("should",), (condition, *names))
+    return {"no environment read by a call": forbids("calls", "notCall", "os.getenv", "os.environ.get", "os.environ.setdefault", "os.putenv"),
+            "no environment read": forbids("references", "notRead", "os.environ"),
+            "no print, open or eval": forbids("calls", "notCall", "print", "open", "builtins.eval", "exec"),
+            "no Any, argv or warning": forbids("references", "notRead", "typing.Any", "sys.argv", "warnings.warn")}
+
+
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
 # project's package is its own source, its tests and docs left out.
 RULES = {
@@ -92,7 +102,7 @@ RULES = {
         "only the package and what it installs": imports(
             "pydantic/**", "onlyImport", made("stdlib"), made("files", "pydantic/**"),
             made("modulesNamed", "pydantic_core", "typing_extensions", "annotated_types", "typing_inspection")),
-        **cycles("pydantic/**"),
+        **cycles("pydantic/**"), **names("pydantic/**"),
         "no hints in the tests": chain("functions", ("that",), ("resideIn", "tests/**"), ("should",), ("notHaveTypeHints",)),
     },
     # Task 35's filters, on projects that use what they ask for.
@@ -105,17 +115,17 @@ RULES = {
             "django/**", "notImport", made("modulesNamed", "psycopg", "psycopg2", "MySQLdb", "oracledb", "sqlite3"),
             but=("django/db/backends/**", "django/contrib/gis/db/backends/**")),
         "the package imports no test": imports("django/**", "notImport", made("files", "tests/**")),
-        **cycles("django/**"),
+        **cycles("django/**"), **names("django/**"),
     },
-    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**")},
+    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**"), **names("src/**")},
     "fastapi": {
         "the package imports no example": imports("fastapi/**", "notImport", made("files", "docs_src/**", "tests/**")),
         "nothing third-party but its own": imports("fastapi/openapi/**", "notImport", made("thirdParty")),
-        **cycles("fastapi/**"),
+        **cycles("fastapi/**"), **names("fastapi/**"),
     },
     "langchain/core": {
         "no partner imported": imports("langchain_core/**", "notImport", made("modulesNamed", "langchain", "langsmith")),
-        **cycles("langchain_core/**"),
+        **cycles("langchain_core/**"), **names("langchain_core/**"),
         "abstract methods hinted": hinted_where("langchain_core/**", ("haveDecorator", "abc.abstractmethod")),
         "deprecated functions hinted": hinted_where(
             "langchain_core/**", ("haveDecorator", "langchain_core._api.deprecation.deprecated", "langchain_core._api.deprecated")),
@@ -164,7 +174,9 @@ def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dic
             facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
         # Refused by the compiler alone: no facts, so the evaluator refuses a rule that selects one.
         reads.update({path: "compiler" for path, answer in facts.items() if "defs" not in answer})
-        found[project] = {"python": venv, "where": where, "roots": roots, "environment": wide_resolve.environment_of(venv),
+        # With the builtins' names and what the interpreter has loaded, for the names a rule asks for (task 39).
+        held = {key: value for key, value in json.loads(rules.interpreter(venv, rules.ENVIRONMENT)).items() if key in ("builtin_names", "loaded_names")}
+        found[project] = {"python": venv, "where": where, "roots": roots, "environment": {**wide_resolve.environment_of(venv), **held},
                           "reads": reads, "facts": facts}
     return found
 
@@ -237,12 +249,15 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 took = time.time() - started
                 rule, refused = rules.read_rule(plan)
                 resolved = None
-                if rule and (rules.targets_of(rule) or any(name in ("haveDecorator", "beFreeOfCycles") for name, _ in rule["steps"])):
+                # The names its steps ask for, of which Python says whether each is there; and whether every read is asked of.
+                wanted = tuple(sorted({name for step, args in (rule or {"steps": []})["steps"] if step in ("haveDecorator", "notCall", "notRead") for name in args}))
+                every_read = bool(rule) and any(step in ("notCall", "notRead") for step, _ in rule["steps"])
+                if rule and (rules.targets_of(rule) or wanted or any(name == "beFreeOfCycles" for name, _ in rule["steps"])):
                     facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
                     # What importlib finds turns on the names a rule gives, not on its files: asked once for each.
-                    asked = project, tuple(rules.named_modules(plan))
+                    asked = project, tuple(rules.named_modules(plan)), wanted, every_read
                     if asked not in resolutions:
-                        resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked[1])
+                        resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked[1], wanted, every_read)
                     resolved = resolutions[asked]
                 want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"], resolved)
                 if "refusedFor" in want or "notJudged" in want or not said["judged"]:

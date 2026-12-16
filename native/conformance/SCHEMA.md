@@ -1344,12 +1344,16 @@ order; the order of a condition's targets, and of the roots, changes no finding'
 target nothing imported is changes no other finding; modules judged one at a time answer as together; and
 two imports that reach one real file are answered alike by every target; a cycle is found of one module as of all, in any
 order of the roots, with deferred imports wherever it is without them, and each import on one leads back by imports that
-`notImport` forbids. `record/py/random_rules.py` makes
+`notImport` forbids; a rule of several names finds where a rule of each does, in any order of them and of the roots, and of
+one file as of all, and `builtins.x` where `x` is; and what `notCall` finds is found by `notRead`. `record/py/random_rules.py` makes
 projects at random, runs their imports by Python, compares the engine with the recorder's evaluator on rules
 made at random, cycles among them, and asks five laws of them: the conditions apart, the order of the targets and of the roots, and
 two imports of one file, grouped by importlib's answers, and the two readings of a cycle. It prints its seed and how many imports bound a module,
 raised or were skipped, and is red where they are too few to say anything; CI runs it. A project it finds
 becomes a recorded case.
+It makes as many that run from the start to the end (`record/py/random_names.py`), of every way a module gives a name
+another name: there Python says what each call calls and each read reads, as of the set `calls`, the evaluator must say the same, and the
+engine what the evaluator says.
 
  A set is
 whole: recorded and answered on each CPython eess-py claims, at least one rule, `rules.json` naming
