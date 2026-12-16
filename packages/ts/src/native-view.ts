@@ -338,6 +338,35 @@ const CLASS_MEMBERS = new Set([
 const nodeKindFirst = (t: KindTable): number => Number(t['FirstNode'])
 const jsdocKindFirst = (t: KindTable): number => Number(t['FirstJSDocNode'])
 
+/**
+ * The kind numbers of a file's views: those of the adopter's ts-morph of the call's project. A kind that
+ * crosses between the views and the caller, answered or passed in to be compared, is refused by name
+ * where the ts-morph the rule's file imports numbers it otherwise (bug 0736): compared on the first
+ * kind that crosses, and again for another rule file.
+ */
+class FileKinds {
+  readonly table: KindTable
+  private apart: ReadonlyMap<number, string> | undefined
+  private reader: string | undefined
+  constructor(
+    private readonly anchor: string,
+    private readonly path: string,
+  ) {
+    this.table = kindsFor(anchor)
+  }
+  /** `kind`, as `method()` of a view of the file answers or takes it. */
+  crossed(kind: number, method: string): number {
+    const reader = readerAnchor()
+    if (reader !== this.reader) {
+      this.apart = apartFor(this.anchor)
+      this.reader = reader
+    }
+    return this.apart === undefined
+      ? kind
+      : agreed(this.apart, kind, `${method}() on a node of ${this.path}`)
+  }
+}
+
 class FileView {
   readonly nodes: (NodeView | undefined)[]
   /** Each node's children, in walk order: those of `i` are `kidList[kidStart[i]..kidStart[i + 1]]`. */
@@ -347,12 +376,8 @@ class FileView {
   private subtreeEnd: Int32Array | undefined
   private inJsDoc: Uint8Array | undefined
   readonly kindNumber: number[]
-  /** The kind numbers of this file's views: those of the adopter's ts-morph of the call's project. */
-  readonly kinds: KindTable
-  private readonly anchor: string
-  /** The kinds the reader's ts-morph numbers otherwise, and the reader they were compared for (bug 0736). */
-  private apart: ReadonlyMap<number, string> | undefined
-  private apartFrom: string | undefined
+  /** The kind numbers of this file's views, and where one crosses to or from the caller. */
+  readonly kinds: FileKinds
   /** Whether a node object was made in the callback in progress. */
   private touched = false
   /** The nodes by their span, `start` then `end`, then walk order: what {@link at} searches. */
@@ -371,10 +396,9 @@ class FileView {
   ) {
     this.data = sharedHeld(data)
     this.nodes = new Array<NodeView | undefined>(data.k.length)
-    this.anchor = anchorOf(owner?.project)
-    this.kinds = kindsFor(this.anchor)
+    this.kinds = new FileKinds(anchorOf(owner?.project), data.path)
     this.kindNumber = data.kinds.map((name) => {
-      const n = this.kinds[name]
+      const n = this.kinds.table[name]
       if (typeof n !== 'number')
         throw new EessViewError(`the view names a kind this TypeScript does not have: ${name}`)
       return n
@@ -408,22 +432,6 @@ class FileView {
     if (!this.touched) return
     this.nodes.fill(undefined)
     this.touched = false
-  }
-
-  /**
-   * `kind` as it crosses between this file's views and the caller (answered, or passed in to be
-   * compared): refused by name where the ts-morph the rule's file imports numbers it otherwise (bug
-   * 0736). Compared on the first kind that crosses, and again for another rule file.
-   */
-  crossed(kind: number, method: string): number {
-    const reader = readerAnchor()
-    if (reader !== this.apartFrom) {
-      this.apart = apartFor(this.anchor)
-      this.apartFrom = reader
-    }
-    return this.apart === undefined
-      ? kind
-      : agreed(this.apart, kind, `${method}() on a node of ${this.data.path}`)
   }
 
   /** Node `i`'s kind number, as ts-morph's `getKind()` answers it. */
@@ -730,7 +738,7 @@ class CommentRangeView {
   getKind(): number {
     try {
       const kind = commentKind(this.#range.kind, anchorOf(this.#file.owner?.project))
-      return this.#file.crossed(kind, 'getKind')
+      return this.#file.kinds.crossed(kind, 'getKind')
     } catch (error) {
       if (error instanceof TypescriptUnreadable) throw new EessViewError(error.message)
       throw error
@@ -741,6 +749,9 @@ class CommentRangeView {
     return SLICE(this.#file, this.#range.pos, this.#range.end)
   }
 }
+
+/** A view's kind number, as the view's own reads compare it: it crosses to no caller. */
+const kindOf = (v: NodeCore): number => v._file.kind(v._i)
 
 /**
  * A node of the native view, as eess-ts reads ts-morph's `Node` (decision 4340). Its methods are
@@ -807,11 +818,7 @@ export class NodeCore {
   // ─── What the walk answers ──────────────────────────────
   /** ts-morph's `Node.getKind()`, as the native view answers it. */
   getKind(): number {
-    return this._file.crossed(this._kind(), 'getKind')
-  }
-  /** The node's kind number, as the view's own reads compare it. */
-  _kind(): number {
-    return this._file.kind(this._i)
+    return this._file.kinds.crossed(kindOf(this), 'getKind')
   }
   /** ts-morph's `Node.getKindName()`, as the native view answers it. */
   getKindName(): string {
@@ -819,17 +826,17 @@ export class NodeCore {
   }
   /** ts-morph's `Node.isKind()`, as the native view answers it. */
   isKind(kind: number): boolean {
-    return this._kind() === this._file.crossed(kind, 'isKind')
+    return kindOf(this) === this._file.kinds.crossed(kind, 'isKind')
   }
   /** ts-morph's `Node.asKind()`, as the native view answers it. */
   asKind(kind: number): this | undefined {
-    return this._kind() === this._file.crossed(kind, 'asKind') ? this : undefined
+    return kindOf(this) === this._file.kinds.crossed(kind, 'asKind') ? this : undefined
   }
   /** ts-morph's `Node.asKindOrThrow()`, as the native view answers it. */
   asKindOrThrow(kind: number): this {
-    if (this._kind() !== this._file.crossed(kind, 'asKindOrThrow'))
+    if (kindOf(this) !== this._file.kinds.crossed(kind, 'asKindOrThrow'))
       throw new InvalidOperationError(
-        `Expected the node to be of kind ${kindNamed(this._file.kinds, kind)}, but it was ${this.getKindName()}.`,
+        `Expected the node to be of kind ${kindNamed(this._file.kinds.table, kind)}, but it was ${this.getKindName()}.`,
       )
     return this
   }
@@ -1209,9 +1216,9 @@ class NodeTree extends NodeImports {
   }
   /** ts-morph's `Node.getParentIfKind()`, as the native view answers it. */
   getParentIfKind(kind: number): NodeView | undefined {
-    this._file.crossed(kind, 'getParentIfKind')
+    this._file.kinds.crossed(kind, 'getParentIfKind')
     const p = this.getParent()
-    return p?._kind() === kind ? p : undefined
+    return p !== undefined && kindOf(p) === kind ? p : undefined
   }
   /** ts-morph's `Node.getAncestors()`, as the native view answers it. */
   getAncestors(): NodeView[] {
@@ -1227,8 +1234,8 @@ class NodeTree extends NodeImports {
   }
   /** ts-morph's `Node.getFirstAncestorByKind()`, as the native view answers it. */
   getFirstAncestorByKind(kind: number): NodeView | undefined {
-    this._file.crossed(kind, 'getFirstAncestorByKind')
-    return this.getFirstAncestor((p) => p._kind() === kind)
+    this._file.kinds.crossed(kind, 'getFirstAncestorByKind')
+    return this.getFirstAncestor((p) => kindOf(p) === kind)
   }
   /** ts-morph's `Node.getChildren()`, as the native view answers it. */
   getChildren(): NodeView[] {
@@ -1246,7 +1253,7 @@ class NodeTree extends NodeImports {
   }
   /** ts-morph's `Node.getDescendantsOfKind()`, as the native view answers it. */
   getDescendantsOfKind(kind: number): NodeView[] {
-    return this._descendantsOfKind(this._file.crossed(kind, 'getDescendantsOfKind'))
+    return this._descendantsOfKind(this._file.kinds.crossed(kind, 'getDescendantsOfKind'))
   }
   /** {@link getDescendantsOfKind} of a kind as the view numbers it. */
   _descendantsOfKind(kind: number): NodeView[] {
@@ -1254,8 +1261,8 @@ class NodeTree extends NodeImports {
     // ts-morph searches a node kind by `forEachChild`, which skips JSDoc; a token or JSDoc kind by
     // `getChildren()` (`useParseTreeSearchForKind`).
     const parse =
-      kind >= nodeKindFirst(f.kinds) &&
-      kind < jsdocKindFirst(f.kinds) &&
+      kind >= nodeKindFirst(f.kinds.table) &&
+      kind < jsdocKindFirst(f.kinds.table) &&
       this.getKindName() !== 'SyntaxList'
     const out: NodeView[] = []
     for (let j = this._i + 1; j < f.end(this._i); j++) {
@@ -1267,7 +1274,7 @@ class NodeTree extends NodeImports {
   }
   /** ts-morph's `Node.getFirstDescendantByKind()`, as the native view answers it. */
   getFirstDescendantByKind(kind: number): NodeView | undefined {
-    return this._descendantsOfKind(this._file.crossed(kind, 'getFirstDescendantByKind'))[0]
+    return this._descendantsOfKind(this._file.kinds.crossed(kind, 'getFirstDescendantByKind'))[0]
   }
   /**
    * ts-morph's `Node.forEachDescendant()`: each descendant TypeScript's `forEachChild` reaches, in
@@ -1283,13 +1290,16 @@ class NodeTree extends NodeImports {
   }
   /** ts-morph's `Node.getChildrenOfKind()`, as the native view answers it. */
   getChildrenOfKind(kind: number): NodeView[] {
-    this._file.crossed(kind, 'getChildrenOfKind')
-    if (kind >= nodeKindFirst(this._file.kinds) && kind < jsdocKindFirst(this._file.kinds))
+    this._file.kinds.crossed(kind, 'getChildrenOfKind')
+    if (
+      kind >= nodeKindFirst(this._file.kinds.table) &&
+      kind < jsdocKindFirst(this._file.kinds.table)
+    )
       this.refuse(
         'getChildrenOfKind',
         'a node kind is searched by forEachChild, which the native view does not read yet',
       )
-    return this.getChildren().filter((c) => c._kind() === kind)
+    return this.getChildren().filter((c) => kindOf(c) === kind)
   }
 }
 
@@ -1648,16 +1658,16 @@ class NodeParts extends NodeStatements {
   }
   /** ts-morph's `Node.getInitializerIfKind()`, as the native view answers it. */
   getInitializerIfKind(kind: number): NodeView | undefined {
-    this._file.crossed(kind, 'getInitializerIfKind')
+    this._file.kinds.crossed(kind, 'getInitializerIfKind')
     const i = this.getInitializer()
-    return i?._kind() === kind ? i : undefined
+    return i !== undefined && kindOf(i) === kind ? i : undefined
   }
   /** ts-morph's `Node.getInitializerIfKindOrThrow()`, as the native view answers it. */
   getInitializerIfKindOrThrow(kind: number): NodeView {
     const i = this.getInitializerIfKind(kind)
     if (i === undefined)
       throw new InvalidOperationError(
-        `Expected to find an initializer of kind ${kindNamed(this._file.kinds, kind)}.`,
+        `Expected to find an initializer of kind ${kindNamed(this._file.kinds.table, kind)}.`,
       )
     return i
   }
@@ -2268,7 +2278,7 @@ export function viewFunction(
  */
 export function viewDescendantsNamed(v: NodeCore, name: string): tsMorph.Node[]
 export function viewDescendantsNamed(v: NodeCore, name: string): unknown[] {
-  const kind = v._file.kinds[name]
+  const kind = v._file.kinds.table[name]
   return v instanceof NodeView && typeof kind === 'number' ? v._descendantsOfKind(kind) : []
 }
 

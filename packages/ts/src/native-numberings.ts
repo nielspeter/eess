@@ -54,7 +54,7 @@ function pairAt(anchor: string): Pair | undefined {
 }
 
 /** How a refusal names a ts-morph: its version, the TypeScript it carries and its folder. */
-export function tsMorphNamed(m: AdopterTsMorph): string {
+function tsMorphNamed(m: AdopterTsMorph): string {
   const manifest = join(m.dir, 'package.json')
   const read: unknown = createRequire(manifest)(manifest)
   const carried = m.carried ?? m.typescript().ts.versionMajorMinor
