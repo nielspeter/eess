@@ -115,9 +115,9 @@ class Reading:
         if isinstance(node, (ast.Global, ast.Nonlocal)):
             return None
         if isinstance(node, ast.Constant):
-            holds = isinstance(node.value, str) and PATH in node.value
+            holds = isinstance(node.value, str) and PATH in node.value or isinstance(node.value, bytes) and PATH.encode() in node.value
             # A string that is a statement of its own, as a docstring, does nothing.
-            return None if not holds else READS if isinstance(self.over.get(node), ast.Expr) else REPLACES
+            return None if not holds else READS if isinstance(self.over.get(node), ast.Expr) and isinstance(node.value, str) else REPLACES
         if isinstance(node, (ast.Name, ast.Attribute)):
             word = node.id if isinstance(node, ast.Name) else node.attr
             if word == "declare_namespace":
@@ -229,3 +229,48 @@ class Reading:
     @staticmethod
     def is_text(node) -> bool:
         return isinstance(node, ast.Constant) and isinstance(node.value, str)
+
+
+def listed(path: str) -> tuple:
+    """What a module's `__all__` is put together from: its texts, and the names of other lists in it (`first_all`,
+    `first.__all__`); and whether that is all of it: each time `__all__` is named, it is given a list, a sum of lists,
+    or more of one."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tree = ast.parse(pathlib.Path(path).read_bytes())
+    over = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    texts, names, read = [], [], True
+
+    def take(node) -> bool:
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            texts.append(node.value)
+            return True
+        if isinstance(node, (ast.List, ast.Tuple)):
+            return all([take(each) for each in node.elts])
+        if isinstance(node, ast.Starred):
+            return take(node.value)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            return all([take(node.left), take(node.right)])
+        parts, inner = [], node
+        while isinstance(inner, ast.Attribute):
+            parts, inner = [inner.attr, *parts], inner.value
+        if not isinstance(inner, ast.Name):
+            return False
+        if parts or inner.id != "__all__":
+            names.append((inner.id, *parts))
+        return True
+
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Name) or node.id != "__all__":
+            continue
+        holds, around = over[node], over.get(over[node])
+        if isinstance(holds, ast.Assign) and node in holds.targets or isinstance(holds, ast.AnnAssign) and node is holds.target and holds.value \
+                or isinstance(holds, ast.AugAssign) and node is holds.target and isinstance(holds.op, ast.Add):
+            read = take(holds.value) and read
+        elif isinstance(holds, ast.Attribute) and holds.attr in ("extend", "append") and isinstance(around, ast.Call) and around.func is holds \
+                and isinstance(over.get(around), ast.Expr) and len(around.args) == 1 and not around.keywords:
+            read = take(around.args[0]) and read
+        elif not isinstance(node.ctx, ast.Load) and not isinstance(holds, ast.AnnAssign) or isinstance(holds, (ast.Subscript, ast.Attribute)):
+            # Changed in another way, or handed a method that may change it.
+            read = False
+    return texts, names, read

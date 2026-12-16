@@ -526,8 +526,9 @@ impl Resolver {
     }
 
     /// What the package `name`, whose `__init__` is at `path`, does with its own `__path__` ([`PathUse`]). What may
-    /// change it without naming it is asked of each package but an installed one: what that does in ways it does not
-    /// say is a limit the plan states.
+    /// change it without naming it only adds to it, as far as is known: a module its own folder holds is taken for
+    /// the one found, which is a limit the plan states; and of an installed package it is not asked at all, which is
+    /// another.
     pub(crate) fn path_use(&self, name: &str, path: &Path, order: Order) -> PathUse {
         let known = self.own_paths.borrow().get(path).cloned();
         let read = known.unwrap_or_else(|| {
@@ -542,11 +543,16 @@ impl Resolver {
                 .insert(path.to_path_buf(), read.clone());
             read
         });
-        let may_change = || read.unseen || self.may_give_a_path(name, &read.stars, order);
-        if read.how != PathUse::Replaces && !self.is_installed(path) && may_change() {
-            return PathUse::Replaces;
+        if read.how == PathUse::Replaces || self.is_installed(path) {
+            return read.how;
         }
-        read.how
+        let unseen = if read.unseen {
+            PathUse::Adds
+        } else {
+            PathUse::Reads
+        };
+        let given = self.path_of_stars(name, &read.stars, order);
+        read.how.max(unseen).max(given)
     }
 
     /// The Python source beside the extension module at `path`, if it is one and has one.

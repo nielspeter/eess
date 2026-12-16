@@ -769,17 +769,42 @@ class Project:
         return out
 
     def path_use(self, package: dict, finds: dict) -> str:
-        """What a package does with its own `__path__` (`own_path.py`). What may change it without naming it is asked
-        of each package but an installed one: what that does in ways it does not say is a limit the plan states."""
+        """What a package does with its own `__path__` (`own_path.py`). What may change it without naming it only adds
+        to it, as far as is known: a module its own folder holds is taken for the one found, which is a limit the plan
+        states; and of an installed package it is not asked at all, which is another."""
         path = package["path"]
         if path not in self.path_uses:
             source = beside(pathlib.Path(path), self.environment["extension_suffixes"]) or path
             self.path_uses[path] = own_path.Reading(str(source), self.facts_by_file.get(os.path.realpath(source)))
         read = self.path_uses[path]
-        if read.use != own_path.REPLACES and not self.is_installed(path) \
-                and (read.unseen or any(self.star_may_give_a_path(package, star, finds) for star in read.stars)):
+        if read.use == own_path.REPLACES or self.is_installed(path):
+            return read.use
+        given = [self.path_a_star_gives(package, star, finds) for star in read.stars]
+        if own_path.REPLACES in given:
             return own_path.REPLACES
-        return read.use
+        return own_path.ADDS if read.unseen or own_path.ADDS in given else read.use
+
+    @staticmethod
+    def module_of_a_list(parts: tuple, facts: dict, module: str, package: bool):
+        """The module whose `__all__` a name is, by the one import that binds its first part; none for any other."""
+        rows = [row for row in facts["imports"] if (row["asname"] or row["name"] or row["module"].partition(".")[0]) == parts[0]]
+        if len(rows) != 1:
+            return None
+        row, (_, *rest) = rows[0], parts
+        base = absolute_module(row, module, package)
+        if not rest:
+            return base if row["name"] == "__all__" else None
+        if base is None or rest[-1] != "__all__":
+            return None
+        first = f"{base}.{row['name']}" if row["kind"] == "from" else base if row["asname"] else base.partition(".")[0]
+        return ".".join([first, *rest[:-1]])
+
+    def may_move_unseen(self, package: dict, finds: dict) -> bool:
+        """Whether something in a package may change its path without naming it, so that Python may find what nobody
+        reading it would say."""
+        self.path_use(package, finds)
+        read = self.path_uses[package["path"]]
+        return read.unseen or any(self.path_a_star_gives(package, star, finds) == own_path.ADDS for star in read.stars)
 
     def is_installed(self, path: str) -> bool:
         """Whether a file lies in what is installed, and is none the walk of the project met."""
@@ -787,45 +812,34 @@ class Project:
         owner = self.holder(real, True) or self.holder(pathlib.Path(os.path.normpath(path)), False)
         return owner in ("third-party", "stdlib") and str(real) not in self.kept and self.inside(real, self.real) not in self.seen
 
-    def star_may_give_a_path(self, package: dict, star: tuple, finds: dict) -> bool:
-        """Whether `from m import *` may bind `__path__`: only where the `__all__` of `m` lists it or is not read."""
-        return self.all_may_hold_a_path(absolute_module({"level": star[0], "module": star[1]}, package["module"], True), finds, set())
+    def path_a_star_gives(self, package: dict, star: tuple, finds: dict) -> str:
+        """What `from m import *` does to the path of a package: another one where the `__all__` of `m` lists `__path__`."""
+        return self.path_a_list_gives(absolute_module({"level": star[0], "module": star[1]}, package["module"], True), finds, set())
 
-    def all_may_hold_a_path(self, module, finds: dict, asked: set) -> bool:
-        """Whether the `__all__` of a module may list `__path__`. One put together from the lists of other modules is
-        followed into them; one from anything else, or of a module that is not found or read, may. No module of the
-        standard library lists it, as each of the four Pythons was asked."""
+    def path_a_list_gives(self, module, finds: dict, asked: set) -> str:
+        """Whether the `__all__` of a module lists `__path__` (`replaces`), does not (`reads`), or is not read (`adds`).
+        One put together from the lists of other modules is followed into them. No module of the standard library
+        lists it, as each of the four Pythons was asked."""
         if module in asked:
-            return False
+            return own_path.READS
         asked.add(module)
         answer = finds.get(module) if module else None
         if answer is None or answer["found"] in ("not-found", "declined"):
-            return True
+            return own_path.ADDS
         if answer["found"] != "file" or self.place(answer["path"], False)["owner"] == "stdlib":
-            return False
+            return own_path.READS
         source = beside(pathlib.Path(answer["path"]), self.environment["extension_suffixes"]) or pathlib.Path(answer["path"])
         facts = self.facts_by_file.get(os.path.realpath(source))
         if facts is None or binds_all_unread(facts):
-            return True
-        if all(change["names"] is not None for change in facts["all"]):
-            return any("__path__" in change["names"] for change in facts["all"])
-        # Every text it could be put together from, and the names a module has (`dir()`).
-        if own_path.Reading(str(source), facts).use == own_path.REPLACES \
-                or any((read["qualified"] or read["parts"][-1]).removeprefix("builtins.") in ("dir", *own_path.NAMESPACES) for read in facts["references"]):
-            return True
-        of = lambda row: absolute_module(row, module, answer["package"])  # noqa: E731
-        lists = [of(row) for row in facts["imports"] if row["name"] == "__all__"]
-        for read in facts["references"]:
-            if read["parts"][-1] != "__all__" or len(read["parts"]) == 1:
-                continue
-            if read["declined"] and len(read["imports"]) != 1:
-                return True
-            row = facts["imports"][read["imports"][0]] if read["imports"] else None
-            if row is None:
-                return True
-            base = f"{of(row)}.{row['name']}" if row["kind"] == "from" else row["module"] if row["asname"] else row["module"].partition(".")[0]
-            lists.append(".".join([base, *read["parts"][1:-1]]))
-        return any(self.all_may_hold_a_path(each, finds, asked) for each in lists)
+            return own_path.ADDS
+        texts, named, read = own_path.listed(str(source))
+        if "__path__" in texts:
+            return own_path.REPLACES
+        lists = [self.module_of_a_list(each, facts, module, answer["package"]) for each in named]
+        if not read or None in lists:
+            return own_path.ADDS
+        given = [self.path_a_list_gives(each, finds, asked) for each in lists]
+        return own_path.REPLACES if own_path.REPLACES in given else own_path.ADDS if own_path.ADDS in given else own_path.READS
 
     def why_declined(self, module: str, finds: dict):
         """Why a module importlib's finders do not find is not known to be missing (ADR-026 clause 3)."""
@@ -950,12 +964,13 @@ class Project:
             return NO
         return YES if held == "itself" else self.loaded(module, name, reading) if held == NO else held
 
-    @staticmethod
-    def loaded(package: dict, name: str, reading: "Reading") -> str:
+    def loaded(self, package: dict, name: str, reading: "Reading") -> str:
         """Whether a package's scope holds a module of it of this name: Python binds each there once anything
         loads it, so it is not known of one there is."""
-        there = reading.finds.get(f"{package['module']}.{name}", {"found": "not-found"})
-        return UNKNOWN if there["found"] in ("file", "namespace") else NO
+        folders = package["portions"] if package["found"] == "namespace" else [os.path.dirname(package["path"])] if package["package"] else []
+        if name not in child_names(folders, self.environment["extension_suffixes"]):
+            return NO
+        return UNKNOWN if reading.find(f"{package['module']}.{name}")["found"] in ("file", "namespace") else NO
 
     def children(self, package: dict) -> list:
         """Every module a package's folders hold, by importlib's answer for each."""
@@ -2055,11 +2070,13 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
                 held = child_names([os.path.dirname(row["path"])], environment["extension_suffixes"])
                 names |= {f"{row['module']}.{name}" for name in [*listed, *imported, *held]}
         # What each module of the project that is found imports, by the name it is found by.
+        # By its source, where an extension was built beside it.
+        source = lambda at: os.path.realpath(beside(pathlib.Path(at), environment["extension_suffixes"]) or at)  # noqa: E731
         finds, asked_of = probed(names, python, order, path, str(fixture)), set()
         while new := {(answer["module"], answer["path"]) for answer in finds.values()
-                      if answer["found"] == "file" and os.path.realpath(answer["path"]) in by_file} - asked_of:
+                      if answer["found"] == "file" and source(answer["path"]) in by_file} - asked_of:
             asked_of |= new
-            rows_in = [(module, at, row) for module, at in new for row in by_file[os.path.realpath(at)]["imports"]]
+            rows_in = [(module, at, row) for module, at in new for row in by_file[source(at)]["imports"]]
             inside = {name for module, at, row in rows_in for name in inside_names(module, at, row)}
             if inside - set(finds):
                 names |= inside
@@ -2195,8 +2212,10 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             # What an installed package does with its own path is not read, which is a limit the plan states.
             over = [".".join(answer["module"].split(".")[:n]) for n in range(1, answer["module"].count(".") + 2)]
             over = [reading.find(name) for name in over if name in reading.finds]
-            if any(each["found"] == "file" and each["package"] and project.place(each["path"], False)["owner"] != "project"
-                   and (project.path_use(each, reading.finds) != own_path.READS or project.path_uses[each["path"]].unseen) for each in over):
+            # Nor is what any package does to it without naming it, which is another.
+            over = [each for each in over if each["found"] == "file" and each["package"]]
+            if any(project.place(each["path"], False)["owner"] != "project" and project.path_use(each, reading.finds) != own_path.READS
+                   or project.may_move_unseen(each, reading.finds) for each in over):
                 counted["skipped"] += 1
                 continue
             at = f"{pathlib.Path(file).relative_to(fixture)}:{row['line']} `{written}`, the roots {[str(r.relative_to(fixture)) for r in order]}"

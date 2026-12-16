@@ -991,7 +991,7 @@ pub(crate) fn dotted_parts(expr: &Expr) -> Option<Vec<String>> {
 }
 
 /// How `stmt` changes `__all__`, if it does, and the names when they are a literal of strings.
-fn all_change(stmt: &Stmt) -> Option<(AllOp, Option<Vec<String>>)> {
+pub(crate) fn all_change(stmt: &Stmt) -> Option<(AllOp, Option<Vec<String>>)> {
     match stmt {
         Stmt::Assign(assign) if assign.targets.iter().any(|t| is_name(t, "__all__")) => {
             Some((AllOp::Assign, string_list(&assign.value)))

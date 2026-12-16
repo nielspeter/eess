@@ -10,7 +10,8 @@ the engine took, and holds the counts to `wide-expected.json`'s `rules`: any cha
 `--update` records it on purpose. A file CPython's compiler refuses where `ast.parse` reads it (bug
 0694) has no facts to compare: a rule that selects one is red, naming it. `--only` is for iterating:
 it holds nothing, and is refused where `CI` is set. What a rule cannot judge (an import no folder of the
-venv holds, a call of `import_module`) is counted apart, as its causes. `cargo` must be on the PATH.
+venv holds, a call of `import_module`) is counted apart, as its causes. Beside them, each package the projects install is judged as
+the project itself, by the engine alone, for how many causes it gives. `cargo` must be on the PATH.
 """
 
 import argparse
@@ -19,6 +20,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import shutil
 import sys
 import tempfile
 import time
@@ -157,6 +159,52 @@ def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dic
     return found
 
 
+# The most files of a package that is judged as a project: the few larger ones take as long as the others together.
+LARGEST = 500
+
+
+def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
+    """What the engine alone says of each package the projects install, taken as the project itself, with what is
+    installed beside it: that nothing in it imports a file nobody imports. Each is somebody's project, and written
+    as the five are not: 45 of them gained 20,753 false causes that the five did not show (the fourth look at plan
+    0686's tasks 33 to 37). How many causes each gives, and how many of those speak of a `__path__`."""
+    installed = {}
+    for folder in sorted((cache / "venvs").glob(f"*/lib/python{minor}/site-packages")):
+        for entry in sorted(folder.iterdir()):
+            if entry.name.isidentifier() and (entry / "__init__.py").is_file():
+                installed.setdefault(entry.name, folder)
+    environment = json.loads(rules.interpreter(python, rules.ENVIRONMENT))
+    library = [entry for entry in environment["sys_path"] if not entry.endswith("site-packages")]
+    requests, names = [], []
+    with tempfile.TemporaryDirectory(prefix="as-projects-", dir=cache) as tmp:
+        for name, folder in installed.items():
+            if sum(len(files) for _, _, files in os.walk(folder / name)) > LARGEST:
+                continue
+            project, beside = pathlib.Path(tmp) / name / "project", pathlib.Path(tmp) / name / "site"
+            beside.mkdir(parents=True)
+            # Linked as files, not copied: each is read where it stands, and is no symbolic link.
+            shutil.copytree(folder / name, project / name, copy_function=os.link, ignore=shutil.ignore_patterns("__pycache__"))
+            (project / "nobody_imports.py").touch()
+            for entry in folder.iterdir():
+                if entry.name != name:
+                    (beside / entry.name).symlink_to(entry)
+            names.append(name)
+            requests.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(project),
+                             "plan": imports(f"{name}/**", "notImport", made("files", "nobody_imports.py")),
+                             "environment": {**environment, "sys_path": [str(beside), *library]}, "roots": [{"path": ".", "reason": "wide"}]})
+        answers = wide_resolve.native(requests)
+    out = {"judged": len(names), "larger, not judged": len(installed) - len(names), "refused": 0, "causes": 0, "of a path": {}}
+    for name, said in zip(names, answers):
+        if not said["judged"]:
+            out["refused"] += 1
+            continue
+        causes = [finding["message"] for finding in said["findings"] if finding.get("bypassFilters")]
+        of_a_path = sum("its own `__path__`" in message for message in causes)
+        out["causes"] += len(causes)
+        out["of a path"].update({name: of_a_path} if of_a_path else {})
+    return out
+
+
 def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int:
     wide.check_pins(cache)
     unknown = sorted(set(only) - set(RULES))
@@ -203,6 +251,17 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                     for side, rows in (("the evaluator's alone", theirs - mine), ("the engine's alone", mine - theirs)):
                         for row in list(rows)[:3]:
                             print(f"      {side}: {row[2]}:{row[4]} {row[5]}")
+        # On the first interpreter alone: what another reads of them is the same source.
+        if not only and python == pythons[0]:
+            started = time.time()
+            said, was = packages_as_projects(cache, python, minor), expected.get("packages")
+            print(f"  each installed package as the project: {said['judged']} judged, {said['causes']} causes, {sum(said['of a path'].values())} of a "
+                  f"`__path__` in {len(said['of a path'])} packages  {time.time() - started:.0f} s")
+            if update:
+                expected["packages"] = said
+            elif was != said:
+                print(f"  the packages differ from {EXPECTED.name}:\n    recorded {json.dumps(was)}\n    now      {json.dumps(said)}")
+                failed = True
         held = expected.setdefault("rules", {})
         if only:
             print("  not every project: the counts are not held")

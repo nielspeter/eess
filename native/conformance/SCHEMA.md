@@ -1233,10 +1233,12 @@ the text of a line (`src/own_path.rs`; the recorder's `own_path.py` reads it fro
 **only reads** it where it is the argument of `pkgutil.iter_modules` or `walk_packages` (by what the name resolves to), iterated, one
 folder of it taken (`__path__[0]`), or annotated with no value. It **adds** to it with `__path__ = extend_path(__path__, __name__)`,
 `.append(…)`, `.extend(…)`, `+=` and `declare_namespace(__name__)`. **Every other use replaces it**, a text that holds its name and a source that
-does not parse among them. What may change it without naming it replaces it too, but for an installed package's (a limit, below):
+does not parse among them, and so does a `*` import of a module whose `__all__` lists `__path__`. What may change it **without naming it** is
+taken to add to it, so a module the package's own folder holds is the one found, and one it lacks is not known; of an installed package it is not
+asked at all:
 `exec` and `eval`; the module's names as a whole (`globals()`, `locals()`, `vars()`), but to read or set one by a text; the module itself
-(`sys.modules[…]` but to read one of its own names, `import_module(__name__)`, `__spec__`); and a `*` import of a module whose `__all__` lists
-`__path__`, is not read, or is put together from anything but texts and the lists of other modules, which are followed. In the
+(`sys.modules[…]` but to read one of its own names, `import_module(__name__)`, `__spec__`); and a `*` import of a module whose `__all__`
+is not read: what is not texts, sums and `*` of lists, or the `__all__` of another module, which is followed. In the
 module's own `__getattr__`, which Python calls once the module has run and for a name it lacks, those are not asked, `exec` apart.
 
 An import is resolved under every order of the roots that loads its own file as the module it is (the

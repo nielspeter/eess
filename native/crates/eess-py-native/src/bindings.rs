@@ -324,7 +324,7 @@ impl Modules<'_> {
 }
 
 /// The name an import binds where it is written.
-fn bound_by(import: &Import) -> Option<&str> {
+pub(crate) fn bound_by(import: &Import) -> Option<&str> {
     let name = match import.kind {
         ImportKind::From => import.name.as_deref().filter(|name| *name != "*"),
         ImportKind::Import => import

@@ -467,6 +467,12 @@ impl<'a> Visitor<'a> for Walk<'a> {
                     self.read.how = PathUse::Replaces;
                 }
             }
+            Expr::BytesLiteral(bytes) => {
+                let bytes: Vec<u8> = bytes.value.bytes().collect();
+                if memchr::memmem::find(&bytes, PATH.as_bytes()).is_some() {
+                    self.read.how = PathUse::Replaces;
+                }
+            }
             _ => {}
         }
         let word = match expr {
@@ -572,6 +578,7 @@ mod tests {
             "from . import sub\nsub.__path__.append('x')",
             "setattr(this, '__path__', [])",
             "setattr(this, '__pa' 'th__', [])",
+            "setattr(this, b'__path__'.decode(), [])",
             "setattr(this, '\\x5f_path__', [])",
             "globals()['__path__'] = []",
             "exec(f'__path__ = {1}')",
@@ -584,8 +591,8 @@ mod tests {
             "try: ...\nexcept E as __path__: ...",
             "match x:\n    case [*__path__]: ...",
             "type T[__path__] = int",
-            "\u{ff3f}_path__ = []",
-            "import x as \u{ff3f}_path__",
+            "__\u{ff50}ath__ = []",
+            "import x as __\u{ff50}ath__",
             "from x import declare_namespace\ndeclare_namespace(__name__)",
             "__path__ = (",
         ] {
