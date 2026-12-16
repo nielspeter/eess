@@ -204,8 +204,11 @@ describe('a rule file whose ts-morph numbers a value otherwise than its project 
     const rules = (read: string): string =>
       IMPORTS +
       PROJECT +
-      says(`c.getProject().getCompilerOptions().${read}`) +
-      says(`p.getCompilerOptions().${read}`).replace('const rule ', 'const second ') +
+      says(`'of the node: ' + String(c.getProject().getCompilerOptions().${read})`) +
+      says(`'of the project: ' + String(p.getCompilerOptions().${read})`).replace(
+        'const rule ',
+        'const second ',
+      ) +
       'export default [rule, second]\n'
     // TypeScript 5.9 has no es2025, so the project brings the TypeScript 6.0 its ts-morph carries.
     const dir = monorepo({
@@ -224,8 +227,10 @@ describe('a rule file whose ts-morph numbers a value otherwise than its project 
     })
     const refused = checked(dir, 'target.rules.ts')
     expectRefused(refused, 'the option target (es2025)', [27, 28])
+    expect(refused.said).not.toMatch(/said of the (node|project)/)
     const strict = checked(dir, 'strict.rules.ts')
-    expect(strict.said.match(/said true/g)).toHaveLength(2)
+    expect(strict.said).toContain('said of the node: true')
+    expect(strict.said).toContain('said of the project: true')
   })
 })
 
