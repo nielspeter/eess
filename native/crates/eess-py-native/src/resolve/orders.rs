@@ -197,7 +197,14 @@ impl Resolver {
 
     /// Whether the module `own`, found in `order`, is the file `file`.
     fn loads(&self, own: &str, file: &Path, order: Order) -> bool {
-        matches!(self.find_by_finders(own, order), Found::File { path, .. } if normal(&path) == normal(file))
+        // An extension built beside its source hides it, and both are the module.
+        let is = |path: &Path| {
+            normal(path) == normal(file)
+                || self
+                    .source_beside(path)
+                    .is_some_and(|source| normal(&source) == normal(file))
+        };
+        matches!(self.find_by_finders(own, order), Found::File { path, .. } if is(&path))
     }
 
     /// The module `file` is and the root it is read from, by its index.

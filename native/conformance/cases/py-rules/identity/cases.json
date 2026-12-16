@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "97f009105fd12bafd39ccd4bbd296d41375729de63c5bd44a2ab39c2b2c98193",
-  "fixture": "75c83c15c0a30e7c535d11b674e9a453f5ffd7b9c830f540df0c119c5a4d552f"
+  "rules.json": "3a0cfc53e26acd173b2b5dff83ca0c39259802ee686083a886d6ccfd85e71c3c",
+  "fixture": "0e5ac047beb5061aa09ffaf36fd0d309b52434cefaebf59a69c5470a4a874933"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -4406,8 +4406,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "functions that reside in 'src/decorated.py' and have decorator 'yaml.deco' should not have type hints",
+       "ruleId": null,
+       "file": "",
+       "element": "functions that reside in 'src/decorated.py' and have decorator 'yaml.deco' should not have type hints",
+       "line": 0,
+       "message": "this rule's target haveDecorator('yaml.deco') names nothing: `yaml` binds no `deco`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('yaml.deco'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "src/app/shared",
@@ -13653,8 +13666,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "functions that reside in 'src/decorated.py' and have decorator 'yaml.deco' should not have type hints",
+       "ruleId": null,
+       "file": "",
+       "element": "functions that reside in 'src/decorated.py' and have decorator 'yaml.deco' should not have type hints",
+       "line": 0,
+       "message": "this rule's target haveDecorator('yaml.deco') names nothing: `yaml` binds no `deco`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('yaml.deco'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "src/app/shared",
@@ -22922,8 +22948,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "functions that reside in 'src/decorated.py' and have decorator 'yaml.deco' should not have type hints",
+       "ruleId": null,
+       "file": "",
+       "element": "functions that reside in 'src/decorated.py' and have decorator 'yaml.deco' should not have type hints",
+       "line": 0,
+       "message": "this rule's target haveDecorator('yaml.deco') names nothing: `yaml` binds no `deco`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('yaml.deco'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "src/app/shared",
@@ -32195,8 +32234,21 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "functions that reside in 'src/decorated.py' and have decorator 'yaml.deco' should not have type hints",
+       "ruleId": null,
+       "file": "",
+       "element": "functions that reside in 'src/decorated.py' and have decorator 'yaml.deco' should not have type hints",
+       "line": 0,
+       "message": "this rule's target haveDecorator('yaml.deco') names nothing: `yaml` binds no `deco`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Correct the name; where no environment is meant to hold it, declare it with .expectMissing('yaml.deco'). This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "src/app/shared",

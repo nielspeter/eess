@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use ruff_text_size::TextSize;
 use serde::Serialize;
 
-use super::{Block, Imported, Node, Occurrence, Resolved, shown};
+use super::{Assigned, Block, Imported, Node, Occurrence, Resolved, shown};
 
 /// How CPython's compiled code looks a name up, by its instruction (spike 0693).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,6 +64,8 @@ pub(crate) struct Place {
     pub lookup: Option<Lookup>,
     pub origin: Origin,
     pub imports: Vec<TextSize>,
+    /// What the assignments of the scope whose binding it reads give it.
+    pub assigned: BTreeSet<Assigned>,
 }
 
 /// Where a call or a reference is, and what its dotted name names (plan 0686, task 19): its
@@ -92,9 +94,18 @@ pub struct Resolution {
     /// The imports that bind it, by their index in the module's imports (a relative one's, and
     /// each of a name imported twice, among them).
     pub imports: Vec<usize>,
-    /// Where those imports' names are written, until their indices are known.
+    /// The names that assignments give it in the scope whose binding it reads (`get = os.getenv`), each by its index in
+    /// the module's references.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub aliases: Vec<usize>,
+    /// Whether an assignment there gives it what no name says: what a call gives, an item, one of a `for`'s.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub opaque: bool,
+    /// Where those imports' and those aliases' names are written, until their indices are known.
     #[serde(skip)]
     pub(crate) import_at: Vec<TextSize>,
+    #[serde(skip)]
+    pub(crate) alias_at: Vec<TextSize>,
 }
 
 /// The resolution of a call or a reference whose first name is at `at` (`parts`: its dotted
@@ -116,7 +127,10 @@ pub(crate) fn resolution(
             qualified: None,
             declined: None,
             imports: Vec::new(),
+            aliases: Vec::new(),
+            opaque: false,
             import_at: Vec::new(),
+            alias_at: Vec::new(),
         };
     };
     let place = bindings
@@ -143,7 +157,17 @@ pub(crate) fn resolution(
         qualified,
         declined,
         imports: Vec::new(),
+        aliases: Vec::new(),
+        opaque: place.assigned.contains(&Assigned::Other),
         import_at: place.imports.clone(),
+        alias_at: place
+            .assigned
+            .iter()
+            .filter_map(|given| match given {
+                Assigned::Name(at) => Some(*at),
+                Assigned::Other => None,
+            })
+            .collect(),
     }
 }
 
@@ -152,11 +176,27 @@ pub(crate) fn resolution(
 pub(crate) struct Bindings {
     pub names: BTreeMap<TextSize, Place>,
     pub calls: BTreeMap<TextSize, String>,
+    /// What assignments give each name of the module, in its own code or in a function that declares the name global.
+    pub of_the_module: Vec<(String, BTreeSet<Assigned>)>,
+}
+
+impl Bindings {
+    /// The names that assignments give a module's own, each with where that is written.
+    pub(crate) fn module_aliases(&self) -> impl Iterator<Item = (&str, TextSize)> {
+        self.of_the_module.iter().flat_map(|(name, given)| {
+            given.iter().filter_map(move |given| match given {
+                Assigned::Name(at) => Some((name.as_str(), *at)),
+                Assigned::Other => None,
+            })
+        })
+    }
 }
 
 pub(super) struct Resolver<'w> {
     /// The imports that bind a module's name from a function that declares it global.
     pub(super) global_imports: &'w BTreeMap<String, Vec<Imported>>,
+    /// What assignments there give it.
+    pub(super) global_assigned: &'w BTreeMap<String, BTreeSet<Assigned>>,
 }
 
 impl Resolver<'_> {
@@ -178,6 +218,9 @@ impl Resolver<'_> {
         for occurrence in &node.names {
             let (lookup, binder, fallback) = self.lookup(occurrence, chain);
             let (origin, imports) = self.bound_by(&occurrence.name, binder, fallback, chain);
+            // A class's name is the class's once it binds it, and until then the one around it.
+            let read = [binder, fallback].into_iter().flatten();
+            let assigned = read.flat_map(|at| self.given_in(&occurrence.name, at, chain));
             bindings.names.insert(
                 occurrence.at,
                 Place {
@@ -185,6 +228,7 @@ impl Resolver<'_> {
                     lookup,
                     origin,
                     imports,
+                    assigned: assigned.collect(),
                 },
             );
         }
@@ -326,6 +370,17 @@ impl Resolver<'_> {
             },
             (answer, _) => answer,
         }
+    }
+
+    /// What the assignments of the scope at `index` in `chain` give `name`.
+    fn given_in(&self, name: &str, index: usize, chain: &[&Node]) -> Vec<Assigned> {
+        let own = at(chain, index).assigned.get(name).into_iter().flatten();
+        let by_functions = (index == 0)
+            .then(|| self.global_assigned.get(name))
+            .flatten();
+        own.chain(by_functions.into_iter().flatten())
+            .copied()
+            .collect()
     }
 
     /// What `name` is as the scope at `index` in `chain` binds it.

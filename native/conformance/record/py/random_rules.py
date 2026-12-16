@@ -39,12 +39,14 @@ def load(name: str):
     return module
 
 
-rules, wide_rules, wide_resolve = load("rules"), load("wide_rules"), load("wide_resolve")
+rules, wide_rules, wide_resolve, random_names = load("rules"), load("wide_rules"), load("wide_resolve"), load("random_names")
 
 TOPS, SUBS, MODULES = ("app", "lib", "space", "yaml"), ("core", "db"), ("db", "util", "core")
 # The folders of a project that hold packages: the first three are ordinary, the others a marker leaves out
 # or a runner makes a root of.
 FOLDERS = ("src", "libs", ".", "tests/a", "tests/b", ".gen", "env")
+# The conditions that take made values; the other one, `beFreeOfCycles`, takes options.
+IMPORTS = ("notImport", "onlyImport")
 # What a module may say beside `X = 1`, so that which names it binds is not read.
 ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n", "from yaml import *\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
@@ -123,8 +125,13 @@ class Made:
     def package(self, at: str, depth: int) -> None:
         rnd = self.rnd
         # An extension or a compiled file is found and never read; a stub is neither.
-        for module in rnd.sample(MODULES, rnd.choice((1, 2))):
-            self.add(f"{at}/{module}{rnd.choice(('.py', '.py', '.py', '.py', '.so', '.pyi'))}", rnd.choice(("X = 1\n",) * 8 + ANY))
+        modules = rnd.sample(MODULES, rnd.choice((1, 2, 2)))
+        for module in modules:
+            says = rnd.choice(("X = 1\n",) * 8 + ANY) + (self.statement() if rnd.random() < 0.25 else "")
+            # Modules of one package import each other, and so come to cycles.
+            for other in [m for m in modules if m != module and rnd.random() < 0.6] + [rnd.choice(MODULES)] * (rnd.random() < 0.2):
+                says += self.held(rnd.choice(("from . import {m}", "from .{m} import X", "from .. import {m}", "from .{m} import *")).format(m=other))
+            self.add(f"{at}/{module}{rnd.choice(('.py', '.py', '.py', '.py', '.so', '.pyi'))}", says)
             if rnd.random() < 0.08:
                 self.add(f"{at}/{module}.so", "")
         if rnd.random() < 0.65:
@@ -141,7 +148,18 @@ class Made:
         name = rnd.choice((*MODULES, "X", "missing", "*"))
         written = rnd.choice((f"import {module}", f"from {module} import {name}", f"from {module} import {name}",
                               f"from {'.' * rnd.choice((1, 1, 2))}{rnd.choice(('', rnd.choice(MODULES)))} import {name}"))
+        if rnd.random() < 0.06:
+            return f"import importlib\nimportlib.import_module({rnd.choice((repr(module), repr(module), 'str(importlib)'))})\n"
+        if rnd.random() < 0.12:
+            return self.held(written)
         return f"try:\n    {written}\nexcept ImportError:\n    pass\n" if rnd.random() < 0.15 and name != "*" else written + "\n"
+
+    def held(self, written: str) -> str:
+        """An import where it runs as its module is loaded, or only later, or never."""
+        if "*" in written or self.rnd.random() < 0.6:
+            return written + "\n"
+        return self.rnd.choice(("def later() -> None:\n    {}\n", "class Held:\n    {}\n", "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    {}\n",
+                                "def outer() -> None:\n    class Held:\n        {}\n")).format(written)
 
     def link(self, folders: list) -> None:
         rnd = self.rnd
@@ -189,14 +207,15 @@ class Made:
         four one module, so that rules pass as well as fail."""
         rnd = self.rnd
         conditions = [(rnd.choice(("notImport", "notImport", "onlyImport")), [self.target() for _ in range(rnd.choice((1, 1, 2)))])
+                      if rnd.random() < 0.6 else ("beFreeOfCycles", rnd.choice(([], [{"ignoring": "deferred-imports"}])))
                       for _ in range(rnd.choice((1, 2)))]
-        named = sorted({name for _, targets in conditions for t in targets if t["chain"][0]["name"] == "modulesNamed" for name in t["chain"][0]["args"]})
+        named = sorted(names_of(conditions))
         kept = [path.removeprefix("proj/") for path in sorted(self.files) if path.startswith("proj/") and path.endswith(".py")]
         return conditions, [name for name in named if rnd.random() < 0.4], rnd.choice(("**", *[rnd.choice(kept) for _ in range(3)]))
 
     def plan(self, conditions: list, missing: list, reside: str) -> dict:
         options = {"root": self.project, **({"ignore": self.ignore} if self.ignore else {})}
-        named = {name for _, targets in conditions for t in targets if t["chain"][0]["name"] == "modulesNamed" for name in t["chain"][0]["args"]}
+        named = names_of(conditions)
         missing = [name for name in missing if name in named]
         steps = [("that",), ("resideIn", reside), ("should",), *((name, *targets) for name, targets in conditions),
                  *([("expectMissing", *missing)] if missing else [])]
@@ -206,6 +225,11 @@ class Made:
     def request(self, plan: dict, environment: dict, roots: list) -> dict:
         return {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(self.base), "plan": plan,
                 "environment": {**environment, "sys_path": self.sys_path}, "roots": [{"path": r, "reason": "random"} for r in roots]}
+
+
+def names_of(conditions: list) -> set:
+    """The names the `modulesNamed` targets of some conditions hold."""
+    return {text for name, targets in conditions if name in IMPORTS for t in targets if t["chain"][0]["name"] == "modulesNamed" for text in t["chain"][0]["args"]}
 
 
 def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: str) -> tuple:
@@ -300,6 +324,9 @@ def laws(made: Made, environment: dict) -> list:
             "whole": ask(conditions), "reversed": ask(conditions[::-1]), "apart": [ask([one]) for one in conditions],
             # Every module asked, for what one file imports is compared with what another does.
             "wide": [made.request(made.plan([one], missing, "**"), environment, made.roots) for one in conditions],
+            # A cycle found with deferred imports left out is found with them too.
+            "cycles": [made.request(made.plan([("beFreeOfCycles", options)], [], "**"), environment, made.roots)
+                       for options in ([], [{"ignoring": "deferred-imports"}])],
             "targets": ask([(name, targets[::-1]) for name, targets in conditions]), "roots": ask(conditions, made.roots[::-1]),
             "conditions": conditions,
         })
@@ -309,6 +336,9 @@ def laws(made: Made, environment: dict) -> list:
 def broken(asked: dict, answers: dict) -> list:
     """Which laws the engine's answers break."""
     whole, out = answers["whole"], []
+    every, fewer = ({place for place in places(answer["findings"]) if not place[2]} if answer["judged"] else set() for answer in answers["cycles"])
+    if not fewer <= every:
+        out.append(f"a cycle is found only where deferred imports are left out: {fewer - every}")
     if not whole["judged"]:
         return []
     apart = set().union(*(said(answer["findings"]) for answer in answers["apart"]))
@@ -323,12 +353,61 @@ def broken(asked: dict, answers: dict) -> list:
     return out
 
 
+def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle: str, driver: str) -> tuple:
+    """One project of `random_names.py`, run by Python, which the evaluator must read as it ran; the rules asked of it,
+    and the evaluator's receipt of each."""
+    runs = random_names.write(base, seed)
+    every = sorted(rules.python_paths(base))
+    reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
+    facts = rules.facts_of(python, oracle, driver, every)
+    ran = rules.ran_as_named(python, base, runs, environment, facts)
+    environment = {**environment, "sys_path": []}
+    asked, receipts = [], []
+    resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"], tuple(runs["names"]), True)
+    for subject, condition, names in (("calls", "notCall", runs["names"]), ("references", "notRead", runs["names"]), ("calls", "notCall", ["os.getenv"]),
+                                      ("calls", "notCall", ["common.own", "sorted"]), ("references", "notRead", ["os.environ"])):
+        plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), ("should",), (condition, *names))
+        plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
+        rule, _ = rules.read_rule(plan)
+        receipts.append(rules.judge(rule, base, ["runs"], reads, facts, resolved))
+        asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
+                      "roots": [{"path": "runs", "reason": "random"}]})
+    return asked, receipts, ran
+
+
+def names_compared(base: pathlib.Path, seed: int, count: int, python: str, environment: dict, oracle: str, driver: str) -> tuple:
+    """The rules of calls and reads over projects that run: what differs, and how many calls and reads Python ran of what is
+    asked for."""
+    def make(number: int):
+        try:
+            return named(base / f"names-{number}", f"{seed}-{number}", python, environment, oracle, driver)
+        except SystemExit as stopped:
+            return stopped
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
+        made = list(pool.map(make, range(count)))
+    failures = [f"names {number}: {each}" for number, each in enumerate(made) if isinstance(each, SystemExit)]
+    good = [(number, each) for number, each in enumerate(made) if not isinstance(each, SystemExit)]
+    answers, counted = iter(wide_resolve.native([request for _, each in good for request in each[0]])), collections.Counter()
+    for number, (asked, receipts, ran) in good:
+        counted += ran
+        for request, receipt in zip(asked, receipts):
+            said = next(answers)
+            counted["rules"] += 1
+            mine, theirs = wide_rules.view(said.get("findings", [])), wide_rules.view(receipt["findings"])
+            if not said["judged"] or mine != theirs or said["examined"] != receipt["examined"]:
+                failures.append(f"names {number}: {json.dumps(request['plan']['chain'][-1])}:\n    the engine's alone: {list(mine - theirs)[:3]}"
+                                f"\n    the evaluator's alone: {list(theirs - mine)[:3]}")
+    return failures, counted
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("python")
     parser.add_argument("--projects", type=int, default=80)
     parser.add_argument("--rules", type=int, default=6)
     parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--only-names", action="store_true", help="while iterating: the projects that run alone")
     parser.add_argument("--keep", type=pathlib.Path, default=None, help="make the projects here and leave them")
     args = parser.parse_args()
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(10**9)
@@ -339,7 +418,7 @@ def main() -> int:
     failures, counted = [], collections.Counter()
     with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
         base = (args.keep or pathlib.Path(tmp)).resolve()
-        projects = [Made(base / str(n), f"{seed}-{n}", args.rules) for n in range(args.projects)]
+        projects = [] if args.only_names else [Made(base / str(n), f"{seed}-{n}", args.rules) for n in range(args.projects)]
 
         def evaluate(made: Made):
             try:
@@ -350,7 +429,7 @@ def main() -> int:
         with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
             theirs = list(pool.map(evaluate, projects))
         asked = [laws(made, environment) for made in projects]
-        flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"])]
+        flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"], *rule["cycles"])]
         answers = iter(wide_resolve.native(flat))
         for number, (made, want, of) in enumerate(zip(projects, theirs, asked)):
             at = f"project {number} (roots {made.roots}, path {made.sys_path}, ignore {made.ignore})"
@@ -362,13 +441,15 @@ def main() -> int:
                 mine = {key: next(answers) for key in ("whole", "reversed", "targets", "roots")}
                 mine["apart"] = [next(answers) for _ in rule["apart"]]
                 mine["wide"] = [next(answers) for _ in rule["wide"]]
+                mine["cycles"] = [next(answers) for _ in rule["cycles"]]
                 counted["rules"] += 1
+                counted["cycles"] += any(not place[2] for answer in mine["cycles"] if answer["judged"] for place in places(answer["findings"]))
                 name = f"{at}: {json.dumps(made.plan(*made.rules[index])['chain'][3:])}"
                 failures += [f"{name}: {law}" for law in broken(rule, mine)]
                 if isinstance(want, SystemExit):
                     continue
                 for one, answer in zip(rule["conditions"], mine["wide"]):
-                    if answer["judged"]:
+                    if answer["judged"] and one[0] in IMPORTS:
                         alike, otherwise = answered_alike(made, want[2], [one], answer["findings"])
                         counted["alike"] += alike
                         failures += [f"{name}: {law}" for law in otherwise]
@@ -382,7 +463,17 @@ def main() -> int:
                 evaluator = wide_rules.view(receipt["findings"])
                 if engine != evaluator or whole["examined"] != receipt["examined"]:
                     failures.append(f"{name}:\n    the engine's alone: {list((engine - evaluator))[:3]}\n    the evaluator's alone: {list((evaluator - engine))[:3]}")
-    print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red; "
+        names, ran = names_compared(base, seed, args.projects, args.python, environment, oracle, driver)
+    print(f"{'✗' if names else '✓'} random names — {ran['rules']} rules of calls and reads over {args.projects} projects that run; "
+          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them · {len(names)} differ")
+    failures += names
+    if args.only_names:
+        print("\n".join(names[:8]))
+        return 1 if names else 0
+    if ran["calls"] < args.projects or ran["references"] < args.projects:
+        print("  Python ran too few calls or reads of what is asked for: the projects say too little")
+        return 1
+    print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
           f"{counted['alike']} groups of one file asked · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
@@ -391,6 +482,9 @@ def main() -> int:
         print(f"  again: random_rules.py {args.python} --projects {args.projects} --rules {args.rules} --seed {seed} --keep <folder>")
     if counted["red"] * 4 < counted["rules"]:
         print("  fewer than one rule in four is red: the projects say too little")
+        return 1
+    if counted["cycles"] * 20 < counted["rules"]:
+        print("  fewer than one project in twenty has a cycle: the projects say too little")
         return 1
     # Far below what any run gives, so that only a run that asks next to nothing is red, never an unlucky seed.
     if counted["bound"] < args.projects or counted["raised"] < args.projects or counted["alike"] * 100 < counted["rules"]:

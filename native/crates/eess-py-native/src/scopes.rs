@@ -29,6 +29,7 @@ use ruff_text_size::{Ranged, TextSize};
 use serde::Serialize;
 
 use crate::PyVersion;
+use crate::facts::{bound_names, is_loaded_name};
 
 mod names;
 pub use names::Resolution;
@@ -38,6 +39,15 @@ pub(crate) use names::{Bindings, resolution};
 /// What an import binds a name to: the dotted name (`None` for a relative import) and where its
 /// alias is written.
 type Imported = (Option<String>, TextSize);
+
+/// What an assignment binds a name to, where that says what the name names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Assigned {
+    /// Another name, dotted or not, whose value it takes (`get = os.getenv`), by where that is written.
+    Name(TextSize),
+    /// What no name says: what a call gives, an item, one of a `for`'s or a `with`'s.
+    Other,
+}
 
 /// A scope and what it holds, the scopes in it in source order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -141,6 +151,8 @@ struct Node {
     /// `import os.path`, `os.path` for `import os.path as p`, `os.environ` for
     /// `from os import environ`; `None` for a relative import.
     imports: BTreeMap<String, Vec<Imported>>,
+    /// What each name its assignments bind is given; a literal and a definition say it is neither.
+    assigned: BTreeMap<String, BTreeSet<Assigned>>,
     /// Its annotation scope among its children (3.14 on), for its annotated assignments.
     annotate: Option<usize>,
     /// A module with a `*` import: a name it does not bind may come from it.
@@ -149,6 +161,32 @@ struct Node {
     names: Vec<Occurrence>,
     /// Where each call is in it.
     calls: Vec<TextSize>,
+}
+
+/// What a name is given by the assignment of `value`; `None` for what is no other name's: a literal, a display, a lambda.
+fn given(value: &Expr) -> Option<Assigned> {
+    match value {
+        Expr::Named(named) => given(&named.value),
+        _ if is_loaded_name(value) => Some(Assigned::Name(value.start())),
+        Expr::StringLiteral(_)
+        | Expr::BytesLiteral(_)
+        | Expr::NumberLiteral(_)
+        | Expr::BooleanLiteral(_)
+        | Expr::NoneLiteral(_)
+        | Expr::EllipsisLiteral(_)
+        | Expr::FString(_)
+        | Expr::TString(_)
+        | Expr::List(_)
+        | Expr::Tuple(_)
+        | Expr::Set(_)
+        | Expr::Dict(_)
+        | Expr::ListComp(_)
+        | Expr::SetComp(_)
+        | Expr::DictComp(_)
+        | Expr::Generator(_)
+        | Expr::Lambda(_) => None,
+        _ => Some(Assigned::Other),
+    }
 }
 
 /// The scopes of `module`, read from `source`, as `version` reads it, and where its calls and
@@ -162,6 +200,7 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Sco
         outer: Vec::new(),
         globals: BTreeSet::new(),
         global_imports: BTreeMap::new(),
+        global_assigned: BTreeMap::new(),
         evaluated: true,
         quiet: false,
         no_scopes: false,
@@ -178,9 +217,18 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Sco
         module.mark(name, |u| u.declared_global = true);
     }
     analyze(&mut module, None, BTreeSet::new(), None);
-    let mut bindings = Bindings::default();
+    let mut bindings = Bindings {
+        of_the_module: module
+            .assigned
+            .iter()
+            .chain(&walk.global_assigned)
+            .map(|(name, given)| (name.clone(), given.clone()))
+            .collect(),
+        ..Bindings::default()
+    };
     let resolver = Resolver {
         global_imports: &walk.global_imports,
+        global_assigned: &walk.global_assigned,
     };
     resolver.place_all(&module, &mut Vec::new(), &mut bindings);
     (scope(&module, version), bindings)
@@ -231,6 +279,7 @@ impl Node {
             inlined: false,
             comp_cells: BTreeSet::new(),
             imports: BTreeMap::new(),
+            assigned: BTreeMap::new(),
             annotate: None,
             star: false,
             names: Vec::new(),
@@ -282,6 +331,8 @@ struct Walk {
     globals: BTreeSet<String>,
     /// The imports that bind a module's name from a function that declares it global.
     global_imports: BTreeMap<String, Vec<Imported>>,
+    /// What assignments give a module's name in a function that declares it global.
+    global_assigned: BTreeMap<String, BTreeSet<Assigned>>,
     /// Walking what CPython compiles.
     evaluated: bool,
     /// Walking what no scope's table holds: names are placed, and no scope uses them.
@@ -694,6 +745,73 @@ impl Walk {
         self.mark(bound, |u| u.imported = true);
     }
 
+    /// `target` assigned `value`: each name it binds is given what stands in its place of a tuple or a list, and else
+    /// what no name says.
+    fn assign(&mut self, target: &Expr, value: Option<&Expr>) {
+        match (target, value) {
+            (Expr::Name(name), value) => {
+                let given = value.map_or(Some(Assigned::Other), given);
+                if let Some(given) = given {
+                    self.give(name.id.as_str(), given);
+                }
+            }
+            (Expr::Tuple(_) | Expr::List(_), Some(Expr::Tuple(_) | Expr::List(_))) => {
+                let elts = |expr: &Expr| match expr {
+                    Expr::Tuple(tuple) => tuple.elts.clone(),
+                    Expr::List(list) => list.elts.clone(),
+                    _ => Vec::new(),
+                };
+                let (targets, values) = (elts(target), value.map(elts).unwrap_or_default());
+                let starred = targets.iter().chain(&values).any(Expr::is_starred_expr);
+                let paired = targets.len() == values.len() && !starred;
+                for (at, target) in targets.iter().enumerate() {
+                    self.assign(target, values.get(at).filter(|_| paired));
+                }
+            }
+            _ => {
+                let mut names = Vec::new();
+                bound_names(target, &mut names);
+                for name in names {
+                    self.give(name.id.as_str(), Assigned::Other);
+                }
+            }
+        }
+    }
+
+    /// Gives the name `name` what an assignment here gives it, in the scope whose name it binds: as an import does, or
+    /// for `:=` in a comprehension, the one around the comprehensions.
+    fn give(&mut self, name: &str, given: Assigned) {
+        let name = self.mangle(name);
+        let around = self.outer.iter().rposition(|scope| !scope.comprehension());
+        let around = around.filter(|_| self.current.comprehension());
+        let scope = match around {
+            Some(at) => self.outer.get(at),
+            None => Some(&self.current),
+        };
+        let used = scope.and_then(|scope| scope.uses.get(&name));
+        let (declared, module_level) = (
+            used.copied().unwrap_or_default(),
+            scope.is_some_and(|scope| scope.block == Block::Module),
+        );
+        let held = if declared.declared_global && !module_level {
+            &mut self.global_assigned
+        } else if let Some(outer) = declared
+            .nonlocal
+            .then(|| self.nonlocal_binder(&name))
+            .flatten()
+        {
+            &mut outer.assigned
+        } else if let Some(at) = around {
+            match self.outer.get_mut(at) {
+                Some(scope) => &mut scope.assigned,
+                None => return,
+            }
+        } else {
+            &mut self.current.assigned
+        };
+        held.entry(name).or_default().insert(given);
+    }
+
     /// The scope a `nonlocal` name binds in: the nearest function around that binds it, or the
     /// nearest function.
     fn nonlocal_binder(&mut self, name: &str) -> Option<&mut Node> {
@@ -1016,7 +1134,30 @@ impl<'a> Visitor<'a> for Walk {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
             Stmt::FunctionDef(function) => self.function(function),
-            Stmt::AnnAssign(assign) => self.annotated(assign),
+            Stmt::AnnAssign(assign) => {
+                if assign.value.is_some() {
+                    self.assign(&assign.target, assign.value.as_deref());
+                }
+                self.annotated(assign);
+            }
+            Stmt::Assign(assign) => {
+                for target in &assign.targets {
+                    self.assign(target, Some(&assign.value));
+                }
+                visitor::walk_stmt(self, stmt);
+            }
+            Stmt::For(each) => {
+                self.assign(&each.target, None);
+                visitor::walk_stmt(self, stmt);
+            }
+            Stmt::With(with) => {
+                for item in &with.items {
+                    item.optional_vars
+                        .iter()
+                        .for_each(|target| self.assign(target, None));
+                }
+                visitor::walk_stmt(self, stmt);
+            }
             Stmt::ClassDef(class) => self.class(class),
             Stmt::Import(import) => {
                 for alias in &import.names {
@@ -1107,6 +1248,7 @@ impl<'a> Visitor<'a> for Walk {
                 }
             }
             Expr::Named(named) => {
+                self.assign(&named.target, Some(&named.value));
                 // The value first, as CPython's table visits it.
                 self.visit_expr(&named.value);
                 self.walrus = true;
@@ -1177,6 +1319,7 @@ impl<'a> Visitor<'a> for Walk {
         };
         if let Some(name) = bound {
             self.mark(name.id.as_str(), |u| u.assigned = true);
+            self.give(name.id.as_str(), Assigned::Other);
         }
         visitor::walk_pattern(self, pattern);
     }

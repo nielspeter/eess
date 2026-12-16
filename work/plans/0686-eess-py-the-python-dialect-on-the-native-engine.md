@@ -1649,6 +1649,57 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         cycle leaves it undecided; a call's literal argument and a literal `__lazy_modules__` are no facts yet; and a
         module's import of itself is no cycle.
 
+  - [x] Task 38: `beFreeOfCycles`, with `ignoring: "deferred-imports"` (`src/cycles.rs`).
+        **One reading of what an import depends on.** `Named::depends_on()` (`src/modules.rs`) says it for `notImport`, `onlyImport` and
+        the cycles: each thing it may load, certainly or perhaps, and whether the import only runs it (`from app import b`
+        runs `app` and depends on `app.b`). The three read one answer, and a law holds them to it: each import on a cycle leads back by imports
+        that `notImport` forbids.
+        **The oracle red first.** Read naively, with the package of every import as an edge, Django's cycles at load time
+        were 85 modules; they are 65. Python's own load of each module (`record/py/wide_loads.py`: which import statement ran while which module was
+        loading) made 126 statements of the naive graph false on four packages, and none of the engine's: fastapi
+        37 of Python's 37, pydantic 2 of 2, Django 189 of 189 on 2,751 imports, attrs and langchain-core none of none.
+        **Decided.** A cycle is judged for each module selected and over the whole project: one finding for each import of it
+        that leads back, with the shortest way. A link that is not known and may close one is a cause at that link, once for a rule, in a
+        module that is not selected too, for the fix is there. An import under `TYPE_CHECKING` counts with the option and without, as the task's row
+        has it; measured, 649 of pydantic's 651 and all 780 of langchain-core's findings with the option are by those, so an option that leaves them out
+        is worth a proposal. A package that only runs is no link, or every package with a re-export is a cycle. A package that is not installed and that the
+        project does not hold imports nothing of the project.
+        **A literal `import_module("a.b")` is an import**, for all three conditions, where the text is its one argument; one of a computed name,
+        and `pkgutil.resolve_name`, stay causes. The facts gained `text` of a call, `eager` of an import (3.15's bytecode says it) and `lazy_modules`.
+        **Limits**, for `docs/python.md` (task 71): a package with a `__getattr__` and a submodule of the name gives the submodule; a
+        compiled module with no source imports nothing; a file that `ignore` leaves out is still followed. Until task 7, `lazy import` is read on
+        3.12 to 3.14, where Python refuses the file (`cycles/known-differences.json`, six answers). A name that a module may take away again (`del`) is a
+        cause, 29 of them in `oracledb`. Over 285 installed packages, each taken as a project, the option leaves 1,560 causes in 17 of them, 1,363 in the folder `debugpy` ships its own copies in.
+  - [x] Task 39: `notCall` and `notRead`, through the scopes (`src/names.rs`, rewritten; `src/defined.rs`).
+        **What runs the oracle.** The set `calls` is a project Python runs: `sys.monitoring` says what each call calls and the bytecode what each read
+        reads, by identity, and the recorder's evaluator must say the same, with a list of what is missed. `record/py/random_names.py` makes
+        projects that run, of every way a module gives a name another name, and asks the same of them. It found five silent greens that the hand-written cases
+        had not, and reading for their like two more: a name re-exported by a module that binds it twice; a name a `*` import gives beside an import or an assignment, read here and taken by
+        another module; a name that a `:=` in a comprehension binds; a name followed once though more was taken of it the second time; one past the first 64 names.
+        And a name imported past the top-level package by the module it is taken of; and, under too many orders of the roots, a name
+        called by another name than the one asked for.
+        **Decided.** An alias (`get = os.getenv`) is followed, as eess-ts's is, through pairs, `:=`, `global` and `nonlocal`; an opaque local is
+        read as it is written. **Re-exports are followed** through the modules of the project, over this task's row, which had them
+        as a limit: [spike 0695](../spikes/0695-how-an-eess-py-rule-reaches-the-engine.md)'s point 7 asks what a name names, and `from app.compat import getenv` passed silently. `notRead` matches what is taken of the
+        name too (`os.environ.get` reads `os.environ`); `notCall` does not. `builtins.open` and `open` are one name. A call that is
+        never evaluated counts: it is written to be one. A name bound by an import is certain whatever else binds it ([spike 0693](../spikes/0693-how-eess-py-proves-what-a-name-resolves-to.md)); of any other two, each is a cause where the rule
+        asks for it. A name a module binds beside a `*` import that gives it too is a cause, for their order is not read.
+        More than 256 names followed from one is a cause: running out is never a pass.
+        **A name that names nothing is dead**, for `notCall`, `notRead` and `haveDecorator`, and `.expectMissing()` declares it. Where no source says, nothing
+        is said. `os.gettenv` is dead because the environment may send `loaded_names`, `dir()` of what the interpreter has loaded as
+        it starts: the host reads it in task 49, and [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 1 is owed it with `builtin_names`.
+        **On real code**, no cause for the environment, `open`, `print`, `eval`, `time.sleep` and `subprocess.run` rules on
+        pydantic, Django, attrs, fastapi and langchain-core (37,355 calls and 113,459 reads in Django alone); grep found no real one the engine misses.
+        **Limits**, for `docs/python.md` (task 71): an object's attribute (`self.get`), a parameter and its default, what a list or a dict
+        holds, `getattr`, a third-party package's re-exports, and a name of more than five parts reached by assigning a name from itself.
+        **Recorded answers that changed** in tasks 38 and 39. `py-facts`: 51 inputs, every value as before, with the fields `text`, `eager`,
+        `lazy_modules`, `aliases` and `opaque` added; three inputs new. `hints`, `declined` and `encodings`: none. `breaks`: `dynamic`, a cause to a
+        violation (a literal `import_module`); `a call through an alias`, judged now; `a decorator a star import may bind`, a cause to a violation (the module the `*` takes is
+        read and binds no `staticmethod`). `imports`: the four rules that met a literal `import_module`, each cause to
+        what the import is, and a computed one's causes in the new file `computed.py`; one rule new. `filters`: two `*`-import decorators, a cause to a violation, and
+        `a selection a filter leaves undecided`, edited to a decorator that still is. `identity`: one, a new finding beside the old, `yaml.deco` names nothing; its
+        `uses_dynamic.py` computes its names now, so what it proves stays. `shape`: two rules of what is not judged yet, moved to task 41's subjects.
+
 - [ ] E. The Python packages (tasks 46 to 62).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).

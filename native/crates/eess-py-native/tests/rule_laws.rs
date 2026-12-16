@@ -156,6 +156,17 @@ fn places(findings: &BTreeSet<Finding>) -> BTreeSet<(String, i64, bool)> {
 
 /// Every rule of imports the cases record: its context and its conditions.
 fn recorded() -> Vec<(Context, Vec<Condition>)> {
+    let rules = recorded_with(&["notImport", "onlyImport"]);
+    assert!(
+        rules.len() > 200,
+        "only {} rules of imports were read",
+        rules.len()
+    );
+    rules
+}
+
+/// Every rule the cases record that has one of the conditions `steps`: its context and those conditions.
+fn recorded_with(steps: &[&str]) -> Vec<(Context, Vec<Condition>)> {
     let mut rules = Vec::new();
     for set in RULES.recorded_sets() {
         let dir = RULES.set(&set);
@@ -173,7 +184,7 @@ fn recorded() -> Vec<(Context, Vec<Condition>)> {
                     .filter(|step| names.contains(&step["name"].as_str().unwrap()));
                 steps.cloned().collect()
             };
-            let conditions = of(&["notImport", "onlyImport"]);
+            let conditions = of(steps);
             if conditions.is_empty() || answer["findings"].is_null() {
                 continue;
             }
@@ -220,11 +231,6 @@ fn recorded() -> Vec<(Context, Vec<Condition>)> {
             rules.push((context, conditions));
         }
     }
-    assert!(
-        rules.len() > 200,
-        "only {} rules of imports were read",
-        rules.len()
-    );
     rules
 }
 
@@ -414,7 +420,11 @@ fn the_order_the_roots_are_given_in_changes_no_findings_place_or_kind() {
 
 /// One context for each project, roots and environment the cases have, over every module of the project.
 fn whole_projects() -> Vec<(Context, Vec<Condition>)> {
-    let rules = recorded();
+    whole(recorded())
+}
+
+/// [`whole_projects`] of `rules`.
+fn whole(rules: Vec<(Context, Vec<Condition>)>) -> Vec<(Context, Vec<Condition>)> {
     let mut seen = BTreeSet::new();
     let mut whole = Vec::new();
     for (context, _) in &rules {
@@ -634,6 +644,141 @@ fn two_imports_of_one_file_are_answered_alike() {
         }
     }
     report("two imports of one file", asked, &broken);
+}
+
+/// The rule of no cycles, with deferred imports counted or left out.
+fn free_of_cycles(ignoring_deferred: bool) -> Condition {
+    let options = json!({ "ignoring": "deferred-imports" });
+    let args = if ignoring_deferred {
+        json!([options])
+    } else {
+        json!([])
+    };
+    Condition {
+        step: json!({ "name": "beFreeOfCycles", "args": args }),
+        missing: BTreeSet::new(),
+    }
+}
+
+/// Each project recorded for its cycles, over all its modules, and some of the others.
+fn projects_with_cycles() -> Vec<Context> {
+    let cycles = whole(recorded_with(&["beFreeOfCycles"]));
+    let others = whole_projects().into_iter().step_by(5);
+    let every = cycles.into_iter().chain(others);
+    every.map(|(context, _)| context).collect()
+}
+
+/// The findings that are no causes, by their places.
+fn found(findings: &BTreeSet<Finding>) -> BTreeSet<(String, i64)> {
+    let found = findings.iter().filter(|(.., cause)| !cause);
+    found
+        .map(|(file, line, ..)| (file.clone(), *line))
+        .collect()
+}
+
+/// Whether a module is on a cycle is said of it alone as with every other, and whatever order the roots are in; and a
+/// cycle found with deferred imports left out is found with them.
+#[test]
+fn a_cycle_is_found_of_one_module_as_of_all_in_any_order_of_the_roots() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for context in projects_with_cycles() {
+        let mut every = BTreeSet::new();
+        for ignoring in [false, true] {
+            let condition = free_of_cycles(ignoring);
+            let together = context.findings(std::slice::from_ref(&condition));
+            let mut apart = BTreeSet::new();
+            // One by one of the rule that counts every import, which reads the most of each.
+            let files = if ignoring {
+                Vec::new()
+            } else {
+                files_of(&context)
+            };
+            for file in &files {
+                let one = [json!({ "name": "resideIn", "args": [file] })];
+                apart.extend(findings(&context.answer(
+                    &one,
+                    std::slice::from_ref(&condition),
+                    false,
+                )));
+            }
+            asked += files.len();
+            if !files.is_empty() && together != apart {
+                broken.push(format!(
+                    "apart: {context:?}\n  {:?}",
+                    together.symmetric_difference(&apart).collect::<Vec<_>>()
+                ));
+            }
+            let mut reversed = context.clone();
+            reversed.roots.reverse();
+            if places(&together) != places(&reversed.findings(&[condition])) {
+                broken.push(format!("the roots reversed: {context:?}"));
+            }
+            if ignoring && !found(&together).is_subset(&every) {
+                broken.push(format!("only with deferred imports left out: {context:?}"));
+            }
+            every.extend(found(&together));
+        }
+    }
+    report("cycles of one module and of all", asked, &broken);
+}
+
+/// Each import found on a cycle leads back to its module by imports that `notImport` forbids: the two conditions read
+/// an import alike. Every file is forbidden in turn, so what each module imports is the engine's own answer.
+#[test]
+fn a_cycle_goes_by_the_imports_that_not_import_finds() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for context in projects_with_cycles() {
+        let on_a_cycle = found(&context.findings(&[free_of_cycles(false)]));
+        // A project with a file of no facts hands back no list of its modules, and is passed over.
+        let files = files_of(&context);
+        if on_a_cycle.is_empty() || files.is_empty() {
+            continue;
+        }
+        let root = context.project["root"].as_str().unwrap_or(".").to_owned();
+        let from_cwd = |file: &String| match root.as_str() {
+            "." => file.clone(),
+            root => format!("{root}/{file}"),
+        };
+        let mut imported: BTreeMap<String, BTreeSet<(i64, String)>> = BTreeMap::new();
+        for file in files {
+            let target = json!({ "chain": [{ "name": "files", "args": [file] }] });
+            let forbidden = Condition {
+                step: json!({ "name": "notImport", "args": [target] }),
+                missing: BTreeSet::new(),
+            };
+            // Found, or not known: which of two files an import is may turn on the order of the roots.
+            for (from, line, ..) in context.findings(&[forbidden]) {
+                let to = (line, from_cwd(&file));
+                imported.entry(from).or_default().insert(to);
+            }
+        }
+        for (file, line) in on_a_cycle {
+            asked += 1;
+            let (mut met, mut queue) = (BTreeSet::new(), Vec::new());
+            let first = imported.get(&file).into_iter().flatten();
+            queue.extend(
+                first
+                    .filter(|(at, _)| *at == line)
+                    .map(|(_, to)| to.clone()),
+            );
+            while let Some(at) = queue.pop() {
+                if met.insert(at.clone()) {
+                    queue.extend(
+                        imported
+                            .get(&at)
+                            .into_iter()
+                            .flatten()
+                            .map(|(_, to)| to.clone()),
+                    );
+                }
+            }
+            // A cycle may go by a file the walk did not keep, which no rule selects: `ignored` is the one such project.
+            if !met.contains(&file) && root != "ignored" {
+                broken.push(format!("{file}:{line} in {context:?}"));
+            }
+        }
+    }
+    report("cycles by what notImport finds", asked, &broken);
 }
 
 /// The folder the cases lie in is the one the runner of the cases reads.

@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "964e86a887f88e0ea8a4285c5dbaaf46d89833de9913cc69b45aa25f93974590",
+  "rules.json": "55486b749dcdd46b2c84d79cb9bd7dfb8a07c0b0077ea0e1513473819d893d04",
   "fixture": "fc12724d729fe388e07ced70acff198ed530a5e5f6fb740c7a4054efe147d399"
  },
  "rules": [
@@ -1376,9 +1376,9 @@
      ]
     },
     "a star import's decorator, by its module": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 1,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1387,11 +1387,10 @@
        "file": "app/star.py",
        "element": "one",
        "line": 4,
-       "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "message": "`one` has no type hint for `a`, its return",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -1418,9 +1417,9 @@
      ]
     },
     "a builtin a star import may bind": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 1,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -1429,11 +1428,10 @@
        "file": "app/star.py",
        "element": "two",
        "line": 8,
-       "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "message": "`two` has no type hint for `a`, its return",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -3439,7 +3437,7 @@
     },
     "a selection a filter leaves undecided": {
      "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
-     "path": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`"
+     "path": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`"
     },
     "a selection of a dead glob": {
      "refusedFor": "select() cannot answer: a glob of the rule matches no file",
@@ -4787,9 +4785,9 @@
      ]
     },
     "a star import's decorator, by its module": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 1,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4798,11 +4796,10 @@
        "file": "app/star.py",
        "element": "one",
        "line": 4,
-       "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "message": "`one` has no type hint for `a`, its return",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -4829,9 +4826,9 @@
      ]
     },
     "a builtin a star import may bind": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 1,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -4840,11 +4837,10 @@
        "file": "app/star.py",
        "element": "two",
        "line": 8,
-       "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "message": "`two` has no type hint for `a`, its return",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -6850,7 +6846,7 @@
     },
     "a selection a filter leaves undecided": {
      "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
-     "path": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`"
+     "path": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`"
     },
     "a selection of a dead glob": {
      "refusedFor": "select() cannot answer: a glob of the rule matches no file",
@@ -8208,9 +8204,9 @@
      ]
     },
     "a star import's decorator, by its module": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 1,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8219,11 +8215,10 @@
        "file": "app/star.py",
        "element": "one",
        "line": 4,
-       "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "message": "`one` has no type hint for `a`, its return",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -8250,9 +8245,9 @@
      ]
     },
     "a builtin a star import may bind": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 1,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -8261,11 +8256,10 @@
        "file": "app/star.py",
        "element": "two",
        "line": 8,
-       "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "message": "`two` has no type hint for `a`, its return",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -10271,7 +10265,7 @@
     },
     "a selection a filter leaves undecided": {
      "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
-     "path": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`"
+     "path": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`"
     },
     "a selection of a dead glob": {
      "refusedFor": "select() cannot answer: a glob of the rule matches no file",
@@ -11633,9 +11627,9 @@
      ]
     },
     "a star import's decorator, by its module": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 1,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -11644,11 +11638,10 @@
        "file": "app/star.py",
        "element": "one",
        "line": 4,
-       "message": "whether a decorator of `one` is `app.deco.login` is not known: a `*` import may bind `login`",
+       "message": "`one` has no type hint for `a`, its return",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -11675,9 +11668,9 @@
      ]
     },
     "a builtin a star import may bind": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 1,
+     "undecided": 0,
      "kernel": [],
      "findings": [
       {
@@ -11686,11 +11679,10 @@
        "file": "app/star.py",
        "element": "two",
        "line": 8,
-       "message": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`",
+       "message": "`two` has no type hint for `a`, its return",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Annotate each place named with its type; a function that returns nothing returns `None`."
       }
      ],
      "red": true,
@@ -13696,7 +13688,7 @@
     },
     "a selection a filter leaves undecided": {
      "refusedFor": "select() cannot answer: a predicate cannot judge a subject",
-     "path": "whether a decorator of `two` is `property` is not known: a `*` import may bind `property`"
+     "path": "whether a decorator of `one` is `functools.cache` is not known: `cache` is imported as `app.compat.cache` and `functools.cache`"
     },
     "a selection of a dead glob": {
      "refusedFor": "select() cannot answer: a glob of the rule matches no file",

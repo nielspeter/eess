@@ -75,7 +75,8 @@ KNOWN = {
     "not UTF-8 (task 8)": "plan 0686 task 8: encodings",
 }
 
-LISTS = ["imports", "defs", "type_aliases", "variables", "calls", "references", "handlers", "all", "comments"]
+LISTS = ["imports", "defs", "type_aliases", "variables", "calls", "references", "handlers", "all",
+         "lazy_modules", "comments"]
 
 
 def oracle() -> str:
@@ -151,7 +152,7 @@ def native(minor: str, paths: list[str]) -> dict:
     )
     if result.returncode != 0:
         sys.exit("the native example stopped:\n" + result.stderr[-2000:])
-    return {row["file"]: row["answer"] for row in map(json.loads, result.stdout.splitlines())}
+    return {row["file"]: row["answer"] for row in map(json.loads, filter(None, result.stdout.split("\n")))}
 
 
 def without_removed(want: dict, got: dict) -> dict:

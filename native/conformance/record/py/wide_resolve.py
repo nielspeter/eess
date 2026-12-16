@@ -317,7 +317,7 @@ def native(requests: list[dict]) -> list[dict]:
     if result.returncode != 0:
         sys.exit("the native example stopped:\n" + result.stderr[-2000:])
     answers = []
-    for line in result.stdout.splitlines():
+    for line in filter(None, result.stdout.split("\n")):
         answer = json.loads(line)
         if "stdout" not in answer:
             sys.exit(f"eess-py did not judge a request: {line[:2000]}")

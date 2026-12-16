@@ -44,6 +44,20 @@ pub fn environment(environment: Option<&Value>, cwd: &str) -> Result<Environment
         extension_suffixes: field("extension_suffixes")?,
         meta_path_finders: field("meta_path_finders")?,
         pth_import_lines: field("pth_import_lines")?,
+        builtin_names: match environment.get("builtin_names") {
+            Some(names) => texts(Some(names), "builtin_names")?.into_iter().collect(),
+            None => BTreeSet::new(),
+        },
+        loaded_names: environment
+            .get("loaded_names")
+            .and_then(Value::as_object)
+            .into_iter()
+            .flatten()
+            .map(|(module, names)| {
+                let names = texts(Some(names), "loaded_names")?;
+                Ok((module.clone(), names.into_iter().collect()))
+            })
+            .collect::<Result<_, String>>()?,
     })
 }
 

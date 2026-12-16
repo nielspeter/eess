@@ -218,10 +218,13 @@
       "name": "expectMissing",
       "kind": "declaration",
       "subjects": [
-        "modules"
+        "functions",
+        "modules",
+        "calls",
+        "references"
       ],
       "args": {
-        "names": "missingModule"
+        "names": "missing"
       }
     }
   ],
@@ -274,11 +277,11 @@
       },
       {
         "name": "calls",
-        "task": 39
+        "task": null
       },
       {
         "name": "references",
-        "task": 39
+        "task": null
       },
       {
         "name": "exceptHandlers",
@@ -298,14 +301,6 @@
         "name": "resideIn",
         "pending": [
           {
-            "subject": "calls",
-            "task": 39
-          },
-          {
-            "subject": "references",
-            "task": 39
-          },
-          {
             "subject": "exceptHandlers",
             "task": 40
           },
@@ -318,14 +313,6 @@
       {
         "name": "doNotResideIn",
         "pending": [
-          {
-            "subject": "calls",
-            "task": 39
-          },
-          {
-            "subject": "references",
-            "task": 39
-          },
           {
             "subject": "exceptHandlers",
             "task": 40
@@ -369,33 +356,6 @@
           {
             "subject": "variables",
             "task": 41
-          }
-        ]
-      },
-      {
-        "name": "beFreeOfCycles",
-        "pending": [
-          {
-            "subject": "modules",
-            "task": 38
-          }
-        ]
-      },
-      {
-        "name": "notCall",
-        "pending": [
-          {
-            "subject": "calls",
-            "task": 39
-          }
-        ]
-      },
-      {
-        "name": "notRead",
-        "pending": [
-          {
-            "subject": "references",
-            "task": 39
           }
         ]
       },

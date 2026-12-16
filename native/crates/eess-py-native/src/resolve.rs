@@ -50,6 +50,12 @@ pub struct Environment {
     pub meta_path_finders: Vec<String>,
     /// The lines of the `.pth` files on the path that run code (`import …`).
     pub pth_import_lines: Vec<String>,
+    /// `dir(builtins)`; empty where the host does not send it.
+    pub builtin_names: BTreeSet<String>,
+    /// What `dir()` says of each module that the interpreter has loaded as it starts (`os`, `sys`, `os.path`), by its
+    /// name: what is compiled has no source, and `os` takes its names from such a one. Empty where the host does not send
+    /// it.
+    pub loaded_names: BTreeMap<String, BTreeSet<String>>,
 }
 
 /// A source root and why it is one (ADR-026 clause 2).
@@ -364,6 +370,29 @@ impl Resolver {
         } else {
             ModuleOrigin::ThirdParty
         })
+    }
+
+    pub(crate) fn environment(&self) -> &Environment {
+        &self.environment
+    }
+
+    /// The source of the top-level module `name` in the folders of the interpreter's path, where Python holds the module
+    /// itself (`os`, which is frozen).
+    pub(crate) fn source_of(&self, name: &str) -> Option<PathBuf> {
+        let file = format!("{}.py", name.replace('.', "/"));
+        let mut at = self
+            .environment
+            .sys_path
+            .iter()
+            .map(|path| path.join(&file));
+        at.find(|path| path.is_file())
+    }
+
+    /// Whether `folder` is a root that is given.
+    pub(crate) fn is_root(&self, folder: &Path) -> bool {
+        self.roots
+            .iter()
+            .any(|root| normal(&root.path) == normal(folder))
     }
 
     /// Whether a root holds `path` as it is written.
@@ -1087,7 +1116,7 @@ pub fn qualify_relative(facts: &mut Facts, resolutions: &[ImportResolution]) {
 
 /// The calls that import a module by name when they run (`importlib.import_module(…)`,
 /// `importlib.__import__(…)`, `__import__(…)`), whether the name is a literal or computed: no import statement says which
-/// module. Which are literal, and so an edge, is task 38's (the call's argument is not a fact yet).
+/// module. A rule reads one of a literal as the import it is ([`crate::imports`]); this fact tells them apart by nothing.
 pub fn dynamic_imports(facts: &Facts) -> Vec<&crate::facts::Call> {
     facts
         .calls

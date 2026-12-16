@@ -77,11 +77,19 @@ LOOKUP_KINDS = (
     ("_FAST", "fast"), ("_DEREF", "deref"), ("_GLOBAL", "global"), ("_NAME", "name"),
 )
 LOOKUPS, FUSED_CODES, CODES_BY_NAME, CODE_PLACES = {}, {}, {}, {}
+# From 3.15 an import's instruction says whether it is made at once (its second bit, `+ eager`) whatever `__lazy_modules__`
+# lists, by where the statement is and, for `import a, b`, the module. One compiled twice (a `finally`) is
+# where either is.
+EAGER = {}
 
 
 def read_lookups(code, depth):
     CODES_BY_NAME.setdefault((code.co_name, code.co_firstlineno), []).append(code)
     for ins in dis.get_instructions(code):
+        if ins.opname == "IMPORT_NAME" and sys.version_info >= (3, 15):
+            place, made_at_once = (ins.positions.lineno, ins.positions.col_offset), bool(ins.arg & 2)
+            for name in (ins.argval, None):
+                EAGER[(*place, name)] = EAGER.get((*place, name), False) or made_at_once
         if ins.opname.startswith("IMPORT") or ins.opname.endswith(("_AND_CLEAR", "_MAYBE_NULL")):
             continue
         if not ins.positions or ins.positions.lineno is None:
@@ -420,6 +428,91 @@ def read_global_import_origins(name):
     return found
 
 
+# What an assignment gives a name whose value no name says: what a call gives, an item, one of a `for`'s.
+OTHER = "other"
+LITERALS = (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp,
+            ast.GeneratorExp, ast.Lambda, getattr(ast, "TemplateStr", ast.JoinedStr))
+
+
+def given(value):
+    # What a name is given by the assignment of `value`: the name whose value it takes, `OTHER`, or nothing for a literal.
+    if value is None:
+        return [OTHER]
+    if isinstance(value, ast.NamedExpr):
+        return given(value.value)
+    if loaded_name(value):
+        return [value]
+    return [] if isinstance(value, LITERALS) else [OTHER]
+
+
+def assignments(target, value):
+    # Each name `target` binds, with what it is given of `value`: a tuple's or a list's one by one, where both are one.
+    if isinstance(target, ast.Name):
+        return [(target.id, each) for each in given(value)]
+    if not isinstance(target, (ast.Tuple, ast.List)):
+        return [(name.id, OTHER) for name in bound_names(target)]
+    values = value.elts if isinstance(value, (ast.Tuple, ast.List)) else []
+    paired = len(values) == len(target.elts) and not any(isinstance(each, ast.Starred) for each in [*target.elts, *values])
+    return [pair for at, each in enumerate(target.elts) for pair in assignments(each, values[at] if paired else None)]
+
+
+def expressions(node):
+    # The expressions of a statement that run in its scope: not the statements in it, nor what a function it defines does.
+    for field, value in ast.iter_fields(node):
+        if isinstance(node, ast.Lambda) and field == "body":
+            continue
+        for child in value if isinstance(value, list) else [value]:
+            if isinstance(child, ast.AST) and not isinstance(child, ast.stmt):
+                yield child
+                if not isinstance(child, (ast.ExceptHandler, ast.match_case)):
+                    yield from expressions(child)
+                else:
+                    yield from (each for each in expressions(child))
+
+
+ASSIGNED = {}
+
+
+def assigned_in(node, name, private, global_too=True):
+    # What the assignments in the scope of `node` give `name`, as its table holds it; those of a name it declares
+    # `global` or `nonlocal` are another scope's.
+    if id(node) not in ASSIGNED:
+        # A comprehension gives its own names nothing: a `:=` in it is the scope's around it.
+        body, found = node.body if isinstance(getattr(node, "body", None), list) else [], []
+        for stmt in statements(body):
+            if isinstance(stmt, ast.Assign):
+                found += [pair for target in stmt.targets for pair in assignments(target, stmt.value)]
+            elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
+                found += assignments(stmt.target, stmt.value)
+            elif isinstance(stmt, (ast.For, ast.AsyncFor)):
+                found += assignments(stmt.target, None)
+            elif isinstance(stmt, (ast.With, ast.AsyncWith)):
+                found += [pair for item in stmt.items if item.optional_vars is not None for pair in assignments(item.optional_vars, None)]
+        inside = [each for stmt in statements(body) for each in expressions(stmt)] or ([node.body, *expressions(node.body)] if isinstance(node, ast.Lambda) else [])
+        for each in inside:
+            if isinstance(each, ast.NamedExpr):
+                found += assignments(each.target, each.value)
+            for held in (getattr(each, "name", None), getattr(each, "rest", None)) if isinstance(each, ast.pattern) else ():
+                found += [(held, OTHER)] if held else []
+        declared = {n for stmt in statements(body) if isinstance(stmt, (ast.Global, ast.Nonlocal)) for n in stmt.names}
+        ASSIGNED[id(node)] = found, declared
+    found, declared = ASSIGNED[id(node)]
+    if not global_too and any(mangle(n, private) == name for n in declared):
+        return []
+    return [value for bound, value in found if mangle(bound, private) == name]
+
+
+def assigned_elsewhere(function, name, kind):
+    # What functions inside `function` that declare `name` `global` or `nonlocal` (`kind`) give it.
+    found = []
+    for inner in scope_bodies(function):
+        if kind is ast.Nonlocal and isinstance(inner, ast.ClassDef):
+            continue
+        if any(isinstance(stmt, kind) and name in stmt.names for stmt in statements(inner.body)):
+            found += assigned_in(inner, name, None)
+    return found
+
+
 STAR = any(isinstance(stmt, ast.ImportFrom) and any(a.name == "*" for a in stmt.names) for stmt in statements(tree.body))
 # Which comments are `type: ignore`, as CPython's parser with type comments reads them. A type
 # comment it cannot read (`# type: int  # error` on an annotated assignment) stops that parse: the
@@ -464,8 +557,9 @@ def is_name(expr, name):
     return isinstance(expr, ast.Name) and expr.id == name
 
 
-def string_list(expr):
-    if not isinstance(expr, (ast.List, ast.Tuple)):
+def string_list(expr, of):
+    # Python asks of `__lazy_modules__` only whether it holds a name, so a set is one too.
+    if not isinstance(expr, (ast.List, ast.Tuple) + ((ast.Set,) if of == "__lazy_modules__" else ())):
         return None
     names = []
     for elt in expr.elts:
@@ -592,19 +686,19 @@ def effects(nodes):
     return raises, calls
 
 
-def item_of_all(expr):
-    return isinstance(expr, ast.Subscript) and is_name(expr.value, "__all__")
+def item_of(expr, of):
+    return isinstance(expr, ast.Subscript) and is_name(expr.value, of)
 
 
-def method_change(expr):
+def method_change(expr, of):
     if not (isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute)):
         return None
-    if not is_name(expr.func.value, "__all__"):
+    if not is_name(expr.func.value, of):
         return None
     method = expr.func.attr
     one = expr.args[0] if len(expr.args) == 1 and not expr.keywords else None
     if method == "extend" and one is not None:
-        return "extend", string_list(one)
+        return "extend", string_list(one, of)
     if method == "append" and one is not None:
         if isinstance(one, ast.Constant) and isinstance(one.value, str):
             return "append", [one.value]
@@ -614,35 +708,35 @@ def method_change(expr):
     return None
 
 
-def all_change(stmt):
+def list_change(stmt, of):
     if isinstance(stmt, ast.Assign):
-        if any(is_name(t, "__all__") for t in stmt.targets):
-            return "=", string_list(stmt.value)
-        if any(item_of_all(t) for t in stmt.targets):
+        if any(is_name(t, of) for t in stmt.targets):
+            return "=", string_list(stmt.value, of)
+        if any(item_of(t, of) for t in stmt.targets):
             return "other", None
     if isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
-        if is_name(stmt.target, "__all__"):
-            return "=", string_list(stmt.value)
-        if item_of_all(stmt.target):
+        if is_name(stmt.target, of):
+            return "=", string_list(stmt.value, of)
+        if item_of(stmt.target, of):
             return "other", None
     if isinstance(stmt, ast.AugAssign):
-        if isinstance(stmt.op, ast.Add) and is_name(stmt.target, "__all__"):
-            return "+=", string_list(stmt.value)
-        if is_name(stmt.target, "__all__") or item_of_all(stmt.target):
+        if isinstance(stmt.op, ast.Add) and is_name(stmt.target, of):
+            return "+=", string_list(stmt.value, of)
+        if is_name(stmt.target, of) or item_of(stmt.target, of):
             return "other", None
-    if isinstance(stmt, ast.Delete) and any(is_name(t, "__all__") or item_of_all(t) for t in stmt.targets):
+    if isinstance(stmt, ast.Delete) and any(is_name(t, of) or item_of(t, of) for t in stmt.targets):
         return "other", None
-    if isinstance(stmt, ast.ImportFrom) and any((a.asname or a.name) == "__all__" for a in stmt.names):
+    if isinstance(stmt, ast.ImportFrom) and any((a.asname or a.name) == of for a in stmt.names):
         return "other", None
     if isinstance(stmt, ast.Expr):
-        return method_change(stmt.value)
+        return method_change(stmt.value, of)
     return None
 
 
 class Facts:
     def __init__(self):
         self.imports, self.defs, self.calls, self.references, self.all = [], [], [], [], []
-        self.variables, self.handlers, self.type_aliases = [], [], []
+        self.variables, self.handlers, self.type_aliases, self.lazy_modules = [], [], [], []
         # The classes around the statement, innermost last: each one's qualname and symbol table.
         self.classes = []
         # The kinds of the scopes around the statement, innermost last.
@@ -665,7 +759,7 @@ class Facts:
         # in the facts by its alias.
         self.codes = [[CODE]]
         self.alias_index = {}
-        self.type_checking = self.import_error = self.function = 0
+        self.type_checking = self.import_error = self.function = self.tries = 0
         self.scope = []
 
     def context(self):
@@ -674,6 +768,12 @@ class Facts:
             "try_import_error": self.import_error > 0,
             "function": self.function > 0,
         }
+
+    def eager(self, stmt, alias):
+        # Whether an import is made at once even of a module `__lazy_modules__` lists: the compiled code's own
+        # answer on 3.15, where it has one, else as PEP 810 says it: in a function, a class, under a handler or a `finally`, and a `*`.
+        compiled = EAGER.get((stmt.lineno, stmt.col_offset, alias.name if isinstance(stmt, ast.Import) else None))
+        return compiled if compiled is not None else bool(self.kinds) or self.tries > 0 or alias.name == "*"
 
     def qualname(self, stmt):
         first = min([d.lineno for d in stmt.decorator_list] + [stmt.lineno])
@@ -734,16 +834,17 @@ class Facts:
                 "type_params": type_params(stmt.type_params), "value": segment(stmt.value),
             })
         if self.function == 0 and not self.scope:
-            change = all_change(stmt)
-            if change is not None:
-                self.all.append({"line": stmt.lineno, "op": change[0], "names": change[1]})
+            for of, changes in (("__all__", self.all), ("__lazy_modules__", self.lazy_modules)):
+                change = list_change(stmt, of)
+                if change is not None:
+                    changes.append({"line": stmt.lineno, "op": change[0], "names": change[1]})
         if isinstance(stmt, ast.Import):
             for alias in stmt.names:
                 self.alias_index[id(alias)] = len(self.imports)
                 self.imports.append({
                     "line": alias.lineno, "kind": "import", "module": alias.name, "level": 0,
                     "name": None, "asname": alias.asname,
-                    "lazy": bool(getattr(stmt, "is_lazy", False)), **self.context(),
+                    "lazy": bool(getattr(stmt, "is_lazy", False)), "eager": self.eager(stmt, alias), **self.context(),
                 })
         elif isinstance(stmt, ast.ImportFrom):
             for alias in stmt.names:
@@ -751,7 +852,7 @@ class Facts:
                 self.imports.append({
                     "line": alias.lineno, "kind": "from", "module": stmt.module, "level": stmt.level,
                     "name": alias.name, "asname": alias.asname,
-                    "lazy": bool(getattr(stmt, "is_lazy", False)), **self.context(),
+                    "lazy": bool(getattr(stmt, "is_lazy", False)), "eager": self.eager(stmt, alias), **self.context(),
                 })
         elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
             self.function_def(stmt)
@@ -767,12 +868,24 @@ class Facts:
             handler.type is not None and names_import_error(handler.type) for handler in stmt.handlers
         ):
             self.import_error += 1
+            self.tries += 1
             self.body(stmt.body)
             for handler in stmt.handlers:
                 self.node(handler)
             self.import_error -= 1
+            self.tries -= not stmt.finalbody
             self.body(stmt.orelse)
             self.body(stmt.finalbody)
+            self.tries -= bool(stmt.finalbody)
+        elif isinstance(stmt, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            self.tries += 1
+            self.body(stmt.body)
+            for handler in stmt.handlers:
+                self.node(handler)
+            self.tries -= not stmt.finalbody
+            self.body(stmt.orelse)
+            self.body(stmt.finalbody)
+            self.tries -= bool(stmt.finalbody)
         elif isinstance(stmt, ast.TypeAlias):
             self.type_params.append({t.name for t in stmt.type_params})
             self.children(stmt)
@@ -819,6 +932,8 @@ class Facts:
             if fallen != ("local",):
                 origin, aliases = fallen, fallen_aliases
         out["imports"] = aliases
+        values = [value for scope in (binder, fallback) if scope is not None for value in self.assigned(parts[0], scope)]
+        out["aliases"], out["opaque"] = [value for value in values if value is not OTHER], OTHER in values
         if origin[0] == "import":
             out["bound"], out["qualified"] = "import", ".".join([origin[1]] + parts[1:])
         elif origin[0] == "unbound":
@@ -907,6 +1022,16 @@ class Facts:
         if binds_in(table, wanted):
             return ("local",), []
         return (("declined", "star-import") if STAR else ("unbound",)), []
+
+    def assigned(self, name, binder):
+        # What assignments give `name` as `binder` binds it.
+        table, node = binder
+        private = next((p for (t, _), p in zip(self.tables, self.table_private) if t is table), None)
+        wanted = self.mangled(name)
+        values = assigned_in(node, wanted, private, global_too=table is TOP)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            values += assigned_elsewhere(node, wanted, ast.Nonlocal)
+        return values + (assigned_elsewhere(tree, name, ast.Global) if table is TOP else [])
 
     def enter(self, name, line, node, walk):
         table = find_table(self.tables[-1][0], name, line, self.used_tables)
@@ -1018,6 +1143,8 @@ class Facts:
             parts = dotted_parts(node.func)
             self.calls.append({
                 "line": node.lineno, "col": node.col_offset, "callee": segment(node.func), "parts": parts,
+                "text": node.args[0].value if len(node.args) == 1 and not node.keywords and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str) and not any(c == "\ufffd" or "\ud800" <= c <= "\udfff" for c in node.args[0].value) else None,
                 **self.resolution(parts, first_name(node.func), (node.lineno, node.col_offset)),
             })
         if isinstance(node, ast.Lambda):
@@ -1093,12 +1220,26 @@ for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
         continue
     comments.append({"line": token.start[0], "kind": kind, "text": token.string})
 # Each resolution's imports by their index in the facts.
+PLACES = {(reference["line"], reference["col"]): at for at, reference in enumerate(facts.references)}
 for fact in facts.calls + facts.references:
     fact["imports"] = sorted(facts.alias_index[id(alias)] for alias in fact["imports"])
+    # Left out where there is none, as eess-py-native writes them.
+    fact["aliases"] = sorted({PLACES[value.lineno, value.col_offset] for value in fact.get("aliases", [])})
+    for field in ("aliases", "opaque"):
+        if not fact.get(field):
+            fact.pop(field, None)
+# The module's own names that an assignment gives another's value: what is bound at its top, or under `global`.
+assigned_in(tree, "", None)
+names = {name for name, _ in ASSIGNED[id(tree)][0]} | {name for scope in scope_bodies(tree) for stmt in statements(scope.body)
+                                                        if isinstance(stmt, ast.Global) for name in stmt.names}
+MODULE_ALIASES = [{"name": name, "reference": at} for name in sorted(names)
+                  for at in sorted({PLACES[value.lineno, value.col_offset] for value in
+                                    assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global) if value is not OTHER})]
 answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
-    "references": facts.references, "handlers": facts.handlers, "all": facts.all, "scopes": SCOPES,
+    "references": facts.references, "handlers": facts.handlers, "all": facts.all,
+    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "scopes": SCOPES,
     "comments": comments,
 }
 if REMOVED:

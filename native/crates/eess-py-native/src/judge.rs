@@ -14,12 +14,14 @@ use eess_kernel::violation::{UNSUPPRESSABLE, Violation, written_keys};
 use serde_json::{Value, json};
 
 use crate::PyVersion;
-use crate::facts::{Def, DefKind, Facts, Variable};
+use crate::cycles::Cycles;
+use crate::defined::{self, Wanted};
+use crate::facts::{Call, Def, DefKind, Facts, Reference, Variable};
 use crate::globs::{self, DeadGlob};
 use crate::hints;
 use crate::imports::{self, Condition, Fault};
 use crate::modules::Modules;
-use crate::names::{self, Names};
+use crate::names::{self, Asked, Asks, Names, OfItsOwn, Read as NameRead};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::resolve::{Environment, Resolver, Root};
@@ -40,6 +42,8 @@ enum What<'p> {
     Module(&'p Facts),
     Function(&'p Def, &'p Facts),
     Variable(&'p Variable),
+    Call(&'p Call, &'p Facts),
+    Reference(&'p Reference, &'p Facts),
 }
 
 /// A file with no facts cannot be judged, whatever the rule asks of what it holds.
@@ -82,7 +86,7 @@ fn is_public(what: &What<'_>) -> bool {
     match what {
         What::Function(def, _) => hints::is_public(&def.qualname),
         What::Variable(variable) => hints::is_public(&variable.qualname),
-        What::Unread | What::Module(_) => false,
+        What::Unread | What::Module(_) | What::Call(..) | What::Reference(..) => false,
     }
 }
 
@@ -103,13 +107,14 @@ fn is_class_field(what: &What<'_>) -> bool {
 /// function undecided, where no other decorator decides it.
 struct Decorated<'r, 'p> {
     names: &'r [String],
+    asked: Asked,
     modules: &'r Modules<'p>,
 }
 
 impl Decorated<'_, '_> {
     fn judge(&self, element: &Element<'_>) -> Names {
         let What::Function(def, facts) = element.what else {
-            return Names::Yes;
+            return Names::Yes(String::new());
         };
         let path = &element.file.absolute;
         let mut open = None;
@@ -118,11 +123,15 @@ impl Decorated<'_, '_> {
                 .as_ref()
                 .and_then(|name| hints::reference_at(facts, name));
             let answer = match read {
-                Some(read) => names::names_one_of(self.names, read, facts, path, self.modules),
+                Some(read) => {
+                    let own = OfItsOwn::AsWritten;
+                    let named = names::candidates(read.into(), facts, path, self.modules, own);
+                    names::names_one_of(&self.asked, &named, self.modules)
+                }
                 None => Names::Open(format!("`@{written}` is no name")),
             };
             match answer {
-                Names::Yes => return Names::Yes,
+                Names::Yes(name) => return Names::Yes(name),
                 Names::No => {}
                 Names::Open(why) => open = open.or(Some(why)),
             }
@@ -133,7 +142,7 @@ impl Decorated<'_, '_> {
 
 impl<'p> Predicate<Element<'p>> for Decorated<'_, '_> {
     fn test(&self, element: &Element<'p>) -> bool {
-        self.judge(element) == Names::Yes
+        matches!(self.judge(element), Names::Yes(_))
     }
 
     fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
@@ -221,7 +230,11 @@ impl PyRule {
                 ("areMethods", _) => Box::new(Is(is_method)),
                 ("areAsync", _) => Box::new(Is(is_async)),
                 ("areClassFields", _) => Box::new(Is(is_class_field)),
-                ("haveDecorator", PyArgs::Names(names)) => Box::new(Decorated { names, modules }),
+                ("haveDecorator", PyArgs::Names(names)) => Box::new(Decorated {
+                    names,
+                    asked: Asked::of(names, Asks::It, modules),
+                    modules,
+                }),
                 (name, _) => return Err(format!("{name}() is judged by no filter")),
             });
         }
@@ -230,7 +243,7 @@ impl PyRule {
 
     /// The subject's elements over `project`, in the walk's order and each file's source order: a
     /// file with no facts as one element of its own.
-    fn elements<'p>(&self, project: &'p Project) -> Vec<Element<'p>> {
+    fn elements<'p>(&self, project: &'p Project) -> Result<Vec<Element<'p>>, String> {
         let mut elements = Vec::new();
         for file in &project.files {
             let mut add = |what| elements.push(Element { file, what });
@@ -244,10 +257,22 @@ impl PyRule {
                 (Read::Facts(facts), "variables") => {
                     facts.variables.iter().for_each(|v| add(What::Variable(v)));
                 }
-                (Read::Facts(facts), _) => add(What::Module(facts)),
+                (Read::Facts(facts), "modules") => add(What::Module(facts)),
+                (Read::Facts(facts), "calls") => {
+                    facts
+                        .calls
+                        .iter()
+                        .for_each(|call| add(What::Call(call, facts)));
+                }
+                (Read::Facts(facts), "references") => {
+                    let reads = facts.references.iter();
+                    reads.for_each(|read| add(What::Reference(read, facts)));
+                }
+                // Never read as another subject's.
+                (Read::Facts(_), other) => return Err(format!("{other}() has no elements")),
             }
         }
-        elements
+        Ok(elements)
     }
 
     /// A condition's finding about `element`.
@@ -294,6 +319,21 @@ impl PyRule {
             _ => None,
         };
         // Its targets are read once, whatever it judges.
+        let cycles = (condition.name == "beFreeOfCycles").then(|| {
+            let deferred = condition.option("ignoring") == Some("deferred-imports");
+            (Cycles::new(modules, deferred), deferred)
+        });
+        let named = match (condition.name, &condition.args) {
+            ("notCall", PyArgs::Names(names)) => Some(Asked::of(names, Asks::It, modules)),
+            ("notRead", PyArgs::Names(names)) => Some(Asked::of(names, Asks::WhatItHolds, modules)),
+            _ => None,
+        };
+        if let Some(asked) = &named {
+            for element in selected {
+                self.evaluate_names(asked, element, modules, &mut judged);
+            }
+            return Ok(judged);
+        }
         let imports = match (&condition.args, only) {
             (PyArgs::Targets(targets), Some(only)) => {
                 Some(Condition::new(only, targets, &missing, modules)?)
@@ -301,6 +341,28 @@ impl PyRule {
             _ => None,
         };
         for element in selected {
+            if let (What::Module(_), Some((cycles, deferred))) = (element.what, &cycles) {
+                let fix = if *deferred {
+                    "Break the cycle: move what its modules share to a module that imports none of them, or import it inside the function that uses it."
+                } else {
+                    "Break the cycle: move what its modules share to a module that imports none of them."
+                };
+                for said in cycles.judge(element.file) {
+                    let (at, line) = (&said.at, said.line);
+                    if said.cause {
+                        judged.causes.push(Undecided {
+                            file: at.file.clone(),
+                            line: line_of(line),
+                            element: at.element.clone(),
+                            message: said.message,
+                        });
+                    } else {
+                        let found = self.found(&at.element, element.file, line, said.message, fix);
+                        judged.violations.push(found);
+                    }
+                }
+                continue;
+            }
             match (element.what, &imports) {
                 (What::Function(def, facts), _) => {
                     let found = self.evaluate_hints(condition, element, def, facts)?;
@@ -319,6 +381,56 @@ impl PyRule {
             }
         }
         Ok(judged)
+    }
+
+    /// What `notCall` or `notRead` says of one call or one read: found where it names one of `asked`, and a cause where it
+    /// may. A call of what no name says (`f()()`, `names[0]()`) is of nothing a rule can ask for by name.
+    fn evaluate_names(
+        &self,
+        asked: &Asked,
+        element: &Element<'_>,
+        modules: &Modules<'_>,
+        judged: &mut Judged,
+    ) {
+        let (read, facts, written, line, verb) = match element.what {
+            What::Call(call, facts) => {
+                let written = format!("{}()", call.callee);
+                (NameRead::of_call(call), facts, written, call.line, "calls")
+            }
+            What::Reference(read, facts) => (
+                Some(read.into()),
+                facts,
+                read.name.clone(),
+                read.line,
+                "reads",
+            ),
+            _ => return,
+        };
+        let Some(read) = read else {
+            return;
+        };
+        let (file, name) = (element.file, written.trim_end_matches("()"));
+        let own = OfItsOwn::ByItsModule;
+        let named = modules.candidates(read, facts, &file.absolute, own);
+        match names::names_one_of(asked, &named, modules) {
+            Names::No => {}
+            Names::Yes(what) => {
+                let message = format!("`{written}` {verb} `{what}`, which the rule forbids");
+                let fix = if verb == "calls" {
+                    "Remove the call, or move what needs it to a module the rule does not select."
+                } else {
+                    "Remove the read, or move what needs it to a module the rule does not select."
+                };
+                let found = self.found(name, file, line, message, fix);
+                judged.violations.push(found);
+            }
+            Names::Open(why) => judged.causes.push(Undecided {
+                file: file.file.clone(),
+                line: line_of(line),
+                element: name.to_owned(),
+                message: format!("what `{written}` {verb} is not known: {why}"),
+            }),
+        }
     }
 
     fn evaluate_hints(
@@ -383,7 +495,22 @@ impl PyRule {
         let rule = self.terminal();
         let missing = self.missing().collect();
         let mut judged = Judged::default();
-        for fault in imports::faults(self.targets(), &missing, modules)? {
+        let wanted = self.definitions().flat_map(|(step, names)| {
+            names.iter().map(|name| Wanted {
+                step: step.name,
+                name,
+                called: step.name != "notRead",
+                as_written: step.name == "haveDecorator",
+                missing: self.missing().any(|missing| missing == name),
+            })
+        });
+        let named: Vec<Fault> = wanted
+            .filter_map(|wanted| defined::fault(wanted, modules))
+            .collect();
+        for fault in imports::faults(self.targets(), &missing, modules)?
+            .into_iter()
+            .chain(named)
+        {
             let (message, fix) = match fault {
                 Fault::Dead { message, fix } => (format!("this rule's target {message}"), fix),
                 Fault::Expired(message) => (
@@ -440,7 +567,7 @@ impl PyRule {
         let predicates = self.predicates(modules)?;
         let predicates: Vec<&dyn Predicate<Element<'_>>> =
             predicates.iter().map(|p| &**p as _).collect();
-        let (selected, mut undecided) = partition(&self.elements(project), &predicates);
+        let (selected, mut undecided) = partition(&self.elements(project)?, &predicates);
         for folder in &project.unreadable {
             let filters = self.of_kind(Kind::Filter);
             if globs::admit_under(filters, &self.project.ignore, &folder.path)? {
@@ -548,6 +675,8 @@ impl PyRule {
                 let (name, line) = match element.what {
                     What::Function(def, _) => (def.qualname.clone(), def.first_line),
                     What::Variable(variable) => (variable.qualname.clone(), variable.line),
+                    What::Call(call, _) => (call.callee.clone(), call.line),
+                    What::Reference(read, _) => (read.name.clone(), read.line),
                     What::Module(_) | What::Unread => (
                         modules
                             .resolver
@@ -761,6 +890,87 @@ mod tests {
             };
             assert!(found.iter().all(gone), "{name}: {said}");
         }
+    }
+
+    /// A module that nothing finds may lie in a folder that cannot be read, and may then be on a cycle.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_that_cannot_be_read_may_hold_what_closes_a_cycle() {
+        let no_cycle = json!([
+            step("resideIn", json!(["gone_user.py"])),
+            step("should", json!([])),
+            step("beFreeOfCycles", json!([]))
+        ]);
+        let more = [
+            ("gone_user.py", "import gone\n"),
+            ("back.py", "import gone_user\n"),
+        ];
+        for (name, locked, causes) in [("shut-read", false, 0), ("shut", true, 1)] {
+            let said = over_a_folder(name, locked, &more, json!({}), no_cycle.clone(), false);
+            assert_eq!(
+                said["findings"].as_array().unwrap().len(),
+                causes,
+                "{name}: {said}"
+            );
+        }
+    }
+
+    /// Where an answer turns on more names than the orders of the roots are tried for, each condition says so: running
+    /// out is a finding, never a pass (ADR-016).
+    #[test]
+    fn what_turns_on_too_many_orders_of_the_roots_is_a_cause_of_each_condition() {
+        let dir = std::env::temp_dir().join(format!("eess-py-many-roots-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut roots = Vec::new();
+        for root in ["a", "b", "c", "d"] {
+            let write = |file: &str, text: &str| {
+                std::fs::create_dir_all(dir.join(root)).unwrap();
+                std::fs::write(dir.join(root).join(file), text).unwrap();
+            };
+            write("x.py", "from y import *\n");
+            write("y.py", "from z import *\n");
+            write("z.py", "import back\n");
+            roots.push(Root {
+                path: dir.join(root),
+                reason: "the test's".to_owned(),
+            });
+        }
+        std::fs::write(
+            dir.join("a/uses.py"),
+            "from x import getenv as g\n\ng('A')\n",
+        )
+        .unwrap();
+        std::fs::write(dir.join("a/back.py"), "import uses\n").unwrap();
+        let nothing = json!([{ "chain": [step("modulesNamed", json!(["os"]))] }]);
+        for (subject, condition, args) in [
+            ("modules", "notImport", nothing),
+            ("modules", "beFreeOfCycles", json!([])),
+            ("calls", "notCall", json!(["os.getenv"])),
+        ] {
+            let steps = json!([
+                step("resideIn", json!(["a/uses.py"])),
+                step("should", json!([])),
+                step(condition, args)
+            ]);
+            let plan = json!({ "chain": chain(subject, steps) });
+            let environment = Environment {
+                stdlib_module_names: ["os".to_owned()].into(),
+                builtin_module_names: ["os".to_owned()].into(),
+                ..Environment::default()
+            };
+            let cwd = dir.to_string_lossy();
+            let answer = answered(&plan, false, &cwd, PyVersion::Py312, &environment, &roots).said;
+            let found = answer["findings"].as_array().unwrap();
+            let says = |finding: &Value| {
+                let message = finding["message"].as_str().unwrap();
+                message.contains("too many roots hold modules of one name")
+            };
+            assert!(found.first().is_some_and(says), "{condition}: {answer}");
+            // A name cut short may be `import_module` too: of the read of it, and of no more.
+            let most = if subject == "modules" { 2 } else { 1 };
+            assert!(found.len() <= most, "{condition}: {answer}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A folder the walk cannot read is a cause where the path filters may select a file in it, and

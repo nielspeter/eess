@@ -611,7 +611,14 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
     };
     let should = json!([step("should", json!([]))]);
     assert!(
-        refused(rule_request(&dir, "calls", json!({}), should.clone(), 12)).contains("task 39")
+        refused(rule_request(
+            &dir,
+            "comments",
+            json!({}),
+            should.clone(),
+            12
+        ))
+        .contains("task 41")
     );
     assert!(
         refused(rule_request(&dir, "classes", json!({}), should.clone(), 12))

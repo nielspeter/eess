@@ -616,15 +616,15 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "a literal importlib.import_module of the layer: a dynamic import is an undecided cause (spike 0695 point 8; task 37)",
+    "kind": "violation",
+    "note": "a literal importlib.import_module of the layer imports it as `import` does (proposal 016; plan 0686, task 38)",
     "because": [
      {
       "file": "dynamic/src/myapp/domain/a.py",
       "line": 2,
       "says": [
-       "`importlib.import_module`",
-       "imports a module by name when it runs"
+       "`importlib.import_module(\"myapp.infrastructure.db\")` imports `myapp.infrastructure.db`",
+       "the rule forbids"
       ]
      }
     ]
@@ -1249,9 +1249,18 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "os.getenv called as read"
-   },
-   "pending": "task 39"
+    "note": "os.getenv called as read",
+    "because": [
+     {
+      "file": "call-alias/src/myapp/domain/a.py",
+      "line": 2,
+      "says": [
+       "`read()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
   },
   {
    "name": "a script folder a marker would leave out",
@@ -2254,15 +2263,15 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "the `*` import may bind `staticmethod`, so whether the function is selected is not known",
+    "kind": "violation",
+    "note": "`app.model`, which the `*` import takes all of, is read and binds no `staticmethod`, so it is the builtin (plan 0686, task 39; a cause before)",
     "because": [
      {
       "file": "hints/app/starred.py",
       "line": 5,
       "says": [
-       "a decorator of `Parser.parse` is `staticmethod`",
-       "a `*` import may bind"
+       "`Parser.parse` has no type hint",
+       "for `text`"
       ]
      }
     ]

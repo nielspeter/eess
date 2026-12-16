@@ -16765,6 +16765,12 @@
      {
       "name": "notHaveTypeHints",
       "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "helpers.deco"
+      ]
      }
     ]
    },
@@ -16838,6 +16844,12 @@
      {
       "name": "notHaveTypeHints",
       "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "helpers.deco"
+      ]
      }
     ]
    },
@@ -16911,6 +16923,12 @@
      {
       "name": "notHaveTypeHints",
       "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "helpers.deco"
+      ]
      }
     ]
    },
@@ -17867,6 +17885,12 @@
      {
       "name": "notHaveTypeHints",
       "args": []
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "proj.celery.shared_task"
+      ]
      }
     ]
    },

@@ -11,7 +11,7 @@ use ruff_python_ast::{ExceptHandler, Expr, Stmt};
 
 use crate::PyVersion;
 use crate::facts::{AllChange, Facts, Import, ImportKind, bound_names};
-use crate::modules::{Modules, Place, Thing, Written};
+use crate::modules::{Modules, Other, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
 
 /// Whether a module binds a name.
@@ -21,12 +21,28 @@ pub(crate) enum Binds {
     No,
     /// Only imports of the submodule of that name bind it.
     Itself,
+    /// Only the module's own `__getattr__` may give it, as its `__all__` lists it or not.
+    Served {
+        listed: bool,
+    },
     Unknown,
+}
+
+impl Binds {
+    /// Whether the module binds it, where no module of that name is found: what its `__getattr__` serves is one of its
+    /// names where it lists it, and is not known where it does not.
+    pub(crate) fn bound(self) -> Binds {
+        match self {
+            Binds::Served { listed: true } => Binds::Yes,
+            Binds::Served { listed: false } => Binds::Unknown,
+            held => held,
+        }
+    }
 }
 
 /// What Python gives every module, whatever its source binds: `dir(types.ModuleType)`, and what the import
 /// system sets.
-const OF_EVERY_MODULE: &[&str] = &[
+pub(crate) const OF_EVERY_MODULE: &[&str] = &[
     "__annotate__",
     "__annotations__",
     "__builtins__",
@@ -72,7 +88,7 @@ impl Modules<'_> {
         written: Written<'_>,
         module: &str,
         package: &Found,
-    ) -> Vec<Thing> {
+    ) -> Vec<Other> {
         let order = written.order;
         let Found::File { path, .. } = package else {
             return Vec::new();
@@ -92,13 +108,12 @@ impl Modules<'_> {
             Some(facts) => self.imported_of_its_own(module, &facts, order),
         };
         let mut taken = BTreeSet::new();
-        let mut things: Vec<Thing> = names
+        let mut things: Vec<Other> = names
             .iter()
             .filter(|name| taken.insert((*name).clone()))
             .flat_map(|name| {
                 let submodule = self.resolver.find_in(&format!("{module}.{name}"), order);
                 self.named_from(written, module, package, name, Some(&submodule))
-                    .0
             })
             .collect();
         if any_other {
@@ -110,7 +125,7 @@ impl Modules<'_> {
             let others = modules
                 .iter()
                 .filter(|name| !taken.contains(*name) && (listed || !name.starts_with('_')));
-            things.push(Thing::May {
+            things.push(Other::either(Thing::May {
                 modules: others
                     .map(|name| format!("{module}.{name}"))
                     .filter_map(|name| match self.resolver.find_in(&name, order) {
@@ -121,13 +136,13 @@ impl Modules<'_> {
                 why: format!(
                     "which modules of `{module}` a `*` import takes is not read from its `__init__`; import each by name"
                 ),
-            });
+            }));
         }
         things
     }
 
     /// What `import`, written in the module `inside` (its name, and whether it is a package), names.
-    fn resolve_in_it(
+    pub(crate) fn resolve_in_it(
         &self,
         inside: (&str, bool),
         import: &Import,
@@ -268,15 +283,19 @@ impl Modules<'_> {
                 _ => return Binds::Unknown,
             }
         }
-        if is_symbol(&facts, "__getattr__") {
-            // It answers for any name: those the module lists, and what others is not read.
-            if facts.all.iter().any(|change| lists(change, name)) {
-                Binds::Yes
-            } else {
-                Binds::Unknown
-            }
-        } else if itself {
+        // What runs in the module itself has it only once it is defined.
+        let serves = match above {
+            None => is_symbol(&facts, "__getattr__"),
+            Some(_) => binds_otherwise(&facts, "__getattr__", above) == Some(true),
+        };
+        if itself {
+            // Bound by now, so nothing is asked of a `__getattr__`.
             Binds::Itself
+        } else if serves {
+            // It answers for any name: those the module lists, and what others is not read.
+            Binds::Served {
+                listed: facts.all.iter().any(|change| lists(change, name)),
+            }
         } else {
             Binds::No
         }
@@ -290,7 +309,7 @@ impl Modules<'_> {
     }
 
     /// Whether `from module import *` binds `name`.
-    fn star_binds(
+    pub(crate) fn star_binds(
         &self,
         written: Written<'_>,
         module: &str,
@@ -315,7 +334,10 @@ impl Modules<'_> {
         if name.starts_with('_') {
             return Binds::No;
         }
-        match self.binds_past(written, module, path, name, starred) {
+        match self
+            .binds_past(written, module, path, name, starred)
+            .bound()
+        {
             Binds::Itself => Binds::Yes,
             Binds::No if self.may_be_loaded(module, name, written.order) => Binds::Unknown,
             held => held,
@@ -348,7 +370,7 @@ pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
 }
 
 /// Whether the module's scope has a symbol `name` that something in it assigns or imports.
-fn is_symbol(facts: &Facts, name: &str) -> bool {
+pub(crate) fn is_symbol(facts: &Facts, name: &str) -> bool {
     let bound = |flag: &&str| matches!(*flag, "assigned" | "imported");
     facts
         .scopes
@@ -377,7 +399,7 @@ fn binds_otherwise(facts: &Facts, name: &str, above: Option<usize>) -> Option<bo
             .type_aliases
             .iter()
             .any(|alias| alias.name == name && is_above(alias.line))
-        || above.is_none() && set_in_a_function(&facts.scopes, name)
+        || above.is_none() && is_set_elsewhere(facts, name)
     {
         return Some(true);
     }
@@ -385,6 +407,25 @@ fn binds_otherwise(facts: &Facts, name: &str, above: Option<usize>) -> Option<bo
         return None;
     }
     Some(false)
+}
+
+/// Whether the module's `name` is bound by what is not the module's own code: a function that declares it global, or a
+/// `:=` in a comprehension at its top, which its table says is declared global where no scope of it declares so.
+pub(crate) fn is_set_elsewhere(facts: &Facts, name: &str) -> bool {
+    fn declares(scope: &crate::scopes::Scope, name: &str) -> bool {
+        let declared = |symbol: &crate::scopes::Symbol| {
+            symbol.name == name && symbol.flags.contains(&"declared_global")
+        };
+        scope.symbols.iter().any(declared)
+    }
+    fn within(scope: &crate::scopes::Scope, name: &str) -> bool {
+        let inner = scope.children.iter();
+        inner
+            .clone()
+            .any(|scope| declares(scope, name) || within(scope, name))
+    }
+    set_in_a_function(&facts.scopes, name)
+        || declares(&facts.scopes, name) && !within(&facts.scopes, name)
 }
 
 /// Whether a function in `scope` declares `name` global and binds it.

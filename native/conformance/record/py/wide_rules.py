@@ -38,7 +38,7 @@ def load(name: str):
     return module
 
 
-wide, wide_resolve, rules = load("wide"), load("wide_resolve"), load("rules")
+wide, wide_resolve, wide_loads, rules = load("wide"), load("wide_resolve"), load("wide_loads"), load("rules")
 
 
 def chain(subject: str, *steps: tuple) -> dict:
@@ -67,6 +67,12 @@ def imports(glob: str, condition: str, *targets: dict, but: tuple = ()) -> dict:
     return chain("modules", ("that",), ("resideIn", glob), *(("doNotResideIn", out) for out in but), ("should",), (condition, *targets))
 
 
+def cycles(glob: str) -> dict:
+    """The modules under `glob` are on no import cycle, with the imports made only later counted and left out (task 38)."""
+    over = lambda *options: chain("modules", ("that",), ("resideIn", glob), ("should",), ("beFreeOfCycles", *options))  # noqa: E731
+    return {"no import cycle": over(), "no import cycle, deferred imports left out": over({"ignoring": "deferred-imports"})}
+
+
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
 # project's package is its own source, its tests and docs left out.
 RULES = {
@@ -86,6 +92,7 @@ RULES = {
         "only the package and what it installs": imports(
             "pydantic/**", "onlyImport", made("stdlib"), made("files", "pydantic/**"),
             made("modulesNamed", "pydantic_core", "typing_extensions", "annotated_types", "typing_inspection")),
+        **cycles("pydantic/**"),
         "no hints in the tests": chain("functions", ("that",), ("resideIn", "tests/**"), ("should",), ("notHaveTypeHints",)),
     },
     # Task 35's filters, on projects that use what they ask for.
@@ -98,14 +105,17 @@ RULES = {
             "django/**", "notImport", made("modulesNamed", "psycopg", "psycopg2", "MySQLdb", "oracledb", "sqlite3"),
             but=("django/db/backends/**", "django/contrib/gis/db/backends/**")),
         "the package imports no test": imports("django/**", "notImport", made("files", "tests/**")),
+        **cycles("django/**"),
     },
-    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**"))},
+    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**")},
     "fastapi": {
         "the package imports no example": imports("fastapi/**", "notImport", made("files", "docs_src/**", "tests/**")),
         "nothing third-party but its own": imports("fastapi/openapi/**", "notImport", made("thirdParty")),
+        **cycles("fastapi/**"),
     },
     "langchain/core": {
         "no partner imported": imports("langchain_core/**", "notImport", made("modulesNamed", "langchain", "langsmith")),
+        **cycles("langchain_core/**"),
         "abstract methods hinted": hinted_where("langchain_core/**", ("haveDecorator", "abc.abstractmethod")),
         "deprecated functions hinted": hinted_where(
             "langchain_core/**", ("haveDecorator", "langchain_core._api.deprecation.deprecated", "langchain_core._api.deprecated")),
@@ -227,7 +237,7 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 took = time.time() - started
                 rule, refused = rules.read_rule(plan)
                 resolved = None
-                if rule and (rules.targets_of(rule) or any(name == "haveDecorator" for name, _ in rule["steps"])):
+                if rule and (rules.targets_of(rule) or any(name in ("haveDecorator", "beFreeOfCycles") for name, _ in rule["steps"])):
                     facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
                     # What importlib finds turns on the names a rule gives, not on its files: asked once for each.
                     asked = project, tuple(rules.named_modules(plan))
@@ -251,6 +261,20 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                     for side, rows in (("the evaluator's alone", theirs - mine), ("the engine's alone", mine - theirs)):
                         for row in list(rows)[:3]:
                             print(f"      {side}: {row[2]}:{row[4]} {row[5]}")
+        # What Python has on a cycle as it loads each, on the first interpreter: the others' venvs hold less of what a
+        # package needs to load.
+        if python == pythons[0]:
+            loads = {}
+            for project, at in found.items():
+                loads[project], differ = wide_loads.compare(project, at["where"], at["python"], at["environment"], wide_resolve.native,
+                                                            cycles("**")["no import cycle, deferred imports left out"])
+                print(f"  {project:10} loaded by Python: {loads[project]}  {'agree' if not differ else 'DIFFER ' + str(differ[:5])}")
+                failed = failed or bool(differ)
+            if update and not only:
+                expected["loads"] = loads
+            elif not only and expected.get("loads") != loads:
+                print(f"  what loads differs from {EXPECTED.name}: recorded {json.dumps(expected.get('loads'))}")
+                failed = True
         # On the first interpreter alone: what another reads of them is the same source.
         if not only and python == pythons[0]:
             started = time.time()

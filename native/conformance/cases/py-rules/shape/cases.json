@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "9b0e814405298970eb40c6d78b9aa13cb3c59203384423195f928abd33e04feb",
+  "rules.json": "dd4de5c1585e9c13fe56e28a18e4df3eb12d1e9f9ef43c40ca9e9e753d17ca22",
   "fixture": "d4a8a5d3e7d8fb837e60b8b6c2119e40bc93164a6b58bc030bc147a8b456a96b"
  },
  "rules": [
@@ -1159,10 +1159,10 @@
      ]
     },
     "a subject not judged yet": {
-     "notJudged": "calls()"
+     "notJudged": "comments()"
     },
     "a condition not judged yet": {
-     "notJudged": "beFreeOfCycles()"
+     "notJudged": "haveTypeHints()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -2794,10 +2794,10 @@
      ]
     },
     "a subject not judged yet": {
-     "notJudged": "calls()"
+     "notJudged": "comments()"
     },
     "a condition not judged yet": {
-     "notJudged": "beFreeOfCycles()"
+     "notJudged": "haveTypeHints()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -4439,10 +4439,10 @@
      ]
     },
     "a subject not judged yet": {
-     "notJudged": "calls()"
+     "notJudged": "comments()"
     },
     "a condition not judged yet": {
-     "notJudged": "beFreeOfCycles()"
+     "notJudged": "haveTypeHints()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -6088,10 +6088,10 @@
      ]
     },
     "a subject not judged yet": {
-     "notJudged": "calls()"
+     "notJudged": "comments()"
     },
     "a condition not judged yet": {
-     "notJudged": "beFreeOfCycles()"
+     "notJudged": "haveTypeHints()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
