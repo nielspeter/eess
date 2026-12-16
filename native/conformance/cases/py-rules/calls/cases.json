@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "3339ef98b2b64017679f4c10afcbdf617729d673eeb71fee0aef48799d95f4ea",
-  "fixture": "66d6d0c479faf9b3c904c84b4fa913d839a5a21d8a2964bfaa04bbc9c60c21dd"
+  "rules.json": "6fd4ed25b338dec838dc66aa25108adf7c1e5400e529ba374f9b5b2b160e39fd",
+  "fixture": "3d0507130646781fb87fe864354ffcfeddda16da8184f355d6e14692a3c35ccb"
  },
  "rules": [
   "calls by each import",
@@ -141,6 +141,8 @@
   "a name of a module that takes all of what is not there",
   "a star import of a folder",
   "a name past the top-level package, by another name",
+  "a name that a package takes of what does not parse",
+  "a name past the top-level package, in a package",
   "what a module serves, by another name",
   "a name that a module lists and serves",
   "a name that a module lists and serves, by a star import",
@@ -5113,6 +5115,50 @@
        "element": "k.getenv",
        "line": 7,
        "message": "what `k.getenv()` calls is not known: `far` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a package takes of what does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'vouched_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/vouched_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and the package `vouched` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name past the top-level package, in a package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'beyond/far.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/beyond/far.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `getenv` is imported past the top-level package",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10726,6 +10772,50 @@
        "element": "k.getenv",
        "line": 7,
        "message": "what `k.getenv()` calls is not known: `far` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a package takes of what does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'vouched_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/vouched_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and the package `vouched` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name past the top-level package, in a package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'beyond/far.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/beyond/far.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `getenv` is imported past the top-level package",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16364,6 +16454,50 @@
        "element": "k.getenv",
        "line": 7,
        "message": "what `k.getenv()` calls is not known: `far` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a package takes of what does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'vouched_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/vouched_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and the package `vouched` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name past the top-level package, in a package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'beyond/far.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/beyond/far.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `getenv` is imported past the top-level package",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -22015,6 +22149,50 @@
        "element": "k.getenv",
        "line": 7,
        "message": "what `k.getenv()` calls is not known: `far` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a package takes of what does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'vouched_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/vouched_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `vouched.getenv`, and the package `vouched` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name past the top-level package, in a package": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'beyond/far.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/beyond/far.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: `getenv` is imported past the top-level package",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

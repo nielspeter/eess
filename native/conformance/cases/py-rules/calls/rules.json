@@ -8582,6 +8582,140 @@
    }
   },
   {
+   "name": "a name that a package takes of what does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "vouched_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what is not read may give it",
+    "because": [
+     {
+      "file": "open/vouched_user.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "the package `vouched` sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name past the top-level package, in a package",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "beyond/far.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing says what module it is of",
+    "because": [
+     {
+      "file": "open/beyond/far.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "`getenv` is imported past the top-level package"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "what a module serves, by another name",
    "plan": {
     "chain": [

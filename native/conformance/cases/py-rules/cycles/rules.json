@@ -6341,6 +6341,219 @@
    }
   },
   {
+   "name": "a package that takes all of a module, whose list is twice",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/twice"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/twice"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/twice/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is folders",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/folders"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/folders"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/folders/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "no root and no folder of the environment's path holds `pkg.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is by global",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/by_global"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/by_global"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/by_global/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a package that takes all of a module, whose list is its own",
    "plan": {
     "chain": [
@@ -7119,6 +7332,139 @@
       ]
      }
     ]
+   }
+  },
+  {
+   "name": "all that a package takes of itself, beside what is not there",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "taken_whole"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "pkg.tool"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "taken_whole"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "its `tool` is what the `*` takes",
+    "because": [
+     {
+      "file": "taken_whole/u.py",
+      "line": 1,
+      "says": [
+       "`from pkg import *` imports `pkg.tool`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "all of a folder, which gives none of its modules",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "taken_whole"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "v.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "plain.tool"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "taken_whole"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python loads none of them by a `*`",
+    "leftOut": []
    }
   },
   {
