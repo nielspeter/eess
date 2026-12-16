@@ -2,31 +2,31 @@
 '@nielspeter/eess-ts': patch
 ---
 
-A rule whose file imports another ts-morph than the one its project installed is no longer answered
-wrong in silence (bug 0736). **A run that was green on 1.0.3 can now be refused**: it was green because
-the rule compared two numberings.
+A rule that compares a number eess-ts answers with another ts-morph's constants is refused by name
+instead of answered wrong (bug 0736). **A run that was green on 1.0.3 can now be refused**: it was green
+because the rule compared two numberings.
 
 - **What was wrong.** eess-ts writes every number it hands a custom condition or predicate (a node's
   `getKind()`, a type's `getFlags()`, a compiler option) in the numbering of the ts-morph the rule's
-  project installed, and the rule compares it with the constants of the ts-morph its own file imports.
+  project installed. A rule that imports another ts-morph compared it with that one's constants.
   ts-morph 27 and 28 number 64 of 71 `TypeFlags` differently, so `type.getFlags() & TypeFlags.Union`
   answered false for a union.
-- **Who it affects.** Only a repository with more than one ts-morph version installed:
-  - a rule file at a monorepo's root over a package with its own ts-morph;
-  - `eess-ts check packages/x/arch.rules.ts` run from a root with another ts-morph, where a matcher you
-    wrote (`syntaxKinds`) or a project you built (`new Project(…)`) was read with the root's:
-    `notAcceptParameterOfType(isString())` passed over a string parameter;
-  - the same rules run by `.check()` in a script or a test.
-
-  With one ts-morph version nothing changes.
-
-- **What you see now.** A value the two number differently is refused by name: the enum, both ts-morphs
-  with their version and folder, and the fix. A value they number alike (every node kind, in 27 and 28),
-  a named check such as `type.isUnion()`, and a rule that reads no number are not refused. The two
-  cases in the middle are answered right where the rule file installs its own ts-morph.
+- **Who it affects.** Only a repository with more than one ts-morph version installed, counting one a
+  tool brings. With one version nothing changes.
+- **What you see now.** A value the two number differently is refused: the message names the enum, both
+  ts-morphs with their version and folder, and what to do. A value they number alike (every node kind,
+  in 27 and 28), a check by name and a rule that reads no number are not refused.
+  - A rule file that `eess-ts check` runs is compared by the ts-morph that file resolves.
+  - A rule run by `.check()` is compared by every ts-morph its process has loaded. A package's own test
+    is answered from any working directory. **A process that loads two ts-morphs whose numbers differ
+    refuses both sides**, also a rule that was right: run each package's rules in a process of its own
+    (Vitest does, unless `isolate` is off).
+- **Answered right now.** A matcher you wrote (`syntaxKinds`) and a project you built
+  (`new Project(…)`) were read with the working directory's ts-morph, so
+  `notAcceptParameterOfType(isString())` could pass over a string parameter. They are read with the
+  rule's project's, and with the ts-morph that made the project.
 - **What to do.** Install one ts-morph version (`npm ls ts-morph` shows them), or compare by name:
-  `type.isUnion()`, `node.getKindName()`. Or keep a package's rule file in that package.
-- **Rules you run with `.check()`.** eess-ts cannot see which file the rule is in, and compares the
-  working directory's ts-morph. A package's test run from a root with another ts-morph is therefore
-  refused where it reads such a value, though its own imports agree with its project: run it from the
-  package's folder.
+  `type.isUnion()`, `node.getKindName()`.
+- **Still not seen, and can pass wrongly:** under `eess-ts check`, a condition, preset or constant
+  imported from a package that has its own ts-morph; constants a bundler wrote into the rule's file; and
+  the nodes of `project()._project` or of a project you built, which are that ts-morph's own.

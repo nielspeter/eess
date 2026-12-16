@@ -252,9 +252,13 @@ describe("a rule whose ts-morph is neither its project's nor the working directo
       files: {
         'packages/x/check.mjs': SCRIPT,
         'main.mjs': `import 'ts-morph'\nimport './packages/x/check.mjs'\n`,
+        // The project's own first, and the other after it.
+        'packages/x/own.mjs': `import 'ts-morph'\n`,
+        'after.mjs': `import './packages/x/own.mjs'\nimport 'ts-morph'\nimport './packages/x/check.mjs'\n`,
       },
     })
     expectRefused(called(dir, 'main.mjs'), 'TypeFlags.Union', [27, 28])
+    expectRefused(called(dir, 'after.mjs'), 'TypeFlags.Union', [27, 28])
   })
 
   it('where a second ts-morph is loaded after the first answers were read', () => {

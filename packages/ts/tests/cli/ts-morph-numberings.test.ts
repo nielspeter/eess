@@ -136,6 +136,14 @@ describe('a rule file whose ts-morph numbers a value otherwise than its project 
   })
 })
 
+/** A root rule file that only loads the root's ts-morph: a run that checks it first has both loaded. */
+const LOADS_ROOT = `import { TypeFlags } from 'ts-morph'
+import { project, classes } from '@nielspeter/eess-ts'
+if (TypeFlags === undefined) throw new Error('not loaded')
+const p = project('packages/x/tsconfig.json')
+export default [classes(p).should().haveNameMatching(/^A/).rule({ id: 'demo/root' })]
+`
+
 describe('the rule file as the command line names it (bug 0736)', () => {
   it('is known to another copy of eess-ts, which the rule file imports', () => {
     // A package manager that keeps peers apart installs eess-ts once for each ts-morph: the command
@@ -143,7 +151,10 @@ describe('the rule file as the command line names it (bug 0736)', () => {
     const dir = monorepo({
       root: 27,
       pkg: 28,
-      files: { 'packages/x/x.rules.ts': IMPORTS + PROJECT + says(flag('u', 'Union')) + EXPORT },
+      files: {
+        'root.rules.ts': LOADS_ROOT,
+        'packages/x/x.rules.ts': IMPORTS + PROJECT + says(flag('u', 'Union')) + EXPORT,
+      },
     })
     const modules = path.join(dir, 'packages/x/node_modules')
     const copy = path.join(modules, '@nielspeter/eess-ts')
@@ -154,7 +165,8 @@ describe('the rule file as the command line names it (bug 0736)', () => {
       const real = fs.realpathSync(path.join(PKG, '../../node_modules', name))
       fs.symlinkSync(real, path.join(modules, name))
     }
-    expect(checked(dir, 'packages/x/x.rules.ts').said).toContain('said true')
+    const r = ran(dir, [BIN, 'check', 'root.rules.ts', 'packages/x/x.rules.ts'])
+    expect(r.said).toContain('said true')
   })
 
   it('is the file that runs, where one run checks several', () => {
@@ -165,10 +177,16 @@ describe('the rule file as the command line names it (bug 0736)', () => {
       pkg: 28,
       files: { 'root.rules.ts': reads, 'packages/x/x.rules.ts': reads },
     })
-    const r = ran(dir, [BIN, 'check', 'packages/x/x.rules.ts', 'root.rules.ts'])
-    expect(r.said.match(/said true/g)).toHaveLength(1)
-    expect(r.said).toContain('SyntaxKind.ClassDeclaration as eess-ts numbers it')
-    expect(r.said).not.toContain('said false')
+    // In either order: each is compared with its own ts-morph, though the run has loaded both.
+    for (const order of [
+      ['packages/x/x.rules.ts', 'root.rules.ts'],
+      ['root.rules.ts', 'packages/x/x.rules.ts'],
+    ]) {
+      const r = ran(dir, [BIN, 'check', ...order])
+      expect(r.said).toContain('said true')
+      expect(r.said).toContain('SyntaxKind.ClassDeclaration as eess-ts numbers it')
+      expect(r.said).not.toContain('said false')
+    }
   })
 
   it('is the file a bare check() runs in while it loads', () => {
@@ -176,11 +194,13 @@ describe('the rule file as the command line names it (bug 0736)', () => {
       root: 27,
       pkg: 28,
       files: {
+        'root.rules.ts': LOADS_ROOT,
         'packages/x/x.rules.ts':
           IMPORTS + PROJECT + says(flag('u', 'Union')) + CHECK + 'export default []\n',
       },
     })
-    expect(checked(dir, 'packages/x/x.rules.ts').said).toContain('said true')
+    const r = ran(dir, [BIN, 'check', 'root.rules.ts', 'packages/x/x.rules.ts'])
+    expect(r.said).toContain('said true')
   })
 
   it('is read where it is, not where a link to it is', () => {
@@ -212,13 +232,13 @@ describe('the rule file as the command line names it (bug 0736)', () => {
   it('is kept apart from an object of another version, which is left as it is', async () => {
     const key = Symbol.for('@nielspeter/eess-ts/readers')
     const ours: unknown = Reflect.get(globalThis, key)
-    const theirs = { version: 2, file: { path: '/a.rules.ts' } }
+    const theirs = { version: 2, file: '/a.rules.ts', own: new Set() }
     Reflect.set(globalThis, key, theirs)
     vi.resetModules()
     try {
       const readers = await import('../../src/native-readers.js')
       expect(Reflect.get(globalThis, key)).toBe(theirs)
-      expect(theirs).toEqual({ version: 2, file: { path: '/a.rules.ts' } })
+      expect(theirs.file).toBe('/a.rules.ts')
       expect(readers.ruleFileNow()).toBeUndefined()
       const file = path.join(PKG, 'package.json')
       expect(readers.inRuleFile(file, () => readers.ruleFileNow())).toBe(file)
@@ -233,6 +253,7 @@ describe('the rule file as the command line names it (bug 0736)', () => {
       root: 27,
       pkg: 28,
       files: {
+        'root.rules.ts': LOADS_ROOT,
         'packages/x/x.rules.ts':
           IMPORTS +
           PROJECT +
@@ -240,13 +261,13 @@ describe('the rule file as the command line names it (bug 0736)', () => {
           EXPORT,
       },
     })
-    const file = 'packages/x/x.rules.ts'
-    const written = ran(dir, [BIN, 'baseline', file, '--output', 'baseline.json'])
+    const files = ['root.rules.ts', 'packages/x/x.rules.ts']
+    const written = ran(dir, [BIN, 'baseline', ...files, '--output', 'baseline.json'])
     expect(written.said).not.toContain('EessViewError')
     expect(fs.readFileSync(path.join(dir, 'baseline.json'), 'utf8')).toContain(
       '"rule": "that union should have name matching',
     )
-    const doctor = ran(dir, [BIN, 'doctor', file])
+    const doctor = ran(dir, [BIN, 'doctor', ...files])
     expect(doctor.said).not.toMatch(/TypeFlags|could not/)
     expect(doctor.status).toBe(0)
   })

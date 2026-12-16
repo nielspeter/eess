@@ -51,25 +51,38 @@ Every number the view gives you or takes from you (a node's `getKind()`, a type'
 `getFlags()`, a compiler option) is in the numbering of the ts-morph your project installed, so
 compare it with the enums you import from `ts-morph`, not from `typescript`, while the answers
 themselves come from your project's own TypeScript. A value your ts-morph's TypeScript has no name
-for is refused by name rather than guessed. Prefer the named checks, `type.isUnion()`,
-`type.isString()`, `Node.isClassDeclaration()` and the rest: they never depend on numbering at all.
-In a monorepo whose packages install different ts-morph versions, the simplest is one version for all.
-Otherwise keep a package's rule file in that package, so it imports the ts-morph its project installed.
-A rule file at the root that checks such a package compares the package's numbers with the root's
-constants, and the two versions do not number everything alike: ts-morph 27 and 28 give most type flags
-(`TypeFlags`) other numbers. A value they number otherwise is refused by name, saying which two
-ts-morphs, which enum and what to do; a value they number alike (every node kind, in 27 and 28), a named
-check and a rule that reads no number work as before.
+for is refused by name rather than guessed. Prefer the checks that never depend on numbering:
+`type.isUnion()`, `type.isString()` and the rest of a type's, and `node.getKindName()`. ts-morph's own
+guards (`Node.isClassDeclaration(node)`) compare a node's kind, so they do depend on it; ts-morph 27 and
+28 number every kind alike.
 
-`eess-ts check` knows the rule file, and compares the ts-morph it imports. A rule you run yourself, with
-`.check()` in a script or a test, does not tell eess-ts where it was written, so the working directory's
-ts-morph is compared: run a package's own checks from that package's folder. Two things are not seen: a
-constant a rule file takes from another module, whose ts-morph is a third one, and the nodes of
-`project()._project`, which are that ts-morph's own and answer its own numbers.
+#### A repository with two ts-morph versions
 
-A project you build yourself (`new Project(…)` from `ts-morph`) is read with the ts-morph of the rule
-file, or of the working directory for a rule you run yourself. If another ts-morph made it, and numbers
-it otherwise, every type read of it is refused, saying where to run the rule.
+In a monorepo two packages can install different ts-morphs, and a tool can bring one of its own. The
+simplest is one version for all. ts-morph 27 and 28 give most type flags (`TypeFlags`) other numbers, so
+a rule that imports one and checks a project of the other would compare the two and be wrong. Such a
+value is refused by name: the enum, both ts-morphs with their version and folder, and what to do. A
+value they number alike, a check by name and a rule that reads no number are not refused.
+
+Which ts-morph a rule compares with, eess-ts knows so:
+
+- **A rule file that `eess-ts check` runs:** the ts-morph that file resolves. Keep a package's rule file
+  in that package, and it is the project's own.
+- **A rule you run with `.check()`**, in a script or a test: every ts-morph the process has loaded,
+  since a rule can only compare with one that is loaded. A package's test is answered from any working
+  directory. A process that loads two whose numbers differ is refused on both sides, for a value they
+  number otherwise: run each package's rules in a process of its own. Vitest does, a file at a time,
+  unless you turn `isolate` off.
+
+What is not seen, and can still pass wrongly:
+
+- a condition, preset or constant imported from a package that has its own ts-morph, in a rule file that
+  `eess-ts check` runs. A root rule file that re-exports a package's rules is judged by the root's
+  ts-morph;
+- constants a bundler wrote into your rule's file, so that no ts-morph is loaded for them;
+- the nodes of `project()._project`, and of a project you built yourself (`new Project(…)`): they are
+  that ts-morph's own nodes and answer its own numbers, so compare them with its constants. A named type
+  check of eess-ts over such a project is read with the ts-morph that made it.
 
 ### Parameterized Predicates
 
