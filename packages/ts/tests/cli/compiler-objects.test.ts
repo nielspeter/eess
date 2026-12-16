@@ -74,6 +74,20 @@ describe.each([27, 28] as const)(
       expect(r.status).not.toBe(0)
     })
 
+    it('a helper that asks each value for a length is judged, as by 1.0.3', () => {
+      // Ramda's and underscore's `flatten()`: a type is no list.
+      const read = `((flat) => flat([c.getProperties().map((x) => x.getType())]).some((t) => t.isUnion()))(
+      function flat(v) { return typeof v.length === 'number' ? Array.from(v).flatMap(flat) : [v] })`
+      const dir = monorepo({
+        root: v,
+        pkg: v,
+        files: { 'root.rules.ts': IMPORTS + PROJECT + forbids(read) + EXPORT },
+      })
+      const r = checked(dir, 'root.rules.ts')
+      expect(r.said).toContain('A has it')
+      expect(r.status).toBe(1)
+    })
+
     it('what the view answers in their place finds what the rule forbids', () => {
       for (const read of [
         `${typeOf('u')}.isUnion()`,

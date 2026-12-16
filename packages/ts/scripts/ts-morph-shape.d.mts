@@ -3,6 +3,8 @@ export interface TsMorphShape {
   protos: string[]
   kinds: Record<string, string>
   node: string
+  objects: Record<string, string>
+  properties: string
 }
 export function shapeOf(tsMorph: object): TsMorphShape
 export function shapeFile(shape: TsMorphShape, version: string): string
