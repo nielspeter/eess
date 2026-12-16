@@ -638,7 +638,9 @@ fn not_said(module: &str, path: &Path, first: &str, order: Order, modules: &Modu
         order,
     };
     let mut held = Held::default();
-    if modules.binds(written, module, path, first).bound() == Binds::Unknown {
+    // What its `__getattr__` serves is from anywhere, whether its `__all__` lists it or not.
+    let binds = modules.binds(written, module, path, first);
+    if matches!(binds, Binds::Unknown | Binds::Served { .. }) {
         held.gone.push(Gone {
             module: format!("{module}.{first}"),
             missing: false,

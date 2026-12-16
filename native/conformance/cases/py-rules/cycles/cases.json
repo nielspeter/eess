@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "d00dd1eeb3fa6429da4427c0a0071d2550aee2fb460efd1db24e57a93e6facda",
-  "fixture": "db539fe0fd1aa523a33c850b1460c67e4e8d2eb018631b428bd3c522b7b26357"
+  "rules.json": "c13467c09683a49d288190edf8994f99754b80a20b62a480b958f9c471d8cb21",
+  "fixture": "64cd2e1ec935c69bdd1d575545d4458730c5b1f5b103774c80a115161a88277b"
  },
  "rules": [
   "two modules",
@@ -90,6 +90,43 @@
   "a module not there for a reason that turns on the roots",
   "an installed copy of the project",
   "a module that only a venv in the project holds",
+  "a submodule whose name the package binds: type",
+  "a submodule whose name the package binds: class",
+  "a submodule whose name the package binds: annotated",
+  "a submodule whose name the package binds: only annotated",
+  "a submodule whose name the package binds: from gone",
+  "a submodule whose name the package binds: another",
+  "a submodule whose name the package binds: from broken",
+  "a submodule whose name the package binds: from folder",
+  "a submodule whose name the package binds: in folder",
+  "a private submodule, whose name no star import takes",
+  "a package that takes all of a module, whose list is tuple",
+  "a package that takes all of a module, whose list is tuple path",
+  "a package that takes all of a module, whose list is starred",
+  "a package that takes all of a module, whose list is added",
+  "a package that takes all of a module, whose list is typed",
+  "a package that takes all of a module, whose list is extended",
+  "a package that takes all of a module, whose list is cleared",
+  "a package that takes all of a module, whose list is made",
+  "a package that takes all of a module, whose list is anothers",
+  "a package that takes all of a module, whose list is anothers as",
+  "a package that takes all of a module, whose list is no list",
+  "a package that takes all of a module, whose list is gones",
+  "a package that takes all of a module, whose list is its own",
+  "a package that takes all of a module, whose list is broken",
+  "a package whose own path is changed, or not: past top",
+  "a package whose own path is changed, or not: gone",
+  "a package whose own path is changed, or not: folder",
+  "a package whose own path is changed, or not: anothers spec",
+  "a package whose own path is changed, or not: declared",
+  "a package whose own path is changed, or not: nonlocal",
+  "a package whose own path is changed, or not: decorator",
+  "a package whose own path is changed, or not: type parameter",
+  "a package whose own path is changed, or not: lambda",
+  "a file that is left out and does not parse",
+  "a folder that a build renames, beside a file that does not parse",
+  "a relative import of a file that is no module",
+  "what a folder named as the standard library's lacks",
   "a package that runs, and may be an installed copy's",
   "a package that sets its path",
   "a module only its path may find",
@@ -2809,6 +2846,802 @@
        "files": 2
       }
      ]
+    },
+    "a submodule whose name the package binds: type": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/type/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: class": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: annotated": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: only annotated": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/only_annotated/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import tool` is in an import cycle: `bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1` → `bound/only_annotated/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from gone": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_gone/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from broken": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_broken/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_broken/pkg/m.py",
+       "element": "pkg.m",
+       "line": 1,
+       "message": "`bound/from_broken/pkg/m.py` has no facts: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import tool` is in an import cycle: `bound/from_folder/u.py:1` → `bound/from_folder/pkg/tool.py:1` → `bound/from_folder/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: in folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/in_folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a private submodule, whose name no star import takes": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/private/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import _tool` is in an import cycle: `bound/private/u.py:1` → `bound/private/pkg/_tool.py:1` → `bound/private/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is tuple": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/tuple/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is tuple path": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/tuple_path/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is starred": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/starred/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is added": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/added/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is typed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/typed/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is extended": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/extended/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is cleared": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/cleared/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is made": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/made/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is anothers": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/anothers/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is anothers as": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/anothers_as/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is no list": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/no_list/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is gones": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/gones/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/its_own/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is broken": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/broken/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: past top": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/past_top/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: gone": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/gone/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: anothers spec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/anothers_spec/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: declared": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/declared/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: nonlocal": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/nonlocal/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: decorator": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/decorator/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: type parameter": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/type_parameter/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: lambda": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/lambda/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file that is left out and does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/a.py' should be free of cycles",
+       "ruleId": null,
+       "file": "hidden_broken/app/b.py",
+       "element": "app.b",
+       "line": 1,
+       "message": "`hidden_broken/app/b.py` has no facts: it cannot be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "app/b.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a folder that a build renames, beside a file that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'lib/a.py' should be free of cycles",
+       "ruleId": null,
+       "file": "mended/lib/a.py",
+       "element": "lib.a",
+       "line": 1,
+       "message": "what `import other.gone` imports is not known: no root and no folder of the environment's path holds `other.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a relative import of a file that is no module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'tools-x/*.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "no_name/tools-x/run.py",
+       "element": "no_name/tools-x/run.py",
+       "line": 1,
+       "message": "what `from .wild import load` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "tools-x/wild.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "what a folder named as the standard library's lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "shadowed/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import xml.gone` imports is not known: no root and no folder of the environment's path holds `xml.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a package that runs, and may be an installed copy's": {
      "examined": 1,
@@ -6138,6 +6971,802 @@
        "files": 2
       }
      ]
+    },
+    "a submodule whose name the package binds: type": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/type/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: class": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: annotated": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: only annotated": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/only_annotated/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import tool` is in an import cycle: `bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1` → `bound/only_annotated/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from gone": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_gone/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from broken": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_broken/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_broken/pkg/m.py",
+       "element": "pkg.m",
+       "line": 1,
+       "message": "`bound/from_broken/pkg/m.py` has no facts: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import tool` is in an import cycle: `bound/from_folder/u.py:1` → `bound/from_folder/pkg/tool.py:1` → `bound/from_folder/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: in folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/in_folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a private submodule, whose name no star import takes": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/private/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import _tool` is in an import cycle: `bound/private/u.py:1` → `bound/private/pkg/_tool.py:1` → `bound/private/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is tuple": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/tuple/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is tuple path": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/tuple_path/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is starred": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/starred/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is added": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/added/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is typed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/typed/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is extended": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/extended/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is cleared": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/cleared/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is made": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/made/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is anothers": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/anothers/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is anothers as": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/anothers_as/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is no list": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/no_list/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is gones": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/gones/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/its_own/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is broken": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/broken/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: past top": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/past_top/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: gone": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/gone/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: anothers spec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/anothers_spec/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: declared": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/declared/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: nonlocal": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/nonlocal/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: decorator": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/decorator/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: type parameter": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/type_parameter/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: lambda": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/lambda/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file that is left out and does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/a.py' should be free of cycles",
+       "ruleId": null,
+       "file": "hidden_broken/app/b.py",
+       "element": "app.b",
+       "line": 1,
+       "message": "`hidden_broken/app/b.py` has no facts: it cannot be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "app/b.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a folder that a build renames, beside a file that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'lib/a.py' should be free of cycles",
+       "ruleId": null,
+       "file": "mended/lib/a.py",
+       "element": "lib.a",
+       "line": 1,
+       "message": "what `import other.gone` imports is not known: no root and no folder of the environment's path holds `other.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a relative import of a file that is no module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'tools-x/*.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "no_name/tools-x/run.py",
+       "element": "no_name/tools-x/run.py",
+       "line": 1,
+       "message": "what `from .wild import load` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "tools-x/wild.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "what a folder named as the standard library's lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "shadowed/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import xml.gone` imports is not known: no root and no folder of the environment's path holds `xml.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a package that runs, and may be an installed copy's": {
      "examined": 1,
@@ -9477,6 +11106,802 @@
        "files": 2
       }
      ]
+    },
+    "a submodule whose name the package binds: type": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/type/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: class": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: annotated": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: only annotated": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/only_annotated/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import tool` is in an import cycle: `bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1` → `bound/only_annotated/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from gone": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_gone/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from broken": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_broken/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_broken/pkg/m.py",
+       "element": "pkg.m",
+       "line": 1,
+       "message": "`bound/from_broken/pkg/m.py` has no facts: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import tool` is in an import cycle: `bound/from_folder/u.py:1` → `bound/from_folder/pkg/tool.py:1` → `bound/from_folder/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: in folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/in_folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a private submodule, whose name no star import takes": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/private/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import _tool` is in an import cycle: `bound/private/u.py:1` → `bound/private/pkg/_tool.py:1` → `bound/private/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is tuple": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/tuple/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is tuple path": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/tuple_path/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is starred": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/starred/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is added": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/added/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is typed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/typed/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is extended": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/extended/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is cleared": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/cleared/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is made": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/made/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is anothers": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/anothers/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is anothers as": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/anothers_as/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is no list": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/no_list/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is gones": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/gones/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/its_own/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is broken": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/broken/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: past top": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/past_top/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: gone": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/gone/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: anothers spec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/anothers_spec/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: declared": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/declared/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: nonlocal": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/nonlocal/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: decorator": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/decorator/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: type parameter": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/type_parameter/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: lambda": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/lambda/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file that is left out and does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/a.py' should be free of cycles",
+       "ruleId": null,
+       "file": "hidden_broken/app/b.py",
+       "element": "app.b",
+       "line": 1,
+       "message": "`hidden_broken/app/b.py` has no facts: it cannot be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "app/b.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a folder that a build renames, beside a file that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'lib/a.py' should be free of cycles",
+       "ruleId": null,
+       "file": "mended/lib/a.py",
+       "element": "lib.a",
+       "line": 1,
+       "message": "what `import other.gone` imports is not known: no root and no folder of the environment's path holds `other.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a relative import of a file that is no module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'tools-x/*.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "no_name/tools-x/run.py",
+       "element": "no_name/tools-x/run.py",
+       "line": 1,
+       "message": "what `from .wild import load` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "tools-x/wild.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "what a folder named as the standard library's lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "shadowed/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import xml.gone` imports is not known: no root and no folder of the environment's path holds `xml.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a package that runs, and may be an installed copy's": {
      "examined": 1,
@@ -12824,6 +15249,802 @@
        "files": 2
       }
      ]
+    },
+    "a submodule whose name the package binds: type": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/type/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: class": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: annotated": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: only annotated": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/only_annotated/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import tool` is in an import cycle: `bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1` → `bound/only_annotated/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from gone": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_gone/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from broken": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_broken/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_broken/pkg/m.py",
+       "element": "pkg.m",
+       "line": 1,
+       "message": "`bound/from_broken/pkg/m.py` has no facts: a syntax error",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: from folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/from_folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import tool` is in an import cycle: `bound/from_folder/u.py:1` → `bound/from_folder/pkg/tool.py:1` → `bound/from_folder/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a submodule whose name the package binds: in folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/in_folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `from pkg import tool` imports is not known: `pkg` may bind that name to something else than its module `pkg.tool`; import the module as `pkg.tool`, or give one of them another name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a private submodule, whose name no star import takes": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should be free of cycles",
+       "ruleId": null,
+       "file": "bound/private/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "`from pkg import _tool` is in an import cycle: `bound/private/u.py:1` → `bound/private/pkg/_tool.py:1` → `bound/private/u.py`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Break the cycle: move what its modules share to a module that imports none of them."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is tuple": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/tuple/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is tuple path": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/tuple_path/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is starred": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/starred/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is added": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/added/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is typed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/typed/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is extended": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/extended/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is cleared": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/cleared/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is made": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/made/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is anothers": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/anothers/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is anothers as": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/anothers_as/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is no list": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/no_list/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is gones": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/gones/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is its own": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/its_own/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that takes all of a module, whose list is broken": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "listed_path/broken/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: past top": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/past_top/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: gone": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/gone/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: folder": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/folder/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no root and no folder of the environment's path holds `pkg.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: anothers spec": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/anothers_spec/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: declared": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/declared/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: nonlocal": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/nonlocal/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: decorator": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/decorator/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: type parameter": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/type_parameter/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package whose own path is changed, or not: lambda": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "own_path/lambda/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import pkg.gone` imports is not known: no folder holds `pkg.gone`, and the package `pkg` sets, or may set, its own `__path__`; make the package a namespace package (no `__init__.py`), or import its submodules by their full names",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a file that is left out and does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'app/a.py' should be free of cycles",
+       "ruleId": null,
+       "file": "hidden_broken/app/b.py",
+       "element": "app.b",
+       "line": 1,
+       "message": "`hidden_broken/app/b.py` has no facts: it cannot be read",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "app/b.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "a folder that a build renames, beside a file that does not parse": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'lib/a.py' should be free of cycles",
+       "ruleId": null,
+       "file": "mended/lib/a.py",
+       "element": "lib.a",
+       "line": 1,
+       "message": "what `import other.gone` imports is not known: no root and no folder of the environment's path holds `other.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a relative import of a file that is no module": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'tools-x/*.py' should not import modules named 'app.db'",
+       "ruleId": null,
+       "file": "no_name/tools-x/run.py",
+       "element": "no_name/tools-x/run.py",
+       "line": 1,
+       "message": "what `from .wild import load` imports is not known: it goes past the top-level package, or its file is no module of a root; write the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "tools-x/wild.py",
+       "reason": "the project's ignore",
+       "files": 1
+      }
+     ]
+    },
+    "what a folder named as the standard library's lacks": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'u.py' should not import modules named 'os'",
+       "ruleId": null,
+       "file": "shadowed/u.py",
+       "element": "u",
+       "line": 1,
+       "message": "what `import xml.gone` imports is not known: no root and no folder of the environment's path holds `xml.gone`; correct the name, install it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a package that runs, and may be an installed copy's": {
      "examined": 1,

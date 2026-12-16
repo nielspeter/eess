@@ -4908,6 +4908,2488 @@
    }
   },
   {
+   "name": "a submodule whose name the package binds: type",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/type"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/type"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a `type` statement binds it, and is not read as one that always does",
+    "because": [
+     {
+      "file": "bound/type/u.py",
+      "line": 1,
+      "says": [
+       "what `from pkg import tool` imports is not known",
+       "may bind that name to something else than its module `pkg.tool`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a submodule whose name the package binds: class",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/class"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/class"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the class is what is taken",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a submodule whose name the package binds: annotated",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/annotated"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/annotated"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the number is what is taken",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a submodule whose name the package binds: only annotated",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/only_annotated"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/only_annotated"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an annotation alone binds nothing",
+    "because": [
+     {
+      "file": "bound/only_annotated/u.py",
+      "line": 1,
+      "says": [
+       "`from pkg import tool` is in an import cycle",
+       "`bound/only_annotated/u.py:1` → `bound/only_annotated/pkg/tool.py:1`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a submodule whose name the package binds: from gone",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/from_gone"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/from_gone"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what is not there may give it",
+    "because": [
+     {
+      "file": "bound/from_gone/u.py",
+      "line": 1,
+      "says": [
+       "what `from pkg import tool` imports is not known",
+       "may bind that name to something else than its module `pkg.tool`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a submodule whose name the package binds: another",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/another"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/another"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the top-level `tool` is what is taken",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a submodule whose name the package binds: from broken",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/from_broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/from_broken"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what is not read may give it",
+    "because": [
+     {
+      "file": "bound/from_broken/u.py",
+      "line": 1,
+      "says": [
+       "what `from pkg import tool` imports is not known",
+       "may bind that name to something else than its module `pkg.tool`"
+      ]
+     },
+     {
+      "file": "bound/from_broken/pkg/m.py",
+      "line": 1,
+      "says": [
+       "has no facts",
+       "a syntax error"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a submodule whose name the package binds: from folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/from_folder"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/from_folder"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a folder gives nothing it does not hold",
+    "because": [
+     {
+      "file": "bound/from_folder/u.py",
+      "line": 1,
+      "says": [
+       "`from pkg import tool` is in an import cycle",
+       "`bound/from_folder/pkg/tool.py:1`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a submodule whose name the package binds: in folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/in_folder"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/in_folder"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a module of the folder may be loaded",
+    "because": [
+     {
+      "file": "bound/in_folder/u.py",
+      "line": 1,
+      "says": [
+       "what `from pkg import tool` imports is not known",
+       "may bind that name to something else than its module `pkg.tool`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a private submodule, whose name no star import takes",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "bound/private"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "bound/private"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a `*` takes no name with an underscore",
+    "because": [
+     {
+      "file": "bound/private/u.py",
+      "line": 1,
+      "says": [
+       "`from pkg import _tool` is in an import cycle",
+       "`bound/private/pkg/_tool.py:1`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is tuple",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/tuple"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/tuple"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/tuple/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "no root and no folder of the environment's path holds `pkg.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is tuple path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/tuple_path"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/tuple_path"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/tuple_path/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is starred",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/starred"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/starred"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/starred/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is added",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/added"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/added"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/added/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is typed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/typed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/typed"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/typed/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is extended",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/extended"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/extended"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/extended/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is cleared",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/cleared"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/cleared"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/cleared/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is made",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/made"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/made"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/made/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is anothers",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/anothers"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/anothers"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/anothers/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is anothers as",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/anothers_as"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/anothers_as"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/anothers_as/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is no list",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/no_list"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/no_list"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/no_list/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is gones",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/gones"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/gones"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/gones/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is its own",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/its_own"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/its_own"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/its_own/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "no root and no folder of the environment's path holds `pkg.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of a module, whose list is broken",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed_path/broken"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed_path/broken"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the list holds `__path__` decides what is said",
+    "because": [
+     {
+      "file": "listed_path/broken/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: past top",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/past_top"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/past_top"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/past_top/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: gone",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/gone"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/gone"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/gone/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/folder"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/folder"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/folder/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "no root and no folder of the environment's path holds `pkg.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: anothers spec",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/anothers_spec"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/anothers_spec"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/anothers_spec/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: declared",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/declared"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/declared"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/declared/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: nonlocal",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/nonlocal"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/nonlocal"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/nonlocal/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: decorator",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/decorator"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/decorator"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/decorator/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: type parameter",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/type_parameter"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/type_parameter"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/type_parameter/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package whose own path is changed, or not: lambda",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "own_path/lambda"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "own_path/lambda"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what may change the path, by this form",
+    "because": [
+     {
+      "file": "own_path/lambda/u.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file that is left out and does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hidden_broken",
+            "ignore": [
+             "app/b.py"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hidden_broken"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may import what imports it",
+    "because": [
+     {
+      "file": "hidden_broken/app/b.py",
+      "line": 1,
+      "says": [
+       "`hidden_broken/app/b.py` has no facts",
+       "cannot be read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a folder that a build renames, beside a file that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "mended"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "lib/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "mended"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`other` may be `lib`, and the file says nothing of it",
+    "because": [
+     {
+      "file": "mended/lib/a.py",
+      "line": 1,
+      "says": [
+       "`import other.gone` imports is not known",
+       "holds `other.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a relative import of a file that is no module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "no_name",
+            "ignore": [
+             "tools-x/wild.py"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "tools-x/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "no_name/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no root gives the file a name",
+    "because": [
+     {
+      "file": "no_name/tools-x/run.py",
+      "line": 1,
+      "says": [
+       "what `from .wild import load` imports is not known",
+       "its file is no module of a root"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a folder named as the standard library's lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "shadowed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "os"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "shadowed"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the root's `xml` is found, and is the project's",
+    "because": [
+     {
+      "file": "shadowed/u.py",
+      "line": 1,
+      "says": [
+       "what `import xml.gone` imports is not known",
+       "holds `xml.gone`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a package that runs, and may be an installed copy's",
    "plan": {
     "chain": [

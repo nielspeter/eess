@@ -642,7 +642,11 @@ SOURCES = (".pyi", ".pyc", ".py")
 SAYS = r"""
 import ast, json, sys
 
-tree = ast.parse(open(sys.stdin.read(), "rb").read())
+try:
+    tree = ast.parse(open(sys.stdin.read(), "rb").read())
+except SyntaxError:
+    # Nothing is read of it.
+    sys.exit(print("null"))
 nodes = list(ast.walk(tree))
 names = {node.id for node in nodes if isinstance(node, ast.Name)} | {node.attr for node in nodes if isinstance(node, ast.Attribute)}
 held = {"globals", "locals", "vars", "exec", "setattr", "_convert_", "_convert"} & names or any(
@@ -1767,7 +1771,7 @@ class Project:
         if not given:
             held = self.bound(over, first, reading, (None, 0))
             why = f"no folder holds `{module}.{first}`, and whether `{module}` binds `{first}` is not read; import it from the module that defines it"
-            gone = [(f"{module}.{first}", False, why, [first])] if SERVED.get(held, held) == UNKNOWN else []
+            gone = [(f"{module}.{first}", False, why, [first])] if held == UNKNOWN or held in SERVED else []
             return longer({**nothing(), "gone": gone}, rest), followed
         held, names = nothing(), sorted(set().union(*(each["names"] for each in given)))
         for each in given:
@@ -1864,7 +1868,7 @@ class Project:
     def is_defined(self, name: str, called: bool, as_written: bool) -> tuple:
         """Whether a name that a rule asks for names anything, as the interpreter itself has it (`DEFINED_HERE`), or where
         its source does not say (`UNKNOWN`); and what it is, or why not."""
-        builtins, parts = set(self.environment.get("builtin_names", [])), plain(name).split(".")
+        builtins, parts = set(self.environment["builtin_names"]), plain(name).split(".")
         finds = self.readings[0].finds
         prefixes = [".".join(name.split(".")[:n]) for n in range(len(name.split(".")), 0, -1)]
         # A module of the project of the name hides no builtin from another's code, but a dotted name of it is the module's.
@@ -1905,7 +1909,7 @@ class Project:
             return UNKNOWN, declined
         if "." in name:
             return False, f"no root and no folder of the environment's path holds `{name.rpartition('.')[0]}`"
-        return (False, f"`{name}` is no builtin, and no module is named so") if builtins else (UNKNOWN, None)
+        return False, f"`{name}` is no builtin, and no module is named so"
 
     def says_what_it_holds(self, module: str, answers: list, met: frozenset = frozenset()) -> bool:
         """Whether the names a module has are read: by the interpreter's word for one of the standard library's, by its source where

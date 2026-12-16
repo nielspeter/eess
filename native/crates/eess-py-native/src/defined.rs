@@ -102,8 +102,6 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>) -> Is {
                 "no root and no folder of the environment's path holds `{module}`"
             ))
         }
-        // A host that does not send the builtins' names leaves a name alone.
-        None if known.is_empty() => Is::Unsaid,
         None => Is::Nowhere(format!("`{name}` is no builtin, and no module is named so")),
     }
 }
