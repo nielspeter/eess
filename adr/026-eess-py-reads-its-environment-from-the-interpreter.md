@@ -11,10 +11,9 @@
   [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) is done, as
   [ADR-020](./020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md) and
   [ADR-027](./027-every-host-language-writes-every-dialect.md) were accepted; that merge rewrites this line and the clause's mark.
-- **Amendment proposed (2026-12-16), not yet accepted:** clause 1 carries two things more, from
+- **Amendment proposed (2026-12-16), not yet accepted:** clause 1 carries two things more, and clause 3 reads a literal `import_module`, from
   [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 22, 38 and 39 and
-  their reviews: the builtins' names, and the standard library's modules that a rule names. The same tasks read
-  an `import_module` of one literal name as the import it is, where clause 3 declines every such call. The owner
+  their reviews: the builtins' names, and what the standard library's modules that a rule names hold. The owner
   accepts or rejects it at the merge of eess-py into `main`, with clause 6's; that merge rewrites this line and the marks.
 - **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   (clause 6, what a host may answer, and clause 10's target, what a host may hold) to eess-py.
@@ -101,10 +100,13 @@ name, and a decline is never a pass.**
    6). The engine never starts an interpreter and never guesses one.
    (Proposed amendment, not yet accepted.) With a rule it also sends **what the names that the rule asks for may be**:
    - `builtin_names`: the interpreter's `dir(builtins)`;
-   - `named_stdlib_modules`: for each name a rule asks for of what a module defines (`notCall`, `notRead`,
-     `haveDecorator`), each module of the standard library it lies in, with `dir()` of that module as this
-     interpreter imports it under `-I`, and the part asked for where the module serves it. A module that cannot
-     be imported here (another platform's) is sent as `null`, and its names name nothing on this platform.
+   - `named_stdlib_modules`: what the standard library's modules hold, for each dotted name a rule asks for of what a
+     module defines (`notCall`, `notRead`, `haveDecorator`) whose first part is in `sys.stdlib_module_names`. The
+     host imports each prefix of the name under `-I`, the shortest first, and stops at the first that is no module:
+     of `datetime.datetime.now` it imports `datetime`, and `datetime.datetime` is no module. For each module it
+     sends, by its dotted name, `dir()` of it, and the next part of the name too where `hasattr` finds it. A module
+     that is there and cannot be imported here (another platform's, or one left out of this build) is sent as
+     `null`, and the host stops there: its names, and those of every module under it, name nothing on this platform.
      Never a module of anybody else's: importing one runs its code.
 
    Most of the standard library's names are in no source that says so (a compiled module, an enumeration's
@@ -127,6 +129,9 @@ name, and a decline is never a pass.**
    found": an import resolution finds no file for while a meta-path finder or a `.pth` import line
    is present (the decline names it); an import by `importlib.import_module` or `__import__`; a
    package that assigns its own `__path__`; `__main__`.
+   (Proposed amendment, not yet accepted.) An `importlib.import_module`, `importlib.__import__` or
+   `__import__` that is given one literal module name, and nothing else, is the import it writes, by whatever
+   name the project calls it; any other use of them is declined as before.
 4. **A standard-library module no folder holds is known by name.** An import whose top-level name
    is in the interpreter's `sys.stdlib_module_names`, and which no folder holds, is a standard-library
    module. It is never "not found". The name decides only which module an import names; whether
