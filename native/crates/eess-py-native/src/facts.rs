@@ -156,6 +156,9 @@ pub struct Call {
     /// Its argument, where that is one text given by its place, and nothing else is given:
     /// `a.b` of `import_module("a.b")`.
     pub text: Option<String>,
+    /// Whether it is a decorator that is a name alone (`@lru_cache`), at that name: Python calls it with what it decorates.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub decorator: bool,
     #[serde(flatten)]
     pub resolved: Resolution,
 }
@@ -240,10 +243,11 @@ pub struct Handler {
     /// An `except*` clause.
     pub star: bool,
     /// Each type the clause names, a tuple's one by one, as a dotted name's parts
-    /// (`["errors", "Exception"]`), or `None` for a type that is no dotted name (`errors[0]`);
+    /// (`["errors", "Exception"]`) and where that is written, as the reference of it that says what it
+    /// names, or `None` for a type that is no dotted name (`errors[0]`);
     /// empty for a bare `except:`. Which are broad is the rule's to judge, through the bindings
     /// in scope (plan 0686, tasks 19 and 40).
-    pub catches: Vec<Option<Vec<String>>>,
+    pub catches: Vec<Option<NameAt>>,
     /// The body's shape once string statements, `pass` and `...` are left out: nothing left
     /// (`pass`), one `continue`, one `break`, or one `return` of nothing or a constant
     /// (`return_constant`); `None` for any other body.
@@ -656,13 +660,18 @@ impl Collector<'_> {
                 while let Expr::Call(call) = named {
                     named = &call.func;
                 }
-                dotted_parts(named).map(|parts| NameAt {
-                    line: self.line(named.start()),
-                    col: self.col(named.start()),
-                    parts,
-                })
+                self.name_at(named)
             })
             .collect()
+    }
+
+    /// The dotted name that `expr` is, where it is written.
+    fn name_at(&self, expr: &Expr) -> Option<NameAt> {
+        dotted_parts(expr).map(|parts| NameAt {
+            line: self.line(expr.start()),
+            col: self.col(expr.start()),
+            parts,
+        })
     }
 
     /// The line a definition starts on: its first decorator's expression's, else its keyword's.
@@ -779,6 +788,7 @@ impl Collector<'_> {
         self.facts.defs.push(def);
         for decorator in &function.decorator_list {
             self.visit_decorator(decorator);
+            self.called_as_a_decorator(&decorator.expression);
         }
         if let Some(type_params) = &function.type_params {
             self.visit_type_params(type_params);
@@ -830,6 +840,7 @@ impl Collector<'_> {
         self.facts.defs.push(def);
         for decorator in &class.decorator_list {
             self.visit_decorator(decorator);
+            self.called_as_a_decorator(&decorator.expression);
         }
         if let Some(type_params) = &class.type_params {
             self.visit_type_params(type_params);
@@ -890,8 +901,10 @@ impl Collector<'_> {
                 name: handler.name.as_ref().map(|name| name.id.to_string()),
                 star: stmt.is_star,
                 catches: type_.map_or_else(Vec::new, |type_| match type_ {
-                    Expr::Tuple(tuple) => tuple.elts.iter().map(dotted_parts).collect(),
-                    _ => vec![dotted_parts(type_)],
+                    Expr::Tuple(tuple) => {
+                        tuple.elts.iter().map(|each| self.name_at(each)).collect()
+                    }
+                    _ => vec![self.name_at(type_)],
                 }),
                 body: body_shape(&handler.body),
                 raises: effects.raises,
@@ -1012,6 +1025,7 @@ impl<'a> Visitor<'a> for Collector<'_> {
                 callee: self.text(call.func.range()),
                 parts,
                 text: lone_text(call),
+                decorator: false,
                 resolved,
             };
             self.facts.calls.push(call);
@@ -1042,6 +1056,24 @@ impl Collector<'_> {
     /// What the dotted name `parts`, whose first name is at `at`, resolves to.
     fn resolution(&self, at: TextSize, parts: Option<&[String]>) -> Resolution {
         crate::scopes::resolution(&self.bindings, at, parts)
+    }
+
+    /// The call that Python makes of a decorator which is a name alone; one that is a call gives what it calls no name.
+    fn called_as_a_decorator(&mut self, expr: &Expr) {
+        let Some(parts) = dotted_parts(expr) else {
+            return;
+        };
+        let resolved = self.resolution(first_name_start(expr), Some(&parts));
+        let call = Call {
+            line: self.line(expr.start()),
+            col: self.col(expr.start()),
+            callee: self.text(expr.range()),
+            parts: Some(parts),
+            text: None,
+            decorator: true,
+            resolved,
+        };
+        self.facts.calls.push(call);
     }
 
     /// `expr`, a dotted name, as a name the module reads.

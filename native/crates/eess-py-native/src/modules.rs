@@ -15,7 +15,8 @@ use std::rc::Rc;
 use crate::PyVersion;
 use crate::bindings::{Binds, always_binds};
 use crate::facts::{Facts, Import};
-use crate::names;
+use crate::imports;
+use crate::names::{self, prefixes};
 use crate::own_path::PathUse;
 use crate::project::{self, Project, Read, from_root, normal};
 use crate::resolve::{
@@ -140,6 +141,9 @@ pub(crate) struct Named {
     pub others: Vec<Other>,
     /// Whether it is a `*` import, which takes the names of its module whatever else it takes.
     star: bool,
+    /// The packages over what it names, itself among them, that Python runs before it goes on: not the importing module,
+    /// nor one over it, which are running already.
+    pub runs: Vec<Thing>,
 }
 
 /// An import as a file writes it, and the order of the roots it is resolved in.
@@ -170,7 +174,11 @@ type ReadKey = (
     Vec<String>,
     (Vec<usize>, Vec<usize>),
     (Option<&'static str>, Option<&'static str>, bool),
+    names::OfItsOwn,
 );
+
+/// What [`Modules::settles`] is asked: the names, those of them declared missing, and the first part of the other.
+type Settling = (Vec<String>, Vec<String>, String);
 
 /// The modules of one project, as its imports, its decorators and its rules name them.
 pub(crate) struct Modules<'p> {
@@ -202,7 +210,13 @@ pub(crate) struct Modules<'p> {
     /// Each folder that a relative import of the project is of.
     anchors: OnceCell<BTreeSet<PathBuf>>,
     /// What [`Modules::settles`] answered, by the names and the first part asked of.
-    settled: RefCell<BTreeMap<(Vec<String>, String), bool>>,
+    settled: RefCell<BTreeMap<Settling, bool>>,
+    /// Whether the module at each file always binds a name, asked once.
+    always: RefCell<BTreeMap<(PathBuf, String), bool>>,
+    /// What [`Modules::imports_by_name`] answered.
+    by_name: OnceCell<(names::Asked, names::Asked)>,
+    /// Whether each first name of an import is a module of the project's.
+    ours: RefCell<BTreeMap<String, bool>>,
 }
 
 /// Each folder on the way to `path`, the nearest first.
@@ -255,6 +269,9 @@ impl<'p> Modules<'p> {
             called: OnceCell::new(),
             anchors: OnceCell::new(),
             settled: RefCell::new(BTreeMap::new()),
+            always: RefCell::new(BTreeMap::new()),
+            by_name: OnceCell::new(),
+            ours: RefCell::new(BTreeMap::new()),
         }
     }
 
@@ -632,14 +649,19 @@ impl<'p> Modules<'p> {
         }
     }
 
+    /// The one name that the interpreter's path gives the file at `file`, which is a module of no root.
+    fn only_name(&self, file: &Path) -> Option<String> {
+        let mut names = self.resolver.names_at(file, false, false).into_iter();
+        names.next().filter(|_| names.next().is_none())
+    }
+
     /// `import` as the file at `file` means it: a relative import of a file that is no module of a root, and one of the
     /// interpreter's path by a single name (`my-lib/python/my_lib/` of an editable install), is of that module's package.
     pub(crate) fn located<'i>(&self, file: &Path, import: &'i Import) -> Cow<'i, Import> {
         if import.level == 0 || self.resolver.module_of(file).is_some() {
             return Cow::Borrowed(import);
         }
-        let names = self.resolver.names_at(file, false, false);
-        let [name] = names.as_slice() else {
+        let Some(name) = self.only_name(file) else {
             return Cow::Borrowed(import);
         };
         let is_init = file.file_name().is_some_and(|name| name == "__init__.py");
@@ -734,6 +756,48 @@ impl<'p> Modules<'p> {
         let resolution = self
             .resolver
             .resolve_in(order, file, import.level, module, name);
+        let runs = resolution.module.as_ref().map_or_else(Vec::new, |module| {
+            let written = Written {
+                file,
+                import,
+                order,
+            };
+            self.run_on_the_way(written, module)
+        });
+        Named {
+            runs,
+            ..self.named_things(file, import, order, &resolution)
+        }
+    }
+
+    /// The packages that an import of `module` runs ([`Named::runs`]).
+    fn run_on_the_way(&self, written: Written<'_>, module: &str) -> Vec<Thing> {
+        if first_name(module) == "__main__" {
+            return Vec::new();
+        }
+        let own = self.resolver.own(written.file).map(|(own, _)| own);
+        let own = own.or_else(|| self.only_name(written.file));
+        let is_over = |package: &str| {
+            let inside = own.as_deref().and_then(|own| own.strip_prefix(package));
+            inside.is_some_and(|inside| inside.is_empty() || inside.starts_with('.'))
+        };
+        let over = prefixes(module).filter(|package| !is_over(package));
+        let packages = over.filter_map(|package| {
+            let found = self.resolver.find_in(package, written.order);
+            let is_one = matches!(found, Found::File { package: true, .. });
+            is_one.then(|| Thing::Module(self.imported(written, package, &found)))
+        });
+        packages.collect()
+    }
+
+    fn named_things(
+        &self,
+        file: &Path,
+        import: &Import,
+        order: Order,
+        resolution: &ImportResolution,
+    ) -> Named {
+        let name = import.name.as_deref();
         let alone = Named::unplaced;
         let Some(module) = &resolution.module else {
             return alone(Thing::Unplaced {
@@ -821,6 +885,7 @@ impl<'p> Modules<'p> {
             module: Thing::Module(self.imported(written, module, &resolution.found)),
             others,
             star: name == Some("*"),
+            runs: Vec::new(),
         }
     }
 
@@ -978,6 +1043,7 @@ impl<'p> Modules<'p> {
             read.parts.to_vec(),
             (resolved.imports.clone(), resolved.aliases.clone()),
             (resolved.bound, resolved.lookup, resolved.opaque),
+            own,
         );
         if let Some(known) = self.named.borrow().get(&key) {
             return known.clone();
@@ -985,6 +1051,52 @@ impl<'p> Modules<'p> {
         let named = Rc::new(names::candidates(read, facts, file, self, own));
         self.named.borrow_mut().insert(key, named.clone());
         named
+    }
+
+    /// The functions that import a module by name when they run, as a rule would ask for them: those that import the one
+    /// module they are given the name of, and the one that takes what is in it too.
+    pub(crate) fn imports_by_name(&self) -> &(names::Asked, names::Asked) {
+        self.by_name.get_or_init(|| {
+            let asked = |names: &[&str]| {
+                let names: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
+                names::Asked::of(&names, std::iter::empty(), names::Asks::It, self)
+            };
+            (asked(imports::AS_IMPORT), asked(&[imports::BY_NAME]))
+        })
+    }
+
+    /// Whether what `import`, in the file at `file`, takes may be of a module of the project: one written relative, or
+    /// whose first name is found there under some order of the roots.
+    pub(crate) fn is_from_the_project(&self, file: &Path, import: &Import) -> bool {
+        let import = self.located(file, import);
+        if import.level > 0 {
+            return true;
+        }
+        let first = first_name(import.module.as_deref().unwrap_or_default());
+        if let Some(ours) = self.ours.borrow().get(&first) {
+            return *ours;
+        }
+        let found = self.resolver.found_in_any(&first);
+        let ours = found.iter().any(|found| {
+            let module = self.module(&first, found);
+            module.places.iter().any(|place| {
+                !place.paths.is_empty() || matches!(place.owner, None | Some(ModuleOrigin::Project))
+            })
+        });
+        self.ours.borrow_mut().insert(first, ours);
+        ours
+    }
+
+    /// Whether the module of the source at `path` binds `name` whenever it runs, and nothing in it takes the name away.
+    pub(crate) fn always_binds(&self, path: &Path, name: &str) -> bool {
+        let key = (path.to_path_buf(), name.to_owned());
+        if let Some(always) = self.always.borrow().get(&key) {
+            return *always;
+        }
+        let source = self.resolver.source_beside(path);
+        let always = always_binds(source.as_deref().unwrap_or(path), "", name, self.version);
+        self.always.borrow_mut().insert(key, always);
+        always
     }
 
     /// The facts of the module whose source is at `path`; `None` for one that is not the project's, or has
@@ -1080,7 +1192,13 @@ impl<'p> Modules<'p> {
         first: &str,
         declared: &dyn Fn(&str) -> bool,
     ) -> bool {
-        let key = (names.to_vec(), first.to_owned());
+        // A rule that declares one of them missing may settle what another does not.
+        let said = names
+            .iter()
+            .filter(|name| declared(name))
+            .cloned()
+            .collect();
+        let key = (names.to_vec(), said, first.to_owned());
         if let Some(settled) = self.settled.borrow().get(&key) {
             return *settled;
         }
@@ -1168,6 +1286,7 @@ impl Named {
             module,
             others: Vec::new(),
             star: false,
+            runs: Vec::new(),
         }
     }
 
@@ -1232,7 +1351,10 @@ impl Named {
 
     /// Whether the two name the same files, and nothing besides where the other does not.
     fn same(&self, other: &Named) -> bool {
-        let key = |named: &Named| -> Vec<Vec<Told>> { named.things().map(Thing::key).collect() };
+        let key = |named: &Named| -> Vec<Vec<Told>> {
+            let things = named.things().chain(&named.runs);
+            things.map(Thing::key).collect()
+        };
         let takes = |named: &Named| -> Vec<Takes> {
             named.others.iter().map(|other| other.takes).collect()
         };

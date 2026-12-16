@@ -27,7 +27,9 @@ fn environment(minor: u64) -> Value {
         "stdlib_module_names": ["sys", "importlib"],
         "extension_suffixes": [".so"],
         "meta_path_finders": [],
-        "pth_import_lines": []
+        "pth_import_lines": [],
+        "builtin_names": ["print"],
+        "named_stdlib_modules": { "sys": ["argv"], "winreg": null }
     })
 }
 
@@ -122,6 +124,12 @@ fn a_request_missing_what_it_needs_is_refused_naming_it() {
         environment["version_info"] = info;
         environment
     };
+    let named_stdlib_modules = |modules: Value| {
+        let mut environment = environment(12);
+        environment["named_stdlib_modules"] = modules;
+        environment
+    };
+    let rule = |environment: Value| json!({ "plan": { "chain": [] }, "environment": environment, "roots": [] });
     let cases = [
         (json!({ "files": [] }), "facts", "`environment`"),
         (
@@ -148,6 +156,23 @@ fn a_request_missing_what_it_needs_is_refused_naming_it() {
             json!({ "environment": version_info(json!(["3", "12"])), "files": [] }),
             "facts",
             "two numbers",
+        ),
+        // What says whether a name that a rule asks for is there: left out, a misspelt one would pass.
+        (rule(without("builtin_names")), "rule", "no `builtin_names`"),
+        (
+            rule(without("named_stdlib_modules")),
+            "rule",
+            "no `named_stdlib_modules`",
+        ),
+        (
+            rule(named_stdlib_modules(json!(["os"]))),
+            "rule",
+            "`named_stdlib_modules` that is not an object",
+        ),
+        (
+            rule(named_stdlib_modules(json!({ "os": 0 }))),
+            "rule",
+            "`named_stdlib_modules.os` that is not a list of texts",
         ),
     ];
     for (body, op, named) in cases {

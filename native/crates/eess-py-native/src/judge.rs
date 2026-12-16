@@ -125,7 +125,7 @@ impl Decorated<'_, '_> {
             let answer = match read {
                 Some(read) => {
                     let own = OfItsOwn::AsWritten;
-                    let named = names::candidates(read.into(), facts, path, self.modules, own);
+                    let named = self.modules.candidates(read.into(), facts, path, own);
                     names::names_one_of(&self.asked, &named, self.modules)
                 }
                 None => Names::Open(format!("`@{written}` is no name")),
@@ -232,7 +232,7 @@ impl PyRule {
                 ("areClassFields", _) => Box::new(Is(is_class_field)),
                 ("haveDecorator", PyArgs::Names(names)) => Box::new(Decorated {
                     names,
-                    asked: Asked::of(names, Asks::It, modules),
+                    asked: Asked::of(names, self.missing(), Asks::It, modules),
                     modules,
                 }),
                 (name, _) => return Err(format!("{name}() is judged by no filter")),
@@ -324,8 +324,12 @@ impl PyRule {
             (Cycles::new(modules, deferred), deferred)
         });
         let named = match (condition.name, &condition.args) {
-            ("notCall", PyArgs::Names(names)) => Some(Asked::of(names, Asks::It, modules)),
-            ("notRead", PyArgs::Names(names)) => Some(Asked::of(names, Asks::WhatItHolds, modules)),
+            ("notCall", PyArgs::Names(names)) => {
+                Some(Asked::of(names, self.missing(), Asks::It, modules))
+            }
+            ("notRead", PyArgs::Names(names)) => {
+                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))
+            }
             _ => None,
         };
         if let Some(asked) = &named {
@@ -394,7 +398,11 @@ impl PyRule {
     ) {
         let (read, facts, written, line, verb) = match element.what {
             What::Call(call, facts) => {
-                let written = format!("{}()", call.callee);
+                let written = if call.decorator {
+                    format!("@{}", call.callee)
+                } else {
+                    format!("{}()", call.callee)
+                };
                 (NameRead::of_call(call), facts, written, call.line, "calls")
             }
             What::Reference(read, facts) => (
@@ -409,7 +417,10 @@ impl PyRule {
         let Some(read) = read else {
             return;
         };
-        let (file, name) = (element.file, written.trim_end_matches("()"));
+        let (file, name) = (
+            element.file,
+            written.trim_end_matches("()").trim_start_matches('@'),
+        );
         let own = OfItsOwn::ByItsModule;
         let named = modules.candidates(read, facts, &file.absolute, own);
         match names::names_one_of(asked, &named, modules) {
@@ -764,7 +775,7 @@ pub fn rule_request(
     select: bool,
     cwd: &str,
 ) -> Result<RuleAnswer, String> {
-    let environment = crate::request::environment(request.get("environment"), cwd)?;
+    let environment = crate::request::environment_of_a_rule(request.get("environment"), cwd)?;
     let roots = crate::request::roots(request.get("roots"), std::path::Path::new(cwd))?;
     let plan = request.get("plan").unwrap_or(&Value::Null);
     Ok(match crate::request::version(request.get("environment"))? {
@@ -956,6 +967,8 @@ mod tests {
             let environment = Environment {
                 stdlib_module_names: ["os".to_owned()].into(),
                 builtin_module_names: ["os".to_owned()].into(),
+                named_stdlib_modules: [("os".to_owned(), Some(["getenv".to_owned()].into()))]
+                    .into(),
                 ..Environment::default()
             };
             let cwd = dir.to_string_lossy();

@@ -52,10 +52,9 @@ pub struct Environment {
     pub pth_import_lines: Vec<String>,
     /// `dir(builtins)`; empty where the host does not send it.
     pub builtin_names: BTreeSet<String>,
-    /// What `dir()` says of each module that the interpreter has loaded as it starts (`os`, `sys`, `os.path`), by its
-    /// name: what is compiled has no source, and `os` takes its names from such a one. Empty where the host does not send
-    /// it.
-    pub loaded_names: BTreeMap<String, BTreeSet<String>>,
+    /// Each module of the standard library that a name the rule asks for lies in, with the names it holds as that
+    /// interpreter imports it; `None` for one that cannot be imported there (another platform's).
+    pub named_stdlib_modules: BTreeMap<String, Option<BTreeSet<String>>>,
 }
 
 /// A source root and why it is one (ADR-026 clause 2).
@@ -506,7 +505,7 @@ impl Resolver {
     }
 
     /// Where `found` comes from.
-    fn origin_of(&self, found: &Found) -> Option<ModuleOrigin> {
+    pub(crate) fn origin_of(&self, found: &Found) -> Option<ModuleOrigin> {
         match found {
             Found::NotFound | Found::Declined { .. } => None,
             Found::Builtin | Found::Frozen | Found::Stdlib => Some(ModuleOrigin::Stdlib),

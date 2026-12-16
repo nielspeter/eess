@@ -38,7 +38,7 @@ def load(name: str):
     return module
 
 
-wide, wide_resolve, wide_loads, rules = load("wide"), load("wide_resolve"), load("wide_loads"), load("rules")
+wide, wide_resolve, wide_loads, wide_names, rules = load("wide"), load("wide_resolve"), load("wide_loads"), load("wide_names"), load("rules")
 
 
 def chain(subject: str, *steps: tuple) -> dict:
@@ -174,8 +174,9 @@ def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dic
             facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
         # Refused by the compiler alone: no facts, so the evaluator refuses a rule that selects one.
         reads.update({path: "compiler" for path, answer in facts.items() if "defs" not in answer})
-        # With the builtins' names and what the interpreter has loaded, for the names a rule asks for (task 39).
-        held = {key: value for key, value in json.loads(rules.interpreter(venv, rules.ENVIRONMENT)).items() if key in ("builtin_names", "loaded_names")}
+        # With the builtins' names, and the standard library's modules that the names its rules ask for lie in (task 39).
+        held = {key: value for key, value in rules.environment_for(venv, wanted_by(list(RULES[project].values()))).items()
+                if key in ("builtin_names", "named_stdlib_modules")}
         found[project] = {"python": venv, "where": where, "roots": roots, "environment": {**wide_resolve.environment_of(venv), **held},
                           "reads": reads, "facts": facts}
     return found
@@ -195,7 +196,7 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
         for entry in sorted(folder.iterdir()):
             if entry.name.isidentifier() and (entry / "__init__.py").is_file():
                 installed.setdefault(entry.name, folder)
-    environment = json.loads(rules.interpreter(python, rules.ENVIRONMENT))
+    environment = rules.environment_for(python, ())
     library = [entry for entry in environment["sys_path"] if not entry.endswith("site-packages")]
     requests, names = [], []
     with tempfile.TemporaryDirectory(prefix="as-projects-", dir=cache) as tmp:
@@ -214,7 +215,9 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
             requests.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(project),
                              "plan": imports(f"{name}/**", "notImport", made("files", "nobody_imports.py")),
                              "environment": {**environment, "sys_path": [str(beside), *library]}, "roots": [{"path": ".", "reason": "wide"}]})
-        answers = wide_resolve.native(requests)
+        no_cycle = cycles("**")["no import cycle, deferred imports left out"]
+        answers = wide_resolve.native([*requests, *({**request, "plan": no_cycle} for request in requests)])
+        answers, of_cycles = answers[:len(requests)], answers[len(requests):]
     out = {"judged": len(names), "larger, not judged": len(installed) - len(names), "refused": 0, "causes": 0, "of a path": {}}
     for name, said in zip(names, answers):
         if not said["judged"]:
@@ -224,7 +227,9 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
         of_a_path = sum("its own `__path__`" in message for message in causes)
         out["causes"] += len(causes)
         out["of a path"].update({name: of_a_path} if of_a_path else {})
-    return out
+    # And what is not known of their cycles, as they load.
+    open_ = {name: sum(bool(finding.get("bypassFilters")) for finding in said["findings"]) for name, said in zip(names, of_cycles) if said["judged"]}
+    return {**out, "causes of cycles": {name: causes for name, causes in open_.items() if causes}}
 
 
 def wanted_by(plans: list) -> tuple:
@@ -255,16 +260,14 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 took = time.time() - started
                 rule, refused = rules.read_rule(plan)
                 resolved = None
-                # The names its steps ask for, of which Python says whether each is there; and whether every read is asked of,
-                # which takes longest, so it is asked once for all such rules of a project.
-                every_read = plan["chain"][0]["name"] in ("calls", "references")
-                wanted = wanted_by([each for each in RULES[project].values() if each["chain"][0]["name"] in ("calls", "references")] if every_read else [plan])
+                # The names the project's rules ask for, of which Python says whether each is there: asked once for them all.
+                wanted = wanted_by(list(RULES[project].values()))
                 if rule and (rules.targets_of(rule) or wanted or any(name == "beFreeOfCycles" for name, _ in rule["steps"])):
                     facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
                     # What importlib finds turns on the names a rule gives, not on its files: asked once for each.
-                    asked = project, tuple(rules.named_modules(plan)), wanted, every_read
+                    asked = project, tuple(rules.named_modules(plan)), wanted
                     if asked not in resolutions:
-                        resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked[1], wanted, every_read)
+                        resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked[1], wanted)
                     resolved = resolutions[asked]
                 want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"], resolved)
                 if "refusedFor" in want or "notJudged" in want or not said["judged"]:
@@ -307,6 +310,16 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 expected["packages"] = said
             elif was != said:
                 print(f"  the packages differ from {EXPECTED.name}:\n    recorded {json.dumps(was)}\n    now      {json.dumps(said)}")
+                failed = True
+        # And whether the names a rule may ask for of the standard library are said to be there.
+        if not only:
+            asked, wrongly = wide_names.compare(python, rules, wide_resolve.native)
+            print(f"  the standard library's names: {asked}  {'each there, and no other' if not wrongly else 'WRONGLY ' + str(wrongly[:5])}")
+            failed = failed or bool(wrongly)
+            if update:
+                expected.setdefault("names", {})[minor] = asked
+            elif expected.get("names", {}).get(minor) != asked:
+                print(f"  the names asked differ from {EXPECTED.name}: recorded {json.dumps(expected.get('names', {}).get(minor))}")
                 failed = True
         held = expected.setdefault("rules", {})
         if only:

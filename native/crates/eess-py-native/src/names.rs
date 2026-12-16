@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use crate::bindings::Binds;
+use crate::bindings::{Binds, is_set_elsewhere, is_symbol};
 use crate::facts::{Call, Facts, Import, ImportKind, Reference, Resolution};
 use crate::imports::import_of;
 use crate::modules::{Modules, Named, Thing, Written, not_read};
@@ -17,9 +17,12 @@ use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 /// How many names one is followed to through the modules that take it from elsewhere, before it is said that more may be.
 const MOST: usize = 256;
 
-/// How many parts are taken of a name on the way through assignments: `node = node.next` has no end, and what is further
-/// names only what has more parts than this.
+/// How many parts a name may be given by assignments that come back to it: `node = node.next` has no end. What is further
+/// names only what has more parts than this, so it is not known where a name that long is asked for, and only there.
 const TAKEN: usize = 4;
+
+/// How many reads a name is followed to through assignments, before it is said that more may be.
+const READS: usize = 4096;
 
 /// The reads that a name was followed to through assignments, each by its index and what is taken of it (`after`): each
 /// is followed once, for names that are given each other come back to one another in more ways than can be walked.
@@ -27,18 +30,40 @@ const TAKEN: usize = 4;
 struct Followed {
     after: Vec<String>,
     met: BTreeSet<(usize, Vec<String>)>,
+    /// The reads on the way to this one, and how many parts were taken by coming back to one of them.
+    way: Vec<usize>,
+    taken: usize,
 }
 
 impl Followed {
     /// What `held` gives for the read `at`, of which `rest` is taken, where it was not followed to so already.
     fn to(&mut self, at: usize, rest: &[String], held: impl FnOnce(&mut Self) -> Held) -> Held {
         let after = [rest, &self.after].concat();
-        if after.len() > TAKEN || !self.met.insert((at, after.clone())) {
+        let comes_back = self.way.contains(&at);
+        let taken = self.taken + if comes_back { rest.len() } else { 0 };
+        if taken > TAKEN {
+            return Held {
+                long: true,
+                ..Held::default()
+            };
+        }
+        if self.met.len() >= READS {
+            return Held {
+                cut: Some("it is assigned in more ways than are followed".to_owned()),
+                ..Held::default()
+            };
+        }
+        if !self.met.insert((at, after.clone())) {
             return Held::default();
         }
-        let before = std::mem::replace(&mut self.after, after);
+        let before = (
+            std::mem::replace(&mut self.after, after),
+            std::mem::replace(&mut self.taken, taken),
+        );
+        self.way.push(at);
         let held = held(self);
-        self.after = before;
+        self.way.pop();
+        (self.after, self.taken) = before;
         held.of(rest)
     }
 }
@@ -85,19 +110,34 @@ pub(crate) struct Asked {
     spelled: BTreeMap<String, usize>,
     /// The module each lies in.
     held: Vec<String>,
+    /// Those of them that the rule declares missing (`.expectMissing()`).
+    missing: BTreeSet<String>,
     asks: Asks,
 }
 
 impl Asked {
-    pub(crate) fn of(names: &[String], asks: Asks, modules: &Modules<'_>) -> Asked {
+    /// `missing`: the names that the rule declares missing.
+    pub(crate) fn of<'m>(
+        names: &[String],
+        missing: impl Iterator<Item = &'m String>,
+        asks: Asks,
+        modules: &Modules<'_>,
+    ) -> Asked {
         let mut all = BTreeMap::new();
         for (at, name) in names.iter().enumerate() {
             for order in modules.resolver.orders_deciding(name) {
                 for spelled in spelled(name, order, modules) {
                     all.entry(plain(&spelled).to_owned()).or_insert(at);
                 }
+                // And by what the project's own modules take it from: one function, whichever of them is asked for.
+                for taken in taken_in_the_project(name, order, modules) {
+                    for spelled in spelled(&taken, order, modules) {
+                        all.entry(plain(&spelled).to_owned()).or_insert(at);
+                    }
+                }
             }
         }
+        let missing = missing.filter(|name| names.contains(name));
         Asked {
             names: names.to_vec(),
             spelled: all,
@@ -105,6 +145,7 @@ impl Asked {
                 .iter()
                 .map(|name| module_of_name(name, modules))
                 .collect(),
+            missing: missing.map(|name| module_of_name(name, modules)).collect(),
             asks,
         }
     }
@@ -120,11 +161,19 @@ impl Asked {
 
     /// Whether one of them may be what a name of these parts defines, whatever module it is of.
     fn may_end(&self, parts: &[String]) -> bool {
-        let mut lasts = self.names.iter().map(|name| last_part(name));
-        match self.asks {
-            Asks::It => lasts.any(|last| parts.last().is_some_and(|part| part == last)),
-            Asks::WhatItHolds => lasts.any(|last| parts.iter().any(|part| part == last)),
-        }
+        !self.held_of(parts).is_empty()
+    }
+
+    /// The modules of those of them that a name of these parts may be.
+    fn held_of(&self, parts: &[String]) -> Vec<String> {
+        let may_be = |name: &String| match self.asks {
+            Asks::It => parts.last().is_some_and(|part| part == last_part(name)),
+            Asks::WhatItHolds => parts.iter().any(|part| part == last_part(name)),
+        };
+        let held = self.names.iter().zip(&self.held);
+        held.filter(|(name, _)| may_be(name))
+            .map(|(_, held)| held.clone())
+            .collect()
     }
 }
 
@@ -137,6 +186,8 @@ pub(crate) struct Candidates {
     open: Option<String>,
     /// Why more was not tried, where it was not: what is named may then be any name.
     cut: Option<String>,
+    /// Whether it is assigned what is taken of itself, further than it is followed.
+    long: bool,
     /// Each name it may have, with why that is not known.
     perhaps: BTreeMap<String, String>,
     /// What it names of a module that has no name here: an import past the top-level package.
@@ -178,20 +229,6 @@ pub(crate) enum Names {
 }
 
 impl Candidates {
-    /// Whether one of `asked` is what is named, as written: `builtins.x` and `x` are one name.
-    pub(crate) fn names_one_of(&self, asked: &[&str]) -> Names {
-        self.named(&Asked {
-            names: asked.iter().map(|name| (*name).to_owned()).collect(),
-            spelled: asked
-                .iter()
-                .enumerate()
-                .map(|(at, name)| (plain(name).to_owned(), at))
-                .collect(),
-            held: Vec::new(),
-            asks: Asks::It,
-        })
-    }
-
     fn named(&self, asked: &Asked) -> Names {
         if let Some(why) = &self.cut {
             return Names::Open(why.clone());
@@ -215,7 +252,14 @@ impl Candidates {
                 let why = perhaps
                     .filter(|(name, _)| asked.named(name).is_some())
                     .map(|(_, why)| why);
-                why.min().map_or(Names::No, |why| Names::Open(why.clone()))
+                let why = why.min().cloned();
+                // What is taken of a name by way of itself names only what has more parts than were followed.
+                let longest = asked.names.iter().map(|name| name.split('.').count()).max();
+                let further = self.long && longest.is_some_and(|longest| longest > TAKEN + 1);
+                let further = further.then(|| {
+                    format!("it is assigned what is taken of itself, and is followed for {TAKEN} parts of it")
+                });
+                why.or(further).map_or(Names::No, Names::Open)
             }
         }
     }
@@ -230,15 +274,23 @@ pub(crate) fn names_one_of(asked: &Asked, candidates: &Candidates, modules: &Mod
         answer => return answer,
     }
     let open = candidates.gone.iter().find(|gone| {
-        asked.may_end(&gone.parts)
+        let held = asked.held_of(&gone.parts);
+        !held.is_empty()
             && !(gone.missing
-                && modules.settles(&asked.held, &first_name(&gone.module), &|_| false))
+                && modules.settles(&held, &first_name(&gone.module), &|name| {
+                    asked.missing.contains(name)
+                }))
     });
     open.map_or(Names::No, |gone| Names::Open(gone.why.clone()))
 }
 
 /// The module a dotted name a rule writes lies in: the longest one that is found, or all but its last part.
 fn module_of_name(name: &str, modules: &Modules<'_>) -> String {
+    let builtins = &modules.resolver.environment().builtin_names;
+    let first = first_name(plain(name));
+    if builtins.contains(&first) || first == "__builtins__" {
+        return "builtins".to_owned();
+    }
     let held = prefixes(name).find(|prefix| {
         !matches!(
             modules.find_named(prefix),
@@ -272,46 +324,8 @@ fn spelled(name: &str, order: Order, modules: &Modules<'_>) -> BTreeSet<String> 
     names
 }
 
-/// What `read` may name as it is written and imported, its modules by the names the imports give them.
-pub(crate) fn as_written(
-    read: &Reference,
-    facts: &Facts,
-    file: &Path,
-    modules: &Modules<'_>,
-) -> Candidates {
-    let written = read.parts.join(".");
-    let stars: Vec<&Import> = match read.resolved.declined {
-        Some("star-import") => stars_of(facts).collect(),
-        _ => Vec::new(),
-    };
-    let reading = Reading {
-        facts,
-        file,
-        modules,
-    };
-    under_the_orders(file, modules, &written, |order| {
-        if stars.is_empty() {
-            return reading.imported(read.into(), order);
-        }
-        let mut held = Held::default();
-        for star in &stars {
-            match modules.resolve(file, star, order).module {
-                Some(module) => {
-                    held.names.insert(format!("{module}.{written}"));
-                }
-                None => {
-                    held.unnamed.insert(read.parts.clone());
-                }
-            }
-        }
-        held.names.insert(written.clone());
-        held.open = Some(format!("a `*` import may bind `{written}`"));
-        held
-    })
-}
-
 /// How a name that the module itself binds, and that no import and no other name gives it, is read.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum OfItsOwn {
     /// As it is written too, for a rule may ask for it so (`name.setter`).
     AsWritten,
@@ -369,6 +383,7 @@ fn under_the_orders(
         candidates.unnamed.extend(held.unnamed);
         candidates.open = candidates.open.or(held.open);
         candidates.cut = candidates.cut.or(held.cut);
+        candidates.long |= held.long;
         for gone in held.gone {
             if !candidates.gone.contains(&gone) {
                 candidates.gone.push(gone);
@@ -420,6 +435,8 @@ struct Held {
     open: Option<String>,
     /// Why more was not tried, where it was not: what is named may then be any name.
     cut: Option<String>,
+    /// Whether it is assigned what is taken of itself, further than it is followed.
+    long: bool,
     perhaps: BTreeMap<String, String>,
     unnamed: BTreeSet<Vec<String>>,
     gone: Vec<Gone>,
@@ -461,6 +478,7 @@ impl Held {
         self.gone.extend(other.gone);
         self.open = self.open.take().or(other.open);
         self.cut = self.cut.take().or(other.cut);
+        self.long |= other.long;
     }
 
     /// Adds the names that the modules of the project it is taken from give each, where they take it from elsewhere. What
@@ -513,6 +531,25 @@ impl Held {
             self.and(given);
         }
     }
+}
+
+/// Each name of the project's that the dotted name `name`, which a rule writes, is taken from for certain, module by
+/// module: `app.old`, which `app/__init__.py` takes from `app.legacy`, is `app.legacy.old`.
+fn taken_in_the_project(name: &str, order: Order, modules: &Modules<'_>) -> Vec<String> {
+    let mut held = Held::one(name.to_owned());
+    held.follow(order, modules, &BTreeSet::new());
+    let ours = |name: &String| {
+        let mut over = prefixes(name).skip(1);
+        let found = over.find_map(|module| match modules.resolver.find_in(module, order) {
+            Found::File { path, .. } => Some(path),
+            _ => None,
+        });
+        found.is_some_and(|path| modules.place(&path, false).owner == Some(ModuleOrigin::Project))
+    };
+    held.names
+        .into_iter()
+        .filter(|taken| taken != name && ours(taken))
+        .collect()
 }
 
 /// What is known of `first` in the module of the project at `path` that nothing in it gives the name: that it may be bound all
@@ -634,6 +671,15 @@ fn taken_from(name: &str, order: Order, modules: &Modules<'_>) -> (Held, BTreeSe
 }
 
 impl Held {
+    /// Whether it holds no name, nor why one is not known.
+    fn is_nothing(&self) -> bool {
+        *self
+            == Held {
+                long: self.long,
+                ..Held::default()
+            }
+    }
+
     fn one(name: String) -> Held {
         Held {
             names: BTreeSet::from([name]),
@@ -659,8 +705,34 @@ struct Reading<'f, 'm, 'p> {
 }
 
 impl Reading<'_, '_, '_> {
-    /// What `read` may name, each module among it by the name its import gives it.
+    /// What `read` may name, each module among it by the name its import gives it; and, of a builtin's name that the module
+    /// binds only under a condition, the builtin.
     fn held(&self, read: Read<'_>, order: Order, own: OfItsOwn, followed: &mut Followed) -> Held {
+        let mut held = self.given(read, order, own, followed);
+        if let Some(first) = read.parts.first().filter(|_| self.may_be_a_builtin(read)) {
+            let why = format!(
+                "`{first}` is bound only where a condition holds, and is the builtin where it does not"
+            );
+            may_be(&mut held.perhaps, [(read.parts.join("."), why)]);
+        }
+        held
+    }
+
+    /// Whether a name of the module's is a builtin's, and every statement that binds it may not run.
+    fn may_be_a_builtin(&self, read: Read<'_>) -> bool {
+        let builtins = &self.modules.resolver.environment().builtin_names;
+        let first = read.parts.first();
+        let bound = matches!(read.resolved.bound, Some("local" | "import"));
+        bound
+            && !self.is_a_functions(read)
+            && first.is_some_and(|first| {
+                builtins.contains(first)
+                    && (is_symbol(self.facts, first) || is_set_elsewhere(self.facts, first))
+                    && !self.modules.always_binds(self.file, first)
+            })
+    }
+
+    fn given(&self, read: Read<'_>, order: Order, own: OfItsOwn, followed: &mut Followed) -> Held {
         let Some((first, rest)) = read.parts.split_first() else {
             return Held::default();
         };
@@ -673,14 +745,15 @@ impl Reading<'_, '_, '_> {
                     }));
                 }
             }
+            let long = to.iter().any(|held| held.long);
             let mut given: Vec<Held> = to
                 .into_iter()
                 // Of a name that names nothing here (`x.annotation`), nothing is said: the name is read as the other it is
                 // given, as one that an import and something else bind is read as the import (spike 0693).
-                .filter(|held| *held != Held::default())
+                .filter(|held| !held.is_nothing())
                 .collect();
             given.dedup();
-            given
+            (given, long)
         };
         if read.resolved.bound == Some("import") {
             let mut held = self.imported(read, order);
@@ -691,7 +764,9 @@ impl Reading<'_, '_, '_> {
                 let names: Vec<_> = names.map(|name| (name, why.clone())).collect();
                 may_be(&mut held.perhaps, names);
             }
-            for alias in aliases() {
+            let (given, long) = aliases();
+            held.long |= long;
+            for alias in given {
                 let why = format!("`{first}` is imported, and assigned too");
                 held.doubt(alias, &why);
             }
@@ -712,7 +787,9 @@ impl Reading<'_, '_, '_> {
             }
             held
         };
-        match aliases().as_slice() {
+        let (given, long) = aliases();
+        held.long |= long;
+        match given.as_slice() {
             [] => {}
             [one] => held.and(one.clone()),
             several => {
@@ -783,6 +860,9 @@ impl Reading<'_, '_, '_> {
             return (held, sure, open);
         };
         let why = format!("a `*` import may bind `{written}`");
+        // The module that gives a builtin's name for certain only where a condition holds, unless another always does.
+        let builtins = &self.modules.resolver.environment().builtin_names;
+        let (mut may_fail, mut always) = (None, !builtins.contains(first));
         for star in stars_of(self.facts) {
             let located = self.modules.located(self.file, star);
             let resolution = self.modules.resolve(self.file, &located, order);
@@ -814,8 +894,20 @@ impl Reading<'_, '_, '_> {
                     open = true;
                     may_be(&mut held.perhaps, [(name, why.clone())]);
                 }
-                _ => sure.push(name),
+                _ => {
+                    if let Found::File { path, .. } = &resolution.found {
+                        always |= self.modules.always_binds(path, first);
+                    }
+                    may_fail.get_or_insert(module);
+                    sure.push(name);
+                }
             }
+        }
+        if let Some(module) = may_fail.filter(|_| !always) {
+            let why = format!(
+                "`{module}` binds `{first}` only where a condition holds, and it is the builtin where it does not"
+            );
+            may_be(&mut held.perhaps, [(written, why)]);
         }
         (held, sure, open)
     }

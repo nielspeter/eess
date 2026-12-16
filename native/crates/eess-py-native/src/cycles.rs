@@ -199,6 +199,11 @@ impl<'r, 'p> Cycles<'r, 'p> {
     /// The links of the file `at`, whose facts are `facts`.
     fn link(&mut self, node: usize, at: &Rc<Spot>, facts: &Facts) {
         for importing in imports::importing(&at.absolute, facts, self.modules) {
+            // What is imported for type checking alone never runs: it is how such a cycle is broken.
+            let import = importing.import.as_ref();
+            if import.is_some_and(|import| import.context.type_checking) {
+                continue;
+            }
             let later = self.runs_later(&importing, &at.absolute, facts);
             if self.ignoring_deferred && later {
                 continue;
@@ -215,13 +220,32 @@ impl<'r, 'p> Cycles<'r, 'p> {
                 Some(import) => self.depend(&mut link, import),
                 None => {
                     link.any = true;
-                    link.why = Some(importing.not_known());
+                    link.why = Some(self.unnamed(&importing.written, later));
                 }
             }
             if link.any || link.ways.iter().any(|way| !way.is_empty()) {
                 self.nodes[node].links.push(link);
             }
         }
+    }
+
+    /// Why what `written` imports is not known, where no name says it, and what helps: a cycle is asked of the whole project,
+    /// so leaving the module out of the rule does not.
+    fn unnamed(&self, written: &str, later: bool) -> String {
+        let else_ = match (later, self.ignoring_deferred) {
+            (true, _) => {
+                ", or ask with ignoring 'deferred-imports', which leaves out every import made in a function"
+            }
+            (false, true) => {
+                "; where it cannot be one, make it in a function, whose imports this rule leaves out"
+            }
+            (false, false) => {
+                "; where it cannot be one, make it in a function, and ask with ignoring 'deferred-imports', which leaves out every import made in one"
+            }
+        };
+        format!(
+            "what `{written}` imports is not known: it imports a module by name when it runs, and a cycle goes through every module of the project, the rule's or not: write an import statement{else_}"
+        )
     }
 
     /// Reads what `import` depends on into `link`, under each order of the roots.
@@ -291,6 +315,21 @@ impl<'r, 'p> Cycles<'r, 'p> {
                 ways.extend(may_be_none(dependency.thing).then(BTreeSet::new));
             } else {
                 certain.extend(files);
+            }
+        }
+        // Each package it runs on the way, whichever of the two it takes.
+        for package in &named.runs {
+            let (files, may_be_any) = self.files_of(package, importing);
+            any |= may_be_any;
+            let known = matches!(package, Thing::Module(module) if module.is_the_one());
+            if !known && !files.is_empty() || may_be_any {
+                why = why.or_else(|| Some(imports::cause(self.modules, written, package)));
+            }
+            if known || files.is_empty() {
+                certain.extend(files);
+            } else {
+                ways.extend(files.into_iter().map(|file| BTreeSet::from([file])));
+                ways.extend(may_be_none(package).then(BTreeSet::new));
             }
         }
         if ways.is_empty() {

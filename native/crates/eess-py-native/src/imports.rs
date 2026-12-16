@@ -105,14 +105,14 @@ fn statement(import: &Import) -> String {
 
 /// The functions that import the module of a name given alone, as `import` does, when they run. `__builtins__` is the
 /// module of the builtins where a file runs, and its names where it is imported.
-const AS_IMPORT: &[&str] = &[
+pub(crate) const AS_IMPORT: &[&str] = &[
     "importlib.import_module",
     "importlib.__import__",
     "__import__",
     "__builtins__.__import__",
 ];
 /// The one that imports what it must of a name, which may end in names that are no module's.
-const BY_NAME: &str = "pkgutil.resolve_name";
+pub(crate) const BY_NAME: &str = "pkgutil.resolve_name";
 
 /// One place where a module imports another: a name of an import statement, or a read of what imports one
 /// by name when it runs.
@@ -136,6 +136,29 @@ impl Importing<'_> {
     }
 }
 
+/// Whether `read` may name a function of these last names by what it is written and bound as: any read that another name is
+/// given to, or that comes from a module of the project, may be one under whatever name.
+fn may_be_one(read: &Reference, facts: &Facts, file: &Path, modules: &Modules<'_>) -> bool {
+    let last_of_one = |name: &str| {
+        let mut all = AS_IMPORT.iter().chain(&[BY_NAME]);
+        all.any(|one| names::last_part(one) == name)
+    };
+    let resolved = &read.resolved;
+    if !resolved.aliases.is_empty() || resolved.declined == Some("star-import") {
+        return true;
+    }
+    if read.parts.last().is_some_and(|last| last_of_one(last)) {
+        return true;
+    }
+    let of_one = |at: &usize| {
+        facts.imports.get(*at).is_some_and(|import| {
+            let taken = import.name.as_deref().filter(|_| read.parts.len() == 1);
+            taken.is_some_and(last_of_one) || modules.is_from_the_project(file, import)
+        })
+    };
+    resolved.imports.iter().any(of_one)
+}
+
 /// Each place where the module `facts`, read at `file`, imports another. `from __future__ import …` tells the
 /// compiler how to read the file: no import. A call given one module's name, and nothing else, imports it as
 /// `import` does; every other read of such a function, called or handed on, imports what is not known.
@@ -153,15 +176,17 @@ pub(crate) fn importing<'f>(
         import: Some(Cow::Borrowed(import)),
         scope: None,
     });
+    let (as_imports, by_name) = modules.imports_by_name();
     let reads = facts.references.iter().filter_map(|read| {
-        // Only an import, a `*` import or no binding at all can give any of them.
-        if read.resolved.qualified.is_none() && read.resolved.declined.is_none() {
+        if !may_be_one(read, facts, file, modules) {
             return None;
         }
-        let names = names::as_written(read, facts, file, modules);
-        let as_import = names.names_one_of(AS_IMPORT);
+        // What the read names is asked as `notCall` asks it: through assignments, and the project's own re-exports.
+        let own = names::OfItsOwn::ByItsModule;
+        let named = modules.candidates(read.into(), facts, file, own);
+        let as_import = names::names_one_of(as_imports, &named, modules);
         let sure = matches!(as_import, Names::Yes(_));
-        if as_import == Names::No && names.names_one_of(&[BY_NAME]) == Names::No {
+        if as_import == Names::No && names::names_one_of(by_name, &named, modules) == Names::No {
             return None;
         }
         let named = called_with(read, facts).filter(|name| is_dotted(name) && sure);

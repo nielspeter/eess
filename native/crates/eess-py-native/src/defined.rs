@@ -1,7 +1,8 @@
 //! What is wrong with a dotted name that a rule asks for (`notCall`, `notRead`, `haveDecorator`; plan 0686, task 39):
 //! one that names nothing can match nothing, so the rule that asks for it passes for ever. A name is asked of as far as
 //! its first part past its module; what is in that, no module's source says.
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 
 use crate::bindings::{OF_EVERY_MODULE, is_set_elsewhere, is_symbol};
 use crate::facts::{Facts, Reference};
@@ -9,7 +10,7 @@ use crate::imports::Fault;
 use crate::modules::Modules;
 use crate::names::prefixes;
 use crate::project::Read;
-use crate::resolve::{Found, Order, first_name};
+use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 use crate::scopes::Scope;
 
 /// A step's name, and what it may be.
@@ -97,6 +98,26 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>) -> Is {
 /// What the longest module `module` of the name says of the rest of it.
 fn of_the_module(wanted: Wanted<'_>, module: &str, found: &Found, modules: &Modules<'_>) -> Is {
     let inside = wanted.name[module.len()..].trim_start_matches('.');
+    // What the standard library's hold, the interpreter says: much of it is compiled, or put together as it runs.
+    let environment = modules.resolver.environment();
+    let of_python = modules.resolver.origin_of(found) == Some(ModuleOrigin::Stdlib)
+        && environment
+            .stdlib_module_names
+            .contains(&first_name(module));
+    let said = &environment.named_stdlib_modules;
+    match said.get(module).filter(|_| of_python) {
+        Some(None) => {
+            return Is::Nowhere(format!(
+                "`{module}` is a module of the standard library that this Python cannot import, as one of another platform"
+            ));
+        }
+        None if of_python && !inside.is_empty() => {
+            return Is::Unknown(format!(
+                "the environment does not say what `{module}` holds (`named_stdlib_modules`)"
+            ));
+        }
+        _ => {}
+    }
     let Some(first) = inside.split('.').next().filter(|first| !first.is_empty()) else {
         return if wanted.called {
             Is::Nowhere(format!(
@@ -106,7 +127,7 @@ fn of_the_module(wanted: Wanted<'_>, module: &str, found: &Found, modules: &Modu
             Is::There(format!("the module `{module}`"))
         };
     };
-    match holds(module, found, first, modules, 0) {
+    match holds(module, found, first, modules, &mut BTreeSet::new()) {
         Some(true) => Is::There(format!("`{module}`'s `{first}`")),
         Some(false) => Is::Nowhere(format!("`{module}` binds no `{first}`")),
         None => Is::Unsaid,
@@ -119,13 +140,13 @@ fn holds(
     found: &Found,
     first: &str,
     modules: &Modules<'_>,
-    depth: usize,
+    met: &mut BTreeSet<PathBuf>,
 ) -> Option<bool> {
     if OF_EVERY_MODULE.contains(&first) {
         return Some(true);
     }
     let environment = modules.resolver.environment();
-    if let Some(names) = environment.loaded_names.get(module) {
+    if let Some(Some(names)) = environment.named_stdlib_modules.get(module) {
         return Some(names.contains(first));
     }
     let path = match found {
@@ -135,6 +156,10 @@ fn holds(
         // One that Python holds frozen is read from its source, where a folder has it.
         _ => modules.resolver.source_of(module)?,
     };
+    if !met.insert(path.clone()) {
+        // Modules that take all of each other: this one is asked of already.
+        return Some(false);
+    }
     let facts = modules.any_facts_at(&path)?;
     if is_symbol(&facts, first) || is_set_elsewhere(&facts, first) {
         return Some(true);
@@ -153,8 +178,7 @@ fn holds(
             Found::Stdlib => Some(false),
             found => resolution
                 .module
-                .filter(|_| depth < 8)
-                .and_then(|from| holds(&from, found, first, modules, depth + 1)),
+                .and_then(|from| holds(&from, found, first, modules, met)),
         };
         match given {
             Some(true) if !first.starts_with('_') => return Some(true),

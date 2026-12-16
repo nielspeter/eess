@@ -45,6 +45,11 @@ def note(name, globals=None, locals=None, fromlist=(), level=0):
         took.append(inner if inner is not None and getattr(module, each, inner) is inner else module)
     if not fromlist:
         took = [sys.modules.get(name) if not level else module]
+    # And each package over it, which Python runs before it goes on, but for one that is the importing module or over it:
+    # that one is running already.
+    own, whole = frame.f_globals["__name__"], name if not level and not fromlist else module.__name__
+    over = [".".join(whole.split(".")[:n]) for n in range(1, whole.count(".") + 2)]
+    took += [sys.modules.get(each) for each in over if not f"{own}.".startswith(each + ".") and hasattr(sys.modules.get(each), "__path__")]
     for each in took:
         if file_of(each):
             taken.add((frame.f_code.co_filename, sys._getframe(1).f_lineno, file_of(each)))
@@ -76,20 +81,6 @@ PACKAGES = {
                          + ", ".join(f"'django.contrib.{app}'" for app in ("auth", "contenttypes", "sites", "sessions", "admin", "messages", "flatpages",
                                                                           "redirects")) + "]); import django; django.setup()"),
 }
-
-
-def never_runs(test) -> bool:
-    return isinstance(test, ast.Name) and test.id == "TYPE_CHECKING" or isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"
-
-
-def without_types(source: str) -> str:
-    """A source with nothing under `if TYPE_CHECKING:`, each other line where it was."""
-    lines = source.split("\n")
-    for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.If) and never_runs(node.test) and node.body[0].lineno > node.lineno:
-            first, last = node.body[0].lineno - 1, node.body[-1].end_lineno
-            lines[first:last] = [" " * node.body[0].col_offset + "pass"] + [""] * (last - first - 1)
-    return "\n".join(lines)
 
 
 def on_a_cycle(taken: list) -> set:
@@ -127,11 +118,6 @@ def compare(project: str, where: pathlib.Path, venv: str, environment: dict, jud
         root = pathlib.Path(tmp).resolve() / "copy"
         name = package.rpartition("/")[2]
         shutil.copytree(where / package, root / name, ignore=shutil.ignore_patterns("__pycache__"))
-        for file in (root / name).rglob("*.py"):
-            try:
-                file.write_text(without_types(file.read_text(encoding="utf-8")), encoding="utf-8")
-            except (SyntaxError, UnicodeDecodeError):
-                pass
         out = pathlib.Path(tmp) / "taken.json"
         ran = subprocess.run([venv, "-I", "-B", "-c", LOADS, str(root), name, prelude, str(out)], capture_output=True, text=True)
         if not out.exists():

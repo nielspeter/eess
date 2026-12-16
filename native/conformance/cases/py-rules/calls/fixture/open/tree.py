@@ -1,0 +1,2 @@
+b = None
+next = None

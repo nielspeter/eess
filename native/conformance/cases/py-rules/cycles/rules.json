@@ -1746,6 +1746,61 @@
      },
      {
       "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "it never runs: it is how such a cycle is broken",
+    "leftOut": [
+     {
+      "path": "src/lib"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import for type checking closes it, ignoring deferred imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/typed/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
       "args": [
        {
         "ignoring": "deferred-imports"
@@ -1758,25 +1813,12 @@
     "known/src"
    ],
    "verdict": {
-    "red": true,
-    "kind": "violation",
-    "note": "an import like any other; it is not deferred, for it never runs",
-    "because": [
+    "red": false,
+    "kind": "none",
+    "note": "it never runs: it is how such a cycle is broken",
+    "leftOut": [
      {
-      "file": "known/src/typed/a.py",
-      "line": 1,
-      "says": [
-       "`import typed.b` is in an import cycle",
-       "`known/src/typed/a.py:1` → `known/src/typed/b.py:4` → `known/src/typed/a.py`"
-      ]
-     },
-     {
-      "file": "known/src/typed/b.py",
-      "line": 4,
-      "says": [
-       "`from typed.a import X` is in an import cycle",
-       "`known/src/typed/b.py:4` → `known/src/typed/a.py:1` → `known/src/typed/b.py`"
-      ]
+      "path": "src/lib"
      }
     ]
    }
@@ -3384,7 +3426,8 @@
       "line": 3,
       "says": [
        "`importlib.import_module` imports",
-       "when it runs"
+       "when it runs",
+       "a cycle goes through every module of the project, the rule's or not: write an import statement"
       ]
      }
     ]
@@ -3499,7 +3542,8 @@
       "line": 5,
       "says": [
        "`import_module` imports",
-       "when it runs"
+       "when it runs",
+       "or ask with ignoring 'deferred-imports'"
       ]
      }
     ]
@@ -5232,6 +5276,774 @@
    "roots": [
     "known/src"
    ]
+  },
+  {
+   "name": "a package that runs on the way to a module of it",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/**/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`import app.models` raises: `User` is of a module only partly run",
+    "because": [
+     {
+      "file": "runs/src/app/models.py",
+      "line": 1,
+      "says": [
+       "`from app.db.base import Base` is in an import cycle",
+       "`runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py`"
+      ]
+     },
+     {
+      "file": "runs/src/app/db/__init__.py",
+      "line": 1,
+      "says": [
+       "`from app.db.session import init` is in an import cycle",
+       "`runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py`"
+      ]
+     },
+     {
+      "file": "runs/src/app/db/session.py",
+      "line": 1,
+      "says": [
+       "`from app.models import User` is in an import cycle",
+       "`runs/src/app/db/session.py:1` → `runs/src/app/models.py:1` → `runs/src/app/db/__init__.py:1` → `runs/src/app/db/session.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that runs for `import a.b.c`",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "on_the_way"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/whole.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "on_the_way/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`app.kit` runs before `app.kit.leaf`",
+    "because": [
+     {
+      "file": "on_the_way/src/app/whole.py",
+      "line": 1,
+      "says": [
+       "`import app.kit.leaf` is in an import cycle",
+       "`on_the_way/src/app/whole.py:1` → `on_the_way/src/app/kit/__init__.py:1` → `on_the_way/src/app/whole.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that runs for a relative import",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "on_the_way"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/near.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "on_the_way/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`app.box` runs, though its module alone is taken",
+    "because": [
+     {
+      "file": "on_the_way/src/app/near.py",
+      "line": 1,
+      "says": [
+       "`from .box import leaf` is in an import cycle",
+       "`on_the_way/src/app/near.py:1` → `on_the_way/src/app/box/__init__.py:1` → `on_the_way/src/app/box/tools.py:1` → `on_the_way/src/app/near.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that re-exports its own module",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "on_the_way"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/own/**/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "on_the_way/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the package over the importing module is running already, and no import of its modules runs it again",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "what is imported where no type is checked",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hinted"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/{b,c,d}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hinted/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an `else` and an `if not TYPE_CHECKING` run; the body of `if TYPE_CHECKING` never does",
+    "because": [
+     {
+      "file": "hinted/src/app/b.py",
+      "line": 6,
+      "says": [
+       "`import app.a as a` is in an import cycle",
+       "`hinted/src/app/b.py:6` → `hinted/src/app/a.py:1` → `hinted/src/app/b.py`"
+      ]
+     },
+     {
+      "file": "hinted/src/app/c.py",
+      "line": 4,
+      "says": [
+       "`import app.a` is in an import cycle",
+       "`hinted/src/app/c.py:4` → `hinted/src/app/a.py:2` → `hinted/src/app/c.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import in a comprehension, ignoring deferred imports",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoring": "deferred-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "listed/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a comprehension runs where it stands",
+    "because": [
+     {
+      "file": "listed/src/app/a.py",
+      "line": 3,
+      "says": [
+       "`import_module(\"app.b\")` is in an import cycle",
+       "`listed/src/app/a.py:3` → `listed/src/app/b.py:1` → `listed/src/app/a.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the one module that a star import may take",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lone"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/uses_lone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "lone/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`__all__` is not read, so it may take `lone.db`, or not",
+    "because": [
+     {
+      "file": "lone/src/uses_lone.py",
+      "line": 1,
+      "says": [
+       "`from lone import *`",
+       "which modules of `lone` a `*` import takes is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module the standard library lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "listed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "listed/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what `asyncio` lacks is none of the project's",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "an import by a name that the project hands on",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "handed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "handed/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what `notCall` finds as `import_module` imports",
+    "because": [
+     {
+      "file": "handed/src/app/u.py",
+      "line": 4,
+      "says": [
+       "`import_module(\"app.db\")` is in an import cycle",
+       "`handed/src/app/u.py:4` → `handed/src/app/db.py:1` → `handed/src/app/u.py`"
+      ]
+     },
+     {
+      "file": "handed/src/app/u.py",
+      "line": 5,
+      "says": [
+       "`compat.importlib.import_module(\"app.db\")` is in an import cycle",
+       "`handed/src/app/u.py:5` → `handed/src/app/db.py:1` → `handed/src/app/u.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same, forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "handed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "handed/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "one reading of what a call names",
+    "because": [
+     {
+      "file": "handed/src/app/u.py",
+      "line": 4,
+      "says": [
+       "`import_module(\"app.db\")` imports `app.db`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "handed/src/app/u.py",
+      "line": 5,
+      "says": [
+       "`compat.importlib.import_module(\"app.db\")` imports `app.db`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a computed import by a name that the project hands on",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "handed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/v.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.db"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "handed/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "under any name",
+    "because": [
+     {
+      "file": "handed/src/app/v.py",
+      "line": 5,
+      "says": [
+       "what `load` imports is not known",
+       "when it runs"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a computed import by a name that the project hands on, in a cycle",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "handed"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/v.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "handed/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may import any module",
+    "because": [
+     {
+      "file": "handed/src/app/v.py",
+      "line": 5,
+      "says": [
+       "what `load` imports is not known",
+       "a cycle goes through every module of the project"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

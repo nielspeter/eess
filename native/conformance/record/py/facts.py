@@ -818,7 +818,7 @@ class Facts:
                 "type": segment(handler.type) if handler.type is not None else None,
                 "name": handler.name, "star": not isinstance(stmt, ast.Try),
                 "catches": [] if handler.type is None else [
-                    dotted_parts(t) for t in (handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type])
+                    decorator_name(t) if dotted_parts(t) else None for t in (handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type])
                 ],
                 "body": body_shape(handler.body), "raises": raises, "calls": calls,
             })
@@ -903,6 +903,15 @@ class Facts:
             "line": node.lineno, "col": node.col_offset, "name": segment(node), "parts": parts,
             **self.resolution(parts, first_name(node), (node.lineno, node.col_offset)),
         })
+
+    def called_as_a_decorator(self, node):
+        # One that is a name alone is called with what it decorates: a `CALL` at the name, in the compiled code.
+        parts = dotted_parts(node)
+        if parts:
+            self.calls.append({
+                "line": node.lineno, "col": node.col_offset, "callee": segment(node), "parts": parts, "text": None, "decorator": True,
+                **self.resolution(parts, first_name(node), (node.lineno, node.col_offset)),
+            })
 
     def resolution(self, parts, first, place):
         # What the dotted name `parts`, whose first name is the node `first`, names (task 19), by
@@ -1082,6 +1091,7 @@ class Facts:
         })
         for decorator in stmt.decorator_list:
             self.node(decorator)
+            self.called_as_a_decorator(decorator)
         self.type_params.append({t.name for t in getattr(stmt, "type_params", [])})
         for type_param in getattr(stmt, "type_params", []):
             self.node(type_param)
@@ -1115,6 +1125,7 @@ class Facts:
         })
         for decorator in stmt.decorator_list:
             self.node(decorator)
+            self.called_as_a_decorator(decorator)
         self.type_params.append({t.name for t in getattr(stmt, "type_params", [])})
         for type_param in getattr(stmt, "type_params", []):
             self.node(type_param)

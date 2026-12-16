@@ -731,8 +731,8 @@ fn a_cycle_is_found_of_one_module_as_of_all_in_any_order_of_the_roots() {
     report("cycles of one module and of all", asked, &broken);
 }
 
-/// Each import found on a cycle leads back to its module by imports that `notImport` forbids: the two conditions read
-/// an import alike. Every file is forbidden in turn, so what each module imports is the engine's own answer.
+/// Each import found on a cycle leads back to its module by imports that `notImport` forbids, and the packages those run:
+/// the two conditions read an import alike. Every file is forbidden in turn, so what each module imports is the engine's own answer.
 #[test]
 fn a_cycle_goes_by_the_imports_that_not_import_finds() {
     let (mut asked, mut broken) = (0, Vec::new());
@@ -757,8 +757,15 @@ fn a_cycle_goes_by_the_imports_that_not_import_finds() {
             };
             // Found, or not known: which of two files an import is may turn on the order of the roots.
             for (from, line, ..) in context.findings(&[forbidden]) {
-                let to = (line, from_cwd(&file));
-                imported.entry(from).or_default().insert(to);
+                let found = from_cwd(&file);
+                // And the packages over it, which Python runs on the way, but for those over the importing module.
+                let over = Path::new(&found).ancestors().skip(1);
+                let over = over.filter(|folder| !Path::new(&from).starts_with(folder));
+                let over = over.map(|folder| folder.join("__init__.py").display().to_string());
+                let run = over.filter(|init| context.cwd.join(init).is_file());
+                let to = std::iter::once(found.clone()).chain(run);
+                let to: Vec<(i64, String)> = to.map(|to| (line, to)).collect();
+                imported.entry(from).or_default().extend(to);
             }
         }
         for (file, line) in on_a_cycle {

@@ -26,7 +26,7 @@ class Module:
         for _ in range(rnd.choice((2, 3, 4))):
             self.take()
         for _ in range(rnd.choice((2, 4, 6))):
-            rnd.choice((self.assign, self.assign, self.assign, self.pair, self.walrus, self.by_function, self.import_by_function, self.import_in_a_class, self.in_a_class, self.take))()
+            rnd.choice((self.assign, self.assign, self.assign, self.pair, self.walrus, self.by_function, self.import_by_function, self.import_in_a_class, self.tried, self.in_a_class, self.take))()
         self.run()
 
     def fresh(self) -> str:
@@ -130,6 +130,10 @@ class Module:
         """An import that is the class's own, of a name the module may have too."""
         own = self.rnd.choice(sorted(self.held))
         self.lines.append(f"class Took{len(self.lines)}:\n    from os import environ as {own}\n    value = {own}['A']")
+
+    def tried(self) -> None:
+        """A builtin's name that a statement which does not run would bind: every call of it here is the builtin's."""
+        self.lines.append(self.rnd.choice(("try:\n    sorted = not_there\nexcept NameError:\n    pass", "if not sorted:\n    sorted = not_there")))
 
     def in_a_class(self) -> None:
         value = self.written("call")

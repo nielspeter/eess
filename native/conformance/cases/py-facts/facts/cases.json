@@ -16316,9 +16316,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "NameError"
-        ]
+        {
+         "line": 15,
+         "col": 7,
+         "parts": [
+          "NameError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -16980,9 +16984,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "NameError"
-        ]
+        {
+         "line": 15,
+         "col": 7,
+         "parts": [
+          "NameError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -17644,9 +17652,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "NameError"
-        ]
+        {
+         "line": 15,
+         "col": 7,
+         "parts": [
+          "NameError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -18294,9 +18306,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "NameError"
-        ]
+        {
+         "line": 15,
+         "col": 7,
+         "parts": [
+          "NameError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -25244,9 +25260,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 15,
+         "col": 11,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -25687,9 +25707,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 15,
+         "col": 11,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -26130,9 +26154,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 15,
+         "col": 11,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -26573,9 +26601,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 15,
+         "col": 11,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -31989,7 +32021,56 @@
      ],
      "type_aliases": [],
      "variables": [],
-     "calls": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 1,
+       "callee": "first",
+       "parts": [
+        "first"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "first",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 2,
+       "col": 1,
+       "callee": "last",
+       "parts": [
+        "last"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "last",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 1,
+       "callee": "solo",
+       "parts": [
+        "solo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "solo",
+       "declined": null,
+       "imports": []
+      }
+     ],
      "references": [
       {
        "line": 1,
@@ -32161,7 +32242,56 @@
      ],
      "type_aliases": [],
      "variables": [],
-     "calls": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 1,
+       "callee": "first",
+       "parts": [
+        "first"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "first",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 2,
+       "col": 1,
+       "callee": "last",
+       "parts": [
+        "last"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "last",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 1,
+       "callee": "solo",
+       "parts": [
+        "solo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "solo",
+       "declined": null,
+       "imports": []
+      }
+     ],
      "references": [
       {
        "line": 1,
@@ -32333,7 +32463,56 @@
      ],
      "type_aliases": [],
      "variables": [],
-     "calls": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 1,
+       "callee": "first",
+       "parts": [
+        "first"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "first",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 2,
+       "col": 1,
+       "callee": "last",
+       "parts": [
+        "last"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "last",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 1,
+       "callee": "solo",
+       "parts": [
+        "solo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "solo",
+       "declined": null,
+       "imports": []
+      }
+     ],
      "references": [
       {
        "line": 1,
@@ -32505,7 +32684,56 @@
      ],
      "type_aliases": [],
      "variables": [],
-     "calls": [],
+     "calls": [
+      {
+       "line": 1,
+       "col": 1,
+       "callee": "first",
+       "parts": [
+        "first"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "first",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 2,
+       "col": 1,
+       "callee": "last",
+       "parts": [
+        "last"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "last",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 7,
+       "col": 1,
+       "callee": "solo",
+       "parts": [
+        "solo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "solo",
+       "declined": null,
+       "imports": []
+      }
+     ],
      "references": [
       {
        "line": 1,
@@ -32931,6 +33159,24 @@
        "imports": []
       },
       {
+       "line": 20,
+       "col": 4,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
        "line": 25,
        "col": 1,
        "callee": "route",
@@ -32946,6 +33192,24 @@
        "imports": []
       },
       {
+       "line": 32,
+       "col": 1,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
        "line": 36,
        "col": 1,
        "callee": "route",
@@ -32959,6 +33223,58 @@
        "qualified": null,
        "declined": null,
        "imports": []
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Decorated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Decorated",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
       }
      ],
      "references": [
@@ -33685,6 +34001,24 @@
        "imports": []
       },
       {
+       "line": 20,
+       "col": 4,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
        "line": 25,
        "col": 1,
        "callee": "route",
@@ -33700,6 +34034,24 @@
        "imports": []
       },
       {
+       "line": 32,
+       "col": 1,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
        "line": 36,
        "col": 1,
        "callee": "route",
@@ -33713,6 +34065,58 @@
        "qualified": null,
        "declined": null,
        "imports": []
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Decorated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Decorated",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
       }
      ],
      "references": [
@@ -34439,6 +34843,24 @@
        "imports": []
       },
       {
+       "line": 20,
+       "col": 4,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
        "line": 25,
        "col": 1,
        "callee": "route",
@@ -34454,6 +34876,24 @@
        "imports": []
       },
       {
+       "line": 32,
+       "col": 1,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
        "line": 36,
        "col": 1,
        "callee": "route",
@@ -34467,6 +34907,58 @@
        "qualified": null,
        "declined": null,
        "imports": []
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Decorated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Decorated",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
       }
      ],
      "references": [
@@ -35193,6 +35685,24 @@
        "imports": []
       },
       {
+       "line": 20,
+       "col": 4,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
        "line": 25,
        "col": 1,
        "callee": "route",
@@ -35208,6 +35718,24 @@
        "imports": []
       },
       {
+       "line": 32,
+       "col": 1,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
        "line": 36,
        "col": 1,
        "callee": "route",
@@ -35221,6 +35749,58 @@
        "qualified": null,
        "declined": null,
        "imports": []
+      },
+      {
+       "line": 40,
+       "col": 1,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
+      },
+      {
+       "line": 42,
+       "col": 5,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Decorated",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 43,
+       "col": 5,
+       "callee": "memo",
+       "parts": [
+        "memo"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Decorated",
+       "lookup": "name",
+       "bound": "import",
+       "qualified": "functools.cache",
+       "declined": null,
+       "imports": [
+        1
+       ]
       }
      ],
      "references": [
@@ -35735,6 +36315,22 @@
      ],
      "calls": [
       {
+       "line": 1,
+       "col": 1,
+       "callee": "first",
+       "parts": [
+        "first"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "first",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 4,
        "col": 1,
        "callee": "second.attr",
@@ -36077,6 +36673,22 @@
       }
      ],
      "calls": [
+      {
+       "line": 1,
+       "col": 1,
+       "callee": "first",
+       "parts": [
+        "first"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "first",
+       "declined": null,
+       "imports": []
+      },
       {
        "line": 4,
        "col": 1,
@@ -36421,6 +37033,22 @@
      ],
      "calls": [
       {
+       "line": 1,
+       "col": 1,
+       "callee": "first",
+       "parts": [
+        "first"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "first",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 4,
        "col": 1,
        "callee": "second.attr",
@@ -36756,6 +37384,22 @@
       }
      ],
      "calls": [
+      {
+       "line": 1,
+       "col": 1,
+       "callee": "first",
+       "parts": [
+        "first"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "first",
+       "declined": null,
+       "imports": []
+      },
       {
        "line": 4,
        "col": 1,
@@ -44895,9 +45539,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "Exception"
-        ]
+        {
+         "line": 5,
+         "col": 15,
+         "parts": [
+          "Exception"
+         ]
+        }
        ],
        "body": "continue",
        "raises": false,
@@ -44910,12 +45558,20 @@
        "name": "error",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ],
-        [
-         "BaseException"
-        ]
+        {
+         "line": 7,
+         "col": 16,
+         "parts": [
+          "ValueError"
+         ]
+        },
+        {
+         "line": 7,
+         "col": 28,
+         "parts": [
+          "BaseException"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -44928,10 +45584,14 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "errors",
-         "Exception"
-        ]
+        {
+         "line": 9,
+         "col": 15,
+         "parts": [
+          "errors",
+          "Exception"
+         ]
+        }
        ],
        "body": "break",
        "raises": false,
@@ -44955,9 +45615,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 16,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -44970,9 +45634,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "LookupError"
-        ]
+        {
+         "line": 19,
+         "col": 11,
+         "parts": [
+          "LookupError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -44985,12 +45653,20 @@
        "name": "e",
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ],
-        [
-         "AttributeError"
-        ]
+        {
+         "line": 21,
+         "col": 12,
+         "parts": [
+          "TypeError"
+         ]
+        },
+        {
+         "line": 21,
+         "col": 23,
+         "parts": [
+          "AttributeError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -45003,9 +45679,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 23,
+         "col": 11,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -45018,9 +45698,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ArithmeticError"
-        ]
+        {
+         "line": 25,
+         "col": 11,
+         "parts": [
+          "ArithmeticError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -45033,9 +45717,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "RuntimeError"
-        ]
+        {
+         "line": 29,
+         "col": 11,
+         "parts": [
+          "RuntimeError"
+         ]
+        }
        ],
        "body": null,
        "raises": true,
@@ -45048,9 +45736,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 35,
+         "col": 15,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -45063,9 +45755,13 @@
        "name": "group",
        "star": true,
        "catches": [
-        [
-         "ExceptionGroup"
-        ]
+        {
+         "line": 37,
+         "col": 12,
+         "parts": [
+          "ExceptionGroup"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -45078,9 +45774,13 @@
        "name": null,
        "star": true,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 39,
+         "col": 12,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -45093,9 +45793,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 45,
+         "col": 7,
+         "parts": [
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -45108,9 +45812,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "Exception"
-        ]
+        {
+         "line": 52,
+         "col": 11,
+         "parts": [
+          "Exception"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -45123,9 +45831,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 54,
+         "col": 11,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -45138,9 +45850,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 57,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -45153,9 +45869,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ]
+        {
+         "line": 59,
+         "col": 11,
+         "parts": [
+          "TypeError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -45168,9 +45888,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "LookupError"
-        ]
+        {
+         "line": 61,
+         "col": 11,
+         "parts": [
+          "LookupError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -45196,9 +45920,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "NameError"
-        ]
+        {
+         "line": 65,
+         "col": 11,
+         "parts": [
+          "NameError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -46366,9 +47094,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "Exception"
-        ]
+        {
+         "line": 5,
+         "col": 15,
+         "parts": [
+          "Exception"
+         ]
+        }
        ],
        "body": "continue",
        "raises": false,
@@ -46381,12 +47113,20 @@
        "name": "error",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ],
-        [
-         "BaseException"
-        ]
+        {
+         "line": 7,
+         "col": 16,
+         "parts": [
+          "ValueError"
+         ]
+        },
+        {
+         "line": 7,
+         "col": 28,
+         "parts": [
+          "BaseException"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -46399,10 +47139,14 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "errors",
-         "Exception"
-        ]
+        {
+         "line": 9,
+         "col": 15,
+         "parts": [
+          "errors",
+          "Exception"
+         ]
+        }
        ],
        "body": "break",
        "raises": false,
@@ -46426,9 +47170,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 16,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -46441,9 +47189,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "LookupError"
-        ]
+        {
+         "line": 19,
+         "col": 11,
+         "parts": [
+          "LookupError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -46456,12 +47208,20 @@
        "name": "e",
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ],
-        [
-         "AttributeError"
-        ]
+        {
+         "line": 21,
+         "col": 12,
+         "parts": [
+          "TypeError"
+         ]
+        },
+        {
+         "line": 21,
+         "col": 23,
+         "parts": [
+          "AttributeError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -46474,9 +47234,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 23,
+         "col": 11,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -46489,9 +47253,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ArithmeticError"
-        ]
+        {
+         "line": 25,
+         "col": 11,
+         "parts": [
+          "ArithmeticError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -46504,9 +47272,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "RuntimeError"
-        ]
+        {
+         "line": 29,
+         "col": 11,
+         "parts": [
+          "RuntimeError"
+         ]
+        }
        ],
        "body": null,
        "raises": true,
@@ -46519,9 +47291,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 35,
+         "col": 15,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -46534,9 +47310,13 @@
        "name": "group",
        "star": true,
        "catches": [
-        [
-         "ExceptionGroup"
-        ]
+        {
+         "line": 37,
+         "col": 12,
+         "parts": [
+          "ExceptionGroup"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -46549,9 +47329,13 @@
        "name": null,
        "star": true,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 39,
+         "col": 12,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -46564,9 +47348,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 45,
+         "col": 7,
+         "parts": [
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -46579,9 +47367,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "Exception"
-        ]
+        {
+         "line": 52,
+         "col": 11,
+         "parts": [
+          "Exception"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -46594,9 +47386,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 54,
+         "col": 11,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -46609,9 +47405,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 57,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -46624,9 +47424,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ]
+        {
+         "line": 59,
+         "col": 11,
+         "parts": [
+          "TypeError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -46639,9 +47443,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "LookupError"
-        ]
+        {
+         "line": 61,
+         "col": 11,
+         "parts": [
+          "LookupError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -46667,9 +47475,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "NameError"
-        ]
+        {
+         "line": 65,
+         "col": 11,
+         "parts": [
+          "NameError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -47837,9 +48649,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "Exception"
-        ]
+        {
+         "line": 5,
+         "col": 15,
+         "parts": [
+          "Exception"
+         ]
+        }
        ],
        "body": "continue",
        "raises": false,
@@ -47852,12 +48668,20 @@
        "name": "error",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ],
-        [
-         "BaseException"
-        ]
+        {
+         "line": 7,
+         "col": 16,
+         "parts": [
+          "ValueError"
+         ]
+        },
+        {
+         "line": 7,
+         "col": 28,
+         "parts": [
+          "BaseException"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -47870,10 +48694,14 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "errors",
-         "Exception"
-        ]
+        {
+         "line": 9,
+         "col": 15,
+         "parts": [
+          "errors",
+          "Exception"
+         ]
+        }
        ],
        "body": "break",
        "raises": false,
@@ -47897,9 +48725,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 16,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -47912,9 +48744,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "LookupError"
-        ]
+        {
+         "line": 19,
+         "col": 11,
+         "parts": [
+          "LookupError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -47927,12 +48763,20 @@
        "name": "e",
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ],
-        [
-         "AttributeError"
-        ]
+        {
+         "line": 21,
+         "col": 12,
+         "parts": [
+          "TypeError"
+         ]
+        },
+        {
+         "line": 21,
+         "col": 23,
+         "parts": [
+          "AttributeError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -47945,9 +48789,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 23,
+         "col": 11,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -47960,9 +48808,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ArithmeticError"
-        ]
+        {
+         "line": 25,
+         "col": 11,
+         "parts": [
+          "ArithmeticError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -47975,9 +48827,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "RuntimeError"
-        ]
+        {
+         "line": 29,
+         "col": 11,
+         "parts": [
+          "RuntimeError"
+         ]
+        }
        ],
        "body": null,
        "raises": true,
@@ -47990,9 +48846,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 35,
+         "col": 15,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -48005,9 +48865,13 @@
        "name": "group",
        "star": true,
        "catches": [
-        [
-         "ExceptionGroup"
-        ]
+        {
+         "line": 37,
+         "col": 12,
+         "parts": [
+          "ExceptionGroup"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -48020,9 +48884,13 @@
        "name": null,
        "star": true,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 39,
+         "col": 12,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -48035,9 +48903,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 45,
+         "col": 7,
+         "parts": [
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -48050,9 +48922,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "Exception"
-        ]
+        {
+         "line": 52,
+         "col": 11,
+         "parts": [
+          "Exception"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -48065,9 +48941,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 54,
+         "col": 11,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -48080,9 +48960,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 57,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -48095,9 +48979,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ]
+        {
+         "line": 59,
+         "col": 11,
+         "parts": [
+          "TypeError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -48110,9 +48998,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "LookupError"
-        ]
+        {
+         "line": 61,
+         "col": 11,
+         "parts": [
+          "LookupError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -48138,9 +49030,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "NameError"
-        ]
+        {
+         "line": 65,
+         "col": 11,
+         "parts": [
+          "NameError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -49308,9 +50204,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "Exception"
-        ]
+        {
+         "line": 5,
+         "col": 15,
+         "parts": [
+          "Exception"
+         ]
+        }
        ],
        "body": "continue",
        "raises": false,
@@ -49323,12 +50223,20 @@
        "name": "error",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ],
-        [
-         "BaseException"
-        ]
+        {
+         "line": 7,
+         "col": 16,
+         "parts": [
+          "ValueError"
+         ]
+        },
+        {
+         "line": 7,
+         "col": 28,
+         "parts": [
+          "BaseException"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -49341,10 +50249,14 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "errors",
-         "Exception"
-        ]
+        {
+         "line": 9,
+         "col": 15,
+         "parts": [
+          "errors",
+          "Exception"
+         ]
+        }
        ],
        "body": "break",
        "raises": false,
@@ -49368,9 +50280,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 16,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -49383,9 +50299,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "LookupError"
-        ]
+        {
+         "line": 19,
+         "col": 11,
+         "parts": [
+          "LookupError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -49398,12 +50318,20 @@
        "name": "e",
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ],
-        [
-         "AttributeError"
-        ]
+        {
+         "line": 21,
+         "col": 12,
+         "parts": [
+          "TypeError"
+         ]
+        },
+        {
+         "line": 21,
+         "col": 23,
+         "parts": [
+          "AttributeError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -49416,9 +50344,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 23,
+         "col": 11,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -49431,9 +50363,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ArithmeticError"
-        ]
+        {
+         "line": 25,
+         "col": 11,
+         "parts": [
+          "ArithmeticError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -49446,9 +50382,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "RuntimeError"
-        ]
+        {
+         "line": 29,
+         "col": 11,
+         "parts": [
+          "RuntimeError"
+         ]
+        }
        ],
        "body": null,
        "raises": true,
@@ -49461,9 +50401,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 35,
+         "col": 15,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": "pass",
        "raises": false,
@@ -49476,9 +50420,13 @@
        "name": "group",
        "star": true,
        "catches": [
-        [
-         "ExceptionGroup"
-        ]
+        {
+         "line": 37,
+         "col": 12,
+         "parts": [
+          "ExceptionGroup"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -49491,9 +50439,13 @@
        "name": null,
        "star": true,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 39,
+         "col": 12,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -49506,9 +50458,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 45,
+         "col": 7,
+         "parts": [
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -49521,9 +50477,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "Exception"
-        ]
+        {
+         "line": 52,
+         "col": 11,
+         "parts": [
+          "Exception"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -49536,9 +50496,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 54,
+         "col": 11,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -49551,9 +50515,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 57,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -49566,9 +50534,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ]
+        {
+         "line": 59,
+         "col": 11,
+         "parts": [
+          "TypeError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -49581,9 +50553,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "LookupError"
-        ]
+        {
+         "line": 61,
+         "col": 11,
+         "parts": [
+          "LookupError"
+         ]
+        }
        ],
        "body": "return_constant",
        "raises": false,
@@ -49609,9 +50585,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "NameError"
-        ]
+        {
+         "line": 65,
+         "col": 11,
+         "parts": [
+          "NameError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -50049,9 +51029,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 3,
+         "col": 7,
+         "parts": [
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -50147,9 +51131,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 3,
+         "col": 7,
+         "parts": [
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -50245,9 +51233,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 3,
+         "col": 7,
+         "parts": [
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -50343,9 +51335,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 3,
+         "col": 7,
+         "parts": [
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -50625,9 +51621,13 @@
        "name": null,
        "star": true,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 3,
+         "col": 8,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -50640,13 +51640,21 @@
        "name": "e",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ],
-        [
-         "errors",
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 8,
+         "col": 8,
+         "parts": [
+          "ValueError"
+         ]
+        },
+        {
+         "line": 8,
+         "col": 20,
+         "parts": [
+          "errors",
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -50670,9 +51678,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 23,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -50685,9 +51697,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 25,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -51101,9 +52117,13 @@
        "name": null,
        "star": true,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 3,
+         "col": 8,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -51116,13 +52136,21 @@
        "name": "e",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ],
-        [
-         "errors",
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 8,
+         "col": 8,
+         "parts": [
+          "ValueError"
+         ]
+        },
+        {
+         "line": 8,
+         "col": 20,
+         "parts": [
+          "errors",
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -51146,9 +52174,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 23,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -51161,9 +52193,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 25,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -51577,9 +52613,13 @@
        "name": null,
        "star": true,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 3,
+         "col": 8,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -51592,13 +52632,21 @@
        "name": "e",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ],
-        [
-         "errors",
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 8,
+         "col": 8,
+         "parts": [
+          "ValueError"
+         ]
+        },
+        {
+         "line": 8,
+         "col": 20,
+         "parts": [
+          "errors",
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -51622,9 +52670,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 23,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -51637,9 +52689,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 25,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -52053,9 +53109,13 @@
        "name": null,
        "star": true,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 3,
+         "col": 8,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -52068,13 +53128,21 @@
        "name": "e",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ],
-        [
-         "errors",
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 8,
+         "col": 8,
+         "parts": [
+          "ValueError"
+         ]
+        },
+        {
+         "line": 8,
+         "col": 20,
+         "parts": [
+          "errors",
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -52098,9 +53166,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "KeyError"
-        ]
+        {
+         "line": 23,
+         "col": 11,
+         "parts": [
+          "KeyError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -52113,9 +53185,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 25,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -54343,9 +55419,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 40,
+         "col": 7,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -54358,9 +55438,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 48,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -54373,9 +55457,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 69,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -54388,9 +55476,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 79,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -55882,9 +56974,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 40,
+         "col": 7,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -55897,9 +56993,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 48,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -55912,9 +57012,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 69,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -55927,9 +57031,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 79,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -57421,9 +58529,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 40,
+         "col": 7,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -57436,9 +58548,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 48,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -57451,9 +58567,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 69,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -57466,9 +58586,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 79,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -58953,9 +60077,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ]
+        {
+         "line": 40,
+         "col": 7,
+         "parts": [
+          "OSError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -58968,9 +60096,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 48,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -58983,9 +60115,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 69,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -58998,9 +60134,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 79,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -65583,6 +66723,23 @@
        "imports": []
       },
       {
+       "line": 14,
+       "col": 1,
+       "callee": "registry.register",
+       "parts": [
+        "registry",
+        "register"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "registry.register",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 18,
        "col": 21,
        "callee": "compute",
@@ -66845,6 +68002,23 @@
        "lookup": "name",
        "bound": "none",
        "qualified": "sum",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 14,
+       "col": 1,
+       "callee": "registry.register",
+       "parts": [
+        "registry",
+        "register"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "registry.register",
        "declined": null,
        "imports": []
       },
@@ -68115,6 +69289,23 @@
        "imports": []
       },
       {
+       "line": 14,
+       "col": 1,
+       "callee": "registry.register",
+       "parts": [
+        "registry",
+        "register"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "registry.register",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 18,
        "col": 21,
        "callee": "compute",
@@ -69356,6 +70547,23 @@
        "lookup": "name",
        "bound": "none",
        "qualified": "sum",
+       "declined": null,
+       "imports": []
+      },
+      {
+       "line": 14,
+       "col": 1,
+       "callee": "registry.register",
+       "parts": [
+        "registry",
+        "register"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "registry.register",
        "declined": null,
        "imports": []
       },
@@ -78386,6 +79594,22 @@
        "imports": []
       },
       {
+       "line": 106,
+       "col": 5,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Static",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 108,
        "col": 15,
        "callee": "os.getenv",
@@ -79399,9 +80623,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 116,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -81624,6 +82852,22 @@
        "imports": []
       },
       {
+       "line": 106,
+       "col": 5,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Static",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 108,
        "col": 15,
        "callee": "os.getenv",
@@ -82637,9 +83881,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 116,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -84862,6 +86110,22 @@
        "imports": []
       },
       {
+       "line": 106,
+       "col": 5,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Static",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 108,
        "col": 15,
        "callee": "os.getenv",
@@ -85875,9 +87139,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 116,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -88100,6 +89368,22 @@
        "imports": []
       },
       {
+       "line": 106,
+       "col": 5,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/Static",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 108,
        "col": 15,
        "callee": "os.getenv",
@@ -89113,9 +90397,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 116,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -92813,9 +94101,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 9,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -94006,9 +95298,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 9,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -95199,9 +96495,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 9,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -96392,9 +97692,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 9,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -97596,13 +98900,21 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ],
-        [
-         "x",
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 13,
+         "col": 8,
+         "parts": [
+          "OSError"
+         ]
+        },
+        {
+         "line": 13,
+         "col": 17,
+         "parts": [
+          "x",
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -98843,13 +100155,21 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ],
-        [
-         "x",
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 13,
+         "col": 8,
+         "parts": [
+          "OSError"
+         ]
+        },
+        {
+         "line": 13,
+         "col": 17,
+         "parts": [
+          "x",
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -100090,13 +101410,21 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ],
-        [
-         "x",
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 13,
+         "col": 8,
+         "parts": [
+          "OSError"
+         ]
+        },
+        {
+         "line": 13,
+         "col": 17,
+         "parts": [
+          "x",
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -101323,13 +102651,21 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "OSError"
-        ],
-        [
-         "x",
-         "ModuleNotFoundError"
-        ]
+        {
+         "line": 13,
+         "col": 8,
+         "parts": [
+          "OSError"
+         ]
+        },
+        {
+         "line": 13,
+         "col": 17,
+         "parts": [
+          "x",
+          "ModuleNotFoundError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -105415,9 +106751,13 @@
        "name": "error",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 12,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -107223,9 +108563,13 @@
        "name": "error",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 12,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -109031,9 +110375,13 @@
        "name": "error",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 12,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -110839,9 +112187,13 @@
        "name": "error",
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 12,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -140995,6 +142347,22 @@
        "imports": []
       },
       {
+       "line": 8,
+       "col": 9,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/outer/Inner",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 10,
        "col": 18,
        "callee": "run",
@@ -141790,9 +143158,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 51,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -141805,9 +143177,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 71,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -141820,9 +143196,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ]
+        {
+         "line": 74,
+         "col": 7,
+         "parts": [
+          "TypeError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -143224,6 +144604,22 @@
        "imports": []
       },
       {
+       "line": 8,
+       "col": 9,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/outer/Inner",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 10,
        "col": 18,
        "callee": "run",
@@ -144019,9 +145415,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 51,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -144034,9 +145434,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 71,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -144049,9 +145453,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ]
+        {
+         "line": 74,
+         "col": 7,
+         "parts": [
+          "TypeError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -145453,6 +146861,22 @@
        "imports": []
       },
       {
+       "line": 8,
+       "col": 9,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/outer/Inner",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 10,
        "col": 18,
        "callee": "run",
@@ -146248,9 +147672,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 51,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -146263,9 +147691,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 71,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -146278,9 +147710,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ]
+        {
+         "line": 74,
+         "col": 7,
+         "parts": [
+          "TypeError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -147640,6 +149076,22 @@
        "imports": []
       },
       {
+       "line": 8,
+       "col": 9,
+       "callee": "staticmethod",
+       "parts": [
+        "staticmethod"
+       ],
+       "text": null,
+       "decorator": true,
+       "scope": "top/outer/Inner",
+       "lookup": "name",
+       "bound": "none",
+       "qualified": "staticmethod",
+       "declined": null,
+       "imports": []
+      },
+      {
        "line": 10,
        "col": 18,
        "callee": "run",
@@ -148435,9 +149887,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 51,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -148450,9 +149906,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ValueError"
-        ]
+        {
+         "line": 71,
+         "col": 7,
+         "parts": [
+          "ValueError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -148465,9 +149925,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "TypeError"
-        ]
+        {
+         "line": 74,
+         "col": 7,
+         "parts": [
+          "TypeError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -157044,9 +158508,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 25,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -158256,9 +159724,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 25,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -159468,9 +160940,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 25,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,
@@ -160623,9 +162099,13 @@
        "name": null,
        "star": false,
        "catches": [
-        [
-         "ImportError"
-        ]
+        {
+         "line": 25,
+         "col": 7,
+         "parts": [
+          "ImportError"
+         ]
+        }
        ],
        "body": null,
        "raises": false,

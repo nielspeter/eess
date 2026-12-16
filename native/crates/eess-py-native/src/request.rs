@@ -2,7 +2,7 @@
 //! environment the host read from the interpreter, the Python it names, and the roots the host
 //! derived, each read or refused. The seam reads every eess-py request through these, and so does
 //! the rule cases' runner, so the request it replays is read as the seam reads it.
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde_json::Value;
@@ -21,6 +21,40 @@ pub fn texts(value: Option<&Value>, key: &str) -> Result<Vec<String>, String> {
                 .collect::<Option<Vec<_>>>()
         })
         .ok_or_else(|| format!("`{key}` that is not a list of texts"))
+}
+
+/// `named_stdlib_modules`: each module with its names, or `null`.
+fn named_modules(modules: &Value) -> Result<BTreeMap<String, Option<BTreeSet<String>>>, String> {
+    let of_one = |(module, names): (&String, &Value)| {
+        let held = match names {
+            Value::Null => None,
+            names => {
+                let key = format!("named_stdlib_modules.{module}");
+                Some(texts(Some(names), &key)?.into_iter().collect())
+            }
+        };
+        Ok((module.clone(), held))
+    };
+    let modules = modules.as_object();
+    let modules = modules.ok_or_else(|| {
+        "`named_stdlib_modules` that is not an object of modules, each with a list of its names or `null`"
+            .to_owned()
+    })?;
+    modules.iter().map(of_one).collect()
+}
+
+/// The environment of a rule, which also says what the names the rule asks for may be: the builtins, and the standard
+/// library's modules they lie in. Left out, a misspelt name would pass, so neither may be.
+pub fn environment_of_a_rule(sent: Option<&Value>, cwd: &str) -> Result<Environment, String> {
+    let read = environment(sent, cwd)?;
+    let sends = |key: &str| sent.is_some_and(|sent| sent.get(key).is_some());
+    match ["builtin_names", "named_stdlib_modules"]
+        .into_iter()
+        .find(|key| !sends(key))
+    {
+        Some(key) => Err(format!("a rule's `environment` with no `{key}`")),
+        None => Ok(read),
+    }
 }
 
 /// The environment the host read (ADR-026 clause 1), its paths read from `cwd`; `Err`: a request
@@ -48,16 +82,10 @@ pub fn environment(environment: Option<&Value>, cwd: &str) -> Result<Environment
             Some(names) => texts(Some(names), "builtin_names")?.into_iter().collect(),
             None => BTreeSet::new(),
         },
-        loaded_names: environment
-            .get("loaded_names")
-            .and_then(Value::as_object)
-            .into_iter()
-            .flatten()
-            .map(|(module, names)| {
-                let names = texts(Some(names), "loaded_names")?;
-                Ok((module.clone(), names.into_iter().collect()))
-            })
-            .collect::<Result<_, String>>()?,
+        named_stdlib_modules: match environment.get("named_stdlib_modules") {
+            Some(modules) => named_modules(modules)?,
+            None => BTreeMap::new(),
+        },
     })
 }
 

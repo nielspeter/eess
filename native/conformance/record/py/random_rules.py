@@ -363,7 +363,7 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     ran = rules.ran_as_named(python, base, runs, environment, facts)
     environment = {**environment, "sys_path": []}
     asked, receipts = [], []
-    resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"], tuple(runs["names"]), True)
+    resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"], tuple(runs["names"]))
     for subject, condition, names in (("calls", "notCall", runs["names"]), ("references", "notRead", runs["names"]), ("calls", "notCall", ["os.getenv"]),
                                       ("calls", "notCall", ["common.own", "sorted"]), ("references", "notRead", ["os.environ"])):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), ("should",), (condition, *names))
@@ -414,7 +414,7 @@ def main() -> int:
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(10**9)
     started = time.time()
     print(f"random rules: seed {seed}", flush=True)
-    environment = json.loads(rules.interpreter(args.python, rules.ENVIRONMENT))
+    environment = rules.environment_for(args.python, random_names.NAMES)
     oracle, driver = load("facts").ORACLE, load("wide").DRIVER
     failures, counted = [], collections.Counter()
     with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
@@ -487,8 +487,8 @@ def main() -> int:
     if counted["red"] * 4 < counted["rules"]:
         print("  fewer than one rule in four is red: the projects say too little")
         return 1
-    if counted["cycles"] * 20 < counted["rules"]:
-        print("  fewer than one project in twenty has a cycle: the projects say too little")
+    if counted["cycles"] * 50 < counted["rules"]:
+        print("  fewer than one rule in fifty is over a project with a cycle: the projects say too little")
         return 1
     # Far below what any run gives, so that only a run that asks next to nothing is red, never an unlucky seed.
     if counted["bound"] < args.projects or counted["raised"] < args.projects or counted["alike"] * 100 < counted["rules"]:
