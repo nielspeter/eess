@@ -750,7 +750,7 @@ engines' crates, their runners and recorded cases in this repository's `native/`
 decision of 2026-12-09). A row is `gated` only where this repository's CI runs the mechanism and a
 failure blocks: the native jobs of `.github/workflows/ci.yml` (`native-lint`, `native-test`,
 `gate-mutations`, `host-replays`, `coverage`) run on every pull request that changes `native/` or
-the binding, and block the merge once the ruleset requires them. What runs only on GitHub's other
+the binding, and block the merge through `native`, which the ruleset requires. What runs only on GitHub's other
 runners (the library built and checked on linux-arm64 and macOS, `.github/workflows/native-platforms.yml`)
 or only at a tag (`.github/workflows/publish.yml`) has not run yet, so its rows stay `pending` until
 its first run. The mutation runs stay a tool run before a release, not a CI job. Core and
