@@ -1846,7 +1846,8 @@ class Cycles:
         """The file a place is read by: the source beside an extension."""
         source = beside(pathlib.Path(place["file"]), self.project.environment["extension_suffixes"])
         real = str(source) if source else place["file"]
-        self.at.setdefault(real, str(self.project.root / place["paths"][0]) if place["paths"] else real)
+        at = self.project.root / place["paths"][0] if place["paths"] else pathlib.Path(real)
+        self.at.setdefault(real, str(beside(at, self.project.environment["extension_suffixes"]) or at))
         return real
 
     def file(self, path: str, kept) -> None:
