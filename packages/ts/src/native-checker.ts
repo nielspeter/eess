@@ -39,8 +39,8 @@ import {
   typescriptFor,
   TypescriptUnreadable,
   type LoadedTypescript,
-  tsMorphAnchorOf,
 } from './native-typescript.js'
+import { tsMorphAnchorOf } from './native-readers.js'
 import { flagsCross, optionsCross, programApart, readWith } from './native-numberings.js'
 import {
   EessViewError,
@@ -94,7 +94,7 @@ class CheckerProgram {
   readonly typescript: LoadedTypescript
   /**
    * Where the adopter's ts-morph is resolved from for this checker's numbers (bug 0734): the rule's
-   * tsconfig (a workspace's first); `readerAnchor`'s for a project built by hand.
+   * tsconfig (a workspace's first); `tsMorphAnchorOf`'s for a project built by hand.
    */
   readonly anchor: string
 

@@ -663,7 +663,7 @@ export default [classes(p).should().satisfy(reads).rule({ id: 'demo/passed' })]
       expect(apart.messages).not.toContain('passed=false')
       expect(apart.said).toMatch(
         new RegExp(
-          `holds the bit \\d+, which is [^;]* ${name}\\.${flag} by the constants the rule imports`,
+          `holds the bit \\d+, which is [^;]* ${name}\\.${flag} as ts-morph 0\\.0\\.0-eess-0734 does`,
         ),
       )
     }

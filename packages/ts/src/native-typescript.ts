@@ -13,8 +13,7 @@
  * depend on it); else by the project's `typescript`; else by eess-ts's own.
  */
 import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
-import { realpathSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import type { ts as tsm } from 'ts-morph'
 import { isRecord } from '@nielspeter/eess/internal'
 import { member } from './native-read.js'
@@ -163,58 +162,52 @@ export interface AdopterTsMorph {
 const tsMorphByFolder = new Map<string, AdopterTsMorph>()
 const tsMorphByAnchor = new Map<string, AdopterTsMorph | null>()
 
-function adopterTsMorphAt(anchor: string): AdopterTsMorph | undefined {
+/** The ts-morph whose package is in `folder` (its real path), one object per folder. */
+export function tsMorphIn(folder: string): AdopterTsMorph {
+  const kept = tsMorphByFolder.get(folder)
+  if (kept !== undefined) return kept
+  let loaded: LoadedTypescript | undefined
+  const made: AdopterTsMorph = {
+    dir: folder,
+    carried: carriedVersion(folder),
+    typescript: () => {
+      if (loaded === undefined) {
+        const common = commonOf(folder)
+        try {
+          loaded = load(join(common, 'dist', 'typescript.js'), common, 'ts-morph')
+        } catch (error) {
+          if (error instanceof TypescriptUnreadable) throw error
+          throw new TypescriptUnreadable(
+            `the TypeScript the ts-morph at ${folder} carries (${join(common, 'dist', 'typescript.js')}) cannot be loaded: ${error instanceof Error ? error.message : String(error)}. Fix: reinstall ts-morph`,
+          )
+        }
+      }
+      return loaded
+    },
+  }
+  tsMorphByFolder.set(folder, made)
+  return made
+}
+
+/** The ts-morph `anchor` resolves: the one it is a file of, where it is of one (`anchorIn`). */
+export function adopterTsMorphAt(anchor: string): AdopterTsMorph | undefined {
   const at = dirname(anchor)
   const kept = tsMorphByAnchor.get(at)
   if (kept !== undefined) return kept ?? undefined
-  let dir: string | undefined
-  try {
-    dir = dirname(createRequire(anchor).resolve('ts-morph/package.json'))
-  } catch (error) {
-    if (!notFound(error)) throw error
-  }
-  let found: AdopterTsMorph | undefined
-  if (dir !== undefined) {
-    const folder = dir
-    found = tsMorphByFolder.get(folder)
-    if (found === undefined) {
-      let loaded: LoadedTypescript | undefined
-      found = {
-        dir: folder,
-        carried: carriedVersion(folder),
-        typescript: () => {
-          if (loaded === undefined) {
-            const common = commonOf(folder)
-            try {
-              loaded = load(join(common, 'dist', 'typescript.js'), common, 'ts-morph')
-            } catch (error) {
-              if (error instanceof TypescriptUnreadable) throw error
-              throw new TypescriptUnreadable(
-                `the TypeScript the ts-morph at ${folder} carries (${join(common, 'dist', 'typescript.js')}) cannot be loaded: ${error instanceof Error ? error.message : String(error)}. Fix: reinstall ts-morph`,
-              )
-            }
-          }
-          return loaded
-        },
-      }
-      tsMorphByFolder.set(folder, found)
+  let found = tsMorphByFolder.get(at)
+  if (found === undefined) {
+    try {
+      found = tsMorphIn(dirname(createRequire(anchor).resolve('ts-morph/package.json')))
+    } catch (error) {
+      if (!notFound(error)) throw error
     }
   }
   tsMorphByAnchor.set(at, found ?? null)
   return found
 }
 
-/**
- * The adopter's own ts-morph module, loaded only for a caller who asks for a ts-morph project
- * (`project()`'s `_project`, or an element of a file the engine builds no view of, finding 4923), as
- * `anchor` resolves it; `undefined` where none does. eess-ts never loads it otherwise.
- */
-export function adopterTsMorph(anchor: string = WORKING_DIRECTORY): unknown {
-  const found = adopterTsMorphAt(anchor)
-  return found === undefined
-    ? undefined
-    : createRequire(join(found.dir, 'package.json'))('ts-morph')
-}
+/** The anchor that resolves `m` itself. */
+export const anchorIn = (m: AdopterTsMorph): string => join(m.dir, 'package.json')
 
 /**
  * Where eess-ts resolves the ts-morph that makes a ts-morph project of `tsconfig` (`_project`, finding
@@ -236,110 +229,21 @@ export function adopterFor(anchor: string): AdopterTsMorph | undefined {
   return adopterTsMorphAt(anchor) ?? adopterTsMorphAt(WORKING_DIRECTORY)
 }
 
-// ─── Whose constants the answers are compared with: the rule file's (bug 0736) ─────────────────────
-
-/**
- * Where the rule file the command line loads or runs now is kept: on `globalThis`, so every copy of
- * eess-ts in one realm reads it. A package manager that installs peers strictly makes two copies of
- * eess-ts for two ts-morph versions, and the copy whose command line runs is then not the copy the
- * rule file imports.
- */
-const RULE_FILE = Symbol.for('@nielspeter/eess-ts/rule-file')
-
-/** What {@link RULE_FILE} holds: one object for the realm, read once by each copy, so asking it is a member read. */
-interface Running {
-  file: string | undefined
-}
-const isRunning = (v: unknown): v is Running =>
-  isRecord(v) && (typeof v['file'] === 'string' || v['file'] === undefined)
-const running = ((): Running => {
-  const kept: unknown = Reflect.get(globalThis, RULE_FILE)
-  if (isRunning(kept)) return kept
-  const made: Running = { file: undefined }
-  Reflect.set(globalThis, RULE_FILE, made)
-  return made
-})()
-
-/** The rule file the command line loads or runs now; `undefined` for a rule run any other way. */
-export function ruleFileNow(): string | undefined {
-  return running.file
-}
-
-/**
- * Say the command line loads or runs `file` from now on, until the function this returns is called:
- * by its real path, which Node resolves what the file imports from.
- */
-export function enterRuleFile(file: string): () => void {
-  const outer = ruleFileNow()
-  let real = resolve(file)
+/** The name and version the manifest of the package in `dir` gives, as Node reads one to resolve a package. */
+export function manifestOf(dir: string): { name: unknown; version: unknown } {
+  const manifest = join(dir, 'package.json')
+  let read: unknown
   try {
-    real = realpathSync(real)
+    read = createRequire(manifest)(manifest)
   } catch (error) {
-    void error // deliberate: a file that is not there is refused by its import, which names it
+    void error // deliberate: a folder with no readable manifest is no package by name
   }
-  running.file = real
-  return () => {
-    running.file = outer
-  }
+  return { name: member(read, 'name'), version: member(read, 'version') }
 }
 
-/** `run`, which runs rules of `file`: {@link enterRuleFile} for as long as it runs. */
-export function inRuleFile<T>(file: string, run: () => T): T {
-  const leave = enterRuleFile(file)
-  try {
-    return run()
-  } finally {
-    leave()
-  }
-}
-
-/**
- * The anchor of the ts-morph whose constants a rule compares eess-ts's numbers with, as far as
- * eess-ts can see it: the rule file's, where the command line runs one; the working directory's for
- * a rule run any other way, and for a rule file that resolves no ts-morph. It numbers what names no
- * project (a matcher's kinds outside a rule), and is the first ts-morph to read a project the caller
- * built by hand with, which is checked before it is read.
- */
-export function readerAnchor(): string {
-  const file = ruleFileNow()
-  if (file !== read.file) read = { file, anchor: anchorOfReader(file) }
-  return read.anchor
-}
-const anchorOfReader = (file: string | undefined): string =>
-  file === undefined ? WORKING_DIRECTORY : tsMorphAnchorFor(file)
-let read: { file: string | undefined; anchor: string } = {
-  file: undefined,
-  anchor: WORKING_DIRECTORY,
-}
-
-/** The anchor (tsconfig) each ts-morph project eess-ts made was made from, by the ts-morph it resolves. */
-const tsMorphProjectAnchors = new WeakMap<object, string>()
-
-/** Record that eess-ts made `project` with the ts-morph `anchor` resolves ({@link adopterTsMorph}). */
-export function madeByTsMorphAt(project: object, anchor: string): void {
-  tsMorphProjectAnchors.set(project, anchor)
-}
-
-/**
- * The anchor of the ts-morph that made `v` (a ts-morph project, or a node or file of one): the
- * tsconfig eess-ts made its project from (`_project`, finding 4923), so its kinds and its program are
- * read with that ts-morph's TypeScript; {@link readerAnchor} for a project the caller built by hand,
- * whose ts-morph eess-ts cannot see: what is read with it is checked against the project's own
- * numbers first (bug 0736).
- */
-export function tsMorphAnchorOf(v: unknown): string {
-  const madeFrom = (o: unknown): string | undefined =>
-    typeof o === 'object' && o !== null ? tsMorphProjectAnchors.get(o) : undefined
-  const getProject = member(v, 'getProject')
-  return (
-    madeFrom(v) ??
-    madeFrom(typeof getProject === 'function' ? Reflect.apply(getProject, v, []) : undefined) ??
-    readerAnchor()
-  )
-}
-
-/** The folder of the `@ts-morph/common` the ts-morph in `dir` resolves; refused by name where it resolves none. */
-function commonOf(dir: string): string {
+/** The folder of the `@ts-morph/common` the ts-morph in `dir` resolves (`dir` where it is that package); refused by name where it resolves none. */
+export function commonOf(dir: string): string {
+  if (manifestOf(dir).name === '@ts-morph/common') return dir
   try {
     return dirname(
       createRequire(join(dir, 'package.json')).resolve('@ts-morph/common/package.json'),

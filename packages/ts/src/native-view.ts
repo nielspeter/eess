@@ -19,12 +19,11 @@ import type * as tsMorph from 'ts-morph'
 import {
   commentKind,
   kindsAt,
-  readerAnchor,
   scanningTypescript,
-  tsMorphAnchorOf,
   TypescriptUnreadable,
 } from './native-typescript.js'
 import { heldKindsApart, kindsApart } from './native-numberings.js'
+import { loadedMayChange, readerAnchor, readers, tsMorphAnchorOf } from './native-readers.js'
 import { KINDS, NODE, PROTOS } from './ts-morph-shape.js'
 import type { ts } from 'ts-morph'
 import type { Checker, SymbolView, TypeView } from './native-checker.js'
@@ -66,6 +65,7 @@ let answering: { readonly project: ProjectData } | undefined
 export function whileAnswering<T>(project: ProjectData, run: () => T): T {
   const outer = answering
   answering = { project }
+  loadedMayChange()
   try {
     return run()
   } finally {
@@ -341,13 +341,13 @@ const jsdocKindFirst = (t: KindTable): number => Number(t['FirstJSDocNode'])
 /**
  * The kind numbers of a file's views: those of the adopter's ts-morph of the call's project. A kind that
  * crosses between the views and the caller, answered or passed in to be compared, is refused by name
- * where the ts-morph the rule's file imports numbers it otherwise (bug 0736): compared on the first
- * kind that crosses, and again for another rule file.
+ * where a ts-morph the rule may compare it with numbers it otherwise (bug 0736): compared on the first
+ * kind that crosses, and again when those ts-morphs are others.
  */
 class FileKinds {
   readonly table: KindTable
   private apart: ReadonlyMap<number, string> | undefined
-  private reader: string | undefined
+  private comparedWith: ReturnType<typeof readers> | undefined
   constructor(
     private readonly anchor: string,
     private readonly path: string,
@@ -356,10 +356,10 @@ class FileKinds {
   }
   /** `kind`, as `method()` of a view of the file answers or takes it. */
   crossed(kind: number, method: string): number {
-    const reader = readerAnchor()
-    if (reader !== this.reader) {
+    const now = readers()
+    if (now !== this.comparedWith) {
       this.apart = apartFor(this.anchor)
-      this.reader = reader
+      this.comparedWith = now
     }
     return this.apart === undefined
       ? kind

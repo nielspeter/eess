@@ -1,37 +1,33 @@
 /**
  * Where two ts-morphs are in play, and they number a value that crosses the view otherwise, the value
- * is refused by name (bug 0736, ADR-025 clause 6). eess-ts writes every number in the numbering of the
- * ts-morph the rule's project resolves (bug 0734), and the rule compares it with the constants of the
- * ts-morph its own file imports: in a monorepo these can be two. eess-ts sees the second where its
- * command line runs the rule file; for a rule run any other way it compares the working directory's
- * (`readerAnchor`), and its refusals say so.
+ * is refused by name (bug 0736, ADR-025 clause 6): the one eess-ts writes its numbers in (the rule's
+ * project's, bug 0734), and each whose constants the rule may compare them with (`native-readers.ts`).
  *
  * What is compared is the value, not the version: the numberings themselves, bit by bit and kind by
- * kind, so a value both number alike crosses whatever the two ts-morphs are, and the two TypeScripts
- * are only loaded where their versions differ. A project the caller built by hand names no ts-morph at
- * all; what can be seen is how its own program is numbered, and that is checked before it is read.
+ * kind, so a value all of them number alike crosses whatever the ts-morphs are, and a second TypeScript
+ * is only read where the versions differ. A project the caller built by hand is read by the ts-morph
+ * that made it; where that one cannot be found, how its own program is numbered is checked first.
  */
-import { dirname, join } from 'node:path'
-import { createRequire } from 'node:module'
+import { dirname } from 'node:path'
 import {
   adopterFor,
+  adopterTsMorphAt,
+  anchorIn,
   carriedBy,
   enumOf,
   enumOptions,
   kindsAt,
+  manifestOf,
   namedCheck,
   numberedAlike,
   numberingOf,
-  readerAnchor,
-  ruleFileNow,
-  tsMorphAnchorOf,
   tsMorphKinds,
-  WORKING_DIRECTORY,
   type AdopterTsMorph,
   type Producer,
   type Refuse,
   type Ts,
 } from './native-typescript.js'
+import { readers, ruleFileNow, tsMorphAnchorOf } from './native-readers.js'
 import { callMethod, list, member } from './native-read.js'
 
 /** The two ts-morphs of a read: the one that numbers the answer (none: the project's `typescript` does), and the reader's. */
@@ -41,53 +37,61 @@ interface Pair {
 }
 
 /**
- * The two ts-morphs of a read of the project of `anchor`; `undefined` where there is nothing to
- * compare: one ts-morph, two of one TypeScript version (its premise is `numberingFor`'s), or a reader
- * that resolves none, and so imports none.
+ * The pairs a read of the project of `anchor` is compared for: the ts-morph that numbers its answers,
+ * with each reader that carries another TypeScript version (two of one version number alike, by
+ * `numberingFor`'s premise). None where every reader is that one, or there is no reader.
  */
-function pairAt(anchor: string): Pair | undefined {
+function pairsAt(anchor: string): Pair[] {
   const answers = adopterFor(anchor)
-  const reads = adopterFor(readerAnchor())
-  if (reads === undefined || reads === answers) return undefined
-  if (reads.carried !== undefined && reads.carried === answers?.carried) return undefined
-  return { answers, reads }
+  return readers()
+    .filter((r) => r !== answers && (r.carried === undefined || r.carried !== answers?.carried))
+    .map((reads) => ({ answers, reads }))
 }
 
-/** How a refusal names a ts-morph: its version, the TypeScript it carries and its folder. */
-function tsMorphNamed(m: AdopterTsMorph): string {
-  const manifest = join(m.dir, 'package.json')
-  const read: unknown = createRequire(manifest)(manifest)
-  const carried = m.carried ?? m.typescript().ts.versionMajorMinor
-  return `ts-morph ${String(member(read, 'version'))} (TypeScript ${carried}, ${m.dir})`
+/** How a refusal names a ts-morph: its package and version. */
+function versionOf(m: AdopterTsMorph): string {
+  const { name, version } = manifestOf(m.dir)
+  return `${String(name)} ${String(version)}`
 }
 
-/** A refusal of a value the two ts-morphs of `pair` number otherwise: `what` says how, `check` what compares it by name. */
+/** {@link versionOf}, with the TypeScript it carries and its folder. */
+const tsMorphNamed = (m: AdopterTsMorph): string =>
+  `${versionOf(m)} (TypeScript ${m.carried ?? m.typescript().ts.versionMajorMinor}, ${m.dir})`
+
+/**
+ * A refusal of a value the two ts-morphs of `pair` number otherwise: `what` says how, `check` what
+ * compares it by name. It says what is known: that the rule file resolves the second, or that this
+ * process has loaded it, not which of them the rule compares with.
+ */
 function refusal(pair: Pair, anchor: string, what: string, check: string): string {
   const file = ruleFileNow()
   const answers =
     pair.answers === undefined
       ? 'the `typescript` that project resolves, which resolves no ts-morph'
       : tsMorphNamed(pair.answers)
-  const reader =
-    file === undefined || readerAnchor() === WORKING_DIRECTORY
-      ? `the working directory, ${dirname(WORKING_DIRECTORY)},`
-      : file
-  const beside =
-    file === undefined
-      ? " eess-ts cannot see which ts-morph a rule run outside its command line imports, so it compares the working directory's: where the rule imports its project's own, run it from that project's folder."
-      : ' A rule file kept in the project imports its ts-morph.'
+  const [reader, apart] =
+    file !== undefined && adopterTsMorphAt(file) === pair.reads
+      ? [`${file} resolves ${tsMorphNamed(pair.reads)}`, 'keep the rule file in that project']
+      : [
+          `this process has loaded ${tsMorphNamed(pair.reads)}, and eess-ts cannot see which ts-morph's constants the rule compares with`,
+          'run the rules of each ts-morph in a process of its own',
+        ]
   return (
-    `${what}. eess-ts answers for ${anchor} in the numbering of ${answers}, and ${reader} resolves ${tsMorphNamed(pair.reads)}, ` +
-    'so comparing the two would be wrong. ' +
-    `Fix: install one ts-morph version for both, or compare by name with ${check}, which does not depend on numbering.${beside}`
+    `${what}. eess-ts answers for ${anchor} in the numbering of ${answers}; ${reader}. ` +
+    `Fix: install one ts-morph version for both, or compare by name with ${check}, which does not depend on numbering, or ${apart}.`
   )
 }
 
 /** What `here` and `there`, a value's names in the answer's numbering and in the reader's, say of it. */
-function twoNames(name: string, here: readonly string[], there: readonly string[]): string {
+function twoNames(
+  name: string,
+  here: readonly string[],
+  there: readonly string[],
+  pair: Pair,
+): string {
   const said = (names: readonly string[]): string =>
     names.length === 0 ? `no ${name}` : `${name}.${names.join('/')}`
-  return `is ${said(here)} as eess-ts numbers it and ${said(there)} by the constants the rule imports`
+  return `is ${said(here)} as eess-ts numbers it and ${said(there)} as ${versionOf(pair.reads)} does`
 }
 
 // ─── Kinds ───────────────────────────────────────────────────────────────────────────────────────
@@ -103,41 +107,36 @@ function kindNames(table: KindTable): Map<number, string[]> {
   return names
 }
 
-/** The kinds two tables give another name, each with how a refusal says it; kept per pair of ts-morphs. */
+/** The kinds two tables give another name, each with how a refusal says it. */
 type KindsApart = ReadonlyMap<number, string>
 const apartByPair = new Map<string, KindsApart>()
 
+/** The kinds the two ts-morphs of `pair` number otherwise, over the project of `anchor`; compared once. */
+function pairApart(pair: Pair, anchor: string): KindsApart {
+  const key = [dirname(anchor), pair.reads.dir, ruleFileNow()].join('\0')
+  const kept = apartByPair.get(key)
+  if (kept !== undefined) return kept
+  const ours = kindNames(kindsAt(anchor))
+  const theirs = kindNames(kindsAt(anchorIn(pair.reads)))
+  const apart = new Map<number, string>()
+  for (const kind of new Set([...ours.keys(), ...theirs.keys()])) {
+    const a = ours.get(kind) ?? []
+    const b = theirs.get(kind) ?? []
+    if (a.join() === b.join()) continue
+    const what = `the kind ${String(kind)} ${twoNames('SyntaxKind', a, b, pair)}`
+    apart.set(kind, refusal(pair, anchor, what, namedCheck('SyntaxKind')))
+  }
+  apartByPair.set(key, apart)
+  return apart
+}
+
 /**
- * The kinds that views of the project of `anchor` number otherwise than the reader's ts-morph, each
- * with its refusal; `undefined` where none can cross. Throws `TypescriptUnreadable` where a numbering
- * cannot be read.
+ * The kinds that views of the project of `anchor` number otherwise than a reader, each with its
+ * refusal; `undefined` where none can cross. Throws `TypescriptUnreadable` where a numbering cannot be
+ * read.
  */
 export function kindsApart(anchor: string): KindsApart | undefined {
-  const pair = pairAt(anchor)
-  if (pair === undefined) return undefined
-  const key = `${dirname(anchor)}\0${ruleFileNow() ?? ''}`
-  let apart = apartByPair.get(key)
-  if (apart === undefined) {
-    const ours = kindNames(kindsAt(anchor))
-    const theirs = kindNames(kindsAt(readerAnchor()))
-    const found = new Map<number, string>()
-    for (const kind of new Set([...ours.keys(), ...theirs.keys()])) {
-      const a = ours.get(kind) ?? []
-      const b = theirs.get(kind) ?? []
-      if (a.join() !== b.join())
-        found.set(
-          kind,
-          refusal(
-            pair,
-            anchor,
-            `the kind ${String(kind)} ${twoNames('SyntaxKind', a, b)}`,
-            namedCheck('SyntaxKind'),
-          ),
-        )
-    }
-    apart = found
-    apartByPair.set(key, apart)
-  }
+  const apart = new Map(pairsAt(anchor).flatMap((pair) => [...pairApart(pair, anchor)]))
   return apart.size === 0 ? undefined : apart
 }
 
@@ -150,7 +149,7 @@ function numberings(pair: Pair, p: Producer, refuse: Refuse): { ours: Ts; theirs
     return { ours, theirs: carriedBy(pair.reads, p.ts) }
   } catch (error) {
     return refuse(
-      `the TypeScript of ${pair.reads.dir}, which the rule's file resolves, cannot be read (${error instanceof Error ? error.message : String(error)}), so this value cannot be compared with its numbering.`,
+      `the TypeScript of ${pair.reads.dir}, which the rule may compare with, cannot be read (${error instanceof Error ? error.message : String(error)}), so this value cannot be compared with its numbering.`,
     )
   }
 }
@@ -161,26 +160,20 @@ function numberings(pair: Pair, p: Producer, refuse: Refuse): { ours: Ts; theirs
  * ({@link alike}). An enum the two number alike throughout is not looked into.
  */
 export function flagsCross(p: Producer, name: string, value: number, refuse: Refuse): number {
-  const pair = pairAt(p.anchor)
-  if (pair === undefined) return value
-  const { ours, theirs } = numberings(pair, p, refuse)
-  if (ours === theirs || numberedAlike(ours, theirs, name)) return value
-  const a = new Map(enumOf(ours, name))
-  const b = new Map(enumOf(theirs, name))
-  for (let i = 0; i < 32; i++) {
-    const bit = 1 << i
-    if ((value & bit) === 0) continue
-    const here = namesOf(a, bit)
-    const there = namesOf(b, bit)
-    if (alike(here, there, a, b, bit)) continue
-    refuse(
-      refusal(
-        pair,
-        p.anchor,
-        `the value holds the bit ${String(bit)}, which ${twoNames(name, here, there)}`,
-        namedCheck(name),
-      ),
-    )
+  for (const pair of pairsAt(p.anchor)) {
+    const { ours, theirs } = numberings(pair, p, refuse)
+    if (ours === theirs || numberedAlike(ours, theirs, name)) continue
+    const a = new Map(enumOf(ours, name))
+    const b = new Map(enumOf(theirs, name))
+    for (let i = 0; i < 32; i++) {
+      const bit = 1 << i
+      if ((value & bit) === 0) continue
+      const here = namesOf(a, bit)
+      const there = namesOf(b, bit)
+      if (alike(here, there, a, b, bit)) continue
+      const what = `the value holds the bit ${String(bit)}, which ${twoNames(name, here, there, pair)}`
+      refuse(refusal(pair, p.anchor, what, namedCheck(name)))
+    }
   }
   return value
 }
@@ -212,24 +205,20 @@ function alike(
  * reader's ts-morph numbers otherwise is refused when it is read, and only then.
  */
 export function optionsCross<T extends object>(p: Producer, options: T, refuse: Refuse): T {
-  const pair = pairAt(p.anchor)
-  if (pair === undefined) return options
-  const { ours, theirs } = numberings(pair, p, refuse)
-  if (ours === theirs) return options
-  const there = enumOptions(theirs)
-  for (const [option, a] of enumOptions(ours)) {
-    const value: unknown = Object.getOwnPropertyDescriptor(options, option)?.value
-    if (typeof value !== 'number') continue
-    const b = there.get(option) ?? new Map<string, number>()
-    const here = namesOf(a, value)
-    if (alike(here, namesOf(b, value), a, b, value)) continue
-    const why = refusal(
-      pair,
-      p.anchor,
-      `the option ${option} (${here.join('/') || String(value)}) is ${String(value)} as eess-ts numbers it and not by the constants the rule imports`,
-      'the name in the tsconfig',
-    )
-    Object.defineProperty(options, option, { enumerable: true, get: () => refuse(why) })
+  for (const pair of pairsAt(p.anchor)) {
+    const { ours, theirs } = numberings(pair, p, refuse)
+    if (ours === theirs) continue
+    const there = enumOptions(theirs)
+    for (const [option, a] of enumOptions(ours)) {
+      const value: unknown = Object.getOwnPropertyDescriptor(options, option)?.value
+      if (typeof value !== 'number') continue
+      const b = there.get(option) ?? new Map<string, number>()
+      const here = namesOf(a, value)
+      if (alike(here, namesOf(b, value), a, b, value)) continue
+      const what = `the option ${option} (${here.join('/') || String(value)}) is ${String(value)} as eess-ts numbers it and not as ${versionOf(pair.reads)} does`
+      const why = refusal(pair, p.anchor, what, 'the name in the tsconfig')
+      Object.defineProperty(options, option, { enumerable: true, get: () => refuse(why) })
+    }
   }
   return options
 }
@@ -261,7 +250,7 @@ function madeOtherwise(
   if (typeof theirs !== 'number' || theirs === ours) return undefined
   return (
     `the project was made by a TypeScript that numbers ${name} ${String(theirs)}, and eess-ts reads it with ${by}, which numbers it ${String(ours)}, so every number read from it would mean something else. ` +
-    'Fix: make the project with that ts-morph, or run the rule where the ts-morph that made it is resolved: with `eess-ts check`, from a rule file in the folder that installs it; with `.check()`, from that folder as the working directory.'
+    'Fix: make the project with that ts-morph. eess-ts does not find the one that made it among the modules this thread has loaded.'
   )
 }
 

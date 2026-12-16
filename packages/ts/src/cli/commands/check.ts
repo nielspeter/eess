@@ -7,7 +7,7 @@ import { nativeRuleFiles } from '@nielspeter/eess/internal'
 import { resetEdgeCoverage } from '@nielspeter/eess/internal'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
 import { loadRuleFiles } from '../load-rules.js'
-import { inRuleFile } from '../../native-typescript.js'
+import { inRuleFile } from '../../native-readers.js'
 import { handedRuleFiles } from '../handed-rule-files.js'
 
 interface CheckArgs {

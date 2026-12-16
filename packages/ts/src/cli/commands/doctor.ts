@@ -2,7 +2,7 @@ import type { DiagnosableRule } from '../../core/diagnose.js'
 import { diagnose } from '../../core/diagnose.js'
 import { isArchRuleError } from '@nielspeter/eess'
 import { loadRuleFiles } from '../load-rules.js'
-import { inRuleFile } from '../../native-typescript.js'
+import { inRuleFile } from '../../native-readers.js'
 import { nativeCommandEnded } from '@nielspeter/eess/internal'
 import { orphanExclusions } from '../../core/orphan-exclusions.js'
 

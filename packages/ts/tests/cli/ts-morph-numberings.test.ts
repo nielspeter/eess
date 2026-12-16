@@ -1,141 +1,41 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import { spawnSync } from 'node:child_process'
-import { createRequire } from 'node:module'
+import { describe, it, expect, vi } from 'vitest'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
-import { inRuleFile, ruleFileNow } from '../../src/native-typescript.js'
+import { inRuleFile, ruleFileNow } from '../../src/native-readers.js'
+import {
+  BIN,
+  BY_HAND,
+  CALLS,
+  CHECK,
+  EXPORT,
+  FOUND,
+  IMPORTS,
+  MATCHER,
+  PKG,
+  PROJECT,
+  TYPE,
+  called,
+  checked,
+  expectRefused,
+  flag,
+  monorepo,
+  ran,
+  says,
+  tsMorph,
+  typeOf,
+} from '../support/two-ts-morphs.js'
 
 /**
  * Bug 0736: a rule compares what eess-ts answers with the constants of the ts-morph its file imports,
  * and eess-ts answers in the numbering of the ts-morph the rule's project resolves. Where the two
  * number a value that crosses otherwise, the comparison was wrong in silence; it is refused by name.
+ * Which ts-morph a rule outside the command line compares with is `ts-morph-loaded.test.ts`'s.
  *
  * Every ts-morph here is a real one, installed as a devDependency under an alias: 24 (TypeScript 5.6),
  * 27 (5.9) and 28 (6.0). Of the enums the view writes, 24 and 27 differ in `SyntaxKind` (207 of 394
  * kinds), 27 and 28 in `TypeFlags` (64 of 71). Each case drives the BUILT command line, or a script
  * that calls `.check()`, over a monorepo: a root, and `packages/x`, whose `tsconfig.json` is checked.
  */
-
-const PKG = path.resolve(import.meta.dirname, '../..')
-const BIN = path.join(PKG, 'dist', 'cli', 'bin.js')
-const require = createRequire(path.join(PKG, 'package.json'))
-
-/** The folder of a real ts-morph, by its major version. */
-const tsMorph = (major: 24 | 27 | 28): string =>
-  path.dirname(require.resolve(`ts-morph-${String(major)}/package.json`))
-
-const tmpDirs: string[] = []
-afterEach(() => {
-  for (const d of tmpDirs.splice(0)) fs.rmSync(d, { recursive: true, force: true })
-})
-
-const SOURCE = `export class A {
-  u: string | number = 1
-  s = ''
-  any: any
-}
-// a comment
-export const o = { k: String(1) }
-const text = String(1)
-export function f(a = text) {
-  return a
-}
-`
-
-interface Layout {
-  /** The ts-morph installed at the root, the working directory. */
-  readonly root?: 24 | 27 | 28
-  /** The ts-morph installed in `packages/x`. */
-  readonly pkg?: 24 | 27 | 28
-  /** Files to write, by their path under the root. */
-  readonly files: Record<string, string>
-  readonly compilerOptions?: Record<string, unknown>
-}
-
-/** A monorepo laid out as `l` says, its eess-ts this package's build. */
-function monorepo(l: Layout): string {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'eess-numberings-')))
-  tmpDirs.push(dir)
-  const write = (file: string, text: string): void => {
-    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
-    fs.writeFileSync(path.join(dir, file), text)
-  }
-  const link = (target: string, at: string): void => {
-    fs.mkdirSync(path.dirname(path.join(dir, at)), { recursive: true })
-    fs.symlinkSync(target, path.join(dir, at))
-  }
-  write('package.json', JSON.stringify({ name: 'demo', type: 'module' }))
-  write('packages/x/package.json', JSON.stringify({ name: 'demo-x', type: 'module' }))
-  write(
-    'packages/x/tsconfig.json',
-    JSON.stringify({
-      compilerOptions: { module: 'nodenext', strict: true, target: 'es2022', ...l.compilerOptions },
-      include: ['src'],
-    }),
-  )
-  write('packages/x/src/a.ts', SOURCE)
-  link(PKG, 'node_modules/@nielspeter/eess-ts')
-  if (l.root !== undefined) link(tsMorph(l.root), 'node_modules/ts-morph')
-  if (l.pkg !== undefined) link(tsMorph(l.pkg), 'packages/x/node_modules/ts-morph')
-  for (const [file, text] of Object.entries(l.files)) write(file, text)
-  return dir
-}
-
-interface Ran {
-  readonly status: number | null
-  readonly said: string
-}
-function ran(dir: string, args: readonly string[]): Ran {
-  const r = spawnSync(process.execPath, args, {
-    cwd: dir,
-    encoding: 'utf8',
-    env: { ...process.env, NO_COLOR: '1' },
-  })
-  return { status: r.status, said: r.stdout + r.stderr }
-}
-/** `eess-ts check <rules>`, run at the root. */
-const checked = (dir: string, rules: string): Ran => ran(dir, [BIN, 'check', rules])
-/** `node <script>`, run at the root: a programmatic `.check()`, whose rule file eess-ts cannot see. */
-const called = (dir: string, script: string): Ran => ran(dir, [script])
-
-const IMPORTS = `import * as eess from '@nielspeter/eess-ts'
-import { SyntaxKind, SymbolFlags, TypeFlags, ScriptTarget, Project } from 'ts-morph'
-import path from 'node:path'
-const { project, classes, functions, modules, call, defineCondition, createViolation, isString, moduleNotContain } = eess
-`
-const PROJECT = `const p = project('packages/x/tsconfig.json')\n`
-/** A project built by hand, with the ts-morph the file imports. */
-const BY_HAND = `const tsConfigPath = path.resolve('packages/x/tsconfig.json')
-const made = new Project({ tsConfigFilePath: tsConfigPath })
-const p = { tsConfigPath, _project: made, getSourceFiles: () => made.getSourceFiles() }
-`
-/** A rule over the class `A` (`c`), which says what `read` gives. */
-const says = (read: string): string => `const rule = classes(p).should().satisfy(
-  defineCondition('says', (cs, ctx) => cs.map((c) => createViolation(c, 'said ' + String(${read}), ctx))),
-).rule({ id: 'demo/says' })
-`
-const EXPORT = 'export default [rule]\n'
-const CHECK = 'rule.check()\n'
-
-/** The type of a property of `A`. */
-const typeOf = (name: string): string =>
-  `c.getProperties().find((x) => x.getName() === '${name}').getType()`
-/** The flags of a property's type against the imported `TypeFlags`. */
-const flag = (name: string, type: string): string =>
-  `(${typeOf(name)}.getFlags() & TypeFlags.${type}) !== 0`
-
-/** What a refusal says: the value by name, both ts-morphs by version and folder, and the remedy. */
-function expectRefused(r: Ran, value: string, majors: readonly (24 | 27 | 28)[]): void {
-  expect(r.status).not.toBe(0)
-  expect(r.said).not.toMatch(/said (true|false)/)
-  expect(r.said).toContain(value)
-  for (const major of majors) {
-    expect(r.said).toContain(`ts-morph ${String(major)}.`)
-    expect(r.said).toContain(tsMorph(major))
-  }
-  expect(r.said).toMatch(/Fix: install one ts-morph version for both, or compare by name/)
-}
 
 describe('a rule file whose ts-morph numbers a value otherwise than its project (bug 0736)', () => {
   it('a type flag read by a rule file at the root is refused by name', () => {
@@ -157,7 +57,9 @@ describe('a rule file whose ts-morph numbers a value otherwise than its project 
     })
     const r = called(dir, 'check.mjs')
     expectRefused(r, 'TypeFlags.Union', [27, 28])
-    expect(r.said).toMatch(/cannot see which ts-morph a rule run outside its command line imports/)
+    // What is known is that 27 is loaded, not that the rule compares with it.
+    expect(r.said).toMatch(/this process has loaded ts-morph 27\.0\.2/)
+    expect(r.said).not.toContain(dir + ' resolves')
   })
 
   it('a kind read, searched or passed by a rule file at the root is refused by name', () => {
@@ -234,17 +136,6 @@ describe('a rule file whose ts-morph numbers a value otherwise than its project 
   })
 })
 
-/** A matcher the adopter wrote, by the kind of a property assignment as its ts-morph numbers it. */
-const MATCHER = `const matcher = {
-  description: 'a property assignment',
-  syntaxKinds: [SyntaxKind.PropertyAssignment],
-  matches: (n) => n.getKind() === SyntaxKind.PropertyAssignment,
-}
-const rule = modules(p).should().satisfy(moduleNotContain(matcher)).rule({ id: 'demo/matcher' })
-`
-/** How many nodes of the file have a kind eess-ts's own matcher names. */
-const CALLS = `c.getSourceFile().getDescendants().filter((n) => call('x').syntaxKinds.includes(n.getKind())).length`
-
 describe('the rule file as the command line names it (bug 0736)', () => {
   it('is known to another copy of eess-ts, which the rule file imports', () => {
     // A package manager that keeps peers apart installs eess-ts once for each ts-morph: the command
@@ -316,6 +207,25 @@ describe('the rule file as the command line names it (bug 0736)', () => {
       expect(ruleFileNow()).toBe(outer)
     })
     expect(ruleFileNow()).toBeUndefined()
+  })
+
+  it('is kept apart from an object of another version, which is left as it is', async () => {
+    const key = Symbol.for('@nielspeter/eess-ts/readers')
+    const ours: unknown = Reflect.get(globalThis, key)
+    const theirs = { version: 2, file: { path: '/a.rules.ts' } }
+    Reflect.set(globalThis, key, theirs)
+    vi.resetModules()
+    try {
+      const readers = await import('../../src/native-readers.js')
+      expect(Reflect.get(globalThis, key)).toBe(theirs)
+      expect(theirs).toEqual({ version: 2, file: { path: '/a.rules.ts' } })
+      expect(readers.ruleFileNow()).toBeUndefined()
+      const file = path.join(PKG, 'package.json')
+      expect(readers.inRuleFile(file, () => readers.ruleFileNow())).toBe(file)
+    } finally {
+      Reflect.set(globalThis, key, ours)
+      vi.resetModules()
+    }
   })
 
   it('is known to baseline and doctor, which run its functions too', () => {
@@ -391,57 +301,57 @@ describe("a matcher's kinds and the view's kinds are of one table (bug 0736)", (
     expect(checked(dir, 'packages/x/in.rules.ts').said).toContain('said 2')
     expect(checked(dir, 'packages/x/out.rules.ts').said).toContain('said 2')
   })
-})
 
-/** `f`'s parameter is a `string` only TypeScript's checker can say: its default is another constant's type. */
-const TYPE = `const rule = functions(p).should().notAcceptParameterOfType(isString()).rule({ id: 'demo/type' })\n`
-const FOUND = /f parameter "a" has type "string"/
-
-describe('a project the caller built by hand (bug 0736)', () => {
-  it('is read by the ts-morph of the rule file, whatever ts-morph the working directory has', () => {
+  it('the kinds a matcher of eess-ts names are refused against the constants of another ts-morph', () => {
+    const read = `call('String').syntaxKinds.includes(SyntaxKind.CallExpression)`
     const dir = monorepo({
-      root: 27,
-      pkg: 28,
-      files: { 'packages/x/x.rules.ts': IMPORTS + BY_HAND + TYPE + EXPORT },
-    })
-    expect(checked(dir, 'packages/x/x.rules.ts').said).toMatch(FOUND)
-  })
-
-  it('is refused by name where the ts-morph that made it is not the one eess-ts would read it by', () => {
-    // A script's ts-morph, which eess-ts cannot see; and a rule file whose project another file made.
-    const helper = BY_HAND.replaceAll('const p =', 'export const p =')
-    const dir = monorepo({
-      root: 27,
+      root: 24,
       pkg: 28,
       files: {
-        'packages/x/check.mjs': IMPORTS + BY_HAND + TYPE + CHECK,
-        'packages/x/made.mjs': IMPORTS + helper,
-        'root.rules.ts': IMPORTS + `import { p } from './packages/x/made.mjs'\n` + TYPE + EXPORT,
+        'root.rules.ts': IMPORTS + PROJECT + says(read) + EXPORT,
+        'check.mjs': IMPORTS + PROJECT + says(read) + CHECK,
       },
     })
-    for (const r of [called(dir, 'packages/x/check.mjs'), checked(dir, 'root.rules.ts')]) {
-      expect(r.status).not.toBe(0)
-      expect(r.said).not.toMatch(/0 failing/)
-      expect(r.said).toMatch(
-        /was made by a TypeScript that numbers TypeFlags\.String 32, and eess-ts reads it with ts-morph 27\.0\.2 \(TypeScript 5\.9, [^)]*\), which numbers it 4/,
-      )
-      expect(r.said).toContain(tsMorph(27))
-      expect(r.said).toMatch(/Fix: make the project with that ts-morph/)
+    expectRefused(checked(dir, 'root.rules.ts'), 'SyntaxKind.CallExpression', [24, 28])
+    expectRefused(called(dir, 'check.mjs'), 'SyntaxKind.CallExpression', [24, 28])
+  })
+})
+
+/**
+ * Takes the ts-morph that made the project out of the module cache, as a test runner that resets its
+ * modules does: eess-ts then cannot find it, and would read the project by the working directory's.
+ */
+const FORGET = `const { cache } = createRequire(import.meta.url)
+for (const file of Object.keys(cache)) if (file.includes('ts-morph')) delete cache[file]
+`
+const REQUIRE = `import { createRequire } from 'node:module'\n`
+
+describe('a project the caller built by hand (bug 0736)', () => {
+  /** Both layouts whose two ts-morphs differ: in their type flags, and in their kinds. */
+  const LAYOUTS = [
+    { root: 27, pkg: 28 },
+    { root: 27, pkg: 24 },
+  ] as const
+
+  it('is read by the ts-morph that made it, whoever runs the rule and whatever file made it', () => {
+    const helper = BY_HAND.replaceAll('const p =', 'export const p =')
+    for (const layout of LAYOUTS) {
+      const dir = monorepo({
+        ...layout,
+        files: {
+          'packages/x/x.rules.ts': IMPORTS + BY_HAND + TYPE + EXPORT,
+          'packages/x/check.mjs': IMPORTS + BY_HAND + TYPE + CHECK,
+          'packages/x/made.mjs': IMPORTS + helper,
+          'root.rules.ts': IMPORTS + `import { p } from './packages/x/made.mjs'\n` + TYPE + EXPORT,
+        },
+      })
+      expect(checked(dir, 'packages/x/x.rules.ts').said).toMatch(FOUND)
+      expect(called(dir, 'packages/x/check.mjs').said).toMatch(FOUND)
+      expect(checked(dir, 'root.rules.ts').said).toMatch(FOUND)
     }
   })
 
-  it('is refused by name where only the kinds of the two differ', () => {
-    const dir = monorepo({
-      root: 27,
-      pkg: 24,
-      files: { 'packages/x/check.mjs': IMPORTS + BY_HAND + TYPE + CHECK },
-    })
-    const r = called(dir, 'packages/x/check.mjs')
-    expect(r.status).not.toBe(0)
-    expect(r.said).toMatch(/numbers SyntaxKind\.SourceFile 307, and eess-ts reads it with/)
-  })
-
-  it('the kinds a matcher names in its rule are refused where its nodes are numbered otherwise', () => {
+  it('the kinds a matcher names in its rule are those its nodes answer', () => {
     const dir = monorepo({
       root: 28,
       pkg: 24,
@@ -450,11 +360,37 @@ describe('a project the caller built by hand (bug 0736)', () => {
         'packages/x/own.mjs': IMPORTS + BY_HAND + MATCHER + CHECK,
       },
     })
-    for (const script of ['packages/x/eess.mjs', 'packages/x/own.mjs']) {
-      const r = called(dir, script)
-      expect(r.status).not.toBe(0)
-      expect(r.said).not.toContain('said 0')
-      expect(r.said).toMatch(/numbers SyntaxKind\.SourceFile 307, and eess-ts reads it with/)
+    expect(called(dir, 'packages/x/eess.mjs').said).toContain('said 2')
+    expect(called(dir, 'packages/x/own.mjs').said).toContain('contains a property assignment')
+  })
+
+  it('is refused by name where the ts-morph that made it cannot be found, and another numbers otherwise', () => {
+    const numbers = ['TypeFlags.String 32', 'SyntaxKind.SourceFile 307']
+    for (const [i, layout] of LAYOUTS.entries()) {
+      const before = REQUIRE + IMPORTS + BY_HAND + FORGET
+      const dir = monorepo({
+        ...layout,
+        files: {
+          'packages/x/typed.mjs': before + TYPE + CHECK,
+          'packages/x/eess.mjs': before + says(CALLS) + CHECK,
+          'packages/x/own.mjs': before + MATCHER + CHECK,
+        },
+      })
+      const refused = (script: string, number: string): void => {
+        const r = called(dir, script)
+        expect(r.status).not.toBe(0)
+        expect(r.said).not.toContain('said 0')
+        expect(r.said).toContain(`was made by a TypeScript that numbers ${number}, and eess-ts`)
+        expect(r.said).toContain(`reads it with ts-morph ${String(layout.root)}.`)
+        expect(r.said).toContain(tsMorph(layout.root))
+        expect(r.said).toMatch(/Fix: make the project with that ts-morph/)
+      }
+      refused('packages/x/typed.mjs', numbers[i] ?? '')
+      // A matcher's kinds are numbered by a table, which 27 and 28 share.
+      if (i === 1) {
+        refused('packages/x/eess.mjs', numbers[i] ?? '')
+        refused('packages/x/own.mjs', numbers[i] ?? '')
+      }
     }
   })
 })
@@ -524,7 +460,8 @@ describe('what is not refused (bug 0736)', () => {
   })
 
   it("the caller's own nodes, of a project built by hand with another ts-morph", () => {
-    // They are that ts-morph's own, numbered as the rule's file imports them; eess-ts finds them by name.
+    // They are that ts-morph's own, numbered as the rule's file imports them; eess-ts finds them by
+    // that ts-morph's numbers, and by their kinds' names where it is taken out of the module cache.
     const jsx = `const made2 = new Project({ useInMemoryFileSystem: true })
 const file = made2.createSourceFile('/b.tsx', 'export const b = <a><i /></a>')
 console.log('jsx ' + eess.collectJsxElements(file).length)
@@ -533,11 +470,16 @@ console.log('jsx ' + eess.collectJsxElements(file).length)
     const dir = monorepo({
       root: 28,
       pkg: 24,
-      files: { 'packages/x/check.mjs': IMPORTS + BY_HAND + jsx + says(read) + CHECK },
+      files: {
+        'packages/x/check.mjs': IMPORTS + BY_HAND + jsx + says(read) + CHECK,
+        'packages/x/forgotten.mjs': REQUIRE + IMPORTS + BY_HAND + FORGET + jsx + says(read) + CHECK,
+      },
     })
-    const r = called(dir, 'packages/x/check.mjs')
-    expect(r.said).toContain('jsx 2')
-    expect(r.said).toContain('said true')
+    for (const script of ['packages/x/check.mjs', 'packages/x/forgotten.mjs']) {
+      const r = called(dir, script)
+      expect(r.said).toContain('jsx 2')
+      expect(r.said).toContain('said true')
+    }
   })
 
   it('two installs of one ts-morph version, the TypeScript of the second never read', () => {

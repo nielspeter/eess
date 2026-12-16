@@ -1,7 +1,7 @@
 import { ArchConfigError } from '@nielspeter/eess'
 import path from 'node:path'
 import { importRuleModule } from './import-rule-module.js'
-import { enterRuleFile } from '../native-typescript.js'
+import { enterRuleFile } from '../native-readers.js'
 import { isNullaryCallable } from '@nielspeter/eess/internal'
 import type { RuleBuilderLike } from '@nielspeter/eess'
 
