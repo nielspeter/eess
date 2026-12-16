@@ -262,15 +262,16 @@ describe('the rule file as the command line names it (bug 0736)', () => {
   })
 
   it('is the file that runs, where one run checks several', () => {
-    const says27 = IMPORTS + PROJECT + says(flag('u', 'Union')) + EXPORT
+    // Both read the one view eess-ts holds of the file: right for the first, refused for the second.
+    const reads = IMPORTS + PROJECT + says('c.getKind() === SyntaxKind.ClassDeclaration') + EXPORT
     const dir = monorepo({
-      root: 27,
+      root: 24,
       pkg: 28,
-      files: { 'root.rules.ts': says27, 'packages/x/x.rules.ts': says27 },
+      files: { 'root.rules.ts': reads, 'packages/x/x.rules.ts': reads },
     })
     const r = ran(dir, [BIN, 'check', 'packages/x/x.rules.ts', 'root.rules.ts'])
     expect(r.said.match(/said true/g)).toHaveLength(1)
-    expect(r.said).toContain('TypeFlags.Union')
+    expect(r.said).toContain('SyntaxKind.ClassDeclaration as eess-ts numbers it')
     expect(r.said).not.toContain('said false')
   })
 
@@ -535,7 +536,13 @@ console.log('jsx ' + eess.collectJsxElements(file).length)
   })
 
   it('two installs of one ts-morph version, the TypeScript of the second never read', () => {
-    const dir = monorepo({ pkg: 28, files: rules(NUMBERED) })
+    const dir = monorepo({
+      pkg: 28,
+      files: {
+        ...rules(NUMBERED),
+        'flag.rules.ts': IMPORTS + PROJECT + says(flag('u', 'Union')) + EXPORT,
+      },
+    })
     // The root's: ts-morph 28 as its manifest says, whose TypeScript is not there to be read.
     const at = path.join(dir, 'node_modules/ts-morph')
     const common = path.join(dir, 'node_modules/@ts-morph/common')
@@ -558,11 +565,13 @@ console.log('jsx ' + eess.collectJsxElements(file).length)
       )
     manifest('6.0.2')
     expect(checked(dir, 'root.rules.ts').said).toContain('said true')
-    // Of another version, what cannot be read is refused, not passed over.
+    // Of another version, what cannot be read is refused, a kind and a flag alike, not passed over.
     manifest('6.1.0')
-    const refused = checked(dir, 'root.rules.ts')
-    expect(refused.said).not.toMatch(/said (true|false)/)
-    expect(refused.said).toMatch(/cannot be loaded/)
+    for (const file of ['root.rules.ts', 'flag.rules.ts']) {
+      const refused = checked(dir, file)
+      expect(refused.said).not.toMatch(/said (true|false)/)
+      expect(refused.said).toMatch(/cannot be loaded/)
+    }
   })
 
   it('a named check, and a rule that reads no numbered value', () => {

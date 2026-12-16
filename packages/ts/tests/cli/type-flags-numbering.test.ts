@@ -639,6 +639,36 @@ describe("a value the rule file's ts-morph numbers otherwise is refused (bug 073
     }
   })
 
+  it('a flag the rule passes in', () => {
+    const reading = (read: string): string =>
+      RULES.slice(0, RULES.indexOf('const reads')) +
+      `const reads = defineCondition('passes a flag', (cs, ctx) =>
+  cs.map((c) => createViolation(c, 'passed=' + String(${read}), ctx)),
+)
+export default [classes(p).should().satisfy(reads).rule({ id: 'demo/passed' })]
+`
+    for (const [name, read, flag] of [
+      ['SymbolFlags', 'c.getSymbol()?.hasFlags(SymbolFlags.Class)', 'Class'],
+      [
+        'TypeFormatFlags',
+        'c.getType().getText(undefined, TypeFormatFlags.UseFullyQualifiedType).length > 0',
+        'UseFullyQualifiedType',
+      ],
+    ] as const) {
+      const source = 'export class A {}\n'
+      const alike = checked(atRoot({}, source, reading(read)), 'root.rules.ts')
+      expect(alike.messages).toEqual(['passed=true'])
+      const apart = checked(atRoot({ [name]: own(name) }, source, reading(read)), 'root.rules.ts')
+      expect(apart.status).not.toBe(0)
+      expect(apart.messages).not.toContain('passed=false')
+      expect(apart.said).toMatch(
+        new RegExp(
+          `holds the bit \\d+, which is [^;]* ${name}\\.${flag} by the constants the rule imports`,
+        ),
+      )
+    }
+  })
+
   it("a comment's kind", () => {
     const rules = `import { project, classes, defineCondition, createViolation } from '@nielspeter/eess-ts'
 const p = project(PROJECT)

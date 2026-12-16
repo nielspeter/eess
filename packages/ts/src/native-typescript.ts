@@ -246,10 +246,23 @@ export function adopterFor(anchor: string): AdopterTsMorph | undefined {
  */
 const RULE_FILE = Symbol.for('@nielspeter/eess-ts/rule-file')
 
+/** What {@link RULE_FILE} holds: one object for the realm, read once by each copy, so asking it is a member read. */
+interface Running {
+  file: string | undefined
+}
+const isRunning = (v: unknown): v is Running =>
+  isRecord(v) && (typeof v['file'] === 'string' || v['file'] === undefined)
+const running = ((): Running => {
+  const kept: unknown = Reflect.get(globalThis, RULE_FILE)
+  if (isRunning(kept)) return kept
+  const made: Running = { file: undefined }
+  Reflect.set(globalThis, RULE_FILE, made)
+  return made
+})()
+
 /** The rule file the command line loads or runs now; `undefined` for a rule run any other way. */
 export function ruleFileNow(): string | undefined {
-  const file: unknown = Reflect.get(globalThis, RULE_FILE)
-  return typeof file === 'string' ? file : undefined
+  return running.file
 }
 
 /**
@@ -264,9 +277,9 @@ export function enterRuleFile(file: string): () => void {
   } catch (error) {
     void error // deliberate: a file that is not there is refused by its import, which names it
   }
-  Reflect.set(globalThis, RULE_FILE, real)
+  running.file = real
   return () => {
-    Reflect.set(globalThis, RULE_FILE, outer)
+    running.file = outer
   }
 }
 
@@ -315,16 +328,14 @@ export function madeByTsMorphAt(project: object, anchor: string): void {
  * numbers first (bug 0736).
  */
 export function tsMorphAnchorOf(v: unknown): string {
-  if (typeof v === 'object' && v !== null) {
-    const own = tsMorphProjectAnchors.get(v)
-    if (own !== undefined) return own
-    const getProject = member(v, 'getProject')
-    const project: unknown =
-      typeof getProject === 'function' ? Reflect.apply(getProject, v, []) : undefined
-    if (typeof project === 'object' && project !== null)
-      return tsMorphProjectAnchors.get(project) ?? readerAnchor()
-  }
-  return readerAnchor()
+  const madeFrom = (o: unknown): string | undefined =>
+    typeof o === 'object' && o !== null ? tsMorphProjectAnchors.get(o) : undefined
+  const getProject = member(v, 'getProject')
+  return (
+    madeFrom(v) ??
+    madeFrom(typeof getProject === 'function' ? Reflect.apply(getProject, v, []) : undefined) ??
+    readerAnchor()
+  )
 }
 
 /** The folder of the `@ts-morph/common` the ts-morph in `dir` resolves; refused by name where it resolves none. */

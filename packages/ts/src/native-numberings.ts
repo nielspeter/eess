@@ -26,6 +26,7 @@ import {
   ruleFileNow,
   tsMorphAnchorOf,
   tsMorphKinds,
+  WORKING_DIRECTORY,
   type AdopterTsMorph,
   type Producer,
   type Refuse,
@@ -67,7 +68,10 @@ function refusal(pair: Pair, anchor: string, what: string, check: string): strin
     pair.answers === undefined
       ? 'the `typescript` that project resolves, which resolves no ts-morph'
       : tsMorphNamed(pair.answers)
-  const reader = file ?? `the working directory, ${dirname(readerAnchor())},`
+  const reader =
+    file === undefined || readerAnchor() === WORKING_DIRECTORY
+      ? `the working directory, ${dirname(WORKING_DIRECTORY)},`
+      : file
   const beside =
     file === undefined
       ? " eess-ts cannot see which ts-morph a rule run outside its command line imports, so it compares the working directory's: where the rule imports its project's own, run it from that project's folder."
