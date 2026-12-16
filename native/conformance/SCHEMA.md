@@ -1255,7 +1255,7 @@ taken away again by a `del`, may be the builtin too. A name that a rule asks for
 `app.legacy`, is `app.legacy.old`, and one that may be either of two is a cause at each. A dotted name of a module that is found is the module's, not the builtin's of its name (`format.run`). A call or a read that is never evaluated counts, as it is
 written to be one. Of several names a name may have, one that an import of this file gives is certain, whatever else binds it
 (spike 0693); else two are a cause where one of them is asked for, and so are a name a `*` import binds beside another, a name of a module
-nobody finds, or that is not read, whose end is asked for, one taken from past the top-level package, and a name that more than 256 are
+nobody finds, that is not read, or that a module's `__getattr__` serves, listed in its `__all__` or not, whose end is asked for, one taken from past the top-level package, and a name that more than 256 are
 followed from. Assignments that come back to one another are followed for 512 steps, and what a loop takes of a name by way of itself (`node = node.next`) for four
 parts. Past any of these it is a cause only where the rule asks for a name that could be what was left out: one that ends in a part taken on the way or, past four parts, whose last five are all taken by the loop. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
 a module that is not the project's takes from elsewhere.
