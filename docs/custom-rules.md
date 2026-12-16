@@ -53,10 +53,23 @@ compare it with the enums you import from `ts-morph`, not from `typescript`, whi
 themselves come from your project's own TypeScript. A value your ts-morph's TypeScript has no name
 for is refused by name rather than guessed. Prefer the named checks, `type.isUnion()`,
 `type.isString()`, `Node.isClassDeclaration()` and the rest: they never depend on numbering at all.
-In a monorepo whose packages install different ts-morph versions, keep a package's rule file in that
-package, so it imports the ts-morph its project installed: a rule file at the root that checks such a
-package is answered in the package's numbering, and nothing refuses it yet
-([bug 0736](../work/bugs/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)).
+In a monorepo whose packages install different ts-morph versions, the simplest is one version for all.
+Otherwise keep a package's rule file in that package, so it imports the ts-morph its project installed.
+A rule file at the root that checks such a package compares the package's numbers with the root's
+constants, and the two versions do not number everything alike: ts-morph 27 and 28 give most type flags
+(`TypeFlags`) other numbers. A value they number otherwise is refused by name, saying which two
+ts-morphs, which enum and what to do; a value they number alike (every node kind, in 27 and 28), a named
+check and a rule that reads no number work as before.
+
+`eess-ts check` knows the rule file, and compares the ts-morph it imports. A rule you run yourself, with
+`.check()` in a script or a test, does not tell eess-ts where it was written, so the working directory's
+ts-morph is compared: run a package's own checks from that package's folder. Two things are not seen: a
+constant a rule file takes from another module, whose ts-morph is a third one, and the nodes of
+`project()._project`, which are that ts-morph's own and answer its own numbers.
+
+A project you build yourself (`new Project(…)` from `ts-morph`) is read with the ts-morph of the rule
+file, or of the working directory for a rule you run yourself. If another ts-morph made it, and numbers
+it otherwise, every type read of it is refused, saying where to run the rule.
 
 ### Parameterized Predicates
 
