@@ -4142,6 +4142,57 @@
    }
   },
   {
+   "name": "a name that a module which is no package lacks",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "single"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "single/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`plain.py` holds no module, so no `core` of a folder is meant",
+    "leftOut": []
+   }
+  },
+  {
    "name": "a module under a root that is not given",
    "plan": {
     "chain": [

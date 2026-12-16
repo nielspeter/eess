@@ -408,6 +408,7 @@ def main() -> int:
     parser.add_argument("--rules", type=int, default=6)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--only-names", action="store_true", help="while iterating: the projects that run alone")
+    parser.add_argument("--number", type=int, action="append", default=[], help="while iterating: this project of the seed alone (repeatable)")
     parser.add_argument("--keep", type=pathlib.Path, default=None, help="make the projects here and leave them")
     args = parser.parse_args()
     seed = args.seed if args.seed is not None else random.SystemRandom().randrange(10**9)
@@ -418,7 +419,7 @@ def main() -> int:
     failures, counted = [], collections.Counter()
     with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
         base = (args.keep or pathlib.Path(tmp)).resolve()
-        projects = [] if args.only_names else [Made(base / str(n), f"{seed}-{n}", args.rules) for n in range(args.projects)]
+        projects = [] if args.only_names else [Made(base / str(n), f"{seed}-{n}", args.rules) for n in args.number or range(args.projects)]
 
         def evaluate(made: Made):
             try:
@@ -431,7 +432,7 @@ def main() -> int:
         asked = [laws(made, environment) for made in projects]
         flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"], *rule["cycles"])]
         answers = iter(wide_resolve.native(flat))
-        for number, (made, want, of) in enumerate(zip(projects, theirs, asked)):
+        for number, made, want, of in zip(args.number or range(args.projects), projects, theirs, asked):
             at = f"project {number} (roots {made.roots}, path {made.sys_path}, ignore {made.ignore})"
             if isinstance(want, SystemExit):
                 failures.append(f"{at}: {want}")
@@ -463,6 +464,9 @@ def main() -> int:
                 evaluator = wide_rules.view(receipt["findings"])
                 if engine != evaluator or whole["examined"] != receipt["examined"]:
                     failures.append(f"{name}:\n    the engine's alone: {list((engine - evaluator))[:3]}\n    the evaluator's alone: {list((evaluator - engine))[:3]}")
+        if args.number:
+            print("\n".join(failures) or f"0 of {counted['rules']} rules differ")
+            return 1 if failures else 0
         names, ran = names_compared(base, seed, args.projects, args.python, environment, oracle, driver)
     print(f"{'✗' if names else '✓'} random names — {ran['rules']} rules of calls and reads over {args.projects} projects that run; "
           f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them · {len(names)} differ")

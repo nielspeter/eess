@@ -559,6 +559,7 @@ ROWS = [
     ("cycles: only the module's own imports leave it open", CYCLES, "                if !met[*to] && self.cluster[*to] == self.cluster[node] {", "                if false && !met[*to] && self.cluster[*to] == self.cluster[node] {"),
     ("cycles: a link on a cycle of its own leaves nothing open", CYCLES, "            if causes.is_empty() {", "            if false {"),
     ("cycles: a certain cycle is said to be open too", CYCLES, "        if !decided && !open.is_empty() {", "        if false {"),
+    ("cycles: a module that is no package may hold a module", MODULES, "(Thing::Unplaced { .. }, _) if plain => Depends::No,", "(Thing::Unplaced { .. }, _) if false => Depends::No,"),
     ("cycles: a folder that cannot be read holds nothing", CYCLES, "(places, !modules.project.unreadable.is_empty())", "(places, false)"),
     ("cycles: a module importing itself is on a cycle", CYCLES, "        let back = |to: &&usize| **to != node && far[**to] != UNSEEN;", "        let back = |to: &&usize| far[**to] != UNSEEN;"),
     ("cycles: the longest way is named", CYCLES, ".min_by_key(|to| (far[*to], &self.nodes[*to].path))", ".max_by_key(|to| (far[*to] != UNSEEN, far[*to]))"),

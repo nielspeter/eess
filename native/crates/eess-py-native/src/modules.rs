@@ -1183,9 +1183,13 @@ impl Named {
 
     /// What the import depends on: the module it is written from first, then what else it names.
     pub(crate) fn depends_on(&self) -> Vec<Dependency<'_>> {
+        // A module that is no package holds no module: the name it lacks is nobody's.
+        let plain =
+            matches!(&self.module, Thing::Module(module) if !module.package && !module.namespace);
         let others = self.others.iter().map(|other| {
             let depends = match (&other.thing, other.takes) {
                 (Thing::Module(_), Takes::Bound) => Depends::No,
+                (Thing::Unplaced { .. }, _) if plain => Depends::No,
                 (Thing::Module(module), Takes::Submodule | Takes::Served)
                     if !module.may_be_another() =>
                 {

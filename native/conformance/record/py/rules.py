@@ -627,8 +627,8 @@ SAID = {}
 class Reading:
     """What importlib finds each import and each name asked of it as, under one order of the roots."""
 
-    def __init__(self, found: dict, finds: dict):
-        self.finds = finds
+    def __init__(self, found: dict, finds: dict, ask):
+        self.finds, self.ask = finds, ask
         self.rows = {file: {(row["line"], row["level"], row["import"], row["name"]): row for row in rows}
                      for file, rows in found.items()}
 
@@ -645,7 +645,8 @@ class Reading:
     def find(self, name: str) -> dict:
         """What a module is found as; one no import statement can name (a keyword in it) is no module."""
         if name not in self.finds and not any(keyword.iskeyword(part) or not part.isidentifier() for part in name.split(".")):
-            raise SystemExit(f"{name}: importlib was not asked of it")
+            # One that only a file of no root brings up: asked now.
+            self.finds |= self.ask({name})
         return self.finds.get(name, {"module": name, "found": "not-found"})
 
 
@@ -2922,7 +2923,7 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
                 names |= {f"{star}.{child}" for child in child_names(folders, environment["extension_suffixes"])}
             if names - set(finds):
                 finds = probed(names, python, order, path, str(fixture))
-        return Reading(found, finds)
+        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)))
 
     # Each order asks Python on its own, and four roots come in 24.
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
@@ -2997,7 +2998,9 @@ def run(own, package, statement, module, name, asname):
     bound = [inside[asname or name]] if name != "*" else [
         v for k, v in inside.items() if not k.startswith("__") and getattr(v, "__name__", None) not in there]
     modules = {m.__name__: file_of(m) for m in bound if type(m) is types.ModuleType}
-    return {"bound": modules, "took": took + ([file for m, file in modules.items() if m.startswith(module + ".")] if name == "*" else [])}
+    # And what it takes that another import loaded before it, which may be what it depends on as well.
+    held = [file_of(v) for v in inside.values() if name == "*" and type(v) is types.ModuleType and v.__name__.startswith(module + ".")]
+    return {"bound": modules, "took": took + ([file for m, file in modules.items() if m.startswith(module + ".")] if name == "*" else []), "held": held}
 
 
 print("\n" + repr([run(*job) for job in asked["jobs"]]))
@@ -3094,10 +3097,11 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             # What a cycle goes by: the file each import took, and no other that is said to be certain.
             cycles = Cycles(project)
             ways, any_, _ = cycles.one(named, row["name"] == "*", file, as_written(row))
-            real = {cycles.code(place) for path in ran["took"] if path for place in [project.place(path, False)] if place["owner"] == "project"}
+            taken = lambda paths: {cycles.code(place) for path in paths if path for place in [project.place(path, False)] if place["owner"] == "project"}  # noqa: E731
+            real, held = taken(ran["took"]), taken(ran.get("held", []))
             sure, may = set.intersection(*ways), set().union(*ways)
             moved = any(thing.get("replaced") or thing.get("spans") for thing in things)
-            if not moved and (not any_ and not real <= may or not sure <= real):
+            if not moved and (not any_ and not real <= may or not sure <= real | held):
                 wrong.append(f"{at}: Python takes {sorted(real)}, and it is read to depend on {sorted(sure)} for certain, and one way or another on {sorted(may)}")
             if named["alone"] and not under and not open_:
                 wrong.append(f"{at}: Python binds no submodule, and it is read as one alone: {things}")

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "dad90f3aab89559a18633dec853e693ba784ad3e65f9f42a80c8c092f65ab753",
-  "fixture": "5a7097999b8814c1d2cd5eff2cae207696f65c04e43c474a32aaca78773a11b0"
+  "rules.json": "0272dab35e7a7f0ee99be45b895e75349e64da82910976d5b763e48c1b60753d",
+  "fixture": "4c7913fdce6df76c0c635e674543e10f37ee7db5e7adcaab9498a92b60dc3c9a"
  },
  "rules": [
   "two modules",
@@ -77,6 +77,7 @@
   "a module an installed package has not",
   "a computed import that nothing leads to",
   "a folder that a build gives another name",
+  "a name that a module which is no package lacks",
   "a module under a root that is not given",
   "a module in a folder the walk leaves out",
   "a folder whose modules take each other by relative imports",
@@ -2363,6 +2364,15 @@
       }
      ],
      "red": true,
+     "leftOut": []
+    },
+    "a name that a module which is no package lacks": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module under a root that is not given": {
@@ -5012,6 +5022,15 @@
       }
      ],
      "red": true,
+     "leftOut": []
+    },
+    "a name that a module which is no package lacks": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module under a root that is not given": {
@@ -7671,6 +7690,15 @@
       }
      ],
      "red": true,
+     "leftOut": []
+    },
+    "a name that a module which is no package lacks": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module under a root that is not given": {
@@ -10334,6 +10362,15 @@
       }
      ],
      "red": true,
+     "leftOut": []
+    },
+    "a name that a module which is no package lacks": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a module under a root that is not given": {
