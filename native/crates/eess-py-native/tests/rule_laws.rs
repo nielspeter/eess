@@ -808,7 +808,13 @@ fn forbids(step: &str, names: &[String]) -> Condition {
 /// Each project recorded for what its calls and its reads name, over all its modules, with each name its rules ask for.
 fn projects_with_names() -> Vec<(Context, Vec<String>)> {
     let every = whole(recorded_with(&["notCall", "notRead"])).into_iter();
+    // Once for each project and its roots: what another environment of one says changes no law, and takes as long again.
+    let mut met = BTreeSet::new();
     every
+        .filter(|(context, _)| {
+            let key = json!([context.set, context.project["root"], context.roots]);
+            met.insert(key.to_string())
+        })
         .map(|(context, conditions)| {
             let names = conditions.iter().flat_map(Condition::targets);
             let names: BTreeSet<String> = names
