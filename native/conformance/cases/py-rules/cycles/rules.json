@@ -5729,7 +5729,7 @@
           "name": "project",
           "args": [
            {
-            "root": "listed"
+            "root": "borrowed"
            }
           ]
          }
@@ -5744,7 +5744,7 @@
      {
       "name": "resideIn",
       "args": [
-       "src/app/uses.py"
+       "lib/a.py"
       ]
      },
      {
@@ -5758,12 +5758,12 @@
     ]
    },
    "roots": [
-    "listed/src"
+    "borrowed"
    ],
    "verdict": {
     "red": false,
     "kind": "none",
-    "note": "what `asyncio` lacks is none of the project's",
+    "note": "what `asyncio` lacks is none of the project's, whatever a build calls the folder",
     "leftOut": []
    }
   },
@@ -5830,6 +5830,145 @@
       "says": [
        "`compat.importlib.import_module(\"app.db\")` is in an import cycle",
        "`handed/src/app/u.py:5` → `handed/src/app/db.py:1` → `handed/src/app/u.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import by another name that the project hands on",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "renames"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/w.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "renames/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "renamed, and assigned, in the module that hands it on and here; where it is only given another name nothing is imported",
+    "because": [
+     {
+      "file": "renames/src/app/w.py",
+      "line": 3,
+      "says": [
+       "`loader(\"app.db\")` is in an import cycle",
+       "`renames/src/app/w.py:3` → `renames/src/app/db.py:1` → `renames/src/app/w.py`"
+      ]
+     },
+     {
+      "file": "renames/src/app/w.py",
+      "line": 4,
+      "says": [
+       "`runner(\"app.db\")` is in an import cycle",
+       "`renames/src/app/w.py:4` → `renames/src/app/db.py:1` → `renames/src/app/w.py`"
+      ]
+     },
+     {
+      "file": "renames/src/app/w.py",
+      "line": 6,
+      "says": [
+       "`again(\"app.db\")` is in an import cycle",
+       "`renames/src/app/w.py:6` → `renames/src/app/db.py:1` → `renames/src/app/w.py`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import by a name that a file left out hands on",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "renames",
+            "ignore": [
+             "src/app/hidden.py"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/x.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "renames/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the file is followed, though no rule selects it",
+    "because": [
+     {
+      "file": "renames/src/app/x.py",
+      "line": 3,
+      "says": [
+       "`secret(\"app.db\")` is in an import cycle",
+       "`renames/src/app/x.py:3` → `renames/src/app/db.py:2` → `renames/src/app/x.py`"
       ]
      }
     ]

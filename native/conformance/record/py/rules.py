@@ -1432,8 +1432,10 @@ class Project:
     def by_name(self, file: str, facts: dict, own):
         """Each read of what imports a module by name when it runs, asked as `notCall` asks it; with the import it makes, as a
         row of the facts, where it is called with one module's name and nothing else."""
-        for read in facts["references"]:
-            if not self.may_import(read, facts, file, own):
+        # One that a name of the module is given is followed wherever that name is read.
+        given_on = {alias["reference"] for alias in facts["aliases"]}
+        for at, read in enumerate(facts["references"]):
+            if at in given_on or not self.may_import(read, facts, file, own):
                 continue
             as_import, _ = self.asks(read, facts, file, own, sorted(IMPORTS_BY_NAME), False)
             if as_import is False and self.asks(read, facts, file, own, ["pkgutil.resolve_name"], False)[0] is False:
@@ -1672,7 +1674,7 @@ class Project:
         with what assignments give it."""
         first, *rest = read["parts"]
         aliases, long, cut = [], False, None
-        for at in read.get("aliases", []):
+        for at in read.get("aliases", []) if not names_nothing(facts, read.get("aliases", [])) else []:
             # Each read is followed to once for what is taken of it: names that are given each other come back in more ways
             # than can be walked. And what a name is given of itself is followed for four parts: `node = node.next`.
             taken, more = (*rest, *after), back + (len(rest) if at in way else 0)
@@ -2261,6 +2263,22 @@ def join(held: dict, other: dict) -> None:
     held["gone"] += other["gone"]
     held["open"] = held["open"] or other["open"]
     held["long"], held["cut"] = held["long"] or other["long"], held["cut"] or other["cut"]
+
+
+def names_nothing(facts: dict, aliases: list) -> bool:
+    """Whether no read of some, nor any they are given, names anything: each is of a function's own name, which only others give
+    anything (`func = func.__func__`, of a parameter)."""
+    met, todo = set(), list(aliases)
+    while todo:
+        at = todo.pop()
+        if at in met:
+            continue
+        met.add(at)
+        read = facts["references"][at]
+        if read["bound"] != "local" or read["lookup"] not in ("fast", "cell", "free", "class_or_free") or read["qualified"] or read["declined"] or read.get("opaque"):
+            return False
+        todo += read.get("aliases", [])
+    return True
 
 
 def binds_elsewhere(top: dict, name: str) -> bool:

@@ -1018,7 +1018,8 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   `=` or an annotated assignment binds at module level or in a class's scope (a class inside a
   function too); a target in parentheses (`(x): int = 1`) has no annotation, as CPython keeps none;
 - `calls`: `line`, `col`, `callee`, `parts` (the callee's names when it is a dotted name), `text` (its
-  argument, where it is given one text by its place and nothing else), and its resolution, in source order;
+  argument, where it is given one text by its place and nothing else), `decorator: true` for one that Python makes of a decorator
+  that is a name alone, and its resolution, in source order;
 - `references`: `line`, `col`, `name`, `parts`, and its resolution, each name or dotted name loaded,
   taken whole, and each augmented assignment's target (`os.environ |= …` reads `os.environ`), in
   source order; a call's or a reference's resolution (task 19, spike 0693) is the `scope` it is in
@@ -1036,7 +1037,7 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   call's answer, an item, a `for`'s, a `with`'s). `aliases` beside `references` lists the same of the module's own
   names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
   `{ "name", "import" }`: in its own code, not a class's, or under `global`;
-- `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as a dotted name's
+- `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `raises`, `calls`, each `except` clause in source order;
 - `all`: `line`, `op`, `names`, each change of `__all__`; `lazy_modules`, the same of `__lazy_modules__`, whose
   names may be a set's too;
@@ -1216,7 +1217,7 @@ puts under another in `sys.modules` (`from os import path`) is named as that mod
 `__init__` imports, and may name any other where `__all__` is not read or the `__init__` runs a module of the
 project.
 
-A call of `importlib.import_module`, `importlib.__import__` or `__import__` (by whatever name, `__builtins__`'s among them) that is
+A call of `importlib.import_module`, `importlib.__import__` or `__import__` (by whatever name, as `notCall` reads it below: an assignment's, or one a module of the project hands on) that is
 given one text, and nothing else, where that is a module's name, imports it as `import` does, for each of the three
 conditions; any other read of one of them, and any of `pkgutil.resolve_name`, imports what is not known.
 
@@ -1224,7 +1225,9 @@ conditions; any other read of one of them, and any of `pkgutil.resolve_name`, im
 selected or not, each the file it is by whatever path it is reached. An import leads to what it **depends on**, which is the one
 reading of it that the other two conditions take too: the module it names; for `from m import x`, the module `m.x`
 alone where `m` binds no other `x`, or only a `__getattr__` of `m` could give one; `m` alone where `m` binds `x` whenever it runs (a
-statement of its own body, that nothing undoes); and one of the two, not known which, where it may. `notImport` asks
+statement of its own body, that nothing undoes); and one of the two, not known which, where it may. And each **package over it** that has
+an `__init__`, which Python runs before it goes on: `from app.db.base import Base` runs `app/db/__init__.py`, but not `app/__init__.py` where the
+importing module is in `app`, for that is running already. `notImport` and `onlyImport` do not ask what only runs. `notImport` asks
 `m` beside `m.x` all the same, and `onlyImport` where `m` binds `x` or is not read. An import that leads back to its module whichever way it is
 read is a finding, with the shortest way; a module's import of itself is none. One that leads back only by a link that is not known is
 a cause, at that link, said once for a rule and by the module that holds it, selected or not: the first such links met from
@@ -1237,23 +1240,32 @@ nothing of it, as one that is. A computed import, a file with no facts, and what
 any file. A compiled module with no source beside it is taken to import none of the project's.
 `ignoring: "deferred-imports"` leaves out the imports made only later than their module is loaded: in a function or a lambda (a
 class's body in one too), `lazy` as it is written, and, on 3.15, one whose module a literal `__lazy_modules__` above it lists, by the
-module's whole name, where Python makes none at once (`eager`). One under `TYPE_CHECKING` is counted, with the option and without.
+module's whole name, where Python makes none at once (`eager`). One under `if TYPE_CHECKING:` never runs, so it is no link, with the option or
+without, as eess-ts leaves a type-only import out of a cycle; `else:` and `if not TYPE_CHECKING:` count, and `notImport` and `onlyImport` count all three.
+Python says so beside: the recorder imports each module of each fixture alone, and where that raises for a module only
+partly run, a cycle must go through that module; and `record/py/wide_loads.py` compares what real packages import as they load, statement by statement.
 
 `notCall` asks what each call names and `notRead` what each read names, by a dotted name, `builtins.open` and `open` one
 name. A call names one of them where it is that name, and a read where it is that name or what is in it: `os.environ.get` reads
 `os.environ`. What a name names is followed through imports, through assignments of another name, and through each module of the project
 that takes it from elsewhere, a `*` import's too, each module by every name its file has. A name that no such assignment gives
-(`opaque`) is read as it is written, and a call that no dotted name makes is of nothing a rule can ask for. A call or a read that is never evaluated counts, as it is
+(`opaque`) is read as it is written, and a call that no dotted name makes is of nothing a rule can ask for; but a decorator that is a name
+alone (`@lru_cache`) is one, for Python calls it. A builtin's name that the module binds only where a condition holds, under an `if`, in a `try`, or
+taken away again by a `del`, may be the builtin too. A name that a rule asks for is followed as well, through the project's own modules: `app.old`, which `app` takes from
+`app.legacy`, is `app.legacy.old`. A call or a read that is never evaluated counts, as it is
 written to be one. Of several names a name may have, one that an import of this file gives is certain, whatever else binds it
 (spike 0693); else two are a cause where one of them is asked for, and so are a name a `*` import binds beside another, a name of a module
 nobody finds, or that is not read, whose end is asked for, one taken from past the top-level package, and a name that more than 256 are
-followed from. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
+followed from, or 4,096 assignments. What a loop takes of a name by way of itself (`node = node.next`) is followed for four parts, and is a cause past that
+where a rule asks for a name that long. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
 a module that is not the project's takes from elsewhere.
 
 A name that `notCall`, `notRead` or `haveDecorator` asks for and that names nothing is dead, a finding: no module has the
-name's first part past its module, as its source or, for what the interpreter has loaded as it starts, `dir()`
-(`loaded_names`) says. `.expectMissing(name)` declares it, and expires. Where no source says (a `__getattr__`, a module that gives itself names
-by code, a compiled one), nothing is said; `notCall` of a module is dead, for nothing calls one.
+name's first part past its module, as its source says or, for one of the standard library's, the interpreter (`named_stdlib_modules` of the
+environment: each such module with its names, `null` for one that cannot be imported here, whose names are dead too, and a cause where the
+host sends nothing of it). `.expectMissing(name)` declares it, and expires; and a name it declares is none of what a package that is not there gives. Where no source
+says (a `__getattr__`, a module that gives itself names by code, a compiled one of somebody else's), nothing is said, which task 42 discloses; `notCall` of a
+module is dead, for nothing calls one. `record/py/wide_names.py` asks every name of every module of the standard library, and one of each that it has not.
 
 The set `calls` is **run by Python** beside (`runs` in its `rules.json`): `sys.monitoring` says of every call what is called, and the bytecode of
 each read what is read, by identity with what is asked for, at its line and column. Each is found by the evaluator and none

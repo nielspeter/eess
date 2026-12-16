@@ -738,7 +738,8 @@ impl Reading<'_, '_, '_> {
         };
         let mut aliases = || {
             let mut to = Vec::new();
-            for at in &read.resolved.aliases {
+            let some = !self.names_nothing(&read.resolved.aliases);
+            for at in read.resolved.aliases.iter().filter(|_| some) {
                 if let Some(read) = self.facts.references.get(*at) {
                     to.push(followed.to(*at, rest, |followed| {
                         self.held(read.into(), order, OfItsOwn::ByItsModule, followed)
@@ -802,6 +803,28 @@ impl Reading<'_, '_, '_> {
             }
         }
         held
+    }
+
+    /// Whether none of the reads `aliases`, nor any that they are given, names anything: a parameter that a loop takes apart
+    /// (`func = func.__func__`), which comes back to itself in more ways than are worth walking.
+    fn names_nothing(&self, aliases: &[usize]) -> bool {
+        let (mut met, mut queue) = (BTreeSet::new(), aliases.to_vec());
+        while let Some(at) = queue.pop() {
+            let Some(read) = self.facts.references.get(at).filter(|_| met.insert(at)) else {
+                continue;
+            };
+            let resolved = &read.resolved;
+            let nothing = resolved.bound == Some("local")
+                && self.is_a_functions(read.into())
+                && resolved.qualified.is_none()
+                && resolved.declined.is_none()
+                && !resolved.opaque;
+            if !nothing {
+                return false;
+            }
+            queue.extend(&resolved.aliases);
+        }
+        true
     }
 
     /// Whether a name is a function's own, and none of the module's, whatever the module calls by it.

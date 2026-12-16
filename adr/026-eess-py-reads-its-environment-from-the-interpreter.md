@@ -11,6 +11,11 @@
   [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) is done, as
   [ADR-020](./020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md) and
   [ADR-027](./027-every-host-language-writes-every-dialect.md) were accepted; that merge rewrites this line and the clause's mark.
+- **Amendment proposed (2026-12-16), not yet accepted:** clause 1 carries two things more, from
+  [plan 0686](../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 22, 38 and 39 and
+  their reviews: the builtins' names, and the standard library's modules that a rule names. The same tasks read
+  an `import_module` of one literal name as the import it is, where clause 3 declines every such call. The owner
+  accepts or rejects it at the merge of eess-py into `main`, with clause 6's; that merge rewrites this line and the marks.
 - **Extends:** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
   (clause 6, what a host may answer, and clause 10's target, what a host may hold) to eess-py.
 - **Applies:** [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) and
@@ -94,6 +99,19 @@ name, and a decline is never a pass.**
    that run code. These are the interpreter's answers, as a type is TypeScript's checker's for
    eess-ts ([ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) clause
    6). The engine never starts an interpreter and never guesses one.
+   (Proposed amendment, not yet accepted.) With a rule it also sends **what the names that the rule asks for may be**:
+   - `builtin_names`: the interpreter's `dir(builtins)`;
+   - `named_stdlib_modules`: for each name a rule asks for of what a module defines (`notCall`, `notRead`,
+     `haveDecorator`), each module of the standard library it lies in, with `dir()` of that module as this
+     interpreter imports it under `-I`, and the part asked for where the module serves it. A module that cannot
+     be imported here (another platform's) is sent as `null`, and its names name nothing on this platform.
+     Never a module of anybody else's: importing one runs its code.
+
+   Most of the standard library's names are in no source that says so (a compiled module, an enumeration's
+   flags), so without this a misspelt name (`datetime.now`) is a rule that passes for ever. Both are therefore
+   required of a rule's request, each refused by name where it is left out or has another shape, and a module
+   that a name needs and the host did not send is a cause, never silence.
+
 2. **The roots come from the host, each with its reason.** The builder derives the source roots
    from the project's own configuration and the runners' documented rules: the project folder; a
    `src` layout its build backend names (setuptools, hatch); pytest's `pythonpath` and its prepend
@@ -174,7 +192,7 @@ row waits for its task, so every row is `pending`.
 
 | Clause                                                                                                                                                         | Tier | Mechanism                                                                                                                                                                                                                                                                                                                                                                               | Status  |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| **1** — the request carries the interpreter's environment, read with `python -I`; the engine starts none                                                       | 2    | the Python package's tests compare what the builder sends with the running interpreter's own values, on Python 3.12 and 3.15 in CI; a check over the engine crate's sources that it spawns no process                                                                                                                                                                                   | pending |
+| **1** — the request carries the interpreter's environment, read with `python -I`; the engine starts none                                                       | 2    | the Python package's tests compare what the builder sends with the running interpreter's own values, on Python 3.12 and 3.15 in CI (with the proposed amendment, every name of every standard-library module is asked of the engine on each Python of the wide run, `native/conformance/record/py/wide_names.py`); a check over the engine crate's sources that it spawns no process    | pending |
 | **2** — the roots come from the builder, each with its reason; the engine reads no configuration file                                                          | 2    | recorded roots cases: for fixture projects, the roots the builder derives equal the paths pytest itself puts on `sys.path` at collection; a check over the engine crate's sources that it opens no configuration file by name                                                                                                                                                           | pending |
 | **3** — resolution is importlib's; what the data cannot answer is declined by name                                                                             | 2    | the resolution cases recorded from importlib's non-executing finders and from `find_spec`, replayed by the engine's runner; fixtures for a meta-path finder, a `.pth` import line, a dynamic import and `__main__`                                                                                                                                                                      | pending |
 | **4** — a standard-library module no folder holds is known by name, and never decides a submodule question                                                     | 2    | resolution cases for `os.path`, `collections.abc` and a Windows-only module, and for `from collections import abc` beside `from os import path`                                                                                                                                                                                                                                         | pending |

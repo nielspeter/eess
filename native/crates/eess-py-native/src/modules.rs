@@ -215,6 +215,8 @@ pub(crate) struct Modules<'p> {
     always: RefCell<BTreeMap<(PathBuf, String), bool>>,
     /// What [`Modules::imports_by_name`] answered.
     by_name: OnceCell<(names::Asked, names::Asked)>,
+    /// What [`Modules::called_by`] answered.
+    called_by: OnceCell<(BTreeSet<String>, bool)>,
     /// Whether each first name of an import is a module of the project's.
     ours: RefCell<BTreeMap<String, bool>>,
 }
@@ -271,6 +273,7 @@ impl<'p> Modules<'p> {
             settled: RefCell::new(BTreeMap::new()),
             always: RefCell::new(BTreeMap::new()),
             by_name: OnceCell::new(),
+            called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
         }
     }
@@ -569,10 +572,9 @@ impl<'p> Modules<'p> {
             .collect()
     }
 
-    /// The Python files of the project's folder that the walk did not keep, by its `ignore` or in a folder it leaves
-    /// out but for a venv, and that would have the name `name` under some folder that is no package.
-    pub(crate) fn unread_bearing(&self, name: &str) -> Vec<Rc<Place>> {
-        let unread = self.unread.get_or_init(|| {
+    /// The Python files of the project's folder the walk did not keep, but for a venv's, each by its path from the root.
+    fn files_not_kept(&self) -> &[String] {
+        self.unread.get_or_init(|| {
             let left_out = self.project.left_out.iter().filter(|left| left.folder);
             let folders = left_out.map(|left| self.root.join(&left.path));
             let under = folders.flat_map(|folder| project::python_files_under(&folder, &self.root));
@@ -580,7 +582,13 @@ impl<'p> Modules<'p> {
                 .filter(|path| !self.in_a_venv(path))
                 .chain(self.project.ignored.iter().cloned())
                 .collect()
-        });
+        })
+    }
+
+    /// The Python files of the project's folder that the walk did not keep, by its `ignore` or in a folder it leaves
+    /// out but for a venv, and that would have the name `name` under some folder that is no package.
+    pub(crate) fn unread_bearing(&self, name: &str) -> Vec<Rc<Place>> {
+        let unread = self.files_not_kept();
         let tail = name.replace('.', "/");
         let bears = |path: &&String| {
             let module = path.strip_suffix(".py").unwrap_or(path);
@@ -1062,6 +1070,22 @@ impl<'p> Modules<'p> {
                 names::Asked::of(&names, std::iter::empty(), names::Asks::It, self)
             };
             (asked(imports::AS_IMPORT), asked(&[imports::BY_NAME]))
+        })
+    }
+
+    /// The names by which the project may call what imports a module by name ([`imports::called_by`]), and whether every Python
+    /// file of its folder was read for them.
+    pub(crate) fn called_by(&self) -> &(BTreeSet<String>, bool) {
+        self.called_by.get_or_init(|| {
+            let files = self.project.files.iter();
+            let facts: Vec<&Facts> = files
+                .filter_map(|file| match &file.read {
+                    Read::Facts(facts) => Some(&**facts),
+                    _ => None,
+                })
+                .collect();
+            let every = facts.len() == self.project.files.len() && self.files_not_kept().is_empty();
+            (imports::called_by(&facts), every)
         })
     }
 

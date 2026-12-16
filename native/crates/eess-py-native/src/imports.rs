@@ -136,27 +136,60 @@ impl Importing<'_> {
     }
 }
 
-/// Whether `read` may name a function of these last names by what it is written and bound as: any read that another name is
-/// given to, or that comes from a module of the project, may be one under whatever name.
+/// The names by which the code of the project may call one of those functions: their own, and each that an import or an
+/// assignment in it gives another of these names (`import_module as load`, `run = load`). By names alone, whatever module they
+/// are of, so a read of none of them is none of those functions.
+pub(crate) fn called_by(facts: &[&Facts]) -> BTreeSet<String> {
+    let own = AS_IMPORT.iter().chain(&[BY_NAME]);
+    let mut names: BTreeSet<String> = own.map(|name| names::last_part(name).to_owned()).collect();
+    loop {
+        let before = names.len();
+        for facts in facts {
+            let renamed = facts.imports.iter().filter_map(|import| {
+                let asname = import.asname.as_ref()?;
+                names
+                    .contains(import.name.as_ref()?)
+                    .then(|| asname.clone())
+            });
+            let renamed: Vec<String> = renamed.collect();
+            let given = facts.aliases.iter().filter_map(|alias| {
+                let read = facts.references.get(alias.reference)?;
+                names
+                    .contains(read.parts.last()?)
+                    .then(|| alias.name.clone())
+            });
+            let given: Vec<String> = given.collect();
+            names.extend(renamed.into_iter().chain(given));
+        }
+        if names.len() == before {
+            return names;
+        }
+    }
+}
+
+/// Whether `read` may name one of those functions: by its last name, or by that of a read it is given.
 fn may_be_one(read: &Reference, facts: &Facts, file: &Path, modules: &Modules<'_>) -> bool {
-    let last_of_one = |name: &str| {
-        let mut all = AS_IMPORT.iter().chain(&[BY_NAME]);
-        all.any(|one| names::last_part(one) == name)
-    };
-    let resolved = &read.resolved;
-    if !resolved.aliases.is_empty() || resolved.declined == Some("star-import") {
-        return true;
+    let (names, all_read) = modules.called_by();
+    let (mut met, mut queue) = (BTreeSet::new(), vec![read]);
+    while let Some(read) = queue.pop() {
+        if read.parts.last().is_some_and(|last| names.contains(last)) {
+            return true;
+        }
+        let mut imports = read.resolved.imports.iter();
+        let mut imports = imports.by_ref().filter_map(|at| facts.imports.get(*at));
+        // A file that the walk did not keep may give one another name, which is not among these.
+        if imports.any(|import| {
+            let taken = import.name.as_ref();
+            taken.is_some_and(|name| names.contains(name))
+                || !all_read && modules.is_from_the_project(file, import)
+        }) {
+            return true;
+        }
+        let given = read.resolved.aliases.iter();
+        let given = given.filter(|at| met.insert(**at));
+        queue.extend(given.filter_map(|at| facts.references.get(*at)));
     }
-    if read.parts.last().is_some_and(|last| last_of_one(last)) {
-        return true;
-    }
-    let of_one = |at: &usize| {
-        facts.imports.get(*at).is_some_and(|import| {
-            let taken = import.name.as_deref().filter(|_| read.parts.len() == 1);
-            taken.is_some_and(last_of_one) || modules.is_from_the_project(file, import)
-        })
-    };
-    resolved.imports.iter().any(of_one)
+    false
 }
 
 /// Each place where the module `facts`, read at `file`, imports another. `from __future__ import …` tells the
@@ -177,8 +210,11 @@ pub(crate) fn importing<'f>(
         scope: None,
     });
     let (as_imports, by_name) = modules.imports_by_name();
-    let reads = facts.references.iter().filter_map(|read| {
-        if !may_be_one(read, facts, file, modules) {
+    // One that a name of the module is given is followed wherever that name is read, here and by another module of the project.
+    let given: BTreeSet<usize> = facts.aliases.iter().map(|alias| alias.reference).collect();
+    let reads = facts.references.iter().enumerate();
+    let reads = reads.filter_map(move |(at, read)| {
+        if given.contains(&at) || !may_be_one(read, facts, file, modules) {
             return None;
         }
         // What the read names is asked as `notCall` asks it: through assignments, and the project's own re-exports.
