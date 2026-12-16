@@ -2798,6 +2798,73 @@
    }
   },
   {
+   "name": "a name that a comprehension binds, taken by a star import",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_comp.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`:=` in a comprehension binds the module's name",
+    "because": [
+     {
+      "file": "open/star_comp.py",
+      "line": 3,
+      "says": [
+       "`get()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name of a module that takes two of the name",
    "plan": {
     "chain": [
