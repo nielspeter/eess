@@ -41,9 +41,12 @@ const OWN = { root: 27, pkg: 28 } as const
 const TOOLS = { root: 28, pkg: 28, others: { tools: 27 } } as const
 
 describe("a package's own rule is answered, whatever ts-morph the working directory has", () => {
-  it('a flag, a kind, a matcher and a project built by hand, run from the root', () => {
+  it('a flag, run from the root', () => {
     const dir = monorepo({ ...OWN, files: { 'packages/x/flag.mjs': SCRIPT } })
     expect(called(dir, 'packages/x/flag.mjs').said).toContain('said true')
+  })
+
+  it('a kind, a matcher and a project built by hand, where a tool brought the other to the root', () => {
     // A tool's own ts-morph, hoisted to the root, numbers kinds otherwise.
     const tool = monorepo({
       root: 24,
@@ -174,7 +177,7 @@ console.log('held ' + other._project.getSourceFiles().length)
 })
 
 describe("a rule whose ts-morph is neither its project's nor the working directory's is refused", () => {
-  it('in a folder of its own, at the root, and by each value it can read', () => {
+  it('in a folder of its own, and at the root where the package is the working directory', () => {
     const dir = monorepo({
       ...TOOLS,
       files: {
@@ -194,6 +197,9 @@ describe("a rule whose ts-morph is neither its project's nor the working directo
     })
     const inside = ran(from, ['../../root.mjs'], { cwd: 'packages/x' })
     expectRefused(inside, 'TypeFlags.Union', [27, 28])
+  })
+
+  it('by a kind, read or given to a matcher', () => {
     const kinds = monorepo({
       root: 28,
       pkg: 28,
@@ -403,20 +409,26 @@ ${IMPORTS}it('rule', () => {
     return fs.existsSync(at) ? fs.readFileSync(at, 'utf8') : `no test ran: ${r.said}`
   }
 
-  it.each([
-    ['forks', ['--pool=forks']],
-    ['threads', ['--pool=threads']],
-    ['vmThreads', ['--pool=vmThreads']],
-    ['ts-morph inlined', ['--config=inline.config.mjs']],
-  ])('vitest, %s', (_, args) => {
-    const inline = {
-      'inline.config.mjs':
-        'export default { test: { server: { deps: { inline: [/ts-morph/] } } } }\n',
-    }
+  /** Each Vitest set-up, one Vitest a test: a second one in the same test could outlast its time on a busy machine. */
+  const POOLS: [string, string][] = [
+    ['forks', '--pool=forks'],
+    ['threads', '--pool=threads'],
+    ['vmThreads', '--pool=vmThreads'],
+    ['ts-morph inlined', '--config=inline.config.mjs'],
+  ]
+  const inline = {
+    'inline.config.mjs':
+      'export default { test: { server: { deps: { inline: [/ts-morph/] } } } }\n',
+  }
+
+  it.each(POOLS)("vitest, %s: a package's own test is answered", (_, option) => {
     const own = monorepo({ ...OWN, files: { 'packages/x/own.test.ts': test, ...inline } })
-    expect(tested(own, args)).toMatch(/^own\.test\.ts .*said true/)
+    expect(tested(own, [option])).toMatch(/^own\.test\.ts .*said true/)
+  })
+
+  it.each(POOLS)('vitest, %s: a test whose ts-morph is another is refused', (_, option) => {
     const tools = monorepo({ ...TOOLS, files: { 'tools/tools.test.ts': test, ...inline } })
-    const said = tested(tools, args)
+    const said = tested(tools, [option])
     // Inlined, ts-morph itself is Vitest's copy, and its `@ts-morph/common` is what Node loaded.
     expect(said).toMatch(
       /^tools\.test\.ts .*this process has loaded (ts-morph 27\.0\.2|@ts-morph\/common 0\.28)/,
@@ -424,21 +436,29 @@ ${IMPORTS}it('rule', () => {
     expect(said).not.toMatch(/said (true|false)/)
   })
 
-  it('vitest, two files whose ts-morphs differ: answered each alone, and refused in one process', () => {
+  /** What each of two files, a root one (27) and the package's own (28), says in one Vitest run. */
+  const both = (args: readonly string[]): string[] => {
     const files = { 'root.test.ts': test, 'packages/x/own.test.ts': test }
-    const said = (args: readonly string[]): string[] =>
-      tested(monorepo({ ...OWN, files }), ['--no-file-parallelism', ...args])
-        .trim()
-        .split('\n')
-        .map((line) => {
-          const file = line.slice(0, line.indexOf(' '))
-          return `${file} ${/said (true|false)/.exec(line)?.[0] ?? (line.includes('this process has loaded') ? 'refused' : line)}`
-        })
-        .sort()
-    expect(said([])).toEqual(['own.test.ts said true', 'root.test.ts refused'])
-    const shared = said(['--no-isolate'])
-    expect(shared).toContain('root.test.ts refused')
+    return tested(monorepo({ ...OWN, files }), ['--no-file-parallelism', ...args])
+      .trim()
+      .split('\n')
+      .map((line) => {
+        const file = line.slice(0, line.indexOf(' '))
+        const refused = line.includes('this process has loaded') ? 'refused' : line
+        return `${file} ${/said (true|false)/.exec(line)?.[0] ?? refused}`
+      })
+      .sort()
+  }
+
+  it('vitest, two files whose ts-morphs differ are each told by its own', () => {
+    expect(both([])).toEqual(['own.test.ts said true', 'root.test.ts refused'])
+  })
+
+  it('vitest, two files whose ts-morphs differ are never answered wrong in one process', () => {
     // Which file runs first decides whether the other's ts-morph is loaded by then.
+    const shared = both(['--no-isolate'])
+    expect(shared).toContain('root.test.ts refused')
+    expect(shared).toHaveLength(2)
     expect(shared.join()).not.toContain('said false')
   })
 })

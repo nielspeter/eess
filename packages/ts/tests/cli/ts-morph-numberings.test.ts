@@ -316,6 +316,19 @@ export const matcher = {
     }
   })
 
+  it('two right rule files of 27 and 28, each with a matcher of its own, are answered in one run', () => {
+    const dir = monorepo({
+      root: 27,
+      pkg: 28,
+      files: {
+        'root.rules.ts': IMPORTS + PROJECT + MATCHER + EXPORT,
+        'packages/x/x.rules.ts': IMPORTS + PROJECT + MATCHER + EXPORT,
+      },
+    })
+    const r = ran(dir, [BIN, 'check', 'root.rules.ts', 'packages/x/x.rules.ts'])
+    expect(r.said).toContain('2 of 2 rules failing · 2 violations')
+  })
+
   it('a condition, a preset and the rules of a package with its own ts-morph are refused', () => {
     const condition = `import { TypeFlags } from 'ts-morph'
 import { classes, defineCondition, createViolation } from '@nielspeter/eess-ts'
@@ -347,30 +360,32 @@ export const preset = (p) => [classes(p).should().satisfy(says).rule({ id: 'demo
       expectBrought(checked(dir, file), 'TypeFlags.Union')
   })
 
-  it('two right rule files with different ts-morphs are answered in one run, in both orders', () => {
-    const own = (at: string): string =>
-      READS.replace('packages/x/tsconfig.json', `${at}/tsconfig.json`)
-    const dir = monorepo({
-      pkg: 28,
-      others: { 'packages/y': 27 },
-      files: {
-        'packages/y/tsconfig.json': JSON.stringify({
-          compilerOptions: { module: 'nodenext', strict: true },
-          include: ['src'],
-        }),
-        'packages/y/src/b.ts': 'export class A {\n  u: string | number = 1\n}\n',
-        'packages/x/x.rules.ts': own('packages/x'),
-        'packages/y/y.rules.ts': own('packages/y'),
-      },
-    })
-    const files = ['packages/x/x.rules.ts', 'packages/y/y.rules.ts']
-    for (const order of [files, [...files].reverse()])
-      for (const command of ['check', 'baseline', 'doctor']) {
+  it.each(['check', 'baseline', 'doctor'])(
+    'two right rule files with different ts-morphs are answered by one %s, in both orders',
+    (command) => {
+      const own = (at: string): string =>
+        READS.replace('packages/x/tsconfig.json', `${at}/tsconfig.json`)
+      const dir = monorepo({
+        pkg: 28,
+        others: { 'packages/y': 27 },
+        files: {
+          'packages/y/tsconfig.json': JSON.stringify({
+            compilerOptions: { module: 'nodenext', strict: true },
+            include: ['src'],
+          }),
+          'packages/y/src/b.ts': 'export class A {\n  u: string | number = 1\n}\n',
+          'packages/x/x.rules.ts': own('packages/x'),
+          'packages/y/y.rules.ts': own('packages/y'),
+        },
+      })
+      const files = ['packages/x/x.rules.ts', 'packages/y/y.rules.ts']
+      for (const order of [files, [...files].reverse()]) {
         const r = ran(dir, [BIN, command, ...order])
         expect(r.said).not.toMatch(/said false|EessViewError|as eess-ts numbers it/)
         if (command === 'check') expect(r.said).toContain('2 of 2 rules failing · 2 violations')
       }
-  })
+    },
+  )
 
   it('a file another rule file of the run resolves the ts-morph of is answered before that one loads', () => {
     // `index.mjs` brings 27 with the first file; the second, not yet loaded, is the one that resolves it,
@@ -548,22 +563,30 @@ describe('a project the caller built by hand (bug 0736)', () => {
     { root: 27, pkg: 24 },
   ] as const
 
+  /** A package's own rule and script, and a root rule over a project the package's file made. */
+  const madeByPackage = (layout: (typeof LAYOUTS)[number]): string =>
+    monorepo({
+      ...layout,
+      files: {
+        'packages/x/x.rules.ts': IMPORTS + BY_HAND + TYPE + EXPORT,
+        'packages/x/check.mjs': IMPORTS + BY_HAND + TYPE + CHECK,
+        'packages/x/made.mjs': IMPORTS + BY_HAND.replaceAll('const p =', 'export const p ='),
+        'root.rules.ts': IMPORTS + `import { p } from './packages/x/made.mjs'\n` + TYPE + EXPORT,
+      },
+    })
+
   it('is read by the ts-morph that made it, whoever runs the rule and whatever file made it', () => {
-    const helper = BY_HAND.replaceAll('const p =', 'export const p =')
-    for (const layout of LAYOUTS) {
-      const dir = monorepo({
-        ...layout,
-        files: {
-          'packages/x/x.rules.ts': IMPORTS + BY_HAND + TYPE + EXPORT,
-          'packages/x/check.mjs': IMPORTS + BY_HAND + TYPE + CHECK,
-          'packages/x/made.mjs': IMPORTS + helper,
-          'root.rules.ts': IMPORTS + `import { p } from './packages/x/made.mjs'\n` + TYPE + EXPORT,
-        },
-      })
-      expect(checked(dir, 'packages/x/x.rules.ts').said).toMatch(FOUND)
-      expect(called(dir, 'packages/x/check.mjs').said).toMatch(FOUND)
-      expect(checked(dir, 'root.rules.ts').said).toMatch(FOUND)
-    }
+    const dir = madeByPackage(LAYOUTS[0])
+    expect(checked(dir, 'packages/x/x.rules.ts').said).toMatch(FOUND)
+    expect(called(dir, 'packages/x/check.mjs').said).toMatch(FOUND)
+    expect(checked(dir, 'root.rules.ts').said).toMatch(FOUND)
+  })
+
+  it('is read by the ts-morph that made it, where only the kinds of the two differ', () => {
+    const dir = madeByPackage(LAYOUTS[1])
+    expect(checked(dir, 'packages/x/x.rules.ts').said).toMatch(FOUND)
+    expect(called(dir, 'packages/x/check.mjs').said).toMatch(FOUND)
+    expect(checked(dir, 'root.rules.ts').said).toMatch(FOUND)
   })
 
   it('the kinds a matcher names in its rule are those its nodes answer', () => {
@@ -633,24 +656,23 @@ describe('what is not refused (bug 0736)', () => {
     expect(checked(dir, 'packages/x/x.rules.ts').said).toContain('said true')
   })
 
+  /** Reads of values 27 and 28 number alike: every kind and symbol flag, an option both know. */
+  const ALIKE = [
+    'c.getKind() === SyntaxKind.ClassDeclaration && c.getDescendantsOfKind(SyntaxKind.PropertyDeclaration).length === 3',
+    'c.getSymbol().hasFlags(SymbolFlags.Class) && (c.getSymbol().getFlags() & SymbolFlags.Class) !== 0',
+    'c.getProject().getCompilerOptions().target === ScriptTarget.ES2022',
+    // The one type flag of `any`.
+    flag('any', 'Any'),
+    // A bit no enum of either names is not a difference between them.
+    '!c.getSymbol().hasFlags(1 << 30)',
+    `${CALLS} === 2`,
+  ]
+
   it('a value ts-morph 27 and 28 number alike', () => {
-    const reads = [
-      // Every kind, every symbol flag, an option both know, and the one type flag of `any`.
-      'c.getKind() === SyntaxKind.ClassDeclaration && c.getDescendantsOfKind(SyntaxKind.PropertyDeclaration).length === 3',
-      'c.getSymbol().hasFlags(SymbolFlags.Class) && (c.getSymbol().getFlags() & SymbolFlags.Class) !== 0',
-      'c.getProject().getCompilerOptions().target === ScriptTarget.ES2022',
-      flag('any', 'Any'),
-      // A bit no enum of either names is not a difference between them.
-      '!c.getSymbol().hasFlags(1 << 30)',
-      `${CALLS} === 2`,
-    ]
-    for (const read of reads) {
-      const dir = monorepo({ root: 27, pkg: 28, files: rules(read) })
-      expect(checked(dir, 'root.rules.ts').said).toContain('said true')
-    }
-    expect(
-      called(monorepo({ root: 27, pkg: 28, files: rules(reads[0] ?? '') }), 'check.mjs').said,
-    ).toContain('said true')
+    const all = ALIKE.map((read) => `(${read})`).join(' && ')
+    const dir = monorepo({ root: 27, pkg: 28, files: rules(all) })
+    expect(checked(dir, 'root.rules.ts').said).toContain('said true')
+    expect(called(dir, 'check.mjs').said).toContain('said true')
   })
 
   it('a kind ts-morph 24 and 28 number alike, beside kinds they do not', () => {

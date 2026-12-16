@@ -69,9 +69,10 @@ Which ts-morph a rule compares with, eess-ts knows so:
 - **A rule file that `eess-ts check` runs:** the ts-morph that file resolves, and each one the run has
   loaded that none of its rule files resolves, since an import brought it. Keep a package's rule file in
   that package, and its ts-morph is the project's own; two packages' rule files can be checked in one
-  run. A rule file that imports a condition, a preset or a tool with a ts-morph of its own is refused
-  where it reads a value the two number otherwise, even if the rule was right: compare by name, or check
-  those rules in a run that does not import it.
+  run. Once a condition, a preset or a tool has brought a ts-morph of its own, a value it numbers
+  otherwise is refused, even if the rule was right: compare by name, or check those rules in a run that
+  does not import it. That holds for every rule file judged after it in the same run. Under `--watch`,
+  restart after you remove such an import, since the module stays loaded.
 - **A rule you run with `.check()`**, in a script or a test: every ts-morph the process has loaded,
   since a rule can only compare with one that is loaded. A package's test is answered from any working
   directory. A process that loads two whose numbers differ is refused on both sides, for a value they
@@ -81,6 +82,9 @@ Which ts-morph a rule compares with, eess-ts knows so:
 
 What is not compared, and can still pass wrongly:
 
+- an imported condition, matcher or preset whose ts-morph another rule file of the same run, or the config file,
+  also uses: it is taken to be that file's. Check the rule file that imports it in a run of its own, and
+  it is refused; if the config file imports that ts-morph, take the import out of it first;
 - the nodes of `project()._project`, and of a project you built yourself (`new Project(…)`): they are
   that ts-morph's own nodes and answer its own numbers, so compare them with its constants. A named type
   check of eess-ts over such a project is read with the ts-morph that made it;

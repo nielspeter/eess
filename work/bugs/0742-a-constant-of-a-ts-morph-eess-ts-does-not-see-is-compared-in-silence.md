@@ -5,9 +5,9 @@
 - **State:** Draft — each case measured on 1.0.3 and on
   [bug 0736](./fixed/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)'s branch;
   no red test.
-- **Severity:** Low — a rule can pass wrongly with no refusal, but only in a repository with two ts-morph
-  versions, and in none of the ordinary layouts: each case below also needs something unusual. The
-  nearest to ordinary is the first.
+- **Severity:** Medium — a rule can pass wrongly with no refusal. It takes a repository with two ts-morph
+  versions, but the first case below is inside the peer range and natural to write: a shared condition,
+  and one run over every rule file.
 - **Origin:** self-found · the reviews of
   [bug 0736](./fixed/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)
 - **Reported:** 2026-12-16
@@ -22,11 +22,12 @@ such as `getFlags() & TypeFlags.Union` is wrong and the rule can pass.
 
 Under the command line:
 
-- **An imported condition or preset whose ts-morph another rule file of the same run resolves.**
-  `tools/preset` (27), used by a rule file of 28, in one run with `packages/y`'s rule file of 27: 27 is
-  taken to be that file's. Run alone, the first file is refused.
-- **An imported condition or preset whose ts-morph the config file loaded first.** What a config file
-  loads is not counted, as it compares nothing itself.
+- **An imported condition or preset whose ts-morph another rule file of the same run resolves.** The root
+  has 27 and `packages/b` 28; `shared/` at the root exports a condition that reads a type flag, and
+  `packages/b`'s rule file uses it. One run over the root's rule file and `packages/b`'s exits 0 over a
+  union: 27 is taken to be the root file's. `packages/b`'s file run alone is refused.
+- **The same, where the config file imports that ts-morph.** What a config file loads is not counted, as
+  it compares nothing itself. Running the rule file alone does not help here.
 - **A `.check()` a rule file defers** (`setTimeout`) that runs while the next rule file loads is judged as
   that file's.
 
@@ -52,11 +53,22 @@ However the rule is run:
   `NODE_PATH` naming a 27, a rule that compares with `typescript`'s own `TypeFlags` is wrong in silence,
   and right without `NODE_PATH`; one that compares with ts-morph 28's is refused though it is right.
 
-**What is new against 1.0.3.** One of these: a matcher's kinds written as numbers (or inlined), of a
-ts-morph of TypeScript 5.8 or older over a project of 5.9 or newer, or the other way round. 1.0.3 read
-them by the working directory's table, and so found the nodes where that was the ts-morph the numbers
-came from. They are now read by the project's. Kinds do not differ inside the peer range. The others
-1.0.3 answered wrong too.
+- **Constants taken from `typescript`**, the one case that needs no second ts-morph: with ts-morph 28 on a
+  TypeScript 5.9 project, `TypeFlags` imported from `typescript` says `false` for a union. The guide says
+  to compare with ts-morph's. It is not refused, as most processes load `typescript` for other reasons.
+
+**What is new against 1.0.3.** 1.0.3 finds the violation in these, and this version passes over it:
+
+- a hand-written matcher shared from a root of ts-morph 24 over `packages/b` of 28 (or the reverse), run
+  by `eess-ts check` together with a root rule file, in either order, or with a config file that imports
+  ts-morph. `packages/b`'s file run alone is refused;
+- a matcher whose `syntaxKinds` are written as numbers, or inlined, from the working directory's ts-morph
+  where the project's numbers kinds otherwise.
+
+That release read a matcher's kinds by the working directory's table, which was the matcher's own there;
+they are now read by the project's. Kinds differ only between a ts-morph of TypeScript 5.8 or older (26
+and before) and one of 5.9 or newer, so one of the two is outside the peer range (`^27.0.2 || ^28.0.0`).
+Every other case here was answered wrong by 1.0.3 too.
 
 ## Root cause
 
@@ -65,9 +77,12 @@ has evidence of, and these layouts leave none, or leave it looking like another 
 
 ## Fix
 
-Not decided. Each case is narrow and its own. Resolving the working directory's ts-morph without
-`NODE_PATH` closes the last. Attributing a loaded ts-morph to the rule file whose load brought it would
-see the first only where that file loads it first.
+Not decided. For the matcher, comparing a hand-written matcher's kinds with every loaded ts-morph, also
+those other rule files resolve, was prototyped: it refuses the runs with a root rule file, not the one
+with a config file, and then also refuses two right rule files of 24 and 28 that each bring a matcher.
+Resolving the working directory's ts-morph without `NODE_PATH` closes that case. Attributing a loaded
+ts-morph to the rule file whose load brought it would see the first case only where that file loads it
+first.
 
 ## Verification
 

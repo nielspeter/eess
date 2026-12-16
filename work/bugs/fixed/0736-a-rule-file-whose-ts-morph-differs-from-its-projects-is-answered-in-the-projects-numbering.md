@@ -117,6 +117,10 @@ right rule file that imports a tool with another ts-morph, and of the run's othe
 for a value the two number otherwise. Both remedies the message names work: compare by name, or check
 the rules in a run that does not import the tool.
 
+The matcher case is refused where `packages/b`'s rule file is run alone, and still passes in silence beside
+a root rule file or a config file that imports ts-morph. 1.0.3 found it there. It takes a ts-morph outside
+the peer range, and [bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md) states it.
+
 **What it rests on.** Node documents `require.cache` for `require` only, and says of `import` that it
 "is not used"; in fact a CommonJS module that `import` loads is there. Each way a rule is commonly run is
 pinned in both directions by `packages/ts/tests/cli/ts-morph-loaded.test.ts`: Node with an ES module,
@@ -125,8 +129,8 @@ and `vmThreads`, and with ts-morph inlined. Measured once and not pinned: tsx, J
 hook that returns its own source, Bun 1.4, and npm's and pnpm's real layouts.
 
 **What is not seen**, and so is not claimed, is in
-[bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md), none of it
-ordinary. A constant of
+[bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md). The nearest
+to hand is a shared condition whose ts-morph another rule file of the run resolves. A constant of
 `typescript` itself is not ts-morph's, and the guide says to compare with ts-morph's. Two TypeScripts of
 one minor version are taken to number alike, as
 [bug 0734](./0734-a-types-flags-are-numbered-by-the-checkers-typescript-not-the-adopters-ts-morph.md)
@@ -154,27 +158,30 @@ this and are their own.
       `notAcceptParameterOfType(isString())` passed over a string parameter, green.
 - [x] Red test: a rule run by `.check()`, `packages/ts/tests/cli/ts-morph-loaded.test.ts`, over the first
       round's build: 22 of 47 red in it and in `ts-morph-numberings.test.ts`.
-      `it('a flag, a kind, a matcher and a project built by hand, run from the root')` was refused;
-      `it('in a folder of its own, at the root, and by each value it can read')` said `false` for a
+      `it('a flag, run from the root')` was refused;
+      `it('in a folder of its own, and at the root where the package is the working directory')` said `false` for a
       union in silence.
 - [x] eess-ts's own matcher's kinds, which no test held:
       `it('the kinds a matcher of eess-ts names are refused against the constants of another ts-morph')`.
 - [x] What must not be refused, in the same file: one ts-morph; a rule file beside its project's, run
       elsewhere; `it('a value ts-morph 27 and 28 number alike')`;
       `it('a named check, and a rule that reads no numbered value')`.
-- [x] Each branch of the final design broken once and its test seen red: 54 rows, 51 in the built output
-      and 3 in the source. Seven were green first and are pinned now: six because the loaded ts-morphs
-      alone answered every test of the rule file, until those tests ran a file of the other ts-morph
-      before it, and the shared object's version.
-- [x] Time, one ts-morph, 1.0.3 against this, alternating, median of 15: `eess-ts check` of a rule that
-      reads no number over this package's `src`, 0.182 s and 0.190 s; of a condition that reads every
-      node's `getKind()` and every class property's `getFlags()`, 1.411 s and 1.433 s; the same by
-      `.check()`, 1.345 s and 1.352 s; each inside the spread of the runs. Reading the cache, once a call
-      back that reads a number: 10 µs at 25 modules (a Vitest process here holds 29), 0.5 ms at 3,000.
-      No ts-morph is loaded where it was not before
-      (`packages/ts/tests/cli/ts-morph-unloaded.test.ts`, whose pattern now tells ts-morph's own files
-      from a package npm nests under it).
-- [x] eess-ts's suite, 3,715 of 3,715 on ts-morph 27 (2 min 22 s) and on 28 (3 min 12 s).
+- [x] Red test: a ts-morph an import brings into a run of the command line:
+      `it('a matcher another folder exports, with the kinds of its own ts-morph, is refused')` passed over
+      a call, and `it('a condition, a preset and the rules of a package with its own ts-morph are refused')`
+      said `false` for a union.
+- [x] Each branch broken once, as it was built, and its test seen red: 69 rows, 66 in the built output
+      and 3 in the source. Ten were green first and are pinned now, six of them because the loaded
+      ts-morphs alone answered every test of the rule file, until those tests ran a file of the other
+      ts-morph before it.
+- [x] Time, one ts-morph, 1.0.3 against this, alternating: `eess-ts check` of a rule that reads no number
+      over this package's `src`, 0.207 s and 0.204 s (median of 15). Of a condition that reads every
+      node's `getKind()` and every class property's `getFlags()`, the medians came out 2% to 12%
+      slower on a loaded machine, and the fastest of 22 runs 1.393 s and 1.418 s. Counted inside
+      that run, what this adds is about 5 ms: 207,464 asks at 16 ns, and two reads of the module cache.
+      One read costs 10 µs at 25 modules (a Vitest process here holds 29) and 0.5 ms at 3,000. No ts-morph
+      is loaded where it was not before (`packages/ts/tests/cli/ts-morph-unloaded.test.ts`, whose pattern
+      now tells ts-morph's own files from a package npm nests under it).
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 - [ ] A constant of a ts-morph that nothing shows, and ts-morph's own nodes: deferred→[bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md),
       and [bug 0740](../0740-the-nodes-of-a-ts-morph-project-eess-ts-made-answer-another-numbering.md).
