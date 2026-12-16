@@ -65,7 +65,8 @@ refused. Ask the view itself:
 A question that reads no member is answered, not refused: `'compilerType' in type` and
 `typeof type.getConstraint === 'function'` are true, as on ts-morph's own, though the view has neither,
 and `node.compilerNode` is an object, since ts-morph's `Node.isNode()` asks for one.
-`node instanceof Node` is false: use `Node.isNode(node)` and `Node.isClassDeclaration(node)`.
+`node instanceof ClassDeclaration` and `node.constructor.name === 'ClassDeclaration'` are false for every
+node, with no error: use `Node.isClassDeclaration(node)`.
 
 Every number the view gives you or takes from you (a node's `getKind()`, a type's or symbol's
 `getFlags()`, a compiler option) is in the numbering of the ts-morph your project installed, so

@@ -64,11 +64,12 @@ of `Type`, `Symbol`, `CommentRange` and `Project`, and which of them all are get
   refuses.
 - **A method** stays a function that refuses when it is called. Refusing the read would break a right rule:
   ts-morph's own `Node.hasStructure(node)` is `typeof node.getStructure === 'function'`.
-- **A name ts-morph's object does not have** is refused when read, of a type, a symbol, a comment range, a
-  project and an `ArchFunction`, since a later ts-morph may have added it. 1.0.3 answered a function. Of a
-  node it is `undefined`, as it was and as ts-morph's is: a rule asks nodes of many kinds for one name.
+- **A name ts-morph's object does not have** is `undefined`, as on ts-morph's, of every view. The first round
+  refused it on a type, a symbol and a project, since a later ts-morph may add it; see
+  [Names ts-morph does not have](#names-ts-morph-does-not-have).
 - **`in`** answers as ts-morph's object does.
-- **A comment range** is behind the guard.
+- **A comment range** refuses each member it lacks itself, made from the same shape file. It stands behind no
+  proxy, which `structuredClone()` refuses, so it prints, serialises and clones as it did and as ts-morph's does.
 - **A node's `compilerNode`** stays an object, because `Node.isNode()` reads it, now one per view of a node,
   so `===` holds; `in`, a spread, `Object.keys()` and `JSON.stringify()` of it are refused as a read is.
 
@@ -77,22 +78,39 @@ Raw compiler values are not answered: they carry the checker's numbering, which
 [bug 0736](./0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)
 keep out.
 
-**What prints a view** reads names no ts-morph object has. Recorded over each view: Vitest's `expect` and its
-error printer read `asymmetricMatch`, `$$typeof`, `nodeType`, `tagName`, `hasAttribute`, `inspect`,
-`toJSON` and two `@@` names; `await` reads `then`. They are answered `undefined`. `util.inspect()` and
-`console.log()` read nothing through a proxy. A library that probes another name is refused, loudly.
+A comment guard of ts-morph's (`Node.isCommentStatement()` and four more) reads `compilerNode._commentKind`,
+which only ts-morph's comment nodes have: the stand-in answers `undefined` for every other node, and still
+refuses on a comment. They refused every node before.
 
 **A right answer this brought**: a builder of the adopter's own that hands `ArchFunction`s to
 `crossProject()` was refused (`getKindName() on the function …`), because a function was taken for a node.
 
+### Names ts-morph does not have
+
+The enforcement review found that the first round refused right rules: lodash, underscore and Ramda read
+`length` of any value, to learn whether it is a list, and `R.flatten()` over types was refused where 1.0.3 found
+the violation. A list of such names was to be completed, so 72 libraries and Node's own functions were each
+handed a type, a symbol, a project, a comment range and an `ArchFunction`, in 17 argument shapes: 446,080 calls.
+Among those that 1.0.3 completed without a refusal, that complete with `undefined` too, and that the first round refused, 21,363 calls
+read 218 names: `length`, `message`, `next`, `0`, `size`, `value`, `lift` (rxjs), `isMobXAtom`, `isBigNumber`.
+Each library adds its own, so no list of them is complete.
+
+One rule decides each: what does ts-morph's own object answer? For all of them, `undefined`. So the guard holds
+no list, and asks the shape file only. Twelve of the libraries were run again over it: of 93,372 calls, none is
+refused that 1.0.3 did not refuse.
+
+**The trade.** A member a later ts-morph adds to a type, a symbol or a project is `undefined` until the shape file
+has it, as it already was on a node. 1.0.3 refused such a method by name when it was called; now the call is
+JavaScript's `TypeError`, and `type.laterMethod?.()` is silent. Such a property was silent in 1.0.3 too. What
+holds it is the tests: every class of ts-morph 27.0.2 and 28.0.0 in the required `test` job, and the newest 28 in
+`ts-morph-28`, required too. That one runs on pull requests only, so a newly published ts-morph is seen at the next
+pull request, and an adopter can install it before eess-ts has a release that knows it.
+
 ### What is not refused
 
-- `node instanceof ClassDeclaration`, false in silence:
+- `node instanceof ClassDeclaration` and `node.constructor.name`, wrong in silence:
   [bug 0748](../0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md).
-- `'name' in view` for a member of a ts-morph newer than the shape file: false. Throwing would break
-  `'getKind' in typeOrNode`, how TypeScript narrows a union.
-- A member a newer ts-morph adds to a node: `undefined`. The test reads the newest 28 in CI's `ts-morph-28`
-  job, so eess-ts's own build fails on it, and an adopter who installs it before that does not see it.
+- A member a ts-morph newer than the shape file adds: `undefined`, and not `in` the view.
 - ts-morph's internal fields (`_context`), which it does not declare, on a node: `undefined`.
 - Reflection (`Object.getOwnPropertyDescriptor()` of a view's prototype): the view's class, not ts-morph's.
 
@@ -106,9 +124,12 @@ error printer read `asymmetricMatch`, `$$typeof`, `nodeType`, `tagName`, `hasAtt
       `packages/ts/tests/core/view-members.test.ts` reads ts-morph's declarations: each property against the
       list above, each method, `in`, each kind of object the view hands out, the uses, the printers, and
       ts-morph's guards. 12 of 12 red before.
-- [x] Each branch broken once and its test seen red: 37 rows. 11 were green first: 9 are pinned now, and
-      two branches that nothing reached are gone (`constructor` among the names a printer reads, and
-      `Symbol.toPrimitive` of a `compilerNode`).
+- [x] Each branch broken once and its test seen red: 37 rows in the first round, and 19 over the guard as it is
+      now. What was green first is pinned, or deleted where nothing reached it.
+- [x] The enforcement review's findings, red first (7517085a): a helper that asks each value for a `length`, through the
+      command line; a comment range printed, serialised and cloned; ts-morph's comment guards; `haveNameMatching()`
+      on a symbol. The shape test reads ts-morph 27 and 28 beside the installed one, so a member added to a class
+      the member test's fixture does not hold (a JSDoc tag) is red as well.
 - [x] Time, one ts-morph, 3c2d1019 against this, side by side on a loaded machine, the fastest pass of each run:
       eleven members of every node of 12 files (73,113 nodes), median 1,417 ms and 1,313 ms; the types and
       symbols of 13,700 identifiers, 328 ms and 334 ms (fastest 312 ms and 297 ms). No slowdown measured.

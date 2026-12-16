@@ -3,38 +3,45 @@
 ## Status
 
 - **State:** Draft — reproduced on 1.0.3; no red test.
-- **Severity:** Medium — `node instanceof ClassDeclaration` in a custom rule is false for every class, so a
-  rule that selects by it passes over what it forbids, with no error. ts-morph's own documentation tells
+- **Severity:** High — `node instanceof ClassDeclaration` and `node.constructor.name === 'ClassDeclaration'` in a
+  custom rule are false for every class, so a rule that selects by one passes over what it forbids, with no
+  error. `instanceof` is the ordinary way to narrow a type in TypeScript. ts-morph's own documentation tells
   nodes apart with `Node.isClassDeclaration(node)`, which is answered right.
 - **Origin:** self-found · [bug 0743](./fixed/0743-a-types-compilertype-answers-undefined-for-its-flags.md)'s list of
-  the uses of a view that read no member of it
+  the uses of a view that read no member of it; `constructor`, its enforcement review
 - **Reported:** 2026-12-16
 
 ## Symptom
 
-With ts-morph's own nodes `node instanceof ClassDeclaration` is true for a class. With the native view's
-it is false for every node, as are `type instanceof Type` and `project instanceof Project`.
+With ts-morph's own nodes each of these is true for a class. With the native view's each is false, with
+ts-morph 27 and 28:
+
+- `c instanceof ClassDeclaration`, and so `type instanceof Type`, `project instanceof Project`
+- `c.constructor.name === 'ClassDeclaration'`
+- `c.constructor === ClassDeclaration`, `type.constructor === Type`
 
 ## Reproduction
 
-`c instanceof ClassDeclaration`, imported from `ts-morph`, over the first statement of a file that
-declares a class: false, beside `Node.isClassDeclaration(c)`: true.
+Over the first statement of a file that declares a class, with the classes imported from `ts-morph`:
+each of the above is false, beside `Node.isClassDeclaration(c)`: true.
 
 ## Root cause
 
 The view is eess-ts's own class, and eess-ts loads no ts-morph
 ([bug 0725](./fixed/0725-eess-ts-loads-and-installs-ts-morph-its-checker-does-not-need.md)), so nothing puts
-ts-morph's prototype behind it. `instanceof` reads only the object's prototype; a proxy can answer or
-throw there, but printing, comparing and cloning an object read it too, and it is not told who asks.
+ts-morph's prototype or constructor behind it. `instanceof` reads only the object's prototype; a proxy can
+answer or throw there, but printing, comparing and cloning an object read it too, and it is not told who asks.
 
 ## Fix
 
-Not built. The guide says to use `Node.isNode(node)`. To weigh: where the rule's process has loaded a
-ts-morph (`packages/ts/src/native-readers.ts` knows which), answering its class's prototype.
+Not built. It needs a design of its own. The guide says to use `Node.isNode(node)`. To weigh: where the rule's
+process has loaded a ts-morph (`packages/ts/src/native-readers.ts` knows which), answering its class's prototype
+and constructor.
 
 ## Verification
 
-- [ ] Red test written first: a rule that selects by `instanceof`, through `eess-ts check`.
+- [ ] Red test written first: a rule that selects by `instanceof`, and one by `constructor`, through
+      `eess-ts check`.
 - [ ] `npm run validate` green.
 
 Deferred: none
