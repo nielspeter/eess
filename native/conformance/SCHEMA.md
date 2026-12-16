@@ -1252,17 +1252,17 @@ that takes it from elsewhere, a `*` import's too, each module by every name its 
 (`opaque`) is read as it is written, and a call that no dotted name makes is of nothing a rule can ask for; but a decorator that is a name
 alone (`@lru_cache`) is one, for Python calls it. A builtin's name that the module binds only where a condition holds, under an `if`, in a `try`, or
 taken away again by a `del`, may be the builtin too. A name that a rule asks for is followed as well, through the project's own modules: `app.old`, which `app` takes from
-`app.legacy`, is `app.legacy.old`. A call or a read that is never evaluated counts, as it is
+`app.legacy`, is `app.legacy.old`, and one that may be either of two is a cause at each. A dotted name of a module that is found is the module's, not the builtin's of its name (`format.run`). A call or a read that is never evaluated counts, as it is
 written to be one. Of several names a name may have, one that an import of this file gives is certain, whatever else binds it
 (spike 0693); else two are a cause where one of them is asked for, and so are a name a `*` import binds beside another, a name of a module
 nobody finds, or that is not read, whose end is asked for, one taken from past the top-level package, and a name that more than 256 are
-followed from, or 4,096 assignments. What a loop takes of a name by way of itself (`node = node.next`) is followed for four parts, and is a cause past that
-where a rule asks for a name that long. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
+followed from. Assignments that come back to one another are followed for 512 steps, and what a loop takes of a name by way of itself (`node = node.next`) for four
+parts. Past any of these it is a cause only where the rule asks for a name that could be what was left out: one that ends in a part taken on the way or, past four parts, whose last five are all taken by the loop. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
 a module that is not the project's takes from elsewhere.
 
 A name that `notCall`, `notRead` or `haveDecorator` asks for and that names nothing is dead, a finding: no module has the
 name's first part past its module, as its source says or, for one of the standard library's, the interpreter (`named_stdlib_modules` of the
-environment: each such module with its names, `null` for one that cannot be imported here, whose names are dead too, and a cause where the
+environment: each such module with its names, `null` for one that cannot be imported here, whose names are dead too with those of every module under it, and a cause where the
 host sends nothing of it). `.expectMissing(name)` declares it, and expires; and a name it declares is none of what a package that is not there gives. Where no source
 says (a `__getattr__`, a module that gives itself names by code, a compiled one of somebody else's), nothing is said, which task 42 discloses; `notCall` of a
 module is dead, for nothing calls one. `record/py/wide_names.py` asks every name of every module of the standard library, and one of each that it has not.
