@@ -1890,7 +1890,11 @@ class Project:
             says = self.says_what_it_holds(module, answers)
             if there is None:
                 raise SystemExit(f"{name}: the interpreter was not asked of it")
-            if there["holds"]:
+            # One that Python could not load here, as a module that asks for settings: what its source binds.
+            unloaded = there.get("module") != module
+            sources = [self.facts_by_file.get(os.path.realpath(answer["path"])) for answer in answers if unloaded and answer["found"] == "file"]
+            written = any(symbol["name"] == inside and {"assigned", "imported"} & set(symbol["flags"]) for facts in sources if facts for symbol in facts["scopes"]["symbols"])
+            if there["holds"] or written:
                 return True, f"`{module}`'s `{inside}`"
             return (False, f"`{module}` binds no `{inside}`") if says else (UNKNOWN, None)
         # A file of the project with no facts may bind it: what it binds is not read.
