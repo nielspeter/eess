@@ -4,8 +4,8 @@
  * compares it with the enums of a ts-morph its own code imports, which can be another. Two things can
  * be known of that one:
  *
- * - the rule file, where eess-ts's own command line runs it, and so the ts-morph it resolves;
- * - otherwise, which ts-morphs this thread has loaded. A rule can only compare with the constants of a
+ * - the rule files, where eess-ts's own command line runs them, and so the ts-morph each resolves;
+ * - which ts-morphs this thread has loaded. A rule can only compare with the constants of a
  *   ts-morph that was loaded, so a value every loaded one numbers as the answer does cannot be compared
  *   wrong. ts-morph is CommonJS, and Node keeps a CommonJS module in `require.cache` when `import` loads
  *   it too. Node does not document that (its ESM chapter says `require.cache` is not used by `import`),
@@ -44,7 +44,9 @@ interface Realm {
   readonly version: typeof SHAPE_VERSION
   /** The rule file the command line loads or runs now, by its real path. */
   file: string | undefined
-  /** The modules of a ts-morph that eess-ts itself loaded ({@link adopterTsMorph}), by their file. */
+  /** Every rule file of the command line's run, by its real path, known before the first is loaded. */
+  files: readonly string[]
+  /** The modules of a ts-morph that no rule imports, as far as eess-ts loaded them ({@link loadingAside}), by their file. */
   readonly own: Set<string>
 }
 
@@ -53,6 +55,7 @@ function isRealm(v: unknown): v is Realm {
     isRecord(v) &&
     v['version'] === SHAPE_VERSION &&
     (v['file'] === undefined || typeof v['file'] === 'string') &&
+    Array.isArray(v['files']) &&
     v['own'] instanceof Set
   )
 }
@@ -65,7 +68,7 @@ function isRealm(v: unknown): v is Realm {
 const realm = ((): Realm => {
   const kept: unknown = Reflect.get(globalThis, REALM)
   if (isRealm(kept)) return kept
-  const made: Realm = { version: SHAPE_VERSION, file: undefined, own: new Set() }
+  const made: Realm = { version: SHAPE_VERSION, file: undefined, files: [], own: new Set() }
   if (kept === undefined) Reflect.set(globalThis, REALM, made)
   return made
 })()
@@ -73,6 +76,31 @@ const realm = ((): Realm => {
 /** The rule file the command line loads or runs now; `undefined` for a rule run any other way. */
 export function ruleFileNow(): string | undefined {
   return realm.file
+}
+
+/** `file` by its real path, which is where Node resolves what it imports from. */
+function realOf(file: string): string {
+  const named = resolve(file)
+  try {
+    return realpathSync(named)
+  } catch (error) {
+    void error // deliberate: a file that is not there is refused by its import, which names it
+    return named
+  }
+}
+
+/**
+ * `run`, a run of the command line over the rule files `files`: named before the first is loaded, so
+ * which ts-morphs belong to them does not depend on their order.
+ */
+export async function inRunOf<T>(files: readonly string[], run: () => Promise<T>): Promise<T> {
+  const outer = realm.files
+  realm.files = files.map(realOf)
+  try {
+    return await run()
+  } finally {
+    realm.files = outer
+  }
 }
 
 /**
@@ -83,13 +111,7 @@ export function ruleFileNow(): string | undefined {
  */
 export function enterRuleFile(file: string): () => void {
   const outer = realm.file
-  let real = resolve(file)
-  try {
-    real = realpathSync(real)
-  } catch (error) {
-    void error // deliberate: a file that is not there is refused by its import, which names it
-  }
-  realm.file = real
+  realm.file = realOf(file)
   return () => {
     realm.file = outer
   }
@@ -164,29 +186,52 @@ function loadedByCaller(): readonly AdopterTsMorph[] {
 
 // ─── The reader ──────────────────────────────────────────────────────────────────────────────────
 
-const byFile = new Map<string, readonly AdopterTsMorph[]>()
+/** The last answer under the command line, and what it was made of. */
+let ofRun:
+  | {
+      file: string
+      files: readonly string[]
+      loaded: readonly AdopterTsMorph[]
+      readers: readonly AdopterTsMorph[]
+    }
+  | undefined
 
 /**
- * The ts-morphs a rule may compare eess-ts's numbers with: the rule file's, where the command line runs
- * one that resolves one; else every one the caller's code has loaded. The same list while they are the
- * same.
+ * The ts-morphs a rule may compare eess-ts's numbers with, the same list while they are the same.
+ *
+ * Under the command line, the rule file's, with each loaded one that no rule file of the run resolves:
+ * an import brought that one (a shared condition, a preset, a tool), and it may be the one a rule
+ * compares with. One that another rule file resolves is that file's, and not counted. For a rule run any
+ * other way, and a rule file that resolves none, every one the caller's code has loaded.
  */
 export function readers(): readonly AdopterTsMorph[] {
-  const file = realm.file
-  if (file === undefined) return loadedByCaller()
-  let its = byFile.get(file)
-  if (its === undefined) {
-    const own = adopterTsMorphAt(file)
-    its = own === undefined ? [] : [own]
-    byFile.set(file, its)
+  const all = loadedByCaller()
+  const { file, files } = realm
+  if (file === undefined) return all
+  if (ofRun === undefined || ofRun.file !== file || ofRun.files !== files || ofRun.loaded !== all) {
+    const its = adopterTsMorphAt(file)
+    const known = new Set(files.map(adopterTsMorphAt))
+    const now = its === undefined ? all : [its, ...all.filter((m) => m !== its && !known.has(m))]
+    ofRun = { file, files, loaded: all, readers: now }
   }
-  return its.length === 0 ? loadedByCaller() : its
+  return ofRun.readers
 }
 
 /** The anchor that numbers what names no project (a matcher's kinds outside a rule): the first reader's; the working directory's where there is none. */
 export function readerAnchor(): string {
   const [first] = readers()
   return first === undefined ? WORKING_DIRECTORY : anchorIn(first)
+}
+
+/**
+ * What is loaded from now until the function this returns is called is loaded for no rule: a ts-morph
+ * among it is not one whose constants a rule has imported.
+ */
+export function loadingAside(): () => void {
+  const before = new Set(Object.keys(modules))
+  return () => {
+    for (const file of Object.keys(modules)) if (!before.has(file)) realm.own.add(file)
+  }
 }
 
 /**
@@ -198,9 +243,9 @@ export function readerAnchor(): string {
 export function adopterTsMorph(anchor: string): unknown {
   const found = adopterTsMorphAt(anchor)
   if (found === undefined) return undefined
-  const before = new Set(Object.keys(modules))
+  const loadedAside = loadingAside()
   const module: unknown = createRequire(anchorIn(found))('ts-morph')
-  for (const file of Object.keys(modules)) if (!before.has(file)) realm.own.add(file)
+  loadedAside()
   return module
 }
 

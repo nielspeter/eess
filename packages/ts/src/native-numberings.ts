@@ -60,8 +60,9 @@ const tsMorphNamed = (m: AdopterTsMorph): string =>
 
 /**
  * A refusal of a value the two ts-morphs of `pair` number otherwise: `what` says how, `check` what
- * compares it by name. It says what is known: that the rule file resolves the second, or that this
- * process has loaded it, not which of them the rule compares with.
+ * compares it by name. It says what is known: that the rule file resolves the second, that an import
+ * of the run's rule files brought it, or that this process has loaded it, not which of them the rule
+ * compares with.
  */
 function refusal(pair: Pair, anchor: string, what: string, check: string): string {
   const file = ruleFileNow()
@@ -69,13 +70,22 @@ function refusal(pair: Pair, anchor: string, what: string, check: string): strin
     pair.answers === undefined
       ? 'the `typescript` that project resolves, which resolves no ts-morph'
       : tsMorphNamed(pair.answers)
+  const its = file === undefined ? undefined : adopterTsMorphAt(file)
   const [reader, apart] =
-    file !== undefined && adopterTsMorphAt(file) === pair.reads
-      ? [`${file} resolves ${tsMorphNamed(pair.reads)}`, 'keep the rule file in that project']
-      : [
-          `this process has loaded ${tsMorphNamed(pair.reads)}, and eess-ts cannot see which ts-morph's constants the rule compares with`,
-          'run the rules of each ts-morph in a process of its own',
+    its === pair.reads
+      ? [
+          `${String(file)} resolves ${tsMorphNamed(pair.reads)}`,
+          'keep the rule file in that project',
         ]
+      : its !== undefined
+        ? [
+            `this run has loaded ${tsMorphNamed(pair.reads)}, which no rule file of it resolves, so an import brought it, and eess-ts cannot see whether the rule compares with its constants`,
+            'check these rules in a run that does not import it',
+          ]
+        : [
+            `this process has loaded ${tsMorphNamed(pair.reads)}, and eess-ts cannot see which ts-morph's constants the rule compares with`,
+            'run the rules of each ts-morph in a process of its own',
+          ]
   return (
     `${what}. eess-ts answers for ${anchor} in the numbering of ${answers}; ${reader}. ` +
     `Fix: install one ts-morph version for both, or compare by name with ${check}, which does not depend on numbering, or ${apart}.`

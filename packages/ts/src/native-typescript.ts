@@ -140,9 +140,9 @@ export function described(t: LoadedTypescript): string {
 }
 
 /**
- * The working directory the process had when this module loaded: the anchor of a read that names no
- * project (a project the caller built by hand, a matcher described outside a rule). A read that names
- * a project is anchored at its tsconfig (bug 0734, the product review's monorepo finding).
+ * The working directory the process had when this module loaded: where a ts-morph is resolved from for a
+ * project that resolves none of its own (bug 0734), and where a number is anchored that names no project
+ * while no ts-morph is loaded.
  */
 const LOADED_IN = process.cwd()
 export const WORKING_DIRECTORY = join(LOADED_IN, 'package.json')
@@ -279,7 +279,7 @@ function carriedVersion(dir: string): string | undefined {
  * asked for it, or one the caller built by hand): the adopter's ts-morph's own, whose nodes and
  * program it reads; the project's own `typescript` (of `anchor`) where no ts-morph resolves.
  */
-export function tsMorphTypescript(anchor: string = WORKING_DIRECTORY): LoadedTypescript {
+export function tsMorphTypescript(anchor: string): LoadedTypescript {
   return adopterTsMorphAt(anchor)?.typescript() ?? typescriptFor(anchor)
 }
 
@@ -384,9 +384,7 @@ export function kindsAt(anchor: string): Record<string, number | string | undefi
  * made): those of the TypeScript its ts-morph carries, which numbered them.
  */
 const tsMorphKindTables = new Map<string, Record<string, number | string | undefined>>()
-export function tsMorphKinds(
-  anchor: string = WORKING_DIRECTORY,
-): Record<string, number | string | undefined> {
+export function tsMorphKinds(anchor: string): Record<string, number | string | undefined> {
   const at = dirname(anchor)
   let table = tsMorphKindTables.get(at)
   if (table === undefined) {

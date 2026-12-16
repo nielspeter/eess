@@ -273,6 +273,168 @@ describe('the rule file as the command line names it (bug 0736)', () => {
   })
 })
 
+describe('a ts-morph an import brings into a run of the command line (bug 0736)', () => {
+  const UNION = says(flag('u', 'Union'))
+  const READS = IMPORTS + PROJECT + UNION + EXPORT
+  /** What a refusal says of a ts-morph no rule file of the run resolves. */
+  function expectBrought(r: { status: number | null; said: string }, value: string): void {
+    expect(r.status).not.toBe(0)
+    expect(r.said).not.toMatch(/said (true|false)/)
+    expect(r.said).toContain(value)
+    expect(r.said).toMatch(
+      /this run has loaded ts-morph \d+\S* .*, which no rule file of it resolves/,
+    )
+    expect(r.said).toMatch(/or check these rules in a run that does not import it/)
+  }
+
+  it('a matcher another folder exports, with the kinds of its own ts-morph, is refused', () => {
+    // 1.0.3 read it by the working directory's table, which was the matcher's: 24's CallExpression
+    // is 28's ElementAccessExpression, and the rule would pass over every call.
+    for (const [root, pkg] of [
+      [24, 28],
+      [28, 24],
+    ] as const) {
+      const dir = monorepo({
+        root,
+        pkg,
+        files: {
+          'shared/matcher.mjs': `import { SyntaxKind } from 'ts-morph'
+export const matcher = {
+  description: 'a call',
+  syntaxKinds: [SyntaxKind.CallExpression],
+  matches: (n) => n.getKindName() === 'CallExpression',
+}
+`,
+          'packages/x/x.rules.ts':
+            `import { matcher } from '../../shared/matcher.mjs'\n` +
+            IMPORTS +
+            PROJECT +
+            `export default [modules(p).should().satisfy(moduleNotContain(matcher)).rule({ id: 'demo/shared' })]\n`,
+        },
+      })
+      expectBrought(checked(dir, 'packages/x/x.rules.ts'), 'SyntaxKind.CallExpression')
+    }
+  })
+
+  it('a condition, a preset and the rules of a package with its own ts-morph are refused', () => {
+    const condition = `import { TypeFlags } from 'ts-morph'
+import { classes, defineCondition, createViolation } from '@nielspeter/eess-ts'
+export const says = defineCondition('says', (cs, ctx) =>
+  cs.map((c) => createViolation(c, 'said ' + String(${flag('u', 'Union')}), ctx)))
+export const preset = (p) => [classes(p).should().satisfy(says).rule({ id: 'demo/preset' })]
+`
+    const dir = monorepo({
+      root: 28,
+      pkg: 28,
+      others: { 'tools/preset': 27 },
+      files: {
+        'tools/preset/index.mjs': condition,
+        'tools/preset/y.rules.ts': READS,
+        'condition.rules.ts':
+          `import { says } from './tools/preset/index.mjs'\n` +
+          IMPORTS +
+          PROJECT +
+          `export default [classes(p).should().satisfy(says).rule({ id: 'demo/condition' })]\n`,
+        'preset.rules.ts':
+          `import { preset } from './tools/preset/index.mjs'\n` +
+          IMPORTS +
+          PROJECT +
+          'export default preset(p)\n',
+        'exports.rules.ts': `export { default } from './tools/preset/y.rules.ts'\n`,
+      },
+    })
+    for (const file of ['condition.rules.ts', 'preset.rules.ts', 'exports.rules.ts'])
+      expectBrought(checked(dir, file), 'TypeFlags.Union')
+  })
+
+  it('two right rule files with different ts-morphs are answered in one run, in both orders', () => {
+    const own = (at: string): string =>
+      READS.replace('packages/x/tsconfig.json', `${at}/tsconfig.json`)
+    const dir = monorepo({
+      pkg: 28,
+      others: { 'packages/y': 27 },
+      files: {
+        'packages/y/tsconfig.json': JSON.stringify({
+          compilerOptions: { module: 'nodenext', strict: true },
+          include: ['src'],
+        }),
+        'packages/y/src/b.ts': 'export class A {\n  u: string | number = 1\n}\n',
+        'packages/x/x.rules.ts': own('packages/x'),
+        'packages/y/y.rules.ts': own('packages/y'),
+      },
+    })
+    const files = ['packages/x/x.rules.ts', 'packages/y/y.rules.ts']
+    for (const order of [files, [...files].reverse()])
+      for (const command of ['check', 'baseline', 'doctor']) {
+        const r = ran(dir, [BIN, command, ...order])
+        expect(r.said).not.toMatch(/said false|EessViewError|as eess-ts numbers it/)
+        if (command === 'check') expect(r.said).toContain('2 of 2 rules failing · 2 violations')
+      }
+  })
+
+  it('a file another rule file of the run resolves the ts-morph of is answered before that one loads', () => {
+    // `index.mjs` brings 27 with the first file; the second, not yet loaded, is the one that resolves it.
+    const dir = monorepo({
+      root: 27,
+      pkg: 28,
+      files: {
+        'index.mjs': `import 'ts-morph'\n`,
+        'root.rules.ts': LOADS_ROOT,
+        'packages/x/x.rules.ts': `import '../../index.mjs'\n` + READS,
+      },
+    })
+    const r = ran(dir, [BIN, 'check', 'packages/x/x.rules.ts', 'root.rules.ts'])
+    expect(r.said).toContain('said true')
+  })
+
+  it('what a config file or eess-ts itself loads is not counted', () => {
+    const dir = monorepo({
+      root: 24,
+      pkg: 28,
+      files: {
+        'eess-ts.config.ts': `import { SyntaxKind } from 'ts-morph'
+import { defineConfig } from '@nielspeter/eess-ts'
+if (SyntaxKind === undefined) throw new Error('not loaded')
+export default defineConfig({ rules: ['packages/x/x.rules.ts'] })
+`,
+        'other/tsconfig.json': JSON.stringify({ include: ['src'] }),
+        'other/src/b.ts': 'export const b = 1\n',
+        'packages/x/x.rules.ts':
+          IMPORTS +
+          `console.error('held ' + project('other/tsconfig.json')._project.getSourceFiles().length)\n` +
+          PROJECT +
+          says('c.getProperties()[0].getKind() === SyntaxKind.PropertyDeclaration') +
+          EXPORT,
+      },
+    })
+    const r = ran(dir, [BIN, 'check'])
+    expect(r.said).toContain('held 1')
+    expect(r.said).toContain('said true')
+  })
+
+  it('a right rule file that imports a tool with its own ts-morph is refused, and both remedies work', () => {
+    const rules = (read: string): string =>
+      `import 'tool'\n` + IMPORTS + PROJECT + says(read) + EXPORT
+    const kind = 'c.getProperties()[0].getKind() === SyntaxKind.PropertyDeclaration'
+    const dir = monorepo({
+      pkg: 28,
+      others: { 'node_modules/tool': 24 },
+      files: {
+        'node_modules/tool/package.json': JSON.stringify({ name: 'tool', main: 'index.cjs' }),
+        'node_modules/tool/index.cjs': `exports.kinds = require('ts-morph').SyntaxKind\n`,
+        'packages/x/kind.rules.ts': rules(kind),
+        'packages/x/name.rules.ts': rules(
+          `c.getProperties()[0].getKindName() === 'PropertyDeclaration'`,
+        ),
+        'packages/x/alone.rules.ts': rules(kind).replace(`import 'tool'\n`, ''),
+      },
+    })
+    expectBrought(checked(dir, 'packages/x/kind.rules.ts'), 'SyntaxKind.PropertyDeclaration')
+    expect(checked(dir, 'packages/x/name.rules.ts').said).toContain('said true')
+    expect(checked(dir, 'packages/x/alone.rules.ts').said).toContain('said true')
+  })
+})
+
 describe("a matcher's kinds and the view's kinds are of one table (bug 0736)", () => {
   it('a hand-written matcher finds its nodes whatever ts-morph the working directory has', () => {
     // The kind a matcher names was read by the working directory's table: 24's number of one kind is

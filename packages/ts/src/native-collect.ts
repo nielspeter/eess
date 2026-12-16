@@ -81,7 +81,7 @@ import { existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import type { ts } from 'ts-morph'
 import { tsMorphKinds } from './native-typescript.js'
-import { tsMorphAnchorOf } from './native-readers.js'
+import { loadedMayChange, tsMorphAnchorOf } from './native-readers.js'
 import { callerKinds } from './native-numberings.js'
 import { typeReads } from './native-types.js'
 import { thrownOf, wellFormed } from './native-call.js'
@@ -1545,6 +1545,7 @@ function matcherKinds(v: object, rule: readonly NativeStep[]): string[] | undefi
   const syntaxKinds = member(v, 'syntaxKinds')
   // A matcher without kinds is sent with none, and the engine declines it by that.
   if (!Array.isArray(syntaxKinds)) return []
+  loadedMayChange() // a plan is made as its rule is judged, and the caller may have loaded since the last
   const over = rule[0]?.args[0]
   if (typeof over !== 'object' || over === null) return matcherNames(syntaxKinds, undefined)
   const call = projectCallOf(over)

@@ -203,9 +203,12 @@ interface StandIn {
  * ts-morph's, which writes a marker, so which ts-morph made a project shows.
  */
 function standIn(modules: string, s: StandIn): void {
+  // Loaded only when a project is made: loaded with the stand-in, the real ts-morph would be a second one
+  // the run has loaded, and what the two number otherwise would be refused (bug 0736).
   const marked =
-    `exports.Project = class extends require(${JSON.stringify(REAL_TS_MORPH)}).Project {\n` +
-    `  constructor(o) { require('node:fs').writeFileSync(${JSON.stringify(`${s.marker}-project`)}, ''); super(o) }\n}\n`
+    `exports.Project = function (o) {\n` +
+    `  require('node:fs').writeFileSync(${JSON.stringify(`${s.marker}-project`)}, '')\n` +
+    `  return new (require(${JSON.stringify(REAL_TS_MORPH)}).Project)(o)\n}\n`
   if (s.real === true) {
     const realCommon = createRequire(REAL_TS_MORPH_MANIFEST).resolve(
       '@ts-morph/common/package.json',

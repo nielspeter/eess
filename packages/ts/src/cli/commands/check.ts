@@ -7,7 +7,7 @@ import { nativeRuleFiles } from '@nielspeter/eess/internal'
 import { resetEdgeCoverage } from '@nielspeter/eess/internal'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
 import { loadRuleFiles } from '../load-rules.js'
-import { inRuleFile } from '../../native-readers.js'
+import { inRuleFile, inRunOf } from '../../native-readers.js'
 import { handedRuleFiles } from '../handed-rule-files.js'
 
 interface CheckArgs {
@@ -59,7 +59,9 @@ export async function runCheck(args: CheckArgs): Promise<number> {
   // while `executeCheck` was the only reader and stopped being harmless the moment
   // presets and `checkAll()` read it too: a preset called directly after a
   // `runCheck` in the same process went silent for the rest of that process.
-  return withCallerAggregating(async () => runCheckInner(args, format, started))
+  return withCallerAggregating(async () =>
+    inRunOf(args.ruleFiles, async () => runCheckInner(args, format, started)),
+  )
 }
 
 async function runCheckInner(

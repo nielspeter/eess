@@ -1,6 +1,6 @@
 import { nativeRuleFiles } from '@nielspeter/eess/internal'
 import { loadRuleFiles } from './load-rules.js'
-import { inRuleFile } from '../native-readers.js'
+import { inRuleFile, inRunOf } from '../native-readers.js'
 
 /**
  * Each rule file as a command that reports once finds it, handed to the kernel's end of the run
@@ -13,23 +13,25 @@ export async function handedRuleFiles(
   ruleFiles: string[],
   options?: { fresh?: boolean },
 ): Promise<ReturnType<typeof nativeRuleFiles>> {
-  const found = nativeRuleFiles()
-  for (const file of ruleFiles) {
-    let builders
-    try {
-      builders = await loadRuleFiles([file], options)
-    } catch (error: unknown) {
-      found.failed(file, error, false)
-      continue
-    }
-    found.loaded(file)
-    for (const builder of builders) {
+  return inRunOf(ruleFiles, async () => {
+    const found = nativeRuleFiles()
+    for (const file of ruleFiles) {
+      let builders
       try {
-        found.receipt(inRuleFile(file, () => builder.violations()))
+        builders = await loadRuleFiles([file], options)
       } catch (error: unknown) {
-        found.threw(error)
+        found.failed(file, error, false)
+        continue
+      }
+      found.loaded(file)
+      for (const builder of builders) {
+        try {
+          found.receipt(inRuleFile(file, () => builder.violations()))
+        } catch (error: unknown) {
+          found.threw(error)
+        }
       }
     }
-  }
-  return found
+    return found
+  })
 }

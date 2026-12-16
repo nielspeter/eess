@@ -2,7 +2,7 @@ import type { DiagnosableRule } from '../../core/diagnose.js'
 import { diagnose } from '../../core/diagnose.js'
 import { isArchRuleError } from '@nielspeter/eess'
 import { loadRuleFiles } from '../load-rules.js'
-import { inRuleFile } from '../../native-readers.js'
+import { inRuleFile, inRunOf } from '../../native-readers.js'
 import { nativeCommandEnded } from '@nielspeter/eess/internal'
 import { orphanExclusions } from '../../core/orphan-exclusions.js'
 
@@ -43,21 +43,23 @@ export async function runDoctor(args: DoctorArgs): Promise<number> {
   // a test runner (`importsTestRunner`, read of the file at its path, finding 6004).
   const files: Record<string, unknown>[] = []
   const rules: DiagnosableRule[] = []
-  for (const file of args.ruleFiles) {
-    let count = 0
-    try {
-      const loaded = await loadRuleFiles([file])
-      // One at a time: a rule file may export more rules than a call takes arguments (bug 0667).
-      for (const rule of loaded) rules.push(rule)
-      count = loaded.length
-      const findings = inRuleFile(file, () => diagnose(loaded))
-      files.push({ file, rules: count, findings })
-    } catch (error: unknown) {
-      const atImport = isArchRuleError(error)
-      const message = error instanceof Error ? error.message : String(error)
-      files.push({ file, rules: count, threw: { atImport, message } })
+  await inRunOf(args.ruleFiles, async () => {
+    for (const file of args.ruleFiles) {
+      let count = 0
+      try {
+        const loaded = await loadRuleFiles([file])
+        // One at a time: a rule file may export more rules than a call takes arguments (bug 0667).
+        for (const rule of loaded) rules.push(rule)
+        count = loaded.length
+        const findings = inRuleFile(file, () => diagnose(loaded))
+        files.push({ file, rules: count, findings })
+      } catch (error: unknown) {
+        const atImport = isArchRuleError(error)
+        const message = error instanceof Error ? error.message : String(error)
+        files.push({ file, rules: count, threw: { atImport, message } })
+      }
     }
-  }
+  })
   // The scope is passed, so the advice can say what it checked: a directive naming a rule of a
   // rule file not given here is not called an orphan without saying so.
   const orphans =

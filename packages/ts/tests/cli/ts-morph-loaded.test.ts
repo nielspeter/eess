@@ -261,6 +261,34 @@ describe("a rule whose ts-morph is neither its project's nor the working directo
     expectRefused(called(dir, 'after.mjs'), 'TypeFlags.Union', [27, 28])
   })
 
+  it('where the first loaded numbers the value alike, and a later one does not', () => {
+    // 24 and 27 number type flags alike, and 27 and 28 kinds.
+    const first = (major: number): string => `import './first/${String(major)}.mjs'\n`
+    const files = {
+      'first/27.mjs': `import 'ts-morph'\n`,
+      'tools/flag.mjs': first(27) + SCRIPT,
+      'tools/kind.mjs': first(27) + IMPORTS + PROJECT + KIND + CHECK,
+      'tools/option.mjs':
+        first(27) +
+        IMPORTS +
+        PROJECT +
+        says('c.getProject().getCompilerOptions().target === 11') +
+        CHECK,
+    }
+    const at = (text: string): string => text.replace("'./first", "'../first")
+    const layout = (pkg: 24 | 28, tools: 24 | 28): string =>
+      monorepo({
+        pkg,
+        others: { first: 27, tools },
+        compilerOptions: { target: pkg === 28 ? 'es2024' : 'es2022' },
+        files: Object.fromEntries(Object.entries(files).map(([file, text]) => [file, at(text)])),
+      })
+    expectRefused(called(layout(24, 28), 'tools/flag.mjs'), 'TypeFlags.', [24, 28])
+    const kinds = layout(28, 24)
+    expectRefused(called(kinds, 'tools/kind.mjs'), 'SyntaxKind.PropertyDeclaration', [24, 28])
+    expectRefused(called(kinds, 'tools/option.mjs'), 'the option target (es2024)', [24, 28])
+  })
+
   it('where a second ts-morph is loaded after the first answers were read', () => {
     const other = `const other = createRequire(path.resolve('tools/x.js'))\n`
     const REQUIRE = `import { createRequire } from 'node:module'\n`
@@ -291,6 +319,23 @@ console.log('said ' + ((type.getFlags() & TypeFlags.Union) !== 0))
 `,
       },
     })
+    // Between a matcher's kinds read outside a rule and a rule with a matcher of one's own.
+    const late = monorepo({
+      root: 28,
+      pkg: 28,
+      others: { tools: 24 },
+      files: {
+        'matcher.mjs':
+          REQUIRE +
+          IMPORTS.replace('SyntaxKind, ', '') +
+          PROJECT +
+          other +
+          `call('x').syntaxKinds\nconst { SyntaxKind } = other('ts-morph')\n` +
+          MATCHER.replace('n.getKind() === SyntaxKind.PropertyAssignment', 'true') +
+          CHECK,
+      },
+    })
+    expectRefused(called(late, 'matcher.mjs'), 'SyntaxKind.PropertyAssignment', [24, 28])
     for (const script of ['rules.mjs', 'reads.mjs']) {
       const r = called(dir, script)
       expect(r.said).toMatch(/first .*said true/)
