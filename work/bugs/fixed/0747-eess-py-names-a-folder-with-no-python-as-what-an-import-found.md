@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-17, on the branch `eess-py`: of a package spread over several folders, the words show the first by its path that holds Python.
+- **State:** Fixed — 2026-12-17, on the branch `eess-py`: of a package spread over several folders, the words show one that the finding is about: one the target names, or for `onlyImport` one that no target does; of those, the first by its path that holds Python.
 - **Severity:** Low — the finding is made, at the right line, and is right. The path in its words is of a
   folder that holds no Python.
 - **Origin:** self-found · the random projects of [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s tasks 38 and 39, seed 171226
@@ -29,14 +29,17 @@ under each order, and the engine and the evaluator try the orders one after anot
 
 ## Fix
 
-Of the folders, the first by its path that holds Python is shown, whichever root comes first; one with none only where
-none has any. The evaluator does the same. Three recorded answers of the set `imports` name the other folder of
-`plugins` now, the one that the rule speaks of; their findings, lines and verdicts are as they were.
+The folder shown is one that the finding is about: for `notImport` one that a target names, for `onlyImport` one that none
+does. Of those, the first by its path that holds Python, whichever root comes first; one with none only where none has any. A file
+that stands behind another (a link, a stub beside a compiled module) is shown the same way, by the path the target names. The evaluator does the same.
+The first fix chose by path alone, and its words could contradict the finding (`a/plugins` shown, "which the rule forbids:
+files 'b/plugins/\*\*'"): its review found that, and the choice by what the rule speaks of is from there. Recorded answers of the sets `imports` and
+`identity` name the other path now; their findings, lines and verdicts are as they were.
 
 ## Verification
 
 - [x] Red test written first: `a package over two folders, the first of which holds no Python` in the set `identity`, and its
-      hand-written verdict; `a package over two folders of Python, whichever root comes first` beside it.
+      hand-written verdict; `a package over two folders of Python, whichever root comes first` beside it, and one that is forbidden and one that is allowed over two folders of Python.
 - [x] The random project above differs in nothing.
 
 Deferred: none
