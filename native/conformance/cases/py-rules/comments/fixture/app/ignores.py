@@ -17,6 +17,10 @@ import o  # type: ignored
 # no stubs are published
 import p  # type: ignore[import-untyped]
 import q  # noqa: F401
+import r  # type: ignore[misc]  # mypy: false-positive
+import s  # type: ignore  # pylint: disable=import-error, no-name-in-module
+import t  # type: ignore  # mypy: ignore-errors
+import u  # type: ignore  # eess-exclude no-u: the waiver's own reason
 
 text = "# type: ignore"
 more = f"{text}  # type: ignore"

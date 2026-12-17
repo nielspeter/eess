@@ -165,7 +165,7 @@ pub struct Call {
     pub resolved: Resolution,
 }
 
-pub use crate::scopes::Resolution;
+pub use crate::scopes::{Resolution, Tuples};
 
 /// A type parameter (PEP 695; plan 0686, task 16).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -253,8 +253,8 @@ pub struct Handler {
     pub name: Option<String>,
     /// An `except*` clause.
     pub star: bool,
-    /// Each type the clause names, a tuple's one by one, as a dotted name's parts
-    /// (`["errors", "Exception"]`) and where that is written, as the reference of it that says what it
+    /// Each type the clause names, a tuple's one by one and those of each part of a sum (`ERRORS + (ValueError,)`), as a
+    /// dotted name's parts (`["errors", "Exception"]`) and where that is written, as the reference of it that says what it
     /// names, or `None` for a type that is no dotted name (`errors[0]`);
     /// empty for a bare `except:`. Which are broad is the rule's to judge, through the bindings
     /// in scope (plan 0686, tasks 19 and 40).
@@ -322,6 +322,14 @@ pub struct Alias {
     pub reference: usize,
 }
 
+/// A name of a module that tuples give what they hold, in the module's own code or in a function that declares it global.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct NameOfTuples {
+    pub name: String,
+    #[serde(flatten)]
+    pub tuples: Tuples,
+}
+
 /// A name of a module that an import gives it: one in its own code, not in a class's, or in a function or a class that
 /// declares the name global.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
@@ -335,7 +343,7 @@ pub struct ImportedName {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CommentKind {
-    /// One that silences a type checker: `# type: ignore[code]`, another checker's own, or mypy's for a whole file
+    /// One that silences a type checker on its line: `# type: ignore[code]`, or another checker's own
     /// ([`crate::comments`]).
     TypeIgnore,
     /// A comment naming `eess-exclude`.
@@ -366,8 +374,10 @@ pub struct Facts {
     pub aliases: Vec<Alias>,
     /// The module's own names that an import gives it.
     pub imported: Vec<ImportedName>,
-    /// The module's own names that an assignment gives a value that no one name says ([`Resolution::value`]).
+    /// The module's own names that an assignment gives a value that nothing says ([`Resolution::value`]).
     pub values: Vec<String>,
+    /// The module's own names that tuples give what they hold (`ERRORS = (ValueError, KeyError)`).
+    pub tuples: Vec<NameOfTuples>,
     pub comments: Vec<Comment>,
     /// The module's scope, and the scopes in it (task 17).
     pub scopes: crate::scopes::Scope,
@@ -388,6 +398,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             type_aliases: Vec::new(),
             imported: Vec::new(),
             values: Vec::new(),
+            tuples: Vec::new(),
             variables: Vec::new(),
             calls: Vec::new(),
             references: Vec::new(),
@@ -430,18 +441,14 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         let place = collector.reference_at.get(at)?;
         places.binary_search(place).ok()
     };
-    let aliases = collector.bindings.module_aliases();
-    let mut aliases: Vec<Alias> = aliases
-        .filter_map(|(name, at)| {
-            Some(Alias {
-                name: name.to_owned(),
-                reference: reference_at(&at)?,
-            })
-        })
-        .collect();
-    aliases.sort_by(|a, b| (&a.name, a.reference).cmp(&(&b.name, b.reference)));
-    collector.facts.aliases = aliases;
+    collector.facts.aliases = aliases_of(&collector.bindings, reference_at);
     collector.facts.imported = collector.imported_names();
+    let tuples = collector.bindings.module_tuples().into_iter();
+    let tuples = tuples.map(|(name, held)| NameOfTuples {
+        name: name.to_owned(),
+        tuples: held.by_index(reference_at),
+    });
+    collector.facts.tuples = tuples.collect();
     let index = &collector.import_index;
     let values = collector.bindings.module_values().into_iter();
     collector.facts.values = values.map(str::to_owned).collect();
@@ -468,6 +475,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         let aliases = resolution.alias_at.iter();
         resolution.aliases = aliases.filter_map(reference_at).collect();
         resolution.aliases.sort_unstable();
+        resolution.tuples = resolution.tuples_at.by_index(reference_at);
     }
     // A `try`'s handlers are met before a `try` in its body.
     collector
@@ -475,6 +483,22 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         .handlers
         .sort_by_key(|handler| (handler.line, handler.col));
     collector.facts
+}
+
+/// The names that the module of `bindings` gives another name's value, each with the reference it takes.
+fn aliases_of(
+    bindings: &crate::scopes::Bindings,
+    reference_at: impl Fn(&TextSize) -> Option<usize>,
+) -> Vec<Alias> {
+    let alias = |(name, at): (&str, TextSize)| {
+        Some(Alias {
+            name: name.to_owned(),
+            reference: reference_at(&at)?,
+        })
+    };
+    let mut aliases: Vec<Alias> = bindings.module_aliases().filter_map(alias).collect();
+    aliases.sort_by(|a, b| (&a.name, a.reference).cmp(&(&b.name, b.reference)));
+    aliases
 }
 
 /// Says of each variable whether its scope annotates its name, and whether it is the first there of its name.
@@ -967,11 +991,12 @@ impl Collector<'_> {
                 type_: type_.map(|type_| self.text(type_.range())),
                 name: handler.name.as_ref().map(|name| name.id.to_string()),
                 star: stmt.is_star,
-                catches: type_.map_or_else(Vec::new, |type_| match type_ {
-                    Expr::Tuple(tuple) => {
-                        tuple.elts.iter().map(|each| self.name_at(each)).collect()
-                    }
-                    _ => vec![self.name_at(type_)],
+                catches: type_.map_or_else(Vec::new, |type_| {
+                    let held = crate::scopes::held_by(type_).unwrap_or_else(|| vec![Some(type_)]);
+                    let names = held.into_iter();
+                    names
+                        .map(|each| each.and_then(|each| self.name_at(each)))
+                        .collect()
                 }),
                 body: body_shape(&handler.body),
                 within: self.scopes.last().map(|scope| scope.qualname.clone()),

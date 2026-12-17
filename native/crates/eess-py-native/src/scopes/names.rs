@@ -101,8 +101,11 @@ pub struct Resolution {
     /// Whether an assignment there gives it what no name says: what a call gives, an item, one of a `for`'s.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub opaque: bool,
-    /// Whether something there gives it a value that no one name says: what `opaque` is, a tuple, a parameter's. A definition,
-    /// an import and another name say what it is, and a literal is nothing that others name.
+    /// What tuples there give it.
+    #[serde(flatten)]
+    pub tuples: Tuples,
+    /// Whether something there gives it a value that nothing says: what `opaque` is, but for a sum that is read, or a
+    /// parameter's. A definition, an import and another name say what it is, and a literal is nothing that others name.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub value: bool,
     /// Where those imports' and those aliases' names are written, until their indices are known.
@@ -110,6 +113,68 @@ pub struct Resolution {
     pub(crate) import_at: Vec<TextSize>,
     #[serde(skip)]
     pub(crate) alias_at: Vec<TextSize>,
+    #[serde(skip)]
+    pub(crate) tuples_at: TuplesAt,
+}
+
+/// The tuples that a name is given, each by what it holds in order: the index of each name in the module's references, a
+/// name of a tuple in its turn perhaps; `None` for what is no name.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Tuples {
+    /// Those that it is assigned, in order: more than one where which it has is not known.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tuples: Vec<Vec<Option<usize>>>,
+    /// Those that are added to it (`+=`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub added: Vec<Vec<Option<usize>>>,
+}
+
+/// [`Tuples`] by where each name is written, until their indices are known.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct TuplesAt {
+    tuples: Vec<Vec<Option<TextSize>>>,
+    added: Vec<Vec<Option<TextSize>>>,
+}
+
+impl TuplesAt {
+    fn of(assigned: &BTreeSet<Assigned>) -> TuplesAt {
+        let mut tuples = TuplesAt::default();
+        for given in assigned {
+            let Assigned::Tuple { tuple, added } = given else {
+                continue;
+            };
+            let held = assigned.iter().filter_map(|given| match given {
+                Assigned::Holds { tuple: of, at, .. } if of == tuple => Some(*at),
+                _ => None,
+            });
+            let all = if *added {
+                &mut tuples.added
+            } else {
+                &mut tuples.tuples
+            };
+            all.push(held.collect());
+        }
+        tuples
+    }
+
+    pub(crate) fn by_index(&self, index: impl Fn(&TextSize) -> Option<usize>) -> Tuples {
+        let of = |tuples: &Vec<Vec<Option<TextSize>>>| {
+            let each = tuples.iter();
+            let held = |held: &Vec<Option<TextSize>>| {
+                let each = held.iter();
+                each.map(|at| at.as_ref().and_then(&index)).collect()
+            };
+            each.map(held).collect()
+        };
+        Tuples {
+            tuples: of(&self.tuples),
+            added: of(&self.added),
+        }
+    }
+
+    fn is_empty(&self) -> bool {
+        self.tuples.is_empty() && self.added.is_empty()
+    }
 }
 
 /// The resolution of a call or a reference whose first name is at `at` (`parts`: its dotted
@@ -133,9 +198,11 @@ pub(crate) fn resolution(
             imports: Vec::new(),
             aliases: Vec::new(),
             opaque: false,
+            tuples: Tuples::default(),
             value: false,
             import_at: Vec::new(),
             alias_at: Vec::new(),
+            tuples_at: TuplesAt::default(),
         };
     };
     let place = bindings
@@ -163,7 +230,10 @@ pub(crate) fn resolution(
         declined,
         imports: Vec::new(),
         aliases: Vec::new(),
-        opaque: place.assigned.contains(&Assigned::Other),
+        opaque: place.assigned.contains(&Assigned::Other)
+            || place.assigned.contains(&Assigned::Sum),
+        tuples: Tuples::default(),
+        tuples_at: TuplesAt::of(&place.assigned),
         value: place.assigned.contains(&Assigned::Other)
             || place.assigned.contains(&Assigned::Value),
         import_at: place.imports.clone(),
@@ -172,7 +242,7 @@ pub(crate) fn resolution(
             .iter()
             .filter_map(|given| match given {
                 Assigned::Name(at) => Some(*at),
-                Assigned::Other | Assigned::Value => None,
+                _ => None,
             })
             .collect(),
     }
@@ -196,9 +266,21 @@ impl Bindings {
         self.of_the_module.iter().flat_map(|(name, given)| {
             given.iter().filter_map(move |given| match given {
                 Assigned::Name(at) => Some((name.as_str(), *at)),
-                Assigned::Other | Assigned::Value => None,
+                _ => None,
             })
         })
+    }
+
+    /// The module's own names that tuples give what they hold, in order: a name that functions give some too, once.
+    pub(crate) fn module_tuples(&self) -> BTreeMap<&str, TuplesAt> {
+        let mut all: BTreeMap<&str, BTreeSet<Assigned>> = BTreeMap::new();
+        for (name, given) in &self.of_the_module {
+            all.entry(name).or_default().extend(given);
+        }
+        let held = all
+            .into_iter()
+            .map(|(name, given)| (name, TuplesAt::of(&given)));
+        held.filter(|(_, held)| !held.is_empty()).collect()
     }
 
     /// The module's own names that an assignment gives a value no one name says, each once and in order.

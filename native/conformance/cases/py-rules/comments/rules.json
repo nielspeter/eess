@@ -26,7 +26,7 @@
      {
       "name": "resideIn",
       "args": [
-       "app/{ignores,whole}.py"
+       "app/ignores.py"
       ]
      },
      {
@@ -130,7 +130,31 @@
      },
      {
       "file": "app/ignores.py",
-      "line": 27,
+      "line": 21,
+      "says": [
+       "`# type: ignore  # pylint: disable=import-error, no-name-in-module`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 22,
+      "says": [
+       "`# type: ignore  # mypy: ignore-errors`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 23,
+      "says": [
+       "`# type: ignore  # eess-exclude no-u: the waiver's own reason`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 31,
       "says": [
        "`# type: ignore[list-item]`",
        "gives no reason"
@@ -138,17 +162,9 @@
      },
      {
       "file": "app/ignores.py",
-      "line": 28,
+      "line": 32,
       "says": [
        "`# type: ignore[list-item]  #`",
-       "gives no reason"
-      ]
-     },
-     {
-      "file": "app/whole.py",
-      "line": 1,
-      "says": [
-       "`# mypy: ignore-errors`",
        "gives no reason"
       ]
      }
@@ -156,7 +172,7 @@
    }
   },
   {
-   "name": "every comment that eess-py reads",
+   "name": "what silences a whole file, and a waiver",
    "plan": {
     "chain": [
      {
@@ -181,7 +197,61 @@
      {
       "name": "resideIn",
       "args": [
-       "app/waivers.py"
+       "app/{whole,waivers}.py"
+      ]
+     },
+     {
+      "name": "areTypeIgnores",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "no reason can stand beside the one, and the other is its rule's",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "comments, and not which",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/*.py"
       ]
      },
      {
@@ -193,30 +263,40 @@
       "args": []
      }
     ]
-   },
-   "verdict": {
-    "red": true,
-    "kind": "violation",
-    "note": "a waiver says why after its colon, as the kernel reads one; what closes a block says nothing",
-    "because": [
+   }
+  },
+  {
+   "name": "the comments selected, and not which",
+   "plan": {
+    "chain": [
      {
-      "file": "app/waivers.py",
-      "line": 1,
-      "says": [
-       "`# eess-exclude no-os`",
-       "gives no reason"
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
       ]
      },
      {
-      "file": "app/waivers.py",
-      "line": 4,
-      "says": [
-       "`# eess-exclude-start no-sys`",
-       "gives no reason"
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/*.py"
       ]
      }
     ]
-   }
+   },
+   "select": true
   },
   {
    "name": "type ignores where there is none",
@@ -331,61 +411,7 @@
    }
   },
   {
-   "name": "a waiver is no type ignore",
-   "plan": {
-    "chain": [
-     {
-      "name": "comments",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "project",
-          "args": [
-           {}
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "that",
-      "args": []
-     },
-     {
-      "name": "resideIn",
-      "args": [
-       "app/waivers.py"
-      ]
-     },
-     {
-      "name": "areTypeIgnores",
-      "args": []
-     },
-     {
-      "name": "should",
-      "args": []
-     },
-     {
-      "name": "haveAReason",
-      "args": []
-     },
-     {
-      "name": "expectEmpty",
-      "args": []
-     }
-    ]
-   },
-   "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "none of the waivers is selected",
-    "leftOut": []
-   }
-  },
-  {
-   "name": "the comments selected",
+   "name": "the type ignores selected",
    "plan": {
     "chain": [
      {
@@ -412,6 +438,10 @@
       "args": [
        "app/*.py"
       ]
+     },
+     {
+      "name": "areTypeIgnores",
+      "args": []
      }
     ]
    },

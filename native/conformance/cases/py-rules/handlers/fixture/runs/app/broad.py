@@ -4,6 +4,7 @@ from builtins import Exception as Renamed
 import app
 from app import errors
 from app.errors import *
+from .errors import *
 from app.errors import Anything, Base
 
 Assigned = Exception
@@ -153,3 +154,18 @@ class Reader:
 
 def method(go, flag):
     Reader().method(go, flag)
+
+
+def choose() -> None:
+    global Chosen
+    Chosen = Exception
+
+
+choose()
+
+
+def set_by_a_function(go, flag):
+    try:
+        go()
+    except Chosen:
+        pass

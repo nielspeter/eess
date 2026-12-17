@@ -532,6 +532,16 @@ fn excluding_texts(steps: &[Value]) -> Result<(), String> {
     Ok(())
 }
 
+/// Which comments a rule means is said by a filter: eess-py reads one kind today, and a rule that named none would mean others
+/// with each kind that it learns to read.
+fn which_comments(subject: &str, steps: &RuleSteps<PyStep>) -> Result<(), String> {
+    let says = |step: &RuleStep<PyStep>| matches!(step, RuleStep::Dialect(step) if step.name == "areTypeIgnores");
+    if subject != "comments" || steps.steps.iter().any(says) {
+        return Ok(());
+    }
+    Err("comments() does not say which comments: write .areTypeIgnores(), the one kind that eess-py reads".to_owned())
+}
+
 /// A condition is written after `.should()`, which is what makes it assert: one written before it, or
 /// after a second `.that()`, is refused by name rather than counted as asserting (the re-checks of
 /// tasks 30 to 32).
@@ -577,6 +587,7 @@ pub fn read(chain: &[Value]) -> Result<PyRule, String> {
     };
     excluding_texts(steps)?;
     let steps = read_rule_steps(steps, &mut |name, args| read_step(subject, name, args))?;
+    which_comments(subject, &steps)?;
     conditions_assert(&steps)?;
     let rule = PyRule {
         subject,

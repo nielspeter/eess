@@ -737,7 +737,7 @@
     "because": [
      {
       "file": "open/compat.py",
-      "line": 33,
+      "line": 35,
       "says": [
        "`Number.ONE`",
        "has no type hint"
@@ -745,7 +745,7 @@
      },
      {
       "file": "open/compat.py",
-      "line": 37,
+      "line": 39,
       "says": [
        "`Choice.ONE`",
        "has no type hint"
@@ -753,7 +753,7 @@
      },
      {
       "file": "open/compat.py",
-      "line": 41,
+      "line": 43,
       "says": [
        "`Unknown.ONE`",
        "has no type hint"
@@ -761,9 +761,74 @@
      },
      {
       "file": "open/compat.py",
-      "line": 45,
+      "line": 47,
       "says": [
        "`Round.ONE`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is imported past the top, or not",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "past.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what it is there is not read, so the variable is asked",
+    "because": [
+     {
+      "file": "open/past.py",
+      "line": 6,
+      "says": [
+       "`T`",
        "has no type hint"
       ]
      }

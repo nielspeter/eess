@@ -1,28 +1,51 @@
-//! The comments a rule reads (`comments()`; plan 0686, task 41): those that silence a type checker, and eess's own
-//! waivers; and whether one says why. A comment is read from its token, so what a string holds is none, and as a whole:
-//! what is left once every instruction to a tool is taken off is the reason, wherever in the comment it is.
-use eess_kernel::exclusion_comments::{WarningKind, parse_exclusion_comments};
-
+//! The comments a rule reads (`comments()`; plan 0686, task 41): the type ignores, which silence a type checker on their line;
+//! and whether one says why. A comment is read from its token, so what a string holds is none, and as a whole: what is left
+//! once every instruction to a tool is taken off is the reason, wherever in the comment it is.
+//!
+//! What silences a whole file is none of them: mypy and pyrefly read `ignore-errors` only where nothing follows it, so no
+//! reason can stand beside it. What each tool reads was asked of it (mypy 2.5.0, pyright 1.1.414, ty 1.4.0, pyrefly 1.5.3).
 use crate::facts::{Comment, CommentKind};
 
 /// The type checkers whose `<name>: ignore` silences them on its line. mypy's is `type: ignore`, which the others read too.
 const CHECKERS: [&str; 4] = ["type", "pyright", "ty", "pyrefly"];
 
-/// The tools a comment instructs by `<name>: <word>`.
-const TOOLS: [&str; 12] = [
-    "black",
-    "codespell",
-    "cspell",
-    "flake8",
-    "fmt",
-    "isort",
-    "mypy",
-    "pragma",
-    "pylint",
-    "pyright",
-    "ruff",
-    "yapf",
+/// The tools a comment instructs by `<name>: <word>`, each with the words it knows: any other is said to a reader.
+const TOOLS: [(&str, &[&str]); 10] = [
+    ("codespell", &["ignore"]),
+    (
+        "cspell",
+        &[
+            "ignore",
+            "disable",
+            "enable",
+            "disable-line",
+            "disable-next-line",
+            "words",
+        ],
+    ),
+    ("fmt", &["off", "on", "skip"]),
+    ("isort", &["off", "on", "skip", "skip_file", "split"]),
+    (
+        "mypy",
+        &[
+            "ignore-errors",
+            "ignore_errors",
+            "disable-error-code",
+            "enable-error-code",
+        ],
+    ),
+    ("pragma", &["no cover", "no branch"]),
+    (
+        "pylint",
+        &["disable", "disable-next", "enable", "skip-file"],
+    ),
+    ("pyrefly", &["ignore-errors"]),
+    ("ruff", &["disable", "enable", "file-ignore", "ignore"]),
+    ("yapf", &["disable", "enable"]),
 ];
+
+/// The tools whose word takes whatever follows it: the words that a spelling checker passes over.
+const TAKES_WORDS: [&str; 2] = ["codespell", "cspell"];
 
 /// `text` with the blanks before it taken off.
 fn blanks(text: &str) -> &str {
@@ -42,19 +65,17 @@ fn past_codes(text: &str) -> &str {
         .map_or(text, |(_, rest)| rest)
 }
 
-/// What follows the instruction to a type checker that `text` begins with: `type: ignore[code]`, as CPython reads one, the
-/// other checkers' own, and mypy's for a whole file. `ignore` ends there: before an ASCII letter or digit, or a character
-/// outside ASCII, it is another word.
+/// What follows the instruction to a type checker that `text` begins with: `type: ignore[code]`, as CPython reads one, or
+/// another checker's own. `ignore` ends there: before an ASCII letter or digit, or a character outside ASCII, it is another
+/// word, and so it is before a hyphen for the others.
 fn past_type_ignore(text: &str) -> Option<&str> {
-    if let Some(rest) = named(text, "mypy") {
-        return rest.strip_prefix("ignore-errors");
-    }
-    let rest = CHECKERS
-        .iter()
-        .find_map(|checker| named(text, checker)?.strip_prefix("ignore"))?;
-    let next = rest.chars().next();
-    let ends = next.is_none_or(|c| c.is_ascii() && !c.is_ascii_alphanumeric());
-    ends.then(|| past_codes(rest))
+    CHECKERS.iter().find_map(|checker| {
+        let rest = named(text, checker)?.strip_prefix("ignore")?;
+        let next = rest.chars().next();
+        let goes_on =
+            |c: char| !c.is_ascii() || c.is_ascii_alphanumeric() || c == '-' && *checker != "type";
+        (!next.is_some_and(goes_on)).then(|| past_codes(rest))
+    })
 }
 
 /// Whether `word` is a rule's code as a linter writes one: letters, then digits (`E501`, `BLE001`).
@@ -79,8 +100,23 @@ fn past_linter_codes(mut text: &str) -> &str {
 /// `text` without `word`, where it begins with it as a word, in any letter case.
 fn past_word<'t>(text: &'t str, word: &str) -> Option<&'t str> {
     let (head, rest) = text.split_at_checked(word.len())?;
-    let ends = !rest.starts_with(|c: char| c.is_alphanumeric());
+    let ends = !rest.starts_with(|c: char| c.is_alphanumeric() || "-_".contains(c));
     (ends && head.eq_ignore_ascii_case(word)).then_some(rest)
+}
+
+/// What follows the list that `text` begins with, apart by commas, blanks after them or not: `=no-member, invalid-name`.
+fn past_list(text: &str) -> &str {
+    let is_of_a_name = |c: char| c.is_ascii_alphanumeric() || "-_\"".contains(c);
+    let Some(mut rest) = text.strip_prefix('=') else {
+        return text;
+    };
+    loop {
+        rest = blanks(rest).trim_start_matches(is_of_a_name);
+        match blanks(rest).strip_prefix(',') {
+            Some(more) => rest = more,
+            None => return rest,
+        }
+    }
 }
 
 /// What follows the instruction to a tool that `text` begins with.
@@ -88,24 +124,26 @@ fn past_instruction(text: &str) -> Option<&str> {
     if let Some(rest) = past_type_ignore(text) {
         return Some(rest);
     }
+    // A waiver of eess's is its own rule's, with its own reason.
+    if text.starts_with("eess-exclude") {
+        return Some("");
+    }
+    let of_a_linter = ["ruff", "flake8"].iter().find_map(|tool| named(text, tool));
     for linter in ["noqa", "nosec"] {
-        if let Some(rest) = past_word(text, linter) {
+        if let Some(rest) = past_word(of_a_linter.unwrap_or(text), linter) {
             return Some(past_linter_codes(rest));
         }
     }
-    let rest = TOOLS.iter().find_map(|tool| named(text, tool))?;
-    if past_word(rest, "noqa").is_some() {
-        return past_instruction(rest);
-    }
-    for said in ["no cover", "no branch"] {
-        if let Some(rest) = past_word(rest, said) {
-            return Some(rest);
-        }
-    }
-    // `skip`, `off`, `disable=no-member,invalid-name`, `ignore[E501]`.
-    let word = |c: char| !(c.is_ascii_alphanumeric() || "-_=,".contains(c));
-    let end = rest.find(word).unwrap_or(rest.len());
-    Some(past_codes(rest.split_at(end).1))
+    TOOLS.iter().find_map(|(tool, words)| {
+        let said = named(text, tool)?;
+        let rest = words.iter().find_map(|word| past_word(said, word))?;
+        let takes_words = TAKES_WORDS.contains(tool);
+        Some(if takes_words {
+            ""
+        } else {
+            past_codes(past_list(rest))
+        })
+    })
 }
 
 /// The parts of a comment, each after a `#` of it, its blanks taken off.
@@ -136,26 +174,10 @@ fn says_something(mut part: &str) -> bool {
     }
 }
 
-/// Whether a comment says why it is there: a waiver as the kernel's one parser reads it (ADR-012), which says what it
-/// waives and then why, and any other by a word or a number in it that instructs no tool.
-fn has_a_reason(comment: &str, kind: CommentKind) -> bool {
-    match kind {
-        CommentKind::TypeIgnore => parts(comment).any(says_something),
-        CommentKind::EessExclude => {
-            let as_code = format!("//{}", comment.trim_start_matches('#'));
-            let read = parse_exclusion_comments(&as_code, "waiver.ts", None);
-            let undocumented = |kind| kind == WarningKind::Undocumented;
-            !read
-                .warnings
-                .iter()
-                .any(|warning| undocumented(warning.kind))
-        }
-    }
-}
-
-/// `haveAReason()`: that `comment` gives none, or `None` where it does.
+/// `haveAReason()`: that the type ignore `comment` gives none, or `None` where it does: by a word or a number in it that
+/// instructs no tool.
 pub(crate) fn without_a_reason(comment: &Comment) -> Option<String> {
-    let has = has_a_reason(&comment.text, comment.kind);
+    let has = parts(&comment.text).any(says_something);
     (!has).then(|| format!("`{}` gives no reason", comment.text))
 }
 
@@ -175,7 +197,6 @@ mod tests {
             "# pyright: ignore[reportMissingImports]",
             "# ty: ignore[invalid-argument-type]",
             "# pyrefly: ignore",
-            "# mypy: ignore-errors",
             "# noqa: F401  # type: ignore",
             "# a reason first  # type: ignore[misc]",
         ] {
@@ -188,6 +209,8 @@ mod tests {
             "# type : ignore",
             "# Type: ignore",
             "# remove the type: ignore below",
+            "# mypy: ignore-errors",
+            "# pyrefly: ignore-errors",
             "# mypy: disallow-untyped-defs",
             "# pyright: basic",
             "# noqa",
@@ -203,7 +226,10 @@ mod tests {
 
     #[test]
     fn a_reason_is_what_is_left_once_the_instructions_are_taken_off() {
-        let has = |comment: &str| has_a_reason(comment, kind(comment).unwrap());
+        let has = |comment: &str| {
+            assert_eq!(kind(comment), Some(CommentKind::TypeIgnore), "{comment}");
+            parts(comment).any(says_something)
+        };
         for comment in [
             "# type: ignore  # the stubs are wrong",
             "# type: ignore[attr-defined] - set by the plugin",
@@ -217,8 +243,9 @@ mod tests {
             "# pyright: ignore[reportPrivateUsage]  # ty: ignore — narrows it",
             "# type: ignore[misc  # an open bracket",
             "# type: ignore  # pragma: no cover on Windows",
-            "# eess-exclude a/b: why",
-            "# eess-exclude-end",
+            "# type: ignore[misc]  # mypy: false-positive",
+            "# type: ignore[misc]  # pyright: bug",
+            "# type: ignore[misc]  # pylint: no such member",
         ] {
             assert!(has(comment), "{comment}");
         }
@@ -237,10 +264,15 @@ mod tests {
             "# type: ignore  # fmt: skip",
             "# type: ignore  # nosec B101",
             "# type: ignore[a], pyright: ignore[b]",
-            "# mypy: ignore-errors",
+            "# type: ignore  # pylint: disable=no-member, invalid-name",
+            "# type: ignore  # mypy: disable-error-code=\"misc, assignment\"",
+            "# type: ignore  # mypy: ignore-errors",
+            "# type: ignore  # pyrefly: ignore-errors",
+            "# type: ignore  # isort: skip_file",
+            "# type: ignore  # codespell:ignore fo, ba",
+            "# type: ignore  # eess-exclude a/b",
+            "# type: ignore  # eess-exclude a/b: the waiver's own",
             "# noqa: F401  # type: ignore",
-            "# eess-exclude a/b",
-            "# eess-exclude-start a/b",
         ] {
             assert!(!has(comment), "{comment}");
         }

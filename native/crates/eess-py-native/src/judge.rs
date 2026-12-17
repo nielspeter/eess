@@ -19,7 +19,7 @@ use crate::cycles::Cycles;
 use crate::defined::{self, Wanted};
 use crate::facts::{Call, Comment, CommentKind, Def, DefKind, Facts, Handler, Reference, Variable};
 use crate::globs::{self, DeadGlob};
-use crate::handlers::{self, Broad};
+use crate::handlers::{self, Broad, Broadly};
 use crate::hints;
 use crate::imports::{self, Condition, Fault};
 use crate::modules::Modules;
@@ -112,11 +112,19 @@ fn is_a_type_ignore(what: &What<'_>) -> bool {
 }
 
 /// `catchBroadly()`: the handler catches every ordinary exception. One that may, by a name that is not known to be another's, is
-/// undecided, but where the rule passes it either way: one that is not silent, of a rule that asks no more.
+/// undecided, but where the rule passes it either way: one that is not silent, of a rule that asks no more, is judged, and
+/// counts as examined.
 struct CatchesBroadly<'r, 'p> {
     broad: Broad<'r, 'p>,
     modules: &'r Modules<'p>,
     only_if_silent: bool,
+}
+
+impl CatchesBroadly<'_, '_> {
+    /// Whether the rule passes `handler` whatever it catches.
+    fn passes_it(&self, handler: &Handler) -> bool {
+        self.only_if_silent && !handlers::is_silent(handler)
+    }
 }
 
 impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
@@ -125,27 +133,39 @@ impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
             return true;
         };
         let file = &element.file.absolute;
-        matches!(self.broad.judge(handler, facts, file), Names::Yes(_))
+        match self.broad.judge(handler, facts, file) {
+            Broadly::Yes => true,
+            Broadly::No => false,
+            Broadly::Open(..) => self.passes_it(handler),
+        }
     }
 
     fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
         let What::Handler(handler, facts) = element.what else {
             return Vec::new();
         };
-        if self.only_if_silent && !handlers::is_silent(handler) {
-            return Vec::new();
-        }
         let file = &element.file.absolute;
-        let Names::Open(why) = self.broad.judge(handler, facts, file) else {
+        let Broadly::Open(mut why, is_named_there) = self.broad.judge(handler, facts, file) else {
             return Vec::new();
         };
+        if self.passes_it(handler) {
+            return Vec::new();
+        }
+        let settles_it = if self.only_if_silent {
+            ", and it does not matter once the handler logs the exception or raises it again"
+        } else {
+            ""
+        };
+        if is_named_there {
+            why.push_str("; name the exceptions in the handler itself");
+        }
         let (name, line) = named(element, self.modules);
         vec![Undecided {
             file: element.file.file.clone(),
             line: line_of(line),
             element: name,
             message: format!(
-                "whether `{}` catches broadly is not known: {why}",
+                "whether `{}` catches broadly is not known{settles_it}: {why}",
                 handlers::shown(handler)
             ),
         }]
@@ -346,6 +366,7 @@ impl PyRule {
                     handlers.for_each(|handler| add(What::Handler(handler, facts)));
                 }
                 (Read::Facts(facts), "comments") => {
+                    // Which of them a rule means, it says (`plan::which_comments`).
                     let comments = facts.comments.iter();
                     comments.for_each(|comment| add(What::Comment(comment)));
                 }
@@ -545,7 +566,7 @@ impl PyRule {
             }
             ("haveTypeHints", What::Variable(variable, facts), Some(hinted)) => (
                 hinted.lacks(condition, variable, facts, &file.absolute),
-                "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`.",
+                "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`.",
             ),
             ("notHaveTypeHints", What::Variable(variable, _), _) => {
                 (variables::hinted(variable), "Remove the annotation.")
@@ -556,7 +577,7 @@ impl PyRule {
             ),
             ("haveAReason", What::Comment(comment), _) => (
                 comments::without_a_reason(comment),
-                "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`).",
+                "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it.",
             ),
             (name, ..) => return Err(format!("{name}() is judged on no such element")),
         };

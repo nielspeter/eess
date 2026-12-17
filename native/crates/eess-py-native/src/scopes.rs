@@ -22,7 +22,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
     Comprehension, ExceptHandler, Expr, ExprContext, ExprGenerator, ExprLambda, ModModule,
-    Parameters, Pattern, Stmt, StmtAnnAssign, StmtClassDef, StmtFunctionDef, TypeParam, TypeParams,
+    Operator, Parameters, Pattern, Stmt, StmtAnnAssign, StmtAugAssign, StmtClassDef,
+    StmtFunctionDef, TypeParam, TypeParams,
 };
 use ruff_source_file::LineIndex;
 use ruff_text_size::{Ranged, TextSize};
@@ -34,6 +35,7 @@ use crate::facts::{bound_names, is_loaded_name};
 mod names;
 pub use names::Resolution;
 use names::Resolver;
+pub use names::Tuples;
 pub(crate) use names::{Bindings, resolution};
 
 /// What an import binds a name to: the dotted name (`None` for a relative import) and where its
@@ -47,8 +49,52 @@ pub(super) enum Assigned {
     Name(TextSize),
     /// What no name says: what a call gives, an item, one of a `for`'s or a `with`'s.
     Other,
-    /// What is none of one name's, and holds what others may name: a parameter's value, a tuple.
+    /// What no name says, and nothing here gives it: a parameter's value.
     Value,
+    /// A sum of tuples or of names of some: what no one name says, of which what it holds is read.
+    Sum,
+    /// A tuple, or a sum, by where it is written, and whether it is `added` to the name (`+=`).
+    Tuple { tuple: TextSize, added: bool },
+    /// One of what that tuple holds, by its place there, and where its name is written; `None` for one that is no name.
+    Holds {
+        tuple: TextSize,
+        place: usize,
+        at: Option<TextSize>,
+    },
+}
+
+/// What a tuple holds as it is written, one by one: the names of what a name gives it, alone or after a `*`, those of a tuple
+/// after a `*`, and those of each part of a sum, where a name may be another tuple's; and `None` for what is no name. Nothing for
+/// what is no tuple, nor a sum that all of is read or that a tuple is a part of.
+pub(crate) fn held_by(value: &Expr) -> Option<Vec<Option<&Expr>>> {
+    fn parts<'e>(expr: &'e Expr, held: &mut Vec<Option<&'e Expr>>) -> bool {
+        match expr {
+            Expr::Tuple(tuple) => {
+                for each in &tuple.elts {
+                    match each {
+                        Expr::Starred(starred) => drop(parts(&starred.value, held)),
+                        each => held.push(Some(each).filter(|each| is_loaded_name(each))),
+                    }
+                }
+                true
+            }
+            Expr::BinOp(sum) if sum.op == Operator::Add => {
+                let left = parts(&sum.left, held);
+                parts(&sum.right, held) || left
+            }
+            _ => {
+                held.push(Some(expr).filter(|expr| is_loaded_name(expr)));
+                false
+            }
+        }
+    }
+    if !matches!(value, Expr::Tuple(_) | Expr::BinOp(_)) {
+        return None;
+    }
+    let mut held = Vec::new();
+    let has_a_tuple = parts(value, &mut held);
+    let is_sum = matches!(value, Expr::BinOp(sum) if sum.op == Operator::Add);
+    (has_a_tuple || is_sum && held.iter().all(Option::is_some)).then_some(held)
 }
 
 /// A scope and what it holds, the scopes in it in source order.
@@ -165,12 +211,37 @@ struct Node {
     calls: Vec<TextSize>,
 }
 
+/// What a name is given of the tuple or the sum `value`, where it is one ([`held_by`]).
+fn given_held(value: &Expr, added: bool) -> Option<Vec<Assigned>> {
+    let tuple = value.start();
+    let held = held_by(value)?.into_iter().enumerate();
+    let held = held.map(|(place, each)| Assigned::Holds {
+        tuple,
+        place,
+        at: each.map(Ranged::start),
+    });
+    let sum = (!added && value.is_bin_op_expr()).then_some(Assigned::Sum);
+    let all = std::iter::once(Assigned::Tuple { tuple, added });
+    Some(all.chain(sum).chain(held).collect())
+}
+
+/// What `assign` adds to a name: `ERRORS += MORE` what another tuple holds. What a call gives is none that is read.
+fn given_more(assign: &StmtAugAssign) -> Vec<Assigned> {
+    let value = &*assign.value;
+    if assign.op != Operator::Add {
+        return vec![Assigned::Value];
+    }
+    let (tuple, added) = (value.start(), true);
+    let at = is_loaded_name(value).then_some(tuple);
+    let place = 0;
+    let alone = Assigned::Holds { tuple, place, at };
+    given_held(value, added).unwrap_or_else(|| vec![Assigned::Tuple { tuple, added }, alone])
+}
+
 /// What a name is given by the assignment of `value`; `None` for what is no other name's: a literal, a display, a lambda.
-/// A tuple's are its own, and it holds them ([`Assigned::Value`]).
 fn given(value: &Expr) -> Option<Assigned> {
     match value {
         Expr::Named(named) => given(&named.value),
-        Expr::Tuple(tuple) if !tuple.elts.is_empty() => Some(Assigned::Value),
         _ if is_loaded_name(value) => Some(Assigned::Name(value.start())),
         Expr::StringLiteral(_)
         | Expr::BytesLiteral(_)
@@ -760,8 +831,14 @@ impl Walk {
     fn assign(&mut self, target: &Expr, value: Option<&Expr>) {
         match (target, value) {
             (Expr::Name(name), value) => {
-                let given = value.map_or(Some(Assigned::Other), given);
-                if let Some(given) = given {
+                let held = value.and_then(|value| {
+                    given_held(
+                        value.as_named_expr().map_or(value, |named| &named.value),
+                        false,
+                    )
+                });
+                let given = || value.map_or(Some(Assigned::Other), given);
+                for given in held.unwrap_or_else(|| given().into_iter().collect()) {
                     self.give(name.id.as_str(), given);
                 }
             }
@@ -1171,7 +1248,9 @@ impl<'a> Visitor<'a> for Walk {
             // What it adds to a name is the name's too.
             Stmt::AugAssign(assign) => {
                 if let Expr::Name(name) = &*assign.target {
-                    self.give(name.id.as_str(), Assigned::Value);
+                    for given in given_more(assign) {
+                        self.give(name.id.as_str(), given);
+                    }
                 }
                 visitor::walk_stmt(self, stmt);
             }

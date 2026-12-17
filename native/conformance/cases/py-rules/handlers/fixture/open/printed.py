@@ -1,8 +1,5 @@
-KINDS = (ValueError, Exception)
-
-
-def told():
+def told(kinds):
     try:
         work()
-    except KINDS as error:
+    except kinds as error:
         print(error)

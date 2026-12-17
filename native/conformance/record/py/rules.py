@@ -39,6 +39,7 @@ import keyword
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -422,6 +423,8 @@ def read_rule(plan):
             rule["steps"].append((name, step["args"]))
         else:
             return None, {"notJudged": f"{name}()"}
+    if subject == "comments" and not any(name == "areTypeIgnores" for name, _ in rule["steps"]):
+        return None, {"refusedFor": "does not say which comments", "path": ".areTypeIgnores()"}
     named = {text for kind, texts in targets_of(rule) for text in texts if kind == "modulesNamed"}
     named |= {text for name, args in rule["steps"] if name in DEFINED for text in args}
     for name, args in rule["steps"]:
@@ -651,21 +654,23 @@ def is_silent(handler) -> bool:
     return not any(handler[does] for does in ("raises", "calls", "uses"))
 
 
+# The words that each tool knows after its name; any other is said to a reader. What follows `ignore` for a spelling checker are
+# the words it passes over.
+WORDS = {"codespell": "ignore", "cspell": "ignore|disable|enable|disable-line|disable-next-line|words", "fmt": "off|on|skip", "isort": "off|on|skip|skip_file|split",
+         "mypy": "ignore-errors|ignore_errors|disable-error-code|enable-error-code", "pragma": "(?i:no cover|no branch)", "pylint": "disable|disable-next|enable|skip-file",
+         "pyrefly": "ignore-errors", "ruff": "disable|enable|file-ignore|ignore", "yapf": "disable|enable"}
+CODES, NAMES = r"(?:[ \t]*\[[^\]]*\])?", r"(?:=[ \t]*[A-Za-z0-9_\"-]*(?:[ \t]*,[ \t]*[A-Za-z0-9_\"-]*)*)?"
 # An instruction to a tool, where a part of a comment begins with it: to a type checker, to a linter, with the codes it names,
-# or to another, with the words it is given.
-INSTRUCTION = re.compile(
-    r"(?:type|pyright|ty|pyrefly):[ \t]*ignore(?![A-Za-z0-9]|[^\x00-\x7f])(?:[ \t]*\[[^\]]*\])?|mypy:[ \t]*ignore-errors"
-    r"|(?:(?:black|codespell|cspell|flake8|fmt|isort|mypy|pragma|pylint|pyright|ruff|yapf):[ \t]*)?(?i:noqa|nosec)(?![^\W_])(?:[ \t,:]*[A-Za-z]+[0-9]+(?![A-Za-z0-9]))*"
-    r"|(?:black|codespell|cspell|flake8|fmt|isort|mypy|pragma|pylint|pyright|ruff|yapf):[ \t]*(?:(?i:no cover|no branch)(?![^\W_])|[A-Za-z0-9_=,-]*(?:[ \t]*\[[^\]]*\])?)")
+# to another, with the list it is given; and a waiver of eess's, which is another rule's.
+INSTRUCTION = re.compile("|".join([
+    r"type:[ \t]*ignore(?![A-Za-z0-9]|[^\x00-\x7f])" + CODES, r"(?:pyright|ty|pyrefly):[ \t]*ignore(?![A-Za-z0-9-]|[^\x00-\x7f])" + CODES,
+    r"(?:(?:flake8|ruff):[ \t]*)?(?i:noqa|nosec)(?![\w-])(?:[ \t,:]*[A-Za-z]+[0-9]+(?![A-Za-z0-9]))*", "eess-exclude.*",
+    *(rf"{tool}:[ \t]*(?i:{words})(?![\w-])" + (".*" if tool in ("codespell", "cspell") else NAMES + CODES) for tool, words in WORDS.items())]))
 
 
-def says_why(comment: dict) -> bool:
-    """Whether a comment gives a reason: a waiver after the colon behind what it waives, and any other in a word or a number
-    that is no instruction's, before it or after."""
-    if comment["kind"] == "eess_exclude":
-        waiver = re.match(r"#+[ \t]*eess-exclude(?:-start)?[ \t]+([^:]*)(?::(.*))?$", comment["text"])
-        return not waiver or not waiver[1].strip(" \t,") or bool((waiver[2] or "").strip())
-    for part in comment["text"].split("#")[1:]:
+def says_why(text: str) -> bool:
+    """Whether a type ignore gives a reason: a word or a number in it that is no instruction's, before it or after."""
+    for part in text.split("#")[1:]:
         while part := re.sub(r"^[\W_]+", "", part):
             instruction = INSTRUCTION.match(part)
             if not instruction:
@@ -678,10 +683,10 @@ def says_why(comment: dict) -> bool:
 FIXES = {
     "haveTypeHints": "Annotate each place named with its type; a function that returns nothing returns `None`.",
     "notHaveTypeHints": "Remove the annotations named.",
-    "haveTypeHints, variables": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`.",
+    "haveTypeHints, variables": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`.",
     "notHaveTypeHints, variables": "Remove the annotation.",
     "notBeSilent": "Log the exception or raise it again, or catch only the exceptions the code has an answer to.",
-    "haveAReason": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`).",
+    "haveAReason": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it.",
     "notImport": "Remove the import, or move what needs it to a module the rule does not select.",
     "onlyImport": "Remove the import, or allow what it names.",
     "notCall": "Remove the call, or move what needs it to a module the rule does not select.",
@@ -1043,7 +1048,7 @@ class Project:
             # Any package over it: what lies between them may be another's too.
             if package and package["found"] == "file" and package["package"] and self.path_use(package, finds) != own_path.READS:
                 return (f"no folder holds `{module}`, and the package `{parent}` sets, or may set, its own `__path__`; make the package a "
-                        "namespace package (no `__init__.py`), or import its submodules by their full names")
+                        "namespace package (no `__init__.py`), and give the root that holds the module")
             parent = parent.rpartition(".")[0]
         finders, lines = self.environment["meta_path_finders"], self.environment["pth_import_lines"]
         if finders:
@@ -1465,14 +1470,16 @@ class Project:
         in_path = any(reading.find(name)["found"] == "stdlib" for reading in self.readings)
         return in_path and (not dotted or self.stdlib.get(name) == "provided")
 
-    def shown(self, thing: dict) -> str:
+    def shown(self, thing: dict, meant) -> str:
+        """A thing an import names, with one file it is: of several, one that the finding is about (`meant`) and that holds
+        Python, whichever root comes first."""
         if "unplaced" in thing:
             return f"`{thing['unplaced'][0]}`"
         if "perhaps" in thing:
             return f"`{thing['perhaps']}`"
-        # Of a package spread over several folders, one that holds Python, whichever root comes first.
-        paths = sorted((not (os.path.isfile(place["file"]) or self.holds_python(place["file"])), place["paths"][0]) for place in thing["places"] if place["paths"])
-        return f"`{thing['module']}`" + (f" (`{self.from_cwd(paths[0][1])}`)" if paths else "")
+        paths = sorted((not meant(place, path), not (os.path.isfile(place["file"]) or self.holds_python(place["file"])), place["paths"][0], at, path)
+                       for place in thing["places"] for at, path in enumerate(place["paths"]))
+        return f"`{thing['module']}`" + (f" (`{self.from_cwd(paths[0][-1])}`)" if paths else "")
 
     def why(self, thing: dict) -> str:
         """Why a thing is not known."""
@@ -1480,7 +1487,7 @@ class Project:
             return thing["why"]
         if thing["replaced"]:
             return (f"the package `{thing['replaced']}` sets, or may set, its own `__path__`, so another file may be found as `{thing['module']}` first; make it "
-                    "a namespace package (no `__init__.py`), or import the module by the folder it lies in")
+                    "a namespace package (no `__init__.py`)")
         rivals = [path for rival in thing["rivals"] for path in rival["paths"]]
         if rivals:
             return (f"`{thing['module']}` is found outside the project, and the project's `{self.from_cwd(rivals[0])}` is a module of that name too, "
@@ -1634,7 +1641,8 @@ class Project:
                     continue
                 if answer == NO:
                     allowed = " or ".join(target_said(*target) for target in targets)
-                    return row["line"], f"`{written}` imports {self.shown(thing)}, which is none of what the rule allows: {allowed}", False
+                    meant = lambda place, _: not any(self.answer(kind, texts, thing, place) == YES for kind, texts in targets)  # noqa: B023, E731
+                    return row["line"], f"`{written}` imports {self.shown(thing, meant)}, which is none of what the rule allows: {allowed}", False
                 open_ = open_ or thing
         else:
             found = any("places" in other for other in named["others"])
@@ -1646,7 +1654,8 @@ class Project:
                         continue
                     answer = self.forbids(kind, texts, thing, missing)
                     if answer == YES:
-                        return row["line"], f"`{written}` imports {self.shown(thing)}, which the rule forbids: {target_said(kind, texts)}", False
+                        meant = lambda place, path: any(matches(glob, path) for glob in texts) if kind == "files" else self.answer(kind, texts, thing, place) == YES  # noqa: B023, E731
+                        return row["line"], f"`{written}` imports {self.shown(thing, meant)}, which the rule forbids: {target_said(kind, texts)}", False
                     if answer == UNKNOWN:
                         open_ = open_ or thing
         return (row["line"], f"what `{written}` imports is not known: {self.why(open_)}", True) if open_ else None
@@ -1712,7 +1721,7 @@ class Project:
         """What the `*` imports of a module give a name nothing else binds: what one gives for certain, what one may, or
         nothing, and then the name is as it is written."""
         held, written, sure, open_ = nothing(), ".".join(read["parts"]), [], False
-        why, first, may_fail, always = f"a `*` import may bind `{written}`", read["parts"][0], None, False
+        why, first, may_fail, always = f"a `*` import may bind `{written}`; import each name that the module takes", read["parts"][0], None, False
         for row in stars_of(facts):
             located = self.located(row, file, own)
             module = absolute_module(located, own, file.endswith("/__init__.py"))
@@ -1720,8 +1729,16 @@ class Project:
                 held["unnamed"].append(read["parts"])
                 open_ = True
                 continue
-            held["gone"] += self.gone(located, read["parts"], reading, file)
             answer = reading.answer(located, file)
+            # `wide_names.py` asks each module of the standard library on each Python that none but `builtins` gives either.
+            of_python = answer["found"] in ("builtin", "frozen", "stdlib") or answer["found"] == "file" and self.owner(answer) == "stdlib"
+            if of_python and module == "builtins" and first in self.environment["builtin_names"]:
+                sure.append(f"builtins.{written}")
+                always = True
+                continue
+            if of_python and first in ("Exception", "BaseException"):
+                continue
+            held["gone"] += self.gone(located, read["parts"], reading, file)
             running = (None if row["function"] else os.path.realpath(file), row["line"])
             binds = self.star_binds(answer, read["parts"][0], reading, running, (answer["path"],)) if answer["found"] == "file" else (
                 NO if answer["found"] == "namespace" else UNKNOWN)
@@ -1735,6 +1752,8 @@ class Project:
                 may_fail = may_fail or module
         if may_fail and not always and first in self.environment["builtin_names"]:
             may_be(held["perhaps"], {written: f"`{may_fail}` binds `{first}` only where a condition holds, and it is the builtin where it does not"})
+        # One module taken whole twice gives one name.
+        sure = sorted(set(sure))
         if not open_ and len(sure) < 2:
             held["names"] = set(sure or [written])
         else:
@@ -2042,32 +2061,62 @@ class Project:
         return bool(every) and not (names.cut or names.unnamed) and all(plain(name) in spelled for name in every)
 
     def is_handed_on(self, name: str) -> bool:
-        """Whether a name is one that a module of the project gives what it imports."""
+        """Whether a name is one that a module of the project gives what it takes from elsewhere: by an import, as another name's
+        value, or of a `*` import, where nothing in the module binds it."""
         module, _, last = name.rpartition(".")
         over = self.found(module) if module else []
         source = self.source_of(over[0]) if over and over[0]["found"] == "file" else None
-        return bool(source) and any(given["name"] == last for given in source["imported"])
+        if not source or any(given["name"] == last for given in (*source["imported"], *source["aliases"])):
+            return bool(source)
+        binds = any(symbol["name"] == last and {"assigned", "imported"} & set(symbol["flags"]) for symbol in source["scopes"]["symbols"])
+        return not binds and not binds_elsewhere(source["scopes"], last) and bool(stars_of(source))
 
-    def holds_a_value(self, read, facts, file: str, own) -> bool:
-        """Whether what a read gives may be a value that no name says: its own name's, that of one it is given, or that of a
-        name of the project's that it takes from elsewhere. What is taken of a value is not asked."""
-        met, todo = set(), [read]
-        while todo:
-            each = todo.pop()
-            if len(each["parts"]) > 1 or (each["line"], each["col"]) in met:
-                continue
-            if each.get("value"):
-                return True
-            met.add((each["line"], each["col"]))
-            todo += [facts["references"][at] for at in each.get("aliases", [])]
+    def catches_all(self, read, facts, file: str, own, met=()):
+        """Whether what a read gives catches every ordinary exception, or is a tuple that holds what does: true, false, or why
+        it is not known and whether naming the exceptions in the handler settles it."""
+        place = file, read["line"], read["col"]
+        if place in met:
+            return False
+        asked, _ = self.asks(read, facts, file, own, ["BaseException", "Exception"], False)
+        answers = [asked if asked in (True, False) else (asked, False)]
         names = self.names_of_read(read, facts, file, own, False)
-        for name in set(names.perhaps).union(*names.options):
-            parts = name.split(".")
-            over = [answer for n in range(len(parts) - 1, 0, -1) for answer in self.found(".".join(parts[:n])) if answer["found"] == "file"]
-            source = over and len(parts) - 1 == over[0]["module"].count(".") + 1 and self.source_of(over[0])
-            if source and parts[-1] in source["values"]:
+        ways, always = [], []
+        if len(read["parts"]) == 1:
+            ways.append((None, read["name"], facts, file, own, read.get("tuples", []), read.get("added", []), read.get("aliases", []), bool(read.get("value"))))
+        for name in sorted(set(names.perhaps).union(*names.options)):
+            module, _, last = name.rpartition(".")
+            over = self.readings[0].find(module) if module else {"found": None}
+            source = self.source_of(over) if over["found"] == "file" else None
+            if source:
+                held = next((each for each in source["tuples"] if each["name"] == last), {})
+                ways.append((name, last, source, over["path"], module, held.get("tuples", []), held.get("added", []), [each["reference"] for each in source["aliases"] if each["name"] == last],
+                             last in source["values"]))
+            else:
+                # What a name of one part is given is asked of, and not the name it has there, but for a builtin's.
+                is_given = "." not in name and name not in self.environment["builtin_names"]
+                always += [] if is_given or self.is_handed_on(name) else [plain(name) in ("Exception", "BaseException")]
+        for dotted, name, there, at_, within, tuples, added, aliases, value in ways:
+            unread = (f"what `{name}` holds is not read", True)
+            holds = lambda at: unread if at is None else self.catches_all(there["references"][at], there, at_, within, (*met, place))  # noqa: B023, E731
+            either = lambda each: True if True in each else next(filter(None, each), False)  # noqa: E731
+            # Each value that the name may have, and what is added to it whichever it has.
+            each = [either([holds(at) for at in held]) for held in tuples] + [holds(at) for at in aliases] + [unread] * value
+            found = [either([holds(at) for at in held]) for held in added]
+            answers += [*found, *each]
+            grown = any(way is True for way in found)
+            if grown and dotted is None:
                 return True
-        return False
+            if each or grown:
+                always.append(grown or all(way is True for way in each))
+            elif dotted and not self.is_handed_on(dotted):
+                always.append(False)
+        # Where each that it may be is broad, nothing turns on which it is.
+        each_is = all(always) and not (names.cut or names.unnamed)
+        if always and each_is:
+            return True
+        if True in answers and not each_is:
+            return f"`{read['name']}` is given more than one value, and one of them catches broadly", True
+        return True if True in answers else next(filter(None, answers), False)
 
     def catches_broadly(self, handler, facts, file: str, own):
         """Whether a handler catches every ordinary exception: true, false, or why it is not known."""
@@ -2075,14 +2124,9 @@ class Project:
             return True
         why_not = None
         for name in handler["catches"]:
-            held = "what it catches is an expression; name the exceptions in the handler itself"
-            if name is not None:
-                read = read_at(facts, name)
-                held, _ = self.asks(read, facts, file, own, ["BaseException", "Exception"], False)
-                if held is True:
-                    return True
-                if not held and self.holds_a_value(read, facts, file, own):
-                    held = f"what `{read['name']}` holds is not read; name the exceptions in the handler itself"
+            held = ("what it catches is an expression", True) if name is None else self.catches_all(read_at(facts, name), facts, file, own)
+            if held is True:
+                return True
             why_not = why_not or held
         return why_not or False
 
@@ -2881,8 +2925,12 @@ def admitted(rule, element, facts, project, file, own):
             holds = project.catches_broadly(element, facts, file, own)
             # Where the rule asks that none be silent and no more, one that is not is passed whether it is broad or not.
             asks = [step for step, _ in rule["steps"] if step not in (*FILTERS, "that", "should")]
-            if holds not in (True, False) and asks and set(asks) == {"notBeSilent"} and rule["expect"] != "expectEmpty" and not is_silent(element):
-                holds = False
+            only_if_silent = bool(asks) and set(asks) == {"notBeSilent"} and rule["expect"] != "expectEmpty"
+            if holds not in (True, False):
+                why, named = holds
+                # It is judged, and passes: it counts as examined.
+                holds = True if only_if_silent and not is_silent(element) else (
+                    ", and it does not matter once the handler logs the exception or raises it again" * only_if_silent + f": {why}" + "; name the exceptions in the handler itself" * named)
         else:
             continue
         if holds is False:
@@ -3037,7 +3085,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
             elif holds is not False and rule["subject"] == "exceptHandlers":
                 undecided.append({
                     "file": from_cwd(project, path), "element": element["within"] or own or from_cwd(project, path), "line": element["line"],
-                    "message": f"whether `{written_handler(element)}` catches broadly is not known: {holds}"})
+                    "message": f"whether `{written_handler(element)}` catches broadly is not known{holds}"})
             elif holds is not False:
                 asked = next(args for name, args in rule["steps"] if name == "haveDecorator")
                 undecided.append({
@@ -3085,7 +3133,7 @@ def judge(rule, fixture: pathlib.Path, roots: list, reads: dict, facts: dict, re
                     message = f"`{written_handler(element)}` is silent: it raises nothing, calls nothing and does not use the exception it catches"
                     found = [(element["within"] or own or file, element["line"], message, False)] if is_silent(element) else []
                 elif name == "haveAReason":
-                    found = [] if says_why(element) else [(element["text"], element["line"], f"`{element['text']}` gives no reason", False)]
+                    found = [] if says_why(element["text"]) else [(element["text"], element["line"], f"`{element['text']}` gives no reason", False)]
                 elif name in CONDITIONS:
                     found = [(element["qualname"], element["first_line"], message, False)
                              for message in CONDITIONS[name](element, read, given(name, args))]
@@ -3892,20 +3940,24 @@ print("\n" + repr({at: {what: sorted(held) for what, held in said.items()} for a
 def ran_as_caught(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
     """Runs the functions of some modules of the fixture, and stops the recording where a handler catches or does otherwise than
     this evaluator says: one that an ordinary exception nobody names brings Python into is broad, and no other is; one is silent
-    where Python raised, called and read nothing of it in any run. `limits` lists the handlers that are broad and not said to be."""
+    where Python raised, called and read nothing of it in any run. `limits` lists the handlers that are broad and not said to be (`held`: that may be), and `unknown` those whose source does not say."""
     root = fixture / runs["root"]
     kept = {path: read for path, read in facts.items() if pathlib.Path(path).is_relative_to(root)}
     resolved = resolutions(python, fixture, [runs["root"]], environment, kept, [])
     answer = ast.literal_eval(interpreter(python, CAUGHT, repr({"search": [str(root), *environment["sys_path"]], "modules": runs["modules"]})).strip().splitlines()[-1])
     project = Project(fixture, root, {"root": runs["root"]}, [str(pathlib.Path(path).relative_to(root)) for path in kept], [], {"ignored": [], "others": []}, [root], resolved)
-    wrong, missed, counted = [], [], collections.Counter()
+    wrong, missed, unknown, counted = [], [], [], collections.Counter()
     for path, read in kept.items():
         own, _ = module_name(pathlib.Path(path), [root])
         functions = {each["qualname"] for each in read["defs"] if each["kind"] == "function"}
         for handler in read["handlers"]:
             ran = answer.get((path, handler["line"]))
-            at = f"{pathlib.Path(path).name}:{handler['line']} {written_handler(handler)}"
+            where = f"{pathlib.Path(path).name} {handler['within']}"
+            at = f"{where}, line {handler['line']}, {written_handler(handler)}"
             said, broad = project.catches_broadly(handler, read, path, own), ran is not None and "Ordinary" in ran["caught"]
+            if said not in (True, False) and own in runs["modules"]:
+                counted["not known"] += 1
+                unknown.append(where)
             if ran is None:
                 # Every function was called with an ordinary exception: one that this did not enter is not broad.
                 counted["not entered"] += own in runs["modules"]
@@ -3913,9 +3965,8 @@ def ran_as_caught(python: str, fixture: pathlib.Path, runs: dict, environment: d
                     wrong.append(f"{at} catches no ordinary exception, and is said to")
                 continue
             counted["broad" if broad else "narrow"] += 1
-            counted["not known"] += said not in (True, False)
             if broad and said is False:
-                missed.append(at)
+                missed.append(where)
             if said is True and not broad:
                 wrong.append(f"{at} catches no ordinary exception, and is said to")
             does = {what for what in ("raises", "calls", "uses") if handler[what]}
@@ -3923,7 +3974,10 @@ def ran_as_caught(python: str, fixture: pathlib.Path, runs: dict, environment: d
             if does != set(ran["does"]):
                 wrong.append(f"{at}: as Python ran it, it {' and '.join(ran['does']) or 'does nothing'}, and it is read to {' and '.join(sorted(does)) or 'do nothing'}")
     counted["missed"] = len(missed)
-    wrong += [f"{each} catches an ordinary exception, and is not said to" for each in missed if each not in runs["limits"]]
+    # What the source says is never said not to be known: a cause that nobody can waive.
+    wrong += [f"{each} is said not to be known, and what it catches is written there" for each in unknown if each not in runs["unknown"]]
+    wrong += [f"{each}: not known, and it is said to be" for each in runs["unknown"] if each not in unknown]
+    wrong += [f"{each} catches an ordinary exception, and is not said to" for each in missed if each not in (*runs["limits"], *runs.get("held", ()))]
     wrong += [f"{each}: a limit that is none" for each in runs["limits"] if each not in missed]
     if wrong:
         raise SystemExit(f"{len(wrong)} handlers do otherwise than the evaluator reads them:\n" + "\n".join(sorted(wrong)))
@@ -4006,6 +4060,51 @@ def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: d
     return counted
 
 
+# The mypy that tries what a finding says of types: run by `uvx`, which only a recording needs.
+MYPY = ["uvx", "mypy@2.5.0", "--no-incremental", "--cache-dir=/dev/null", "--config-file="]
+
+
+def tried(python: str, fixture: pathlib.Path, rules: list, remedies: list, types: bool) -> collections.Counter:
+    """Makes each remedy of a set in a copy of the fixture, as a finding says it, and stops the recording where what was changed no
+    longer loads in Python, or, where the rule is about types, where mypy refuses it. That it settles the finding, the engine's
+    own test says (`what_a_finding_says_to_do_settles_it`)."""
+    wrong, counted = [], collections.Counter()
+    for remedy in remedies:
+        if not remedy.get("runs", True):
+            continue
+        rule = next(rule for rule in rules if rule["name"] == remedy["rule"])
+        with tempfile.TemporaryDirectory(prefix="eess-py-remedy-") as tmp:
+            folder = pathlib.Path(tmp) / "fixture"
+            shutil.copytree(fixture, folder, symlinks=True)
+            root, changed = folder / rule.get("roots", ["."])[0], []
+            for path, text in remedy.get("write", {}).items():
+                (folder / path).parent.mkdir(parents=True, exist_ok=True)
+                (folder / path).write_text(text, encoding="utf-8")
+                changed.append(folder / path)
+            for path in remedy.get("remove", []):
+                (folder / path).unlink()
+            for path, old, new in remedy["edits"]:
+                text = (folder / path).read_text(encoding="utf-8")
+                if text.count(old) != 1:
+                    raise SystemExit(f"{remedy['rule']}, {remedy['try']}: {old!r} is in {path} {text.count(old)} times")
+                (folder / path).write_text(text.replace(old, new), encoding="utf-8")
+                changed.append(folder / path)
+            if not changed:
+                continue
+            modules = sorted({module_name(path, [root])[0] for path in changed})
+            loads = [f"import sys; sys.path.insert(0, {str(root)!r})", *(f"import {module}" for module in modules), remedy.get("check", "")]
+            ran = subprocess.run([python, "-I", "-B", "-c", "\n".join(loads)], capture_output=True, text=True)
+            counted["loaded"] += 1
+            wrong += [f"{remedy['rule']}, {remedy['try']}: {ran.stderr.strip().splitlines()[-1]}"] if ran.returncode else []
+            if types and remedy.get("mypy"):
+                said = subprocess.run([*MYPY, *sorted({str(path) for path in changed})], capture_output=True, text=True, cwd=root)
+                counted["accepted by mypy"] += 1
+                wrong += [f"{remedy['rule']}, {remedy['try']}: mypy: {said.stdout.strip()}"] if said.returncode else []
+    if wrong:
+        raise SystemExit(f"{len(wrong)} remedies do not hold:\n" + "\n".join(wrong))
+    return counted
+
+
 def decorators(read: dict) -> list:
     """The references a file's decorators are, where each is a name."""
     at = {(name["line"], name["col"]) for each in read["defs"] for name in each["decorator_names"] if name}
@@ -4084,6 +4183,9 @@ def main() -> None:
                   f"{caught['not known']} said not to be known, {caught['missed']} missed, as the limits say, {caught['not entered']} not entered")
             if not caught["broad"] or not caught["narrow"] or not caught["silent"]:
                 sys.exit(f"{folder.name} · {minor}: Python ran no broad handler, or no other, or none that is silent, and so said nothing")
+        if held.get("remedies"):
+            of = tried(python, fixture, rules, held["remedies"], python == pythons[0])
+            print(f"{folder.name} · {minor}: the remedies made as the findings say them, {of['loaded']} still load and {of['accepted by mypy']} are accepted by mypy")
         if hinted:
             has = ran_as_hinted(python, fixture, hinted, environment, facts)
             print(f"{folder.name} · {minor}: run by Python as the evaluator reads them, {has['hinted']} names hinted and {has['bare']} not, "

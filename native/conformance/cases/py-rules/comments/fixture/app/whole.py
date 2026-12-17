@@ -1,2 +1,3 @@
 # mypy: ignore-errors
-# mypy: ignore-errors  # generated
+# pyrefly: ignore-errors
+import os

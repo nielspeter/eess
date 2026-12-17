@@ -24002,6 +24002,150 @@
      }
     ]
    }
+  },
+  {
+   "name": "a package over two folders, one of which is forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "spread"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "three/pkg/use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "two/ns/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "spread/two",
+    "spread/three"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the folder shown is the one that the rule forbids, though the other's path comes first",
+    "because": [
+     {
+      "file": "spread/three/pkg/use.py",
+      "line": 1,
+      "says": [
+       "`import ns` imports `ns` (`spread/two/ns`)",
+       "which the rule forbids: files 'two/ns/**'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package over two folders, one of which is allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "spread"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "three/pkg/use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "three/ns/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "spread/two",
+    "spread/three"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the folder shown is the one that the rule does not allow",
+    "because": [
+     {
+      "file": "spread/three/pkg/use.py",
+      "line": 1,
+      "says": [
+       "`import ns` imports `ns` (`spread/two/ns`)",
+       "none of what the rule allows: files 'three/ns/**'"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

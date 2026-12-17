@@ -158,7 +158,7 @@ impl Decline {
                 "leave the `.pth` import line out of the environment eess-py reads, or add the folder it serves as a root"
             }
             Decline::AssignsPath => {
-                "make the package a namespace package (no `__init__.py`), or import its submodules by their full names"
+                "make the package a namespace package (no `__init__.py`), and give the root that holds the module"
             }
             Decline::Main => "import the module by its name, not as `__main__`",
             Decline::StdlibByName => "send the path of the interpreter the rules run in",

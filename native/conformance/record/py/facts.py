@@ -430,8 +430,41 @@ def read_global_import_origins(name):
 
 # What an assignment gives a name whose value no name says: what a call gives, an item, one of a `for`'s.
 OTHER = "other"
-# What is no one name's and holds what others may name: a tuple, a parameter's value, what is added to a name.
+# What no name says and nothing here gives: a parameter's value, what is added to a name and is no tuple.
 VALUE = "value"
+
+
+class Held:
+    # A tuple, or a sum of some, that a name is given, or that is `added` to it: what it holds one by one, each a name, and
+    # `None` for what is none.
+    def __init__(self, value, added=False):
+        self.value, self.added, self.sum, self.names = value, added, isinstance(value, ast.BinOp), []
+        self.has_a_tuple = self.take(value)
+
+    def take(self, value):
+        if isinstance(value, ast.Tuple):
+            for each in value.elts:
+                if isinstance(each, ast.Starred):
+                    self.take(each.value)
+                else:
+                    self.names.append(each if loaded_name(each) else None)
+            return True
+        if isinstance(value, ast.BinOp) and isinstance(value.op, ast.Add):
+            return any([self.take(value.left), self.take(value.right)])
+        self.names.append(value if loaded_name(value) else None)
+        return False
+
+    def is_read(self):
+        summed = isinstance(self.value, ast.BinOp) and isinstance(self.value.op, ast.Add) and None not in self.names
+        return isinstance(self.value, (ast.Tuple, ast.BinOp)) and (self.has_a_tuple or summed)
+
+
+def tuples_of(values):
+    # The tuples among some values, in the order they are written: those assigned, and those added; left out where there is none.
+    held = sorted((each for each in values if isinstance(each, Held)), key=lambda each: (each.value.lineno, each.value.col_offset))
+    index = lambda name: None if name is None else PLACES[name.lineno, name.col_offset]
+    both = {"tuples": [each.names for each in held if not each.added], "added": [each.names for each in held if each.added]}
+    return {key: [[index(name) for name in names] for names in all_] for key, all_ in both.items() if all_}
 LITERALS = (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp,
             ast.GeneratorExp, ast.Lambda, getattr(ast, "TemplateStr", ast.JoinedStr))
 
@@ -444,8 +477,8 @@ def given(value):
         return given(value.value)
     if loaded_name(value):
         return [value]
-    if isinstance(value, ast.Tuple) and value.elts:
-        return [VALUE]
+    if Held(value).is_read():
+        return [Held(value)]
     return [] if isinstance(value, LITERALS) else [OTHER]
 
 
@@ -489,7 +522,11 @@ def assigned_in(node, name, private, global_too=True):
             elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
                 found += assignments(stmt.target, stmt.value)
             elif isinstance(stmt, ast.AugAssign) and isinstance(stmt.target, ast.Name):
-                found.append((stmt.target.id, VALUE))
+                held = Held(stmt.value, added=True)
+                if not held.is_read():
+                    # Another tuple's name, or what is none that is read.
+                    held.names = [stmt.value if loaded_name(stmt.value) else None]
+                found.append((stmt.target.id, held if isinstance(stmt.op, ast.Add) else VALUE))
             elif isinstance(stmt, (ast.For, ast.AsyncFor)):
                 found += assignments(stmt.target, None)
             elif isinstance(stmt, (ast.With, ast.AsyncWith)):
@@ -834,7 +871,8 @@ class Facts:
                 "type": segment(handler.type) if handler.type is not None else None,
                 "name": handler.name, "star": not isinstance(stmt, ast.Try),
                 "catches": [] if handler.type is None else [
-                    decorator_name(t) if dotted_parts(t) else None for t in (handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type])
+                    decorator_name(t) if t is not None and dotted_parts(t) else None
+                    for t in (Held(handler.type).names if Held(handler.type).is_read() else [handler.type])
                 ],
                 "body": body_shape(handler.body), "within": self.qualnames[-1][0] if self.qualnames else None, **effects(handler.body, handler.name),
             })
@@ -961,7 +999,9 @@ class Facts:
         # A parameter's value is whatever a caller gives.
         parameter = any(symbol is not None and symbol.is_parameter() for scope in (binder, fallback) if scope is not None
                         for symbol in [lookup(scope[0], self.mangled(parts[0]))])
-        out["aliases"], out["opaque"] = [value for value in values if isinstance(value, ast.AST)], OTHER in values
+        out["aliases"] = [value for value in values if isinstance(value, ast.AST)]
+        out["opaque"] = OTHER in values or any(isinstance(value, Held) and value.sum and not value.added for value in values)
+        out["held"] = [value for value in values if isinstance(value, Held)]
         out["value"] = parameter or OTHER in values or VALUE in values
         if origin[0] == "import":
             out["bound"], out["qualified"] = "import", ".".join([origin[1]] + parts[1:])
@@ -1242,7 +1282,7 @@ facts.references.sort(key=lambda reference: (reference["line"], reference["col"]
 facts.handlers.sort(key=lambda handler: (handler["line"], handler["col"]))
 # The comments of other type checkers, which CPython knows nothing of, in any part of a comment; and a `type: ignore` that
 # does not begin it, which pyright reads. `ignore` ends where CPython ends it.
-OTHERS = re.compile(r"#[ \t]*(?:(?:pyright|ty|pyrefly):[ \t]*ignore(?![A-Za-z0-9]|[^\x00-\x7f])|mypy:[ \t]*ignore-errors)|#.*#[ \t]*type:[ \t]*ignore(?![A-Za-z0-9]|[^\x00-\x7f])")
+OTHERS = re.compile(r"#[ \t]*(?:pyright|ty|pyrefly):[ \t]*ignore(?![A-Za-z0-9-]|[^\x00-\x7f])|#.*#[ \t]*type:[ \t]*ignore(?![A-Za-z0-9]|[^\x00-\x7f])")
 comments = []
 # `newline=""` keeps a lone carriage return a line end, as CPython's tokenizer reads the file.
 for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
@@ -1263,6 +1303,7 @@ for fact in facts.calls + facts.references:
     fact["imports"] = sorted(facts.alias_index[id(alias)] for alias in fact["imports"])
     # Left out where there is none, as eess-py-native writes them.
     fact["aliases"] = sorted({PLACES[value.lineno, value.col_offset] for value in fact.get("aliases", [])})
+    fact |= tuples_of(fact.pop("held", []))
     for field in ("aliases", "opaque", "value"):
         if not fact.get(field):
             fact.pop(field, None)
@@ -1276,6 +1317,8 @@ MODULE_ALIASES = [{"name": name, "reference": at} for name in sorted(names)
 # And those that one gives a value no one name says.
 VALUES = sorted(name for name in names if {OTHER, VALUE} & {value for value in assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global)
                                                           if isinstance(value, str)})
+TUPLES = [{"name": name, **held} for name in sorted(names)
+          for held in [tuples_of(assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global))] if held]
 IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for name in (each["asname"] or (each["name"] or each["module"].partition(".")[0])
                                                                                       for each in facts.imports) if name != "*"}
                    for at in {facts.alias_index[id(alias)] for _, alias in import_origins(tree.body, name, None, global_too=True) + global_import_origins(name)}),
@@ -1284,7 +1327,7 @@ answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "handlers": facts.handlers, "all": facts.all,
-    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
+    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "tuples": TUPLES, "scopes": SCOPES,
     "comments": comments,
 }
 if REMOVED:

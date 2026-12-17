@@ -9,6 +9,8 @@ Anything = Plain
 NARROW = (ValueError, KeyError)
 MIXED = (ValueError, Exception)
 TAKEN = NARROW
+SUMMED = NARROW + (Plain,)
+STARRED = (*NARROW, OSError)
 ALL = [AppError]
 
 
@@ -17,3 +19,7 @@ class Holder:
 
 
 HELD = Holder()
+
+
+def more():
+    return (KeyError,)

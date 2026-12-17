@@ -1,12 +1,15 @@
 import contextlib
 
 from app import errors
-from app.errors import MIXED, NARROW, TAKEN
+from app.errors import MIXED
 
-HERE = (ValueError, Exception)
-NONE = ()
+PARTLY = (ValueError, *errors.more())
 GROWN = (ValueError,)
-GROWN += (Exception,)
+GROWN += errors.more()
+if errors.HELD:
+    EITHER = (ValueError, Exception)
+else:
+    EITHER = (ValueError,)
 
 
 def a_class_of_that_name(go, flag):
@@ -16,55 +19,6 @@ def a_class_of_that_name(go, flag):
     try:
         go()
     except kinds:
-        pass
-
-
-def a_tuple(go, flag):
-    try:
-        go()
-    except HERE:
-        pass
-
-
-def a_grown_one(go, flag):
-    try:
-        go()
-    except GROWN:
-        pass
-
-
-def an_imported_tuple(go, flag):
-    try:
-        go()
-    except MIXED:
-        pass
-
-
-def a_narrow_one(go, flag):
-    try:
-        go()
-    except NARROW:
-        pass
-
-
-def one_given_another(go, flag):
-    try:
-        go()
-    except TAKEN:
-        pass
-
-
-def of_a_module(go, flag):
-    try:
-        go()
-    except errors.MIXED:
-        pass
-
-
-def nothing(go, flag):
-    try:
-        go()
-    except NONE:
         pass
 
 
@@ -82,13 +36,6 @@ def a_call(go, flag):
         pass
 
 
-def a_sum(go, flag):
-    try:
-        go()
-    except NARROW + (Exception,):
-        pass
-
-
 def one_of_two(go, flag):
     try:
         go()
@@ -96,10 +43,10 @@ def one_of_two(go, flag):
         pass
 
 
-def told_of(go, flag):
+def told_of(go, flag, kinds=Exception):
     try:
         go()
-    except MIXED as error:
+    except kinds as error:
         print(error)
 
 
@@ -134,4 +81,25 @@ def one_given_here(go, flag, kinds=Exception):
     try:
         go()
     except mine:
+        pass
+
+
+def partly_read(go, flag):
+    try:
+        go()
+    except PARTLY:
+        pass
+
+
+def grown_by_a_call(go, flag):
+    try:
+        go()
+    except GROWN:
+        pass
+
+
+def one_of_two_tuples(go, flag):
+    try:
+        go()
+    except EITHER:
         pass

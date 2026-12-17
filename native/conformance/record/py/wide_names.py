@@ -17,7 +17,7 @@ MODULES = r"""
 import contextlib, importlib, io, json, os, pkgutil, sys, warnings
 warnings.simplefilter("ignore")
 LEFT_OUT = {"this", "antigravity", "idlelib", "test", "turtledemo", "__phello__", "__hello__", "lib2to3", "ensurepip"}
-out, real = {}, sys.stdout
+out, broad, real = {}, [], sys.stdout
 
 
 def add(name):
@@ -28,6 +28,9 @@ def add(name):
         out[name] = None
         return
     out[name] = sorted(each for each in dir(module) if each.isidentifier())
+    # What a `*` import takes of it: what it lists, or else what starts with no underscore.
+    taken = getattr(module, "__all__", None) or [each for each in dir(module) if not each.startswith("_")]
+    broad.extend([name] if {"Exception", "BaseException"} & set(taken) else [])
     for inner in pkgutil.iter_modules(getattr(module, "__path__", [])):
         if inner.name not in ("__main__", "tests", "test", "idle_test"):
             add(f"{name}.{inner.name}")
@@ -35,7 +38,7 @@ def add(name):
 
 for top in sorted(sys.stdlib_module_names - LEFT_OUT):
     add(top)
-real.write(json.dumps(out) + "\n")
+real.write(json.dumps([out, broad]) + "\n")
 real.flush()
 os._exit(0)
 """
@@ -44,7 +47,7 @@ NO_NAME = "no_name_of_it"
 
 def compare(python: str, rules, judge) -> tuple:
     """How many names of how many modules were asked, and what was said wrongly of which."""
-    modules = json.loads(rules.interpreter(python, MODULES).strip().splitlines()[-1])
+    modules, broad = json.loads(rules.interpreter(python, MODULES).strip().splitlines()[-1])
     asked = {module: [*(names or ()), NO_NAME] for module, names in modules.items()}
     environment = rules.environment_for(python, [f"{module}.{name}" for module, names in asked.items() for name in names])
     sent = environment.pop("named_stdlib_modules")
@@ -60,7 +63,9 @@ def compare(python: str, rules, judge) -> tuple:
             requests.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": tmp, "plan": {"chain": chain},
                              "environment": {**environment, "sys_path": path, "named_stdlib_modules": of_it}, "roots": [{"path": ".", "reason": "wide"}]})
         answers = judge(requests)
-    wrong = []
+    # What the engine takes for granted of a `*` import (`OF_BUILTINS_ALONE` in `names.rs`).
+    wrong = [f"{module} gives `Exception` or `BaseException` to a `*` import" for module in broad if module != "builtins"]
+    wrong += [] if "builtins" in broad else ["builtins is not seen to give `Exception` to a `*` import"]
     for module, said in zip(asked, answers):
         if not said["judged"]:
             wrong.append(f"{module}: {said}")

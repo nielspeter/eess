@@ -382,12 +382,12 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     every = sorted(rules.python_paths(base))
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
     facts = rules.facts_of(python, oracle, driver, every)
-    ran = rules.ran_as_caught(python, base, {**runs, "limits": []}, environment, facts) + rules.ran_as_hinted(python, base, runs, environment, facts)
+    ran = rules.ran_as_caught(python, base, runs, environment, facts) + rules.ran_as_hinted(python, base, runs, environment, facts)
     environment = {**environment, "sys_path": []}
     resolved = rules.resolutions(python, base, ["runs"], environment, facts, [])
     asked, receipts = [], []
     for subject, *steps in (("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",)), ("exceptHandlers", ("should",), ("notBeSilent",)),
-                            ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",), ("expectEmpty",)),
+                            ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",), ("expectEmpty",)), ("exceptHandlers", ("catchBroadly",), ("should",)),
                             ("variables", ("should",), ("haveTypeHints",)), ("variables", ("areClassFields",), ("should",), ("haveTypeHints", {"refuseAny": True})),
                             ("comments", ("areTypeIgnores",), ("should",), ("haveAReason",))):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)

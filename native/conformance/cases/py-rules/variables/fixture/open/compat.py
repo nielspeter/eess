@@ -20,6 +20,8 @@ else:
 
 from choices import TextChoices
 from handed import Text, Variable
+from starred import Variable as Starred
+from assigned import Declares
 from gone import Missing
 
 T = TypeVar("T", default=int)
@@ -50,3 +52,5 @@ class Handed(Text):
 
 
 V = Variable("V")
+S = Starred("S")
+A = Declares("A")

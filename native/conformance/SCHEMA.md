@@ -1036,11 +1036,12 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   their indices in `imports`, a relative one's and each of a name imported twice among them); and, where there is
   one, what assignments give the name it reads (task 39): `aliases`, the indices in `references` of the names
   assigned to it (`get = os.getenv`, a pair taken apart, a `:=`), and `opaque: true` where what no name says is (a
-  call's answer, an item, a `for`'s, a `with`'s), and `value: true` where what gives it is a value that no one name says
-(tasks 40 and 41): what makes it `opaque`, a tuple, what is added to it, a parameter's. `aliases` beside `references` lists the same of the module's own
+  call's answer, an item, a `for`'s, a `with`'s), `value: true` where a value that nothing says is (task 40: what a call gives, a parameter's), and
+  `tuples` and `added`, the tuples that assignments give it and those added to it by `+=`, each a list of the names it holds by their
+  indices in `references`, through a `*` and a `+`, and null for what is no name. `aliases` beside `references` lists the same of the module's own
   names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
-  `{ "name", "import" }`: in its own code, not a class's, or under `global`; and `values` lists its own names that are
-  given such a value;
+  `{ "name", "import" }`: in its own code, not a class's, or under `global`; `values` lists its own names that are
+  given such a value, and `tuples` those that are given tuples, `{ "name", "tuples", "added" }`;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `within` (the qualname of the function or the class it is in, or null), `raises`, `calls` and `uses`
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
@@ -1281,10 +1282,11 @@ bound twice and the evaluator rightly says more than one run shows.
 `exceptHandlers()` are the `except` clauses. `catchBroadly` holds of one that catches every ordinary exception: a bare `except:`, and one
 that names the builtin `Exception` or `BaseException`, alone or in a tuple, by whatever name (what a name names is what `notCall` says it
 is, above). A class of the project's that is called `Exception` is the project's, and one that another package defines is that package's.
-Where what it catches is an expression, or a name whose value no one name says (`value`: `except ERRORS:` of a tuple, a parameter), here or in the
-module of the project it is taken from, it is not known, and nor is a name that may be the builtin. What an object holds (`except self.errors:`) is
+A name that is given a tuple, here or in the module of the project it is taken from, is asked of by each name the tuple holds
+(`tuples`, `added`), which may hold another. Where it may have one of several values, it is broad where each is, and where some are it is not known, nor where what it catches is an expression or a value that nothing says
+(`value`: a parameter), and nor is a name that may be the builtin. A `*` import of a module of the standard library gives none of the two but for `builtins`, which `record/py/wide_names.py` asks of each module on each Python. What an object holds (`except self.errors:`) is
 not followed, and is none. `notBeSilent` finds a handler that, as it runs, raises nothing, calls nothing and does not read the exception
-it caught. Where a rule asks that and nothing more of the broad handlers, one that is not silent is passed whichever it is, so it is no cause.
+it caught. Where a rule asks that and nothing more of the broad handlers, one that is not silent is passed whichever it is, so it is no cause, and is examined.
 A finding's element is the function or the class that the handler is in, or the module.
 
 `variables()` are the names that assignments bind at a module's top and in a class: what a `for`, a `with`, a `:=` or an import binds is none.
@@ -1294,17 +1296,20 @@ that is one); and a name whose value is the call that declares a type (`TypeVar`
 `typing` or `typing_extensions`, `collections.namedtuple`, `enum.Enum` and its like). Where a name may be one of those or another it is asked for its hint, but where each it may
 be is one. Of the options, `refuseAny` alone reads on variables; another is refused by name. `notHaveTypeHints` finds each annotation.
 
-`comments()` are the comments that silence a type checker (`type: ignore`, `pyright: ignore`, `ty: ignore`, `pyrefly: ignore`, and mypy's `ignore-errors`, each
-with its codes, where the comment or what follows another `#` in it begins so), which `areTypeIgnores` selects, and those that speak of `eess-exclude`. `haveAReason` holds
-where a letter or a digit is left of the comment once the instructions to tools are taken off (these, `noqa` and `nosec` with their codes, and
-`<tool>: <words>` of `black`, `codespell`, `cspell`, `flake8`, `fmt`, `isort`, `mypy`, `pragma`, `pylint`, `pyright`, `ruff` and `yapf`), before them or after; a waiver's is what the kernel's
-parser reads after its colon. What a string holds is no comment, and a line above is no reason.
+`comments()` are the type ignores: the comments that silence a type checker on their line (`type: ignore`, `pyright: ignore`, `ty: ignore`, `pyrefly: ignore`, each
+with its codes, where the comment or what follows another `#` in it begins so). A rule says which comments it means, by `areTypeIgnores`, or is refused by name. `haveAReason` holds
+where a letter or a digit is left of the comment once the instructions to tools are taken off: these, `noqa` and `nosec` with their codes, a waiver of eess's with its reason, and
+`<tool>: <word>` where the tool knows the word, with the list it is given (`pylint: disable=…`, `fmt: skip`, `mypy: ignore-errors`, …: `TOOLS` in `src/comments.rs`), before them or after. What a string holds is no comment, and a line above is no reason.
 
 The sets `handlers` and `variables` are **run by Python** beside. `catches` in `rules.json` names modules whose functions are each called with one that raises, for an
 exception no handler names among others: the instructions Python ran say which handlers it brought Python into, and whether one raised, called or
-loaded the name of what it caught. Each is as the evaluator reads it, but for `limits`, the handlers that are broad and not said to be. `hinted` names modules that are imported:
+loaded the name of what it caught. Each is as the evaluator reads it, but for `limits`, the handlers that are broad and not said to be, and `unknown`, those whose source does not say what they catch: any other that is said not to be known stops the recording. `hinted` names modules that are imported:
 the names `typing` has hints for, the classes that are enumerations with their members, and the names that hold a type the module declares. `record/py/random_elements.py` makes
 projects that are run the same way, for `random_rules.py`.
+
+`remedies`, in the `rules.json` of the set of that name, are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
+fixture (`edits`, `write`, `remove`) or of the rule (`steps`, `without`, `roots`, `project`, `environment`). The runner requires the finding gone and no other in its place (`clears`: how many go; `left`: a cause
+that is a finding then); the recorder, that what was changed loads in each Python (but for `runs: false`) and that mypy accepts it (`mypy`), which it runs by `uvx`.
 
 A file has one identity, its real path: every path the walk keeps it by is a path of it for `files()`, and
 every name a root, an entry of the interpreter's path or a linked folder of the project gives it is a name of
