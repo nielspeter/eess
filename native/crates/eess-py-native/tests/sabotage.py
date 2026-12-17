@@ -535,7 +535,7 @@ ROWS = [
     ("cycles: a list below the import counts", CYCLES, ".take_while(|change| change.line < line)", ""),
     ('cycles: a later list adds to the first', CYCLES, '            AllOp::Assign => listed = Some(names.collect()),\n', '            AllOp::Assign => listed.get_or_insert_with(BTreeSet::new).extend(names),\n'),
     ("cycles: the rest of a list is lost", CYCLES, "listed.get_or_insert_with(BTreeSet::new).extend(names);", "listed = Some(names.collect());"),
-    ("cycles: a file outside the walk is not read", CYCLES, "        if let Some(facts) = self.modules.facts_at(&place.file) {", "        if let Some(facts) = self.modules.facts_at(&place.file).filter(|_| false) {"),
+    ("cycles: a file outside the walk is not read", CYCLES, "        if let Some(facts) = self.modules.facts_at(&absolute) {", "        if let Some(facts) = self.modules.facts_at(&absolute).filter(|_| false) {"),
     ("cycles: a compiled module named by itself", CYCLES, "let place = &source.map_or_else(|| place.clone(), |file| self.modules.place(&file, false));", "let place = &place.clone();"),
     ("cycles: an extension and its source are two", CYCLES, "let file = source.clone().unwrap_or_else(|| place.file.clone());", "let file = place.file.clone();"),
     ("cycles: a file with no facts imports nothing", CYCLES, "            if file.unread.is_some() {\n                perhaps", "            if false {\n                perhaps"),
