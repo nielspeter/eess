@@ -70,10 +70,22 @@ they are now read by the project's. Kinds differ only between a ts-morph of Type
 and before) and one of 5.9 or newer, so one of the two is outside the peer range (`^27.0.2 || ^28.0.0`).
 Every other case here was answered wrong by 1.0.3 too.
 
-**A class is the same question** since [bug 0748](./fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md):
-`node instanceof ClassDeclaration` is false in silence in the first case (a shared condition whose ts-morph another rule
-file of the run resolves) and for a ts-morph bundled whole into the rule's file. One taken out of `require.cache` is seen
-there, by the `@ts-morph/common` it leaves, and refused.
+**A class is the same question** since
+[bug 0748](./fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md): `node instanceof ClassDeclaration` is false in
+silence in each case above, except the mask and the constants of `typescript`, which are numbers only. Measured for a class:
+
+- an imported condition whose ts-morph another rule file of the run resolves;
+- a ts-morph bundled whole into the rule's file;
+- a condition that asks with the ts-morph it imports, then loads another with `require()` and asks with that;
+- a condition that asks while no ts-morph is loaded, then loads one that neither the project, the rule file nor the working
+  directory resolves. The next call back is answered right, and so is a ts-morph one of the three resolves;
+- a ts-morph eess-ts loaded for `project()._project` and the rule imports afterwards, where the caller holds another;
+- a ts-morph taken out of `require.cache` and loaded again, where the rule holds the first. Taken out and not loaded again, it is
+  refused: the `@ts-morph/common` it leaves shows it.
+
+`error instanceof InvalidOperationError`, for what `asKindOrThrow()` and its siblings throw, is false wherever two copies are
+loaded, also where eess-ts sees both. A condition that reports only such an error then passes. Refusing it would fail a rule that only catches the error, so
+it is not refused.
 
 ## Root cause
 

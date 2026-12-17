@@ -4,7 +4,7 @@
 
 - **State:** Draft — reproduced on 1.0.3 from npm; the cause is not looked into.
 - **Severity:** Medium — a right rule fails with an error that names no cause its author can act on. It is
-  loud, never a wrong answer, and needs two copies of eess-ts and Vitest's isolation turned off.
+  loud, never a wrong answer, and needs two copies of eess-ts in one process over one project.
 - **Origin:** self-found · the architecture re-check of
   [bug 0736](./fixed/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)
 - **Reported:** 2026-12-16
@@ -25,6 +25,11 @@ Two test files, at the root (27) and in `packages/b` (28), each with a condition
 `packages/b/tsconfig.json`, run with `--no-isolate --no-file-parallelism`. `packages/b`'s fails, on 1.0.3
 from npm and on [bug 0736](./fixed/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)'s
 branch. With isolation on, both run.
+
+**Not only under Vitest.** `eess-ts check a.rules.mjs packages/x/b.rules.mjs`, where each rule file resolves its own copy of
+eess-ts and both read one project, fails the same way (enforcement review of
+[bug 0748](./fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md), the same on 1.0.3's source). pnpm installs a
+copy for each ts-morph version, so rule files of two versions over one shared project hit it.
 
 ## Root cause
 

@@ -14,13 +14,13 @@ Every node a custom rule is handed stands behind a JavaScript proxy
 (`packages/ts/src/native-guard.ts`), which is what refuses a member the view lacks. Every member a rule reads goes
 through it, and so does every field the view's own methods read.
 
-Measured over 214,087 nodes, the median of seven runs, with ts-morph 27:
+Measured over 214,087 nodes, the median of seven runs, with ts-morph 27. The ordinary object is the spike's prototype:
 
 |                             | behind the proxy | an ordinary object |
 | --------------------------- | ---------------- | ------------------ |
-| eleven members of each node | 794 ms           | 85 ms              |
-| making each node's view     | 86 ms            | 60 ms              |
-| `node instanceof C`         | 46 ms            | 36 ms              |
+| eleven members of each node | 846 ms           | 85 ms              |
+| making each node's view     | 66 ms            | 60 ms              |
+| `node instanceof C`         | 30 ms            | 36 ms              |
 
 How much of a real check this is was not measured, and it decides whether the plan is worth building.
 `npm run check:arch` in this repository takes 1.9 s in all, and no rule of it reads many members in JavaScript.

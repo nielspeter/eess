@@ -4,7 +4,7 @@
 
 In a repository with two ts-morph versions, a custom rule could compare a number from one with a constant
 of the other and pass wrongly. Such a value is now refused by name (bug 0736). **A check that was green
-can turn red.** With one ts-morph version nothing changes; a tool can bring a second one (`npm ls ts-morph`
+can turn red.** With one ts-morph version no number changes; a tool can bring a second one (`npm ls ts-morph`
 shows them).
 
 - **What was wrong.** A node's `getKind()`, a type's `getFlags()` and a compiler option are answered in the
@@ -15,7 +15,6 @@ shows them).
   their folders. `eess-ts check` looks at the ts-morph the rule file resolves, and at any other that an
   import of it brought. A rule run by `.check()` is compared with every ts-morph its process has loaded.
 - **What to do.** Install one version, or compare by name: `type.isUnion()`, `node.getKindName()`.
-  `instanceof` is refused in more of these layouts than a number is (bug 0748).
 - **A right rule can be refused too**, where eess-ts cannot tell which ts-morph it compares with: a rule
   file that imports a tool with its own ts-morph, or a process that loads two. Run those rules apart.
   Vitest's `forks` and `threads` pools keep test files apart, unless `isolate` is off or a setup file imports
@@ -28,4 +27,4 @@ shows them).
   which answer their own ts-morph's numbers; a constant written into the rule as a number, or by a bundler;
   and a mask such as `ObjectFlags.ObjectTypeKindMask`.
 
-The guide's "A repository with two ts-morph versions" has each case and its remedy.
+The guide's "A repository with two ts-morph versions" has each case and its remedy, for numbers and for `instanceof`.

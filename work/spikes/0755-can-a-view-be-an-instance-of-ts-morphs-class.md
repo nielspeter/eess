@@ -115,7 +115,9 @@ node. The plain form's types were still behind a proxy, which is where its two d
 
 Calling ts-morph's own methods over a view (`ClassDeclaration.prototype.getKind.call(n)`), which a rule can do today
 as well: of 12,247 calls, 9,564 are refused by name, 2,441 throw, and 242 give the answer ts-morph's own object gives. None
-gives another.
+gives another. These were the `get`, `is` and `has` methods that take no argument: the review of
+[bug 0748](../bugs/fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md) called every one that changes nothing and found one
+wrong, `forEachDescendantAsArray` over a `SyntaxList`, which the view itself refuses.
 
 ### Time
 

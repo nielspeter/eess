@@ -56,8 +56,8 @@ class, one for each of ts-morph's and by its name, so `node.constructor.name` an
 ### Where it is refused
 
 Where the process has loaded more than one copy of ts-morph a rule may hold. Two installs of one version are the same
-question: their numbers are one, their classes two. A ts-morph that runs unseen counts as well: one a bundler inlined, or taken out of
-`require.cache`, known by the `@ts-morph/common` it left. Under the command line the rule file's copy answers, also beside other rule
+question: their numbers are one, their classes two. An `@ts-morph/common` loaded without the ts-morph that brought it counts as well: a
+bundler inlined that one, it was taken out of `require.cache`, or the package was imported by itself, and these look alike. Under the command line the rule file's copy answers, also beside other rule
 files with another version. It is refused only where an import brought a copy that no rule file of the run resolves: that import may be the
 condition that asks, and answering it by the rule file's copy was measured to be a silent `false`.
 
@@ -76,10 +76,16 @@ over both rule files) was a rule refused: each process held one copy. It takes a
 
 ### What is not answered
 
-- A ts-morph bundled whole into the rule's file, and a shared condition whose ts-morph another rule file of the run resolves:
-  false in silence, [bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md).
+- A ts-morph eess-ts does not see, false in silence: the list in
+  [bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md), such as one bundled into the rule's file, or a
+  shared condition whose ts-morph another rule file of the run resolves.
+- A node of a file the engine builds no view of, where the rule imports another copy than the project's: it is ts-morph's own node, of the
+  project's copy, and `instanceof` is false in silence, also with two installs of one version
+  ([bug 0740](../0740-the-nodes-of-a-ts-morph-project-eess-ts-made-answer-another-numbering.md)).
 - `error instanceof InvalidOperationError` with two copies loaded: false. To refuse in place of the error would fail a
-  rule that only catches it.
+  rule that only catches it. Also in [bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md).
+- A ts-morph newer than the tested ones that gives a kind of node another class: the view answers with the old one. CI sees it at
+  the next pull request.
 - `Object.getPrototypeOf(range) === CommentRange.prototype`: false, for the link. `range instanceof CommentRange` is true.
 - A copy of a node (lodash's `clone()`) has ts-morph's prototype, so its methods throw, as those of a copied ts-morph node do.
 - After `Object.freeze(node)` JavaScript lets the guard name no class, and `instanceof` is refused.
@@ -90,7 +96,7 @@ over both rule files) was a rule refused: each process held one copy. It takes a
       `eess-ts check`. `packages/ts/tests/cli/class-of-a-view.test.ts`, committed red over 3b472e6b: 16 of 17, with
       ts-morph 27 and 28, through the built command line and a script that calls `.check()`.
 - [x] Against ts-morph's own objects: `it('is ts-morph\'s own answer for every kind of node and every class it exports')`,
-      over more than 310 kinds and 500 classes of 27 and of 28. Once by hand over eess-ts's own source, 874,683 nodes: none
+      over more than 310 kinds and 500 classes of 27, of 28 and of the installed ts-morph. Once by hand over eess-ts's own source, 874,683 nodes: none
       wrong (the spike).
 - [x] What is refused stays refused: 47,529 members of 296 kinds read alike before and after, and
       `packages/ts/tests/core/view-members.test.ts` holds that no method of a view is ts-morph's.
@@ -104,6 +110,13 @@ over both rule files) was a rule refused: each process held one copy. It takes a
       runs over one tree, 2,374 ms and 2,400 ms (fastest 2,277 and 2,289).
 - [x] No ts-morph is loaded where it was not: `packages/ts/tests/cli/ts-morph-unloaded.test.ts`, and a rule that asks for a
       class with none loaded leaves none.
+- [x] The two reviews' findings. With no ts-morph loaded each question looked through every loaded module: 42 to 48 µs at 775 modules,
+      469 to 578 at 3,000. The answer now stands until the next call back, 0.4 to 0.7 µs at either size, and a ts-morph a condition loads in
+      between is looked up by name where the project, the rule file or the working directory resolves it. The refusal says first to
+      install one copy. A comment in a class expression, and the error's class with two copies, have a test.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
-Deferred: none
+Deferred: [bug 0740](../0740-the-nodes-of-a-ts-morph-project-eess-ts-made-answer-another-numbering.md),
+[bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md). Found beside it:
+[bug 0757](../0757-a-refusal-caught-inside-identify-is-no-finding.md) and
+[bug 0758](../0758-one-shape-file-must-fit-every-ts-morph-version.md).
