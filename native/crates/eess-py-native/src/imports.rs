@@ -325,7 +325,7 @@ impl<'r, 'p> Condition<'r, 'p> {
         importing(file, facts, self.modules)
             .iter()
             .filter_map(|importing| match &importing.import {
-                Some(import) => self.say(file, &importing.written, import),
+                Some(import) => self.say(file, facts, &importing.written, import),
                 None => Some(Said {
                     line: importing.line,
                     message: importing.not_known(),
@@ -337,7 +337,7 @@ impl<'r, 'p> Condition<'r, 'p> {
 
     /// What the condition says of one import: what it says under every order of the roots, where that is
     /// one answer.
-    fn say(&self, file: &Path, written: &str, import: &Import) -> Option<Said> {
+    fn say(&self, file: &Path, facts: &Facts, written: &str, import: &Import) -> Option<Said> {
         let (readings, every) = self.modules.readings(file, import);
         if !every {
             // An order not tried may answer otherwise: running out is a finding, never a pass (ADR-016).
@@ -347,9 +347,12 @@ impl<'r, 'p> Condition<'r, 'p> {
                 cause: true,
             });
         }
-        // Python raises where nothing of the name is found, and then nothing more is imported. Under every order, the import
-        // is broken, and what is meant by it is not known; where another order finds it, that order says what is.
-        let found = readings.iter().any(|named| !named.lacks_something());
+        // Python raises where nothing of the name is found, and then nothing more is imported. What is meant by the import is
+        // not known then, but where the file is shown to find it when it runs by itself.
+        let raises = |named: &Named| named.things().any(Thing::is_missing);
+        let found = readings.len() > 1
+            && readings.iter().any(raises)
+            && self.modules.finds_by_itself(file, facts, import);
         let mut answers: Vec<Option<(String, bool)>> = readings
             .iter()
             .map(|named| {
@@ -386,7 +389,7 @@ impl<'r, 'p> Condition<'r, 'p> {
     }
 
     /// `notImport`: an import that names a module some target names, the submodule before the module
-    /// it is imported from; or why that is not known. `found`: whether some order of the roots finds all it names.
+    /// it is imported from; or why that is not known. `found`: whether the file finds all it names when it runs by itself.
     fn forbidden(&self, written: &str, named: &Named, found: bool) -> Option<(String, bool)> {
         let depends = named.depends_on();
         let (module, others) = depends.split_first()?;
@@ -417,8 +420,8 @@ impl<'r, 'p> Condition<'r, 'p> {
                     }
                     // What Python ran before it found nothing is asked instead: what is imported, or the packages over it.
                     Answer::Unknown if found && thing.is_missing() => {
-                        let mut runs = named.run_before(thing);
-                        open = open.or(runs.find(|run| self.forbids(target, run) != Answer::No));
+                        let asks = |run| self.forbids(target, run) != Answer::No;
+                        open = open.or(named.run_before(thing).any(asks).then_some(*thing));
                     }
                     Answer::Unknown => open = open.or(Some(*thing)),
                     Answer::No => {}
@@ -442,8 +445,8 @@ impl<'r, 'p> Condition<'r, 'p> {
         let asked = named.depends_on().into_iter();
         for Dependency { thing, .. } in asked.filter(|named| !named.runs_only) {
             if found && thing.is_missing() {
-                let mut runs = named.run_before(thing);
-                open = open.or(runs.find(|run| self.allows(run, optional) != Answer::Yes));
+                let asks = |run| self.allows(run, optional) != Answer::Yes;
+                open = open.or(named.run_before(thing).any(asks).then_some(thing));
                 continue;
             }
             match self.allows(thing, optional) {
@@ -669,15 +672,47 @@ fn shown_path(modules: &Modules<'_>, path: &str) -> String {
     project::from_cwd(&modules.project.root, path)
 }
 
-/// Which file an import is under one order of the roots.
+/// Which file an import is under one order of the roots; and where Python finds nothing, the one it ran last, and what that
+/// lacks.
 fn lies(modules: &Modules<'_>, named: &Named) -> String {
     let thing = named
         .others
         .first()
         .map_or(&named.module, |other| &other.thing);
-    let Thing::Module(module) = thing else {
+    if let Thing::Module(module) = thing {
+        return lying(modules, module);
+    }
+    let last = |name: &String| name.rsplit('.').next().unwrap_or_default().to_owned();
+    if let Thing::Module(module) = &named.module {
+        let what = match thing {
+            Thing::Perhaps { name, .. } => format!(", which may give `{}`", last(name)),
+            Thing::Unplaced { names, .. } => format!(
+                ", which {} no `{}`",
+                if module.namespace { "holds" } else { "binds" },
+                names.first().map(last).unwrap_or_default()
+            ),
+            Thing::Module(_) | Thing::May { .. } => String::new(),
+        };
+        return lying(modules, module) + &what;
+    }
+    let (Thing::Unplaced { names, .. }, Some(Thing::Module(ran))) = (thing, named.runs().last())
+    else {
         return "no module".to_owned();
     };
+    let inside = names.first().and_then(|name| {
+        let inside = name.strip_prefix(&ran.name)?.strip_prefix('.')?;
+        inside.split('.').next()
+    });
+    match inside {
+        Some(lacked) if ran.package => {
+            format!("{}, which holds no `{lacked}`", lying(modules, ran))
+        }
+        _ => format!("{}, which is no package", lying(modules, ran)),
+    }
+}
+
+/// A module as a finding names it: its file in the project, else its name.
+fn lying(modules: &Modules<'_>, module: &Module) -> String {
     let path = module.places.first().and_then(|place| {
         place
             .paths

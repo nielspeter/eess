@@ -1143,6 +1143,64 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    /// What modules find that run one within another is shown up to a depth, for each takes of the stack: past it, the
+    /// import is a cause, where another root lacks the name.
+    #[cfg(unix)]
+    #[test]
+    fn a_chain_of_modules_is_followed_so_far_and_is_not_known_past_it() {
+        let forbids_os = of_the_tests("notImport");
+        for (name, deep, causes) in [("short", 60, 0), ("long", 70, 1)] {
+            let mut files: Vec<(String, String)> = (0..deep)
+                .map(|at| {
+                    (
+                        format!("a/m{at}.py"),
+                        format!("import m{}\nONE = 1\n", at + 1),
+                    )
+                })
+                .collect();
+            files.push((format!("a/m{deep}.py"), String::new()));
+            files.push(("b/m0.py".to_owned(), String::new()));
+            files.push(("a/uses.py".to_owned(), "from m0 import ONE\n".to_owned()));
+            let said = over_two_roots(name, &files, &forbids_os);
+            let found = said["findings"].as_array().unwrap();
+            assert_eq!(found.len(), causes, "{name}: {said}");
+        }
+    }
+
+    /// The steps that ask of `a/uses.py` that it import no `os`.
+    fn of_the_tests(condition: &str) -> Value {
+        let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
+        let file = step("resideIn", json!(["a/uses.py"]));
+        json!([
+            file,
+            step("should", json!([])),
+            step(condition, json!([os]))
+        ])
+    }
+
+    /// What a rule says of a project of `files`, whose roots are `a` and `b`.
+    fn over_two_roots(name: &str, files: &[(String, String)], steps: &Value) -> Value {
+        let dir = std::env::temp_dir().join(format!("eess-py-two-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for (file, text) in files {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let roots = ["a", "b"].map(|root| Root {
+            path: dir.join(root),
+            reason: "the test's".to_owned(),
+        });
+        let environment = Environment {
+            stdlib_module_names: ["os".to_owned()].into(),
+            ..Environment::default()
+        };
+        let plan = json!({ "chain": chain("modules", steps.clone()) });
+        let cwd = dir.to_string_lossy();
+        let answer = answered(&plan, false, &cwd, PyVersion::Py312, &environment, &roots);
+        let _ = std::fs::remove_dir_all(&dir);
+        answer.said
+    }
+
     /// A folder the walk cannot read is a cause where the path filters may select a file in it, and
     /// only there (spike 0695, point 3), disclosed either way; a target that may name a file in it is
     /// not known to name nothing, and a glob that may match one is not dead.

@@ -22,6 +22,11 @@ impl Order {
         order
     }
 
+    /// The order with this root first, by its index.
+    pub(crate) fn led_by(root: usize) -> Order {
+        Order::of(&[root])
+    }
+
     /// The indices of `roots` roots, in this order.
     pub(super) fn over(self, roots: usize) -> impl Iterator<Item = usize> {
         let first = self.0.into_iter().flatten();
@@ -101,6 +106,24 @@ impl Resolver {
             }
         }
         None
+    }
+
+    /// The root that is the folder Python puts first for `file`, by its index: the nearest over it that is no package, as
+    /// pytest reads it; `None` where that is no root.
+    pub(crate) fn root_first_for(&self, file: &Path) -> Option<usize> {
+        let mut folders = file.parent()?.ancestors();
+        let first = folders.find(|folder| !folder.join("__init__.py").is_file())?;
+        let is_first = |at: &usize| normal(&self.roots[*at].path) == normal(first);
+        (0..self.roots.len()).find(is_first)
+    }
+
+    /// Whether the root of that index answers each of the questions `asked`, so that no other root decides one where it
+    /// comes first.
+    pub(crate) fn decides(&self, root: usize, asked: &BTreeSet<String>) -> bool {
+        let holds = |question: Rc<Question>| question.roots.contains(&root);
+        asked
+            .iter()
+            .all(|name| self.question(name).is_none_or(holds))
     }
 
     /// The names more than one root holds of what was found since this was asked last.

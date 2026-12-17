@@ -393,7 +393,7 @@ impl<'p> Modules<'p> {
 
     /// Whether `path`, in the project, lies in a venv: what is there is installed.
     fn in_a_venv(&self, path: &str) -> bool {
-        folders_of(path).any(|folder| self.real_root.join(folder).join("pyvenv.cfg").is_file())
+        folders_of(path).any(|folder| project::is_an_environment(&self.real_root.join(folder)))
     }
 
     /// Each path in the project that the file or folder `real` has through the links to folders the walk saw,
@@ -519,6 +519,16 @@ impl<'p> Modules<'p> {
         named
             .map(|bearer| self.place(&self.root.join(&bearer.path), false))
             .collect()
+    }
+
+    /// Whether some file of the project, read or not, would be the module `name` in a folder that is no root that is given, nor a
+    /// package: run from there, Python would find that one.
+    pub(crate) fn is_borne_beside_the_roots(&self, name: &str) -> bool {
+        let mut borne = self.bearers().get(name).into_iter().flatten();
+        let beside = |bearer: &Bearer| {
+            !bearer.in_a_package && !self.resolver.is_root(&self.root.join(&bearer.root))
+        };
+        borne.any(beside) || !self.unread_bearing(name).is_empty()
     }
 
     /// A path from the project's root as it is read.
@@ -666,25 +676,12 @@ impl<'p> Modules<'p> {
 
     /// What `from module import name` takes of a `module` that is found and has no `name`: nothing, and why that is, which
     /// is not the environment's doing. Of one that is no package Python asks no finder for a module of it.
-    fn lacks(
-        &self,
-        (module, found): (&str, &Found),
-        name: &str,
-        level: u32,
-        order: Order,
-    ) -> Thing {
+    fn lacks(&self, (module, found): (&str, &Found), name: &str, order: Order) -> Thing {
         let full = format!("{module}.{name}");
         let is_plain = matches!(found, Found::File { package: false, .. });
         if !is_plain && matches!(self.resolver.find_in(&full, order), Found::Declined { .. }) {
-            return self.nowhere(vec![full], level, order);
+            return self.nowhere(vec![full], 0, order);
         }
-        let (what, install) = match found {
-            Found::Namespace { .. } => (
-                "module ",
-                ", install the package that holds it where the rules run",
-            ),
-            _ => ("", ""),
-        };
         let places = self.module(module, found).places;
         let ours = places.iter().filter_map(|place| place.paths.first());
         let mut is: Vec<String> = ours
@@ -698,13 +695,25 @@ impl<'p> Modules<'p> {
             [] => "found".to_owned(),
             paths => format!("`{}`", paths.join("` and `")),
         };
-        let why = format!(
-            "`{module}` is {is}, with no {what}`{name}` in it; correct the name{install}, or give the root that holds it"
-        );
+        // A root with another module of its name settles nothing: which of the two comes first would decide.
+        let define = "or import it from the module that defines it";
+        let (lacks, or) = match found {
+            Found::Namespace { .. } => (
+                format!("with no module `{name}` in it"),
+                "generate or install the package that holds it where the rules run, or give the root that holds it",
+            ),
+            _ if is_plain => (format!("which binds no `{name}` that can be read"), define),
+            _ => (
+                format!(
+                    "which binds no `{name}` that can be read and holds no module of that name"
+                ),
+                "generate or install the module, or import it from the module that defines it",
+            ),
+        };
         Thing::Unplaced {
             names: vec![full],
-            why,
-            missing: level == 0,
+            why: format!("`{module}` is {is}, {lacks}; correct the name, {or}"),
+            missing: true,
         }
     }
 
@@ -931,7 +940,7 @@ impl<'p> Modules<'p> {
                 match self.binds(written, module, path, name).bound() {
                     Binds::No => {
                         let found = (module.as_str(), &resolution.found);
-                        vec![Other::either(self.lacks(found, name, import.level, order))]
+                        vec![Other::either(self.lacks(found, name, order))]
                     }
                     Binds::Served { .. } | Binds::Unknown => {
                         let why = not_read(module, name);
@@ -986,7 +995,7 @@ impl<'p> Modules<'p> {
         name: &str,
         submodule: Option<&Found>,
     ) -> Vec<Other> {
-        let (level, order) = (written.import.level, written.order);
+        let order = written.order;
         let full = format!("{module}.{name}");
         let placed = submodule.filter(|found| {
             !matches!(
@@ -1003,7 +1012,7 @@ impl<'p> Modules<'p> {
                         thing: Thing::Module(self.imported(written, &full, found)),
                         takes: Takes::Submodule,
                     },
-                    None => Other::either(self.lacks((module, package), name, level, order)),
+                    None => Other::either(self.lacks((module, package), name, order)),
                 }];
             }
         };
@@ -1046,7 +1055,7 @@ impl<'p> Modules<'p> {
         match binds().bound() {
             Binds::Yes => Vec::new(),
             Binds::No | Binds::Itself => {
-                let lacks = self.lacks((module, package), name, level, order);
+                let lacks = self.lacks((module, package), name, order);
                 vec![Other::either(lacks)]
             }
             Binds::Served { .. } | Binds::Unknown => {
@@ -1467,17 +1476,16 @@ impl Named {
         takes(self) == takes(other) && key(self) == key(other)
     }
 
-    /// Whether something it names is not there, or is not known to be.
-    pub(crate) fn lacks_something(&self) -> bool {
-        let unplaced = |thing: &Thing| matches!(thing, Thing::Unplaced { .. });
-        self.things().any(unplaced)
-    }
-
     /// What Python ran before it found that `thing`, which it names, is nothing: each module over one that it is written from,
     /// for of a name taken of a module that is found, that module is named beside it.
     pub(crate) fn run_before<'n>(&'n self, thing: &Thing) -> impl Iterator<Item = &'n Thing> {
         let runs = std::ptr::eq(thing, &self.module).then_some(&self.runs);
         runs.into_iter().flatten()
+    }
+
+    /// The packages that Python runs on the way to it, outermost first.
+    pub(crate) fn runs(&self) -> impl Iterator<Item = &Thing> {
+        self.runs.iter()
     }
 
     /// Everything it names: the module it is written from first.
@@ -1515,6 +1523,14 @@ impl Other {
 }
 
 impl Thing {
+    /// The module it is, where it is one that is found.
+    pub(crate) fn module(&self) -> Option<&Module> {
+        match self {
+            Thing::Module(module) => Some(module),
+            Thing::May { .. } | Thing::Perhaps { .. } | Thing::Unplaced { .. } => None,
+        }
+    }
+
     /// Whether it is nothing: an absolute import of a name that nothing holds, nor may hold.
     pub(crate) fn is_missing(&self) -> bool {
         matches!(self, Thing::Unplaced { missing: true, .. })

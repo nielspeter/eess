@@ -8,6 +8,7 @@
 //! are read come in the tasks after (plan 0686, phase A).
 
 mod bindings;
+mod by_itself;
 mod checks;
 mod comments;
 mod cycles;

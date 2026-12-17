@@ -881,7 +881,7 @@
       "line": 1,
       "says": [
        "`from lib import gone`",
-       "`lib` is `lacks/lib.py`, with no `gone` in it"
+       "`lib` is `lacks/lib.py`, which binds no `gone` that can be read"
       ]
      }
     ]
@@ -2567,17 +2567,18 @@
    "rule": "a name that the module found does not have",
    "file": "lacks/takes.py",
    "line": 1,
-   "try": "give its root",
-   "says": "give the root that holds it",
-   "edits": [],
-   "clears": 1,
-   "runs": false,
-   "roots": [
-    "lacks",
-    "more"
+   "try": "import it from where it is defined",
+   "says": "import it from the module that defines it",
+   "edits": [
+    [
+     "lacks/takes.py",
+     "from lib import gone",
+     "from defines import gone"
+    ]
    ],
+   "clears": 1,
    "write": {
-    "more/lib.py": "gone = 1\n"
+    "lacks/defines.py": "gone = 1\n"
    }
   },
   {
@@ -2600,7 +2601,7 @@
    "file": "lacks/opens.py",
    "line": 1,
    "try": "install it",
-   "says": "install the package that holds it where the rules run",
+   "says": "generate or install the package that holds it where the rules run",
    "edits": [],
    "clears": 1,
    "runs": false,

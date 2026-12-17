@@ -3,7 +3,7 @@
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names.rs`,
-`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
+`src/imports.rs`, `src/by_itself.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs` or `src/targets.rs`, or of the kernel's walk, rule reader and terminal where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`), the
@@ -38,6 +38,7 @@ SCOPES = f"{CRATE}/src/scopes.rs"
 NAMES = f"{CRATE}/src/scopes/names.rs"
 RESOLVE = f"{CRATE}/src/resolve.rs"
 ORDERS = f"{CRATE}/src/resolve/orders.rs"
+BY_ITSELF = f"{CRATE}/src/by_itself.rs"
 OWN_PATH = f"{CRATE}/src/own_path.rs"
 STARS = f"{CRATE}/src/resolve/stars.rs"
 PLAN = f"{CRATE}/src/plan.rs"
@@ -329,7 +330,7 @@ ROWS = [
     ("undecided: such a package another's a file of the project", IMPORTS, '                    owner: None | Some(ModuleOrigin::Project),\n                    ..', '                    ..'),
     # What a package binds (enforcement's B1, and question 2).
     ('binds: a namespace package gives any name', MODULES, '                return vec![match placed {', '                if placed.is_none() {\n                    return Vec::new();\n                }\n                return vec![match placed {'),
-    ('binds: a package gives any name', MODULES, '                let lacks = self.lacks((module, package), name, level, order);\n                vec![Other::either(lacks)]', '                Vec::new()'),
+    ('binds: a package gives any name', MODULES, '                let lacks = self.lacks((module, package), name, order);\n                vec![Other::either(lacks)]', '                Vec::new()'),
     ('binds: an annotation alone binds', BINDINGS, '    let annotated = variables.peek().is_some();', '    let annotated = variables.peek().is_some_and(|_| false);'),
     ('binds: an import of nothing binds', BINDINGS, '                broken = true;', '                return Binds::Yes;'),
     ('binds: a `for` binds nothing', BINDINGS, '            None if !itself && !broken => return Binds::Yes,\n', ''),
@@ -377,7 +378,8 @@ ROWS = [
     ("identity: a link to an installed file the project's", MODULES, '            if is_at.is_some() || place.owner.is_none() {', '            if true {'),
     ('imports: an ignored file no file of the project', MODULES, '            (_, Some(is_at)) if self.seen.contains(is_at) => {', '            (_, Some(is_at)) if self.seen.contains(is_at) && at.is_none() => {'),
     ('identity: a folder a root holds and the walk leaves out no file of the project', MODULES, '                if projects {\n                    place.paths.push(is_at.to_owned());', '                if projects && at.is_empty() {\n                    place.paths.push(is_at.to_owned());'),
-    ("identity: a venv in the project is the project's", MODULES, 'folders_of(path).any(|folder| self.real_root.join(folder).join("pyvenv.cfg").is_file())', 'folders_of(path).any(|_| false)'),
+    ("identity: a venv in the project is the project's", MODULES, 'folders_of(path).any(|folder| project::is_an_environment(&self.real_root.join(folder)))', 'folders_of(path).any(|_| false)'),
+    ("identity: a conda environment in the project is the project's", PROJECT, '    folder.join("pyvenv.cfg").is_file() || folder.join("conda-meta").is_dir()', '    folder.join("pyvenv.cfg").is_file()'),
     ('identity: a file the walk leaves out and the path holds passed', IMPORTS, '            if place.unread.as_ref().is_some_and(matched) {', '            if false {'),
     ('identity: what another root links to passed over', MODULES, '                place.behind = Some(at.unwrap_or(is_at).to_owned());\n                place.owner = None;', '                let _ = is_at;'),
     ('identity: a folder with no Python is the package it is named as', MODULES, '        !portions.iter().any(|folder|', '        false && !portions.iter().any(|folder|'),
@@ -398,11 +400,12 @@ ROWS = [
     ('settled: 3. by its last part', IMPORTS, "        let first = name.split('.').next().unwrap_or_default();\n        let declared", "        let first = name.rsplit('.').next().unwrap_or_default();\n        let declared"),
     ('settled: 3. where a link has the name', PROJECT, 'files.into_iter().filter(is_one).chain(links)', 'files.into_iter().filter(is_one).chain(links.take(0))'),
     # What lies in the project's folder and is none of the project's (the trial on a workspace).
-    ('settled: 3. what a venv in the tree holds is the project\'s', PROJECT, '            Marker::Venv | Marker::VersionControl | Marker::NodeModules\n', '            Marker::VersionControl | Marker::NodeModules\n'),
-    ('settled: 3. what a version control keeps is the project\'s', PROJECT, '            Marker::Venv | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::NodeModules\n'),
-    ('settled: 3. what a folder of packages holds is the project\'s', PROJECT, '            Marker::Venv | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::VersionControl\n'),
-    ('settled: 3. what a hidden folder holds is nobody\'s', PROJECT, '            Marker::Venv | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::VersionControl | Marker::NodeModules | Marker::Hidden\n'),
-    ('settled: 3. what Python compiled is nobody\'s', PROJECT, '            Marker::Venv | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::VersionControl | Marker::NodeModules | Marker::PyCache\n'),
+    ('settled: 3. what a venv in the tree holds is the project\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Conda | Marker::VersionControl | Marker::NodeModules\n'),
+    ('settled: 3. what a conda environment holds is the project\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::VersionControl | Marker::NodeModules\n'),
+    ('settled: 3. what a version control keeps is the project\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::Conda | Marker::NodeModules\n'),
+    ('settled: 3. what a folder of packages holds is the project\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::Conda | Marker::VersionControl\n'),
+    ('settled: 3. what a hidden folder holds is nobody\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules | Marker::Hidden\n'),
+    ('settled: 3. what Python compiled is nobody\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules | Marker::PyCache\n'),
     ('settled: 3. a venv in a folder left out is the project\'s', PROJECT, 'walk_marked("", &dir, &root, &not_the_projects);', 'walk_marked("", &dir, &root, &|_, _| None);'),
     ('settled: 3. a venv beside the way is the project\'s', PROJECT, '                        Some(marker)\n                    });', '                        Some(marker).map(|_| Marker::Hidden)\n                    });'),
     ('settled: 3. a file of a venv beside the way is the project\'s', PROJECT, '                    files: Some(1),\n                    what: Left::Folder(marker),', '                    files: Some(1),\n                    what: Left::Folder(Marker::Hidden),'),
@@ -495,13 +498,41 @@ ROWS = [
     ('imports: a name an installed package may bind is no file of the project', IMPORTS, '                    .any(|rival| names_rival(asks, rival) == Answer::Yes) =>', '                    .any(|_| false) =>'),
     ('identity: a source beside its build is another file', MODULES, 'if let Some(source) = self.resolver.source_beside(&real) {', 'if let Some(source) = self.resolver.source_beside(&real).filter(|_| false) {'),
     ('binds: a build not read by the source beside it', MODULES, 'let path = source.as_deref().unwrap_or(path);\n        // What', 'let path = source.as_deref().filter(|_| false).unwrap_or(path);\n        // What'),
-    ('imports: a name a plain module does not bind passed over', MODULES, '                        vec![Other::either(self.lacks(found, name, import.level, order))]', '                        Some(self.lacks(found, name, import.level, order)).filter(|_| false).map(Other::either).into_iter().collect()'),
+    ('imports: a name a plain module does not bind passed over', MODULES, '                        vec![Other::either(self.lacks(found, name, order))]', '                        Some(self.lacks(found, name, order)).filter(|_| false).map(Other::either).into_iter().collect()'),
     # An order of the roots under which nothing is found, where another finds it (two test folders, each with its `conftest.py`).
-    ('orders: what another order finds is broken', IMPORTS, 'let found = readings.iter().any(|named| !named.lacks_something());', 'let found = readings.iter().take(0).any(|named| !named.lacks_something());'),
-    ('orders: what no order finds is found', IMPORTS, 'let found = readings.iter().any(|named| !named.lacks_something());', 'let found = readings.iter().any(|named| !named.lacks_something()) || true;'),
+    ('orders: what the file finds by itself is broken', IMPORTS, '            && self.modules.finds_by_itself(file, facts, import);', '            && false;'),
+    ('orders: one that raises is excused whatever the file finds', IMPORTS, '            && self.modules.finds_by_itself(file, facts, import);', '            && true;'),
+    ('orders: one that raises is excused where another finds it', IMPORTS, '            && self.modules.finds_by_itself(file, facts, import);', '            && readings.iter().any(|named| !raises(named));'),
+    ('by itself: a file of no root is of the first', BY_ITSELF, 'let Some(own) = self.resolver.root_first_for(file) else {', 'let Some(own) = self.resolver.root_first_for(file).or(Some(0)) else {'),
+    ('by itself: the folder of a package comes first', ORDERS, '!folder.join("__init__.py").is_file()', 'true'),
+    ("by itself: what another root decides is the own one's", ORDERS, 'let holds = |question: Rc<Question>| question.roots.contains(&root);', 'let holds = |question: Rc<Question>| question.roots.contains(&root) || true;'),
+    ('by itself: what was asked before is of this', BY_ITSELF, '        self.resolver.turned_on();\n        let mut run', '        let mut run'),
+    ('by itself: each name of a statement alone', BY_ITSELF, 'std::iter::once(import).chain(beside)', 'std::iter::once(import).chain(beside.take(0))'),
+    ('by itself: only the names of one line', BY_ITSELF, 'same || other.line == import.line', 'same && other.line == import.line'),
+    ('by itself: only the names of one module', BY_ITSELF, 'same || other.line == import.line', 'same'),
+    ('by itself: a module of the name beside the roots passed over', BY_ITSELF, 'if prefixes(module).any(|name| self.is_borne_beside_the_roots(name)) {', 'if prefixes(module).take(0).any(|name| self.is_borne_beside_the_roots(name)) {'),
+    ('by itself: one the walk left out passed over', MODULES, 'borne.any(beside) || !self.unread_bearing(name).is_empty()', 'borne.any(beside)'),
+    ("by itself: a package's own module lies beside the roots", MODULES, '!bearer.in_a_package && !self.resolver.is_root(&self.root.join(&bearer.root))', '!self.resolver.is_root(&self.root.join(&bearer.root))'),
+    ('by itself: a module of a package that moves its path is the one', BY_ITSELF, '                module.is_known()\n                    && code', '                (module.is_known() || true)\n                    && code'),
+    ('by itself: what may be there is there', BY_ITSELF, 'if !named.things().all(|thing| thing.module().is_some()) {', 'if named.things().any(nowhere) {'),
+    ('by itself: what an installed module lacks is there', BY_ITSELF, '            return !named.things().any(nowhere);', '            return true;'),
+    ('by itself: a name is bound wherever it is written', BY_ITSELF, '|| always_binds(source, &module.name, name, self.version)', '|| named.others.is_empty()'),
+    ('by itself: a list that is not followed names what is there', BY_ITSELF, '"*" => facts.all.is_empty(),', '"*" => true,'),
+    ('by itself: what runs is at its end', BY_ITSELF, '        if run.running.contains(&place.file) {\n            return false;', '        if run.running.contains(&place.file) {\n            return true;'),
+    ('by itself: a package that runs is asked for its modules', BY_ITSELF, 'may_run && run.running.contains(&place.file)', 'false && may_run && run.running.contains(&place.file)'),
+    ('by itself: a package that runs has all it binds', BY_ITSELF, 'let of_itself = of_itself.is_some_and(|other| other.takes == Takes::Submodule);', 'let of_itself = of_itself.is_some() || true;'),
+    ('by itself: a module deeper than is followed is shown', BY_ITSELF, '.filter(|_| run.running.len() < DEEPEST)', '.filter(|_| true || run.running.len() < DEEPEST)'),
+    ('by itself: a module that imports by a name as it runs is shown', BY_ITSELF, 'if facts.references.iter().any(by_name) {', 'if facts.references.iter().take(0).any(by_name) {'),
+    ('by itself: one that does in a function is not', BY_ITSELF, '                && !is_in_a_function(&facts.scopes, &read.resolved.scope)\n', '                && (true || !is_in_a_function(&facts.scopes, &read.resolved.scope))\n'),
+    ('by itself: what a module imports later is asked', BY_ITSELF, '!(context.function || context.type_checking || context.try_import_error || future)', '!(context.type_checking || context.try_import_error || future)'),
+    ('by itself: what only a type checker imports is asked', BY_ITSELF, '!(context.function || context.type_checking || context.try_import_error || future)', '!(context.function || context.try_import_error || future)'),
+    ('by itself: what may be missing is asked', BY_ITSELF, '!(context.function || context.type_checking || context.try_import_error || future)', '!(context.function || context.type_checking || future)'),
+    ("by itself: the compiler's import is asked", BY_ITSELF, '!(context.function || context.type_checking || context.try_import_error || future)', '!(context.function || context.type_checking || context.try_import_error)'),
+    ('by itself: what a module imports is not asked', BY_ITSELF, 'let ends = at_once.all(|import| {', 'let ends = at_once.by_ref().take(0).all(|import| {'),
+    ("by itself: a relative import is of the file's root", BY_ITSELF, '_ if module.package => &module.name,', '_ if module.package => "",'),
     ('orders: one that a finder may serve is nothing', MODULES, 'matches!(self, Thing::Unplaced { missing: true, .. })', 'matches!(self, Thing::Unplaced { .. })'),
-    ('orders: what ran before Python raised is not asked of what is forbidden', IMPORTS, 'open = open.or(runs.find(|run| self.forbids(target, run) != Answer::No));', 'open = open.or(runs.find(|_| false));'),
-    ('orders: nor of what is allowed', IMPORTS, 'open = open.or(runs.find(|run| self.allows(run, optional) != Answer::Yes));', 'open = open.or(runs.find(|_| false));'),
+    ('orders: what ran before Python raised is not asked of what is forbidden', IMPORTS, 'let asks = |run| self.forbids(target, run) != Answer::No;', 'let asks = |run| false && self.forbids(target, run) != Answer::No;'),
+    ('orders: nor of what is allowed', IMPORTS, 'let asks = |run| self.allows(run, optional) != Answer::Yes;', 'let asks = |run| false && self.allows(run, optional) != Answer::Yes;'),
     ('orders: a module that is no package does not run before it', MODULES, 'matches!(found, Found::File { package, .. } if package || missing)', 'matches!(found, Found::File { package, .. } if package && (missing || true))'),
     # The words of the trial.
     ('words: a finder is asked for a module of a module', MODULES, "if !is_plain && matches!(self.resolver.find_in(&full, order), Found::Declined { .. }) {", "if (!is_plain || is_plain) && matches!(self.resolver.find_in(&full, order), Found::Declined { .. }) {"),
@@ -510,6 +541,10 @@ ROWS = [
     ('words: one name of a short target', IMPORTS, 'filter(|_| each.len() > FEW)', 'filter(|_| each.len() >= FEW)'),
     ('words: the first name of a long target, whichever it is', IMPORTS, 'one.is_ok_and(|one| self.forbids(&one, thing) == Answer::Yes)', 'one.is_ok()'),
     ('words: a name uses itself', JUDGE, 'let message = if written == what {', 'let message = if false {'),
+    ('words: what a raising order ran is no module', IMPORTS, '    let (Thing::Unplaced { names, .. }, Some(Thing::Module(ran))) = (thing, named.runs().last())', '    let (Thing::Unplaced { names, .. }, Some(Thing::Module(ran))) = (thing, named.runs().last().filter(|_| false))'),
+    ('words: what it lacks is not said', IMPORTS, 'return lying(modules, module) + &what;', 'let _ = what;\n        return lying(modules, module);'),
+    ('words: a package that lacks a module is no package', IMPORTS, 'Some(lacked) if ran.package => {', 'Some(lacked) if ran.package && false => {'),
+    ('words: what may give a name lacks it', IMPORTS, 'Thing::Perhaps { name, .. } => format!(", which may give `{}`", last(name)),', 'Thing::Perhaps { name, .. } => format!(", which binds no `{}`", last(name)),'),
     ('imports: a module Python puts under another not named', MODULES, '            (Some(name), _) if !self.provided(module, name).is_empty() => {', '            (Some(name), _) if false && !self.provided(module, name).is_empty() => {'),
     ('resolve: only the package right over a module asked of its path', RESOLVE, '            name.rsplit_once(\'.\').map(|(parent, _)| parent)\n        });\n        let assigns', '            name.rsplit_once(\'.\').map(|(parent, _)| parent).filter(|_| false)\n        });\n        let assigns'),
     ('identity: a folder of a package that adds to its path is found first', MODULES, 'PathUse::Adds => folder,', 'PathUse::Adds => false,'),

@@ -10,7 +10,7 @@ two imports of one file, by importlib's answers). The rule cases hold the shapes
 A project is a few packages and modules of few names under several folders, so that names collide: with and
 without an `__init__`, which binds what the package's modules are named, or lists them; links of files and
 of folders, into what is installed and from it; folders the walk leaves out; what is installed in the tree, or kept there by
-a version control; two test folders with a `conftest.py` each; one to four roots in any order;
+a version control; some test folders with a `conftest.py` each, not all of them roots; one to four roots in any order;
 a path that may hold folders of the project; an `ignore`. The seed is printed, and where something
 differs, the project it was and how to run it again: `--seed` makes the same projects, `--keep` leaves them.
 `cargo` must be on the PATH.
@@ -110,16 +110,32 @@ class Made:
         importers |= {os.path.dirname(path) + "/uses.py" for path in rnd.sample([p for p in self.files if p.startswith("proj/")] * 2, 2)}
         for path in sorted(importers):
             self.files[os.path.normpath(path)] = "".join(self.statement() for _ in range(5))
-        # The tests of two packages, each with its `conftest.py`, which pytest has no other name for.
-        for folder in [folder for folder in folders if folder.startswith("tests/")]:
-            self.add(f"proj/{folder}/conftest.py", rnd.choice(("ONE = 1\n", "ONE = 1\n", "TWO = 2\n", "ONE = TWO = 1\n", "from yaml import *\n")))
-            self.add(f"proj/{folder}/test_it.py", rnd.choice(("from conftest import ONE\n", "from conftest import TWO\n", "import conftest.ONE\n")))
+        # The tests of some packages, each with its `conftest.py`, which pytest has no other name for: a name it binds, one it may
+        # (what a `*` gives is not read, nor what a condition holds back), and one it takes of a neighbour. Three folders of them
+        # and two or three roots, so that one test is under no root of its own.
+        tests, given = [folder for folder in folders if folder.startswith("tests/")], []
+        if rnd.random() < 0.3:
+            tests = given = ["tests/a", "tests/b"]
+            folders += [folder for folder in tests if folder not in folders]
+        elif tests and rnd.random() < 0.5:
+            tests += [folder for folder in ("tests/c", "tests/d") if rnd.random() < 0.7]
+            folders += [folder for folder in tests if folder not in folders and rnd.random() < 0.5]
+        for folder in tests:
+            self.add(f"proj/{folder}/conftest.py", rnd.choice(("ONE = 1\n", "ONE = 1\n", "ONE = 1\n", "TWO = 2\n", "TWO = 2\n", "ONE = TWO = 1\n", "from yaml import *\n",
+                                                               "if not __name__:\n    ONE = 1\nTWO = 2\n", "from near import X\nONE = X\n", f"import test_{folder[-1]}\nONE = 1\n",
+                                                               "from near import *\nONE = 1\n")))
+            self.add(f"proj/{folder}/near.py", rnd.choice(("X = 1\n", "X = 1\n", "Y = 1\n")))
+            self.add(f"proj/{folder}/test_{folder[-1]}.py", rnd.choice(("from conftest import ONE\n", "from conftest import ONE\n", "from conftest import TWO\n",
+                                                              "from conftest import ONE, TWO\n", "from conftest import ONE\nfrom conftest import TWO\n", "import conftest.ONE\n")))
         for _ in range(rnd.choice((0, 1, 2, 3))):
             self.link(folders)
         self.theirs(rnd)
         self.root_link = rnd.random() < 0.15
         self.write()
         self.roots = [os.path.normpath(f"{self.project}/{f}") for f in rnd.sample(folders, min(len(folders), rnd.choices((1, 2, 3, 4), (20, 55, 21, 4))[0]))]
+        if given:
+            self.roots = [f"{self.project}/{folder}" for folder in rnd.sample(given, 2)] + self.roots[:rnd.choice((0, 0, 1))]
+            self.roots = list(dict.fromkeys(self.roots))
         self.sys_path = ["site"] + [os.path.normpath(f"proj/{f}") for f in rnd.sample(folders, 1) if rnd.random() < 0.35]
         rnd.shuffle(self.sys_path)
         self.ignore = [rnd.choice(self.globs())] if rnd.random() < 0.25 else []
@@ -536,7 +552,7 @@ def main() -> int:
         print("  Python ran too few calls or reads of what is asked for: the projects say too little")
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
-          f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
+          f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped, {counted['excused']} found by a file run from its own folder where another order raises; "
           f"{counted['alike']} groups of one file asked · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
         print("  " + failure)

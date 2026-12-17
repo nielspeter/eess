@@ -318,6 +318,7 @@ impl Project {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Marker {
     Venv,
+    Conda,
     /// The folder a version control keeps its own files in.
     VersionControl,
     Hidden,
@@ -330,6 +331,7 @@ impl Marker {
     fn said(self) -> &'static str {
         match self {
             Marker::Venv => "a venv: it holds pyvenv.cfg",
+            Marker::Conda => "a conda environment: it holds conda-meta",
             Marker::VersionControl | Marker::Hidden => "a hidden folder",
             Marker::NodeModules => "node_modules, which is not the project's source",
             Marker::PyCache => "__pycache__, which is not the project's source",
@@ -341,7 +343,7 @@ impl Marker {
     fn is_not_the_projects(self) -> bool {
         matches!(
             self,
-            Marker::Venv | Marker::VersionControl | Marker::NodeModules
+            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules
         )
     }
 }
@@ -351,7 +353,7 @@ const VERSION_CONTROL: &[&str] = &[".git", ".hg", ".jj", ".svn"];
 
 /// Why a folder is not walked, by what it holds, never by a name a package can have (spike 0695,
 /// point 3): a folder holding `__init__.py` or `__init__.pyi` is always walked; a venv (`pyvenv.cfg`,
-/// Python's own marker), a hidden folder, `node_modules` and `__pycache__` are not.
+/// Python's own marker), a conda environment (`conda-meta/`), a hidden folder, `node_modules` and `__pycache__` are not.
 pub fn leave_out(folder: &Path, relative: &str) -> Option<Marker> {
     if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {
         return None;
@@ -359,6 +361,8 @@ pub fn leave_out(folder: &Path, relative: &str) -> Option<Marker> {
     let name = relative.rsplit('/').next().unwrap_or(relative);
     if folder.join("pyvenv.cfg").is_file() {
         Some(Marker::Venv)
+    } else if folder.join("conda-meta").is_dir() {
+        Some(Marker::Conda)
     } else if VERSION_CONTROL.contains(&name) {
         Some(Marker::VersionControl)
     } else if name.starts_with('.') {
@@ -370,6 +374,11 @@ pub fn leave_out(folder: &Path, relative: &str) -> Option<Marker> {
     } else {
         None
     }
+}
+
+/// Whether `folder` is an environment, by its marker: what is there is installed.
+pub(crate) fn is_an_environment(folder: &Path) -> bool {
+    folder.join("pyvenv.cfg").is_file() || folder.join("conda-meta").is_dir()
 }
 
 /// How a walk of a folder of the project's that was left out passes over what is somebody else's.
@@ -469,7 +478,7 @@ pub(crate) fn importable_stems(
 }
 
 /// The names a module could be imported by that is one of `files`, by its suffix, or lies behind one of `links`: each part of
-/// its path, up to the first dot too. A folder with neither in it holds nothing an import could mean (`docs/redis/`).
+/// its path, up to the first dot. A folder with neither in it holds nothing an import could mean (`docs/redis/`).
 fn stems_of<'p>(
     files: impl IntoIterator<Item = &'p String>,
     links: impl Iterator<Item = &'p String>,
@@ -480,10 +489,8 @@ fn stems_of<'p>(
     for path in files.into_iter().filter(is_one).chain(links) {
         for part in path.split('/') {
             let stem = part.split('.').next().unwrap_or_default();
-            for name in [part, stem] {
-                if !stems.contains(name) {
-                    stems.insert(name.to_owned());
-                }
+            if !stems.contains(stem) {
+                stems.insert(stem.to_owned());
             }
         }
     }

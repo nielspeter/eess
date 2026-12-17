@@ -776,7 +776,7 @@
       "line": 1,
       "says": [
        "`from myapp import infrastructur`",
-       "with no `infrastructur` in it"
+       "which binds no `infrastructur` that can be read"
       ]
      }
     ]
@@ -853,7 +853,7 @@
       "line": 1,
       "says": [
        "`from myapp import later`",
-       "with no `later` in it"
+       "which binds no `later` that can be read"
       ]
      }
     ]
@@ -930,7 +930,7 @@
       "line": 1,
       "says": [
        "`from myapp import stub`",
-       "with no `stub` in it"
+       "which binds no `stub` that can be read"
       ]
      }
     ]
@@ -1007,7 +1007,7 @@
       "line": 1,
       "says": [
        "`from cracked import gone`",
-       "with no `gone` in it"
+       "which binds no `gone` that can be read"
       ]
      }
     ]
@@ -1415,7 +1415,7 @@
       "line": 2,
       "says": [
        "`from . import gone`",
-       "with no `gone` in it"
+       "which binds no `gone` that can be read"
       ]
      }
     ]
@@ -1700,7 +1700,7 @@
       "line": 2,
       "says": [
        "`from stars import LOST`",
-       "with no `LOST` in it"
+       "which binds no `LOST` that can be read"
       ]
      },
      {
@@ -1708,7 +1708,7 @@
       "line": 3,
       "says": [
        "`from stars import HIDDEN`",
-       "with no `HIDDEN` in it"
+       "which binds no `HIDDEN` that can be read"
       ]
      }
     ]
@@ -3004,7 +3004,7 @@
       "line": 1,
       "says": [
        "`from broken import *`",
-       "with no `gone` in it"
+       "which binds no `gone` that can be read"
       ]
      }
     ]
@@ -4325,85 +4325,15 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "`leans` binds `given` only where the first `helpers` is found; where the other is, Python raises, so nothing is imported that is forbidden",
-    "leftOut": []
-   }
-  },
-  {
-   "name": "a module a package holds, or a name it takes from a module two roots hold",
-   "plan": {
-    "chain": [
-     {
-      "name": "modules",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "project",
-          "args": [
-           {
-            "root": "two"
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "that",
-      "args": []
-     },
-     {
-      "name": "resideIn",
-      "args": [
-       "uses_leans_on.py"
-      ]
-     },
-     {
-      "name": "should",
-      "args": []
-     },
-     {
-      "name": "onlyImport",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "files",
-          "args": [
-           "leans_on/given.py"
-          ]
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   "roots": [
-    "two",
-    "two/tests/a",
-    "two/tests/b"
-   ],
-   "environment": {
-    "sys_path": [
-     "site",
-     "stdlib"
-    ]
-   },
-   "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "where the first `helpers` is found `leans_on` may give its `given`, and where the other is, only its own module of that name",
+    "note": "`leans` binds `given` only where the first `helpers` is found, and raises where the other is",
     "because": [
      {
-      "file": "two/uses_leans_on.py",
+      "file": "two/uses_leans.py",
       "line": 1,
       "says": [
-       "`from leans_on import given`",
+       "`from leans import given`",
        "which root comes first"
       ]
      }
@@ -16331,7 +16261,7 @@
       "line": 1,
       "says": [
        "`from built.db import gone`",
-       "with no `gone` in it"
+       "which binds no `gone` that can be read"
       ]
      }
     ]
@@ -16558,7 +16488,7 @@
       "line": 1,
       "says": [
        "`from helpers import db`",
-       "with no `db` in it"
+       "which binds no `db` that can be read"
       ]
      }
     ]
@@ -23476,106 +23406,13 @@
        "`import star_one.gone`",
        "sets, or may set, its own `__path__`"
       ]
-     }
-    ]
-   }
-  },
-  {
-   "name": "a package that takes all of what two roots hold, files forbidden twice",
-   "plan": {
-    "chain": [
-     {
-      "name": "modules",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "project",
-          "args": [
-           {
-            "root": "many"
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "that",
-      "args": []
-     },
-     {
-      "name": "resideIn",
-      "args": [
-       "tests/a/helpers/star_use.py"
-      ]
-     },
-     {
-      "name": "should",
-      "args": []
-     },
-     {
-      "name": "notImport",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "files",
-          "args": [
-           "tests/a/star_src.py"
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "notImport",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "files",
-          "args": [
-           "tests/b/star_src.py"
-          ]
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   },
-   "roots": [
-    "many/tests/a",
-    "many/tests/b"
-   ],
-   "environment": {
-    "sys_path": [
-     "site",
-     "stdlib"
-    ]
-   },
-   "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "the other root's `star_src` lists `__path__`, so `star_one.other` may be any file there, whichever condition asks first",
-    "because": [
-     {
-      "file": "many/tests/a/helpers/star_use.py",
-      "line": 1,
-      "says": [
-       "`import star_one.gone`",
-       "sets, or may set, its own `__path__`"
-      ]
      },
      {
       "file": "many/tests/a/helpers/star_use.py",
       "line": 2,
       "says": [
        "`from star_one import other`",
-       "turns on which root comes first"
+       "which root comes first"
       ]
      }
     ]
