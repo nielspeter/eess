@@ -67,6 +67,16 @@ pub(crate) fn is_silent(handler: &Handler) -> bool {
     !handler.raises && !handler.calls && !handler.uses
 }
 
+/// `notBeSilent()`: that `handler` is silent, or `None` where it is not.
+pub(crate) fn silent(handler: &Handler) -> Option<String> {
+    is_silent(handler).then(|| {
+        format!(
+            "`{}` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+            shown(handler)
+        )
+    })
+}
+
 /// A handler as a finding writes it: its first line, of a type written over several.
 pub(crate) fn shown(handler: &Handler) -> String {
     let star = if handler.star { "*" } else { "" };

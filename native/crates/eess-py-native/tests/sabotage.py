@@ -1,9 +1,10 @@
 """The sabotage matrix of eess-py's scopes, names, resolution and rules (plan 0686, tasks 17 to 19,
-24 to 27 and 30 to 39; spikes 0693 and 0695).
+24 to 27 and 30 to 41; spikes 0693 and 0695).
 
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names.rs`,
-`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs` or `src/targets.rs`, or of the kernel's walk, rule reader and terminal where eess-py is the first to use them, by one text
+`src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
+`src/comments.rs` or `src/targets.rs`, or of the kernel's walk, rule reader and terminal where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`), the
 laws of its rules (`tests/rule_laws.rs`)
@@ -52,6 +53,9 @@ BINDINGS = f"{CRATE}/src/bindings.rs"
 TARGETS = f"{CRATE}/src/targets.rs"
 CYCLES = f"{CRATE}/src/cycles.rs"
 DEFINED = f"{CRATE}/src/defined.rs"
+HANDLERS = f"{CRATE}/src/handlers.rs"
+VARIABLES = f"{CRATE}/src/variables.rs"
+COMMENTS = f"{CRATE}/src/comments.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
@@ -165,7 +169,6 @@ ROWS = [
     # The rules (tasks 30 to 32): the rule cases must see each.
     ("rule: misplaced filters ignored", PLAN, "                    misplaced.push(s.describe())", "                    drop(s)"),
     ("rule: hidden folders walked", PROJECT, "    } else if name.starts_with('.') {", "    } else if name.starts_with('.') && false {"),
-    ("rule: a step points at the wrong task", PLAN, 'pending: &[("exceptHandlers", 40)],\n    },\n    StepDef {\n        name: "areTypeIgnores"', 'pending: &[("exceptHandlers", 41)],\n    },\n    StepDef {\n        name: "areTypeIgnores"'),
     ("rule: the package rule dropped", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', "if false {"),
     ("rule: a stub package not a package", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', 'if folder.join("__init__.py").is_file() {'),
     ("rule: a folder the rule names left out by its marker", PROJECT, "        if self.is_named(relative) || self.on_the_way(relative) {\n            return None;\n        }\n        let own", "        if false {\n            return None;\n        }\n        let own"),
@@ -224,10 +227,10 @@ ROWS = [
     ("options: a nested function read as public", HINTS, '        name != "<locals>" && (', "        ("),
     # The filters (task 35).
     ("filters: arePublic holds of every element", JUDGE, '("arePublic", _) => Box::new(Is(is_public)),', '("arePublic", _) => Box::new(Is(|_| true)),'),
-    ("filters: a variable never public", JUDGE, "        What::Variable(variable) => hints::is_public(&variable.qualname),", "        What::Variable(_) => false,"),
+    ("filters: a variable never public", JUDGE, "        What::Variable(variable, _) => hints::is_public(&variable.qualname),", "        What::Variable(..) => false,"),
     ("filters: areMethods holds of every function", JUDGE, "matches!(what, What::Function(def, _) if def.in_class)", "matches!(what, What::Function(..))"),
     ("filters: areAsync holds of every function", JUDGE, "is_async: true, ..", ".."),
-    ("filters: areClassFields holds of every variable", JUDGE, "matches!(what, What::Variable(variable) if variable.in_class)", "matches!(what, What::Variable(_))"),
+    ("filters: areClassFields holds of every variable", JUDGE, "matches!(what, What::Variable(variable, _) if variable.in_class)", "matches!(what, What::Variable(..))"),
     ("filters: the first decorator decides", JUDGE, "                Names::No => {}\n                Names::Open(why) => open", "                Names::No => return Names::No,\n                Names::Open(why) => open"),
     ("filters: a decorator that names nothing passed over", JUDGE, 'None => Names::Open(format!("`@{written}` is no name")),', "None => Names::No,"),
     ("filters: an undecided decorator passed over", JUDGE, "open.map_or(Names::No, Names::Open)", "Names::No"),
@@ -251,7 +254,7 @@ ROWS = [
     ("globs: the kernel drops the diagnosis", TERMINAL, "        dead_glob: evidence.dead_glob,\n", ""),
     ("globs: the kernel says a dead glob after the undecided", TERMINAL, "        } else if let Some(dead) = &out.dead_glob {", "        } else if let Some(dead) = out.dead_glob.as_ref().filter(|_| !undecided) {"),
     # The imports and what a rule asks of them (task 36).
-    ("imports: a module with no name has no element", JUDGE, "module.as_deref().unwrap_or(&file.file)", 'module.as_deref().unwrap_or("")'),
+    ("imports: a module with no name has no element", MODULES, "named.unwrap_or_else(|| file.file.clone())", "named.unwrap_or_default()"),
     ("targets: a name no module has passed over", IMPORTS, "(Found::NotFound | Found::Declined { .. }, true) => None,", "(Found::NotFound | Found::Declined { .. }, _) => None,"),
     ("targets: a stale declaration taken", PLAN, "    rule.missing_is_named()?;\n", ""),
     ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
@@ -376,8 +379,8 @@ ROWS = [
     ("identity: a venv in the project is the project's", MODULES, 'folders_of(path).any(|folder| self.real_root.join(folder).join("pyvenv.cfg").is_file())', 'folders_of(path).any(|_| false)'),
     ('identity: a file the walk leaves out and the path holds passed', IMPORTS, '            if place.unread.as_ref().is_some_and(matched) {', '            if false {'),
     ('identity: what another root links to passed over', MODULES, '                place.behind = Some(at.unwrap_or(is_at).to_owned());\n                place.owner = None;', '                let _ = is_at;'),
-    ('identity: a folder with no Python is the package it is named as', MODULES, '        !portions\n            .iter()\n            .any(', '        false && !portions\n            .iter()\n            .any('),
-    ('identity: every namespace package is a folder with no Python', MODULES, '        !portions\n            .iter()\n            .any(', '        !portions\n            .iter()\n            .take(0)\n            .any('),
+    ('identity: a folder with no Python is the package it is named as', MODULES, '        !portions.iter().any(|folder|', '        false && !portions.iter().any(|folder|'),
+    ('identity: every namespace package is a folder with no Python', MODULES, '        !portions.iter().any(|folder|', '        !portions.iter().take(0).any(|folder|'),
     # The order of the roots.
     ('roots: only the order given asked of', MODULES, 'let mut loading = self.resolver.that_load(file, orders);', 'let mut loading = self.resolver.that_load(file, orders);\n            loading.truncate(1);'),
     ('roots: a file judged in an order that loads another', ORDERS, '            orders.retain(|order| self.loads(&own, file, *order));', '            drop(own);'),
@@ -704,6 +707,84 @@ ROWS = [
     ('dead names: what a method binds not seen', DEFINED, '        here || scope.children.iter().any(|inner| binds(inner, name))', '        here'),
     ('dead names: a file that is not read binds nothing', DEFINED, '        _ => true,\n    })', '        _ => false,\n    })'),
     ('plan: a declaration of a missing name no step asks for', PLAN, '                && !self.definitions().any(|(_, names)| names.contains(name))', '                && true'),
+    # Tasks 40 and 41: what gives a name a value that no one name says.
+    ("values: a tuple is none", SCOPES, "        Expr::Tuple(tuple) if !tuple.elts.is_empty() => Some(Assigned::Value),\n", ""),
+    ("values: an empty tuple is one", SCOPES, "Expr::Tuple(tuple) if !tuple.elts.is_empty() =>", "Expr::Tuple(_) =>"),
+    ("values: what is added to a name is none", SCOPES, "                if let Expr::Name(name) = &*assign.target {\n                    self.give(name.id.as_str(), Assigned::Value);\n                }\n", ""),
+    ("values: a parameter's is none", NAMES, "            .chain(parameter.then_some(Assigned::Value))\n", ""),
+    ("values: what a call gives is none", NAMES, "        value: place.assigned.contains(&Assigned::Other)\n            || place", "        value: place"),
+    ("values: a module's of what a call gives is none", NAMES, "matches!(given, Assigned::Other | Assigned::Value);", "matches!(given, Assigned::Value);"),
+    ("values: what is taken of one is one", NAMED, "        self.value = false;\n", ""),
+    ("values: what is taken of one, in its own module", NAMED, "left.value = rest.is_empty() && is_a_value();", "left.value = is_a_value();"),
+    ("values: one that a name is given is none", NAMED, "                || read.resolved.value || self.is_given_a_value(&read.resolved.aliases);", "                || read.resolved.value;"),
+    ("values: a name's own is none", NAMED, "                || read.resolved.value || self.is_given_a_value(&read.resolved.aliases);", "                || self.is_given_a_value(&read.resolved.aliases);"),
+    ("values: another module's is none", NAMED, "let mut value = facts.values.binary_search(first).is_ok();", "let mut value = false;"),
+    ("values: one that another module gives another name is none", NAMED, "        value |= std::mem::take(&mut held.value);\n", "        held.value = false;\n"),
+    ("values: one more module away is none", NAMED, "            self.value |= std::mem::take(&mut given.value);\n", "            given.value = false;\n"),
+    ("values: a name of one value and one of another value are one name", MODULES, "                resolved.value,\n            ),\n            own,", "                false,\n            ),\n            own,"),
+    # Task 40: which handlers catch broadly.
+    ("handlers: a bare one is not broad", HANDLERS, "            return Names::Yes(String::new());", "            return Names::No;"),
+    ("handlers: BaseException is not broad", HANDLERS, "[\"Exception\", \"BaseException\"]", "[\"Exception\", \"Exception\"]"),
+    ("handlers: an expression is none", HANDLERS, "                open.get_or_insert(format!(\"what it catches is an expression; {NAME_THEM}\"));\n", ""),
+    ("handlers: a value is none", HANDLERS, "Names::No if candidates.may_be_a_value() =>", "Names::No if false =>"),
+    ("handlers: a name that may be broad is none", HANDLERS, "                Names::Open(why) => drop(open.get_or_insert(why)),", "                Names::Open(_) => {}"),
+    ("handlers: the first type alone", HANDLERS, "for caught in &handler.catches {", "for caught in handler.catches.iter().take(1) {"),
+    ("handlers: one that raises is silent", HANDLERS, "!handler.raises && ", ""),
+    ("handlers: one that calls is silent", HANDLERS, " && !handler.calls", ""),
+    ("handlers: one that uses what it caught is silent", HANDLERS, " && !handler.uses", ""),
+    ("handlers: a group's shown as another's", HANDLERS, "if handler.star { \"*\" } else { \"\" }", "\"\""),
+    ("handlers: a type of several lines shown whole", HANDLERS, "match type_.split_once(['\\n', '\\r']) {", "match None::<(&str, &str)> {"),
+    ("handlers: one that is not silent is a cause", JUDGE, "if self.only_if_silent && !handlers::is_silent(handler) {", "if false {"),
+    ("handlers: never a cause where it is not silent", JUDGE, "if self.only_if_silent && !handlers::is_silent(handler) {", "if !handlers::is_silent(handler) {"),
+    ("handlers: a rule that selects none passes one that is not silent", JUDGE, "\n            && self.steps.expect_empty != Some(true)", ""),
+    ("handlers: a selection passes one that is not silent", JUDGE, "        conditions.peek().is_some()\n            && ", "        conditions.peek();\n        "),
+    ("handlers: a file with no facts holds none", JUDGE, "        let What::Handler(handler, facts) = element.what else {\n            return true;\n        };", "        let What::Handler(handler, facts) = element.what else {\n            return false;\n        };"),
+    ("handlers: every one found", HANDLERS, "    is_silent(handler).then(|| {", "    Some(()).map(|()| {"),
+    ("handlers: what it is in not said", MODULES, "        let named = within\n            .cloned()\n", "        let named = within\n            .filter(|_| false)\n            .cloned()\n"),
+    ("handlers: an assert does not raise", FACTS, "Stmt::Raise(_) | Stmt::Assert(_) => {", "Stmt::Raise(_) => {"),
+    ("handlers: a decorator is no call", FACTS, "        self.calls |= !decorators.is_empty();\n", ""),
+    ("handlers: a default of a function it defines does not run", FACTS, "                for default in parameters.filter_map(|parameter| parameter.default.as_deref()) {\n                    self.visit_expr(default);\n                }\n", "                let _ = parameters;\n"),
+    ("handlers: the body of a class it defines does not run", FACTS, "                self.visit_body(&class.body);\n            }\n            Stmt::Raise", "            }\n            Stmt::Raise"),
+    ("handlers: the bases of a class it defines are not read", FACTS, "                if let Some(arguments) = &class.arguments {\n                    self.visit_arguments(arguments);\n                }\n                self.visit_body(&class.body);\n            }\n            Stmt::Raise", "                self.visit_body(&class.body);\n            }\n            Stmt::Raise"),
+    ("handlers: giving its name away reads it", FACTS, "self.uses |= name.ctx == ExprContext::Load;", "self.uses = true;"),
+    # Task 41: which variables are asked for a hint, and which comments for a reason.
+    ("variables: `_` asked", VARIABLES, "name == \"_\" || ", ""),
+    ("variables: a dunder asked", VARIABLES, "(name.len() > 4 && name.starts_with(\"__\") && name.ends_with(\"__\"))", "false"),
+    ("variables: a private name of a class not asked", VARIABLES, "name.starts_with(\"__\") && name.ends_with(\"__\")", "name.starts_with(\"__\")"),
+    ("variables: each binding asked", VARIABLES, "if variable.annotated || !variable.first {", "if variable.annotated {"),
+    ("variables: one annotated elsewhere asked", VARIABLES, "if variable.annotated || !variable.first {", "if !variable.first {"),
+    ("variables: Any is a hint", VARIABLES, "let vague = step.flag(\"refuseAny\") && is_any(annotation, facts);", "let vague = false;"),
+    ("variables: Any is none where nobody asks", VARIABLES, "step.flag(\"refuseAny\") && is_any(annotation, facts)", "is_any(annotation, facts)"),
+    ("variables: a type a call declares asked", VARIABLES, "if declares.is_some_and(|at| self.is(&self.declares, at, facts, file))\n            || ", "if "),
+    ("variables: an enumeration's member asked", VARIABLES, "                self.is(&self.enumerations, base, facts, file)\n                    || ", "                "),
+    ("variables: a member of one of the project's asked", VARIABLES, "\n                    || self.is_of_an_enumeration(base, facts, file, met)", ""),
+    ("variables: a member of one above asked", VARIABLES, "if read.resolved.bound == Some(\"local\") {", "if false {"),
+    ("variables: a class that is its own base asked for ever", VARIABLES, "        met.insert((file.to_path_buf(), class.line))\n            && ", "        "),
+    ("variables: one that is either name asked", VARIABLES, ") || candidates.is_always_one_of(asked, self.modules)", ")"),
+    ("variables: one that may be another not asked", NAMED, "known && own.peek().is_some() && own.all(", "known && own.peek().is_some() && own.any("),
+    ("variables: what a module hands on is its own", NAMED, "every.filter(|name| !is_handed_on(name, modules)).peekable();", "every.peekable();"),
+    ("variables: the backported types asked", VARIABLES, "[of(&DECLARES), of(&ENUMERATIONS), backported.collect()].concat();", "[of(&DECLARES), of(&ENUMERATIONS)].concat();"),
+    ("variables: an enumeration that a call makes asked", VARIABLES, "[of(&DECLARES), of(&ENUMERATIONS), backported.collect()].concat();", "[of(&DECLARES), backported.collect()].concat();"),
+    ("variables: one with a hint not found", VARIABLES, "    let annotated = variable.annotation.is_some();", "    let annotated = false;"),
+    ("variables: an option of functions read", PLAN, "    options_read_on(subject, def, &args)?;\n", ""),
+    ("variables: a name annotated nowhere else", FACTS, "variable.annotated = annotated.contains(&name);", "variable.annotated = variable.annotation.is_some();"),
+    ("variables: every binding the first", FACTS, "variable.first = met.insert(name);", "met.insert(name);\n        variable.first = true;"),
+    ("variables: one class's names are another's", FACTS, "(variable.class, variable.name.clone());", "(variable.class.map(|_| 0), variable.name.clone());"),
+    ("variables: a module's name in a class is the class's", FACTS, "class: class.filter(|_| field),", "class,"),
+    ("variables: what makes an annotated one not read", FACTS, "            (Stmt::AnnAssign(assign), _) => self.made_by(assign.value.as_deref()),\n", ""),
+    ("comments: every one a type ignore", JUDGE, "matches!(what, What::Comment(comment) if comment.kind == CommentKind::TypeIgnore)", "matches!(what, What::Comment(_))"),
+    ("comments: none found", COMMENTS, "(!has).then(||", "(!has && false).then(||"),
+    ("comments: pyright's not read", COMMENTS, "[\"type\", \"pyright\", \"ty\", \"pyrefly\"]", "[\"type\", \"type\", \"ty\", \"pyrefly\"]"),
+    ("comments: mypy's for a file not read", COMMENTS, "        return rest.strip_prefix(\"ignore-errors\");", "        return None::<&str>.filter(|_| rest.is_empty());"),
+    ("comments: only where one begins", COMMENTS, "parts(comment).any(|part| past_type_ignore(part).is_some())", "parts(comment).take(1).any(|part| past_type_ignore(part).is_some())"),
+    ("comments: `ignored` is `ignore`", COMMENTS, "    ends.then(|| past_codes(rest))", "    let _ = ends;\n    Some(past_codes(rest))"),
+    ("comments: codes are a reason", COMMENTS, "    ends.then(|| past_codes(rest))", "    ends.then_some(rest)"),
+    ("comments: a linter's codes are a reason", COMMENTS, "return Some(past_linter_codes(rest));", "return Some(rest);"),
+    ("comments: another tool's words are a reason", COMMENTS, "    let rest = TOOLS.iter().find_map(|tool| named(text, tool))?;", "    let rest = TOOLS.iter().find_map(|tool| named(text, tool)).filter(|_| false)?;"),
+    ("comments: `no cover` is a reason", COMMENTS, "[\"no cover\", \"no branch\"]", "[\"no branch\"]"),
+    ("comments: the first part alone holds a reason", COMMENTS, "parts(comment).any(says_something)", "parts(comment).take(1).any(says_something)"),
+    ("comments: one instruction alone taken off", COMMENTS, "            Some(rest) => part = rest,\n", "            Some(rest) => return rest.contains(char::is_alphanumeric),\n"),
+    ("comments: a waiver needs no reason", COMMENTS, ".any(|warning| undocumented(warning.kind))", ".any(|warning| undocumented(warning.kind) && false)"),
 ]
 
 

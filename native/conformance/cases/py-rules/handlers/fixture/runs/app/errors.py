@@ -10,3 +10,10 @@ NARROW = (ValueError, KeyError)
 MIXED = (ValueError, Exception)
 TAKEN = NARROW
 ALL = [AppError]
+
+
+class Holder:
+    kinds = (ValueError, Exception)
+
+
+HELD = Holder()

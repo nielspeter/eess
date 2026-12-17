@@ -804,7 +804,6 @@ impl Held {
             == Held {
                 long: self.long.clone(),
                 spread: self.spread.clone(),
-                value: self.value,
                 ..Held::default()
             }
     }
@@ -895,12 +894,12 @@ impl Reading<'_, '_, '_> {
             for held in &mut to {
                 left.long.extend(held.long.iter().cloned());
                 left.spread.extend(held.spread.iter().cloned());
-                // A value says nothing of which names it is given.
-                left.value |= std::mem::take(&mut held.value);
+                // A value says nothing of which names it is given, and is asked of below.
+                held.value = false;
             }
             let is_a_value =
                 || read.resolved.value || self.is_given_a_value(&read.resolved.aliases);
-            left.value |= rest.is_empty() && is_a_value();
+            left.value = rest.is_empty() && is_a_value();
             let mut given: Vec<Held> = to
                 .into_iter()
                 // Of a name that names nothing here (`x.annotation`), nothing is said: the name is read as the other it is

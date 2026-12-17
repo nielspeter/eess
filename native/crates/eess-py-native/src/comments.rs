@@ -3,7 +3,7 @@
 //! what is left once every instruction to a tool is taken off is the reason, wherever in the comment it is.
 use eess_kernel::exclusion_comments::{WarningKind, parse_exclusion_comments};
 
-use crate::facts::CommentKind;
+use crate::facts::{Comment, CommentKind};
 
 /// The type checkers whose `<name>: ignore` silences them on its line. mypy's is `type: ignore`, which the others read too.
 const CHECKERS: [&str; 4] = ["type", "pyright", "ty", "pyrefly"];
@@ -138,7 +138,7 @@ fn says_something(mut part: &str) -> bool {
 
 /// Whether a comment says why it is there: a waiver as the kernel's one parser reads it (ADR-012), which says what it
 /// waives and then why, and any other by a word or a number in it that instructs no tool.
-pub(crate) fn has_a_reason(comment: &str, kind: CommentKind) -> bool {
+fn has_a_reason(comment: &str, kind: CommentKind) -> bool {
     match kind {
         CommentKind::TypeIgnore => parts(comment).any(says_something),
         CommentKind::EessExclude => {
@@ -151,6 +151,12 @@ pub(crate) fn has_a_reason(comment: &str, kind: CommentKind) -> bool {
                 .any(|warning| undocumented(warning.kind))
         }
     }
+}
+
+/// `haveAReason()`: that `comment` gives none, or `None` where it does.
+pub(crate) fn without_a_reason(comment: &Comment) -> Option<String> {
+    let has = has_a_reason(&comment.text, comment.kind);
+    (!has).then(|| format!("`{}` gives no reason", comment.text))
 }
 
 #[cfg(test)]

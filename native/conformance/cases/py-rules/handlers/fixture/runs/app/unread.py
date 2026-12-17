@@ -9,6 +9,16 @@ GROWN = (ValueError,)
 GROWN += (Exception,)
 
 
+def a_class_of_that_name(go, flag):
+    class kinds(ValueError):
+        pass
+
+    try:
+        go()
+    except kinds:
+        pass
+
+
 def a_tuple(go, flag):
     try:
         go()
@@ -110,3 +120,18 @@ def method(go, flag):
 def suppressed(go, flag):
     with contextlib.suppress(Exception):
         go()
+
+
+def of_an_object(go, flag):
+    try:
+        go()
+    except errors.HELD.kinds:
+        pass
+
+
+def one_given_here(go, flag, kinds=Exception):
+    mine = kinds
+    try:
+        go()
+    except mine:
+        pass

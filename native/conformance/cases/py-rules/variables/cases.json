@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "82d74a6a10b136b877111ff1513f1849ce7cbec29a3e8a9e2bfd974e348033a5",
-  "fixture": "b625babccbc2765382f30b2829982db4a7e08d59391f94fab3eba8ac5041a488"
+  "rules.json": "a4ee11e0cb84d5be10c22438ecb3e05e24f43bfdfbf44066b157a35778a97290",
+  "fixture": "480d0958f60b18f6769cb9a126fc9d04de31087058c4dc0bdf67207c1e2164e5"
  },
  "rules": [
   "the fields of classes",
@@ -20,6 +20,7 @@
   "the variables of a module",
   "no hints at all",
   "names that may be another's",
+  "an enumeration above, in a file that is no module",
   "an option of functions",
   "another option of functions",
   "an option of functions, not given",
@@ -1208,6 +1209,27 @@
        "element": "Round.ONE",
        "line": 45,
        "message": "`Round.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration above, in a file that is no module": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'my-script.py' should have type hints",
+       "ruleId": null,
+       "file": "open/my-script.py",
+       "element": "Plain.ONE",
+       "line": 13,
+       "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`."
@@ -2551,6 +2573,27 @@
        "element": "Round.ONE",
        "line": 45,
        "message": "`Round.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration above, in a file that is no module": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'my-script.py' should have type hints",
+       "ruleId": null,
+       "file": "open/my-script.py",
+       "element": "Plain.ONE",
+       "line": 13,
+       "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`."
@@ -3912,6 +3955,27 @@
      "red": true,
      "leftOut": []
     },
+    "an enumeration above, in a file that is no module": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'my-script.py' should have type hints",
+       "ruleId": null,
+       "file": "open/my-script.py",
+       "element": "Plain.ONE",
+       "line": 13,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "an option of functions": {
      "refusedFor": "reads on functions(), not on variables()",
      "path": "`ignoreStarArgs`"
@@ -5265,6 +5329,27 @@
        "element": "Round.ONE",
        "line": 45,
        "message": "`Round.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration above, in a file that is no module": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'my-script.py' should have type hints",
+       "ruleId": null,
+       "file": "open/my-script.py",
+       "element": "Plain.ONE",
+       "line": 13,
+       "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`."

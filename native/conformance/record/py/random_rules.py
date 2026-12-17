@@ -314,11 +314,6 @@ def said(findings: list) -> set:
     return {(f["file"], f["line"], f["message"], bool(f.get("bypassFilters"))) for f in findings if f["file"]}
 
 
-def not_the_kernels(findings: list) -> list:
-    """The findings that are eess-py's own: what the kernel says of a rule's shape, the evaluator says by its kind."""
-    return [f for f in findings if f["file"] or f["message"].startswith(("this rule's target", "this rule's .expect", "whether"))]
-
-
 def laws(made: Made, environment: dict) -> list:
     """The requests of the laws on a project's rules, and, of their answers, what breaks one."""
     asked = []
@@ -428,7 +423,7 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
         for request, receipt in zip(asked, receipts):
             said = next(answers)
             counted["rules"] += 1
-            mine, theirs = wide_rules.view(not_the_kernels(said.get("findings", []))), wide_rules.view(receipt["findings"])
+            mine, theirs = wide_rules.view(wide_rules.not_the_kernels(said.get("findings", []))), wide_rules.view(receipt["findings"])
             if not said["judged"] or mine != theirs or said["examined"] != receipt["examined"]:
                 failures.append(f"{what} {number}: {json.dumps(request['plan']['chain'][-1])}:\n    the engine's alone: {list(mine - theirs)[:3]}"
                                 f"\n    the evaluator's alone: {list(theirs - mine)[:3]}")
@@ -495,7 +490,7 @@ def main() -> int:
                         failures.append(f"{name}: the evaluator {json.dumps(receipt)[:200]}, the engine {json.dumps(whole)[:200]}")
                     continue
                 counted["red"] += receipt["red"]
-                engine = wide_rules.view(not_the_kernels(whole["findings"]))
+                engine = wide_rules.view(wide_rules.not_the_kernels(whole["findings"]))
                 evaluator = wide_rules.view(receipt["findings"])
                 if engine != evaluator or whole["examined"] != receipt["examined"]:
                     failures.append(f"{name}:\n    the engine's alone: {list((engine - evaluator))[:3]}\n    the evaluator's alone: {list((evaluator - engine))[:3]}")
