@@ -993,19 +993,19 @@ mod tests {
         answer.said
     }
 
+    /// The steps that ask `condition` of `gone_user.py`.
+    fn of_the_user(condition: &str, args: Value) -> Value {
+        let user = step("resideIn", json!(["gone_user.py"]));
+        json!([user, step("should", json!([])), step(condition, args)])
+    }
+
     /// An import that nothing holds is settled by its name only where every folder of the project was read: one
     /// that was not may hold a file of that name (question 1 of plan 0686's task 37, its third condition).
     #[cfg(unix)]
     #[test]
     fn a_folder_that_cannot_be_read_may_hold_what_an_import_names() {
-        let forbids_os = json!([
-            step("resideIn", json!(["gone_user.py"])),
-            step("should", json!([])),
-            step(
-                "notImport",
-                json!([{ "chain": [step("modulesNamed", json!(["os"]))] }])
-            )
-        ]);
+        let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
+        let forbids_os = of_the_user("notImport", json!([os]));
         let more = [("gone_user.py", "import gone\n")];
         for (name, locked, causes) in [("settled", false, 0), ("not-settled", true, 1)] {
             let said = over_a_folder(name, locked, &more, json!({}), forbids_os.clone(), false);
@@ -1025,21 +1025,12 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn what_is_installed_in_the_tree_or_a_version_controls_says_nothing_of_an_import() {
-        let forbids_os = json!([
-            step("resideIn", json!(["gone_user.py"])),
-            step("should", json!([])),
-            step(
-                "notImport",
-                json!([{ "chain": [step("modulesNamed", json!(["os"]))] }])
-            )
-        ]);
-        let no_cycle = json!([
-            step("resideIn", json!(["gone_user.py"])),
-            step("should", json!([])),
-            step("beFreeOfCycles", json!([]))
-        ]);
+        let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
+        let forbids_os = of_the_user("notImport", json!([os]));
+        let no_cycle = of_the_user("beFreeOfCycles", json!([]));
         for (name, path, causes) in [
             ("store", "app/node_modules/x/gone.py", [0, 0]),
+            ("inner-store", ".tools/node_modules/x/gone.py", [0, 0]),
             ("git", ".git/refs/heads/gone.py", [0, 0]),
             ("hg", ".hg/gone.py", [0, 0]),
             ("jj", ".jj/gone.py", [0, 0]),
@@ -1077,11 +1068,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn a_folder_that_cannot_be_read_may_hold_what_closes_a_cycle() {
-        let no_cycle = json!([
-            step("resideIn", json!(["gone_user.py"])),
-            step("should", json!([])),
-            step("beFreeOfCycles", json!([]))
-        ]);
+        let no_cycle = of_the_user("beFreeOfCycles", json!([]));
         let more = [
             ("gone_user.py", "import gone\n"),
             ("back.py", "import gone_user\n"),

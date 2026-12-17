@@ -820,13 +820,18 @@ class Project:
     def is_not_ours(self, path: str) -> bool:
         """Whether a folder at a path from the project's root is somebody else's, or lies beside the way through one that the
         walk enters only toward a folder the rule names."""
-        if path in self.named_folders or any(name.startswith(path + "/") for name in self.named_folders):
+        on_the_way = lambda at: any(name.startswith(at + "/") for name in self.named_folders)  # noqa: E731
+        if path in self.named_folders or on_the_way(path):
             return False
-        while not is_somebody_elses(self.root / path):
+        if is_somebody_elses(self.root / path):
+            return True
+        while "/" in path:
             path = path.rpartition("/")[0]
-            if not path or path in self.named_folders:
+            if path in self.named_folders:
                 return False
-        return True
+            if on_the_way(path) and is_somebody_elses(self.root / path):
+                return True
+        return False
 
     def names_in_the_tree(self) -> tuple:
         """Every name a file of the project's, read or not, could be imported by, and whether each folder could be read."""
