@@ -108,16 +108,8 @@ pub(super) struct Gap {
     pub part: Option<Word>,
     /// Whether nothing is taken of that.
     pub last: bool,
-    pub kind: Kind,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Kind {
-    Any,
-    /// Only the module's own `__getattr__` may give the part: where there is a module of the name, that is what one gives.
-    Served,
-    /// The part is a module that is found, which its package may bind to another: what is taken of it is the module's.
-    OfAModule,
+    /// Whether the part is a module that is found, which its package may bind to another: what is taken of it is the module's.
+    pub of_a_module: bool,
 }
 
 /// What gives one name what it is.
@@ -149,7 +141,7 @@ impl Ways {
             why: why.clone(),
             part: part.map(Into::into),
             last: true,
-            kind: Kind::Any,
+            of_a_module: false,
         }));
         (self.rest, self.parted) = (true, Some(why));
     }
@@ -521,18 +513,14 @@ impl Reading<'_, '_, '_> {
             order: self.order,
         };
         // What its `__getattr__` serves is from anywhere, whether its `__all__` lists it or not.
-        let kind = match self.modules.binds(written, module, self.file, first) {
-            Binds::Served { .. } => Kind::Served,
-            Binds::Unknown => Kind::Any,
-            _ => return None,
-        };
-        Some(Gap {
+        let binds = self.modules.binds(written, module, self.file, first);
+        matches!(binds, Binds::Unknown | Binds::Served { .. }).then(|| Gap {
             module: format!("{module}.{first}").into(),
             missing: false,
             why: not_read(module, first).into(),
             part: Some(first.into()),
             last: true,
-            kind,
+            of_a_module: false,
         })
     }
 
@@ -546,7 +534,7 @@ impl Reading<'_, '_, '_> {
             why: why.into(),
             part: part.map(Into::into),
             last: true,
-            kind: Kind::Any,
+            of_a_module: false,
         };
         let gaps = named.things().filter_map(|thing| match thing {
             Thing::Unplaced { names, missing, .. } => {

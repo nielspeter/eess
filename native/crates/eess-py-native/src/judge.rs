@@ -23,7 +23,7 @@ use crate::handlers::{self, Broad};
 use crate::hints;
 use crate::imports::{self, Condition, Fault};
 use crate::modules::Modules;
-use crate::names::{self, Asked, Asks, Names, OfItsOwn, Read as NameRead};
+use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Read as NameRead};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::resolve::{Environment, Resolver, Root};
@@ -45,8 +45,8 @@ enum What<'p> {
     Module(&'p Facts),
     Function(&'p Def, &'p Facts),
     Variable(&'p Variable, &'p Facts),
-    Call(&'p Call, &'p Facts),
-    Reference(&'p Reference, &'p Facts),
+    Call(&'p Call),
+    Reference(&'p Reference),
     Handler(&'p Handler, &'p Facts),
     Comment(&'p Comment),
 }
@@ -192,8 +192,8 @@ impl Decorated<'_, '_> {
             let answer = match read {
                 Some(read) => {
                     let own = OfItsOwn::AsWritten;
-                    let named = self.modules.candidates(read.into(), facts, path, own);
-                    names::names_one_of(&self.asked, &named, self.modules)
+                    let meant = Meant::of(read.into(), path, own, self.modules);
+                    meant.map_or(Names::No, |meant| meant.is_one_of(&self.asked))
                 }
                 None => Names::Open(format!("`@{written}` is no name")),
             };
@@ -259,8 +259,8 @@ fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     match element.what {
         What::Function(def, _) => (def.qualname.clone(), def.first_line),
         What::Variable(variable, _) => (variable.qualname.clone(), variable.line),
-        What::Call(call, _) => (call.callee.clone(), call.line),
-        What::Reference(read, _) => (read.name.clone(), read.line),
+        What::Call(call) => (call.callee.clone(), call.line),
+        What::Reference(read) => (read.name.clone(), read.line),
         What::Comment(comment) => (comment.text.clone(), comment.line),
         What::Handler(handler, _) => {
             let within = handler.within.as_ref();
@@ -349,14 +349,11 @@ impl PyRule {
                 }
                 (Read::Facts(facts), "modules") => add(What::Module(facts)),
                 (Read::Facts(facts), "calls") => {
-                    facts
-                        .calls
-                        .iter()
-                        .for_each(|call| add(What::Call(call, facts)));
+                    facts.calls.iter().for_each(|call| add(What::Call(call)));
                 }
                 (Read::Facts(facts), "references") => {
                     let reads = facts.references.iter();
-                    reads.for_each(|read| add(What::Reference(read, facts)));
+                    reads.for_each(|read| add(What::Reference(read)));
                 }
                 (Read::Facts(facts), "exceptHandlers") => {
                     let handlers = facts.handlers.iter();
@@ -496,22 +493,16 @@ impl PyRule {
         modules: &Modules<'_>,
         judged: &mut Judged,
     ) {
-        let (read, facts, written, line, verb) = match element.what {
-            What::Call(call, facts) => {
+        let (read, written, line, verb) = match element.what {
+            What::Call(call) => {
                 let written = if call.decorator {
                     format!("@{}", call.callee)
                 } else {
                     format!("{}()", call.callee)
                 };
-                (NameRead::of_call(call), facts, written, call.line, "calls")
+                (NameRead::of_call(call), written, call.line, "calls")
             }
-            What::Reference(read, facts) => (
-                Some(read.into()),
-                facts,
-                read.name.clone(),
-                read.line,
-                "reads",
-            ),
+            What::Reference(read) => (Some(read.into()), read.name.clone(), read.line, "reads"),
             _ => return,
         };
         let Some(read) = read else {
@@ -522,8 +513,10 @@ impl PyRule {
             written.trim_end_matches("()").trim_start_matches('@'),
         );
         let own = OfItsOwn::ByItsModule;
-        let named = modules.candidates(read, facts, &file.absolute, own);
-        match names::names_one_of(asked, &named, modules) {
+        let Some(meant) = Meant::of(read, &file.absolute, own, modules) else {
+            return;
+        };
+        match meant.is_one_of(asked) {
             Names::No => {}
             Names::Yes(what) => {
                 let message = format!("`{written}` {verb} `{what}`, which the rule forbids");

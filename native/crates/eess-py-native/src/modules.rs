@@ -169,15 +169,6 @@ impl Asked {
     }
 }
 
-/// What tells one name a file reads from another: the file, its parts, and what binds it there.
-type ReadKey = (
-    PathBuf,
-    Vec<String>,
-    (Vec<usize>, Vec<usize>),
-    (Option<&'static str>, Option<&'static str>, bool, bool),
-    names::OfItsOwn,
-);
-
 /// What [`Modules::settles`] is asked: the names, those of them declared missing, and the first part of the other.
 type Settling = (Vec<String>, Vec<String>, String);
 
@@ -198,8 +189,8 @@ pub(crate) struct Modules<'p> {
     read: RefCell<BTreeMap<PathBuf, Option<Rc<Facts>>>>,
     /// Those of the modules that are not the project's, which only a rule's own names are asked of.
     others_read: RefCell<BTreeMap<PathBuf, Option<Rc<Facts>>>>,
-    /// What [`Modules::candidates`] answered.
-    named: RefCell<BTreeMap<ReadKey, Rc<names::Candidates>>>,
+    /// What its names are, whatever a rule asks for.
+    pub names: names::Kept<'p>,
     /// The names something in the project's folder could be imported by, and whether all of it was read.
     stems: OnceCell<(BTreeSet<String>, bool)>,
     /// The project's files by each name they would have under a root nobody gave.
@@ -220,8 +211,6 @@ pub(crate) struct Modules<'p> {
     called_by: OnceCell<(BTreeSet<String>, bool)>,
     /// Whether each first name of an import is a module of the project's.
     ours: RefCell<BTreeMap<String, bool>>,
-    /// What is kept of its names, whatever a rule asks for.
-    pub names: names::Kept<'p>,
 }
 
 /// Each folder on the way to `path`, the nearest first.
@@ -267,7 +256,7 @@ impl<'p> Modules<'p> {
             places: RefCell::new(BTreeMap::new()),
             read: RefCell::new(BTreeMap::new()),
             others_read: RefCell::new(BTreeMap::new()),
-            named: RefCell::new(BTreeMap::new()),
+            names: names::Kept::default(),
             stems: OnceCell::new(),
             bearers: OnceCell::new(),
             unread: OnceCell::new(),
@@ -278,7 +267,6 @@ impl<'p> Modules<'p> {
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
-            names: names::Kept::default(),
         }
     }
 
@@ -1055,46 +1043,6 @@ impl<'p> Modules<'p> {
         let (module, name) = (import.module.as_deref(), import.name.as_deref());
         self.resolver
             .resolve_in(order, file, import.level, module, name)
-    }
-
-    /// [`names::candidates`] of a read of the file at `file`, asked once of each name the file reads one way.
-    pub(crate) fn candidates(
-        &self,
-        read: names::Read<'_>,
-        facts: &Facts,
-        file: &Path,
-        own: names::OfItsOwn,
-    ) -> Rc<names::Candidates> {
-        let resolved = read.resolved;
-        let key = (
-            file.to_path_buf(),
-            read.parts.to_vec(),
-            (resolved.imports.clone(), resolved.aliases.clone()),
-            (
-                resolved.bound,
-                resolved.lookup,
-                resolved.opaque,
-                resolved.value,
-            ),
-            own,
-        );
-        if let Some(known) = self.named.borrow().get(&key) {
-            return known.clone();
-        }
-        let mut named = if names::compare::walks_alone() {
-            names::Candidates::default()
-        } else {
-            names::candidates(read, facts, file, self, own)
-        };
-        named.origin = Some(names::compare::Origin {
-            parts: read.parts.to_vec(),
-            resolved: read.resolved.clone(),
-            file: file.to_path_buf(),
-            own,
-        });
-        let named = Rc::new(named);
-        self.named.borrow_mut().insert(key, named.clone());
-        named
     }
 
     /// The functions that import a module by name when they run, as a rule would ask for them: those that import the one

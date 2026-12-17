@@ -7,71 +7,20 @@
 //! is looked up there. And whether it is one of the names asked for ([`Said`]), their parts matched from the last: what is left
 //! of them is asked of the node before. The names asked for are nodes too ([`Goal`]), for the project may take one from
 //! elsewhere, as `app.old` from `app.legacy`.
-use std::cell::{OnceCell, RefCell};
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
-use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use super::nodes::{FileId, Id, Kept, Node};
 use super::sought::{Goal, Goals, Sought};
-use super::ways::{Gap, Kind, Reading, Stand, To, Told, Way, Ways, Word, defines};
-use super::{Asks, OfItsOwn, Read, last_part, plain, prefixes, spelled};
-use crate::facts::Facts;
+use super::ways::{Gap, Reading, Stand, To, Way, Ways, Word, defines};
+use super::{Asks, OfItsOwn, last_part, plain, prefixes, spelled};
 use crate::modules::Modules;
-use crate::project;
 use crate::resolve::{Found, Order};
 use crate::settle::{Questions, settle};
 
-/// A node, by its place among those of the project.
-pub(super) type Id = u32;
-type FileId = u32;
 pub(super) type GoalId = usize;
-
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub(super) enum Node {
-    /// A name as a file reads it, by all that its ways are read from.
-    Read {
-        file: FileId,
-        first: Word,
-        told: Told,
-    },
-    /// A name of a module of the project, as others take it of the module, found by its name.
-    OfAModule {
-        file: FileId,
-        module: Word,
-        package: bool,
-        first: Word,
-    },
-    /// What a dotted name is.
-    Dotted(Word),
-    /// A name that is itself and no other, by each name that it has.
-    Itself(Vec<String>),
-    /// What is taken of another.
-    Part(Id, Word),
-}
-
-/// The facts of a file: one that the project holds, or one that is read for what others take of it.
-enum Source<'p> {
-    Held(&'p Facts),
-    Read(Rc<Facts>),
-}
-
-impl Deref for Source<'_> {
-    type Target = Facts;
-
-    fn deref(&self) -> &Facts {
-        match self {
-            Source::Held(facts) => facts,
-            Source::Read(facts) => facts,
-        }
-    }
-}
-
-struct File<'p> {
-    path: PathBuf,
-    /// `None` for a module that is not the project's, or has no facts.
-    facts: Option<Source<'p>>,
-}
 
 /// What a node leads to.
 #[derive(Debug, Default)]
@@ -112,7 +61,10 @@ pub(super) struct Placed {
 
 /// What is kept of an answer beside it: the questions on the order of the roots that it turned on.
 type Tops = BTreeSet<String>;
-type ByOrder<T> = RefCell<HashMap<(Id, Order), (Rc<T>, Tops)>>;
+pub(super) type ByOrder<T> = RefCell<HashMap<(Id, Order), (Rc<T>, Tops)>>;
+
+/// How many words of a name are worth keeping. No answer turns on it.
+const MANY: usize = 64;
 
 /// Some words, or that there are more than are worth keeping: they only spare a question whose answer is no, so where there are
 /// many it is asked.
@@ -126,7 +78,7 @@ impl Few {
     fn add(&mut self, words: impl IntoIterator<Item = Word>) {
         if !self.many {
             self.words.extend(words);
-            self.many = self.words.len() > 64;
+            self.many = self.words.len() > MANY;
         }
         if self.many {
             self.words.clear();
@@ -220,20 +172,6 @@ impl Said {
     }
 }
 
-/// What is kept of a project's names whatever a rule asks for, for every rule that is judged of it.
-#[derive(Default)]
-pub(crate) struct Kept<'p> {
-    held: OnceCell<HashMap<&'p Path, &'p Facts>>,
-    files: RefCell<Vec<Rc<File<'p>>>>,
-    by_path: RefCell<HashMap<PathBuf, FileId>>,
-    nodes: RefCell<Vec<Rc<Node>>>,
-    ids: RefCell<HashMap<Rc<Node>, Id>>,
-    leads: ByOrder<Leads>,
-    placed: ByOrder<Placed>,
-    grounds: RefCell<HashMap<(Id, Order), Rc<Ground>>>,
-    everywhere: RefCell<HashMap<Id, Rc<Everywhere>>>,
-}
-
 /// What a name is under each order of the roots that can decide it.
 pub(super) struct Everywhere {
     pub gaps: Vec<BTreeSet<Gap>>,
@@ -251,79 +189,6 @@ pub(super) const ALL: GoalId = 0;
 pub(super) struct Walk<'m, 'p> {
     pub modules: &'m Modules<'p>,
     pub order: Order,
-}
-
-impl<'p> Kept<'p> {
-    pub(super) fn node(&self, id: Id) -> Option<Rc<Node>> {
-        self.nodes.borrow().get(id as usize).cloned()
-    }
-
-    fn id(&self, node: Node) -> Id {
-        if let Some(id) = self.ids.borrow().get(&node) {
-            return *id;
-        }
-        let (node, mut nodes) = (Rc::new(node), self.nodes.borrow_mut());
-        let id = Id::try_from(nodes.len()).unwrap_or(Id::MAX);
-        nodes.push(node.clone());
-        self.ids.borrow_mut().insert(node, id);
-        id
-    }
-
-    pub(super) fn dotted(&self, name: &str) -> Id {
-        self.id(Node::Dotted(name.into()))
-    }
-
-    fn file(&self, id: FileId) -> Option<Rc<File<'p>>> {
-        self.files.borrow().get(id as usize).cloned()
-    }
-
-    fn file_at(&self, path: &Path, modules: &Modules<'p>) -> FileId {
-        if let Some(id) = self.by_path.borrow().get(path) {
-            return *id;
-        }
-        let held = self.held.get_or_init(|| {
-            let files = modules.project.files.iter();
-            let held = files.filter_map(|file| match &file.read {
-                project::Read::Facts(facts) => Some((file.absolute.as_path(), &**facts)),
-                _ => None,
-            });
-            held.collect()
-        });
-        let facts = match held.get(path) {
-            Some(facts) => Some(Source::Held(facts)),
-            None => modules.facts_at(path).map(Source::Read),
-        };
-        let mut files = self.files.borrow_mut();
-        let id = FileId::try_from(files.len()).unwrap_or(FileId::MAX);
-        let path = path.to_path_buf();
-        self.by_path.borrow_mut().insert(path.clone(), id);
-        files.push(Rc::new(File { path, facts }));
-        id
-    }
-
-    /// The node of what is read in a file, taken of a name there part by part; `None` for no name.
-    fn read(&self, file: FileId, read: Read<'_>, own: OfItsOwn) -> Option<Id> {
-        let (first, rest) = read.parts.split_first()?;
-        let first = self.id(Node::Read {
-            file,
-            first: first.as_str().into(),
-            told: Told::of(read.resolved, own),
-        });
-        Some(rest.iter().fold(first, |of, part| {
-            self.id(Node::Part(of, part.as_str().into()))
-        }))
-    }
-}
-
-/// The node of what `read`, in the file at `file`, reads.
-pub(super) fn node_of(
-    read: Read<'_>,
-    file: &Path,
-    own: OfItsOwn,
-    modules: &Modules<'_>,
-) -> Option<Id> {
-    let kept = &modules.names;
-    kept.read(kept.file_at(file, modules), read, own)
 }
 
 /// What the node `id`, read in the file at `file`, is under each order of the roots, asked once.
@@ -554,9 +419,8 @@ impl Grounds<'_, '_> {
                             ground.tops.extend(held.tops.iter().cloned());
                             Stand::SURE
                         };
-                        let gaps = held.gaps.iter().filter(|gap| gap.kind != Kind::Served);
-                        let gaps = gaps.map(|gap| Gap {
-                            kind: Kind::OfAModule,
+                        let gaps = held.gaps.iter().map(|gap| Gap {
+                            of_a_module: true,
                             ..gap.clone()
                         });
                         ground.gaps = gaps.collect();
@@ -570,7 +434,7 @@ impl Grounds<'_, '_> {
                 ground.parts = held.parts.clone();
                 ground.is_called(part);
                 ground.tops.extend(held.tops.iter().cloned());
-                for gap in held.gaps.iter().filter(|gap| gap.kind != Kind::OfAModule) {
+                for gap in held.gaps.iter().filter(|gap| !gap.of_a_module) {
                     let before = Gap {
                         last: false,
                         ..gap.clone()
@@ -651,12 +515,8 @@ impl Questions for Seeking<'_, '_, '_> {
 }
 
 impl Seeking<'_, '_, '_> {
-    /// What is said of the node `id`, of the whole of what is asked for.
-    pub(super) fn said(&self, id: Id) -> Said {
-        self.said_of(id, ALL)
-    }
-
-    pub(super) fn said_of(&self, id: Id, goal: GoalId) -> Said {
+    /// What is said of the node `id`, of `goal`.
+    pub(super) fn said(&self, id: Id, goal: GoalId) -> Said {
         let said = settle(self, &(id, goal));
         self.walk.modules.resolver.turn_on(said.tops.clone());
         said

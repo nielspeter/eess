@@ -5,12 +5,70 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use super::nodes::{Id, node_of};
 use super::sought::Goals;
-use super::walk::{Everywhere, Id, Said, Seeking, Walk, everywhere, node_of};
+use super::walk::{ALL, Everywhere, Said, Seeking, Walk, everywhere};
 use super::ways::{Gap, Word};
-use super::{Asked, Asks, Names, OfItsOwn, Read, last_part};
+use super::{Asks, MORE, Names, OfItsOwn, Read, last_part, plain, prefixes};
 use crate::modules::Modules;
-use crate::resolve::first_name;
+use crate::resolve::{Found, Order, first_name};
+
+/// The names a rule asks for, and what was answered for it.
+#[derive(Debug)]
+pub(crate) struct Asked {
+    /// As the rule writes them.
+    names: Vec<String>,
+    /// The module each lies in.
+    held: Vec<String>,
+    /// Those modules of them that the rule declares missing (`.expectMissing()`).
+    missing: BTreeSet<String>,
+    asks: Asks,
+    /// Each as the project's modules give it.
+    goals: RefCell<Goals>,
+    /// What each read it was asked of is.
+    answered: RefCell<HashMap<Id, Names>>,
+}
+
+impl Asked {
+    /// `missing`: the names that the rule declares missing.
+    pub(crate) fn of<'m>(
+        names: &[String],
+        missing: impl Iterator<Item = &'m String>,
+        asks: Asks,
+        modules: &Modules<'_>,
+    ) -> Asked {
+        let held = |name: &String| module_of_name(name, modules);
+        let missing = missing.filter(|name| names.contains(name));
+        Asked {
+            names: names.to_vec(),
+            held: names.iter().map(held).collect(),
+            missing: missing.map(held).collect(),
+            asks,
+            goals: Goals::of(names, modules).into(),
+            answered: RefCell::default(),
+        }
+    }
+}
+
+/// The module a dotted name a rule writes lies in: the longest one that is found, or all but its last part.
+fn module_of_name(name: &str, modules: &Modules<'_>) -> String {
+    let builtins = &modules.resolver.environment().builtin_names;
+    let first = first_name(plain(name));
+    // A dotted name of a module that is found is that module's, whatever builtin the module is named as (`format.py`).
+    let of_a_module = name.contains('.') && !matches!(modules.find_named(&first), Found::NotFound);
+    if builtins.contains(&first) && !of_a_module || first == "__builtins__" {
+        return "builtins".to_owned();
+    }
+    let held = prefixes(name).find(|prefix| {
+        !matches!(
+            modules.find_named(prefix),
+            Found::NotFound | Found::Declined { .. }
+        )
+    });
+    held.or(name.rsplit_once('.').map(|(module, _)| module))
+        .unwrap_or(name)
+        .to_owned()
+}
 
 /// What one read means, in the file that it is in.
 pub(crate) struct Meant<'m, 'p> {
@@ -59,7 +117,7 @@ impl<'m, 'p> Meant<'m, 'p> {
         answer
     }
 
-    fn seeking<'a>(&self, asked: &'a Asked, order: crate::resolve::Order) -> Seeking<'a, 'm, 'p> {
+    fn seeking<'a>(&self, asked: &'a Asked, order: Order) -> Seeking<'a, 'm, 'p> {
         Seeking {
             walk: Walk {
                 modules: self.modules,
@@ -72,12 +130,12 @@ impl<'m, 'p> Meant<'m, 'p> {
 
     fn judge(&self, asked: &Asked) -> Names {
         let may = self
-            .seeking(asked, crate::resolve::Order::default())
+            .seeking(asked, Order::default())
             .may_be_named(&self.names);
         if !may {
             return Names::No;
         }
-        let ask = |order| (order, self.seeking(asked, order).said(self.id));
+        let ask = |order| (order, self.seeking(asked, order).said(self.id, ALL));
         let asking = self.modules.under_orders(&self.file, false, ask);
         let (all, every) = asking.unwrap_or_default();
         if !every {
@@ -87,11 +145,8 @@ impl<'m, 'p> Meant<'m, 'p> {
         let certain = all.iter().filter(|(_, said)| said.is_certain());
         let certain: Vec<usize> = certain.filter_map(|(_, said)| said.asked).collect();
         if let (Some(first), true) = (certain.iter().min(), certain.len() == all.len()) {
-            return asked
-                .names
-                .get(*first)
-                .cloned()
-                .map_or(Names::No, Names::Yes);
+            let name = asked.names.get(*first).cloned();
+            return name.map_or(Names::No, Names::Yes);
         }
         if !certain.is_empty() {
             let why = "which module it comes from turns on which root comes first";
@@ -100,12 +155,8 @@ impl<'m, 'p> Meant<'m, 'p> {
         if all.iter().any(|(_, said): &(_, Said)| said.may_be()) {
             let why = all
                 .iter()
-                .filter_map(|(order, _)| self.seeking(asked, *order).why(self.id));
-            let why = why.min().map_or_else(
-                || "it may be more than one thing".to_owned(),
-                |why| why.to_string(),
-            );
-            return Names::Open(why);
+                .filter_map(|(order, _)| self.seeking(asked, *order).why(self.id, ALL));
+            return Names::Open(why.min().as_deref().unwrap_or(MORE).to_owned());
         }
         self.in_a_gap(asked)
             .map_or(Names::No, |why| Names::Open(why.to_string()))
@@ -141,7 +192,3 @@ impl<'m, 'p> Meant<'m, 'p> {
         open.map(|((why, ..), _)| why.clone())
     }
 }
-
-/// What was answered for a rule: what is left of what it asks for, and what each name it met is.
-pub(super) type Answered = RefCell<HashMap<Id, Names>>;
-pub(super) type Asking = RefCell<Goals>;

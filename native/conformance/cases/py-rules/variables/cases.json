@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b1f60daef5370af9e3e113e00bfbfce8abdc4bb819796a50208e0516892a6073",
-  "fixture": "77fa75c0ff6d55b195c18b59f3104ea6eaba661b996a84a6258c702a6a875713"
+  "rules.json": "2f88caba07565020edb48765b3c9811c078a52157f2bbbf7d303412edcd52aa1",
+  "fixture": "ab5cc4280a8fcce2df16764e863eb7db93788ed9a0f6b3cbbfbe8752cb341546"
  },
  "rules": [
   "the fields of classes",
@@ -22,6 +22,7 @@
   "names that may be another's",
   "a name that is imported past the top, or not",
   "an enumeration above, in a file that is no module",
+  "an enumeration in a class",
   "an option of functions",
   "another option of functions",
   "an option of functions, not given",
@@ -1251,6 +1252,27 @@
        "file": "open/my-script.py",
        "element": "Plain.ONE",
        "line": 13,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration in a class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'nested.py' should have type hints",
+       "ruleId": null,
+       "file": "open/nested.py",
+       "element": "Plain.ONE",
+       "line": 14,
        "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
@@ -2636,6 +2658,27 @@
        "file": "open/my-script.py",
        "element": "Plain.ONE",
        "line": 13,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration in a class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'nested.py' should have type hints",
+       "ruleId": null,
+       "file": "open/nested.py",
+       "element": "Plain.ONE",
+       "line": 14,
        "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
@@ -4040,6 +4083,27 @@
      "red": true,
      "leftOut": []
     },
+    "an enumeration in a class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'nested.py' should have type hints",
+       "ruleId": null,
+       "file": "open/nested.py",
+       "element": "Plain.ONE",
+       "line": 14,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "an option of functions": {
      "refusedFor": "reads on functions(), not on variables()",
      "path": "`ignoreStarArgs`"
@@ -5434,6 +5498,27 @@
        "file": "open/my-script.py",
        "element": "Plain.ONE",
        "line": 13,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration in a class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'nested.py' should have type hints",
+       "ruleId": null,
+       "file": "open/nested.py",
+       "element": "Plain.ONE",
+       "line": 14,
        "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,

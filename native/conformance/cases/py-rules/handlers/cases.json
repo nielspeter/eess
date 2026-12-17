@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "201e157cae126181b243868114c1d88505bbd3d233424db10630ed32841bca03",
+  "rules.json": "cfca2a2f0e260da82c78c90e1774966e4a22c014ab621afb9b20bb79b767a43a",
   "fixture": "0e367d34f2dd89da1d5add363fffe98dd087b865cd48845d70cc1e0e833202f9"
  },
  "rules": [
@@ -1208,11 +1208,22 @@
      "leftOut": []
     },
     "a name of one of several values": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 6,
+     "undecided": 5,
      "kernel": [],
      "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/either.py",
+       "element": "one_builtin_or_another",
+       "line": 48,
+       "message": "`except Any` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
+      },
       {
        "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
        "ruleId": null,
@@ -1244,18 +1255,6 @@
        "element": "by_another_name_here",
        "line": 41,
        "message": "whether `except mine` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `mine` holds is not read; name the exceptions in the handler itself",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
-       "ruleId": null,
-       "file": "runs/app/either.py",
-       "element": "one_builtin_or_another",
-       "line": 48,
-       "message": "whether `except Any` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Any` is imported as `builtins.BaseException` and `builtins.Exception`; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3969,11 +3968,22 @@
      "leftOut": []
     },
     "a name of one of several values": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 6,
+     "undecided": 5,
      "kernel": [],
      "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/either.py",
+       "element": "one_builtin_or_another",
+       "line": 48,
+       "message": "`except Any` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
+      },
       {
        "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
        "ruleId": null,
@@ -4005,18 +4015,6 @@
        "element": "by_another_name_here",
        "line": 41,
        "message": "whether `except mine` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `mine` holds is not read; name the exceptions in the handler itself",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
-       "ruleId": null,
-       "file": "runs/app/either.py",
-       "element": "one_builtin_or_another",
-       "line": 48,
-       "message": "whether `except Any` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Any` is imported as `builtins.BaseException` and `builtins.Exception`; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -6740,11 +6738,22 @@
      "leftOut": []
     },
     "a name of one of several values": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 6,
+     "undecided": 5,
      "kernel": [],
      "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/either.py",
+       "element": "one_builtin_or_another",
+       "line": 48,
+       "message": "`except Any` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
+      },
       {
        "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
        "ruleId": null,
@@ -6776,18 +6785,6 @@
        "element": "by_another_name_here",
        "line": 41,
        "message": "whether `except mine` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `mine` holds is not read; name the exceptions in the handler itself",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
-       "ruleId": null,
-       "file": "runs/app/either.py",
-       "element": "one_builtin_or_another",
-       "line": 48,
-       "message": "whether `except Any` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Any` is imported as `builtins.BaseException` and `builtins.Exception`; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -9519,11 +9516,22 @@
      "leftOut": []
     },
     "a name of one of several values": {
-     "examined": 0,
+     "examined": 1,
      "sourceEmpty": false,
-     "undecided": 6,
+     "undecided": 5,
      "kernel": [],
      "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/either.py",
+       "element": "one_builtin_or_another",
+       "line": 48,
+       "message": "`except Any` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
+      },
       {
        "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
        "ruleId": null,
@@ -9555,18 +9563,6 @@
        "element": "by_another_name_here",
        "line": 41,
        "message": "whether `except mine` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `mine` holds is not read; name the exceptions in the handler itself",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "exceptHandlers that reside in 'app/either.py' and catch broadly should not be silent",
-       "ruleId": null,
-       "file": "runs/app/either.py",
-       "element": "one_builtin_or_another",
-       "line": 48,
-       "message": "whether `except Any` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Any` is imported as `builtins.BaseException` and `builtins.Exception`; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

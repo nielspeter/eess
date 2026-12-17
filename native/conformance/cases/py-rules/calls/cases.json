@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "6fd4ed25b338dec838dc66aa25108adf7c1e5400e529ba374f9b5b2b160e39fd",
-  "fixture": "3d0507130646781fb87fe864354ffcfeddda16da8184f355d6e14692a3c35ccb"
+  "rules.json": "50c677727d7c567b401e68795edfb4fbdc7ea69b8643ae4535fab7063a6877b3",
+  "fixture": "5b40c9b2633340548ff7772b7c3d59b66c7c6c46d45c6dd1d75cf74a9964b404"
  },
  "rules": [
   "calls by each import",
@@ -26,6 +26,10 @@
   "calls of the name a module gives it",
   "calls of the project's own function",
   "calls through a package",
+  "calls in a package that takes a name from its own module",
+  "reads in a package that takes a name from its own module",
+  "calls of what a package gives the name of its own module",
+  "a name by a thousand others",
   "calls a star import gives",
   "a builtin no star import binds",
   "names of other scopes",
@@ -45,6 +49,13 @@
   "imported past the top-level package",
   "imported from two places",
   "assigned twice",
+  "assigned either of two names, both asked for",
+  "assigned here, and given by a star import too",
+  "what a package gives the name of its module, of one of two",
+  "a module that its package may bind to another, by a star import",
+  "a package's name for what it takes of its module, asked of another that takes it there",
+  "what is taken of a module that its package binds to something else",
+  "a name that a loop gives a module's, and another module's of the same word",
   "what a condition gives, beside a name",
   "imported, and assigned too",
   "the import of a name assigned too",
@@ -63,13 +74,32 @@
   "a name that is one for certain, and may be the same",
   "a name of a module that takes two of the name",
   "a name imported beside a star import of the name",
+  "a name that an import gives beside a star import of the name",
+  "a builtin's name that an import gives, where the import may fail",
+  "a builtin a star import may bind, and what the module may give",
+  "a module beside a star import of the name",
+  "a module that an import and a star import give alike",
+  "a module by a builtin's name that two star imports may bind",
+  "given by a star import, and assigned in a function",
+  "taken of a module that is one past the top-level package or another",
+  "taken of a module that gives the name one of two",
+  "assigned what is one of two names, both asked for, or another",
+  "taken of one of two modules",
+  "a name asked for by what is taken of a class",
+  "what is taken of a name from a module that is not there",
+  "a name from a module that is not there, read with what is taken of it",
+  "a name of a module that is not there, or one of the project's",
+  "what is taken of a name from a module that is not there, or one of the project's of that word",
+  "a name that a module serves, or one of the project's",
+  "a module that its package may serve in its place",
+  "what is taken of a module that its package may bind to another",
   "a name defined beside a star import of the name",
   "a name assigned from itself",
   "a name taken of a module that imports it past the top-level package",
   "a name that may be one imported past the top-level package",
-  "more names than are followed",
-  "what is read of a name that more modules hand on than are followed",
-  "a name that more modules hand on than are followed",
+  "ten modules that each give a name two ways",
+  "what is read of a name that sixty-four names of ten modules hand on",
+  "a name that sixty-four names of ten modules hand on",
   "names given each other in every way",
   "a call of what no name says",
   "a file with no facts",
@@ -117,8 +147,8 @@
   "a bare decorator is called",
   "more than four parts taken of a name that is assigned",
   "more than four parts read of a name that is assigned",
-  "a name assigned what is taken of itself, further than it is followed",
-  "a name assigned what is taken of itself, as far as it is followed",
+  "a name assigned what is taken of itself, six times",
+  "a name assigned what is taken of itself, four times",
   "a long name whose end is taken after the loop",
   "a long name that a loop takes nothing of",
   "a long name that a loop takes nothing of, read",
@@ -130,9 +160,10 @@
   "a tree that a loop walks, read",
   "a name asked for that the project takes from one of two",
   "a name of a module that is named as a builtin",
+  "a name taken of a module of the project that takes it from what is not there",
   "a name that a module named as a builtin lacks",
   "a name under a module that Python cannot import",
-  "a name that the project takes from more than are followed",
+  "a name that the project takes from ten modules, each two ways",
   "a builtin's name that a class imports for itself",
   "a tree that a loop walks, by the name asked for among others",
   "the name asked for, taken of what a loop walks",
@@ -153,12 +184,15 @@
   "a parameter that a loop takes apart, by the name asked for",
   "a name under a package that Python cannot import, where its module is found",
   "a parameter that a loop takes apart",
-  "a module that a loop takes apart in more ways than are followed",
+  "a module that a loop takes apart in six ways",
   "a name of the standard library that the project hands on, asked for by the project's",
   "a name that modules which take all of each other lack",
   "a name that ten modules hand on",
   "a name that ten modules do not hand on",
   "a name asked for by the module that hands it on",
+  "a name asked for by a module that takes it of another",
+  "a name that a module is given by a call, asked for by the module's",
+  "a name asked for that is taken of one of two modules",
   "a function's own name, where the module may bind the builtin",
   "a function's own name beside a star import of the name",
   "a private name, by a star import",
@@ -184,6 +218,8 @@
   "what is no name",
   "a condition of another subject",
   "taken from a module of two roots",
+  "taken by way of a module of two roots",
+  "a name by way of a module of two roots",
   "a function by another path of its file"
  ],
  "answers": {
@@ -2796,7 +2832,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 99,
+     "examined": 105,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -2873,6 +2909,101 @@
        "element": "low_getenv",
        "line": 6,
        "message": "`low_getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls in a package that takes a name from its own module": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'handed/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "ge",
+       "line": 7,
+       "message": "`ge()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'handed/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "named.getenv",
+       "line": 9,
+       "message": "`named.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads in a package that takes a name from its own module": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'handed/__init__.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "surroundings.get",
+       "line": 8,
+       "message": "`surroundings.get` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of what a package gives the name of its own module": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'uses_handed.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/uses_handed.py",
+       "element": "named.getenv",
+       "line": 5,
+       "message": "`named.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name by a thousand others": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'chained.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/chained.py",
+       "element": "a999",
+       "line": 1006,
+       "message": "`a999()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -3305,6 +3436,179 @@
      "red": true,
      "leftOut": []
     },
+    "assigned either of two names, both asked for": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'both.py' should not call 'os.getenv', 'os.environ.get'",
+       "ruleId": null,
+       "file": "open/both.py",
+       "element": "get",
+       "line": 5,
+       "message": "`get()` calls `os.environ.get`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'both.py' should not call 'os.getenv', 'os.environ.get'",
+       "ruleId": null,
+       "file": "open/both.py",
+       "element": "read",
+       "line": 8,
+       "message": "`read()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "assigned here, and given by a star import too": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_over.py",
+       "element": "os.environ",
+       "line": 5,
+       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_over.py",
+       "element": "pick.get",
+       "line": 6,
+       "message": "what `pick.get` reads is not known: `pick` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a package gives the name of its module, of one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'doubled_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/doubled_user.py",
+       "element": "held",
+       "line": 3,
+       "message": "what `held()` calls is not known: `doubled.held` takes `held` from `Held` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that its package may bind to another, by a star import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'laden_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/laden_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `laden.getenv`, and whether `laden` binds `getenv` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package's name for what it takes of its module, asked of another that takes it there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'gated_user.py' should not read 'gated.gate'",
+       "ruleId": null,
+       "file": "open/gated_user.py",
+       "element": "gate",
+       "line": 3,
+       "message": "`gate` reads `gated.gate`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a module that its package binds to something else": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'gated_module.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/gated_module.py",
+       "element": "gate.pick",
+       "line": 3,
+       "message": "what `gate.pick()` calls is not known: `gated` binds `gate` to something else than its module `gated.gate`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a loop gives a module's, and another module's of the same word": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in '{stepped,stepped_apart}.py' should not call 'stepped.ran'",
+       "ruleId": null,
+       "file": "open/stepped.py",
+       "element": "ran",
+       "line": 3,
+       "message": "`ran()` calls `stepped.ran`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "what a condition gives, beside a name": {
      "examined": 2,
      "sourceEmpty": false,
@@ -3698,6 +4002,354 @@
      "red": true,
      "leftOut": []
     },
+    "a name that an import gives beside a star import of the name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'star_here.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_here.py",
+       "element": "pick",
+       "line": 4,
+       "message": "`pick` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a builtin's name that an import gives, where the import may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'gives_input.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/gives_input.py",
+       "element": "input",
+       "line": 6,
+       "message": "`input()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a builtin a star import may bind, and what the module may give": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "ruleId": null,
+       "file": "open/star_adds.py",
+       "element": "print",
+       "line": 3,
+       "message": "what `print()` calls is not known: a `*` import may bind `print`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module beside a star import of the name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_held.py",
+       "element": "held.getenv",
+       "line": 4,
+       "message": "`held.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that an import and a star import give alike": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_same.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_same.py",
+       "element": "held.pick",
+       "line": 4,
+       "message": "`held.pick()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module by a builtin's name that two star imports may bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'inputs.py' should not call 'input.other', 'made_here.other', 'star_local.other'",
+       "ruleId": null,
+       "file": "open/inputs.py",
+       "element": "input.other",
+       "line": 4,
+       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "given by a star import, and assigned in a function": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_loaded.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_loaded.py",
+       "element": "pick",
+       "line": 10,
+       "message": "what `pick()` calls is not known: `pick` is given by a `*` import, and assigned `os.environ`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module that is one past the top-level package or another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'past_part.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/past_part.py",
+       "element": "held.pick",
+       "line": 6,
+       "message": "what `held.pick()` calls is not known: `held` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module that gives the name one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pick_two_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/pick_two_user.py",
+       "element": "pick_two.chosen",
+       "line": 3,
+       "message": "what `pick_two.chosen()` calls is not known: `pick_two` takes `chosen` from `os.environ` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "assigned what is one of two names, both asked for, or another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pick_or.py' should not call 'os.getenv', 'os.environ'",
+       "ruleId": null,
+       "file": "open/pick_or.py",
+       "element": "taken",
+       "line": 8,
+       "message": "what `taken()` calls is not known: `taken` is assigned `pick_two.chosen` and `print`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of one of two modules": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'module_or.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/module_or.py",
+       "element": "held.pick",
+       "line": 9,
+       "message": "what `held.pick()` calls is not known: `held` is assigned `made_here` and `star_a`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for by what is taken of a class": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'boxed_user.py' should not call 'boxed_mid.mid'",
+       "ruleId": null,
+       "file": "open/boxed_user.py",
+       "element": "Box.run",
+       "line": 3,
+       "message": "`Box.run()` calls `boxed_mid.mid`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a name from a module that is not there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name from a module that is not there, read with what is taken of it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'gone_part.py' should not read 'format.run'",
+       "ruleId": null,
+       "file": "open/gone_part.py",
+       "element": "run.cache",
+       "line": 3,
+       "message": "what `run.cache` reads is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a module that is not there, or one of the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "what is taken of a name from a module that is not there, or one of the project's of that word": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a module serves, or one of the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a module that its package may serve in its place": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'serving_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/serving_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `serving.getenv`, and whether `serving` binds `getenv` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a module that its package may bind to another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
     "a name defined beside a star import of the name": {
      "examined": 1,
      "sourceEmpty": false,
@@ -3732,7 +4384,7 @@
        "file": "open/again.py",
        "element": "step",
        "line": 5,
-       "message": "what `step()` calls is not known: `step` is assigned `again.step.getenv.getenv` and `os.getenv`",
+       "message": "what `step()` calls is not known: `step` is assigned `os` and `step.getenv`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3744,7 +4396,7 @@
        "file": "open/again_use.py",
        "element": "step",
        "line": 3,
-       "message": "what `step()` calls is not known: `step` is assigned `again.step.getenv.getenv` and `os.getenv`",
+       "message": "what `step()` calls is not known: `again` takes `step` from `os` and `step.getenv`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3798,82 +4450,31 @@
      "red": true,
      "leftOut": []
     },
-    "more names than are followed": {
+    "ten modules that each give a name two ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'forks.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/forks.py",
-       "element": "x",
-       "line": 3,
-       "message": "what `x()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
-    "what is read of a name that more modules hand on than are followed": {
+    "what is read of a name that sixty-four names of ten modules hand on": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "references that reside in 'whole.py' should not read 'os.environ'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0.os.environ.get",
-       "line": 5,
-       "message": "what `n0.os.environ.get` reads is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "references that reside in 'whole.py' should not read 'os.environ'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0",
-       "line": 6,
-       "message": "what `n0` reads is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
-    "a name that more modules hand on than are followed": {
+    "a name that sixty-four names of ten modules hand on": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'whole.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0",
-       "line": 6,
-       "message": "what `n0()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "names given each other in every way": {
@@ -3888,11 +4489,10 @@
        "file": "open/maze.py",
        "element": "n0",
        "line": 76,
-       "message": "what `n0()` calls is not known: `n8` is assigned `maze.n0`, `maze.n1` and 8 others",
+       "message": "`n0()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -4689,7 +5289,7 @@
      "red": true,
      "leftOut": []
     },
-    "a name assigned what is taken of itself, further than it is followed": {
+    "a name assigned what is taken of itself, six times": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -4701,7 +5301,7 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: it may be more names than are followed",
+       "message": "what `node()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4711,7 +5311,7 @@
      "red": true,
      "leftOut": []
     },
-    "a name assigned what is taken of itself, as far as it is followed": {
+    "a name assigned what is taken of itself, four times": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -4723,7 +5323,7 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: `node` is assigned `loop.node.next.next` and `tree.next` and `tree.next.next`",
+       "message": "what `node()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4745,7 +5345,7 @@
        "file": "open/after_loop.py",
        "element": "node.run",
        "line": 5,
-       "message": "what `node.run()` calls is not known: it may be more names than are followed",
+       "message": "what `node.run()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4837,7 +5437,7 @@
        "file": "open/rooted_late.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: `node` is assigned `os.getenv` and `rooted_late.node.a`",
+       "message": "what `node()` calls is not known: `node` is assigned `node.a`, `node.b` and 5 others",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4909,6 +5509,28 @@
      "red": true,
      "leftOut": []
     },
+    "a name taken of a module of the project that takes it from what is not there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'lost_user.py' should not call 'format.run'",
+       "ruleId": null,
+       "file": "open/lost_user.py",
+       "element": "run",
+       "line": 3,
+       "message": "what `run()` calls is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a name that a module named as a builtin lacks": {
      "examined": 1,
      "sourceEmpty": false,
@@ -4953,26 +5575,13 @@
      "red": true,
      "leftOut": []
     },
-    "a name that the project takes from more than are followed": {
+    "a name that the project takes from ten modules, each two ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'some.py' should not call 'fork0.x'",
-       "ruleId": null,
-       "file": "",
-       "element": "calls that reside in 'some.py' should not call 'fork0.x'",
-       "line": 0,
-       "message": "whether the target notCall('fork0.x') names anything is not known: the project's modules take it from more others than are followed, or declare it with .expectMissing('fork0.x')",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a builtin's name that a class imports for itself": {
@@ -4989,21 +5598,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'spiral.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/spiral.py",
-       "element": "n",
-       "line": 9,
-       "message": "what `n()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "the name asked for, taken of what a loop walks": {
@@ -5011,21 +5607,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'spiral_end.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/spiral_end.py",
-       "element": "n",
-       "line": 12,
-       "message": "what `n()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a name of a module that does not load here": {
@@ -5335,7 +5918,7 @@
      "red": false,
      "leftOut": []
     },
-    "a module that a loop takes apart in more ways than are followed": {
+    "a module that a loop takes apart in six ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -5347,7 +5930,7 @@
        "file": "open/dig.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: it may be more names than are followed",
+       "message": "what `node()` calls is not known: `node` is assigned `node.a`, `node.b` and 5 others",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5435,6 +6018,70 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for by a module that takes it of another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'old_user.py' should not call 'kept_mid.mid'",
+       "ruleId": null,
+       "file": "open/old_user.py",
+       "element": "old",
+       "line": 3,
+       "message": "`old()` calls `kept_mid.mid`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module is given by a call, asked for by the module's": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in '{made_alone,made_apart}.py' should not call 'made_alone.ran'",
+       "ruleId": null,
+       "file": "open/made_alone.py",
+       "element": "ran",
+       "line": 4,
+       "message": "`ran()` calls `made_alone.ran`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for that is taken of one of two modules": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'made_alone.py' should not call 'forked.run'",
+       "ruleId": null,
+       "file": "open/made_alone.py",
+       "element": "ran",
+       "line": 4,
+       "message": "what `ran()` calls is not known: the rule asks for `forked.run`, and `held` is imported as `made_alone` and `made_here`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -5803,6 +6450,50 @@
        "element": "getenv",
        "line": 3,
        "message": "what `getenv()` calls is not known: which module it comes from turns on which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken by way of a module of two roots": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'a/use_mid.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "roots/a/use_mid.py",
+       "element": "held.ran",
+       "line": 3,
+       "message": "what `held.ran()` calls is not known: which module it comes from turns on which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name by way of a module of two roots": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'a/use_ran.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "roots/a/use_ran.py",
+       "element": "ran",
+       "line": 3,
+       "message": "what `ran()` calls is not known: which module it comes from turns on which root comes first",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -8453,7 +9144,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 99,
+     "examined": 105,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -8530,6 +9221,101 @@
        "element": "low_getenv",
        "line": 6,
        "message": "`low_getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls in a package that takes a name from its own module": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'handed/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "ge",
+       "line": 7,
+       "message": "`ge()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'handed/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "named.getenv",
+       "line": 9,
+       "message": "`named.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads in a package that takes a name from its own module": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'handed/__init__.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "surroundings.get",
+       "line": 8,
+       "message": "`surroundings.get` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of what a package gives the name of its own module": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'uses_handed.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/uses_handed.py",
+       "element": "named.getenv",
+       "line": 5,
+       "message": "`named.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name by a thousand others": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'chained.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/chained.py",
+       "element": "a999",
+       "line": 1006,
+       "message": "`a999()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -8962,6 +9748,179 @@
      "red": true,
      "leftOut": []
     },
+    "assigned either of two names, both asked for": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'both.py' should not call 'os.getenv', 'os.environ.get'",
+       "ruleId": null,
+       "file": "open/both.py",
+       "element": "get",
+       "line": 5,
+       "message": "`get()` calls `os.environ.get`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'both.py' should not call 'os.getenv', 'os.environ.get'",
+       "ruleId": null,
+       "file": "open/both.py",
+       "element": "read",
+       "line": 8,
+       "message": "`read()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "assigned here, and given by a star import too": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_over.py",
+       "element": "os.environ",
+       "line": 5,
+       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_over.py",
+       "element": "pick.get",
+       "line": 6,
+       "message": "what `pick.get` reads is not known: `pick` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a package gives the name of its module, of one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'doubled_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/doubled_user.py",
+       "element": "held",
+       "line": 3,
+       "message": "what `held()` calls is not known: `doubled.held` takes `held` from `Held` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that its package may bind to another, by a star import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'laden_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/laden_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `laden.getenv`, and whether `laden` binds `getenv` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package's name for what it takes of its module, asked of another that takes it there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'gated_user.py' should not read 'gated.gate'",
+       "ruleId": null,
+       "file": "open/gated_user.py",
+       "element": "gate",
+       "line": 3,
+       "message": "`gate` reads `gated.gate`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a module that its package binds to something else": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'gated_module.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/gated_module.py",
+       "element": "gate.pick",
+       "line": 3,
+       "message": "what `gate.pick()` calls is not known: `gated` binds `gate` to something else than its module `gated.gate`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a loop gives a module's, and another module's of the same word": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in '{stepped,stepped_apart}.py' should not call 'stepped.ran'",
+       "ruleId": null,
+       "file": "open/stepped.py",
+       "element": "ran",
+       "line": 3,
+       "message": "`ran()` calls `stepped.ran`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "what a condition gives, beside a name": {
      "examined": 2,
      "sourceEmpty": false,
@@ -9355,6 +10314,354 @@
      "red": true,
      "leftOut": []
     },
+    "a name that an import gives beside a star import of the name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'star_here.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_here.py",
+       "element": "pick",
+       "line": 4,
+       "message": "`pick` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a builtin's name that an import gives, where the import may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'gives_input.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/gives_input.py",
+       "element": "input",
+       "line": 6,
+       "message": "`input()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a builtin a star import may bind, and what the module may give": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "ruleId": null,
+       "file": "open/star_adds.py",
+       "element": "print",
+       "line": 3,
+       "message": "what `print()` calls is not known: a `*` import may bind `print`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module beside a star import of the name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_held.py",
+       "element": "held.getenv",
+       "line": 4,
+       "message": "`held.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that an import and a star import give alike": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_same.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_same.py",
+       "element": "held.pick",
+       "line": 4,
+       "message": "`held.pick()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module by a builtin's name that two star imports may bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'inputs.py' should not call 'input.other', 'made_here.other', 'star_local.other'",
+       "ruleId": null,
+       "file": "open/inputs.py",
+       "element": "input.other",
+       "line": 4,
+       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "given by a star import, and assigned in a function": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_loaded.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_loaded.py",
+       "element": "pick",
+       "line": 10,
+       "message": "what `pick()` calls is not known: `pick` is given by a `*` import, and assigned `os.environ`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module that is one past the top-level package or another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'past_part.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/past_part.py",
+       "element": "held.pick",
+       "line": 6,
+       "message": "what `held.pick()` calls is not known: `held` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module that gives the name one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pick_two_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/pick_two_user.py",
+       "element": "pick_two.chosen",
+       "line": 3,
+       "message": "what `pick_two.chosen()` calls is not known: `pick_two` takes `chosen` from `os.environ` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "assigned what is one of two names, both asked for, or another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pick_or.py' should not call 'os.getenv', 'os.environ'",
+       "ruleId": null,
+       "file": "open/pick_or.py",
+       "element": "taken",
+       "line": 8,
+       "message": "what `taken()` calls is not known: `taken` is assigned `pick_two.chosen` and `print`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of one of two modules": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'module_or.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/module_or.py",
+       "element": "held.pick",
+       "line": 9,
+       "message": "what `held.pick()` calls is not known: `held` is assigned `made_here` and `star_a`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for by what is taken of a class": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'boxed_user.py' should not call 'boxed_mid.mid'",
+       "ruleId": null,
+       "file": "open/boxed_user.py",
+       "element": "Box.run",
+       "line": 3,
+       "message": "`Box.run()` calls `boxed_mid.mid`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a name from a module that is not there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name from a module that is not there, read with what is taken of it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'gone_part.py' should not read 'format.run'",
+       "ruleId": null,
+       "file": "open/gone_part.py",
+       "element": "run.cache",
+       "line": 3,
+       "message": "what `run.cache` reads is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a module that is not there, or one of the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "what is taken of a name from a module that is not there, or one of the project's of that word": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a module serves, or one of the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a module that its package may serve in its place": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'serving_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/serving_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `serving.getenv`, and whether `serving` binds `getenv` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a module that its package may bind to another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
     "a name defined beside a star import of the name": {
      "examined": 1,
      "sourceEmpty": false,
@@ -9389,7 +10696,7 @@
        "file": "open/again.py",
        "element": "step",
        "line": 5,
-       "message": "what `step()` calls is not known: `step` is assigned `again.step.getenv.getenv` and `os.getenv`",
+       "message": "what `step()` calls is not known: `step` is assigned `os` and `step.getenv`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -9401,7 +10708,7 @@
        "file": "open/again_use.py",
        "element": "step",
        "line": 3,
-       "message": "what `step()` calls is not known: `step` is assigned `again.step.getenv.getenv` and `os.getenv`",
+       "message": "what `step()` calls is not known: `again` takes `step` from `os` and `step.getenv`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -9455,82 +10762,31 @@
      "red": true,
      "leftOut": []
     },
-    "more names than are followed": {
+    "ten modules that each give a name two ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'forks.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/forks.py",
-       "element": "x",
-       "line": 3,
-       "message": "what `x()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
-    "what is read of a name that more modules hand on than are followed": {
+    "what is read of a name that sixty-four names of ten modules hand on": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "references that reside in 'whole.py' should not read 'os.environ'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0.os.environ.get",
-       "line": 5,
-       "message": "what `n0.os.environ.get` reads is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "references that reside in 'whole.py' should not read 'os.environ'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0",
-       "line": 6,
-       "message": "what `n0` reads is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
-    "a name that more modules hand on than are followed": {
+    "a name that sixty-four names of ten modules hand on": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'whole.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0",
-       "line": 6,
-       "message": "what `n0()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "names given each other in every way": {
@@ -9545,11 +10801,10 @@
        "file": "open/maze.py",
        "element": "n0",
        "line": 76,
-       "message": "what `n0()` calls is not known: `n8` is assigned `maze.n0`, `maze.n1` and 8 others",
+       "message": "`n0()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -10346,7 +11601,7 @@
      "red": true,
      "leftOut": []
     },
-    "a name assigned what is taken of itself, further than it is followed": {
+    "a name assigned what is taken of itself, six times": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -10358,7 +11613,7 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: it may be more names than are followed",
+       "message": "what `node()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10368,7 +11623,7 @@
      "red": true,
      "leftOut": []
     },
-    "a name assigned what is taken of itself, as far as it is followed": {
+    "a name assigned what is taken of itself, four times": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -10380,7 +11635,7 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: `node` is assigned `loop.node.next.next` and `tree.next` and `tree.next.next`",
+       "message": "what `node()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10402,7 +11657,7 @@
        "file": "open/after_loop.py",
        "element": "node.run",
        "line": 5,
-       "message": "what `node.run()` calls is not known: it may be more names than are followed",
+       "message": "what `node.run()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10494,7 +11749,7 @@
        "file": "open/rooted_late.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: `node` is assigned `os.getenv` and `rooted_late.node.a`",
+       "message": "what `node()` calls is not known: `node` is assigned `node.a`, `node.b` and 5 others",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10566,6 +11821,28 @@
      "red": true,
      "leftOut": []
     },
+    "a name taken of a module of the project that takes it from what is not there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'lost_user.py' should not call 'format.run'",
+       "ruleId": null,
+       "file": "open/lost_user.py",
+       "element": "run",
+       "line": 3,
+       "message": "what `run()` calls is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a name that a module named as a builtin lacks": {
      "examined": 1,
      "sourceEmpty": false,
@@ -10610,26 +11887,13 @@
      "red": true,
      "leftOut": []
     },
-    "a name that the project takes from more than are followed": {
+    "a name that the project takes from ten modules, each two ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'some.py' should not call 'fork0.x'",
-       "ruleId": null,
-       "file": "",
-       "element": "calls that reside in 'some.py' should not call 'fork0.x'",
-       "line": 0,
-       "message": "whether the target notCall('fork0.x') names anything is not known: the project's modules take it from more others than are followed, or declare it with .expectMissing('fork0.x')",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a builtin's name that a class imports for itself": {
@@ -10646,21 +11910,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'spiral.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/spiral.py",
-       "element": "n",
-       "line": 9,
-       "message": "what `n()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "the name asked for, taken of what a loop walks": {
@@ -10668,21 +11919,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'spiral_end.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/spiral_end.py",
-       "element": "n",
-       "line": 12,
-       "message": "what `n()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a name of a module that does not load here": {
@@ -10992,7 +12230,7 @@
      "red": false,
      "leftOut": []
     },
-    "a module that a loop takes apart in more ways than are followed": {
+    "a module that a loop takes apart in six ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -11004,7 +12242,7 @@
        "file": "open/dig.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: it may be more names than are followed",
+       "message": "what `node()` calls is not known: `node` is assigned `node.a`, `node.b` and 5 others",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -11092,6 +12330,70 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for by a module that takes it of another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'old_user.py' should not call 'kept_mid.mid'",
+       "ruleId": null,
+       "file": "open/old_user.py",
+       "element": "old",
+       "line": 3,
+       "message": "`old()` calls `kept_mid.mid`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module is given by a call, asked for by the module's": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in '{made_alone,made_apart}.py' should not call 'made_alone.ran'",
+       "ruleId": null,
+       "file": "open/made_alone.py",
+       "element": "ran",
+       "line": 4,
+       "message": "`ran()` calls `made_alone.ran`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for that is taken of one of two modules": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'made_alone.py' should not call 'forked.run'",
+       "ruleId": null,
+       "file": "open/made_alone.py",
+       "element": "ran",
+       "line": 4,
+       "message": "what `ran()` calls is not known: the rule asks for `forked.run`, and `held` is imported as `made_alone` and `made_here`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -11460,6 +12762,50 @@
        "element": "getenv",
        "line": 3,
        "message": "what `getenv()` calls is not known: which module it comes from turns on which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken by way of a module of two roots": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'a/use_mid.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "roots/a/use_mid.py",
+       "element": "held.ran",
+       "line": 3,
+       "message": "what `held.ran()` calls is not known: which module it comes from turns on which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name by way of a module of two roots": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'a/use_ran.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "roots/a/use_ran.py",
+       "element": "ran",
+       "line": 3,
+       "message": "what `ran()` calls is not known: which module it comes from turns on which root comes first",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -14135,7 +15481,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 99,
+     "examined": 105,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -14212,6 +15558,101 @@
        "element": "low_getenv",
        "line": 6,
        "message": "`low_getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls in a package that takes a name from its own module": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'handed/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "ge",
+       "line": 7,
+       "message": "`ge()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'handed/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "named.getenv",
+       "line": 9,
+       "message": "`named.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads in a package that takes a name from its own module": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'handed/__init__.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "surroundings.get",
+       "line": 8,
+       "message": "`surroundings.get` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of what a package gives the name of its own module": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'uses_handed.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/uses_handed.py",
+       "element": "named.getenv",
+       "line": 5,
+       "message": "`named.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name by a thousand others": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'chained.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/chained.py",
+       "element": "a999",
+       "line": 1006,
+       "message": "`a999()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -14644,6 +16085,179 @@
      "red": true,
      "leftOut": []
     },
+    "assigned either of two names, both asked for": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'both.py' should not call 'os.getenv', 'os.environ.get'",
+       "ruleId": null,
+       "file": "open/both.py",
+       "element": "get",
+       "line": 5,
+       "message": "`get()` calls `os.environ.get`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'both.py' should not call 'os.getenv', 'os.environ.get'",
+       "ruleId": null,
+       "file": "open/both.py",
+       "element": "read",
+       "line": 8,
+       "message": "`read()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "assigned here, and given by a star import too": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_over.py",
+       "element": "os.environ",
+       "line": 5,
+       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_over.py",
+       "element": "pick.get",
+       "line": 6,
+       "message": "what `pick.get` reads is not known: `pick` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a package gives the name of its module, of one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'doubled_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/doubled_user.py",
+       "element": "held",
+       "line": 3,
+       "message": "what `held()` calls is not known: `doubled.held` takes `held` from `Held` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that its package may bind to another, by a star import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'laden_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/laden_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `laden.getenv`, and whether `laden` binds `getenv` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package's name for what it takes of its module, asked of another that takes it there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'gated_user.py' should not read 'gated.gate'",
+       "ruleId": null,
+       "file": "open/gated_user.py",
+       "element": "gate",
+       "line": 3,
+       "message": "`gate` reads `gated.gate`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a module that its package binds to something else": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'gated_module.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/gated_module.py",
+       "element": "gate.pick",
+       "line": 3,
+       "message": "what `gate.pick()` calls is not known: `gated` binds `gate` to something else than its module `gated.gate`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a loop gives a module's, and another module's of the same word": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in '{stepped,stepped_apart}.py' should not call 'stepped.ran'",
+       "ruleId": null,
+       "file": "open/stepped.py",
+       "element": "ran",
+       "line": 3,
+       "message": "`ran()` calls `stepped.ran`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "what a condition gives, beside a name": {
      "examined": 2,
      "sourceEmpty": false,
@@ -15037,6 +16651,354 @@
      "red": true,
      "leftOut": []
     },
+    "a name that an import gives beside a star import of the name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'star_here.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_here.py",
+       "element": "pick",
+       "line": 4,
+       "message": "`pick` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a builtin's name that an import gives, where the import may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'gives_input.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/gives_input.py",
+       "element": "input",
+       "line": 6,
+       "message": "`input()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a builtin a star import may bind, and what the module may give": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "ruleId": null,
+       "file": "open/star_adds.py",
+       "element": "print",
+       "line": 3,
+       "message": "what `print()` calls is not known: a `*` import may bind `print`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module beside a star import of the name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_held.py",
+       "element": "held.getenv",
+       "line": 4,
+       "message": "`held.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that an import and a star import give alike": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_same.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_same.py",
+       "element": "held.pick",
+       "line": 4,
+       "message": "`held.pick()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module by a builtin's name that two star imports may bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'inputs.py' should not call 'input.other', 'made_here.other', 'star_local.other'",
+       "ruleId": null,
+       "file": "open/inputs.py",
+       "element": "input.other",
+       "line": 4,
+       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "given by a star import, and assigned in a function": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_loaded.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_loaded.py",
+       "element": "pick",
+       "line": 10,
+       "message": "what `pick()` calls is not known: `pick` is given by a `*` import, and assigned `os.environ`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module that is one past the top-level package or another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'past_part.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/past_part.py",
+       "element": "held.pick",
+       "line": 6,
+       "message": "what `held.pick()` calls is not known: `held` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module that gives the name one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pick_two_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/pick_two_user.py",
+       "element": "pick_two.chosen",
+       "line": 3,
+       "message": "what `pick_two.chosen()` calls is not known: `pick_two` takes `chosen` from `os.environ` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "assigned what is one of two names, both asked for, or another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pick_or.py' should not call 'os.getenv', 'os.environ'",
+       "ruleId": null,
+       "file": "open/pick_or.py",
+       "element": "taken",
+       "line": 8,
+       "message": "what `taken()` calls is not known: `taken` is assigned `pick_two.chosen` and `print`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of one of two modules": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'module_or.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/module_or.py",
+       "element": "held.pick",
+       "line": 9,
+       "message": "what `held.pick()` calls is not known: `held` is assigned `made_here` and `star_a`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for by what is taken of a class": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'boxed_user.py' should not call 'boxed_mid.mid'",
+       "ruleId": null,
+       "file": "open/boxed_user.py",
+       "element": "Box.run",
+       "line": 3,
+       "message": "`Box.run()` calls `boxed_mid.mid`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a name from a module that is not there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name from a module that is not there, read with what is taken of it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'gone_part.py' should not read 'format.run'",
+       "ruleId": null,
+       "file": "open/gone_part.py",
+       "element": "run.cache",
+       "line": 3,
+       "message": "what `run.cache` reads is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a module that is not there, or one of the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "what is taken of a name from a module that is not there, or one of the project's of that word": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a module serves, or one of the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a module that its package may serve in its place": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'serving_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/serving_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `serving.getenv`, and whether `serving` binds `getenv` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a module that its package may bind to another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
     "a name defined beside a star import of the name": {
      "examined": 1,
      "sourceEmpty": false,
@@ -15071,7 +17033,7 @@
        "file": "open/again.py",
        "element": "step",
        "line": 5,
-       "message": "what `step()` calls is not known: `step` is assigned `again.step.getenv.getenv` and `os.getenv`",
+       "message": "what `step()` calls is not known: `step` is assigned `os` and `step.getenv`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -15083,7 +17045,7 @@
        "file": "open/again_use.py",
        "element": "step",
        "line": 3,
-       "message": "what `step()` calls is not known: `step` is assigned `again.step.getenv.getenv` and `os.getenv`",
+       "message": "what `step()` calls is not known: `again` takes `step` from `os` and `step.getenv`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -15137,82 +17099,31 @@
      "red": true,
      "leftOut": []
     },
-    "more names than are followed": {
+    "ten modules that each give a name two ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'forks.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/forks.py",
-       "element": "x",
-       "line": 3,
-       "message": "what `x()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
-    "what is read of a name that more modules hand on than are followed": {
+    "what is read of a name that sixty-four names of ten modules hand on": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "references that reside in 'whole.py' should not read 'os.environ'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0.os.environ.get",
-       "line": 5,
-       "message": "what `n0.os.environ.get` reads is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "references that reside in 'whole.py' should not read 'os.environ'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0",
-       "line": 6,
-       "message": "what `n0` reads is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
-    "a name that more modules hand on than are followed": {
+    "a name that sixty-four names of ten modules hand on": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'whole.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0",
-       "line": 6,
-       "message": "what `n0()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "names given each other in every way": {
@@ -15227,11 +17138,10 @@
        "file": "open/maze.py",
        "element": "n0",
        "line": 76,
-       "message": "what `n0()` calls is not known: `n8` is assigned `maze.n0`, `maze.n1` and 8 others",
+       "message": "`n0()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -16028,7 +17938,7 @@
      "red": true,
      "leftOut": []
     },
-    "a name assigned what is taken of itself, further than it is followed": {
+    "a name assigned what is taken of itself, six times": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -16040,7 +17950,7 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: it may be more names than are followed",
+       "message": "what `node()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16050,7 +17960,7 @@
      "red": true,
      "leftOut": []
     },
-    "a name assigned what is taken of itself, as far as it is followed": {
+    "a name assigned what is taken of itself, four times": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -16062,7 +17972,7 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: `node` is assigned `loop.node.next.next` and `tree.next` and `tree.next.next`",
+       "message": "what `node()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16084,7 +17994,7 @@
        "file": "open/after_loop.py",
        "element": "node.run",
        "line": 5,
-       "message": "what `node.run()` calls is not known: it may be more names than are followed",
+       "message": "what `node.run()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16176,7 +18086,7 @@
        "file": "open/rooted_late.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: `node` is assigned `os.getenv` and `rooted_late.node.a`",
+       "message": "what `node()` calls is not known: `node` is assigned `node.a`, `node.b` and 5 others",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16248,6 +18158,28 @@
      "red": true,
      "leftOut": []
     },
+    "a name taken of a module of the project that takes it from what is not there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'lost_user.py' should not call 'format.run'",
+       "ruleId": null,
+       "file": "open/lost_user.py",
+       "element": "run",
+       "line": 3,
+       "message": "what `run()` calls is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a name that a module named as a builtin lacks": {
      "examined": 1,
      "sourceEmpty": false,
@@ -16292,26 +18224,13 @@
      "red": true,
      "leftOut": []
     },
-    "a name that the project takes from more than are followed": {
+    "a name that the project takes from ten modules, each two ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'some.py' should not call 'fork0.x'",
-       "ruleId": null,
-       "file": "",
-       "element": "calls that reside in 'some.py' should not call 'fork0.x'",
-       "line": 0,
-       "message": "whether the target notCall('fork0.x') names anything is not known: the project's modules take it from more others than are followed, or declare it with .expectMissing('fork0.x')",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a builtin's name that a class imports for itself": {
@@ -16328,21 +18247,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'spiral.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/spiral.py",
-       "element": "n",
-       "line": 9,
-       "message": "what `n()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "the name asked for, taken of what a loop walks": {
@@ -16350,21 +18256,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'spiral_end.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/spiral_end.py",
-       "element": "n",
-       "line": 12,
-       "message": "what `n()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a name of a module that does not load here": {
@@ -16674,7 +18567,7 @@
      "red": false,
      "leftOut": []
     },
-    "a module that a loop takes apart in more ways than are followed": {
+    "a module that a loop takes apart in six ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -16686,7 +18579,7 @@
        "file": "open/dig.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: it may be more names than are followed",
+       "message": "what `node()` calls is not known: `node` is assigned `node.a`, `node.b` and 5 others",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16774,6 +18667,70 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for by a module that takes it of another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'old_user.py' should not call 'kept_mid.mid'",
+       "ruleId": null,
+       "file": "open/old_user.py",
+       "element": "old",
+       "line": 3,
+       "message": "`old()` calls `kept_mid.mid`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module is given by a call, asked for by the module's": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in '{made_alone,made_apart}.py' should not call 'made_alone.ran'",
+       "ruleId": null,
+       "file": "open/made_alone.py",
+       "element": "ran",
+       "line": 4,
+       "message": "`ran()` calls `made_alone.ran`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for that is taken of one of two modules": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'made_alone.py' should not call 'forked.run'",
+       "ruleId": null,
+       "file": "open/made_alone.py",
+       "element": "ran",
+       "line": 4,
+       "message": "what `ran()` calls is not known: the rule asks for `forked.run`, and `held` is imported as `made_alone` and `made_here`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -17142,6 +19099,50 @@
        "element": "getenv",
        "line": 3,
        "message": "what `getenv()` calls is not known: which module it comes from turns on which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken by way of a module of two roots": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'a/use_mid.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "roots/a/use_mid.py",
+       "element": "held.ran",
+       "line": 3,
+       "message": "what `held.ran()` calls is not known: which module it comes from turns on which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name by way of a module of two roots": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'a/use_ran.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "roots/a/use_ran.py",
+       "element": "ran",
+       "line": 3,
+       "message": "what `ran()` calls is not known: which module it comes from turns on which root comes first",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -19830,7 +21831,7 @@
      "leftOut": []
     },
     "calls of the project's own function": {
-     "examined": 99,
+     "examined": 105,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -19907,6 +21908,101 @@
        "element": "low_getenv",
        "line": 6,
        "message": "`low_getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls in a package that takes a name from its own module": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'handed/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "ge",
+       "line": 7,
+       "message": "`ge()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'handed/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "named.getenv",
+       "line": 9,
+       "message": "`named.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "reads in a package that takes a name from its own module": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'handed/__init__.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "runs/handed/__init__.py",
+       "element": "surroundings.get",
+       "line": 8,
+       "message": "`surroundings.get` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "calls of what a package gives the name of its own module": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'uses_handed.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/uses_handed.py",
+       "element": "named.getenv",
+       "line": 5,
+       "message": "`named.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name by a thousand others": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'chained.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "runs/chained.py",
+       "element": "a999",
+       "line": 1006,
+       "message": "`a999()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
@@ -20339,6 +22435,179 @@
      "red": true,
      "leftOut": []
     },
+    "assigned either of two names, both asked for": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'both.py' should not call 'os.getenv', 'os.environ.get'",
+       "ruleId": null,
+       "file": "open/both.py",
+       "element": "get",
+       "line": 5,
+       "message": "`get()` calls `os.environ.get`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'both.py' should not call 'os.getenv', 'os.environ.get'",
+       "ruleId": null,
+       "file": "open/both.py",
+       "element": "read",
+       "line": 8,
+       "message": "`read()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "assigned here, and given by a star import too": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_over.py",
+       "element": "os.environ",
+       "line": 5,
+       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_over.py",
+       "element": "pick.get",
+       "line": 6,
+       "message": "what `pick.get` reads is not known: `pick` is bound here, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a package gives the name of its module, of one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'doubled_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/doubled_user.py",
+       "element": "held",
+       "line": 3,
+       "message": "what `held()` calls is not known: `doubled.held` takes `held` from `Held` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that its package may bind to another, by a star import": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'laden_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/laden_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `laden.getenv`, and whether `laden` binds `getenv` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package's name for what it takes of its module, asked of another that takes it there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'gated_user.py' should not read 'gated.gate'",
+       "ruleId": null,
+       "file": "open/gated_user.py",
+       "element": "gate",
+       "line": 3,
+       "message": "`gate` reads `gated.gate`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a module that its package binds to something else": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'gated_module.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/gated_module.py",
+       "element": "gate.pick",
+       "line": 3,
+       "message": "what `gate.pick()` calls is not known: `gated` binds `gate` to something else than its module `gated.gate`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a loop gives a module's, and another module's of the same word": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in '{stepped,stepped_apart}.py' should not call 'stepped.ran'",
+       "ruleId": null,
+       "file": "open/stepped.py",
+       "element": "ran",
+       "line": 3,
+       "message": "`ran()` calls `stepped.ran`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "what a condition gives, beside a name": {
      "examined": 2,
      "sourceEmpty": false,
@@ -20732,6 +23001,354 @@
      "red": true,
      "leftOut": []
     },
+    "a name that an import gives beside a star import of the name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'star_here.py' should not read 'os.environ'",
+       "ruleId": null,
+       "file": "open/star_here.py",
+       "element": "pick",
+       "line": 4,
+       "message": "`pick` reads `os.environ`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a builtin's name that an import gives, where the import may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'gives_input.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/gives_input.py",
+       "element": "input",
+       "line": 6,
+       "message": "`input()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a builtin a star import may bind, and what the module may give": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_adds.py' should not call 'print', 'adds.print'",
+       "ruleId": null,
+       "file": "open/star_adds.py",
+       "element": "print",
+       "line": 3,
+       "message": "what `print()` calls is not known: a `*` import may bind `print`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module beside a star import of the name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_held.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_held.py",
+       "element": "held.getenv",
+       "line": 4,
+       "message": "`held.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that an import and a star import give alike": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_same.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_same.py",
+       "element": "held.pick",
+       "line": 4,
+       "message": "`held.pick()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module by a builtin's name that two star imports may bind": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'inputs.py' should not call 'input.other', 'made_here.other', 'star_local.other'",
+       "ruleId": null,
+       "file": "open/inputs.py",
+       "element": "input.other",
+       "line": 4,
+       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "given by a star import, and assigned in a function": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_loaded.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_loaded.py",
+       "element": "pick",
+       "line": 10,
+       "message": "what `pick()` calls is not known: `pick` is given by a `*` import, and assigned `os.environ`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module that is one past the top-level package or another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'past_part.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/past_part.py",
+       "element": "held.pick",
+       "line": 6,
+       "message": "what `held.pick()` calls is not known: `held` is imported past the top-level package",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of a module that gives the name one of two": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pick_two_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/pick_two_user.py",
+       "element": "pick_two.chosen",
+       "line": 3,
+       "message": "what `pick_two.chosen()` calls is not known: `pick_two` takes `chosen` from `os.environ` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "assigned what is one of two names, both asked for, or another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'pick_or.py' should not call 'os.getenv', 'os.environ'",
+       "ruleId": null,
+       "file": "open/pick_or.py",
+       "element": "taken",
+       "line": 8,
+       "message": "what `taken()` calls is not known: `taken` is assigned `pick_two.chosen` and `print`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken of one of two modules": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'module_or.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/module_or.py",
+       "element": "held.pick",
+       "line": 9,
+       "message": "what `held.pick()` calls is not known: `held` is assigned `made_here` and `star_a`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for by what is taken of a class": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'boxed_user.py' should not call 'boxed_mid.mid'",
+       "ruleId": null,
+       "file": "open/boxed_user.py",
+       "element": "Box.run",
+       "line": 3,
+       "message": "`Box.run()` calls `boxed_mid.mid`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a name from a module that is not there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name from a module that is not there, read with what is taken of it": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'gone_part.py' should not read 'format.run'",
+       "ruleId": null,
+       "file": "open/gone_part.py",
+       "element": "run.cache",
+       "line": 3,
+       "message": "what `run.cache` reads is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name of a module that is not there, or one of the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "what is taken of a name from a module that is not there, or one of the project's of that word": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a name that a module serves, or one of the project's": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a module that its package may serve in its place": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'serving_user.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/serving_user.py",
+       "element": "getenv",
+       "line": 3,
+       "message": "what `getenv()` calls is not known: no folder holds `serving.getenv`, and whether `serving` binds `getenv` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what is taken of a module that its package may bind to another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
     "a name defined beside a star import of the name": {
      "examined": 1,
      "sourceEmpty": false,
@@ -20766,7 +23383,7 @@
        "file": "open/again.py",
        "element": "step",
        "line": 5,
-       "message": "what `step()` calls is not known: `step` is assigned `again.step.getenv.getenv` and `os.getenv`",
+       "message": "what `step()` calls is not known: `step` is assigned `os` and `step.getenv`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -20778,7 +23395,7 @@
        "file": "open/again_use.py",
        "element": "step",
        "line": 3,
-       "message": "what `step()` calls is not known: `step` is assigned `again.step.getenv.getenv` and `os.getenv`",
+       "message": "what `step()` calls is not known: `again` takes `step` from `os` and `step.getenv`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -20832,82 +23449,31 @@
      "red": true,
      "leftOut": []
     },
-    "more names than are followed": {
+    "ten modules that each give a name two ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'forks.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/forks.py",
-       "element": "x",
-       "line": 3,
-       "message": "what `x()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
-    "what is read of a name that more modules hand on than are followed": {
+    "what is read of a name that sixty-four names of ten modules hand on": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "references that reside in 'whole.py' should not read 'os.environ'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0.os.environ.get",
-       "line": 5,
-       "message": "what `n0.os.environ.get` reads is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      },
-      {
-       "rule": "references that reside in 'whole.py' should not read 'os.environ'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0",
-       "line": 6,
-       "message": "what `n0` reads is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
-    "a name that more modules hand on than are followed": {
+    "a name that sixty-four names of ten modules hand on": {
      "examined": 2,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'whole.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/whole.py",
-       "element": "n0",
-       "line": 6,
-       "message": "what `n0()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "names given each other in every way": {
@@ -20922,11 +23488,10 @@
        "file": "open/maze.py",
        "element": "n0",
        "line": 76,
-       "message": "what `n0()` calls is not known: `n8` is assigned `maze.n0`, `maze.n1` and 8 others",
+       "message": "`n0()` calls `os.getenv`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -21723,7 +24288,7 @@
      "red": true,
      "leftOut": []
     },
-    "a name assigned what is taken of itself, further than it is followed": {
+    "a name assigned what is taken of itself, six times": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -21735,7 +24300,7 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: it may be more names than are followed",
+       "message": "what `node()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -21745,7 +24310,7 @@
      "red": true,
      "leftOut": []
     },
-    "a name assigned what is taken of itself, as far as it is followed": {
+    "a name assigned what is taken of itself, four times": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -21757,7 +24322,7 @@
        "file": "open/loop.py",
        "element": "node",
        "line": 5,
-       "message": "what `node()` calls is not known: `node` is assigned `loop.node.next.next` and `tree.next` and `tree.next.next`",
+       "message": "what `node()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -21779,7 +24344,7 @@
        "file": "open/after_loop.py",
        "element": "node.run",
        "line": 5,
-       "message": "what `node.run()` calls is not known: it may be more names than are followed",
+       "message": "what `node.run()` calls is not known: `node` is assigned `node.next` and `tree`",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -21871,7 +24436,7 @@
        "file": "open/rooted_late.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: `node` is assigned `os.getenv` and `rooted_late.node.a`",
+       "message": "what `node()` calls is not known: `node` is assigned `node.a`, `node.b` and 5 others",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -21943,6 +24508,28 @@
      "red": true,
      "leftOut": []
     },
+    "a name taken of a module of the project that takes it from what is not there": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'lost_user.py' should not call 'format.run'",
+       "ruleId": null,
+       "file": "open/lost_user.py",
+       "element": "run",
+       "line": 3,
+       "message": "what `run()` calls is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a name that a module named as a builtin lacks": {
      "examined": 1,
      "sourceEmpty": false,
@@ -21987,26 +24574,13 @@
      "red": true,
      "leftOut": []
     },
-    "a name that the project takes from more than are followed": {
+    "a name that the project takes from ten modules, each two ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'some.py' should not call 'fork0.x'",
-       "ruleId": null,
-       "file": "",
-       "element": "calls that reside in 'some.py' should not call 'fork0.x'",
-       "line": 0,
-       "message": "whether the target notCall('fork0.x') names anything is not known: the project's modules take it from more others than are followed, or declare it with .expectMissing('fork0.x')",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a builtin's name that a class imports for itself": {
@@ -22023,21 +24597,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'spiral.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/spiral.py",
-       "element": "n",
-       "line": 9,
-       "message": "what `n()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "the name asked for, taken of what a loop walks": {
@@ -22045,21 +24606,8 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [
-      {
-       "rule": "calls that reside in 'spiral_end.py' should not call 'os.getenv'",
-       "ruleId": null,
-       "file": "open/spiral_end.py",
-       "element": "n",
-       "line": 12,
-       "message": "what `n()` calls is not known: it may be more names than are followed",
-       "because": null,
-       "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
-      }
-     ],
-     "red": true,
+     "findings": [],
+     "red": false,
      "leftOut": []
     },
     "a name of a module that does not load here": {
@@ -22369,7 +24917,7 @@
      "red": false,
      "leftOut": []
     },
-    "a module that a loop takes apart in more ways than are followed": {
+    "a module that a loop takes apart in six ways": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -22381,7 +24929,7 @@
        "file": "open/dig.py",
        "element": "node",
        "line": 11,
-       "message": "what `node()` calls is not known: it may be more names than are followed",
+       "message": "what `node()` calls is not known: `node` is assigned `node.a`, `node.b` and 5 others",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -22469,6 +25017,70 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for by a module that takes it of another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'old_user.py' should not call 'kept_mid.mid'",
+       "ruleId": null,
+       "file": "open/old_user.py",
+       "element": "old",
+       "line": 3,
+       "message": "`old()` calls `kept_mid.mid`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that a module is given by a call, asked for by the module's": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in '{made_alone,made_apart}.py' should not call 'made_alone.ran'",
+       "ruleId": null,
+       "file": "open/made_alone.py",
+       "element": "ran",
+       "line": 4,
+       "message": "`ran()` calls `made_alone.ran`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name asked for that is taken of one of two modules": {
+     "examined": 3,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'made_alone.py' should not call 'forked.run'",
+       "ruleId": null,
+       "file": "open/made_alone.py",
+       "element": "ran",
+       "line": 4,
+       "message": "what `ran()` calls is not known: the rule asks for `forked.run`, and `held` is imported as `made_alone` and `made_here`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -22837,6 +25449,50 @@
        "element": "getenv",
        "line": 3,
        "message": "what `getenv()` calls is not known: which module it comes from turns on which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken by way of a module of two roots": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'a/use_mid.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "roots/a/use_mid.py",
+       "element": "held.ran",
+       "line": 3,
+       "message": "what `held.ran()` calls is not known: which module it comes from turns on which root comes first",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name by way of a module of two roots": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'a/use_ran.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "roots/a/use_ran.py",
+       "element": "ran",
+       "line": 3,
+       "message": "what `ran()` calls is not known: which module it comes from turns on which root comes first",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

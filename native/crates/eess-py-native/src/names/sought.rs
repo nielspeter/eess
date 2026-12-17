@@ -1,11 +1,13 @@
 //! The names a rule asks for, each as the project's own modules give it (plan 0686, task 93): `app.old`, which `app` takes from
 //! `app.legacy`, is `app.legacy.old` too, and a read of either is found.
+use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
-use super::walk::{GoalId, Id, Lies, Node, Said, Walk};
+use super::nodes::{Id, Node};
+use super::walk::{GoalId, Lies, Said, Seeking, Walk};
 use super::ways::{To, Word};
-use super::{last_part, plain, prefixes};
+use super::{Asks, MORE, last_part, plain, prefixes};
 use crate::modules::Modules;
 use crate::resolve::{Found, ModuleOrigin, Order};
 
@@ -14,8 +16,8 @@ use crate::resolve::{Found, ModuleOrigin, Order};
 pub(super) struct Sought {
     pub node: Id,
     pub order: Order,
-    /// Which of the names it is, by its place among them.
-    pub of: usize,
+    /// Which of the names it is, by its place among them; `None` for a module that a name may be, which is asked for as it is.
+    pub of: Option<usize>,
     /// Why it may be another.
     pub why: Option<Word>,
 }
@@ -50,7 +52,7 @@ impl Goals {
             .map(|(of, name, order)| Sought {
                 node: modules.names.dotted(name),
                 order,
-                of,
+                of: Some(of),
                 why: None,
             })
             .collect();
@@ -108,7 +110,7 @@ impl Goal {
 #[derive(Default)]
 struct Waiting {
     certain: Vec<Sought>,
-    doubted: BTreeSet<(Word, usize, Id, Order)>,
+    doubted: BTreeSet<(Word, Option<usize>, Id, Order)>,
 }
 
 impl Waiting {
@@ -172,11 +174,15 @@ impl Walk<'_, '_> {
             return;
         };
         let mut named = |name: &str| {
-            let of = (sought.of, sought.why.clone());
+            let of = (sought.of.unwrap_or_default(), sought.why.clone());
             names.entry(plain(name).to_owned()).or_insert(of);
         };
-        let asked = written.get(sought.of).map_or("a name", String::as_str);
+        let asked = sought.of.and_then(|of| written.get(of));
+        let asked = asked.map_or("a name", String::as_str);
         let mut to = |node: Id, why: Option<&Word>| {
+            if sought.of.is_none() {
+                return;
+            }
             let why = why.map(|why| format!("the rule asks for `{asked}`, and {why}").into());
             waiting.add(Sought {
                 node,
@@ -185,7 +191,11 @@ impl Walk<'_, '_> {
             });
         };
         match &*node {
-            Node::Itself(names) => names.iter().for_each(|name| named(name)),
+            // What it is called in its own module alone (`run` of `app.run`) is nobody else's.
+            Node::Itself(names) => {
+                let ours = names.iter().filter(|name| self.is_the_projects(name));
+                ours.for_each(|name| named(name));
+            }
             Node::Dotted(name) => {
                 let placed = self.placed(sought.node, name);
                 placed.spelled.iter().for_each(|name| named(name));
@@ -196,23 +206,20 @@ impl Walk<'_, '_> {
                 }
             }
             Node::Part(of, part) => {
-                for (module, stand) in &self.ground(*of).modules {
+                let ground = self.ground(*of);
+                for (module, stand) in &ground.modules {
                     let name = format!("{module}.{part}");
                     if self.is_the_projects(&name) {
-                        let why = || self.why_the_module(*of, module);
-                        let why = stand.doubted.then(why).flatten();
+                        let another = ground.other || ground.modules.len() > 1;
+                        let why = (another || stand.doubted).then(|| self.why_not(*of, module));
                         to(kept.dotted(&name), why.as_ref());
                     }
                 }
             }
             Node::Read { .. } | Node::OfAModule { .. } => {
                 let leads = self.leads(sought.node, &node);
-                let several = leads
-                    .ways
-                    .iter()
-                    .filter(|(_, way)| way.is_certain())
-                    .count()
-                    > 1;
+                let certain = leads.ways.iter().filter(|(_, way)| way.is_certain());
+                let parted = leads.parted.as_ref().filter(|_| certain.count() > 1);
                 for (node, way) in &leads.ways {
                     let is_ours = match &way.to {
                         To::Dotted(name) => self.is_the_projects(name),
@@ -220,15 +227,24 @@ impl Walk<'_, '_> {
                         To::Read(_) => true,
                     };
                     if is_ours {
-                        let parted = leads
-                            .parted
-                            .as_ref()
-                            .filter(|_| several && way.is_certain());
+                        let parted = parted.filter(|_| way.is_certain());
                         to(*node, way.why.as_ref().or(parted));
                     }
                 }
             }
         }
+    }
+
+    /// Why `id` may be the module `module` and may be another.
+    fn why_not(&self, id: Id, module: &Word) -> Word {
+        let goals = RefCell::default();
+        let seeking = Seeking {
+            walk: *self,
+            asks: Asks::It,
+            goals: &goals,
+        };
+        let module = seeking.one_of(std::slice::from_ref(module));
+        seeking.why(id, module).unwrap_or_else(|| MORE.into())
     }
 
     /// Whether the dotted name `name` is one of a module of the project.

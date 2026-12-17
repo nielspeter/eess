@@ -723,7 +723,7 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "each that it may have is broad; a tuple's is not read, and of two builtins neither is the one",
+    "note": "a tuple's value is not read; of two builtins it is one whichever it has",
     "because": [
      {
       "file": "runs/app/either.py",
@@ -779,10 +779,8 @@
       "file": "runs/app/either.py",
       "line": 48,
       "says": [
-       "whether `except Any` catches broadly is not known",
-       "is imported as `builtins.BaseException` and `builtins.Exception`",
-       "and it does not matter once the handler logs the exception or raises it again",
-       "name the exceptions in the handler itself"
+       "`except Any` is silent",
+       "it raises nothing, calls nothing"
       ]
      }
     ]
@@ -3153,7 +3151,6 @@
    "either.py by_another_name_here",
    "either.py an_imported_one_added_to",
    "either.py one_that_another_module_adds_to",
-   "either.py one_builtin_or_another",
    "perhaps.py either_of_two_modules",
    "perhaps.py a_module_or_a_narrow_one",
    "perhaps.py a_tuple_or_a_narrow_one",
