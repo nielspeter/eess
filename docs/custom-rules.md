@@ -65,8 +65,11 @@ refused. Ask the view itself:
 A question that reads no member is answered, not refused: `'compilerType' in type` and
 `typeof type.getConstraint === 'function'` are true, as on ts-morph's own, though the view has neither,
 and `node.compilerNode` is an object, since ts-morph's `Node.isNode()` asks for one.
-`node instanceof ClassDeclaration` and `node.constructor.name === 'ClassDeclaration'` are false for every
-node, with no error: use `Node.isClassDeclaration(node)`.
+
+`instanceof` and `constructor` answer as on ts-morph's own objects, with the classes you import from
+`ts-morph`: `node instanceof ClassDeclaration`, `type instanceof Type`, `node.constructor === ClassDeclaration`.
+`Node.isClassDeclaration(node)` asks the same without comparing a class, and works in every layout: where a
+process has loaded two ts-morphs, a question about a class [can be refused](#a-repository-with-two-ts-morph-versions).
 
 Every number the view gives you or takes from you (a node's `getKind()`, a type's or symbol's
 `getFlags()`, a compiler option) is in the numbering of the ts-morph your project installed, so
@@ -101,6 +104,18 @@ Which ts-morph a rule compares with, eess-ts knows so:
   pools do, a test file at a time, unless `isolate` is off or a setup file imports the other ts-morph.
   Its `vmThreads` and `vmForks` pools share loaded modules between the files one worker runs.
 
+**Classes are stricter than numbers.** Two copies of ts-morph have two `ClassDeclaration`s, also where both are
+the same version, and a node is an instance of only one of them. So where eess-ts sees two copies a rule may
+hold, by the same two rules as above, it refuses `instanceof` and `constructor` on a node, a type, a symbol, a
+comment range and a project, and names both copies. It also refuses them where it sees that a ts-morph runs but not which: one
+a bundler inlined (Vitest's `deps.inline`), or one taken out of `require.cache`.
+
+Nothing tells eess-ts who asks, so a library that asks is refused too: the deep equality of Vitest, Jest and chai, and
+the message of a failed `expect(node)`, lodash's `cloneDeep()` and `isPlainObject()`, and `node instanceof Map`. These
+are not: `console.log()` of a node, a type or a symbol, `JSON.stringify()`, a `Map` or `Set` of nodes, lodash's
+`uniq()`, `groupBy()` and `isEqual()` of a node with itself. To be independent of it, ask with `Node.isClassDeclaration(node)`
+and compare what nodes say (`node.getText()`), or give each ts-morph's rules a process of their own.
+
 What is not compared, and can still pass wrongly:
 
 - an imported condition, matcher or preset whose ts-morph another rule file of the same run, or the config file,
@@ -109,7 +124,8 @@ What is not compared, and can still pass wrongly:
 - the nodes of `project()._project`, and of a project you built yourself (`new Project(…)`): they are
   that ts-morph's own nodes and answer its own numbers, so compare them with its constants. A named type
   check of eess-ts over such a project is read with the ts-morph that made it;
-- a constant no loaded ts-morph shows: one written as a number, or by a bundler, into your rule's file;
+- a constant no loaded ts-morph shows: one written as a number, or by a bundler, into your rule's file, and so a
+  class of a ts-morph bundled into it whole;
 - a mask such as `ObjectFlags.ObjectTypeKindMask`, which the two define over different bits.
 
 ### Parameterized Predicates

@@ -1,7 +1,7 @@
 # [Spike 0755](./0755-can-a-view-be-an-instance-of-ts-morphs-class.md): can a view be an instance of ts-morph's class
 
 Run 2026-12-17, time-boxed to two hours (it used about an hour and a quarter of wall clock), on
-`spike/0748-instanceof` at 3b472e6b. It answers [bug 0748](../bugs/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md): `node instanceof
+`spike/0748-instanceof` at 3b472e6b. It answers [bug 0748](../bugs/fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md): `node instanceof
 ClassDeclaration`, `type instanceof Type`, `node.constructor === ClassDeclaration` and
 `node.constructor.name === 'ClassDeclaration'` are false for every view, in silence. The question: can the view
 answer them truly, or refuse them by name, without loading ts-morph where it is not loaded, without changing
@@ -210,7 +210,10 @@ test on 27 and 28, the layouts beside those of
 and a red rule through `eess-ts check`. Risk: medium, as every custom rule's views pass through the guard; the
 member reads are measured identical.
 
-**Decision:** not taken here. The recommendation is the trap with the refusal.
+**Decision** (2026-12-17): the trap, answered from the one ts-morph the rule can hold and refused where more than one is
+seen. **Built** the same day in [bug 0748](../bugs/fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md),
+where a kind's views share one guard, so making a view costs less than before, not more. The plain form is
+[plan 0756](../plans/0756-ts-a-view-read-without-a-proxy.md).
 
 ## Not measured
 

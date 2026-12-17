@@ -70,6 +70,11 @@ they are now read by the project's. Kinds differ only between a ts-morph of Type
 and before) and one of 5.9 or newer, so one of the two is outside the peer range (`^27.0.2 || ^28.0.0`).
 Every other case here was answered wrong by 1.0.3 too.
 
+**A class is the same question** since [bug 0748](./fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md):
+`node instanceof ClassDeclaration` is false in silence in the first case (a shared condition whose ts-morph another rule
+file of the run resolves) and for a ts-morph bundled whole into the rule's file. One taken out of `require.cache` is seen
+there, by the `@ts-morph/common` it leaves, and refused.
+
 ## Root cause
 
 A number carries no mark of whose constants it is compared with. eess-ts compares with the ts-morphs it

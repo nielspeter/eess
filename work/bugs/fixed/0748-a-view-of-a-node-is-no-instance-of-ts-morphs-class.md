@@ -2,14 +2,15 @@
 
 ## Status
 
-- **State:** Draft — reproduced on 1.0.3; no red test.
+- **State:** Fixed — 2026-12-17, on `fix/0748-instanceof`: a view is an instance of the class of the ts-morph
+  the rule imports, and the question is refused by name where eess-ts cannot tell which ts-morph that is.
 - **Severity:** High — `node instanceof ClassDeclaration` and `node.constructor.name === 'ClassDeclaration'` in a
   custom rule are false for every class, so a rule that selects by one passes over what it forbids, with no
   error. `instanceof` is the ordinary way to narrow a type in TypeScript. ts-morph's own documentation tells
   nodes apart with `Node.isClassDeclaration(node)`, which is answered right.
-- **Origin:** self-found · [bug 0743](./fixed/0743-a-types-compilertype-answers-undefined-for-its-flags.md)'s list of
+- **Origin:** self-found · [bug 0743](./0743-a-types-compilertype-answers-undefined-for-its-flags.md)'s list of
   the uses of a view that read no member of it; `constructor`, its enforcement review
-- **Reported:** 2026-12-16
+- **Reported:** 2026-12-16 · **Fixed:** 2026-12-17
 
 ## Symptom
 
@@ -28,22 +29,77 @@ each of the above is false, beside `Node.isClassDeclaration(c)`: true.
 ## Root cause
 
 The view is eess-ts's own class, and eess-ts loads no ts-morph
-([bug 0725](./fixed/0725-eess-ts-loads-and-installs-ts-morph-its-checker-does-not-need.md)), so nothing puts
+([bug 0725](./0725-eess-ts-loads-and-installs-ts-morph-its-checker-does-not-need.md)), so nothing puts
 ts-morph's prototype or constructor behind it. `instanceof` reads only the object's prototype; a proxy can
 answer or throw there, but printing, comparing and cloning an object read it too, and it is not told who asks.
 
 ## Fix
 
-Not built. [Spike 0755](../spikes/0755-can-a-view-be-an-instance-of-ts-morphs-class.md) measured the design and
-recommends it: the guard answers the prototype, and `constructor` the class, of the ts-morph this process has loaded,
-and refuses by name where it sees more than one. The spike also found the same defect in an error: `error instanceof
-InvalidOperationError` is false for what `asKindOrThrow()` throws. Until then the guide says to use
-`Node.isClassDeclaration(node)`.
+The design is [spike 0755](../../spikes/0755-can-a-view-be-an-instance-of-ts-morphs-class.md)'s.
+
+- **The guard** (`packages/ts/src/native-guard.ts`), one for each kind of view, answers `getPrototypeOf` and
+  `constructor` with ts-morph's own class. Members are still the view's: none of ts-morph's methods answers in its
+  place, and what [bug 0743](./0743-a-types-compilertype-answers-undefined-for-its-flags.md) refuses is refused.
+- **The class's name** for each kind is in the shape file, generated from ts-morph; a comment node's goes by what
+  holds it.
+- **Whose class** (`classesLoaded()`, `packages/ts/src/native-readers.ts`): the ts-morph this process has loaded, by the
+  rules [bug 0736](./0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)
+  set for numbers. It loads none, and changes none of ts-morph's classes.
+- **A comment range** stands behind no proxy, so that it can be cloned. It has a link in its prototype chain instead.
+- **Beside it:** the two stand-ins of a file that bound their `constructor` (`packages/ts/src/native-collect.ts`); a view
+  is told by a mark, not by `instanceof NodeView`; and what `asKindOrThrow()` and its siblings throw is an error of ts-morph's class.
+
+**With no ts-morph loaded** nothing is lost: no rule then holds a class to compare with. `constructor` is the view's own
+class, one for each of ts-morph's and by its name, so `node.constructor.name` and
+`a.constructor === b.constructor` are right. A printer names it so too.
+
+### Where it is refused
+
+Where the process has loaded more than one copy of ts-morph a rule may hold. Two installs of one version are the same
+question: their numbers are one, their classes two. A ts-morph that runs unseen counts as well: one a bundler inlined, or taken out of
+`require.cache`, known by the `@ts-morph/common` it left. Under the command line the rule file's copy answers, also beside other rule
+files with another version. It is refused only where an import brought a copy that no rule file of the run resolves: that import may be the
+condition that asks, and answering it by the rule file's copy was measured to be a silent `false`.
+
+**Printers cannot be let through.** `instanceof` hands the guard neither the class nor the asker. Vitest's
+`toBeInstanceOf()` asks from the same file as its `toEqual()`, so to let that file through would pass
+`expect(node).not.toBeInstanceOf(ClassDeclaration)` in silence. With two copies loaded, of 38 everyday uses
+of a view 14 are judged for all five kinds of object, and 24 refused for at least one:
+
+| judged                                                                                                                                                                                                                                          | refused                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `console.log()` and `util.inspect()` of a node, a type, a symbol and a project; template strings, `JSON.stringify()`, `Map`, `Set`, `await`; lodash's `uniq`, `groupBy`, `sortBy`, `flattenDeep`, `filter`, `isEqual` of one with itself; Ramda | Vitest's, Jest's and chai's deep equality and printers, so the message of a failed `expect(node)`; `util.isDeepStrictEqual()` of two; lodash's `isPlainObject`, `cloneDeep`, `isEmpty`; `instanceof Map`; `console.log()` of a comment range |
+
+**How often:** in none of 28 runs over four real installs of a monorepo with 27 and 28 (npm, npm without a root
+ts-morph, npm with a tool that has its own, pnpm; Vitest's four pools, `--no-isolate`, each package by itself, and one run of the command line
+over both rule files) was a rule refused: each process held one copy. It takes a script or a test that imports both.
+
+### What is not answered
+
+- A ts-morph bundled whole into the rule's file, and a shared condition whose ts-morph another rule file of the run resolves:
+  false in silence, [bug 0742](../0742-a-constant-of-a-ts-morph-eess-ts-does-not-see-is-compared-in-silence.md).
+- `error instanceof InvalidOperationError` with two copies loaded: false. To refuse in place of the error would fail a
+  rule that only catches it.
+- `Object.getPrototypeOf(range) === CommentRange.prototype`: false, for the link. `range instanceof CommentRange` is true.
+- A copy of a node (lodash's `clone()`) has ts-morph's prototype, so its methods throw, as those of a copied ts-morph node do.
+- After `Object.freeze(node)` JavaScript lets the guard name no class, and `instanceof` is refused.
 
 ## Verification
 
-- [ ] Red test written first: a rule that selects by `instanceof`, and one by `constructor`, through
-      `eess-ts check`.
-- [ ] `npm run validate` green.
+- [x] Red test written first: a rule that selects by `instanceof`, and one by `constructor`, through
+      `eess-ts check`. `packages/ts/tests/cli/class-of-a-view.test.ts`, committed red over 3b472e6b: 16 of 17, with
+      ts-morph 27 and 28, through the built command line and a script that calls `.check()`.
+- [x] Against ts-morph's own objects: `it('is ts-morph\'s own answer for every kind of node and every class it exports')`,
+      over more than 310 kinds and 500 classes of 27 and of 28. Once by hand over eess-ts's own source, 874,683 nodes: none
+      wrong (the spike).
+- [x] What is refused stays refused: 47,529 members of 296 kinds read alike before and after, and
+      `packages/ts/tests/core/view-members.test.ts` holds that no method of a view is ts-morph's.
+- [x] Each branch broken once and its test seen red: 34 rows. Four were green first: one is pinned, three were branches
+      nothing needed, and are deleted.
+- [x] Time, alternating, seven runs, the median: eleven members of each of 214,087 nodes 851 ms before and 846 ms after;
+      making their views 82 ms and 66 ms, as a kind's views now share one guard; `check:arch` whole, 1,895 ms and 1,886 ms.
+- [x] No ts-morph is loaded where it was not: `packages/ts/tests/cli/ts-morph-unloaded.test.ts`, and a rule that asks for a
+      class with none loaded leaves none.
+- [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
 
 Deferred: none
