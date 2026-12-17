@@ -107,11 +107,17 @@
         "options": [
           {
             "name": "ignoreStarArgs",
-            "takes": "flag"
+            "takes": "flag",
+            "subjects": [
+              "functions"
+            ]
           },
           {
             "name": "ignoreInitReturn",
-            "takes": "flag"
+            "takes": "flag",
+            "subjects": [
+              "functions"
+            ]
           },
           {
             "name": "refuseAny",
@@ -264,119 +270,5 @@
       "name": "thirdParty",
       "args": "none"
     }
-  ],
-  "progress": {
-    "subjects": [
-      {
-        "name": "functions",
-        "task": null
-      },
-      {
-        "name": "modules",
-        "task": null
-      },
-      {
-        "name": "calls",
-        "task": null
-      },
-      {
-        "name": "references",
-        "task": null
-      },
-      {
-        "name": "exceptHandlers",
-        "task": 40
-      },
-      {
-        "name": "variables",
-        "task": null
-      },
-      {
-        "name": "comments",
-        "task": 41
-      }
-    ],
-    "steps": [
-      {
-        "name": "resideIn",
-        "pending": [
-          {
-            "subject": "exceptHandlers",
-            "task": 40
-          },
-          {
-            "subject": "comments",
-            "task": 41
-          }
-        ]
-      },
-      {
-        "name": "doNotResideIn",
-        "pending": [
-          {
-            "subject": "exceptHandlers",
-            "task": 40
-          },
-          {
-            "subject": "comments",
-            "task": 41
-          }
-        ]
-      },
-      {
-        "name": "catchBroadly",
-        "pending": [
-          {
-            "subject": "exceptHandlers",
-            "task": 40
-          }
-        ]
-      },
-      {
-        "name": "areTypeIgnores",
-        "pending": [
-          {
-            "subject": "comments",
-            "task": 41
-          }
-        ]
-      },
-      {
-        "name": "haveTypeHints",
-        "pending": [
-          {
-            "subject": "variables",
-            "task": 41
-          }
-        ]
-      },
-      {
-        "name": "notHaveTypeHints",
-        "pending": [
-          {
-            "subject": "variables",
-            "task": 41
-          }
-        ]
-      },
-      {
-        "name": "notBeSilent",
-        "pending": [
-          {
-            "subject": "exceptHandlers",
-            "task": 40
-          }
-        ]
-      },
-      {
-        "name": "haveAReason",
-        "pending": [
-          {
-            "subject": "comments",
-            "task": 41
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

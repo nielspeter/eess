@@ -1,0 +1,2 @@
+class Exception(ValueError):
+    pass

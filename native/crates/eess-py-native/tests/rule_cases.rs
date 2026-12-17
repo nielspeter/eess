@@ -571,6 +571,129 @@ fn the_verdicts_written_by_hand_hold() {
     );
 }
 
+/// A copy of a folder, its links as they are.
+fn copy_folder(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let entry = entry.unwrap();
+        let (at, kind) = (to.join(entry.file_name()), entry.file_type().unwrap());
+        if kind.is_dir() {
+            copy_folder(&entry.path(), &at);
+        } else {
+            std::fs::copy(entry.path(), at).unwrap();
+        }
+    }
+}
+
+/// `case` with what `remedy` changes of the rule: its roots, its environment, its `project()`, and some of its steps, each
+/// in the place of the step of its name or after the last.
+fn amended(case: &Value, remedy: &Value) -> Value {
+    let mut case = case.clone();
+    for key in ["roots", "environment"] {
+        if !remedy[key].is_null() {
+            case[key] = remedy[key].clone();
+        }
+    }
+    let chain = case["plan"]["chain"].as_array_mut().unwrap();
+    if !remedy["project"].is_null() {
+        chain[0]["args"][0]["chain"][0]["args"] = json!([remedy["project"]]);
+    }
+    let without = remedy["without"].as_str();
+    chain.retain(|step| step["name"].as_str() != without);
+    for step in remedy["steps"].as_array().into_iter().flatten() {
+        match chain.iter().position(|each| each["name"] == step["name"]) {
+            Some(at) => chain[at] = step.clone(),
+            None if step["name"] == "doNotResideIn" => chain.insert(2, step.clone()),
+            None => chain.push(step.clone()),
+        }
+    }
+    case
+}
+
+/// What a finding says to do is tried, and not only written (ADR-009 rule 2): each remedy of `remedies` in a set's `rules.json`
+/// is made in a copy of the fixture as the finding says it, and the finding is gone, with no other in its place. That the
+/// code still runs, and that mypy accepts it where the rule is about types, the recorder asks of Python (`rules.py`).
+#[test]
+fn what_a_finding_says_to_do_settles_it() {
+    let (mut tried, mut failures) = (0, Vec::new());
+    for set in RULES.recorded_sets() {
+        let dir = RULES.set(&set);
+        let (doc, rules) = (
+            json_file(&dir.join("cases.json")),
+            json_file(&dir.join("rules.json")),
+        );
+        let environment = &doc["answers"]["3.12"]["environment"];
+        for (number, remedy) in rules["remedies"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            tried += 1;
+            let at = format!("{set} · {} · {}", remedy["rule"], remedy["try"]);
+            let cases = rules["rules"].as_array().unwrap();
+            let case = cases.iter().find(|case| case["name"] == remedy["rule"]);
+            let case = case.unwrap_or_else(|| panic!("{at}: no such rule"));
+            let folder = std::env::temp_dir().join(format!(
+                "eess-py-remedy-{set}-{number}-{}",
+                std::process::id()
+            ));
+            let _ = std::fs::remove_dir_all(&folder);
+            copy_folder(&dir.join("fixture"), &folder);
+            let folder = folder.canonicalize().unwrap();
+            let findings = |case: &Value| {
+                let said = judged(case, environment, &folder).0;
+                assert_eq!(said["judged"], true, "{at}: {said}");
+                said["findings"].as_array().unwrap().clone()
+            };
+            let before = findings(case);
+            let it = before.iter().find(|finding| {
+                let said = format!("{} {}", finding["message"], finding["suggestion"]);
+                finding["file"] == remedy["file"]
+                    && finding["line"] == remedy["line"]
+                    && said.contains(remedy["says"].as_str().unwrap())
+            });
+            if it.is_none() {
+                failures.push(format!("{at}: no finding there says so: {before:?}"));
+                continue;
+            }
+            for (path, text) in remedy["write"].as_object().into_iter().flatten() {
+                let path = folder.join(path);
+                std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                std::fs::write(path, text.as_str().unwrap()).unwrap();
+            }
+            for path in remedy["remove"].as_array().into_iter().flatten() {
+                std::fs::remove_file(folder.join(path.as_str().unwrap())).unwrap();
+            }
+            for edit in remedy["edits"].as_array().unwrap() {
+                let [file, old, new] = [0, 1, 2].map(|part| edit[part].as_str().unwrap());
+                let text = std::fs::read_to_string(folder.join(file)).unwrap();
+                assert_eq!(text.matches(old).count(), 1, "{at}: {file}: {old}");
+                std::fs::write(folder.join(file), text.replace(old, new)).unwrap();
+            }
+            let after = findings(&amended(case, remedy));
+            let _ = std::fs::remove_dir_all(&folder);
+            // Where nothing is left to examine, the kernel says so in its place.
+            let own = after
+                .iter()
+                .filter(|finding| kernel_kind(finding).is_none());
+            let causes = |all: &[Value]| all.iter().filter(|f| f["bypassFilters"] == true).count();
+            let clears = usize::try_from(remedy["clears"].as_u64().unwrap()).unwrap();
+            let is_settled = match remedy["left"].as_str() {
+                // What was not known is, and is found.
+                Some(_) => causes(&before) == 1 && causes(&after) == 0,
+                None => own.count() + clears == before.len(),
+            };
+            if !is_settled {
+                failures.push(format!("{at}: not settled: {after:?}"));
+            }
+        }
+    }
+    eprintln!("py-rules: {tried} remedies tried");
+    assert!(tried > 30, "only {tried} remedies were tried");
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
 /// A verdict's reasons hold only where each is a finding's and no finding is left over: a finding at another
 /// line, of another file or with other words is none of them.
 #[test]

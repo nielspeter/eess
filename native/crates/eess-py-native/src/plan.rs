@@ -3,8 +3,8 @@
 //! this crate judges ([`crate::judge`]), and the seam's description of it. The steps every builder shares are the
 //! kernel's to read (`eess_kernel::recorded_rule::read_rule_steps`); eess-py's own are in [`STEPS`],
 //! the one table of which subject reads which step. A subject, step, option or value this crate
-//! does not read, a step on a subject that does not read it, and one not judged yet are each refused
-//! by name (ADR-025 clause 5), saying what to write or which task judges it.
+//! does not read, and a step or an option on a subject that does not read it are each refused
+//! by name (ADR-025 clause 5), saying what to write.
 use serde::Serialize;
 use serde_json::Value;
 
@@ -16,15 +16,15 @@ use crate::project::{self, ProjectCall};
 use crate::resolve::is_dotted;
 use crate::targets::{self, Target, factories};
 
-/// The subjects, as a plan names them, with the task of plan 0686 that judges each (`None`: judged).
-pub const SUBJECTS: &[(&str, Option<u32>)] = &[
-    ("functions", None),
-    ("modules", None),
-    ("calls", None),
-    ("references", None),
-    ("exceptHandlers", Some(40)),
-    ("variables", None),
-    ("comments", Some(41)),
+/// The subjects, as a plan names them.
+pub const SUBJECTS: &[&str] = &[
+    "functions",
+    "modules",
+    "calls",
+    "references",
+    "exceptHandlers",
+    "variables",
+    "comments",
 ];
 
 /// Whether a step selects (before `.should()`) or asserts (after it), or declares something of the
@@ -73,6 +73,20 @@ pub enum NameKind {
 pub struct OptionDef {
     pub name: &'static str,
     pub takes: OptionKind,
+    /// The subjects it reads on, where the step reads on others too.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subjects: Option<&'static [&'static str]>,
+}
+
+impl OptionDef {
+    /// An option that reads on every subject its step does.
+    const fn of(name: &'static str, takes: OptionKind) -> OptionDef {
+        OptionDef {
+            name,
+            takes,
+            subjects: None,
+        }
+    }
 }
 
 /// What an option takes.
@@ -94,20 +108,11 @@ pub enum OptionKind {
 /// `project()`'s options, the one made value a subject takes: read by [`project::project_call`].
 pub const PROJECT_OPTIONS: &[OptionDef] = &[
     // The folder the rules read, from the working directory; the working directory itself when absent.
-    OptionDef {
-        name: "root",
-        takes: OptionKind::Folder,
-    },
+    OptionDef::of("root", OptionKind::Folder),
     // The folders scripts are run from, from the root, each a source root (ADR-026 clause 2).
-    OptionDef {
-        name: "scriptDirs",
-        takes: OptionKind::Folders,
-    },
+    OptionDef::of("scriptDirs", OptionKind::Folders),
     // The files left out.
-    OptionDef {
-        name: "ignore",
-        takes: OptionKind::Globs,
-    },
+    OptionDef::of("ignore", OptionKind::Globs),
 ];
 
 /// The made values an import condition takes.
@@ -121,45 +126,28 @@ const HINT_OPTIONS: &[OptionDef] = &[
     OptionDef {
         name: "ignoreStarArgs",
         takes: OptionKind::Flag,
+        subjects: Some(&["functions"]),
     },
     // `__init__`'s return is not asked for one: it can only be `None`.
     OptionDef {
         name: "ignoreInitReturn",
         takes: OptionKind::Flag,
+        subjects: Some(&["functions"]),
     },
     // An annotation that is exactly `Any` is no hint.
-    OptionDef {
-        name: "refuseAny",
-        takes: OptionKind::Flag,
-    },
+    OptionDef::of("refuseAny", OptionKind::Flag),
 ];
 
 /// One of eess-py's own steps: its name as the plan writes it (TypeScript's spelling, ADR-027
-/// clause 2), its kind, the subjects that read it, what it takes, and the subjects it is not judged
-/// on yet, each with the task of plan 0686 that judges it there. The first four are eess-py's API,
-/// which task 81's description must equal; the last is the build's progress, which it does not
-/// (`steps.json` writes it apart).
+/// clause 2), its kind, the subjects that read it and what it takes: eess-py's API, which task 81's
+/// description must equal.
 #[derive(Clone, Copy, Debug)]
 pub struct StepDef {
     pub name: &'static str,
     pub kind: Kind,
     pub subjects: &'static [&'static str],
     pub args: Args,
-    pub pending: &'static [(&'static str, u32)],
 }
-
-const ALL: &[&str] = &[
-    "functions",
-    "modules",
-    "calls",
-    "references",
-    "exceptHandlers",
-    "variables",
-    "comments",
-];
-
-/// The subjects not judged yet, on which a path filter waits for the subject's own task.
-const PATH_FILTERS_PENDING: &[(&str, u32)] = &[("exceptHandlers", 40), ("comments", 41)];
 
 /// eess-py's steps (spike 0695, point 5): the one table of which subject reads which step. A test
 /// writes it out as data (`steps.json`), which task 81's description must equal.
@@ -167,138 +155,119 @@ pub const STEPS: &[StepDef] = &[
     StepDef {
         name: "resideIn",
         kind: Kind::Filter,
-        subjects: ALL,
+        subjects: SUBJECTS,
         args: Args::Glob,
-        pending: PATH_FILTERS_PENDING,
     },
     StepDef {
         name: "doNotResideIn",
         kind: Kind::Filter,
-        subjects: ALL,
+        subjects: SUBJECTS,
         args: Args::Glob,
-        pending: PATH_FILTERS_PENDING,
     },
     StepDef {
         name: "arePublic",
         kind: Kind::Filter,
         subjects: &["functions", "variables"],
         args: Args::None,
-        pending: &[],
     },
     StepDef {
         name: "areMethods",
         kind: Kind::Filter,
         subjects: &["functions"],
         args: Args::None,
-        pending: &[],
     },
     StepDef {
         name: "areAsync",
         kind: Kind::Filter,
         subjects: &["functions"],
         args: Args::None,
-        pending: &[],
     },
     StepDef {
         name: "haveDecorator",
         kind: Kind::Filter,
         subjects: &["functions"],
         args: Args::Names(NameKind::Definition),
-        pending: &[],
     },
     StepDef {
         name: "areClassFields",
         kind: Kind::Filter,
         subjects: &["variables"],
         args: Args::None,
-        pending: &[],
     },
     StepDef {
         name: "catchBroadly",
         kind: Kind::Filter,
         subjects: &["exceptHandlers"],
         args: Args::None,
-        pending: &[("exceptHandlers", 40)],
     },
     StepDef {
         name: "areTypeIgnores",
         kind: Kind::Filter,
         subjects: &["comments"],
         args: Args::None,
-        pending: &[("comments", 41)],
     },
     StepDef {
         name: "haveTypeHints",
         kind: Kind::Condition,
         subjects: &["functions", "variables"],
         args: Args::Options(HINT_OPTIONS),
-        pending: &[("variables", 41)],
     },
     StepDef {
         name: "notHaveTypeHints",
         kind: Kind::Condition,
         subjects: &["functions", "variables"],
         args: Args::None,
-        pending: &[("variables", 41)],
     },
     StepDef {
         name: "notImport",
         kind: Kind::Condition,
         subjects: &["modules"],
         args: Args::MadeValues(IMPORTED),
-        pending: &[],
     },
     StepDef {
         name: "onlyImport",
         kind: Kind::Condition,
         subjects: &["modules"],
         args: Args::MadeValues(IMPORTED),
-        pending: &[],
     },
     StepDef {
         name: "beFreeOfCycles",
         kind: Kind::Condition,
         subjects: &["modules"],
-        args: Args::Options(&[OptionDef {
-            name: "ignoring",
-            takes: OptionKind::OneOf(&["deferred-imports"]),
-        }]),
-        pending: &[],
+        args: Args::Options(&[OptionDef::of(
+            "ignoring",
+            OptionKind::OneOf(&["deferred-imports"]),
+        )]),
     },
     StepDef {
         name: "notCall",
         kind: Kind::Condition,
         subjects: &["calls"],
         args: Args::Names(NameKind::Definition),
-        pending: &[],
     },
     StepDef {
         name: "notRead",
         kind: Kind::Condition,
         subjects: &["references"],
         args: Args::Names(NameKind::Definition),
-        pending: &[],
     },
     StepDef {
         name: "notBeSilent",
         kind: Kind::Condition,
         subjects: &["exceptHandlers"],
         args: Args::None,
-        pending: &[("exceptHandlers", 40)],
     },
     StepDef {
         name: "haveAReason",
         kind: Kind::Condition,
         subjects: &["comments"],
         args: Args::None,
-        pending: &[("comments", 41)],
     },
     StepDef {
         name: "expectMissing",
         kind: Kind::Declaration,
         subjects: &["functions", "modules", "calls", "references"],
         args: Args::Names(NameKind::Missing),
-        pending: &[],
     },
 ];
 
@@ -494,6 +463,29 @@ fn read_options(
     Ok(read)
 }
 
+/// An option that says nothing of `subject` is refused by name: a rule given one would read as if it asked for less.
+fn options_read_on(subject: &str, def: &StepDef, args: &PyArgs) -> Result<(), String> {
+    let (Args::Options(defs), PyArgs::Options(given)) = (def.args, args) else {
+        return Ok(());
+    };
+    let is_given = |option: &&OptionDef| given.iter().any(|(name, _)| *name == option.name);
+    for option in defs.iter().filter(is_given) {
+        if let Some(subjects) = option
+            .subjects
+            .filter(|subjects| !subjects.contains(&subject))
+        {
+            let readers: Vec<String> = subjects.iter().map(|s| format!("{s}()")).collect();
+            return Err(format!(
+                "{}()'s option `{}` reads on {}, not on {subject}()",
+                def.name,
+                option.name,
+                readers.join(", ")
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// One of eess-py's steps on `subject`, read or refused by name.
 fn read_step(subject: &'static str, name: &str, args: &[Value]) -> Result<PyStep, String> {
     if name == "satisfy" {
@@ -513,14 +505,8 @@ fn read_step(subject: &'static str, name: &str, args: &[Value]) -> Result<PyStep
             .join(", ");
         return Err(format!("{name}() reads on {readers}, not on {subject}()"));
     }
-    // What the step takes is read before whether it is judged, so a step written wrong is refused
-    // for what it was given whether or not it is judged yet.
     let args = read_args(name, def.args, args)?;
-    if let Some((_, task)) = def.pending.iter().find(|(pending, _)| *pending == subject) {
-        return Err(format!(
-            "{name}() on {subject}() is not judged yet: plan 0686's task {task} judges it"
-        ));
-    }
+    options_read_on(subject, def, &args)?;
     Ok(PyStep {
         name: def.name,
         kind: def.kind,
@@ -544,6 +530,16 @@ fn excluding_texts(steps: &[Value]) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Which comments a rule means is said by a filter: eess-py reads one kind today, and a rule that named none would mean others
+/// with each kind that it learns to read.
+fn which_comments(subject: &str, steps: &RuleSteps<PyStep>) -> Result<(), String> {
+    let says = |step: &RuleStep<PyStep>| matches!(step, RuleStep::Dialect(step) if step.name == "areTypeIgnores");
+    if subject != "comments" || steps.steps.iter().any(says) {
+        return Ok(());
+    }
+    Err("comments() does not say which comments: write .areTypeIgnores(), the one kind that eess-py reads".to_owned())
 }
 
 /// A condition is written after `.should()`, which is what makes it assert: one written before it, or
@@ -571,10 +567,10 @@ fn conditions_assert(steps: &RuleSteps<PyStep>) -> Result<(), String> {
 pub fn read(chain: &[Value]) -> Result<PyRule, String> {
     let (head, steps) = chain.split_first().ok_or("an empty chain")?;
     let name = head["name"].as_str().unwrap_or_default();
-    let Some(&(subject, task)) = SUBJECTS.iter().find(|(s, _)| *s == name) else {
+    let Some(&subject) = SUBJECTS.iter().find(|subject| **subject == name) else {
         let subjects = SUBJECTS
             .iter()
-            .map(|(s, _)| format!("{s}()"))
+            .map(|subject| format!("{subject}()"))
             .collect::<Vec<_>>()
             .join(", ");
         return Err(format!(
@@ -589,13 +585,9 @@ pub fn read(chain: &[Value]) -> Result<PyRule, String> {
             ));
         }
     };
-    if let Some(task) = task {
-        return Err(format!(
-            "{subject}() is not judged yet: plan 0686's task {task} judges it"
-        ));
-    }
     excluding_texts(steps)?;
     let steps = read_rule_steps(steps, &mut |name, args| read_step(subject, name, args))?;
+    which_comments(subject, &steps)?;
     conditions_assert(&steps)?;
     let rule = PyRule {
         subject,
@@ -773,7 +765,6 @@ pub(crate) mod tests {
     fn what_eess_py_does_not_read_is_refused_by_name() {
         let refused = |c: Vec<Value>| read(&c).unwrap_err();
         assert!(refused(chain("classes", json!([]))).contains("no subject of eess-py's"));
-        assert!(refused(chain("comments", json!([]))).contains("task 41"));
         assert!(
             refused(chain(
                 "functions",
@@ -802,9 +793,12 @@ pub(crate) mod tests {
         assert!(
             refused(chain(
                 "variables",
-                json!([step("should", json!([])), step("haveTypeHints", json!([]))])
+                json!([
+                    step("should", json!([])),
+                    step("haveTypeHints", json!([{ "ignoreStarArgs": true }]))
+                ])
             ))
-            .contains("task 41")
+            .contains("option `ignoreStarArgs` reads on functions(), not on variables()")
         );
         // A name declared missing is one a condition names.
         let expecting = |name: &str| {
@@ -870,26 +864,18 @@ pub(crate) mod tests {
     }
 
     /// The table of which subject reads which step, and what each takes, is written out as data
-    /// (spike 0695, point 5): `subjects`, `steps`, `project` and `values` are eess-py's API, which task 81's
-    /// description must equal; `progress` is the build's, which it does not. A change to the table is a change to
+    /// (spike 0695, point 5): eess-py's API, which task 81's description must equal. A change to the table is a change to
     /// this file.
     #[test]
     fn the_step_table_is_the_committed_one() {
         let table = json!({
-            "subjects": SUBJECTS.iter().map(|(s, _)| s).collect::<Vec<_>>(),
+            "subjects": SUBJECTS,
             "steps": STEPS.iter().map(|d| json!({
                 "name": d.name, "kind": d.kind, "subjects": d.subjects, "args": d.args,
             })).collect::<Vec<_>>(),
             // The one a subject takes, then those a condition does.
             "project": { "name": "project", "args": Args::Options(PROJECT_OPTIONS) },
             "values": VALUES,
-            "progress": {
-                "subjects": SUBJECTS.iter().map(|(s, task)| json!({ "name": s, "task": task })).collect::<Vec<_>>(),
-                "steps": STEPS.iter().filter(|d| !d.pending.is_empty()).map(|d| json!({
-                    "name": d.name,
-                    "pending": d.pending.iter().map(|(s, task)| json!({ "subject": s, "task": task })).collect::<Vec<_>>(),
-                })).collect::<Vec<_>>(),
-            },
         });
         let written = format!("{}\n", serde_json::to_string_pretty(&table).unwrap());
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("steps.json");
@@ -902,15 +888,6 @@ pub(crate) mod tests {
             committed, written,
             "steps.json is not the table: run with EESS_PY_WRITE_STEPS=1 after changing it on purpose"
         );
-        for def in STEPS {
-            for (subject, _) in def.pending {
-                assert!(
-                    def.subjects.contains(subject),
-                    "{} pends on {subject}(), which it does not read on",
-                    def.name
-                );
-            }
-        }
         // A step admits only made values there are, and each is admitted by some step.
         let admitted: std::collections::BTreeSet<&str> = STEPS
             .iter()
@@ -922,8 +899,6 @@ pub(crate) mod tests {
             .copied()
             .collect();
         assert_eq!(admitted, VALUES.iter().map(|def| def.name).collect());
-        // `ALL`, which a step every subject reads names, is the subjects' list.
-        assert_eq!(ALL, SUBJECTS.iter().map(|(s, _)| *s).collect::<Vec<_>>());
     }
 
     /// A step's arguments are read by what the table says it takes, and refused by name otherwise.
@@ -1015,14 +990,14 @@ pub(crate) mod tests {
                 refused(options, json!({ "refuseAny": not_a_flag })).contains("not true or false")
             );
         }
-        let one_of = Args::Options(&[OptionDef {
-            name: "ignoring",
-            takes: OptionKind::OneOf(&["a", "b"]),
-        }]);
+        const ONE_OF: &[OptionDef] = &[OptionDef::of("ignoring", OptionKind::OneOf(&["a", "b"]))];
+        let one_of = Args::Options(ONE_OF);
         assert_eq!(
             read_args("step", one_of, &[json!({ "ignoring": "b" })]),
             Ok(PyArgs::Options(vec![("ignoring", json!("b"))]))
         );
+        // An option reads on every subject its step does, unless the table says on which.
+        assert_eq!(OptionDef::of("ignoring", OptionKind::Flag).subjects, None);
         for not_one in [json!("c"), json!(true)] {
             assert!(
                 refused(one_of, json!({ "ignoring": not_one })).contains("not one of 'a', 'b'")

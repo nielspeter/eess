@@ -47,6 +47,8 @@ pub(super) enum Assigned {
     Name(TextSize),
     /// What no name says: what a call gives, an item, one of a `for`'s or a `with`'s.
     Other,
+    /// What is none of one name's, and holds what others may name: a parameter's value, a tuple.
+    Value,
 }
 
 /// A scope and what it holds, the scopes in it in source order.
@@ -164,9 +166,11 @@ struct Node {
 }
 
 /// What a name is given by the assignment of `value`; `None` for what is no other name's: a literal, a display, a lambda.
+/// A tuple's are its own, and it holds them ([`Assigned::Value`]).
 fn given(value: &Expr) -> Option<Assigned> {
     match value {
         Expr::Named(named) => given(&named.value),
+        Expr::Tuple(tuple) if !tuple.elts.is_empty() => Some(Assigned::Value),
         _ if is_loaded_name(value) => Some(Assigned::Name(value.start())),
         Expr::StringLiteral(_)
         | Expr::BytesLiteral(_)
@@ -1161,6 +1165,13 @@ impl<'a> Visitor<'a> for Walk {
                     item.optional_vars
                         .iter()
                         .for_each(|target| self.assign(target, None));
+                }
+                visitor::walk_stmt(self, stmt);
+            }
+            // What it adds to a name is the name's too.
+            Stmt::AugAssign(assign) => {
+                if let Expr::Name(name) = &*assign.target {
+                    self.give(name.id.as_str(), Assigned::Value);
                 }
                 visitor::walk_stmt(self, stmt);
             }

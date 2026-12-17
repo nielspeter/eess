@@ -88,6 +88,17 @@ def names(glob: str) -> dict:
             "no name of seven parts": forbids("references", "notRead", LONG)}
 
 
+def elements(glob: str) -> dict:
+    """What the handlers, the variables and the comments under `glob` are asked (tasks 40 and 41)."""
+    def over(subject, *filters, should):
+        return chain(subject, ("that",), ("resideIn", glob), *filters, ("should",), should)
+    return {"no silent broad handler": over("exceptHandlers", ("catchBroadly",), should=("notBeSilent",)),
+            "no silent handler": over("exceptHandlers", should=("notBeSilent",)),
+            "public fields hinted": over("variables", ("areClassFields",), ("arePublic",), should=("haveTypeHints",)),
+            "every variable hinted, Any refused": over("variables", should=("haveTypeHints", {"refuseAny": True})),
+            "a type ignore says why": over("comments", ("areTypeIgnores",), should=("haveAReason",))}
+
+
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
 # project's package is its own source, its tests and docs left out.
 RULES = {
@@ -107,7 +118,7 @@ RULES = {
         "only the package and what it installs": imports(
             "pydantic/**", "onlyImport", made("stdlib"), made("files", "pydantic/**"),
             made("modulesNamed", "pydantic_core", "typing_extensions", "annotated_types", "typing_inspection")),
-        **cycles("pydantic/**"), **names("pydantic/**"),
+        **cycles("pydantic/**"), **names("pydantic/**"), **elements("pydantic/**"),
         "no hints in the tests": chain("functions", ("that",), ("resideIn", "tests/**"), ("should",), ("notHaveTypeHints",)),
     },
     # Task 35's filters, on projects that use what they ask for.
@@ -120,19 +131,19 @@ RULES = {
             "django/**", "notImport", made("modulesNamed", "psycopg", "psycopg2", "MySQLdb", "oracledb", "sqlite3"),
             but=("django/db/backends/**", "django/contrib/gis/db/backends/**")),
         "the package imports no test": imports("django/**", "notImport", made("files", "tests/**")),
-        **cycles("django/**"), **names("django/**"),
+        **cycles("django/**"), **names("django/**"), **elements("django/**"),
         "no user read by name": chain("references", ("that",), ("resideIn", "django/**"), ("should",), ("notRead", "django.contrib.auth.models.User.objects")),
         "no raw query": chain("calls", ("that",), ("resideIn", "django/**"), ("should",), ("notCall", "django.db.models.query.QuerySet.raw")),
     },
-    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**"), **names("src/**")},
+    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**"), **names("src/**"), **elements("src/**")},
     "fastapi": {
         "the package imports no example": imports("fastapi/**", "notImport", made("files", "docs_src/**", "tests/**")),
         "nothing third-party but its own": imports("fastapi/openapi/**", "notImport", made("thirdParty")),
-        **cycles("fastapi/**"), **names("fastapi/**"),
+        **cycles("fastapi/**"), **names("fastapi/**"), **elements("fastapi/**"),
     },
     "langchain/core": {
         "no partner imported": imports("langchain_core/**", "notImport", made("modulesNamed", "langchain", "langsmith")),
-        **cycles("langchain_core/**"), **names("langchain_core/**"),
+        **cycles("langchain_core/**"), **names("langchain_core/**"), **elements("langchain_core/**"),
         "abstract methods hinted": hinted_where("langchain_core/**", ("haveDecorator", "abc.abstractmethod")),
         "deprecated functions hinted": hinted_where(
             "langchain_core/**", ("haveDecorator", "langchain_core._api.deprecation.deprecated", "langchain_core._api.deprecated")),
@@ -155,6 +166,11 @@ def named_as_installed(where: pathlib.Path, environment: dict) -> dict:
             beside = os.path.dirname(path.removesuffix("/__init__.py")) or "."
             out[f"nothing beside it imports {path}"] = imports(f"{beside}/**", "notImport", made("files", path))
     return out
+
+
+def not_the_kernels(findings: list) -> list:
+    """The findings that are eess-py's own: what the kernel says of a rule's shape, the evaluator says by its kind."""
+    return [f for f in findings if f["file"] or f["message"].startswith(("this rule's target", "this rule's .expect", "whether"))]
 
 
 def view(findings: list) -> collections.Counter:
@@ -224,9 +240,9 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
             requests.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(project),
                              "plan": imports(f"{name}/**", "notImport", made("files", "nobody_imports.py")),
                              "environment": {**environment, "sys_path": [str(beside), *library]}, "roots": [{"path": ".", "reason": "wide"}]})
-        more = cycles("**")["no import cycle, deferred imports left out"], names("**")["no name of seven parts"]
+        more = cycles("**")["no import cycle, deferred imports left out"], names("**")["no name of seven parts"], elements("**")["no silent broad handler"]
         answers = wide_resolve.native([{**request, "plan": plan or request["plan"]} for plan in (None, *more) for request in requests])
-        answers, of_cycles, of_long = (answers[at:at + len(requests)] for at in range(0, len(answers), len(requests)))
+        answers, of_cycles, of_long, of_handlers = (answers[at:at + len(requests)] for at in range(0, len(answers), len(requests)))
     out = {"judged": len(packages), "larger, not judged": len(installed) - len(packages), "refused": 0, "causes": 0, "of a path": {}}
     for name, said in zip(packages, answers):
         if not said["judged"]:
@@ -236,8 +252,9 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
         of_a_path = sum("its own `__path__`" in message for message in causes)
         out["causes"] += len(causes)
         out["of a path"].update({name: of_a_path} if of_a_path else {})
-    # And what is not known of their cycles, as they load, and of what they read, where a long name is asked for.
-    for key, answers in (("causes of cycles", of_cycles), ("causes of a long name", of_long)):
+    # And what is not known of their cycles, as they load, of what they read, where a long name is asked for, and of what
+    # their silent handlers catch.
+    for key, answers in (("causes of cycles", of_cycles), ("causes of a long name", of_long), ("causes of handlers", of_handlers)):
         open_ = {name: sum(bool(finding.get("bypassFilters") and finding["file"]) for finding in said["findings"]) for name, said in zip(packages, answers) if said["judged"]}
         out[key] = {name: causes for name, causes in open_.items() if causes}
     return out
@@ -285,9 +302,11 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                     print(f"  {project}, {name}: the evaluator {json.dumps(want)[:200]}, the engine {json.dumps(said)[:200]}")
                     failed = True
                     continue
-                mine, theirs = view(said["findings"]), view(want["findings"])
-                same = mine == theirs and said["examined"] == want["examined"]
-                causes = sum(bool(finding.get("bypassFilters")) for finding in said["findings"])
+                own = not_the_kernels(said["findings"])
+                mine, theirs = view(own), view(want["findings"])
+                # A rule that examines nothing says so, for both.
+                same = mine == theirs and said["examined"] == want["examined"] and bool(want["kernel"]) == (len(own) < len(said["findings"]))
+                causes = sum(bool(finding.get("bypassFilters")) for finding in own)
                 now.setdefault(project, {})[name] = {"examined": said["examined"], "findings": sum(mine.values()) - causes,
                                                      **({"causes": causes} if causes else {})}
                 print(f"  {project:10} {name[-58:]:58} {said['examined']:6} examined {sum(mine.values()) - causes:6} findings {causes:5} causes"

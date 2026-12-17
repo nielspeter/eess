@@ -9,10 +9,12 @@
 
 mod bindings;
 mod checks;
+mod comments;
 mod cycles;
 mod defined;
 pub mod facts;
 mod globs;
+mod handlers;
 mod hints;
 mod imports;
 pub mod judge;
@@ -25,6 +27,7 @@ pub mod request;
 pub mod resolve;
 pub mod scopes;
 pub mod targets;
+mod variables;
 
 use ruff_python_ast::{ModModule, PySourceType};
 use ruff_python_parser::{

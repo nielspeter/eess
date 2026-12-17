@@ -1011,10 +1011,12 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 - `defs`: `line`, `name`, `qualname`, `in_class`, `decorators`, `decorator_names` (each
   decorator's dotted name once its calls are taken off, as `line`, `col` and `parts`, where its
   reference is; null for one that names nothing), `first_line` (its first decorator's, else `line`),
-  `type_params`, `kind`, and a class's `bases` or a function's `async`, `params` and `returns`;
+  `type_params`, `kind`, and a class's `bases` and `base_names` (each base's dotted name, as a decorator's) or a function's `async`, `params` and `returns`;
 - `type_aliases`: `line`, `col`, `name`, `type_params`, `value`, each `type` statement (a type
   parameter is `name`, `kind`, `bound`, `default`);
-- `variables`: `line`, `col`, `name`, `qualname`, `annotation`, `has_value`, `in_class`, each name an
+- `variables`: `line`, `col`, `name`, `qualname`, `annotation`, `has_value`, `in_class`, `class` (the class whose field it
+  is, by its index in `defs`), `made_by` (the dotted name its value is a call of, as a decorator's), `annotated` (a statement of its
+  scope annotates the name) and `first` (no assignment above it in its scope is of the name), each name an
   `=` or an annotated assignment binds at module level or in a class's scope (a class inside a
   function too); a target in parentheses (`(x): int = 1`) has no annotation, as CPython keeps none;
 - `calls`: `line`, `col`, `callee`, `parts` (the callee's names when it is a dotted name), `text` (its
@@ -1034,11 +1036,15 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   their indices in `imports`, a relative one's and each of a name imported twice among them); and, where there is
   one, what assignments give the name it reads (task 39): `aliases`, the indices in `references` of the names
   assigned to it (`get = os.getenv`, a pair taken apart, a `:=`), and `opaque: true` where what no name says is (a
-  call's answer, an item, a `for`'s, a `with`'s). `aliases` beside `references` lists the same of the module's own
+  call's answer, an item, a `for`'s, a `with`'s), and `value: true` where what gives it is a value that no one name says
+(tasks 40 and 41): what makes it `opaque`, a tuple, what is added to it, a parameter's. `aliases` beside `references` lists the same of the module's own
   names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
-  `{ "name", "import" }`: in its own code, not a class's, or under `global`;
+  `{ "name", "import" }`: in its own code, not a class's, or under `global`; and `values` lists its own names that are
+  given such a value;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
-  parts, or null), `body`, `raises`, `calls`, each `except` clause in source order;
+  parts, or null), `body`, `within` (the qualname of the function or the class it is in, or null), `raises`, `calls` and `uses`
+  (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
+  function defined in it does, it does later), each `except` clause in source order;
 - `all`: `line`, `op`, `names`, each change of `__all__`; `lazy_modules`, the same of `__lazy_modules__`, whose
   names may be a set's too;
 - `comments`: `line`, `kind`, `text`;
@@ -1052,7 +1058,7 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 **What is CPython's answer**, asked of it: text (`ast.get_source_segment`), a line (`lineno`; an
 import's, its name's `alias.lineno`) and a column (`col_offset`, bytes of UTF-8), a definition's
 qualname (the compiled code's `co_qualname`, compiled, never run) and `in_class` (`symtable` puts it
-in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), `eager` on 3.15 (the import's own
+in a class's scope), whether a scope annotates a name (`symtable`), a `type: ignore` comment that begins so (`type_ignores`), `lazy` (`is_lazy`), `eager` on 3.15 (the import's own
 instruction says `+ eager`, read with `dis`; before 3.15, and in code the compiler removed, eess-py's classification), a scope's symbols and how each
 resolves (`symtable`), how each name a call or a reference starts with is looked up (`lookup`: the
 compiled code's instruction at the name's line and column, read with `dis`, never run, the
@@ -1079,12 +1085,12 @@ them, the names it makes, `.0`, `.format`, `__class__`, `__classdict__`, left ou
 scope a name is read in; which names are references and which assignments are variables; a variable's qualname
 and whether it is a class field (`symtable` is asked only whether the class declares it global); a
 handler's body shape (a constant `return` as CPython's compiler folds one: a literal, a signed
-number, a tuple of constants), raising and calling; that an augmented assignment reads its target; a resolution's last step, which scope's binding a
+number, a tuple of constants), what it does and what it is in; what gives a name a value; that an augmented assignment reads its target; a resolution's last step, which scope's binding a
 lookup reads (a `free` one: the nearest function around that binds the name, a scope of the
 compiler's own among them; a class's names: the class, then the scope it falls back to, whose
 answer is read unless it is a local) and what that binding is (an import's origin, an import under
 `global` or `nonlocal` binding the scope it names, a local, none), and its declines; the kinds of change of `__all__` (`other` for
-one eess-py does not read); and the `eess-exclude` comments.
+one eess-py does not read); and which other comments silence a type checker, and the `eess-exclude` comments.
 
 `known-differences.json` beside it names by `<file> · <major.minor>` each answer eess-py-native is
 known to give otherwise, with its cause. The set `facts`, replayed by
@@ -1152,7 +1158,7 @@ own `__path__`; and the calls that import by a computed name.
 
 # Python rules — schema `eess-py-rules/1`
 
-Recorded by `record/py/rules.py` (plan 0686, tasks 31 to 39;
+Recorded by `record/py/rules.py` (plan 0686, tasks 31 to 41;
 [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 12) on each CPython
 eess-py claims: what the engine must answer for each rule of a set. A set (`cases/py-rules/<set>`) holds
 `fixture/`, the project the rules read and every request's working directory, and `rules.json`, each
@@ -1271,6 +1277,37 @@ The set `calls` is **run by Python** beside (`runs` in its `rules.json`): `sys.m
 each read what is read, by identity with what is asked for, at its line and column. Each is found by the evaluator and none
 besides, but for `limits`, which lists each that the paragraph above does not follow, and `wider`, the files where a name is
 bound twice and the evaluator rightly says more than one run shows.
+
+`exceptHandlers()` are the `except` clauses. `catchBroadly` holds of one that catches every ordinary exception: a bare `except:`, and one
+that names the builtin `Exception` or `BaseException`, alone or in a tuple, by whatever name (what a name names is what `notCall` says it
+is, above). A class of the project's that is called `Exception` is the project's, and one that another package defines is that package's.
+Where what it catches is an expression, or a name whose value no one name says (`value`: `except ERRORS:` of a tuple, a parameter), here or in the
+module of the project it is taken from, it is not known, and nor is a name that may be the builtin, nor one that a class or a function of the module has too. A `*` import of a module of the standard library gives none of the two but for `builtins`, which `record/py/wide_names.py` asks of each module on each Python. What an object holds (`except self.errors:`) is
+not followed, and is none. `notBeSilent` finds a handler that, as it runs, raises nothing, calls nothing and does not read the exception
+it caught. Where a rule asks that and nothing more of the broad handlers, one that is not silent is passed whichever it is, so it is no cause, and is examined.
+A finding's element is the function or the class that the handler is in, or the module.
+
+`variables()` are the names that assignments bind at a module's top and in a class: what a `for`, a `with`, a `:=` or an import binds is none.
+`haveTypeHints` asks each name of a scope once, where it is bound first, whether some statement of the scope annotates it. Asked of none are `_` and the names
+with two underscores on each side; the members of an enumeration (a class that has one of `enum`'s for a base, or a class of the project
+that is one); and a name whose value is the call that declares a type (`TypeVar`, `ParamSpec`, `TypeVarTuple`, `NewType`, `TypeAliasType`, `NamedTuple` and `TypedDict` of
+`typing` or `typing_extensions`, `collections.namedtuple`, `enum.Enum` and its like). Where a name may be one of those or another it is asked for its hint, but where each it may
+be is one. Of the options, `refuseAny` alone reads on variables; another is refused by name. `notHaveTypeHints` finds each annotation.
+
+`comments()` are the type ignores: the comments that silence a type checker on their line (`type: ignore`, `pyright: ignore`, `ty: ignore`, `pyrefly: ignore`, each
+with its codes, where the comment or what follows another `#` in it begins so). A rule says which comments it means, by `areTypeIgnores`, or is refused by name. `haveAReason` holds
+where a letter or a digit is left of the comment once the instructions to tools are taken off: these, `noqa` and `nosec` with their codes, a waiver of eess's with its reason, and
+`<tool>: <word>` where the tool knows the word, with the list it is given (`pylint: disable=…`, `fmt: skip`, `mypy: ignore-errors`, …: `TOOLS` in `src/comments.rs`), before them or after. What a string holds is no comment, and a line above is no reason.
+
+The sets `handlers` and `variables` are **run by Python** beside. `catches` in `rules.json` names modules whose functions are each called with one that raises, for an
+exception no handler names among others: the instructions Python ran say which handlers it brought Python into, and whether one raised, called or
+loaded the name of what it caught. Each is as the evaluator reads it, but for `limits`, the handlers that are broad and not said to be, and `unknown`, those whose source does not say what they catch: any other that is said not to be known stops the recording. `hinted` names modules that are imported:
+the names `typing` has hints for, the classes that are enumerations with their members, and the names that hold a type the module declares. `record/py/random_elements.py` makes
+projects that are run the same way, for `random_rules.py`.
+
+`remedies`, in the `rules.json` of the set of that name, are what findings say to do, each tried: the rule, the finding's `file` and `line`, a fragment of its words (`says`), and what is done in a copy of the
+fixture (`edits`, `write`, `remove`) or of the rule (`steps`, `without`, `roots`, `project`, `environment`). The runner requires the finding gone and no other in its place (`clears`: how many go; `left`: a cause
+that is a finding then); the recorder, that what was changed loads in each Python (but for `runs: false`) and that mypy accepts it (`mypy`), which it runs by `uvx`.
 
 A file has one identity, its real path: every path the walk keeps it by is a path of it for `files()`, and
 every name a root, an entry of the interpreter's path or a linked folder of the project gives it is a name of

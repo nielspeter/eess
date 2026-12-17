@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "55486b749dcdd46b2c84d79cb9bd7dfb8a07c0b0077ea0e1513473819d893d04",
+  "rules.json": "c8e54b4e27ea52208e35c94ddfb27be26d11ebb5bead6978f6e1b46695b68c0a",
   "fixture": "fc12724d729fe388e07ced70acff198ed530a5e5f6fb740c7a4054efe147d399"
  },
  "rules": [
@@ -42,7 +42,7 @@
   "public variables",
   "every variable",
   "public class fields",
-  "a condition on variables not judged yet",
+  "class fields hinted",
   "methods of variables",
   "a decorator that is no name",
   "a dead selector, misspelt",
@@ -2257,8 +2257,68 @@
       }
      ]
     },
-    "a condition on variables not judged yet": {
-     "notJudged": "haveTypeHints()"
+    "class fields hinted": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings.model_config",
+       "line": 8,
+       "message": "`Settings.model_config` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings._hidden",
+       "line": 9,
+       "message": "`Settings._hidden` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings.Inner.deep",
+       "line": 12,
+       "message": "`Settings.Inner.deep` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "methods of variables": {
      "notJudged": "areMethods()"
@@ -6045,8 +6105,68 @@
       }
      ]
     },
-    "a condition on variables not judged yet": {
-     "notJudged": "haveTypeHints()"
+    "class fields hinted": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings.model_config",
+       "line": 8,
+       "message": "`Settings.model_config` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings._hidden",
+       "line": 9,
+       "message": "`Settings._hidden` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings.Inner.deep",
+       "line": 12,
+       "message": "`Settings.Inner.deep` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "methods of variables": {
      "notJudged": "areMethods()"
@@ -9852,8 +9972,68 @@
       }
      ]
     },
-    "a condition on variables not judged yet": {
-     "notJudged": "haveTypeHints()"
+    "class fields hinted": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings.model_config",
+       "line": 8,
+       "message": "`Settings.model_config` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings._hidden",
+       "line": 9,
+       "message": "`Settings._hidden` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings.Inner.deep",
+       "line": 12,
+       "message": "`Settings.Inner.deep` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "methods of variables": {
      "notJudged": "areMethods()"
@@ -13671,8 +13851,68 @@
       }
      ]
     },
-    "a condition on variables not judged yet": {
-     "notJudged": "haveTypeHints()"
+    "class fields hinted": {
+     "examined": 4,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings.model_config",
+       "line": 8,
+       "message": "`Settings.model_config` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings._hidden",
+       "line": 9,
+       "message": "`Settings._hidden` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables that are class fields should have type hints",
+       "ruleId": null,
+       "file": "app/settings.py",
+       "element": "Settings.Inner.deep",
+       "line": 12,
+       "message": "`Settings.Inner.deep` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": ".ci",
+       "reason": "a hidden folder",
+       "files": 2
+      },
+      {
+       "path": "env",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 1
+      },
+      {
+       "path": "envlink",
+       "reason": "a symbolic link to a folder, not followed",
+       "files": 1
+      },
+      {
+       "path": "linked",
+       "reason": "a symbolic link to `app/sub`, which the walk enters there"
+      }
+     ]
     },
     "methods of variables": {
      "notJudged": "areMethods()"

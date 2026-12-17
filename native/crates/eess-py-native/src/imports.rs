@@ -395,9 +395,12 @@ impl<'r, 'p> Condition<'r, 'p> {
                 }
                 match self.forbids(target, thing) {
                     Answer::Yes => {
+                        let is_it = |module: &Module, place: &Place, path: &String| {
+                            names_path(&target.asks, module, place, path)
+                        };
                         let message = format!(
                             "`{written}` imports {}, which the rule forbids: {}",
-                            self.shown(thing),
+                            self.shown(thing, &is_it),
                             target.target.describe()
                         );
                         return Some((message, false));
@@ -425,9 +428,15 @@ impl<'r, 'p> Condition<'r, 'p> {
                         .iter()
                         .map(|target| target.target.describe())
                         .collect();
+                    let is_it = |module: &Module, place: &Place, _: &String| {
+                        let names = |target: &Compared<'_>| {
+                            names_place(&target.asks, module, Some(place)) == Answer::Yes
+                        };
+                        !self.targets.iter().any(names)
+                    };
                     let message = format!(
                         "`{written}` imports {}, which is none of what the rule allows: {}",
-                        self.shown(thing),
+                        self.shown(thing, &is_it),
                         targets.join(" or ")
                     );
                     return Some((message, false));
@@ -564,12 +573,22 @@ impl<'r, 'p> Condition<'r, 'p> {
         })
     }
 
-    /// A module an import names, with the project's file it is, where it is one.
-    fn shown(&self, thing: &Thing) -> String {
+    /// A module an import names, with the project's file it is, where it is one: of several, as of a package spread over
+    /// some folders, one that `is_it`, which the finding is about, and that holds Python; and of those the first by its
+    /// path, whichever root comes first (bug 0747).
+    fn shown(&self, thing: &Thing, is_it: &dyn Fn(&Module, &Place, &String) -> bool) -> String {
         match thing {
-            Thing::Module(Module { name, places, .. }) => {
-                match places.iter().flat_map(|place| &place.paths).next() {
-                    Some(path) => format!("`{name}` (`{}`)", shown_path(self.modules, path)),
+            Thing::Module(module @ Module { name, places, .. }) => {
+                let shown = places.iter().flat_map(|place| {
+                    let no_python = !self.modules.holds_python(&place.file);
+                    let paths = place.paths.iter().enumerate();
+                    paths.map(move |(at, path)| {
+                        let first = place.paths.first();
+                        (!is_it(module, place, path), no_python, first, at, path)
+                    })
+                });
+                match shown.min() {
+                    Some((.., path)) => format!("`{name}` (`{}`)", shown_path(self.modules, path)),
                     None => format!("`{name}`"),
                 }
             }
@@ -647,7 +666,7 @@ fn why_open(modules: &Modules<'_>, module: &Module) -> String {
     let name = &module.name;
     if let Some(package) = &module.replaced {
         return format!(
-            "the package `{package}` sets, or may set, its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in"
+            "the package `{package}` sets, or may set, its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`)"
         );
     }
     let rival = module.rivals.iter().flat_map(|rival| &rival.paths).next();
@@ -705,6 +724,14 @@ fn names_place(asks: &Asks, module: &Module, place: Option<&Place>) -> Answer {
         (Asks::Owner(asked), Some(place)) => place
             .owner
             .map_or(Answer::Unknown, |owner| Answer::of(*asked == owner)),
+    }
+}
+
+/// Whether a target names a file of a module by `path`, one of those it has.
+fn names_path(asks: &Asks, module: &Module, place: &Place, path: &str) -> bool {
+    match asks {
+        Asks::Files(globs) => globs.iter().any(|glob| glob.is_match(path)),
+        asks => names_place(asks, module, Some(place)) == Answer::Yes,
     }
 }
 

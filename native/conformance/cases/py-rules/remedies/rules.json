@@ -1,0 +1,2875 @@
+{
+ "rules": [
+  {
+   "name": "a silent broad handler",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "handlers"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "told.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "handlers"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the first is found, and the other two may be broad",
+    "because": [
+     {
+      "file": "handlers/told.py",
+      "line": 11,
+      "says": [
+       "`except Exception` is silent",
+       "raises nothing"
+      ]
+     },
+     {
+      "file": "handlers/told.py",
+      "line": 18,
+      "says": [
+       "`except kinds`",
+       "once the handler logs the exception or raises it again"
+      ]
+     },
+     {
+      "file": "handlers/told.py",
+      "line": 25,
+      "says": [
+       "`except tuple(RETRYABLE)`",
+       "name the exceptions in the handler itself"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a silent handler beside a star import that nothing holds",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "handlers"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "starred.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "handlers"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module that is not there may bind Exception",
+    "because": [
+     {
+      "file": "handlers/starred.py",
+      "line": 8,
+      "says": [
+       "a `*` import may bind `Exception`",
+       "import each name that the module takes"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "variables with no hint",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each is asked once",
+    "because": [
+     {
+      "file": "hints/typed.py",
+      "line": 5,
+      "says": [
+       "`Settings.debug`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 8,
+      "says": [
+       "`first`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 8,
+      "says": [
+       "`second`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 13,
+      "says": [
+       "`Job.LIMIT`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 17,
+      "says": [
+       "`Json`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 18,
+      "says": [
+       "`Failed`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function partly hinted",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a parameter and the return",
+    "because": [
+     {
+      "file": "hints/typed.py",
+      "line": 33,
+      "says": [
+       "`load` has no type hint",
+       "`path`, its return"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a variable with a hint where none is meant",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "typed.py"
+      ]
+     },
+     {
+      "name": "and",
+      "args": []
+     },
+     {
+      "name": "areClassFields",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a field of a dataclass",
+    "because": [
+     {
+      "file": "hints/typed.py",
+      "line": 14,
+      "says": [
+       "`Job.name`",
+       "has a type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "module variables with no hint meant",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each annotation",
+    "because": [
+     {
+      "file": "hints/typed.py",
+      "line": 14,
+      "says": [
+       "`Job.name`",
+       "has a type hint"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 19,
+      "says": [
+       "`size`",
+       "has a type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "functions with no hint meant",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "hints"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "hints"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each annotation named",
+    "because": [
+     {
+      "file": "hints/typed.py",
+      "line": 33,
+      "says": [
+       "`load` has a type hint",
+       "`times`"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 37,
+      "says": [
+       "`counted`",
+       "`name`, its return"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 26,
+      "says": [
+       "`fails`",
+       "its return"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a type ignore with no reason",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "comments"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "areTypeIgnores",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "comments"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it says nothing",
+    "because": [
+     {
+      "file": "comments/told.py",
+      "line": 3,
+      "says": [
+       "`# type: ignore[assignment]`",
+       "gives no reason"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a forbidden import",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "imports"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "imports"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the one import of it",
+    "because": [
+     {
+      "file": "imports/app/user.py",
+      "line": 3,
+      "says": [
+       "`from app import db`",
+       "which the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import that is not allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "imports"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "imports"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the one that is no library's",
+    "because": [
+     {
+      "file": "imports/app/user.py",
+      "line": 3,
+      "says": [
+       "`from app import db`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import of a computed name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "imports"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/lazy.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "imports"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what it imports is in no source",
+    "because": [
+     {
+      "file": "imports/app/lazy.py",
+      "line": 5,
+      "says": [
+       "what `import_module` imports is not known",
+       "write an import statement"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import that nothing holds",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "imports"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/broken.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "app/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "imports"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no folder holds it",
+    "because": [
+     {
+      "file": "imports/app/broken.py",
+      "line": 2,
+      "says": [
+       "what `import not_there` imports is not known",
+       "correct the name, install it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a target that names nothing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "imports"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.dbs"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "imports"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it is misspelt",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "modulesNamed('app.dbs') names no module",
+       "holds `app.dbs`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a glob that names nothing",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "imports"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "dbs/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "imports"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it is misspelt",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "files('dbs/**') names no file",
+       "no file under the project's root"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a declaration that has expired",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "imports"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "app.lazy"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "app.lazy"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "imports"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "the module is there",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       ".expectMissing('app.lazy') has expired",
+       "`app.lazy` is"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a cycle",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "cycles"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "{one,two}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "cycles"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each import that leads back",
+    "because": [
+     {
+      "file": "cycles/one.py",
+      "line": 2,
+      "says": [
+       "`import two`",
+       "is in an import cycle"
+      ]
+     },
+     {
+      "file": "cycles/two.py",
+      "line": 1,
+      "says": [
+       "`import one`",
+       "is in an import cycle"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a cycle, deferred imports left out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "cycles"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "{one,two}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoring": "deferred-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "cycles"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each import that leads back",
+    "because": [
+     {
+      "file": "cycles/one.py",
+      "line": 2,
+      "says": [
+       "`import two`",
+       "is in an import cycle"
+      ]
+     },
+     {
+      "file": "cycles/two.py",
+      "line": 1,
+      "says": [
+       "`import one`",
+       "is in an import cycle"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a forbidden call",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "names"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "uses.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "names"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the one call",
+    "because": [
+     {
+      "file": "names/uses.py",
+      "line": 5,
+      "says": [
+       "`os.getenv()` calls `os.getenv`",
+       "which the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a forbidden read",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "names"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "uses.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "names"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the one read",
+    "because": [
+     {
+      "file": "names/uses.py",
+      "line": 8,
+      "says": [
+       "`os.environ` reads `os.environ`",
+       "which the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that names nothing",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "names"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "uses.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.gettenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "names"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "target",
+    "note": "it is misspelt",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "notCall('os.gettenv') names nothing",
+       "`os` binds no `gettenv`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a file that is not UTF-8",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "files"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "files"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nothing in it is judged",
+    "because": [
+     {
+      "file": "files/latin.py",
+      "line": 1,
+      "says": [
+       "`files/latin.py` has no facts",
+       "convert it, or leave it out"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a computed import that may close a cycle",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "loops"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "plug.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "loops"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may lead to any module",
+    "because": [
+     {
+      "file": "loops/plug.py",
+      "line": 5,
+      "says": [
+       "what `importlib.import_module` imports is not known",
+       "write an import statement"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a computed import that may close a cycle, deferred imports left out",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "loops"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "plug.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": [
+       {
+        "ignoring": "deferred-imports"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "loops"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may lead to any module",
+    "because": [
+     {
+      "file": "loops/plug.py",
+      "line": 5,
+      "says": [
+       "what `importlib.import_module` imports is not known",
+       "write an import statement"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a package that sets its path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "uses.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "pkg/inner/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "another file may be found first",
+    "because": [
+     {
+      "file": "paths/uses.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.sub` imports is not known",
+       "make it a namespace package"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that no folder holds, of a package that sets its path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "paths"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "lost.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "pkg/inner/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "paths"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may lie anywhere",
+    "because": [
+     {
+      "file": "paths/lost.py",
+      "line": 1,
+      "says": [
+       "what `import pkg.gone` imports is not known",
+       "and give the root that holds the module"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that two roots hold",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "twice"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "b/start.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "twice/a",
+    "twice/b"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which is found turns on their order",
+    "because": [
+     {
+      "file": "twice/b/start.py",
+      "line": 1,
+      "says": [
+       "what `import app.db` imports is not known",
+       "give the modules names of their own"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a star import of a package whose list is computed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "stars"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "uses.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "pack/one.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "stars"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which modules it takes is in no source",
+    "because": [
+     {
+      "file": "stars/uses.py",
+      "line": 1,
+      "says": [
+       "what `from pack import *` imports is not known",
+       "import each by name"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an import past the top-level package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "above"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "top.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "thirdParty",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "above"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no package is there",
+    "because": [
+     {
+      "file": "above/top.py",
+      "line": 1,
+      "says": [
+       "what `from ..other import X` imports is not known",
+       "write the module's full name"
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "remedies": [
+  {
+   "rule": "a silent broad handler",
+   "file": "handlers/told.py",
+   "line": 11,
+   "try": "log it",
+   "says": "Log the exception",
+   "edits": [
+    [
+     "handlers/told.py",
+     "    except Exception:\n        return None\n",
+     "    except Exception:\n        log.exception(\"not done\")\n        return None\n"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a silent broad handler",
+   "file": "handlers/told.py",
+   "line": 11,
+   "try": "raise it again",
+   "says": "raise it again",
+   "edits": [
+    [
+     "handlers/told.py",
+     "    except Exception:\n        return None\n",
+     "    except Exception:\n        raise\n"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a silent broad handler",
+   "file": "handlers/told.py",
+   "line": 11,
+   "try": "catch what there is an answer to",
+   "says": "catch only the exceptions the code has an answer to",
+   "edits": [
+    [
+     "handlers/told.py",
+     "    except Exception:\n        return None\n",
+     "    except FileNotFoundError:\n        return None\n"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a silent broad handler",
+   "file": "handlers/told.py",
+   "line": 18,
+   "try": "log one that a caller names",
+   "says": "logs the exception",
+   "edits": [
+    [
+     "handlers/told.py",
+     "    except kinds:\n        return None\n",
+     "    except kinds:\n        log.exception(\"not done\")\n        return None\n"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a silent broad handler",
+   "file": "handlers/told.py",
+   "line": 18,
+   "try": "raise one that a caller names",
+   "says": "raises it again",
+   "edits": [
+    [
+     "handlers/told.py",
+     "    except kinds:\n        return None\n",
+     "    except kinds:\n        raise\n"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a silent broad handler",
+   "file": "handlers/told.py",
+   "line": 25,
+   "try": "name them in the handler",
+   "says": "name the exceptions in the handler itself",
+   "edits": [
+    [
+     "handlers/told.py",
+     "except tuple(RETRYABLE):",
+     "except (ConnectionError, TimeoutError):"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a silent handler beside a star import that nothing holds",
+   "file": "handlers/starred.py",
+   "line": 8,
+   "try": "import each name",
+   "says": "import each name that the module takes",
+   "edits": [
+    [
+     "handlers/starred.py",
+     "from gone import *",
+     "from shared import RETRYABLE"
+    ],
+    [
+     "handlers/starred.py",
+     "    except Exception:\n        return None\n",
+     "    except Exception:\n        return None\n"
+    ]
+   ],
+   "clears": 0,
+   "left": "violation"
+  },
+  {
+   "rule": "a silent handler beside a star import that nothing holds",
+   "file": "handlers/starred.py",
+   "line": 8,
+   "try": "log it",
+   "says": "logs the exception",
+   "edits": [
+    [
+     "handlers/starred.py",
+     "        return None",
+     "        print(\"not done\")\n        return None"
+    ]
+   ],
+   "clears": 1,
+   "runs": false
+  },
+  {
+   "rule": "variables with no hint",
+   "file": "hints/typed.py",
+   "line": 5,
+   "try": "annotate it where it is bound",
+   "says": "Annotate the name where it is bound (`name: str = …`)",
+   "edits": [
+    [
+     "hints/typed.py",
+     "debug = False",
+     "debug: bool = False"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true
+  },
+  {
+   "rule": "variables with no hint",
+   "file": "hints/typed.py",
+   "line": 8,
+   "try": "annotate two above",
+   "says": "on a line of its own above a statement that binds several (`name: str`)",
+   "edits": [
+    [
+     "hints/typed.py",
+     "first, second",
+     "first: int\nsecond: str\nfirst, second"
+    ]
+   ],
+   "clears": 2,
+   "mypy": true
+  },
+  {
+   "rule": "variables with no hint",
+   "file": "hints/typed.py",
+   "line": 13,
+   "try": "a constant of a dataclass",
+   "says": "write `ClassVar[…]` for one that is not",
+   "edits": [
+    [
+     "hints/typed.py",
+     "    LIMIT = 5",
+     "    LIMIT: ClassVar[int] = 5"
+    ],
+    [
+     "hints/typed.py",
+     "from dataclasses import dataclass\n",
+     "from dataclasses import dataclass\nfrom typing import ClassVar\n"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true,
+   "check": "import typed; assert typed.Job('a').name == 'a'"
+  },
+  {
+   "rule": "variables with no hint",
+   "file": "hints/typed.py",
+   "line": 17,
+   "try": "an alias of a type",
+   "says": "An alias of a type is `Name: TypeAlias = …`",
+   "edits": [
+    [
+     "hints/typed.py",
+     "Json = dict[str, int]",
+     "Json: TypeAlias = dict[str, int]"
+    ],
+    [
+     "hints/typed.py",
+     "from dataclasses import dataclass\n",
+     "from dataclasses import dataclass\nfrom typing import TypeAlias\n"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true
+  },
+  {
+   "rule": "variables with no hint",
+   "file": "hints/typed.py",
+   "line": 18,
+   "try": "an alias that is raised, caught, called and subclassed",
+   "says": "An alias of a type is `Name: TypeAlias = …`",
+   "edits": [
+    [
+     "hints/typed.py",
+     "Failed = ValueError",
+     "Failed: TypeAlias = ValueError"
+    ],
+    [
+     "hints/typed.py",
+     "from dataclasses import dataclass\n",
+     "from dataclasses import dataclass\nfrom typing import TypeAlias\n"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true,
+   "check": "import typed; assert typed.fails() and issubclass(typed.Worse, ValueError)"
+  },
+  {
+   "rule": "a function partly hinted",
+   "file": "hints/typed.py",
+   "line": 33,
+   "try": "annotate each place",
+   "says": "a function that returns nothing returns `None`",
+   "edits": [
+    [
+     "hints/typed.py",
+     "def load(path, times: int = 1):",
+     "def load(path: str, times: int = 1) -> None:"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true
+  },
+  {
+   "rule": "module variables with no hint meant",
+   "file": "hints/typed.py",
+   "line": 19,
+   "try": "remove it",
+   "says": "Remove the annotation.",
+   "edits": [
+    [
+     "hints/typed.py",
+     "size: int = 1",
+     "size = 1"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true
+  },
+  {
+   "rule": "functions with no hint meant",
+   "file": "hints/typed.py",
+   "line": 37,
+   "try": "remove the annotations",
+   "says": "Remove the annotations named.",
+   "edits": [
+    [
+     "hints/typed.py",
+     "def counted(name: str) -> int:",
+     "def counted(name):"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a type ignore with no reason",
+   "file": "comments/told.py",
+   "line": 3,
+   "try": "say why",
+   "says": "after a second `#`",
+   "edits": [
+    [
+     "comments/told.py",
+     "# type: ignore[assignment]",
+     "# type: ignore[assignment]  # the stub is wrong"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true
+  },
+  {
+   "rule": "a type ignore with no reason",
+   "file": "comments/told.py",
+   "line": 3,
+   "try": "correct what it silences",
+   "says": "correct what it silences and remove it",
+   "edits": [
+    [
+     "comments/told.py",
+     "size: int = cast(str, \"a\")  # type: ignore[assignment]",
+     "size: str = cast(str, \"a\")"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true,
+   "empty": true
+  },
+  {
+   "rule": "a forbidden import",
+   "file": "imports/app/user.py",
+   "line": 3,
+   "try": "remove it",
+   "says": "Remove the import",
+   "edits": [
+    [
+     "imports/app/user.py",
+     "\nfrom app import db\n",
+     ""
+    ],
+    [
+     "imports/app/user.py",
+     "json.dumps(db.ROWS)",
+     "json.dumps([1])"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a forbidden import",
+   "file": "imports/app/user.py",
+   "line": 3,
+   "try": "move what needs it",
+   "says": "move what needs it to a module the rule does not select",
+   "edits": [
+    [
+     "imports/app/user.py",
+     "\nfrom app import db\n",
+     ""
+    ],
+    [
+     "imports/app/user.py",
+     "json.dumps(db.ROWS)",
+     "json.dumps([1])"
+    ],
+    [
+     "imports/app/user.py",
+     "json.dumps([1])",
+     "json.dumps(rows())"
+    ],
+    [
+     "imports/app/user.py",
+     "import json\n",
+     "import json\n\nfrom app.reader import rows\n"
+    ]
+   ],
+   "clears": 1,
+   "write": {
+    "imports/app/reader.py": "from app import db\n\n\ndef rows() -> list[int]:\n    return db.ROWS\n"
+   }
+  },
+  {
+   "rule": "an import that is not allowed",
+   "file": "imports/app/user.py",
+   "line": 3,
+   "try": "remove it",
+   "says": "Remove the import",
+   "edits": [
+    [
+     "imports/app/user.py",
+     "\nfrom app import db\n",
+     ""
+    ],
+    [
+     "imports/app/user.py",
+     "json.dumps(db.ROWS)",
+     "json.dumps([1])"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "an import that is not allowed",
+   "file": "imports/app/user.py",
+   "line": 3,
+   "try": "allow it",
+   "says": "allow what it names",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "onlyImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "stdlib",
+         "args": []
+        }
+       ]
+      },
+      {
+       "chain": [
+        {
+         "name": "files",
+         "args": [
+          "app/**"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "an import of a computed name",
+   "file": "imports/app/lazy.py",
+   "line": 5,
+   "try": "write an import statement",
+   "says": "write an import statement",
+   "edits": [
+    [
+     "imports/app/lazy.py",
+     "from importlib import import_module\n",
+     "import json\n"
+    ],
+    [
+     "imports/app/lazy.py",
+     "    return import_module(name)",
+     "    return json"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "an import of a computed name",
+   "file": "imports/app/lazy.py",
+   "line": 5,
+   "try": "leave the module out",
+   "says": "leave this module out of the rule",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "doNotResideIn",
+     "args": [
+      "app/lazy.py"
+     ]
+    },
+    {
+     "name": "resideIn",
+     "args": [
+      "app/{db,lazy}.py"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "an import that nothing holds",
+   "file": "imports/app/broken.py",
+   "line": 2,
+   "try": "correct the name",
+   "says": "correct the name",
+   "edits": [
+    [
+     "imports/app/broken.py",
+     "    import not_there",
+     "    import json as not_there"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "an import that nothing holds",
+   "file": "imports/app/broken.py",
+   "line": 2,
+   "try": "install it",
+   "says": "install it where the rules run",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "write": {
+    "site/not_there.py": ""
+   }
+  },
+  {
+   "rule": "an import that nothing holds",
+   "file": "imports/app/broken.py",
+   "line": 2,
+   "try": "give its root",
+   "says": "give the root that holds it",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "roots": [
+    "imports",
+    "more"
+   ],
+   "write": {
+    "more/not_there.py": ""
+   }
+  },
+  {
+   "rule": "a target that names nothing",
+   "file": "",
+   "line": 0,
+   "try": "correct the name",
+   "says": "Correct the name",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "modulesNamed",
+         "args": [
+          "app.lazy"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a target that names nothing",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('app.dbs')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "modulesNamed",
+         "args": [
+          "app.dbs"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "app.dbs"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a glob that names nothing",
+   "file": "",
+   "line": 0,
+   "try": "correct the glob",
+   "says": "Correct the glob.",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "files",
+         "args": [
+          "app/lazy.py"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a declaration that has expired",
+   "file": "",
+   "line": 0,
+   "try": "remove it",
+   "says": "Remove the declaration.",
+   "edits": [],
+   "clears": 1,
+   "without": "expectMissing"
+  },
+  {
+   "rule": "a cycle",
+   "file": "cycles/one.py",
+   "line": 2,
+   "try": "move what they share",
+   "says": "move what its modules share to a module that imports none of them",
+   "edits": [
+    [
+     "cycles/one.py",
+     "import two\n",
+     ""
+    ],
+    [
+     "cycles/one.py",
+     "    return two.TWO",
+     "    return shared.BASE"
+    ]
+   ],
+   "clears": 2
+  },
+  {
+   "rule": "a cycle, deferred imports left out",
+   "file": "cycles/one.py",
+   "line": 2,
+   "try": "move what they share",
+   "says": "move what its modules share to a module that imports none of them",
+   "edits": [
+    [
+     "cycles/one.py",
+     "import two\n",
+     ""
+    ],
+    [
+     "cycles/one.py",
+     "    return two.TWO",
+     "    return shared.BASE"
+    ]
+   ],
+   "clears": 2
+  },
+  {
+   "rule": "a cycle, deferred imports left out",
+   "file": "cycles/one.py",
+   "line": 2,
+   "try": "import it inside the function",
+   "says": "import it inside the function that uses it",
+   "edits": [
+    [
+     "cycles/one.py",
+     "import two\n",
+     ""
+    ],
+    [
+     "cycles/one.py",
+     "    return two.TWO",
+     "    import two\n\n    return two.TWO"
+    ]
+   ],
+   "clears": 2
+  },
+  {
+   "rule": "a forbidden call",
+   "file": "names/uses.py",
+   "line": 5,
+   "try": "remove it",
+   "says": "Remove the call",
+   "edits": [
+    [
+     "names/uses.py",
+     "os.getenv(\"HOME\")",
+     "None"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a forbidden call",
+   "file": "names/uses.py",
+   "line": 5,
+   "try": "move it",
+   "says": "move what needs it to a module the rule does not select",
+   "edits": [
+    [
+     "names/uses.py",
+     "os.getenv(\"HOME\")",
+     "home_of()"
+    ],
+    [
+     "names/uses.py",
+     "import os\n",
+     "import os\n\nfrom homes import home_of\n"
+    ]
+   ],
+   "clears": 1,
+   "write": {
+    "names/homes.py": "import os\n\n\ndef home_of() -> str | None:\n    return os.getenv(\"HOME\")\n"
+   }
+  },
+  {
+   "rule": "a forbidden read",
+   "file": "names/uses.py",
+   "line": 8,
+   "try": "remove it",
+   "says": "Remove the read",
+   "edits": [
+    [
+     "names/uses.py",
+     "PATH = os.environ",
+     "PATH = {}"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a name that names nothing",
+   "file": "",
+   "line": 0,
+   "try": "correct the name",
+   "says": "Correct the name",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "os.putenv"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a name that names nothing",
+   "file": "",
+   "line": 0,
+   "try": "declare it",
+   "says": "declare it with .expectMissing('os.gettenv')",
+   "edits": [],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "notCall",
+     "args": [
+      "os.gettenv"
+     ]
+    },
+    {
+     "name": "expectMissing",
+     "args": [
+      "os.gettenv"
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a file that is not UTF-8",
+   "file": "files/latin.py",
+   "line": 1,
+   "try": "convert it",
+   "says": "convert it",
+   "edits": [],
+   "clears": 1,
+   "write": {
+    "files/latin.py": "import os\n\nNAME = 'é'\n"
+   }
+  },
+  {
+   "rule": "a file that is not UTF-8",
+   "file": "files/latin.py",
+   "line": 1,
+   "try": "leave it out",
+   "says": "leave it out of the project's files",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "project": {
+    "root": "files",
+    "ignore": [
+     "latin.py"
+    ]
+   }
+  },
+  {
+   "rule": "a computed import that may close a cycle",
+   "file": "loops/plug.py",
+   "line": 5,
+   "try": "write an import statement",
+   "says": "write an import statement",
+   "edits": [
+    [
+     "loops/plug.py",
+     "PLUGIN = importlib.import_module(NAME)",
+     "import shared\n\nPLUGIN = shared"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a computed import that may close a cycle",
+   "file": "loops/plug.py",
+   "line": 5,
+   "try": "make it in a function",
+   "says": "make it in a function",
+   "edits": [
+    [
+     "loops/plug.py",
+     "PLUGIN = importlib.import_module(NAME)",
+     "\n\ndef plugin() -> object:\n    return importlib.import_module(NAME)"
+    ]
+   ],
+   "clears": 1,
+   "steps": [
+    {
+     "name": "beFreeOfCycles",
+     "args": [
+      {
+       "ignoring": "deferred-imports"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a computed import that may close a cycle, deferred imports left out",
+   "file": "loops/plug.py",
+   "line": 5,
+   "try": "write an import statement",
+   "says": "write an import statement",
+   "edits": [
+    [
+     "loops/plug.py",
+     "PLUGIN = importlib.import_module(NAME)",
+     "import shared\n\nPLUGIN = shared"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a computed import that may close a cycle, deferred imports left out",
+   "file": "loops/plug.py",
+   "line": 5,
+   "try": "make it in a function",
+   "says": "make it in a function",
+   "edits": [
+    [
+     "loops/plug.py",
+     "PLUGIN = importlib.import_module(NAME)",
+     "\n\ndef plugin() -> object:\n    return importlib.import_module(NAME)"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a module of a package that sets its path",
+   "file": "paths/uses.py",
+   "line": 1,
+   "try": "make it a namespace package",
+   "says": "make it a namespace package (no `__init__.py`)",
+   "edits": [],
+   "clears": 1,
+   "remove": [
+    "paths/pkg/__init__.py"
+   ]
+  },
+  {
+   "rule": "a module that no folder holds, of a package that sets its path",
+   "file": "paths/lost.py",
+   "line": 1,
+   "try": "a namespace package, and the root that holds it",
+   "says": "make the package a namespace package (no `__init__.py`), and give the root that holds the module",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "remove": [
+    "paths/pkg/__init__.py"
+   ],
+   "write": {
+    "more/pkg/gone.py": ""
+   },
+   "roots": [
+    "paths",
+    "more"
+   ]
+  },
+  {
+   "rule": "a name that two roots hold",
+   "file": "twice/b/start.py",
+   "line": 1,
+   "try": "give it a name of its own",
+   "says": "give the modules names of their own",
+   "edits": [
+    [
+     "twice/b/start.py",
+     "import app.db",
+     "import apps.db"
+    ]
+   ],
+   "clears": 1,
+   "runs": false,
+   "write": {
+    "twice/b/apps/__init__.py": "",
+    "twice/b/apps/db.py": "X = 2\n"
+   }
+  },
+  {
+   "rule": "a name that two roots hold",
+   "file": "twice/b/start.py",
+   "line": 1,
+   "try": "set the root to one",
+   "says": "set project(root=…) to a folder that holds one",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "project": {
+    "root": "twice/b"
+   },
+   "roots": [
+    "twice/b"
+   ],
+   "steps": [
+    {
+     "name": "resideIn",
+     "args": [
+      "start.py"
+     ]
+    },
+    {
+     "name": "notImport",
+     "args": [
+      {
+       "chain": [
+        {
+         "name": "thirdParty",
+         "args": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rule": "a star import of a package whose list is computed",
+   "file": "stars/uses.py",
+   "line": 1,
+   "try": "import each by name",
+   "says": "import each by name",
+   "edits": [
+    [
+     "stars/uses.py",
+     "from pack import *",
+     "from pack import one"
+    ]
+   ],
+   "clears": 0,
+   "left": "violation"
+  },
+  {
+   "rule": "an import past the top-level package",
+   "file": "above/top.py",
+   "line": 1,
+   "try": "write its full name",
+   "says": "write the module's full name",
+   "edits": [
+    [
+     "above/top.py",
+     "from ..other",
+     "from other"
+    ]
+   ],
+   "clears": 1
+  }
+ ]
+}

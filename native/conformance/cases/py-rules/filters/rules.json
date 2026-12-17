@@ -1302,7 +1302,7 @@
    }
   },
   {
-   "name": "a condition on variables not judged yet",
+   "name": "class fields hinted",
    "plan": {
     "chain": [
      {

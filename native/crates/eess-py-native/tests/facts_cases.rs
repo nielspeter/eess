@@ -33,7 +33,7 @@ const FACTS: Kind = Kind {
 const SETS: [&str; 1] = ["facts"];
 
 /// The lists, as CPython's recorder names them.
-const LISTS: [&str; 12] = [
+const LISTS: [&str; 13] = [
     "imports",
     "defs",
     "type_aliases",
@@ -45,6 +45,7 @@ const LISTS: [&str; 12] = [
     "lazy_modules",
     "aliases",
     "imported",
+    "values",
     "comments",
 ];
 
@@ -537,6 +538,31 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
         ("an except* handler", "handlers", "star", json!(true)),
         ("a handler that raises", "handlers", "raises", json!(true)),
         ("a handler that calls", "handlers", "calls", json!(true)),
+        (
+            "a handler that uses what it caught",
+            "handlers",
+            "uses",
+            json!(true),
+        ),
+        (
+            "a handler at a module's top",
+            "handlers",
+            "within",
+            Value::Null,
+        ),
+        (
+            "a handler in a function",
+            "handlers",
+            "within",
+            json!("Loader.load"),
+        ),
+        (
+            "a name annotated elsewhere in its scope",
+            "variables",
+            "annotated",
+            json!(true),
+        ),
+        ("a name bound again", "variables", "first", json!(false)),
         ("a handler that passes", "handlers", "body", json!("pass")),
         (
             "a handler that continues",

@@ -18,7 +18,7 @@ use crate::facts::{Facts, Import};
 use crate::imports;
 use crate::names::{self, prefixes};
 use crate::own_path::PathUse;
-use crate::project::{self, Project, Read, from_root, normal};
+use crate::project::{self, Project, PyFile, Read, from_root, normal};
 use crate::resolve::{
     Found, ImportResolution, ModuleOrigin, Order, Orders, Resolver, absolute_from, first_name,
     locations, module_at, provided_under,
@@ -174,7 +174,7 @@ type ReadKey = (
     PathBuf,
     Vec<String>,
     (Vec<usize>, Vec<usize>),
-    (Option<&'static str>, Option<&'static str>, bool),
+    (Option<&'static str>, Option<&'static str>, bool, bool),
     names::OfItsOwn,
 );
 
@@ -418,6 +418,16 @@ impl<'p> Modules<'p> {
         through.iter().filter_map(under_the_root).collect()
     }
 
+    /// What a finding names an element of `file` by that has no name of its own: the function or the class it is in, else the
+    /// module the file is, or its path where it is none.
+    pub(crate) fn held_in(&self, within: Option<&String>, file: &PyFile) -> String {
+        let module = || self.resolver.module_of(&file.absolute);
+        let named = within
+            .cloned()
+            .or_else(|| module().map(|(module, _)| module));
+        named.unwrap_or_else(|| file.file.clone())
+    }
+
     /// The module `name`, found as `found`.
     pub(crate) fn module(&self, name: &str, found: &Found) -> Module {
         let places: Vec<Rc<Place>> = match found {
@@ -634,10 +644,13 @@ impl<'p> Modules<'p> {
         let Found::Namespace { portions } = found else {
             return false;
         };
+        !portions.iter().any(|folder| self.holds_python(folder))
+    }
+
+    /// Whether a file, or some file under a folder, is one Python loads a module from.
+    pub(crate) fn holds_python(&self, at: &Path) -> bool {
         let suffixes: Vec<&str> = self.resolver.suffixes().collect();
-        !portions
-            .iter()
-            .any(|folder| project::holds_python(folder, &suffixes))
+        at.is_file() || project::holds_python(at, &suffixes)
     }
 
     /// A module no folder holds: the names it would have, and why it is not known.
@@ -1054,7 +1067,12 @@ impl<'p> Modules<'p> {
             file.to_path_buf(),
             read.parts.to_vec(),
             (resolved.imports.clone(), resolved.aliases.clone()),
-            (resolved.bound, resolved.lookup, resolved.opaque),
+            (
+                resolved.bound,
+                resolved.lookup,
+                resolved.opaque,
+                resolved.value,
+            ),
             own,
         );
         if let Some(known) = self.named.borrow().get(&key) {
