@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "a4f39af39dd94a76fcf963413977f252a4c903c7bf594ae9386ef0b45d6051f4",
+  "rules.json": "d35d502d88650e6a05ee6cbefe61f1e25bb1eaaf89362ac19f9cf3c2b1c18094",
   "fixture": "9d15341bae57959a0c26d350df1b74c45787da615a498098c2a293e394990657"
  },
  "rules": [
@@ -1788,7 +1788,7 @@
        "file": "twice/b/start.py",
        "element": "start",
        "line": 1,
-       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3591,7 +3591,7 @@
        "file": "twice/b/start.py",
        "element": "start",
        "line": 1,
-       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5411,7 +5411,7 @@
        "file": "twice/b/start.py",
        "element": "start",
        "line": 1,
-       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -7242,7 +7242,7 @@
        "file": "twice/b/start.py",
        "element": "start",
        "line": 1,
-       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

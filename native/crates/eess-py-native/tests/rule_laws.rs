@@ -336,7 +336,8 @@ fn two_conditions_find_what_each_finds_alone_in_either_order() {
 /// The order of a condition's targets keeps each finding's place and kind, and `notImport` of two targets
 /// finds where `notImport` of either does: a violation where one of them does, else a cause. A place where each alone is a
 /// cause by which root comes first may be a violation of the two together, where one order finds what the first names and
-/// every other what the second does; no such place may be anything less.
+/// every other what the second does. That it is then a violation, and not a cause, is not checked here: a verdict by hand does
+/// (`workspace`, "a conftest in either package forbidden").
 #[test]
 fn the_order_of_a_conditions_targets_changes_no_findings_place_or_kind() {
     let (mut asked, mut broken) = (0, Vec::new());

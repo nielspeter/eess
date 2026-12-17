@@ -658,7 +658,7 @@ fn lazily_imported(facts: &Facts, line: usize) -> Option<BTreeSet<&str>> {
 /// Whether what is written in the scope at `path` (`top/outer/inner`) runs only when a function is called: whatever
 /// scope of that path it is, one of those around it is a function's or a lambda's. A comprehension's and a generator
 /// expression's is read as running where it stands.
-pub(crate) fn is_in_a_function(top: &Scope, path: &str) -> bool {
+fn is_in_a_function(top: &Scope, path: &str) -> bool {
     let mut at: Vec<(&Scope, bool)> = vec![(top, false)];
     for name in path.split('/').skip(1) {
         let inside = at.iter().flat_map(|(scope, later)| {

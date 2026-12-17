@@ -3066,6 +3066,19 @@
    ]
   },
   {
+   "rule": "a name that two roots hold",
+   "file": "twice/b/start.py",
+   "line": 1,
+   "try": "leave the other root out",
+   "says": "leave the other folders that hold one out of the roots",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "roots": [
+    "twice/b"
+   ]
+  },
+  {
    "rule": "a star import of a package whose list is computed",
    "file": "stars/uses.py",
    "line": 1,

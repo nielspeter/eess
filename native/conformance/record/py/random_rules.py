@@ -552,7 +552,7 @@ def main() -> int:
         print("  Python ran too few calls or reads of what is asked for: the projects say too little")
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
-          f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped, {counted['excused']} found by a file run from its own folder where another order raises; "
+          f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
           f"{counted['alike']} groups of one file asked · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
         print("  " + failure)

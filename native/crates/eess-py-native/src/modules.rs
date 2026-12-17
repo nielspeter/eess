@@ -521,16 +521,6 @@ impl<'p> Modules<'p> {
             .collect()
     }
 
-    /// Whether some file of the project, read or not, would be the module `name` in a folder that is no root that is given, nor a
-    /// package: run from there, Python would find that one.
-    pub(crate) fn is_borne_beside_the_roots(&self, name: &str) -> bool {
-        let mut borne = self.bearers().get(name).into_iter().flatten();
-        let beside = |bearer: &Bearer| {
-            !bearer.in_a_package && !self.resolver.is_root(&self.root.join(&bearer.root))
-        };
-        borne.any(beside) || !self.unread_bearing(name).is_empty()
-    }
-
     /// A path from the project's root as it is read.
     pub(crate) fn under_the_root(&self, path: &str) -> PathBuf {
         self.root.join(path)
@@ -679,7 +669,8 @@ impl<'p> Modules<'p> {
     fn lacks(&self, (module, found): (&str, &Found), name: &str, order: Order) -> Thing {
         let full = format!("{module}.{name}");
         let is_plain = matches!(found, Found::File { package: false, .. });
-        if !is_plain && matches!(self.resolver.find_in(&full, order), Found::Declined { .. }) {
+        let declined = matches!(self.resolver.find_in(&full, order), Found::Declined { .. });
+        if declined && !is_plain {
             return self.nowhere(vec![full], 0, order);
         }
         let places = self.module(module, found).places;
@@ -713,7 +704,7 @@ impl<'p> Modules<'p> {
         Thing::Unplaced {
             names: vec![full],
             why: format!("`{module}` is {is}, {lacks}; correct the name, {or}"),
-            missing: true,
+            missing: !declined,
         }
     }
 
@@ -1476,13 +1467,6 @@ impl Named {
         takes(self) == takes(other) && key(self) == key(other)
     }
 
-    /// What Python ran before it found that `thing`, which it names, is nothing: each module over one that it is written from,
-    /// for of a name taken of a module that is found, that module is named beside it.
-    pub(crate) fn run_before<'n>(&'n self, thing: &Thing) -> impl Iterator<Item = &'n Thing> {
-        let runs = std::ptr::eq(thing, &self.module).then_some(&self.runs);
-        runs.into_iter().flatten()
-    }
-
     /// The packages that Python runs on the way to it, outermost first.
     pub(crate) fn runs(&self) -> impl Iterator<Item = &Thing> {
         self.runs.iter()
@@ -1523,19 +1507,6 @@ impl Other {
 }
 
 impl Thing {
-    /// The module it is, where it is one that is found.
-    pub(crate) fn module(&self) -> Option<&Module> {
-        match self {
-            Thing::Module(module) => Some(module),
-            Thing::May { .. } | Thing::Perhaps { .. } | Thing::Unplaced { .. } => None,
-        }
-    }
-
-    /// Whether it is nothing: an absolute import of a name that nothing holds, nor may hold.
-    pub(crate) fn is_missing(&self) -> bool {
-        matches!(self, Thing::Unplaced { missing: true, .. })
-    }
-
     /// What tells it from another: its names, the files they are, whether each is known, and why one is not.
     fn key(&self) -> Vec<Told> {
         let of = |module: &Module| {

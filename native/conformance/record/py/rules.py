@@ -753,8 +753,8 @@ SAID = {}
 class Reading:
     """What importlib finds each import and each name asked of it as, under one order of the roots."""
 
-    def __init__(self, found: dict, finds: dict, ask, order: list):
-        self.finds, self.ask, self.order = finds, ask, [pathlib.Path(root) for root in order]
+    def __init__(self, found: dict, finds: dict, ask):
+        self.finds, self.ask = finds, ask
         self.rows = {file: {(row["line"], row["level"], row["import"], row["name"]): row for row in rows}
                      for file, rows in found.items()}
 
@@ -818,7 +818,6 @@ class Project:
         self.placed, self.named, self.bearers, self.spellings, self.enums = {}, {}, None, {}, None
         # Whether each first name of an import is the project's, and the names the rule declares missing.
         self.tops, self.declared = {}, set()
-        self.by_other = None
 
     def is_not_ours(self, path: str) -> bool:
         """Whether a folder at a path from the project's root is somebody else's, or lies beside the way through one that the
@@ -1108,7 +1107,8 @@ class Project:
         """What `from m import name` takes of a module that is found and has no such name: nothing. Of one that is no package
         Python asks no finder for a module of it."""
         full = f"{found['module']}.{name}"
-        if (found["found"] == "namespace" or found["package"]) and self.why_declined(full, finds):
+        declined = self.why_declined(full, finds)
+        if declined and (found["found"] == "namespace" or found["package"]):
             return self.nowhere([full], finds, True)
         paths = sorted(self.from_cwd(place["paths"][0]) for place in self.module(found)["places"] if place["paths"])
         spread = found["found"] == "namespace"
@@ -1120,7 +1120,7 @@ class Project:
         read, define = f"which binds no `{name}` that can be read", "or import it from the module that defines it"
         lacks, else_ = ((f"with no module `{name}` in it", "generate or install the package that holds it where the rules run, or give the root that holds it") if spread else
                         (f"{read} and holds no module of that name", f"generate or install the module, {define}") if found["package"] else (read, define))
-        return {"unplaced": [full], "missing": True, "why": f"`{found['module']}` is {is_}, {lacks}; correct the name, {else_}"}
+        return {"unplaced": [full], "missing": not declined, "why": f"`{found['module']}` is {is_}, {lacks}; correct the name, {else_}"}
 
     def source_of(self, package: dict):
         """The facts of a package's or module's source; none for one that is not the project's, whose source no
@@ -1673,114 +1673,20 @@ class Project:
     def said(self, only: bool, targets: list, row: dict, file: str, own, missing: set):
         written = as_written(row)
         every = self.every_thing(row, file, own)
-        # An order under which Python finds nothing imports nothing, and raises: it breaks no rule where another order finds
-        # what is named. Where none does, the import is broken, and what it means is not known.
-        found = self.is_excused(every, row, file, own)
-        answers = [self.one(only, targets, row, written, named, missing, found) for named in every]
+        answers = [self.one(only, targets, row, written, named, missing) for named in every]
         if all(answer is None for answer in answers):
             return None
         if None not in answers and len({cause for _, _, cause in answers}) == 1:
             return min(answers)
         return row["line"], f"what `{written}` imports is not known: {self.turns_on_the_roots(every)}", True
 
-    def is_excused(self, every: list, row: dict, file: str, own) -> bool:
-        """Whether an order of the roots under which Python raises at an import says nothing against it: only where the file is
-        shown to find it when Python runs it from its own folder. That folder is a root; with it first, the same files are
-        found whichever root comes next; each module on the way is read, binds what is taken of it whenever it runs, and finds
-        what it imports itself so too. Asked of the whole statement: of each import on its line, and each name the file takes
-        of the same module. And no file of the project's has the module's name in a folder that is neither a root nor a
-        package: a run that has that folder finds that one."""
-        row, home = self.located(row, file, own), home_of(file)
-        beside_it = [each for each in self.facts_by_file[os.path.realpath(file)]["imports"]
-                     if each["line"] == row["line"] or (each["module"], each["level"]) == (row["module"], row["level"])]
-        alone = [reading for reading in self.readings if reading.order[0] == home]
-        if not alone:
-            return False
-        parts = (row["module"] or "").split(".")
-        for tail in ("/".join(parts[:n]) for n in range(1, len(parts) + 1) if parts[0]):
-            bearers = [(path, False) for path in self.by_tail.get(tail, ())]
-            bearers += [(path, True) for path in self.not_kept if f"/{path.removesuffix('.py').removesuffix('/__init__')}".endswith(f"/{tail}")]
-            for path, unread in bearers:
-                folder = self.root / path.removesuffix(".py").removesuffix("/__init__")[:-len(tail)].rstrip("/")
-                if not (folder / "__init__.py").is_file() and (unread or pathlib.Path(os.path.normpath(folder)) not in self.roots):
-                    return False
-        ways = []
-        for reading in alone:
-            met, running = {}, [os.path.realpath(file)]
-            if not all(self.is_shown(self.located(each, file, own), reading, file, met, running) for each in [row, *beside_it]):
-                return False
-            ways.append(met)
-        return all(way == ways[0] for way in ways)
-
-    def is_shown(self, row: dict, reading: Reading, file: str, met: dict, running: list) -> bool:
-        """Whether an import finds all it names for certain under one order, and every module of the project's that it runs does;
-        `met`: the files found, each by whether it is read."""
-        named, name = self.things(row, reading, file), row["name"]
-        things = [named["module"], *named["others"]]
-        # What an installed module holds is not read, here as anywhere.
-        ours = any(place["owner"] == "project" for place in named["module"].get("places", []))
-        if any("unplaced" in thing or thing.get("replaced") or thing.get("rivals") or ours and "places" not in thing for thing in things):
-            return False
-        modules = [thing for thing in (named["module"], *named["others"], *named["runs"]) if "places" in thing]
-        if any(place["behind"] or place["unread"] for module in modules for place in module["places"]):
-            return False
-        module, files = named["module"], [place for place in named["module"]["places"] if place["owner"] == "project"]
-        if files and not module["namespace"] and name:
-            answer = reading.answer(row, file)
-            read = self.source_of(answer)
-            if read is None or name == "*" and read["all"] or name != "*" and not named["others"] and not always_binds(self.source_path(answer), name, answer["module"]):
-                return False
-        # A package that is running gives its own modules already, and nothing else that it has not bound yet.
-        of_itself = bool(named["others"]) and named["others"][0].get("takes") == "submodule"
-        for each, may_run in [*((each, True) for each in named["runs"]), (module, of_itself), *((each, False) for each in named["others"])]:
-            for place in each.get("places", []) if not each.get("namespace") else []:
-                at = place["file"]
-                if at in running and may_run:
-                    continue
-                if at in running:
-                    return False
-                if at in met:
-                    continue
-                met[at] = True
-                if place["owner"] == "project" and not self.runs_to_its_end(each, at, reading, met, [*running, at]):
-                    return False
-        return True
-
-    def runs_to_its_end(self, module: dict, at: str, reading: Reading, met: dict, running: list) -> bool:
-        """Whether a module of the project's finds what it imports as it runs, as far as its source says."""
-        source = str(beside(pathlib.Path(at), self.environment["extension_suffixes"]) or at)
-        facts = self.facts_by_file.get(os.path.realpath(source))
-        if facts is None or any(read["parts"][-1] in self.called_by() and not in_a_function(facts["scopes"], read["scope"]) for read in facts["references"]):
-            return False
-        # It runs as the module it was found as, so a relative import of it is of that one's package.
-        place = next(each for each in module["places"] if each["file"] == at)
-        path, rows = str(self.root / place["paths"][0]) if place["paths"] else at, []
-        for row in facts["imports"]:
-            if row["function"] or row["type_checking"] or row["try_import_error"] or row["module"] == "__future__" and not row["level"]:
-                continue
-            absolute = absolute_module(row, module["module"], module["package"]) if row["level"] else row["module"]
-            rows.append(absolute and {**row, "level": 0, "module": absolute, "located": True})
-        return all(row and self.is_shown(row, reading, path, met, running) for row in rows)
-
-    def called_by(self) -> set:
-        """The names that the project may call what imports a module by name by: its own, and each that an import or an
-        assignment gives it."""
-        if self.by_other is None:
-            names, before = {name.rpartition(".")[2] for name in (*IMPORTS_BY_NAME, "pkgutil.resolve_name")}, 0
-            while len(names) > before:
-                before = len(names)
-                for facts in self.facts_by_file.values():
-                    names |= {row["asname"] for row in facts["imports"] if row["asname"] and row["name"] in names}
-                    names |= {alias["name"] for alias in facts["aliases"] if facts["references"][alias["reference"]]["parts"][-1] in names}
-            self.by_other = names
-        return self.by_other
-
     def turns_on_the_roots(self, every: list) -> str:
         files = sorted({self.lies(named) for named in every})
         which = (f"what {files[0]} gives by that name turns on which root comes first" if len(files) == 1
                  else f"it is {' or '.join(files)}, by which root comes first" if len(files) <= 4
                  else f"it is {', '.join(files[:3])} or one of {len(files) - 3} others, by which root comes first")
-        return f"{which}; give the modules names of their own, or set project(root=…) to a folder that holds one"
+        return (f"{which}; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of "
+                "the roots, or set project(root=…) to a folder that holds one")
 
     def lies(self, named: dict) -> str:
         """Which file an import is under one order of the roots; where Python finds nothing, the one it ran last, and what that lacks."""
@@ -1790,33 +1696,23 @@ class Project:
         if "places" in module:
             name = (thing.get("perhaps") or thing.get("unplaced", [""])[0]).rpartition(".")[2]
             what = f"may give `{name}`" if "perhaps" in thing else f"{'holds' if module['namespace'] else 'binds'} no `{name}`"
-            return self.lying(module) if "may" in thing else f"{self.lying(module)}, which {what}"
+            return self.lying(module) if "may" in thing else f"{self.lying(module)} (which {what})"
         if not named["runs"] or not module["unplaced"]:
             return "no module"
         ran = named["runs"][-1]
         lacked = module["unplaced"][0].removeprefix(ran["module"] + ".").partition(".")[0]
-        return f"{self.lying(ran)}, which {f'holds no `{lacked}`' if ran['package'] else 'is no package'}"
+        return f"{self.lying(ran)} (which {f'holds no `{lacked}`' if ran['package'] else 'is no package'})"
 
     def lying(self, module: dict) -> str:
         place = module["places"][0] if module["places"] else None
         at = place and (place["paths"][0] if place["paths"] else place["behind"] or place["unread"])
         return f"`{self.from_cwd(at)}`" if at else f"`{module['module']}`"
 
-    def one(self, only: bool, targets: list, row: dict, written: str, named: dict, missing: set, elsewhere: bool):
-        """What the condition says of an import that names one thing certain; `elsewhere`: some order of the roots finds it."""
+    def one(self, only: bool, targets: list, row: dict, written: str, named: dict, missing: set):
+        """What the condition says of an import that names one thing certain."""
         open_ = None
-
-        def ran_before(thing):
-            """What is asked in the place of a thing that Python finds only under another order: what it ran on the way to it.
-            The module that a name is taken of is asked beside it."""
-            return named["runs"] if thing is named["module"] else []
-
         if only:
             for thing in named["others"] if named["alone"] else [named["module"], *named["others"]]:
-                if elsewhere and thing.get("missing"):
-                    if any(self.allows(targets, run, row["try_import_error"]) != YES for run in ran_before(thing)):
-                        open_ = open_ or thing
-                    continue
                 answer = self.allows(targets, thing, row["try_import_error"])
                 if answer == YES:
                     continue
@@ -1837,10 +1733,7 @@ class Project:
                     if answer == YES:
                         meant = lambda place, path: any(matches(glob, path) for glob in texts) if kind == "files" else self.answer(kind, texts, thing, place) == YES  # noqa: B023, E731
                         return row["line"], f"`{written}` imports {self.shown(thing, meant)}, which the rule forbids: {self.matched(kind, texts, thing, missing)}", False
-                    if answer == UNKNOWN and elsewhere and thing.get("missing"):
-                        if any(self.forbids(kind, texts, run, missing) != NO for run in ran_before(thing)):
-                            open_ = open_ or thing
-                    elif answer == UNKNOWN:
+                    if answer == UNKNOWN:
                         open_ = open_ or thing
         return (row["line"], f"what `{written}` imports is not known: {self.why(open_)}", True) if open_ else None
 
@@ -3599,7 +3492,7 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
                 names |= {f"{star}.{child}" for child in child_names(folders, environment["extension_suffixes"])}
             if names - set(finds):
                 finds = probed(names, python, order, path, str(fixture))
-        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)), order)
+        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)))
 
     # Each order asks Python on its own, and four roots come in 24.
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
@@ -3659,7 +3552,7 @@ def run(own, package, statement, module, name, asname):
         while at:
             mine = mine and at.tb_frame.f_code.co_filename.startswith("<")
             at = at.tb_next
-        return {"raised" if mine else "other": type(error).__name__, "of": getattr(error, "path", None)}
+        return {"raised" if mine else "other": type(error).__name__}
     except BaseException as error:
         return {"other": type(error).__name__}
     # What the statement took: the module itself, or the one it took a name of. And each package over it, which ran for
@@ -3857,57 +3750,9 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                 wrong.append(f"{at}: Python takes {sorted(real)}, and it is read to depend on {sorted(sure)} for certain, and one way or another on {sorted(may)}")
             if named["alone"] and not under and not open_:
                 wrong.append(f"{at}: Python binds no submodule, and it is read as one alone: {things}")
-    wrong += excused_wrongly(python, project, facts, environment["sys_path"], counted)
     if wrong:
         raise SystemExit(f"{len(wrong)} imports Python runs otherwise than the evaluator reads them:\n" + "\n".join(wrong))
     return counted
-
-
-def home_of(file: str) -> pathlib.Path:
-    """The folder Python puts first for a file, as pytest does for a test: the nearest over it that is no package."""
-    folder = pathlib.Path(file).parent
-    while (folder / "__init__.py").is_file():
-        folder = folder.parent
-    return folder
-
-
-def excused_wrongly(python: str, project: Project, facts: dict, path: list, counted: collections.Counter) -> list:
-    """Each import that an order of the roots under which Python raises is held to say nothing against, where the file does
-    not find it when Python runs the file from its own folder: the whole statement, with every name it takes. Python must
-    bind it, and take a file that the import was judged by."""
-    jobs, about = collections.defaultdict(list), collections.defaultdict(list)
-    for file, read in facts.items():
-        own, _ = module_name(pathlib.Path(file), project.roots)
-        for row in read["imports"]:
-            if row["module"] == "__future__" or row["level"]:
-                continue
-            every = project.every_thing(row, file, own)
-            lacks = any("unplaced" in thing for named in every for thing in (named["module"], *named["others"]))
-            if not lacks or len(every) < 2 or not project.is_excused(every, row, file, own):
-                continue
-            home = home_of(file)
-            name, package = module_name(pathlib.Path(file), [home])
-            taken = [each for each in read["imports"] if each["line"] == row["line"] and each["module"] == row["module"] and each["kind"] == row["kind"]]
-            statement = as_written({**row, "lazy": False}) if row["kind"] != "from" else f"from {row['module']} import " + ", ".join(
-                each["name"] + (f" as {each['asname']}" if each["asname"] else "") for each in taken)
-            jobs[home].append((name, package, statement, row["module"], row["name"], row["asname"]))
-            files = {place["file"] for named in every for thing in (named["module"], *named["others"]) for place in thing.get("places", [])}
-            about[home].append((file, row, statement, files))
-    wrong = []
-    for home, asked in jobs.items():
-        search = [str(home), *(str(root) for root in project.roots if root != home), *path]
-        out = interpreter(python, RAN, repr({"search": search, "jobs": asked}))
-        for (file, row, statement, files), ran in zip(about[home], ast.literal_eval(out.strip().splitlines()[-1]), strict=True):
-            at = f"{pathlib.Path(file).relative_to(project.cwd)}:{row['line']} `{statement}`, run from `{home.relative_to(project.cwd)}`"
-            # What an installed module holds is not read, which is a limit the plan states.
-            if "of" in ran and ran["of"] and not any(pathlib.Path(ran["of"]).is_relative_to(root) for root in project.roots):
-                counted["skipped"] += 1
-                continue
-            counted["excused"] += 1
-            took = {os.path.realpath(each) for each in ran.get("took", [])[:1] if each}
-            if "bound" not in ran or not took <= files:
-                wrong.append(f"{at}: an order under which Python raises is excused, and Python {'takes ' + str(sorted(took)) if took else ran}")
-    return wrong
 
 
 def needs_resolutions(rule) -> bool:

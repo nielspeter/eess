@@ -2134,10 +2134,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "pytest run over both folders gives this test the other package's conftest, and Python raises ImportError there: nothing is imported that is `json`",
-    "leftOut": []
+    "red": true,
+    "kind": "cause",
+    "note": "pytest run over both folders gives this test the other package's conftest, and Python raises: what the import is turns on the run",
+    "because": [
+     {
+      "file": "ways/a/tests/test_one.py",
+      "line": 1,
+      "says": [
+       "`from conftest import ONE`",
+       "`ways/a/tests/conftest.py` or `ways/b/tests/conftest.py` (which binds no `ONE`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2203,10 +2212,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
+    "red": true,
+    "kind": "cause",
     "note": "the order given decides nothing",
-    "leftOut": []
+    "because": [
+     {
+      "file": "ways/a/tests/test_one.py",
+      "line": 1,
+      "says": [
+       "`from conftest import ONE`",
+       "`ways/a/tests/conftest.py` or `ways/b/tests/conftest.py` (which binds no `ONE`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2349,7 +2367,7 @@
       "line": 1,
       "says": [
        "`from conftest import ONE`",
-       "`ways/a/tests/conftest.py` or `ways/b/tests/conftest.py`, which binds no `ONE`"
+       "`ways/a/tests/conftest.py` or `ways/b/tests/conftest.py` (which binds no `ONE`"
       ]
      }
     ]
@@ -2427,7 +2445,7 @@
       "line": 1,
       "says": [
        "`from conftest import ONE`",
-       "`ways/a/tests/conftest.py` or `ways/b/tests/conftest.py`, which binds no `ONE`"
+       "`ways/a/tests/conftest.py` or `ways/b/tests/conftest.py` (which binds no `ONE`"
       ]
      }
     ]
@@ -2575,10 +2593,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "whichever conftest runs is allowed, and nothing else is imported",
-    "leftOut": []
+    "red": true,
+    "kind": "cause",
+    "note": "the order under which Python raises is asked of `onlyImport` too",
+    "because": [
+     {
+      "file": "ways/a/tests/test_one.py",
+      "line": 1,
+      "says": [
+       "`from conftest import ONE`",
+       "`ways/a/tests/conftest.py` or `ways/b/tests/conftest.py` (which binds no `ONE`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2654,6 +2681,94 @@
       "says": [
        "`from conftest import ONE`",
        "by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a conftest in either package forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "b/**"
+          ]
+         }
+        ]
+       },
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/tests/conftest.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "whichever runs is forbidden, so it is known",
+    "because": [
+     {
+      "file": "ways/a/tests/test_one.py",
+      "line": 1,
+      "says": [
+       "`from conftest import ONE` imports `conftest` (`ways/a/tests/conftest.py`)",
+       "files 'a/tests/conftest.py'"
       ]
      }
     ]
@@ -2878,10 +2993,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
+    "red": true,
+    "kind": "cause",
     "note": "Python raises ModuleNotFoundError under the other order",
-    "leftOut": []
+    "because": [
+     {
+      "file": "ways/a/tests/test_support.py",
+      "line": 1,
+      "says": [
+       "`from support.db import X`",
+       "`ways/b/tests/support/__init__.py` (which holds no `db`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -2956,7 +3080,7 @@
       "line": 1,
       "says": [
        "`from support.db import X`",
-       "`ways/b/tests/support/__init__.py`, which holds no `db`"
+       "`ways/b/tests/support/__init__.py` (which holds no `db`"
       ]
      }
     ]
@@ -3034,7 +3158,7 @@
       "line": 1,
       "says": [
        "`from support.db import X`",
-       "`ways/b/tests/support/__init__.py`, which holds no `db`"
+       "`ways/b/tests/support/__init__.py` (which holds no `db`"
       ]
      }
     ]
@@ -3104,10 +3228,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "whichever runs is allowed",
-    "leftOut": []
+    "red": true,
+    "kind": "cause",
+    "note": "the same for `onlyImport`",
+    "because": [
+     {
+      "file": "ways/a/tests/test_support.py",
+      "line": 1,
+      "says": [
+       "`from support.db import X`",
+       "`ways/b/tests/support/__init__.py` (which holds no `db`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -3251,10 +3384,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
+    "red": true,
+    "kind": "cause",
     "note": "Python raises ModuleNotFoundError under the other order",
-    "leftOut": []
+    "because": [
+     {
+      "file": "ways/a/tests/test_tools.py",
+      "line": 1,
+      "says": [
+       "`import tools.db`",
+       "`ways/b/tests/tools.py` (which is no package"
+      ]
+     }
+    ]
    }
   },
   {
@@ -3329,7 +3471,7 @@
       "line": 1,
       "says": [
        "`import tools.db`",
-       "`ways/b/tests/tools.py`, which is no package"
+       "`ways/b/tests/tools.py` (which is no package"
       ]
      }
     ]
@@ -3407,7 +3549,7 @@
       "line": 1,
       "says": [
        "`import tools.db`",
-       "`ways/b/tests/tools.py`, which is no package"
+       "`ways/b/tests/tools.py` (which is no package"
       ]
      }
     ]
@@ -3477,10 +3619,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "whichever runs is allowed",
-    "leftOut": []
+    "red": true,
+    "kind": "cause",
+    "note": "the same for `onlyImport`",
+    "because": [
+     {
+      "file": "ways/a/tests/test_tools.py",
+      "line": 1,
+      "says": [
+       "`import tools.db`",
+       "`ways/b/tests/tools.py` (which is no package"
+      ]
+     }
+    ]
    }
   },
   {
@@ -3627,10 +3778,19 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "Python asks no finder for a module of what is no package",
-    "leftOut": []
+    "red": true,
+    "kind": "cause",
+    "note": "the same, whatever else may serve a module",
+    "because": [
+     {
+      "file": "ways/a/tests/test_one.py",
+      "line": 1,
+      "says": [
+       "`from conftest import ONE`",
+       "`ways/a/tests/conftest.py` or `ways/b/tests/conftest.py` (which binds no `ONE`"
+      ]
+     }
+    ]
    }
   },
   {
@@ -4491,7 +4651,7 @@
       "line": 1,
       "says": [
        "`from pack import LATE`",
-       "`away/a/tests/pack/__init__.py`, which binds no `LATE`",
+       "`away/a/tests/pack/__init__.py` (which binds no `LATE`",
        "which may give `LATE`"
       ]
      }
@@ -5138,13 +5298,17 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "`chain` finds what it imports beside it, so Python runs it to its end",
-    "leftOut": [
+    "red": true,
+    "kind": "cause",
+    "note": "another root's lacks the name, though its own has it and runs to its end",
+    "because": [
      {
-      "path": ".gen",
-      "files": 1
+      "file": "away/a/tests/test_chain.py",
+      "line": 1,
+      "says": [
+       "`from chain import ONE`",
+       "which binds no `ONE`"
+      ]
      }
     ]
    }
@@ -5212,13 +5376,17 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "a package that is only partly run gives its modules already",
-    "leftOut": [
+    "red": true,
+    "kind": "cause",
+    "note": "another root's lacks the name, though its own has it and runs to its end",
+    "because": [
      {
-      "path": ".gen",
-      "files": 1
+      "file": "away/a/tests/test_kit.py",
+      "line": 1,
+      "says": [
+       "`from kit import ONE`",
+       "which binds no `ONE`"
+      ]
      }
     ]
    }
@@ -5598,13 +5766,17 @@
     ]
    },
    "verdict": {
-    "red": false,
-    "kind": "none",
-    "note": "Python imports a package's module by its full name",
-    "leftOut": [
+    "red": true,
+    "kind": "cause",
+    "note": "another root's lacks the name",
+    "because": [
      {
-      "path": ".gen",
-      "files": 1
+      "file": "away/a/tests/test_apart_too.py",
+      "line": 1,
+      "says": [
+       "`from apart import ONE`",
+       "which binds no `ONE`"
+      ]
      }
     ]
    }
@@ -5768,6 +5940,241 @@
       "says": [
        "`from duo import W`",
        "which binds no `W`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a folder with no init in a third test folder that is a root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "third"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "c/tests/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "third/a/tests",
+    "third/b/tests",
+    "third/c/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`pytest a/tests c/tests` gives the test the third folder's `pkg`, which `c`'s conftest loaded while only that folder was on the path",
+    "because": [
+     {
+      "file": "third/a/tests/test_a.py",
+      "line": 1,
+      "says": [
+       "`from pkg import db`",
+       "`third/b/tests/pkg/__init__.py` (which binds no `db`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a folder with no init in a third test folder that is none",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "third"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "c/tests/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "third/a/tests",
+    "third/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`pytest a/tests c/tests` gives the test the third folder's `pkg`, which `c`'s conftest loaded while only that folder was on the path",
+    "because": [
+     {
+      "file": "third/a/tests/test_a.py",
+      "line": 1,
+      "says": [
+       "`from pkg import db`",
+       "`third/b/tests/pkg/__init__.py` (which binds no `db`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a script in a package, its neighbour forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "inner"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/app/run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/app/h.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "inner/a",
+    "inner/b"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python puts a script's own folder first, a package or not",
+    "because": [
+     {
+      "file": "inner/a/app/run.py",
+      "line": 1,
+      "says": [
+       "`from h import X`",
+       "`inner/b/h.py` (which binds no `X`"
       ]
      }
     ]
@@ -6310,6 +6717,87 @@
       "says": [
        "`from apart import X`",
        "`apart` is `beside/apart.py`, which binds no `X` that can be read; correct the name, or import it from the module that defines it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is not in what is found, under a root beside the project and beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/lacks_beside.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src",
+    "words/../beside"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ],
+    "meta_path_finders": [
+     "_EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a finder may serve what is not found",
+    "because": [
+     {
+      "file": "words/src/app/lacks_beside.py",
+      "line": 1,
+      "says": [
+       "`from apart import X`",
+       "`apart` is `beside/apart.py`, which binds no `X` that can be read"
       ]
      }
     ]

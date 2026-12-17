@@ -325,7 +325,7 @@ impl<'r, 'p> Condition<'r, 'p> {
         importing(file, facts, self.modules)
             .iter()
             .filter_map(|importing| match &importing.import {
-                Some(import) => self.say(file, facts, &importing.written, import),
+                Some(import) => self.say(file, &importing.written, import),
                 None => Some(Said {
                     line: importing.line,
                     message: importing.not_known(),
@@ -337,7 +337,7 @@ impl<'r, 'p> Condition<'r, 'p> {
 
     /// What the condition says of one import: what it says under every order of the roots, where that is
     /// one answer.
-    fn say(&self, file: &Path, facts: &Facts, written: &str, import: &Import) -> Option<Said> {
+    fn say(&self, file: &Path, written: &str, import: &Import) -> Option<Said> {
         let (readings, every) = self.modules.readings(file, import);
         if !every {
             // An order not tried may answer otherwise: running out is a finding, never a pass (ADR-016).
@@ -347,19 +347,13 @@ impl<'r, 'p> Condition<'r, 'p> {
                 cause: true,
             });
         }
-        // Python raises where nothing of the name is found, and then nothing more is imported. What is meant by the import is
-        // not known then, but where the file is shown to find it when it runs by itself.
-        let raises = |named: &Named| named.things().any(Thing::is_missing);
-        let found = readings.len() > 1
-            && readings.iter().any(raises)
-            && self.modules.finds_by_itself(file, facts, import);
         let mut answers: Vec<Option<(String, bool)>> = readings
             .iter()
             .map(|named| {
                 if self.only {
-                    self.allowed(written, import, named, found)
+                    self.allowed(written, import, named)
                 } else {
-                    self.forbidden(written, named, found)
+                    self.forbidden(written, named)
                 }
             })
             .collect();
@@ -389,8 +383,8 @@ impl<'r, 'p> Condition<'r, 'p> {
     }
 
     /// `notImport`: an import that names a module some target names, the submodule before the module
-    /// it is imported from; or why that is not known. `found`: whether the file finds all it names when it runs by itself.
-    fn forbidden(&self, written: &str, named: &Named, found: bool) -> Option<(String, bool)> {
+    /// it is imported from; or why that is not known.
+    fn forbidden(&self, written: &str, named: &Named) -> Option<(String, bool)> {
         let depends = named.depends_on();
         let (module, others) = depends.split_first()?;
         let holds_one = others
@@ -418,11 +412,6 @@ impl<'r, 'p> Condition<'r, 'p> {
                         );
                         return Some((message, false));
                     }
-                    // What Python ran before it found nothing is asked instead: what is imported, or the packages over it.
-                    Answer::Unknown if found && thing.is_missing() => {
-                        let asks = |run| self.forbids(target, run) != Answer::No;
-                        open = open.or(named.run_before(thing).any(asks).then_some(*thing));
-                    }
                     Answer::Unknown => open = open.or(Some(*thing)),
                     Answer::No => {}
                 }
@@ -432,24 +421,12 @@ impl<'r, 'p> Condition<'r, 'p> {
     }
 
     /// `onlyImport`: an import that names a module no target names, or why that is not known. It asks for
-    /// the submodule alone where the package binds nothing else by its name. `found` as [`Condition::forbidden`]'s.
-    fn allowed(
-        &self,
-        written: &str,
-        import: &Import,
-        named: &Named,
-        found: bool,
-    ) -> Option<(String, bool)> {
-        let optional = import.context.try_import_error;
+    /// the submodule alone where the package binds nothing else by its name.
+    fn allowed(&self, written: &str, import: &Import, named: &Named) -> Option<(String, bool)> {
         let mut open = None;
         let asked = named.depends_on().into_iter();
         for Dependency { thing, .. } in asked.filter(|named| !named.runs_only) {
-            if found && thing.is_missing() {
-                let asks = |run| self.allows(run, optional) != Answer::Yes;
-                open = open.or(named.run_before(thing).any(asks).then_some(thing));
-                continue;
-            }
-            match self.allows(thing, optional) {
+            match self.allows(thing, import.context.try_import_error) {
                 Answer::Yes => {}
                 Answer::Unknown => open = open.or(Some(thing)),
                 Answer::No => {
@@ -663,7 +640,7 @@ pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> S
         all => format!("it is {}, by which root comes first", all.join(" or ")),
     };
     format!(
-        "{which}; give the modules names of their own, or set project(root=…) to a folder that holds one"
+        "{which}; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one"
     )
 }
 
@@ -685,9 +662,9 @@ fn lies(modules: &Modules<'_>, named: &Named) -> String {
     let last = |name: &String| name.rsplit('.').next().unwrap_or_default().to_owned();
     if let Thing::Module(module) = &named.module {
         let what = match thing {
-            Thing::Perhaps { name, .. } => format!(", which may give `{}`", last(name)),
+            Thing::Perhaps { name, .. } => format!(" (which may give `{}`)", last(name)),
             Thing::Unplaced { names, .. } => format!(
-                ", which {} no `{}`",
+                " (which {} no `{}`)",
                 if module.namespace { "holds" } else { "binds" },
                 names.first().map(last).unwrap_or_default()
             ),
@@ -705,9 +682,9 @@ fn lies(modules: &Modules<'_>, named: &Named) -> String {
     });
     match inside {
         Some(lacked) if ran.package => {
-            format!("{}, which holds no `{lacked}`", lying(modules, ran))
+            format!("{} (which holds no `{lacked}`)", lying(modules, ran))
         }
-        _ => format!("{}, which is no package", lying(modules, ran)),
+        _ => format!("{} (which is no package)", lying(modules, ran)),
     }
 }
 
