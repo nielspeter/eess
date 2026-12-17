@@ -47,7 +47,7 @@ export function classHeld(name: string, refuse: Refuse): object | undefined {
       ...unseen.map((m) => `a ts-morph eess-ts cannot see, only its ${tsMorphNamed(m)}`),
     ]
     return refuse(
-      `this process has loaded ${loaded.join(' and ')}, and eess-ts cannot see whose classes the rule compares with. ` +
+      `this process has loaded ${loaded.join(' and ')}, and eess-ts cannot see whose classes the rule compares with. A library that prints or compares the object asks for its class too. ` +
         "Fix: ask a node with ts-morph's guards (`Node.isClassDeclaration(node)`) and a type or a symbol by its methods (`type.isUnion()`), which compare no class, or run the rules of each ts-morph in a process of its own.",
     )
   }

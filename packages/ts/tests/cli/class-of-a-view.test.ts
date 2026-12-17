@@ -49,6 +49,8 @@ function expectRefused(r: Ran, ...naming: string[]): void {
     'EessViewError: the class (`instanceof`, `constructor`) on a ClassDeclaration (',
   )
   expect(r.said).toContain('eess-ts cannot see whose classes the rule compares with')
+  // The author of a rule that compares no class may have only printed the node (Vitest's `expect(node)`).
+  expect(r.said).toContain('A library that prints or compares the object asks for its class too.')
   expect(r.said).toContain("Fix: ask a node with ts-morph's guards")
   for (const name of naming) expect(r.said).toContain(name)
 }
