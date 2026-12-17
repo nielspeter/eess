@@ -564,12 +564,17 @@ impl<'r, 'p> Condition<'r, 'p> {
         })
     }
 
-    /// A module an import names, with the project's file it is, where it is one.
+    /// A module an import names, with the project's file it is, where it is one: of a package spread over several
+    /// folders, the first by its path that holds Python, whichever root comes first (bug 0747).
     fn shown(&self, thing: &Thing) -> String {
         match thing {
             Thing::Module(Module { name, places, .. }) => {
-                match places.iter().flat_map(|place| &place.paths).next() {
-                    Some(path) => format!("`{name}` (`{}`)", shown_path(self.modules, path)),
+                let shown = places.iter().filter_map(|place| {
+                    let path = place.paths.first()?;
+                    Some((!self.modules.holds_python(&place.file), path))
+                });
+                match shown.min() {
+                    Some((_, path)) => format!("`{name}` (`{}`)", shown_path(self.modules, path)),
                     None => format!("`{name}`"),
                 }
             }

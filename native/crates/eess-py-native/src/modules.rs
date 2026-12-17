@@ -634,10 +634,13 @@ impl<'p> Modules<'p> {
         let Found::Namespace { portions } = found else {
             return false;
         };
+        !portions.iter().any(|folder| self.holds_python(folder))
+    }
+
+    /// Whether a file, or some file under a folder, is one Python loads a module from.
+    pub(crate) fn holds_python(&self, at: &Path) -> bool {
         let suffixes: Vec<&str> = self.resolver.suffixes().collect();
-        !portions
-            .iter()
-            .any(|folder| project::holds_python(folder, &suffixes))
+        at.is_file() || project::holds_python(at, &suffixes)
     }
 
     /// A module no folder holds: the names it would have, and why it is not known.

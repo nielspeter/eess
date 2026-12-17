@@ -3360,7 +3360,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which the rule forbids: files 'extra/**'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which the rule forbids: files 'extra/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -3425,7 +3425,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -3764,7 +3764,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which the rule forbids: modules named 'plugins'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which the rule forbids: modules named 'plugins'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -11471,7 +11471,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which the rule forbids: files 'extra/**'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which the rule forbids: files 'extra/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -11536,7 +11536,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -11875,7 +11875,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which the rule forbids: modules named 'plugins'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which the rule forbids: modules named 'plugins'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -19592,7 +19592,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which the rule forbids: files 'extra/**'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which the rule forbids: files 'extra/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -19657,7 +19657,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -19996,7 +19996,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which the rule forbids: modules named 'plugins'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which the rule forbids: modules named 'plugins'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -27721,7 +27721,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which the rule forbids: files 'extra/**'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which the rule forbids: files 'extra/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."
@@ -27786,7 +27786,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which is none of what the rule allows: files 'src/plugins/**'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -28125,7 +28125,7 @@
        "file": "proj/src/app/importers/namespaces.py",
        "element": "app.importers.namespaces",
        "line": 1,
-       "message": "`import plugins` imports `plugins` (`proj/src/plugins`), which the rule forbids: modules named 'plugins'",
+       "message": "`import plugins` imports `plugins` (`proj/extra/plugins`), which the rule forbids: modules named 'plugins'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or move what needs it to a module the rule does not select."

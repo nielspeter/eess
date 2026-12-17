@@ -569,6 +569,8 @@ ROWS = [
     ("cycles: running out of orders passes", CYCLES, "        if !every {", "        if false {"),
     # Task 39: what an assignment gives a name, what a call or a read names, and a name that names nothing.
     ("targets: a folder with no Python looked for under one order of the roots", MODULES, "let mut orders = self.resolver.orders_deciding(name).into_iter();", "let mut orders = [Order::default()].into_iter();"),
+    # Bug 0747: what a package over several folders is shown as.
+    ("targets: a folder with no Python shown as what an import found", IMPORTS, "Some((!self.modules.holds_python(&place.file), path))", "Some((false, path))"),
     ("dead names: what a function binds not seen", DEFINED, "is_symbol(&facts, first) || is_set_elsewhere(&facts, first)", "is_symbol(&facts, first)"),
     ("dead names: what the module binds not seen", DEFINED, "is_symbol(&facts, first) || is_set_elsewhere(&facts, first)", "is_set_elsewhere(&facts, first)"),
     ("imported: what a `global` function imports is its own", SCOPES, "            .chain(&walk.global_imports)\n", ""),

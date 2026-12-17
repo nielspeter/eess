@@ -23861,6 +23861,147 @@
      }
     ]
    }
+  },
+  {
+   "name": "a package over two folders, the first of which holds no Python",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "spread"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "three/pkg/use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "spread/bare",
+    "spread/three"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the folder to look at is the one that holds modules",
+    "because": [
+     {
+      "file": "spread/three/pkg/use.py",
+      "line": 1,
+      "says": [
+       "`import ns` imports `ns` (`spread/three/ns`)",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package over two folders of Python, whichever root comes first",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "spread"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "three/pkg/use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "stdlib",
+          "args": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "spread/one",
+    "spread/two",
+    "spread/three"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the first by its path, in any order of the roots",
+    "because": [
+     {
+      "file": "spread/three/pkg/use.py",
+      "line": 1,
+      "says": [
+       "`import ns` imports `ns` (`spread/three/ns`)",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

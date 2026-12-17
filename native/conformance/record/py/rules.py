@@ -1394,8 +1394,9 @@ class Project:
             return f"`{thing['unplaced'][0]}`"
         if "perhaps" in thing:
             return f"`{thing['perhaps']}`"
-        paths = [path for place in thing["places"] for path in place["paths"]]
-        return f"`{thing['module']}`" + (f" (`{self.from_cwd(paths[0])}`)" if paths else "")
+        # Of a package spread over several folders, one that holds Python, whichever root comes first.
+        paths = sorted((not (os.path.isfile(place["file"]) or self.holds_python(place["file"])), place["paths"][0]) for place in thing["places"] if place["paths"])
+        return f"`{thing['module']}`" + (f" (`{self.from_cwd(paths[0][1])}`)" if paths else "")
 
     def why(self, thing: dict) -> str:
         """Why a thing is not known."""
