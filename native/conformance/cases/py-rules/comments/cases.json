@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "a3459d566a0397177cdcf1cd50ca6afe649acd843d80fa8a097a7e2678f5711e",
-  "fixture": "996b329de3291d3c2b88bac5e2f1e00b7bccddde54b6204745f673a00fc55f7f"
+  "rules.json": "2512cdf2025cfcf19cd5287bfe73ceee40acb393c22d5863b28ae5abb919c596",
+  "fixture": "9b4a8c4224c8dc2d16684eeeb1c923c6e31c1ee8a935ccc06e89fba152f9cfae"
  },
  "rules": [
   "a type ignore says why",
@@ -638,7 +638,7 @@
    },
    "rules": {
     "a type ignore says why": {
-     "examined": 21,
+     "examined": 22,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -807,6 +807,17 @@
        "because": null,
        "docs": null,
        "suggestion": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it."
+      },
+      {
+       "rule": "comments that reside in 'app/ignores.py' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "app/ignores.py",
+       "element": "# type: ignore  # pragma: nocover",
+       "line": 34,
+       "message": "`# type: ignore  # pragma: nocover` gives no reason",
+       "because": null,
+       "docs": null,
+       "suggestion": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it."
       }
      ],
      "red": true,
@@ -955,6 +966,11 @@
        "element": "# type: ignore[list-item]  #",
        "file": "app/ignores.py",
        "line": 32
+      },
+      {
+       "element": "# type: ignore  # pragma: nocover",
+       "file": "app/ignores.py",
+       "line": 34
       }
      ],
      "sourceEmpty": false,
@@ -1571,7 +1587,7 @@
    },
    "rules": {
     "a type ignore says why": {
-     "examined": 21,
+     "examined": 22,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -1740,6 +1756,17 @@
        "because": null,
        "docs": null,
        "suggestion": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it."
+      },
+      {
+       "rule": "comments that reside in 'app/ignores.py' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "app/ignores.py",
+       "element": "# type: ignore  # pragma: nocover",
+       "line": 34,
+       "message": "`# type: ignore  # pragma: nocover` gives no reason",
+       "because": null,
+       "docs": null,
+       "suggestion": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it."
       }
      ],
      "red": true,
@@ -1888,6 +1915,11 @@
        "element": "# type: ignore[list-item]  #",
        "file": "app/ignores.py",
        "line": 32
+      },
+      {
+       "element": "# type: ignore  # pragma: nocover",
+       "file": "app/ignores.py",
+       "line": 34
       }
      ],
      "sourceEmpty": false,
@@ -2514,7 +2546,7 @@
    },
    "rules": {
     "a type ignore says why": {
-     "examined": 21,
+     "examined": 22,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -2683,6 +2715,17 @@
        "because": null,
        "docs": null,
        "suggestion": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it."
+      },
+      {
+       "rule": "comments that reside in 'app/ignores.py' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "app/ignores.py",
+       "element": "# type: ignore  # pragma: nocover",
+       "line": 34,
+       "message": "`# type: ignore  # pragma: nocover` gives no reason",
+       "because": null,
+       "docs": null,
+       "suggestion": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it."
       }
      ],
      "red": true,
@@ -2831,6 +2874,11 @@
        "element": "# type: ignore[list-item]  #",
        "file": "app/ignores.py",
        "line": 32
+      },
+      {
+       "element": "# type: ignore  # pragma: nocover",
+       "file": "app/ignores.py",
+       "line": 34
       }
      ],
      "sourceEmpty": false,
@@ -3465,7 +3513,7 @@
    },
    "rules": {
     "a type ignore says why": {
-     "examined": 21,
+     "examined": 22,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -3634,6 +3682,17 @@
        "because": null,
        "docs": null,
        "suggestion": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it."
+      },
+      {
+       "rule": "comments that reside in 'app/ignores.py' and are type ignores should have a reason",
+       "ruleId": null,
+       "file": "app/ignores.py",
+       "element": "# type: ignore  # pragma: nocover",
+       "line": 34,
+       "message": "`# type: ignore  # pragma: nocover` gives no reason",
+       "because": null,
+       "docs": null,
+       "suggestion": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it."
       }
      ],
      "red": true,
@@ -3782,6 +3841,11 @@
        "element": "# type: ignore[list-item]  #",
        "file": "app/ignores.py",
        "line": 32
+      },
+      {
+       "element": "# type: ignore  # pragma: nocover",
+       "file": "app/ignores.py",
+       "line": 34
       }
      ],
      "sourceEmpty": false,

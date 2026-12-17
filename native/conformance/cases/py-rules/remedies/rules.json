@@ -222,6 +222,14 @@
        "`Json`",
        "has no type hint"
       ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 18,
+      "says": [
+       "`Failed`",
+       "has no type hint"
+      ]
      }
     ]
    }
@@ -267,7 +275,7 @@
     "because": [
      {
       "file": "hints/typed.py",
-      "line": 21,
+      "line": 33,
       "says": [
        "`load` has no type hint",
        "`path`, its return"
@@ -393,7 +401,7 @@
      },
      {
       "file": "hints/typed.py",
-      "line": 18,
+      "line": 19,
       "says": [
        "`size`",
        "has a type hint"
@@ -443,7 +451,7 @@
     "because": [
      {
       "file": "hints/typed.py",
-      "line": 21,
+      "line": 33,
       "says": [
        "`load` has a type hint",
        "`times`"
@@ -451,10 +459,18 @@
      },
      {
       "file": "hints/typed.py",
-      "line": 25,
+      "line": 37,
       "says": [
        "`counted`",
        "`name`, its return"
+      ]
+     },
+     {
+      "file": "hints/typed.py",
+      "line": 26,
+      "says": [
+       "`fails`",
+       "its return"
       ]
      }
     ]
@@ -2072,21 +2088,48 @@
    "file": "hints/typed.py",
    "line": 17,
    "try": "an alias of a type",
-   "says": "An alias of a type is `type Name = …`",
+   "says": "An alias of a type is `Name: TypeAlias = …`",
    "edits": [
     [
      "hints/typed.py",
      "Json = dict[str, int]",
-     "type Json = dict[str, int]"
+     "Json: TypeAlias = dict[str, int]"
+    ],
+    [
+     "hints/typed.py",
+     "from dataclasses import dataclass\n",
+     "from dataclasses import dataclass\nfrom typing import TypeAlias\n"
     ]
    ],
    "clears": 1,
    "mypy": true
   },
   {
+   "rule": "variables with no hint",
+   "file": "hints/typed.py",
+   "line": 18,
+   "try": "an alias that is raised, caught, called and subclassed",
+   "says": "An alias of a type is `Name: TypeAlias = …`",
+   "edits": [
+    [
+     "hints/typed.py",
+     "Failed = ValueError",
+     "Failed: TypeAlias = ValueError"
+    ],
+    [
+     "hints/typed.py",
+     "from dataclasses import dataclass\n",
+     "from dataclasses import dataclass\nfrom typing import TypeAlias\n"
+    ]
+   ],
+   "clears": 1,
+   "mypy": true,
+   "check": "import typed; assert typed.fails() and issubclass(typed.Worse, ValueError)"
+  },
+  {
    "rule": "a function partly hinted",
    "file": "hints/typed.py",
-   "line": 21,
+   "line": 33,
    "try": "annotate each place",
    "says": "a function that returns nothing returns `None`",
    "edits": [
@@ -2102,7 +2145,7 @@
   {
    "rule": "module variables with no hint meant",
    "file": "hints/typed.py",
-   "line": 18,
+   "line": 19,
    "try": "remove it",
    "says": "Remove the annotation.",
    "edits": [
@@ -2118,7 +2161,7 @@
   {
    "rule": "functions with no hint meant",
    "file": "hints/typed.py",
-   "line": 25,
+   "line": 37,
    "try": "remove the annotations",
    "says": "Remove the annotations named.",
    "edits": [

@@ -13,12 +13,20 @@ try:
 except ImportError:
     MORE = (KeyError,)
 
-from app.second import GROWN
+from app.second import GROWN, Clash
 
 if ODD:
     NAMED = (ValueError, Exception)
 else:
     NAMED = KeyError
+
+if ODD:
+
+    class Err(ValueError):
+        pass
+
+else:
+    Err = Exception
 
 
 def either_of_two_modules(go, flag):
@@ -64,4 +72,18 @@ def imported_there_and_added_to(go, flag):
     try:
         go()
     except GROWN:
+        pass
+
+
+def a_class_or_the_builtin(go, flag):
+    try:
+        go()
+    except Err:
+        pass
+
+
+def a_class_there_or_the_builtin(go, flag):
+    try:
+        go()
+    except Clash:
         pass

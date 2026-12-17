@@ -400,6 +400,16 @@ def binds_in(table, name):
     return found is not None and (found.is_imported() or found.is_assigned() or found.is_parameter())
 
 
+COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def binds_unread(table, name):
+    # Whether a scope binds a name of its own otherwise than by an import or as a parameter.
+    found = lookup(table, name)
+    return found is not None and found.is_assigned() and (table is TOP or not found.is_declared_global()) and not (
+        found.is_nonlocal() if hasattr(found, "is_nonlocal") else False)
+
+
 def origin_of(imported):
     origins = {origin for origin, _ in imported}
     if None in origins:
@@ -432,6 +442,8 @@ def read_global_import_origins(name):
 OTHER = "other"
 # What no name says and nothing here gives: a parameter's value, what is added to a name and is no tuple.
 VALUE = "value"
+# What says what it is, and that nothing is taken of: a definition, a literal, an exception caught.
+PLAIN = "plain"
 
 
 class Held:
@@ -465,12 +477,14 @@ def tuples_of(values):
     index = lambda name: None if name is None else PLACES[name.lineno, name.col_offset]
     both = {"tuples": [each.names for each in held if not each.added], "added": [each.names for each in held if each.added]}
     return {key: [[index(name) for name in names] for names in all_] for key, all_ in both.items() if all_}
-LITERALS = (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp,
-            ast.GeneratorExp, ast.Lambda, getattr(ast, "TemplateStr", ast.JoinedStr))
+LITERALS = (ast.Constant, ast.JoinedStr, ast.Lambda, getattr(ast, "TemplateStr", ast.JoinedStr))
+# What holds others, and may hold more in time.
+DISPLAYS = (ast.List, ast.Set, ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
 
 def given(value):
-    # What a name is given by the assignment of `value`: the name whose value it takes, `OTHER`, or nothing for a literal.
+    # What a name is given by the assignment of `value`: the name whose value it takes, the tuple, `PLAIN` for a literal,
+    # `VALUE` for a list and its like, and else `OTHER`.
     if value is None:
         return [OTHER]
     if isinstance(value, ast.NamedExpr):
@@ -479,7 +493,7 @@ def given(value):
         return [value]
     if Held(value).is_read():
         return [Held(value)]
-    return [] if isinstance(value, LITERALS) else [OTHER]
+    return [PLAIN if isinstance(value, LITERALS) else VALUE if isinstance(value, DISPLAYS) else OTHER]
 
 
 def assignments(target, value):
@@ -527,6 +541,8 @@ def assigned_in(node, name, private, global_too=True):
                     # Another tuple's name, or what is none that is read.
                     held.names = [stmt.value if loaded_name(stmt.value) else None]
                 found.append((stmt.target.id, held if isinstance(stmt.op, ast.Add) else VALUE))
+            elif isinstance(stmt, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                found.append((stmt.name, PLAIN))
             elif isinstance(stmt, (ast.For, ast.AsyncFor)):
                 found += assignments(stmt.target, None)
             elif isinstance(stmt, (ast.With, ast.AsyncWith)):
@@ -537,6 +553,8 @@ def assigned_in(node, name, private, global_too=True):
                 found += assignments(each.target, each.value)
             for held in (getattr(each, "name", None), getattr(each, "rest", None)) if isinstance(each, ast.pattern) else ():
                 found += [(held, OTHER)] if held else []
+            if isinstance(each, ast.ExceptHandler) and each.name:
+                found.append((each.name, PLAIN))
         declared = {n for stmt in statements(body) if isinstance(stmt, (ast.Global, ast.Nonlocal)) for n in stmt.names}
         ASSIGNED[id(node)] = found, declared
     found, declared = ASSIGNED[id(node)]
@@ -549,8 +567,6 @@ def assigned_elsewhere(function, name, kind):
     # What functions inside `function` that declare `name` `global` or `nonlocal` (`kind`) give it.
     found = []
     for inner in scope_bodies(function):
-        if kind is ast.Nonlocal and isinstance(inner, ast.ClassDef):
-            continue
         if any(isinstance(stmt, kind) and name in stmt.names for stmt in statements(inner.body)):
             found += assigned_in(inner, name, None)
     return found
@@ -1002,7 +1018,12 @@ class Facts:
         out["aliases"] = [value for value in values if isinstance(value, ast.AST)]
         out["opaque"] = OTHER in values or any(isinstance(value, Held) and value.sum and not value.added for value in values)
         out["held"] = [value for value in values if isinstance(value, Held)]
-        out["value"] = parameter or OTHER in values or VALUE in values
+        # What binds it and is none of these forms gives it a value too.
+        unread = any(binds_unread(scope[0], self.mangled(parts[0])) and not isinstance(scope[1], COMPREHENSIONS) and not self.assigned(parts[0], scope)
+                     and self.bound_by(parts[0], scope)[0] == ("local",)
+                     for scope in (binder, fallback) if scope is not None)
+        out["value"] = parameter or OTHER in values or VALUE in values or unread
+        out["plain"] = PLAIN in values and bool(aliases or unread or any(value != PLAIN for value in values))
         if origin[0] == "import":
             out["bound"], out["qualified"] = "import", ".".join([origin[1]] + parts[1:])
         elif origin[0] == "unbound":
@@ -1304,7 +1325,7 @@ for fact in facts.calls + facts.references:
     # Left out where there is none, as eess-py-native writes them.
     fact["aliases"] = sorted({PLACES[value.lineno, value.col_offset] for value in fact.get("aliases", [])})
     fact |= tuples_of(fact.pop("held", []))
-    for field in ("aliases", "opaque", "value"):
+    for field in ("aliases", "opaque", "value", "plain"):
         if not fact.get(field):
             fact.pop(field, None)
 # The module's own names that an assignment gives another's value: what is bound at its top, or under `global`.
@@ -1315,8 +1336,12 @@ MODULE_ALIASES = [{"name": name, "reference": at} for name in sorted(names)
                   for at in sorted({PLACES[value.lineno, value.col_offset] for value in
                                     assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global) if isinstance(value, ast.AST)})]
 # And those that one gives a value no one name says.
-VALUES = sorted(name for name in names if {OTHER, VALUE} & {value for value in assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global)
-                                                          if isinstance(value, str)})
+GIVEN = {name: assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global) for name in names | {symbol.get_name() for symbol in TOP.get_symbols()}}
+FROM_IMPORTS = {name for name in GIVEN if import_origins(tree.body, name, None, global_too=True) + global_import_origins(name)}
+VALUES = sorted(name for name, given_ in GIVEN.items() if {OTHER, VALUE} & {value for value in given_ if isinstance(value, str)}
+                or not given_ and name not in FROM_IMPORTS and binds_unread(TOP, name))
+# And those that are given a definition or a literal, and something else too.
+PLAINS = sorted(name for name, given_ in GIVEN.items() if PLAIN in given_ and (name in FROM_IMPORTS or any(value != PLAIN for value in given_)))
 TUPLES = [{"name": name, **held} for name in sorted(names)
           for held in [tuples_of(assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global))] if held]
 IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for name in (each["asname"] or (each["name"] or each["module"].partition(".")[0])
@@ -1327,7 +1352,7 @@ answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "handlers": facts.handlers, "all": facts.all,
-    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "tuples": TUPLES, "scopes": SCOPES,
+    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "plain": PLAINS, "tuples": TUPLES, "scopes": SCOPES,
     "comments": comments,
 }
 if REMOVED:

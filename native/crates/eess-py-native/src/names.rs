@@ -263,9 +263,16 @@ impl Candidates {
     /// Whether it names one of `asked` whichever of its names it is by, so that nothing turns on which, nor on whether the
     /// module of one is found here (`typing_extensions` beside `typing`). A name by which a module of the project hands on
     /// what it imports is none of its own: what it imports is among the others.
-    pub(crate) fn is_always_one_of(&self, asked: &Asked, modules: &Modules<'_>) -> bool {
+    pub(crate) fn is_always_one_of(
+        &self,
+        asked: &Asked,
+        file: &Path,
+        modules: &Modules<'_>,
+    ) -> bool {
         let every = self.every().into_iter();
-        let mut own = every.filter(|name| !is_handed_on(name, modules)).peekable();
+        let mut own = every
+            .filter(|name| !is_handed_on(name, file, modules))
+            .peekable();
         self.are_all_known() && own.peek().is_some() && own.all(|name| asked.named(name).is_some())
     }
 
@@ -346,27 +353,110 @@ pub(crate) fn names_one_of(asked: &Asked, candidates: &Candidates, modules: &Mod
     open.map_or(Names::No, |gone| Names::Open(gone.why.clone()))
 }
 
-/// The module of the project that the dotted name `name` is one of, with where it is, and its name there.
-pub(crate) fn in_its_module<'n>(
+/// A module of the project by its facts and its file; `None` for one whose source is not read.
+pub(crate) type Ours = Option<(Rc<Facts>, PathBuf)>;
+
+/// The modules of the project that the dotted name `name`, met in the file at `file`, may be one of, each once, with where it
+/// is, and its name there: what its module is found as under each order of the roots that can decide it. `None` among them
+/// for one whose source is not read; and none at all where no order finds the project's.
+pub(crate) fn in_its_modules<'n>(
     name: &'n str,
+    file: &Path,
     modules: &Modules<'_>,
-) -> Option<(Rc<Facts>, PathBuf, &'n str)> {
-    let (module, last) = name.rsplit_once('.')?;
-    let Found::File { path, .. } = modules.resolver.find_in(module, Order::default()) else {
-        return None;
+) -> (Vec<Ours>, &'n str) {
+    let Some((module, last)) = name.rsplit_once('.') else {
+        return (Vec::new(), name);
     };
-    Some((modules.facts_at(&path)?, path, last))
+    let found = modules.under_orders(file, false, |order| {
+        match modules.resolver.find_in(module, order) {
+            Found::File { path, .. } => Some(path),
+            _ => None,
+        }
+    });
+    let found: BTreeSet<Option<PathBuf>> = found.unwrap_or_default().0.into_iter().collect();
+    let is_ours = |path: &PathBuf| {
+        let place = modules.place(path, false);
+        place.owner == Some(ModuleOrigin::Project) || !place.paths.is_empty()
+    };
+    if !found.iter().flatten().any(is_ours) {
+        return (Vec::new(), last);
+    }
+    let read = |path: Option<PathBuf>| {
+        let path = path.filter(is_ours)?;
+        Some((modules.facts_at(&path)?, path))
+    };
+    (found.into_iter().map(read).collect(), last)
 }
 
-/// Whether the dotted name `name` is what a module of the project takes from elsewhere, under the name that it has there: by
-/// an import, as another name's value, or of a `*` import, where nothing else in the module binds it.
-pub(crate) fn is_handed_on(name: &str, modules: &Modules<'_>) -> bool {
-    in_its_module(name, modules).is_some_and(|(facts, _, last)| {
-        let imported = facts.imported.iter().any(|given| given.name == last);
-        let assigned = facts.aliases.iter().any(|alias| alias.name == last);
-        let bound = is_symbol(&facts, last) || is_set_elsewhere(&facts, last);
-        imported || assigned || !bound && stars_of(&facts).next().is_some()
-    })
+/// Whether the dotted name `name`, met in the file at `file`, is what a module of the project takes from elsewhere, under the
+/// name that it has there ([`hands_on`]), whichever of them it is found as.
+fn is_handed_on(name: &str, file: &Path, modules: &Modules<'_>) -> bool {
+    let (found, last) = in_its_modules(name, file, modules);
+    let hands_on = |found: &Ours| {
+        found
+            .as_ref()
+            .is_some_and(|(facts, _)| hands_on(facts, last))
+    };
+    !found.is_empty() && found.iter().all(hands_on)
+}
+
+/// Whether the module of `facts` takes what it calls `name` from elsewhere: by an import, as another name's value, or of a
+/// `*` import, where nothing else in the module binds it.
+pub(crate) fn hands_on(facts: &Facts, name: &str) -> bool {
+    let imported = facts.imported.iter().any(|given| given.name == name);
+    let assigned = facts.aliases.iter().any(|alias| alias.name == name);
+    imported || assigned || !is_bound(facts, name) && stars_of(facts).next().is_some()
+}
+
+/// Whether the module of `facts` binds `name` itself, and not by a `*` import alone.
+fn is_bound(facts: &Facts, name: &str) -> bool {
+    is_symbol(facts, name) || is_set_elsewhere(facts, name)
+}
+
+/// Whether the module of `facts` says nothing of `name`: it binds no such name, and has no `*` import that may. A
+/// `__getattr__` may give it, or another module.
+pub(crate) fn is_unheard_of(facts: &Facts, name: &str) -> bool {
+    !is_bound(facts, name) && stars_of(facts).next().is_none()
+}
+
+/// Whether a `*` import of the module of `facts`, whose file is at `file`, may bind a name that the module binds too, but of a
+/// module that it imports the name from by itself.
+pub(crate) fn a_star_may_bind_too(
+    facts: &Facts,
+    file: &Path,
+    name: &str,
+    modules: &Modules<'_>,
+) -> bool {
+    if stars_of(facts).next().is_none() || !is_bound(facts, name) {
+        return false;
+    }
+    let reading = Reading {
+        facts,
+        file,
+        modules,
+    };
+    let given = facts.imported.iter().filter(|given| given.name == name);
+    let given: Vec<&Import> = given
+        .filter_map(|given| facts.imports.get(given.import))
+        .filter(|import| import.name.as_deref() == Some(name))
+        .collect();
+    let may_bind = |order| {
+        let module_of = |import: &Import| {
+            let located = modules.located(file, import);
+            modules.resolve(file, &located, order).module
+        };
+        let given: Vec<Option<String>> = given.iter().map(|import| module_of(import)).collect();
+        stars_of(facts).any(|star| {
+            let located = modules.located(file, star);
+            let found = modules.resolve(file, &located, order);
+            let binds =
+                |module: &String| reading.star_binds(&located, module, &found.found, order, name);
+            let is_given = found.module.is_some() && given.contains(&found.module);
+            !is_given && !matches!(found.module.as_ref().map(binds), Some(Binds::No))
+        })
+    };
+    let found = modules.under_orders(file, false, may_bind);
+    found.is_none_or(|(each, every)| !every || each.contains(&true))
 }
 
 /// The module a dotted name a rule writes lies in: the longest one that is found, or all but its last part.
@@ -1085,20 +1175,7 @@ impl Reading<'_, '_, '_> {
             }
             let named = self.modules.named(self.file, &located, order);
             held.gone.extend(gone(&named, read.parts));
-            let binds = match &resolution.found {
-                Found::File { path, .. } => {
-                    let written = Written {
-                        file: self.file,
-                        import: &located,
-                        order,
-                    };
-                    self.modules
-                        .star_binds(written, &module, path, first, &mut Vec::new())
-                }
-                // A folder binds nothing, but the modules of it that are loaded.
-                Found::Namespace { .. } => Binds::No,
-                _ => Binds::Unknown,
-            };
+            let binds = self.star_binds(&located, &module, &resolution.found, order, first);
             let name = format!("{module}.{written}");
             match binds {
                 Binds::No => {}
@@ -1125,6 +1202,31 @@ impl Reading<'_, '_, '_> {
         sure.sort_unstable();
         sure.dedup();
         (held, sure, open)
+    }
+
+    /// Whether the `*` import `star`, of the module `module` that is found as `found`, binds `name`.
+    fn star_binds(
+        &self,
+        star: &Import,
+        module: &str,
+        found: &Found,
+        order: Order,
+        name: &str,
+    ) -> Binds {
+        match found {
+            Found::File { path, .. } => {
+                let written = Written {
+                    file: self.file,
+                    import: star,
+                    order,
+                };
+                self.modules
+                    .star_binds(written, module, path, name, &mut Vec::new())
+            }
+            // A folder binds nothing, but the modules of it that are loaded.
+            Found::Namespace { .. } => Binds::No,
+            _ => Binds::Unknown,
+        }
     }
 
     /// What the imports that bind a name give it: the one, or each of several.

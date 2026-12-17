@@ -23,9 +23,12 @@ USES = ("return {e}", "value = {e}", "return f'{{{e}}}'", "value = [{e}]", "if f
 SILENT_OF = ("del {e}", "{e} = None", "def later():\n        return {e}", "value = lambda: {e}")
 # What a comment is made of: what silences a type checker, what instructs another tool, and what says something.
 IGNORES = ("type: ignore", "type:ignore[misc]", "type: ignore [misc, arg-type]", "pyright: ignore[reportMissing]", "ty: ignore", "pyrefly: ignore[bad]")
-INSTRUCTS = ("noqa", "noqa: E501", "NOQA: F401,E402", "noqa E501 W291", "pragma: no cover", "ruff: noqa: E501", "pylint: disable=no-member,invalid-name", "pylint: disable=no-member, invalid-name , a", "fmt: skip", "nosec B101",
+INSTRUCTS = ("noqa", "noqa: E501", "NOQA: F401,E402", "noqa E501 W291", "pragma: no cover", "pragma: nocover", "pragma: no branch", "ruff: noqa: E501", "pylint: disable=no-member,invalid-name", "pylint: disable=no-member, invalid-name , a", "fmt: skip", "nosec B101",
              "isort: skip", "mypy: ignore-errors", 'mypy: disable-error-code="misc, assignment"', "pyrefly: ignore-errors", "codespell:ignore fo, ba", "eess-exclude a/b: its own", "ruff: noqa: E501, W1", "noqa: E501 , F401", "")
 SAYS = ("the stubs are wrong", "see GH-12", "12", "- set by the plugin", "(why)", "TODO", "årsag", "type: int", "ignored", "pragma", "noqa2 is no code", "typed: ignore", "mypy: false-positive", "pyright: bug", "pylint: no such member")
+
+
+ROOTS = ("runs", "beside")
 
 
 class Module:
@@ -67,6 +70,15 @@ class Module:
         written = f".{other.rpartition('.')[2]}" if near and self.rnd.random() < 0.6 else other
         if self.rnd.random() < 0.3:
             self.held |= held
+            over = sorted(name for name, kind in held.items() if kind in ("broad", "narrow", "broads", "narrows"))
+            if over and self.rnd.random() < 0.5:
+                # A name of its own that the star takes over, or that takes the star's over.
+                name = self.rnd.choice(over)
+                is_one = not held[name].endswith("s")
+                self.held[name] = "unknown" if is_one else "unknowns"
+                lines = [f"{name} = " + ("ValueError" if is_one else "(ValueError,)"), f"from {written} import *"]
+                self.lines += lines if self.rnd.random() < 0.6 else lines[::-1]
+                return
             self.lines.append(f"from {written} import *")
         elif held:
             name, mine = self.rnd.choice(sorted(held)), self.fresh()
@@ -106,7 +118,8 @@ class Module:
         more = self.named("broads" if broad else "narrows")
         ways = [f"{mine} = ({', '.join(each)})", f"{mine} = ({each[0]},)\n{mine} += ({each[1]},)", f"{mine} = ({each[0]},) + ({each[1]},)", f"{mine}: object = (*({each[0]},), {each[1]})"]
         ways += [f"{mine} = (*{more}, {each[0]})", f"{mine} = {more} + ({each[0]},)", f"{mine} = ({each[0]},)\n{mine} += {more}", f"{mine} = {more} + {more}"] if more else []
-        called = [f"{mine} = tuple([{', '.join(each)}])", f"{mine} = ({each[0]}, *tuple([{each[1]}]))", f"{mine} = ({each[0]},)\n{mine} += tuple([{each[1]}])"]
+        called = [f"{mine}l = [{', '.join(each)}]\n{mine} = (*{mine}l, ValueError)", f"{mine}l = {{{', '.join(each)}}}\n{mine} = (ValueError,)\n{mine} += (*{mine}l,)",
+                  f"{mine}l = [each for each in ({', '.join(each)},)]\n{mine} = (*{mine}l,)", f"{mine} = tuple([{', '.join(each)}])", f"{mine} = ({each[0]}, *tuple([{each[1]}]))", f"{mine} = ({each[0]},)\n{mine} += tuple([{each[1]}])"]
         # A tuple that is partly a call's is broad where a name it holds is.
         self.held[mine] = "broads" if broad else "narrows"
         if self.rnd.random() < 0.25:
@@ -118,6 +131,12 @@ class Module:
         mine, kinds = self.fresh(), [self.rnd.choice(("broad", "narrow")) for _ in range(2)]
         values = [self.named(kind) for kind in kinds]
         self.held[mine] = kinds[0] if kinds[0] == kinds[1] else "unknown"
+        of_its_own = f"if __name__:\n    class {mine}(ValueError):\n        pass\nelse:\n    {mine} = {values[0]}", f"if not __name__:\n    class {mine}(ValueError):\n        pass\nelse:\n    {mine} = {values[0]}"
+        if self.rnd.random() < 0.4:
+            # A class of its own, or what another name has.
+            self.held[mine] = "narrow" if kinds[0] == "narrow" else "unknown"
+            self.lines.append(self.rnd.choice(of_its_own))
+            return
         self.lines.append(self.rnd.choice((f"{mine} = {values[0]}\n{mine} = {values[1]}", f"if not __name__:\n    {mine} = {values[0]}\nelse:\n    {mine} = {values[1]}")))
 
     def by_function(self) -> None:
@@ -175,13 +194,15 @@ class Module:
         caught, kinds, before, given = self.named(kind), [kind], [], ""
         if not caught:
             caught, kinds = self.named("narrow"), ["narrow"]
-        way = rnd.choice(("one", "one", "one", "pair", "sum", "bare", "here", "parameter", "class"))
+        way = rnd.choice(("one", "one", "one", "list", "pair", "sum", "bare", "here", "parameter", "class"))
         if way == "pair":
             # A tuple in a tuple is nothing Python catches: its names are taken out.
             star, other = "*" * kinds[0].endswith("s"), rnd.choice(("broad", "narrow", "narrow"))
             caught, kinds = f"({star}{caught}, {self.named(other)})", [*kinds, other]
         elif way == "sum" and kinds[0].endswith("s"):
             caught = f"{caught} + ({self.named('narrow')},)"
+        elif way == "list" and not kinds[0].endswith("s"):
+            before, caught, kinds = [f"near = {rnd.choice(('[{}, KeyError]', '{{{}, KeyError}}', '{{{}: 1}}')).format(caught)}"], "(*near,)", ["unknowns"]
         elif way == "bare":
             caught, kinds = "", ["broad"]
         elif way == "here":
@@ -230,10 +251,25 @@ class Module:
         return "def log(*given):\n    return given[0]\n\n\n" + "\n".join(self.lines) + "\n"
 
 
+def in_two_roots(rnd: random.Random) -> tuple:
+    """What each name of one module holds, where each of two roots has it: what neither says alone is not known; and its two sources."""
+    held, sources = {}, ["", ""]
+    for at in range(4):
+        name, of_tuples, is_broad = f"x{at}", rnd.random() < 0.6, [rnd.random() < 0.5 for _ in range(2)]
+        kind = ("broad" if is_broad[0] else "narrow") if is_broad[0] == is_broad[1] else "unknown"
+        held[name] = kind + "s" * of_tuples
+        for root, broad in enumerate(is_broad):
+            one = "Exception" if broad else "ValueError"
+            sources[root] += f"{name} = (KeyError, {one})\n" if of_tuples else f"{name} = {one}\n"
+    return held, sources
+
+
 def write(base: pathlib.Path, seed: str) -> dict:
     """Makes a project under `base`; its modules, and each of their comments with whether it gives a reason."""
     rnd = random.Random(seed)
     others, sources, comments, unknown, limits = {}, {"pack.__init__": ""}, {}, [], []
+    # A module that two roots hold, which of them is found turning on which comes first.
+    (others["both"], both) = in_two_roots(rnd)
     for name in MODULES:
         made = Module(rnd, name, dict(others))
         sources[name], comments[name] = made.source(), made.comments
@@ -244,4 +280,7 @@ def write(base: pathlib.Path, seed: str) -> dict:
         path = base / "runs" / (name.replace(".", "/") + ".py")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(source, encoding="utf-8")
-    return {"root": "runs", "modules": list(MODULES), "limits": [], "held": limits, "unknown": unknown, "comments": comments}
+    for root, source in zip(ROOTS, both):
+        (base / root).mkdir(exist_ok=True)
+        (base / root / "both.py").write_text(source, encoding="utf-8")
+    return {"root": "runs", "roots": list(ROOTS), "modules": list(MODULES), "limits": [], "held": limits, "unknown": unknown, "comments": comments}

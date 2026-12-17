@@ -657,7 +657,7 @@ def is_silent(handler) -> bool:
 # The words that each tool knows after its name; any other is said to a reader. What follows `ignore` for a spelling checker are
 # the words it passes over.
 WORDS = {"codespell": "ignore", "cspell": "ignore|disable|enable|disable-line|disable-next-line|words", "fmt": "off|on|skip", "isort": "off|on|skip|skip_file|split",
-         "mypy": "ignore-errors|ignore_errors|disable-error-code|enable-error-code", "pragma": "(?i:no cover|no branch)", "pylint": "disable|disable-next|enable|skip-file",
+         "mypy": "ignore-errors|ignore_errors|disable-error-code|enable-error-code", "pragma": "(?i:no ?cover|no ?branch)", "pylint": "disable|disable-next|enable|skip-file",
          "pyrefly": "ignore-errors", "ruff": "disable|enable|file-ignore|ignore", "yapf": "disable|enable"}
 CODES, NAMES = r"(?:[ \t]*\[[^\]]*\])?", r"(?:=[ \t]*[A-Za-z0-9_\"-]*(?:[ \t]*,[ \t]*[A-Za-z0-9_\"-]*)*)?"
 # An instruction to a tool, where a part of a comment begins with it: to a type checker, to a linter, with the codes it names,
@@ -683,7 +683,7 @@ def says_why(text: str) -> bool:
 FIXES = {
     "haveTypeHints": "Annotate each place named with its type; a function that returns nothing returns `None`.",
     "notHaveTypeHints": "Remove the annotations named.",
-    "haveTypeHints, variables": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`.",
+    "haveTypeHints, variables": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`.",
     "notHaveTypeHints, variables": "Remove the annotation.",
     "notBeSilent": "Log the exception or raise it again, or catch only the exceptions the code has an answer to.",
     "haveAReason": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it.",
@@ -2057,19 +2057,57 @@ class Project:
         if self.asks(read, facts, file, own, texts, False)[0] is True:
             return True
         names, spelled = self.names_of_read(read, facts, file, own, False), self.spellings[tuple(texts)][0]
-        every = {name for name in set(names.perhaps).union(*names.options) if not self.is_handed_on(name)}
+        every = {name for name in set(names.perhaps).union(*names.options) if not self.is_handed_on(name, file, own)}
         return bool(every) and not (names.cut or names.unnamed) and all(plain(name) in spelled for name in every)
 
-    def is_handed_on(self, name: str) -> bool:
-        """Whether a name is one that a module of the project gives what it takes from elsewhere: by an import, as another name's
-        value, or of a `*` import, where nothing in the module binds it."""
-        module, _, last = name.rpartition(".")
-        over = self.found(module) if module else []
-        source = self.source_of(over[0]) if over and over[0]["found"] == "file" else None
-        if not source or any(given["name"] == last for given in (*source["imported"], *source["aliases"])):
-            return bool(source)
-        binds = any(symbol["name"] == last and {"assigned", "imported"} & set(symbol["flags"]) for symbol in source["scopes"]["symbols"])
-        return not binds and not binds_elsewhere(source["scopes"], last) and bool(stars_of(source))
+    def in_its_modules(self, name: str, file: str, own) -> list:
+        """The modules of the project that a dotted name, met in `file`, may be one of, each once: its facts and its path under
+        each order of the roots, and none for one whose source is not read. Nothing where no order finds the project's."""
+        module = name.rpartition(".")[0]
+        if not module:
+            return []
+        found = {}
+        for reading in self.orders(file, own) or self.readings:
+            over = reading.find(module)
+            is_file = over["found"] == "file"
+            place = self.place(over["path"], False) if is_file else None
+            is_ours = is_file and (self.owner(over) == "project" or bool(place["paths"]))
+            found[over["path"] if is_file else None] = is_ours, is_ours and self.source_of(over)
+        return [(source, path) if source else None for path, (_, source) in found.items()] if any(ours for ours, _ in found.values()) else []
+
+    def hands_on(self, source, name: str) -> bool:
+        """Whether a module takes what it calls `name` from elsewhere: by an import, as another name's value, or of a `*`
+        import, where nothing in the module binds it."""
+        return any(given["name"] == name for given in (*source["imported"], *source["aliases"])) or not self.binds_itself(source, name) and bool(stars_of(source))
+
+    def binds_itself(self, source, name: str) -> bool:
+        binds = any(symbol["name"] == name and {"assigned", "imported"} & set(symbol["flags"]) for symbol in source["scopes"]["symbols"])
+        return binds or binds_elsewhere(source["scopes"], name)
+
+    def is_handed_on(self, name: str, file: str, own) -> bool:
+        """Whether every module of the project that a name may be one of takes it from elsewhere."""
+        found, last = self.in_its_modules(name, file, own), name.rpartition(".")[2]
+        return bool(found) and all(each and self.hands_on(each[0], last) for each in found)
+
+    def a_star_may_bind_too(self, source, file: str, own, name: str) -> bool:
+        """Whether a `*` import of a module may bind a name that the module binds too, but of one it imports the name from."""
+        if not self.binds_itself(source, name):
+            return False
+        given = [source["imports"][each["import"]] for each in source["imported"] if each["name"] == name]
+        given = {absolute_module(self.located(row, file, own), own, file.endswith("/__init__.py")) for row in given if row["name"] == name}
+        for row in stars_of(source):
+            located = self.located(row, file, own)
+            if absolute_module(located, own, file.endswith("/__init__.py")) in given - {None}:
+                continue
+            running = (None if row["function"] else os.path.realpath(file), row["line"])
+            for reading in self.orders(file, own) or self.readings:
+                if absolute_module(located, own, file.endswith("/__init__.py")) is None:
+                    return True
+                answer = reading.answer(located, file)
+                binds = self.star_binds(answer, name, reading, running, (answer["path"],)) if answer["found"] == "file" else NO if answer["found"] == "namespace" else UNKNOWN
+                if binds != NO:
+                    return True
+        return False
 
     def catches_all(self, read, facts, file: str, own, met=()):
         """Whether what a read gives catches every ordinary exception, or is a tuple that holds what does: true, false, or why
@@ -2080,41 +2118,50 @@ class Project:
         asked, _ = self.asks(read, facts, file, own, ["BaseException", "Exception"], False)
         answers = [asked if asked in (True, False) else (asked, False)]
         names = self.names_of_read(read, facts, file, own, False)
-        ways, always = [], []
+        # Each that the name may be given, whose: its own here, or one that a module of the project gives it there.
+        ways, always, by_roots = [], [], False
         if len(read["parts"]) == 1:
-            ways.append((None, read["name"], facts, file, own, read.get("tuples", []), read.get("added", []), read.get("aliases", []), bool(read.get("value"))))
+            of_the_module = read["lookup"] in ("global", "name", "class_or_global") and read["bound"] != "none"
+            ways.append((True, read["name"], facts, file, own, read.get("tuples", []), read.get("added", []), read.get("aliases", []),
+                         bool(read.get("value")) or of_the_module and self.a_star_may_bind_too(facts, file, own, read["name"]), bool(read.get("plain"))))
         for name in sorted(set(names.perhaps).union(*names.options)):
-            module, _, last = name.rpartition(".")
-            over = self.readings[0].find(module) if module else {"found": None}
-            source = self.source_of(over) if over["found"] == "file" else None
-            if source:
+            modules, (module, _, last) = self.in_its_modules(name, file, own), name.rpartition(".")
+            by_roots = by_roots or len(modules) > 1
+            if not modules and ("." in name or name in self.environment["builtin_names"]):
+                always.append(plain(name) in ("Exception", "BaseException"))
+            for each in modules:
+                if each is None:
+                    answers.append((f"what `{last}` holds is not read", True))
+                    always.append(False)
+                    continue
+                source, path = each
                 held = next((each for each in source["tuples"] if each["name"] == last), {})
-                ways.append((name, last, source, over["path"], module, held.get("tuples", []), held.get("added", []), [each["reference"] for each in source["aliases"] if each["name"] == last],
-                             last in source["values"]))
-            else:
-                # What a name of one part is given is asked of, and not the name it has there, but for a builtin's.
-                is_given = "." not in name and name not in self.environment["builtin_names"]
-                always += [] if is_given or self.is_handed_on(name) else [plain(name) in ("Exception", "BaseException")]
-        for dotted, name, there, at_, within, tuples, added, aliases, value in ways:
+                is_unheard_of = not self.binds_itself(source, last) and not stars_of(source)
+                unseen = last in source["values"] or is_unheard_of or self.a_star_may_bind_too(source, path, module, last)
+                ways.append((False, last, source, path, module, held.get("tuples", []), held.get("added", []), [each["reference"] for each in source["aliases"] if each["name"] == last],
+                             unseen, last in source["plain"]))
+        for is_its_own, name, there, at_, within, tuples, added, aliases, value, is_plain in ways:
             unread = (f"what `{name}` holds is not read", True)
             holds = lambda at: unread if at is None else self.catches_all(there["references"][at], there, at_, within, (*met, place))  # noqa: B023, E731
             either = lambda each: True if True in each else next(filter(None, each), False)  # noqa: E731
             # Each value that the name may have, and what is added to it whichever it has.
-            each = [either([holds(at) for at in held]) for held in tuples] + [holds(at) for at in aliases] + [unread] * value
+            each = [either([holds(at) for at in held]) for held in tuples] + [holds(at) for at in aliases] + [unread] * value + [False] * is_plain
             found = [either([holds(at) for at in held]) for held in added]
             answers += [*found, *each]
             grown = any(way is True for way in found)
-            if grown and dotted is None:
+            if grown and is_its_own:
                 return True
             if each or grown:
                 always.append(grown or all(way is True for way in each))
-            elif dotted and not self.is_handed_on(dotted):
+            elif not is_its_own and not self.hands_on(there, name):
                 always.append(False)
         # Where each that it may be is broad, nothing turns on which it is.
         each_is = all(always) and not (names.cut or names.unnamed)
         if always and each_is:
             return True
         if True in answers and not each_is:
+            if by_roots:
+                return f"which module `{read['name']}` comes from turns on which root comes first, and it catches broadly in one", True
             return f"`{read['name']}` is given more than one value, and one of them catches broadly", True
         return True if True in answers else next(filter(None, answers), False)
 
@@ -3937,18 +3984,26 @@ print("\n" + repr({at: {what: sorted(held) for what, held in said.items()} for a
 """
 
 
+def run_from(fixture: pathlib.Path, runs: dict) -> tuple:
+    """Where the modules that Python runs are: the project's root, the roots they are found in, `roots` where they are more than
+    one, and the project."""
+    if "roots" not in runs:
+        return fixture / runs["root"], [fixture / runs["root"]], {"root": runs["root"]}
+    return fixture, [fixture / root for root in runs["roots"]], {"root": "."}
+
+
 def ran_as_caught(python: str, fixture: pathlib.Path, runs: dict, environment: dict, facts: dict) -> collections.Counter:
     """Runs the functions of some modules of the fixture, and stops the recording where a handler catches or does otherwise than
     this evaluator says: one that an ordinary exception nobody names brings Python into is broad, and no other is; one is silent
     where Python raised, called and read nothing of it in any run. `limits` lists the handlers that are broad and not said to be (`held`: that may be), and `unknown` those whose source does not say."""
-    root = fixture / runs["root"]
-    kept = {path: read for path, read in facts.items() if pathlib.Path(path).is_relative_to(root)}
-    resolved = resolutions(python, fixture, [runs["root"]], environment, kept, [])
-    answer = ast.literal_eval(interpreter(python, CAUGHT, repr({"search": [str(root), *environment["sys_path"]], "modules": runs["modules"]})).strip().splitlines()[-1])
-    project = Project(fixture, root, {"root": runs["root"]}, [str(pathlib.Path(path).relative_to(root)) for path in kept], [], {"ignored": [], "others": []}, [root], resolved)
+    root, at_roots, project = run_from(fixture, runs)
+    kept = {path: read for path, read in facts.items() if any(pathlib.Path(path).is_relative_to(each) for each in at_roots)}
+    resolved = resolutions(python, fixture, runs.get("roots", [runs["root"]]), environment, kept, [])
+    answer = ast.literal_eval(interpreter(python, CAUGHT, repr({"search": [*map(str, at_roots), *environment["sys_path"]], "modules": runs["modules"]})).strip().splitlines()[-1])
+    project = Project(fixture, root, project, [str(pathlib.Path(path).relative_to(root)) for path in kept], [], {"ignored": [], "others": []}, at_roots, resolved)
     wrong, missed, unknown, counted = [], [], [], collections.Counter()
     for path, read in kept.items():
-        own, _ = module_name(pathlib.Path(path), [root])
+        own, _ = module_name(pathlib.Path(path), at_roots)
         functions = {each["qualname"] for each in read["defs"] if each["kind"] == "function"}
         for handler in read["handlers"]:
             ran = answer.get((path, handler["line"]))
@@ -4022,14 +4077,14 @@ def ran_as_hinted(python: str, fixture: pathlib.Path, runs: dict, environment: d
     """Imports some modules of the fixture, and stops the recording where Python has a hint for a name that this evaluator
     says has none, or none for one it says has; where a class is an enumeration and not said to be, or the other way, or has no such
     member; and where a name holds a type its module declares by a call, and is not said to, or the other way."""
-    root = fixture / runs["root"]
-    kept = {path: read for path, read in facts.items() if pathlib.Path(path).is_relative_to(root)}
-    resolved = resolutions(python, fixture, [runs["root"]], environment, kept, [])
-    answer = ast.literal_eval(interpreter(python, HELD, repr({"search": [str(root), *environment["sys_path"]], "modules": runs["modules"]})).strip().splitlines()[-1])
-    project = Project(fixture, root, {"root": runs["root"]}, [str(pathlib.Path(path).relative_to(root)) for path in kept], [], {"ignored": [], "others": []}, [root], resolved)
+    root, at_roots, project = run_from(fixture, runs)
+    kept = {path: read for path, read in facts.items() if any(pathlib.Path(path).is_relative_to(each) for each in at_roots)}
+    resolved = resolutions(python, fixture, runs.get("roots", [runs["root"]]), environment, kept, [])
+    answer = ast.literal_eval(interpreter(python, HELD, repr({"search": [*map(str, at_roots), *environment["sys_path"]], "modules": runs["modules"]})).strip().splitlines()[-1])
+    project = Project(fixture, root, project, [str(pathlib.Path(path).relative_to(root)) for path in kept], [], {"ignored": [], "others": []}, at_roots, resolved)
     wrong, counted = [], collections.Counter()
     for path, read in kept.items():
-        own, _ = module_name(pathlib.Path(path), [root])
+        own, _ = module_name(pathlib.Path(path), at_roots)
         held = answer.get(own)
         if held is None:
             continue

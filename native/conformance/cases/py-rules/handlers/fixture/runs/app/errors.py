@@ -12,6 +12,7 @@ TAKEN = NARROW
 SUMMED = NARROW + (Plain,)
 STARRED = (*NARROW, OSError)
 ALL = [AppError]
+LISTED = [ValueError, Exception]
 
 
 class Holder:

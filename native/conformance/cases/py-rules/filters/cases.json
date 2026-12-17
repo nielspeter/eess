@@ -2272,7 +2272,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that are class fields should have type hints",
@@ -2283,7 +2283,7 @@
        "message": "`Settings._hidden` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that are class fields should have type hints",
@@ -2294,7 +2294,7 @@
        "message": "`Settings.Inner.deep` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -6120,7 +6120,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that are class fields should have type hints",
@@ -6131,7 +6131,7 @@
        "message": "`Settings._hidden` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that are class fields should have type hints",
@@ -6142,7 +6142,7 @@
        "message": "`Settings.Inner.deep` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -9987,7 +9987,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that are class fields should have type hints",
@@ -9998,7 +9998,7 @@
        "message": "`Settings._hidden` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that are class fields should have type hints",
@@ -10009,7 +10009,7 @@
        "message": "`Settings.Inner.deep` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -13866,7 +13866,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that are class fields should have type hints",
@@ -13877,7 +13877,7 @@
        "message": "`Settings._hidden` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that are class fields should have type hints",
@@ -13888,7 +13888,7 @@
        "message": "`Settings.Inner.deep` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,

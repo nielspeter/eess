@@ -31,3 +31,4 @@ last = [
     1,  # type: ignore[list-item]
     2,  # type: ignore[list-item]  #
 ]
+import v  # type: ignore  # pragma: nocover

@@ -36,7 +36,7 @@ mod names;
 pub use names::Resolution;
 use names::Resolver;
 pub use names::Tuples;
-pub(crate) use names::{Bindings, resolution};
+pub(crate) use names::{Bindings, TuplesAt, resolution};
 
 /// What an import binds a name to: the dotted name (`None` for a relative import) and where its
 /// alias is written.
@@ -49,8 +49,10 @@ pub(super) enum Assigned {
     Name(TextSize),
     /// What no name says: what a call gives, an item, one of a `for`'s or a `with`'s.
     Other,
-    /// What no name says, and nothing here gives it: a parameter's value.
+    /// What no name says, and is no call's: a parameter's value, and what a list or another display holds, which may grow.
     Value,
+    /// What says what it is, and that nothing is taken of: a definition's own, a literal, an exception caught.
+    Plain,
     /// A sum of tuples or of names of some: what no one name says, of which what it holds is read.
     Sum,
     /// A tuple, or a sum, by where it is written, and whether it is `added` to the name (`+=`).
@@ -238,11 +240,11 @@ fn given_more(assign: &StmtAugAssign) -> Vec<Assigned> {
     given_held(value, added).unwrap_or_else(|| vec![Assigned::Tuple { tuple, added }, alone])
 }
 
-/// What a name is given by the assignment of `value`; `None` for what is no other name's: a literal, a display, a lambda.
-fn given(value: &Expr) -> Option<Assigned> {
+/// What a name is given by the assignment of `value`. What is none of these forms is not known: `Other`.
+fn given(value: &Expr) -> Assigned {
     match value {
         Expr::Named(named) => given(&named.value),
-        _ if is_loaded_name(value) => Some(Assigned::Name(value.start())),
+        _ if is_loaded_name(value) => Assigned::Name(value.start()),
         Expr::StringLiteral(_)
         | Expr::BytesLiteral(_)
         | Expr::NumberLiteral(_)
@@ -251,16 +253,16 @@ fn given(value: &Expr) -> Option<Assigned> {
         | Expr::EllipsisLiteral(_)
         | Expr::FString(_)
         | Expr::TString(_)
-        | Expr::List(_)
+        | Expr::Lambda(_) => Assigned::Plain,
+        Expr::List(_)
         | Expr::Tuple(_)
         | Expr::Set(_)
         | Expr::Dict(_)
         | Expr::ListComp(_)
         | Expr::SetComp(_)
         | Expr::DictComp(_)
-        | Expr::Generator(_)
-        | Expr::Lambda(_) => None,
-        _ => Some(Assigned::Other),
+        | Expr::Generator(_) => Assigned::Value,
+        _ => Assigned::Other,
     }
 }
 
@@ -293,12 +295,7 @@ pub(crate) fn read(source: &str, module: &ModModule, version: PyVersion) -> (Sco
     }
     analyze(&mut module, None, BTreeSet::new(), None);
     let mut bindings = Bindings {
-        of_the_module: module
-            .assigned
-            .iter()
-            .chain(&walk.global_assigned)
-            .map(|(name, given)| (name.clone(), given.clone()))
-            .collect(),
+        of_the_module: names::of_the_module(&module, &walk.global_assigned, &walk.global_imports),
         module_imports: module
             .imports
             .iter()
@@ -649,6 +646,7 @@ impl Walk {
             self.visit_expr(&decorator.expression);
         }
         self.mark(function.name.id.as_str(), |u| u.assigned = true);
+        self.give(function.name.id.as_str(), Assigned::Plain);
         let line = self.line(function.name.start());
         let name = function.name.id.to_string();
         self.generic(function.type_params.as_deref(), &name, line, |walk| {
@@ -665,6 +663,7 @@ impl Walk {
             self.visit_expr(&decorator.expression);
         }
         self.mark(class.name.id.as_str(), |u| u.assigned = true);
+        self.give(class.name.id.as_str(), Assigned::Plain);
         let line = self.line(class.name.start());
         let name = class.name.id.to_string();
         let outer = self.private.replace(name.clone());
@@ -837,8 +836,8 @@ impl Walk {
                         false,
                     )
                 });
-                let given = || value.map_or(Some(Assigned::Other), given);
-                for given in held.unwrap_or_else(|| given().into_iter().collect()) {
+                let given = || vec![value.map_or(Assigned::Other, given)];
+                for given in held.unwrap_or_else(given) {
                     self.give(name.id.as_str(), given);
                 }
             }
@@ -1424,6 +1423,7 @@ impl<'a> Visitor<'a> for Walk {
         let ExceptHandler::ExceptHandler(clause) = handler;
         if let Some(name) = &clause.name {
             self.mark(name.id.as_str(), |u| u.assigned = true);
+            self.give(name.id.as_str(), Assigned::Plain);
         }
         visitor::walk_except_handler(self, handler);
     }

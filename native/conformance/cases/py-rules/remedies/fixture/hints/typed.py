@@ -15,7 +15,19 @@ class Job:
 
 
 Json = dict[str, int]
+Failed = ValueError
 size: int = 1
+
+
+class Worse(Failed):
+    pass
+
+
+def fails() -> bool:
+    try:
+        raise Failed("no")
+    except Failed as error:
+        return isinstance(error, Failed) and isinstance(Failed(), ValueError)
 
 
 def load(path, times: int = 1):

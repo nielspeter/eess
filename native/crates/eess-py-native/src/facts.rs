@@ -12,6 +12,7 @@
 //! The walk recurses where the tree nests, which the depth guard bounds (spike 0687, bug 0688).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{TokenKind, Tokens};
@@ -376,6 +377,8 @@ pub struct Facts {
     pub imported: Vec<ImportedName>,
     /// The module's own names that an assignment gives a value that nothing says ([`Resolution::value`]).
     pub values: Vec<String>,
+    /// The module's own names that are given a definition or a literal, and something else too ([`Resolution::plain`]).
+    pub plain: Vec<String>,
     /// The module's own names that tuples give what they hold (`ERRORS = (ValueError, KeyError)`).
     pub tuples: Vec<NameOfTuples>,
     pub comments: Vec<Comment>,
@@ -398,6 +401,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             type_aliases: Vec::new(),
             imported: Vec::new(),
             values: Vec::new(),
+            plain: Vec::new(),
             tuples: Vec::new(),
             variables: Vec::new(),
             calls: Vec::new(),
@@ -452,6 +456,10 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
     let index = &collector.import_index;
     let values = collector.bindings.module_values().into_iter();
     collector.facts.values = values.map(str::to_owned).collect();
+    let plain = collector.bindings.module_plain().into_iter();
+    collector.facts.plain = plain.map(str::to_owned).collect();
+    // The tuples of a name, once for all its reads.
+    let mut shared: BTreeMap<*const crate::scopes::TuplesAt, Arc<Tuples>> = BTreeMap::new();
     annotated_in_its_scope(&mut collector.facts.variables);
     let resolutions = collector
         .facts
@@ -475,7 +483,11 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         let aliases = resolution.alias_at.iter();
         resolution.aliases = aliases.filter_map(reference_at).collect();
         resolution.aliases.sort_unstable();
-        resolution.tuples = resolution.tuples_at.by_index(reference_at);
+        resolution.tuples = resolution.tuples_at.as_ref().map(|at| {
+            let tuples = shared.entry(Arc::as_ptr(at));
+            let tuples = tuples.or_insert_with(|| Arc::new(at.by_index(reference_at)));
+            tuples.clone()
+        });
     }
     // A `try`'s handlers are met before a `try` in its body.
     collector

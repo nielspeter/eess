@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "8d98d31a9b6a5d33b242d82ea6d74e1ca9b2354600dd9f7beefada30c4835490",
-  "fixture": "99f67e8da0e52aa85266d2cbef153ef68a7ab8896e984b279a885355e697ff39"
+  "rules.json": "96e4af69205fa2dcd527cb0252c43df8fe46718bb84f1e8a8499d03f4d150c96",
+  "fixture": "51fd1aee9970740f5b65505adc1b4cee263ed887ab3e6a4e722a7b65ce7181fa"
  },
  "rules": [
   "every way to catch broadly, each silent",
@@ -20,6 +20,11 @@
   "tuples that have a name",
   "a name of one of several tuples",
   "a name of one of several, one of them narrow",
+  "what a list holds, by a star",
+  "a tuple that a star import takes over, and one that no line gives",
+  "a module that two roots hold, the narrow first",
+  "a module that two roots hold, the broad first",
+  "a module that two roots hold, broad in both",
   "a handler that tells, whatever it catches",
   "the same where the rule says that it selects none",
   "star imports of the standard library",
@@ -1209,7 +1214,7 @@
     "a name of one of several, one of them narrow": {
      "examined": 0,
      "sourceEmpty": false,
-     "undecided": 6,
+     "undecided": 8,
      "kernel": [],
      "findings": [
       {
@@ -1217,7 +1222,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "either_of_two_modules",
-       "line": 27,
+       "line": 35,
        "message": "whether `except ODD` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `ODD` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -1229,7 +1234,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "a_module_or_a_narrow_one",
-       "line": 34,
+       "line": 42,
        "message": "whether `except PART` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `PART` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -1241,7 +1246,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "a_tuple_or_a_narrow_one",
-       "line": 41,
+       "line": 49,
        "message": "whether `except NAMED` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `NAMED` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -1253,7 +1258,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "imported_here_or_not",
-       "line": 52,
+       "line": 60,
        "message": "whether `except mine` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `mine` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -1265,7 +1270,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "added_to_there_or_narrow_here",
-       "line": 59,
+       "line": 67,
        "message": "whether `except MORE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `MORE` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -1277,12 +1282,229 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "imported_there_and_added_to",
-       "line": 66,
+       "line": 74,
        "message": "whether `except GROWN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `GROWN` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/perhaps.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/perhaps.py",
+       "element": "a_class_or_the_builtin",
+       "line": 81,
+       "message": "whether `except Err` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Err` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/perhaps.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/perhaps.py",
+       "element": "a_class_there_or_the_builtin",
+       "line": 88,
+       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Clash` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a list holds, by a star": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 7,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_list",
+       "line": 16,
+       "message": "whether `except (*A_LIST,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_set",
+       "line": 23,
+       "message": "whether `except (*A_SET,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_SET` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_dict",
+       "line": 30,
+       "message": "whether `except (*A_DICT,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_DICT` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_made_one",
+       "line": 37,
+       "message": "whether `except (*MADE,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `MADE` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_tuple_of_one",
+       "line": 44,
+       "message": "whether `except TAKEN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_tuple_grown_by_one",
+       "line": 51,
+       "message": "whether `except GROWN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "one_of_another_module",
+       "line": 58,
+       "message": "whether `except (*errors.LISTED,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `LISTED` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a tuple that a star import takes over, and one that no line gives": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/over.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/over.py",
+       "element": "one_that_a_star_takes_over",
+       "line": 11,
+       "message": "whether `except ODD` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `ODD` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/over.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/over.py",
+       "element": "one_that_a_module_makes",
+       "line": 25,
+       "message": "whether `except LAZY` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `LAZY` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, the narrow first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/run.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/run.py",
+       "element": "retries",
+       "line": 7,
+       "message": "whether `except RETRYABLE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: which module `RETRYABLE` comes from turns on which root comes first, and it catches broadly in one; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, the broad first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/run.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/run.py",
+       "element": "retries",
+       "line": 7,
+       "message": "whether `except RETRYABLE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: which module `RETRYABLE` comes from turns on which root comes first, and it catches broadly in one; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, broad in both": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/caught.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/caught.py",
+       "element": "swallows",
+       "line": 7,
+       "message": "`except ANY` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
       }
      ],
      "red": true,
@@ -3473,7 +3695,7 @@
     "a name of one of several, one of them narrow": {
      "examined": 0,
      "sourceEmpty": false,
-     "undecided": 6,
+     "undecided": 8,
      "kernel": [],
      "findings": [
       {
@@ -3481,7 +3703,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "either_of_two_modules",
-       "line": 27,
+       "line": 35,
        "message": "whether `except ODD` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `ODD` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -3493,7 +3715,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "a_module_or_a_narrow_one",
-       "line": 34,
+       "line": 42,
        "message": "whether `except PART` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `PART` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -3505,7 +3727,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "a_tuple_or_a_narrow_one",
-       "line": 41,
+       "line": 49,
        "message": "whether `except NAMED` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `NAMED` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -3517,7 +3739,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "imported_here_or_not",
-       "line": 52,
+       "line": 60,
        "message": "whether `except mine` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `mine` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -3529,7 +3751,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "added_to_there_or_narrow_here",
-       "line": 59,
+       "line": 67,
        "message": "whether `except MORE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `MORE` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -3541,12 +3763,229 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "imported_there_and_added_to",
-       "line": 66,
+       "line": 74,
        "message": "whether `except GROWN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `GROWN` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/perhaps.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/perhaps.py",
+       "element": "a_class_or_the_builtin",
+       "line": 81,
+       "message": "whether `except Err` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Err` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/perhaps.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/perhaps.py",
+       "element": "a_class_there_or_the_builtin",
+       "line": 88,
+       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Clash` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a list holds, by a star": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 7,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_list",
+       "line": 16,
+       "message": "whether `except (*A_LIST,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_set",
+       "line": 23,
+       "message": "whether `except (*A_SET,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_SET` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_dict",
+       "line": 30,
+       "message": "whether `except (*A_DICT,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_DICT` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_made_one",
+       "line": 37,
+       "message": "whether `except (*MADE,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `MADE` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_tuple_of_one",
+       "line": 44,
+       "message": "whether `except TAKEN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_tuple_grown_by_one",
+       "line": 51,
+       "message": "whether `except GROWN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "one_of_another_module",
+       "line": 58,
+       "message": "whether `except (*errors.LISTED,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `LISTED` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a tuple that a star import takes over, and one that no line gives": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/over.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/over.py",
+       "element": "one_that_a_star_takes_over",
+       "line": 11,
+       "message": "whether `except ODD` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `ODD` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/over.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/over.py",
+       "element": "one_that_a_module_makes",
+       "line": 25,
+       "message": "whether `except LAZY` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `LAZY` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, the narrow first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/run.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/run.py",
+       "element": "retries",
+       "line": 7,
+       "message": "whether `except RETRYABLE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: which module `RETRYABLE` comes from turns on which root comes first, and it catches broadly in one; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, the broad first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/run.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/run.py",
+       "element": "retries",
+       "line": 7,
+       "message": "whether `except RETRYABLE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: which module `RETRYABLE` comes from turns on which root comes first, and it catches broadly in one; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, broad in both": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/caught.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/caught.py",
+       "element": "swallows",
+       "line": 7,
+       "message": "`except ANY` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
       }
      ],
      "red": true,
@@ -5747,7 +6186,7 @@
     "a name of one of several, one of them narrow": {
      "examined": 0,
      "sourceEmpty": false,
-     "undecided": 6,
+     "undecided": 8,
      "kernel": [],
      "findings": [
       {
@@ -5755,7 +6194,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "either_of_two_modules",
-       "line": 27,
+       "line": 35,
        "message": "whether `except ODD` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `ODD` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -5767,7 +6206,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "a_module_or_a_narrow_one",
-       "line": 34,
+       "line": 42,
        "message": "whether `except PART` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `PART` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -5779,7 +6218,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "a_tuple_or_a_narrow_one",
-       "line": 41,
+       "line": 49,
        "message": "whether `except NAMED` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `NAMED` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -5791,7 +6230,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "imported_here_or_not",
-       "line": 52,
+       "line": 60,
        "message": "whether `except mine` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `mine` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -5803,7 +6242,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "added_to_there_or_narrow_here",
-       "line": 59,
+       "line": 67,
        "message": "whether `except MORE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `MORE` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -5815,12 +6254,229 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "imported_there_and_added_to",
-       "line": 66,
+       "line": 74,
        "message": "whether `except GROWN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `GROWN` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/perhaps.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/perhaps.py",
+       "element": "a_class_or_the_builtin",
+       "line": 81,
+       "message": "whether `except Err` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Err` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/perhaps.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/perhaps.py",
+       "element": "a_class_there_or_the_builtin",
+       "line": 88,
+       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Clash` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a list holds, by a star": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 7,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_list",
+       "line": 16,
+       "message": "whether `except (*A_LIST,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_set",
+       "line": 23,
+       "message": "whether `except (*A_SET,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_SET` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_dict",
+       "line": 30,
+       "message": "whether `except (*A_DICT,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_DICT` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_made_one",
+       "line": 37,
+       "message": "whether `except (*MADE,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `MADE` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_tuple_of_one",
+       "line": 44,
+       "message": "whether `except TAKEN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_tuple_grown_by_one",
+       "line": 51,
+       "message": "whether `except GROWN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "one_of_another_module",
+       "line": 58,
+       "message": "whether `except (*errors.LISTED,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `LISTED` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a tuple that a star import takes over, and one that no line gives": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/over.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/over.py",
+       "element": "one_that_a_star_takes_over",
+       "line": 11,
+       "message": "whether `except ODD` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `ODD` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/over.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/over.py",
+       "element": "one_that_a_module_makes",
+       "line": 25,
+       "message": "whether `except LAZY` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `LAZY` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, the narrow first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/run.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/run.py",
+       "element": "retries",
+       "line": 7,
+       "message": "whether `except RETRYABLE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: which module `RETRYABLE` comes from turns on which root comes first, and it catches broadly in one; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, the broad first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/run.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/run.py",
+       "element": "retries",
+       "line": 7,
+       "message": "whether `except RETRYABLE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: which module `RETRYABLE` comes from turns on which root comes first, and it catches broadly in one; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, broad in both": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/caught.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/caught.py",
+       "element": "swallows",
+       "line": 7,
+       "message": "`except ANY` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
       }
      ],
      "red": true,
@@ -8029,7 +8685,7 @@
     "a name of one of several, one of them narrow": {
      "examined": 0,
      "sourceEmpty": false,
-     "undecided": 6,
+     "undecided": 8,
      "kernel": [],
      "findings": [
       {
@@ -8037,7 +8693,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "either_of_two_modules",
-       "line": 27,
+       "line": 35,
        "message": "whether `except ODD` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `ODD` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -8049,7 +8705,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "a_module_or_a_narrow_one",
-       "line": 34,
+       "line": 42,
        "message": "whether `except PART` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `PART` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -8061,7 +8717,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "a_tuple_or_a_narrow_one",
-       "line": 41,
+       "line": 49,
        "message": "whether `except NAMED` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `NAMED` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -8073,7 +8729,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "imported_here_or_not",
-       "line": 52,
+       "line": 60,
        "message": "whether `except mine` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `mine` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -8085,7 +8741,7 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "added_to_there_or_narrow_here",
-       "line": 59,
+       "line": 67,
        "message": "whether `except MORE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `MORE` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
@@ -8097,12 +8753,229 @@
        "ruleId": null,
        "file": "runs/app/perhaps.py",
        "element": "imported_there_and_added_to",
-       "line": 66,
+       "line": 74,
        "message": "whether `except GROWN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `GROWN` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/perhaps.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/perhaps.py",
+       "element": "a_class_or_the_builtin",
+       "line": 81,
+       "message": "whether `except Err` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Err` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/perhaps.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/perhaps.py",
+       "element": "a_class_there_or_the_builtin",
+       "line": 88,
+       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Clash` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "what a list holds, by a star": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 7,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_list",
+       "line": 16,
+       "message": "whether `except (*A_LIST,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_set",
+       "line": 23,
+       "message": "whether `except (*A_SET,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_SET` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_dict",
+       "line": 30,
+       "message": "whether `except (*A_DICT,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_DICT` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_made_one",
+       "line": 37,
+       "message": "whether `except (*MADE,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `MADE` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_tuple_of_one",
+       "line": 44,
+       "message": "whether `except TAKEN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "a_tuple_grown_by_one",
+       "line": 51,
+       "message": "whether `except GROWN` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `A_LIST` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/lists.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/lists.py",
+       "element": "one_of_another_module",
+       "line": 58,
+       "message": "whether `except (*errors.LISTED,)` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `LISTED` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a tuple that a star import takes over, and one that no line gives": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 2,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'app/over.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/over.py",
+       "element": "one_that_a_star_takes_over",
+       "line": 11,
+       "message": "whether `except ODD` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `ODD` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "exceptHandlers that reside in 'app/over.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "runs/app/over.py",
+       "element": "one_that_a_module_makes",
+       "line": 25,
+       "message": "whether `except LAZY` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: what `LAZY` holds is not read; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, the narrow first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/run.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/run.py",
+       "element": "retries",
+       "line": 7,
+       "message": "whether `except RETRYABLE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: which module `RETRYABLE` comes from turns on which root comes first, and it catches broadly in one; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, the broad first": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 1,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/run.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/run.py",
+       "element": "retries",
+       "line": 7,
+       "message": "whether `except RETRYABLE` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: which module `RETRYABLE` comes from turns on which root comes first, and it catches broadly in one; name the exceptions in the handler itself",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that two roots hold, broad in both": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'web/caught.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "rooted/web/caught.py",
+       "element": "swallows",
+       "line": 7,
+       "message": "`except ANY` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
       }
      ],
      "red": true,

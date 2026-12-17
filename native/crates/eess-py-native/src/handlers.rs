@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use crate::facts::{Facts, Handler, Reference, Tuples};
 use crate::hints::reference_at;
 use crate::modules::Modules;
-use crate::names::{self, Asked, Asks, Names, OfItsOwn, in_its_module};
+use crate::names::{self, Asked, Asks, Names, OfItsOwn, hands_on, in_its_modules};
 
 /// The classes that every ordinary exception is one of.
 const BROAD: [&str; 2] = ["Exception", "BaseException"];
@@ -29,6 +29,8 @@ struct Given<'f> {
     aliases: Vec<usize>,
     /// Whether nothing says what else it is given.
     value: bool,
+    /// Whether it is given what says itself what it is, and is not broad: a class of its own.
+    plain: bool,
 }
 
 /// What was found of what a name is given.
@@ -58,13 +60,17 @@ impl Broadly {
         }
     }
 
-    /// It, of what `name` may have or not.
-    fn perhaps(self, name: &str) -> Broadly {
+    /// It, of what `name` may have or not: by which module it comes from, or what that gives it.
+    fn perhaps(self, name: &str, by_roots: bool) -> Broadly {
+        let why = if by_roots {
+            format!(
+                "which module `{name}` comes from turns on which root comes first, and it catches broadly in one"
+            )
+        } else {
+            format!("`{name}` is given more than one value, and one of them catches broadly")
+        };
         match self {
-            Broadly::Yes => Broadly::Open(
-                format!("`{name}` is given more than one value, and one of them catches broadly"),
-                true,
-            ),
+            Broadly::Yes => Broadly::Open(why, true),
             other => other,
         }
     }
@@ -125,11 +131,17 @@ impl<'r, 'p> Broad<'r, 'p> {
         let (mut each, mut is_added) = (Vec::new(), false);
         // What an object holds (`errors.kinds` of what a call gave) is not followed.
         if let [name] = read.parts.as_slice() {
+            let resolved = &read.resolved;
+            let of_the_module =
+                matches!(resolved.lookup, Some("global" | "name" | "class_or_global"))
+                    && resolved.bound != Some("none");
+            let by_a_star = || names::a_star_may_bind_too(facts, file, name, self.modules);
             let given = Given {
                 name,
-                tuples: Some(&read.resolved.tuples),
-                aliases: read.resolved.aliases.clone(),
-                value: read.resolved.value,
+                tuples: resolved.tuples.as_deref(),
+                aliases: resolved.aliases.clone(),
+                value: resolved.value || of_the_module && by_a_star(),
+                plain: resolved.plain,
             };
             let given = self.given(&given, facts, file, met);
             found = found.or(given.found);
@@ -137,21 +149,27 @@ impl<'r, 'p> Broad<'r, 'p> {
             is_added = given.is_added;
         }
         let builtins = &self.modules.resolver.environment().builtin_names;
+        let mut by_roots = false;
         for name in candidates.every() {
-            let its_module = in_its_module(name, self.modules);
-            let given = its_module.map(|(facts, path, last)| {
-                self.given(&Given::by_its_module(last, &facts), &facts, &path, met)
-            });
-            let is_always = given.as_ref().and_then(|given| given.is_always);
-            if let Some(given) = given {
-                found = found.or(given.found);
+            let (modules, last) = in_its_modules(name, file, self.modules);
+            by_roots |= modules.len() > 1;
+            // A name of one part is asked of by what it is given, but for a builtin's.
+            if modules.is_empty() && (name.contains('.') || builtins.contains(name)) {
+                each.push(self.asked.named(name).is_some());
             }
-            // A name by which a module hands on what it takes is none of its own: what it takes is among the others. Nor is one of
-            // one part, which is asked of by what it is given, but for a builtin's.
-            let is_itself = !name.contains('.') && !builtins.contains(name);
-            let is_one_more = || !is_itself && !names::is_handed_on(name, self.modules);
-            if is_always.is_some() || is_one_more() {
-                each.push(is_always.unwrap_or_else(|| self.asked.named(name).is_some()));
+            for module in &modules {
+                let Some((facts, path)) = module else {
+                    found = found.or(Broadly::unread(last));
+                    each.push(false);
+                    continue;
+                };
+                let given = Given::by_its_module(last, facts, path, self.modules);
+                let given = self.given(&given, facts, path, met);
+                found = found.or(given.found);
+                // A name by which a module hands on what it takes is none of its own: what it takes is among the others.
+                if given.is_always.is_some() || !hands_on(facts, last) {
+                    each.push(given.is_always.unwrap_or_default());
+                }
             }
         }
         // Where each that it may be is broad, nothing turns on which it is.
@@ -159,7 +177,7 @@ impl<'r, 'p> Broad<'r, 'p> {
         if is_added || is_always && !each.is_empty() {
             found = Broadly::Yes;
         } else if !is_always {
-            found = found.perhaps(&read.name);
+            found = found.perhaps(&read.name, by_roots);
         }
         met.insert(key, found.clone());
         found
@@ -179,7 +197,7 @@ impl<'r, 'p> Broad<'r, 'p> {
             let each = held.iter().map(|at| holds(*at));
             each.fold(Broadly::No, Broadly::or)
         };
-        let mut found = tuples
+        let found = tuples
             .added
             .iter()
             .map(&mut one_of)
@@ -187,6 +205,7 @@ impl<'r, 'p> Broad<'r, 'p> {
         let mut ways: Vec<Broadly> = tuples.tuples.iter().map(one_of).collect();
         ways.extend(given.aliases.iter().map(|at| holds(Some(*at))));
         ways.extend(given.value.then(unread));
+        ways.extend(given.plain.then_some(Broadly::No));
         let is_added = found == Broadly::Yes;
         let is_always = is_added || ways.iter().all(|way| *way == Broadly::Yes);
         Holds {
@@ -198,15 +217,19 @@ impl<'r, 'p> Broad<'r, 'p> {
 }
 
 impl<'f> Given<'f> {
-    /// What the module of `facts` gives its own name `name`.
-    fn by_its_module(name: &'f str, facts: &'f Facts) -> Self {
+    /// What the module of `facts`, whose file is at `file`, gives its own name `name`.
+    fn by_its_module(name: &'f str, facts: &'f Facts, file: &Path, modules: &Modules<'_>) -> Self {
         let tuples = facts.tuples.iter().find(|held| held.name == name);
         let aliases = facts.aliases.iter().filter(|alias| alias.name == name);
+        let value = facts.values.iter().any(|value| value == name);
         Given {
             name,
             tuples: tuples.map(|held| &held.tuples),
             aliases: aliases.map(|alias| alias.reference).collect(),
-            value: facts.values.iter().any(|value| value == name),
+            value: value
+                || names::is_unheard_of(facts, name)
+                || names::a_star_may_bind_too(facts, file, name, modules),
+            plain: facts.plain.iter().any(|plain| plain == name),
         }
     }
 }

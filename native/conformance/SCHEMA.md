@@ -1036,12 +1036,13 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   their indices in `imports`, a relative one's and each of a name imported twice among them); and, where there is
   one, what assignments give the name it reads (task 39): `aliases`, the indices in `references` of the names
   assigned to it (`get = os.getenv`, a pair taken apart, a `:=`), and `opaque: true` where what no name says is (a
-  call's answer, an item, a `for`'s, a `with`'s), `value: true` where a value that nothing says is (task 40: what a call gives, a parameter's), and
+  call's answer, an item, a `for`'s, a `with`'s), `value: true` where a value that nothing says is (task 40: what a call gives, a parameter's, what a list or another display holds, and whatever binds the name and is none of the forms read),
+  `plain: true` where a definition, a literal or an exception caught is given it beside something else said here, and
   `tuples` and `added`, the tuples that assignments give it and those added to it by `+=`, each a list of the names it holds by their
   indices in `references`, through a `*` and a `+`, and null for what is no name. `aliases` beside `references` lists the same of the module's own
   names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
   `{ "name", "import" }`: in its own code, not a class's, or under `global`; `values` lists its own names that are
-  given such a value, and `tuples` those that are given tuples, `{ "name", "tuples", "added" }`;
+  given such a value, `plain` those given a definition or a literal and something else too, and `tuples` those that are given tuples, `{ "name", "tuples", "added" }`;
 - `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `within` (the qualname of the function or the class it is in, or null), `raises`, `calls` and `uses`
   (what it does as it runs: a `raise` or an `assert`, a call, a read of the exception by the name after `as`; what a
@@ -1283,8 +1284,8 @@ bound twice and the evaluator rightly says more than one run shows.
 that names the builtin `Exception` or `BaseException`, alone or in a tuple, by whatever name (what a name names is what `notCall` says it
 is, above). A class of the project's that is called `Exception` is the project's, and one that another package defines is that package's.
 A name that is given a tuple, here or in the module of the project it is taken from, is asked of by each name the tuple holds
-(`tuples`, `added`), which may hold another. Where it may have one of several values, it is broad where each is, and where some are it is not known, nor where what it catches is an expression or a value that nothing says
-(`value`: a parameter), and nor is a name that may be the builtin. A `*` import of a module of the standard library gives none of the two but for `builtins`, which `record/py/wide_names.py` asks of each module on each Python. What an object holds (`except self.errors:`) is
+(`tuples`, `added`), which may hold another. Where it may have one of several values (of two modules, of one that two roots hold, of a class beside it), it is broad where each is, and where some are it is not known, nor where what it catches is an expression or a value that nothing says
+(`value`: a parameter, a list by a `*`), nor one that a `*` import may take over or that no line of its module gives, and nor is a name that may be the builtin. A `*` import of a module of the standard library gives none of the two but for `builtins`, which `record/py/wide_names.py` asks of each module on each Python. What an object holds (`except self.errors:`) is
 not followed, and is none. `notBeSilent` finds a handler that, as it runs, raises nothing, calls nothing and does not read the exception
 it caught. Where a rule asks that and nothing more of the broad handlers, one that is not silent is passed whichever it is, so it is no cause, and is examined.
 A finding's element is the function or the class that the handler is in, or the module.

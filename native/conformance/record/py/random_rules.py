@@ -384,18 +384,18 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     facts = rules.facts_of(python, oracle, driver, every)
     ran = rules.ran_as_caught(python, base, runs, environment, facts) + rules.ran_as_hinted(python, base, runs, environment, facts)
     environment = {**environment, "sys_path": []}
-    resolved = rules.resolutions(python, base, ["runs"], environment, facts, [])
+    resolved = rules.resolutions(python, base, runs["roots"], environment, facts, [])
     asked, receipts = [], []
     for subject, *steps in (("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",)), ("exceptHandlers", ("should",), ("notBeSilent",)),
                             ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",), ("expectEmpty",)), ("exceptHandlers", ("catchBroadly",), ("should",)),
                             ("variables", ("should",), ("haveTypeHints",)), ("variables", ("areClassFields",), ("should",), ("haveTypeHints", {"refuseAny": True})),
                             ("comments", ("areTypeIgnores",), ("should",), ("haveAReason",))):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
-        plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
+        plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "."})]
         rule, _ = rules.read_rule(plan)
-        receipts.append(rules.judge(rule, base, ["runs"], reads, facts, resolved))
+        receipts.append(rules.judge(rule, base, runs["roots"], reads, facts, resolved))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
-                      "roots": [{"path": "runs", "reason": "random"}]})
+                      "roots": [{"path": root, "reason": "random"} for root in runs["roots"]]})
     # A comment is made with a reason or without one.
     found = {(finding["file"], finding["element"]) for finding in receipts[-1]["findings"]}
     made = {(f"runs/{name.replace('.', '/')}.py", text) for name, comments in runs["comments"].items() for text, says in comments if not says}

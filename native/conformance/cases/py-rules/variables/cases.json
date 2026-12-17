@@ -657,7 +657,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -668,7 +668,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -679,7 +679,7 @@
        "message": "`Settings._private` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -690,7 +690,7 @@
        "message": "`Settings.__mangled` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -701,7 +701,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -712,7 +712,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -723,7 +723,7 @@
        "message": "`Loops.last` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -734,7 +734,7 @@
        "message": "`Loops.line` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -745,7 +745,7 @@
        "message": "`make.<locals>.Inside.bare` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -766,7 +766,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -777,7 +777,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -788,7 +788,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -799,7 +799,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -810,7 +810,7 @@
        "message": "`Loops.last` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -821,7 +821,7 @@
        "message": "`Loops.line` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -842,7 +842,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -853,7 +853,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -864,7 +864,7 @@
        "message": "`Settings.whatever` has only `Any` for its type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -875,7 +875,7 @@
        "message": "`Settings.quoted` has only `Any` for its type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -886,7 +886,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -897,7 +897,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -908,7 +908,7 @@
        "message": "`Loops.last` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -919,7 +919,7 @@
        "message": "`Loops.line` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -940,7 +940,7 @@
        "message": "`NoEnumeration.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/{enums,kinds}.py' should have type hints",
@@ -951,7 +951,7 @@
        "message": "`Holder.field` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/{enums,kinds}.py' should have type hints",
@@ -962,7 +962,7 @@
        "message": "`Renamed` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -983,7 +983,7 @@
        "message": "`bare` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -994,7 +994,7 @@
        "message": "`first` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1005,7 +1005,7 @@
        "message": "`second` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1016,7 +1016,7 @@
        "message": "`one` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1027,7 +1027,7 @@
        "message": "`two` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1038,7 +1038,7 @@
        "message": "`inside` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1049,7 +1049,7 @@
        "message": "`parted` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1060,7 +1060,7 @@
        "message": "`Json` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1071,7 +1071,7 @@
        "message": "`made` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1082,7 +1082,7 @@
        "message": "`branch` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1093,7 +1093,7 @@
        "message": "`within` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1104,7 +1104,7 @@
        "message": "`counted` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -1115,7 +1115,7 @@
        "message": "`taken` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -1179,7 +1179,7 @@
        "message": "`Number.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -1190,7 +1190,7 @@
        "message": "`Choice.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -1201,7 +1201,7 @@
        "message": "`Unknown.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -1212,7 +1212,7 @@
        "message": "`Round.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -1233,7 +1233,7 @@
        "message": "`T` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -1254,7 +1254,7 @@
        "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -1283,7 +1283,7 @@
        "message": "`Renamed` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2042,7 +2042,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -2053,7 +2053,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -2064,7 +2064,7 @@
        "message": "`Settings._private` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -2075,7 +2075,7 @@
        "message": "`Settings.__mangled` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -2086,7 +2086,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -2097,7 +2097,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -2108,7 +2108,7 @@
        "message": "`Loops.last` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -2119,7 +2119,7 @@
        "message": "`Loops.line` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -2130,7 +2130,7 @@
        "message": "`make.<locals>.Inside.bare` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2151,7 +2151,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -2162,7 +2162,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -2173,7 +2173,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -2184,7 +2184,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -2195,7 +2195,7 @@
        "message": "`Loops.last` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -2206,7 +2206,7 @@
        "message": "`Loops.line` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2227,7 +2227,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -2238,7 +2238,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -2249,7 +2249,7 @@
        "message": "`Settings.whatever` has only `Any` for its type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -2260,7 +2260,7 @@
        "message": "`Settings.quoted` has only `Any` for its type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -2271,7 +2271,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -2282,7 +2282,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -2293,7 +2293,7 @@
        "message": "`Loops.last` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -2304,7 +2304,7 @@
        "message": "`Loops.line` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2325,7 +2325,7 @@
        "message": "`NoEnumeration.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/{enums,kinds}.py' should have type hints",
@@ -2336,7 +2336,7 @@
        "message": "`Holder.field` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/{enums,kinds}.py' should have type hints",
@@ -2347,7 +2347,7 @@
        "message": "`Renamed` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2368,7 +2368,7 @@
        "message": "`bare` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2379,7 +2379,7 @@
        "message": "`first` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2390,7 +2390,7 @@
        "message": "`second` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2401,7 +2401,7 @@
        "message": "`one` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2412,7 +2412,7 @@
        "message": "`two` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2423,7 +2423,7 @@
        "message": "`inside` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2434,7 +2434,7 @@
        "message": "`parted` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2445,7 +2445,7 @@
        "message": "`Json` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2456,7 +2456,7 @@
        "message": "`made` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2467,7 +2467,7 @@
        "message": "`branch` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2478,7 +2478,7 @@
        "message": "`within` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2489,7 +2489,7 @@
        "message": "`counted` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -2500,7 +2500,7 @@
        "message": "`taken` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2564,7 +2564,7 @@
        "message": "`Number.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -2575,7 +2575,7 @@
        "message": "`Choice.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -2586,7 +2586,7 @@
        "message": "`Unknown.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -2597,7 +2597,7 @@
        "message": "`Round.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2618,7 +2618,7 @@
        "message": "`T` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2639,7 +2639,7 @@
        "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -2668,7 +2668,7 @@
        "message": "`Renamed` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -3437,7 +3437,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -3448,7 +3448,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -3459,7 +3459,7 @@
        "message": "`Settings._private` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -3470,7 +3470,7 @@
        "message": "`Settings.__mangled` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -3481,7 +3481,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -3492,7 +3492,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -3503,7 +3503,7 @@
        "message": "`Loops.last` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -3514,7 +3514,7 @@
        "message": "`Loops.line` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -3525,7 +3525,7 @@
        "message": "`make.<locals>.Inside.bare` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -3546,7 +3546,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -3557,7 +3557,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -3568,7 +3568,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -3579,7 +3579,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -3590,7 +3590,7 @@
        "message": "`Loops.last` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -3601,7 +3601,7 @@
        "message": "`Loops.line` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -3622,7 +3622,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -3633,7 +3633,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -3644,7 +3644,7 @@
        "message": "`Settings.whatever` has only `Any` for its type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -3655,7 +3655,7 @@
        "message": "`Settings.quoted` has only `Any` for its type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -3666,7 +3666,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -3677,7 +3677,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -3688,7 +3688,7 @@
        "message": "`Loops.last` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -3699,7 +3699,7 @@
        "message": "`Loops.line` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -3720,7 +3720,7 @@
        "message": "`NoEnumeration.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/{enums,kinds}.py' should have type hints",
@@ -3731,7 +3731,7 @@
        "message": "`Holder.field` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/{enums,kinds}.py' should have type hints",
@@ -3742,7 +3742,7 @@
        "message": "`Renamed` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -3763,7 +3763,7 @@
        "message": "`bare` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3774,7 +3774,7 @@
        "message": "`first` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3785,7 +3785,7 @@
        "message": "`second` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3796,7 +3796,7 @@
        "message": "`one` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3807,7 +3807,7 @@
        "message": "`two` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3818,7 +3818,7 @@
        "message": "`inside` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3829,7 +3829,7 @@
        "message": "`parted` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3840,7 +3840,7 @@
        "message": "`Json` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3851,7 +3851,7 @@
        "message": "`made` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3862,7 +3862,7 @@
        "message": "`branch` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3873,7 +3873,7 @@
        "message": "`within` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3884,7 +3884,7 @@
        "message": "`counted` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -3895,7 +3895,7 @@
        "message": "`taken` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -3959,7 +3959,7 @@
        "message": "`Number.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -3970,7 +3970,7 @@
        "message": "`Choice.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -3981,7 +3981,7 @@
        "message": "`Unknown.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -3992,7 +3992,7 @@
        "message": "`Round.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -4013,7 +4013,7 @@
        "message": "`T` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -4034,7 +4034,7 @@
        "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -4063,7 +4063,7 @@
        "message": "`Renamed` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -4840,7 +4840,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -4851,7 +4851,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -4862,7 +4862,7 @@
        "message": "`Settings._private` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -4873,7 +4873,7 @@
        "message": "`Settings.__mangled` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -4884,7 +4884,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -4895,7 +4895,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -4906,7 +4906,7 @@
        "message": "`Loops.last` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -4917,7 +4917,7 @@
        "message": "`Loops.line` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields should have type hints",
@@ -4928,7 +4928,7 @@
        "message": "`make.<locals>.Inside.bare` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -4949,7 +4949,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -4960,7 +4960,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -4971,7 +4971,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -4982,7 +4982,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -4993,7 +4993,7 @@
        "message": "`Loops.last` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints",
@@ -5004,7 +5004,7 @@
        "message": "`Loops.line` has no type hint",
        "because": "the settings are read by their hints",
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -5025,7 +5025,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -5036,7 +5036,7 @@
        "message": "`Settings.model_config` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -5047,7 +5047,7 @@
        "message": "`Settings.whatever` has only `Any` for its type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -5058,7 +5058,7 @@
        "message": "`Settings.quoted` has only `Any` for its type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -5069,7 +5069,7 @@
        "message": "`Settings.Meta.ordering` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -5080,7 +5080,7 @@
        "message": "`Point.forgotten` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -5091,7 +5091,7 @@
        "message": "`Loops.last` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/fields.py' and are class fields and are public should have type hints (refuse any)",
@@ -5102,7 +5102,7 @@
        "message": "`Loops.line` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -5123,7 +5123,7 @@
        "message": "`NoEnumeration.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/{enums,kinds}.py' should have type hints",
@@ -5134,7 +5134,7 @@
        "message": "`Holder.field` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/{enums,kinds}.py' should have type hints",
@@ -5145,7 +5145,7 @@
        "message": "`Renamed` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -5166,7 +5166,7 @@
        "message": "`bare` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5177,7 +5177,7 @@
        "message": "`first` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5188,7 +5188,7 @@
        "message": "`second` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5199,7 +5199,7 @@
        "message": "`one` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5210,7 +5210,7 @@
        "message": "`two` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5221,7 +5221,7 @@
        "message": "`inside` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5232,7 +5232,7 @@
        "message": "`parted` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5243,7 +5243,7 @@
        "message": "`Json` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5254,7 +5254,7 @@
        "message": "`made` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5265,7 +5265,7 @@
        "message": "`branch` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5276,7 +5276,7 @@
        "message": "`within` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5287,7 +5287,7 @@
        "message": "`counted` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'app/module.py' should have type hints",
@@ -5298,7 +5298,7 @@
        "message": "`taken` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -5362,7 +5362,7 @@
        "message": "`Number.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -5373,7 +5373,7 @@
        "message": "`Choice.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -5384,7 +5384,7 @@
        "message": "`Unknown.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables that reside in 'compat.py' should have type hints",
@@ -5395,7 +5395,7 @@
        "message": "`Round.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -5416,7 +5416,7 @@
        "message": "`T` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -5437,7 +5437,7 @@
        "message": "`Plain.ONE` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
@@ -5466,7 +5466,7 @@
        "message": "`Renamed` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,

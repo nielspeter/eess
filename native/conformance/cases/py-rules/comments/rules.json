@@ -154,6 +154,14 @@
      },
      {
       "file": "app/ignores.py",
+      "line": 34,
+      "says": [
+       "`# type: ignore  # pragma: nocover`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
       "line": 31,
       "says": [
        "`# type: ignore[list-item]`",

@@ -566,7 +566,7 @@ impl PyRule {
             }
             ("haveTypeHints", What::Variable(variable, facts), Some(hinted)) => (
                 hinted.lacks(condition, variable, facts, &file.absolute),
-                "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`.",
+                "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`.",
             ),
             ("notHaveTypeHints", What::Variable(variable, _), _) => {
                 (variables::hinted(variable), "Remove the annotation.")

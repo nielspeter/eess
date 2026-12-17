@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "70e416874eb0a1dffc9b0eab284505609beffac1a2078844e61af96a6cc188d2",
-  "fixture": "7a1324d86cf736d42475baf5e61cedee990c49a1e6cd1550a28e3b4c1ac56f6c"
+  "rules.json": "5be46236b3339541a408a8e2d3d432ebed4902ac72653b62dda0ce6fcb40f9df",
+  "fixture": "e05831259aca1356e7bce4c2bbd725e9292bdfd83aa8f8b515656062757b57ea"
  },
  "rules": [
   "a silent broad handler",
@@ -1127,7 +1127,7 @@
      "leftOut": []
     },
     "variables with no hint": {
-     "examined": 7,
+     "examined": 8,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -1141,7 +1141,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -1152,7 +1152,7 @@
        "message": "`first` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -1163,7 +1163,7 @@
        "message": "`second` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -1174,7 +1174,7 @@
        "message": "`Job.LIMIT` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -1185,14 +1185,25 @@
        "message": "`Json` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables should have type hints",
+       "ruleId": null,
+       "file": "hints/typed.py",
+       "element": "Failed",
+       "line": 18,
+       "message": "`Failed` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
      "leftOut": []
     },
     "a function partly hinted": {
-     "examined": 2,
+     "examined": 3,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -1202,7 +1213,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "load",
-       "line": 21,
+       "line": 33,
        "message": "`load` has no type hint for `path`, its return",
        "because": null,
        "docs": null,
@@ -1234,7 +1245,7 @@
      "leftOut": []
     },
     "module variables with no hint meant": {
-     "examined": 7,
+     "examined": 8,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -1255,7 +1266,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "size",
-       "line": 18,
+       "line": 19,
        "message": "`size` has a type hint",
        "because": null,
        "docs": null,
@@ -1266,7 +1277,7 @@
      "leftOut": []
     },
     "functions with no hint meant": {
-     "examined": 2,
+     "examined": 3,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -1275,8 +1286,19 @@
        "rule": "functions should not have type hints",
        "ruleId": null,
        "file": "hints/typed.py",
+       "element": "fails",
+       "line": 26,
+       "message": "`fails` has a type hint for its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the annotations named."
+      },
+      {
+       "rule": "functions should not have type hints",
+       "ruleId": null,
+       "file": "hints/typed.py",
        "element": "load",
-       "line": 21,
+       "line": 33,
        "message": "`load` has a type hint for `times`",
        "because": null,
        "docs": null,
@@ -1287,7 +1309,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "counted",
-       "line": 25,
+       "line": 37,
        "message": "`counted` has a type hint for `name`, its return",
        "because": null,
        "docs": null,
@@ -2864,7 +2886,7 @@
      "leftOut": []
     },
     "variables with no hint": {
-     "examined": 7,
+     "examined": 8,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -2878,7 +2900,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -2889,7 +2911,7 @@
        "message": "`first` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -2900,7 +2922,7 @@
        "message": "`second` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -2911,7 +2933,7 @@
        "message": "`Job.LIMIT` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -2922,14 +2944,25 @@
        "message": "`Json` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables should have type hints",
+       "ruleId": null,
+       "file": "hints/typed.py",
+       "element": "Failed",
+       "line": 18,
+       "message": "`Failed` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
      "leftOut": []
     },
     "a function partly hinted": {
-     "examined": 2,
+     "examined": 3,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -2939,7 +2972,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "load",
-       "line": 21,
+       "line": 33,
        "message": "`load` has no type hint for `path`, its return",
        "because": null,
        "docs": null,
@@ -2971,7 +3004,7 @@
      "leftOut": []
     },
     "module variables with no hint meant": {
-     "examined": 7,
+     "examined": 8,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -2992,7 +3025,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "size",
-       "line": 18,
+       "line": 19,
        "message": "`size` has a type hint",
        "because": null,
        "docs": null,
@@ -3003,7 +3036,7 @@
      "leftOut": []
     },
     "functions with no hint meant": {
-     "examined": 2,
+     "examined": 3,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -3012,8 +3045,19 @@
        "rule": "functions should not have type hints",
        "ruleId": null,
        "file": "hints/typed.py",
+       "element": "fails",
+       "line": 26,
+       "message": "`fails` has a type hint for its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the annotations named."
+      },
+      {
+       "rule": "functions should not have type hints",
+       "ruleId": null,
+       "file": "hints/typed.py",
        "element": "load",
-       "line": 21,
+       "line": 33,
        "message": "`load` has a type hint for `times`",
        "because": null,
        "docs": null,
@@ -3024,7 +3068,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "counted",
-       "line": 25,
+       "line": 37,
        "message": "`counted` has a type hint for `name`, its return",
        "because": null,
        "docs": null,
@@ -4618,7 +4662,7 @@
      "leftOut": []
     },
     "variables with no hint": {
-     "examined": 7,
+     "examined": 8,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -4632,7 +4676,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -4643,7 +4687,7 @@
        "message": "`first` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -4654,7 +4698,7 @@
        "message": "`second` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -4665,7 +4709,7 @@
        "message": "`Job.LIMIT` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -4676,14 +4720,25 @@
        "message": "`Json` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables should have type hints",
+       "ruleId": null,
+       "file": "hints/typed.py",
+       "element": "Failed",
+       "line": 18,
+       "message": "`Failed` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
      "leftOut": []
     },
     "a function partly hinted": {
-     "examined": 2,
+     "examined": 3,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -4693,7 +4748,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "load",
-       "line": 21,
+       "line": 33,
        "message": "`load` has no type hint for `path`, its return",
        "because": null,
        "docs": null,
@@ -4725,7 +4780,7 @@
      "leftOut": []
     },
     "module variables with no hint meant": {
-     "examined": 7,
+     "examined": 8,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -4746,7 +4801,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "size",
-       "line": 18,
+       "line": 19,
        "message": "`size` has a type hint",
        "because": null,
        "docs": null,
@@ -4757,7 +4812,7 @@
      "leftOut": []
     },
     "functions with no hint meant": {
-     "examined": 2,
+     "examined": 3,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -4766,8 +4821,19 @@
        "rule": "functions should not have type hints",
        "ruleId": null,
        "file": "hints/typed.py",
+       "element": "fails",
+       "line": 26,
+       "message": "`fails` has a type hint for its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the annotations named."
+      },
+      {
+       "rule": "functions should not have type hints",
+       "ruleId": null,
+       "file": "hints/typed.py",
        "element": "load",
-       "line": 21,
+       "line": 33,
        "message": "`load` has a type hint for `times`",
        "because": null,
        "docs": null,
@@ -4778,7 +4844,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "counted",
-       "line": 25,
+       "line": 37,
        "message": "`counted` has a type hint for `name`, its return",
        "because": null,
        "docs": null,
@@ -6383,7 +6449,7 @@
      "leftOut": []
     },
     "variables with no hint": {
-     "examined": 7,
+     "examined": 8,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -6397,7 +6463,7 @@
        "message": "`Settings.debug` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -6408,7 +6474,7 @@
        "message": "`first` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -6419,7 +6485,7 @@
        "message": "`second` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -6430,7 +6496,7 @@
        "message": "`Job.LIMIT` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       },
       {
        "rule": "variables should have type hints",
@@ -6441,14 +6507,25 @@
        "message": "`Json` has no type hint",
        "because": null,
        "docs": null,
-       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `type Name = …`."
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      },
+      {
+       "rule": "variables should have type hints",
+       "ruleId": null,
+       "file": "hints/typed.py",
+       "element": "Failed",
+       "line": 18,
+       "message": "`Failed` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
       }
      ],
      "red": true,
      "leftOut": []
     },
     "a function partly hinted": {
-     "examined": 2,
+     "examined": 3,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -6458,7 +6535,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "load",
-       "line": 21,
+       "line": 33,
        "message": "`load` has no type hint for `path`, its return",
        "because": null,
        "docs": null,
@@ -6490,7 +6567,7 @@
      "leftOut": []
     },
     "module variables with no hint meant": {
-     "examined": 7,
+     "examined": 8,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -6511,7 +6588,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "size",
-       "line": 18,
+       "line": 19,
        "message": "`size` has a type hint",
        "because": null,
        "docs": null,
@@ -6522,7 +6599,7 @@
      "leftOut": []
     },
     "functions with no hint meant": {
-     "examined": 2,
+     "examined": 3,
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
@@ -6531,8 +6608,19 @@
        "rule": "functions should not have type hints",
        "ruleId": null,
        "file": "hints/typed.py",
+       "element": "fails",
+       "line": 26,
+       "message": "`fails` has a type hint for its return",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the annotations named."
+      },
+      {
+       "rule": "functions should not have type hints",
+       "ruleId": null,
+       "file": "hints/typed.py",
        "element": "load",
-       "line": 21,
+       "line": 33,
        "message": "`load` has a type hint for `times`",
        "because": null,
        "docs": null,
@@ -6543,7 +6631,7 @@
        "ruleId": null,
        "file": "hints/typed.py",
        "element": "counted",
-       "line": 25,
+       "line": 37,
        "message": "`counted` has a type hint for `name`, its return",
        "because": null,
        "docs": null,

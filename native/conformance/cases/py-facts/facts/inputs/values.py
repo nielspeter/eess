@@ -91,3 +91,51 @@ def adds():
         pass
     except ():
         pass
+
+# A list and its like may grow: what they hold is not said.
+A_LIST = [ValueError]
+A_SET = {ValueError}
+A_DICT = {ValueError: 1}
+MADE = [each for each in A_LIST]
+MADE_SO = {each: 1 for each in A_LIST}
+MADE_LATER = (each for each in A_LIST)
+STARRED_LIST = (*A_LIST, KeyError)
+print(A_LIST, A_SET, A_DICT, MADE, MADE_SO, MADE_LATER, STARRED_LIST)
+
+if A_LIST:
+
+    class Either(ValueError):
+        pass
+
+else:
+    Either = KeyError
+try:
+    from errors import Taken
+except ImportError:
+
+    def Taken():
+        pass
+
+
+try:
+    print(Either, Taken)
+except Either as Taken:
+    print(Taken)
+declared: type
+print(declared)
+
+
+class Said:
+    given: type
+    print(given, declared)
+
+
+def scoped[Of](one, *rest):
+    inner: type
+    for two in rest:
+        print(inner, two, Of)
+    match one:
+        case {"a": three, **four}:
+            print(three, four)
+    A_LIST: list = (one,)
+    return A_LIST, [two for two in rest]
