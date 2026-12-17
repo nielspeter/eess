@@ -39,7 +39,7 @@ def load(name: str):
     return module
 
 
-rules, wide_rules, wide_resolve, random_names = load("rules"), load("wide_rules"), load("wide_resolve"), load("random_names")
+rules, wide_rules, wide_resolve, random_names, random_elements = (load(name) for name in ("rules", "wide_rules", "wide_resolve", "random_names", "random_elements"))
 
 TOPS, SUBS, MODULES = ("app", "lib", "space", "yaml"), ("core", "db"), ("db", "util", "core")
 # The folders of a project that hold packages: the first three are ordinary, the others a marker leaves out
@@ -314,6 +314,11 @@ def said(findings: list) -> set:
     return {(f["file"], f["line"], f["message"], bool(f.get("bypassFilters"))) for f in findings if f["file"]}
 
 
+def not_the_kernels(findings: list) -> list:
+    """The findings that are eess-py's own: what the kernel says of a rule's shape, the evaluator says by its kind."""
+    return [f for f in findings if f["file"] or f["message"].startswith(("this rule's target", "this rule's .expect", "whether"))]
+
+
 def laws(made: Made, environment: dict) -> list:
     """The requests of the laws on a project's rules, and, of their answers, what breaks one."""
     asked = []
@@ -375,18 +380,47 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     return asked, receipts, ran
 
 
-def names_compared(base: pathlib.Path, seed: int, count: int, python: str, environment: dict, oracle: str, driver: str) -> tuple:
-    """The rules of calls and reads over projects that run: what differs, and how many calls and reads Python ran of what is
-    asked for."""
+def elements(base: pathlib.Path, seed: str, python: str, environment: dict, oracle: str, driver: str) -> tuple:
+    """One project of `random_elements.py`, run by Python, which the evaluator must read as it ran; the rules asked of it, and
+    the evaluator's receipt of each."""
+    runs = random_elements.write(base, seed)
+    every = sorted(rules.python_paths(base))
+    reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
+    facts = rules.facts_of(python, oracle, driver, every)
+    ran = rules.ran_as_caught(python, base, {**runs, "limits": []}, environment, facts) + rules.ran_as_hinted(python, base, runs, environment, facts)
+    environment = {**environment, "sys_path": []}
+    resolved = rules.resolutions(python, base, ["runs"], environment, facts, [])
+    asked, receipts = [], []
+    for subject, *steps in (("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",)), ("exceptHandlers", ("should",), ("notBeSilent",)),
+                            ("exceptHandlers", ("catchBroadly",), ("should",), ("notBeSilent",), ("expectEmpty",)),
+                            ("variables", ("should",), ("haveTypeHints",)), ("variables", ("areClassFields",), ("should",), ("haveTypeHints", {"refuseAny": True})),
+                            ("comments", ("areTypeIgnores",), ("should",), ("haveAReason",))):
+        plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
+        plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
+        rule, _ = rules.read_rule(plan)
+        receipts.append(rules.judge(rule, base, ["runs"], reads, facts, resolved))
+        asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
+                      "roots": [{"path": "runs", "reason": "random"}]})
+    # A comment is made with a reason or without one.
+    found = {(finding["file"], finding["element"]) for finding in receipts[-1]["findings"]}
+    made = {(f"runs/{name.replace('.', '/')}.py", text) for name, comments in runs["comments"].items() for text, says in comments if not says}
+    if found != made:
+        raise SystemExit(f"comments are read otherwise than they were made: {sorted(found ^ made)}")
+    return asked, receipts, ran
+
+
+def names_compared(base: pathlib.Path, seed: int, count: int, python: str, environment: dict, oracle: str, driver: str, project=named, what="names") -> tuple:
+    """The rules of calls and reads, or of handlers, variables and comments, over projects that run: what differs, and how much
+    of what is asked for Python ran."""
     def make(number: int):
         try:
-            return named(base / f"names-{number}", f"{seed}-{number}", python, environment, oracle, driver)
+            return project(base / f"{what}-{number}", f"{seed}-{number}", python, environment, oracle, driver)
         except SystemExit as stopped:
             return stopped
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
         made = list(pool.map(make, range(count)))
-    failures = [f"names {number}: {each}" for number, each in enumerate(made) if isinstance(each, SystemExit)]
+    failures = [f"{what} {number}: {each}" for number, each in enumerate(made) if isinstance(each, SystemExit)]
     good = [(number, each) for number, each in enumerate(made) if not isinstance(each, SystemExit)]
     answers, counted = iter(wide_resolve.native([request for _, each in good for request in each[0]])), collections.Counter()
     for number, (asked, receipts, ran) in good:
@@ -394,9 +428,9 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
         for request, receipt in zip(asked, receipts):
             said = next(answers)
             counted["rules"] += 1
-            mine, theirs = wide_rules.view(said.get("findings", [])), wide_rules.view(receipt["findings"])
+            mine, theirs = wide_rules.view(not_the_kernels(said.get("findings", []))), wide_rules.view(receipt["findings"])
             if not said["judged"] or mine != theirs or said["examined"] != receipt["examined"]:
-                failures.append(f"names {number}: {json.dumps(request['plan']['chain'][-1])}:\n    the engine's alone: {list(mine - theirs)[:3]}"
+                failures.append(f"{what} {number}: {json.dumps(request['plan']['chain'][-1])}:\n    the engine's alone: {list(mine - theirs)[:3]}"
                                 f"\n    the evaluator's alone: {list(theirs - mine)[:3]}")
     return failures, counted
 
@@ -407,7 +441,8 @@ def main() -> int:
     parser.add_argument("--projects", type=int, default=80)
     parser.add_argument("--rules", type=int, default=6)
     parser.add_argument("--seed", type=int, default=None)
-    parser.add_argument("--only-names", action="store_true", help="while iterating: the projects that run alone")
+    parser.add_argument("--only-names", action="store_true", help="while iterating: the projects of calls and reads alone")
+    parser.add_argument("--only-elements", action="store_true", help="while iterating: those of handlers, variables and comments alone")
     parser.add_argument("--number", type=int, action="append", default=[], help="while iterating: this project of the seed alone (repeatable)")
     parser.add_argument("--keep", type=pathlib.Path, default=None, help="make the projects here and leave them")
     args = parser.parse_args()
@@ -419,7 +454,7 @@ def main() -> int:
     failures, counted = [], collections.Counter()
     with tempfile.TemporaryDirectory(prefix="eess-py-random-") as tmp:
         base = (args.keep or pathlib.Path(tmp)).resolve()
-        projects = [] if args.only_names else [Made(base / str(n), f"{seed}-{n}", args.rules) for n in args.number or range(args.projects)]
+        projects = [] if args.only_names or args.only_elements else [Made(base / str(n), f"{seed}-{n}", args.rules) for n in args.number or range(args.projects)]
 
         def evaluate(made: Made):
             try:
@@ -460,20 +495,27 @@ def main() -> int:
                         failures.append(f"{name}: the evaluator {json.dumps(receipt)[:200]}, the engine {json.dumps(whole)[:200]}")
                     continue
                 counted["red"] += receipt["red"]
-                engine = wide_rules.view([f for f in whole["findings"] if f["file"] or f["message"].startswith(("this rule's target", "this rule's .expect", "whether"))])
+                engine = wide_rules.view(not_the_kernels(whole["findings"]))
                 evaluator = wide_rules.view(receipt["findings"])
                 if engine != evaluator or whole["examined"] != receipt["examined"]:
                     failures.append(f"{name}:\n    the engine's alone: {list((engine - evaluator))[:3]}\n    the evaluator's alone: {list((evaluator - engine))[:3]}")
         if args.number:
             print("\n".join(failures) or f"0 of {counted['rules']} rules differ")
             return 1 if failures else 0
-        names, ran = names_compared(base, seed, args.projects, args.python, environment, oracle, driver)
+        names, ran = names_compared(base, seed, 0 if args.only_elements else args.projects, args.python, environment, oracle, driver)
+        others, held = names_compared(base, seed, 0 if args.only_names else args.projects, args.python, environment, oracle, driver, elements, "elements")
     print(f"{'✗' if names else '✓'} random names — {ran['rules']} rules of calls and reads over {args.projects} projects that run; "
           f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them · {len(names)} differ")
-    failures += names
-    if args.only_names:
-        print("\n".join(names[:8]))
-        return 1 if names else 0
+    print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables and comments over {args.projects} projects that run; "
+          f"{held['broad']} handlers broad and {held['narrow']} not, {held['silent']} silent, {held['not known']} not known; {held['hinted']} names hinted and {held['bare']} not, "
+          f"{held['enumerations']} enumerations, {held['declared']} types declared by a call, as Python ran them · {len(others)} differ")
+    failures += names + others
+    if args.only_names or args.only_elements:
+        print("\n".join((names + others)[:8]))
+        return 1 if names or others else 0
+    if any(held[what] < args.projects for what in ("broad", "narrow", "silent", "not known", "hinted", "bare", "enumerations")):
+        print("  Python ran too few handlers of some kind, or has too few names of one: the projects say too little")
+        return 1
     if ran["calls"] < args.projects or ran["references"] < args.projects:
         print("  Python ran too few calls or reads of what is asked for: the projects say too little")
         return 1

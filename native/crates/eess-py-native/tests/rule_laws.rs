@@ -105,6 +105,9 @@ impl Context {
         {
             Some("notCall") => "calls",
             Some("notRead") => "references",
+            Some("notBeSilent") => "exceptHandlers",
+            Some("haveTypeHints" | "notHaveTypeHints") => "variables",
+            Some("haveAReason") => "comments",
             _ => "modules",
         };
         let mut chain = vec![json!({ "name": subject, "args": [made] })];
@@ -906,6 +909,115 @@ fn what_is_called_is_read() {
         }
     }
     report("what is called is read", asked, &broken);
+}
+
+/// A condition of these arguments.
+fn condition(name: &str, args: Value) -> Condition {
+    Condition {
+        step: json!({ "name": name, "args": args }),
+        missing: BTreeSet::new(),
+    }
+}
+
+/// `context` over what its filter `name` selects of it.
+fn filtered(context: &Context, name: &str) -> Context {
+    let mut filtered = context.clone();
+    filtered.selection.push(json!({ "name": name, "args": [] }));
+    filtered
+}
+
+/// Every project the cases record, over all its modules: those recorded for their handlers, and the others.
+fn every_project() -> Vec<Context> {
+    let of_names = recorded_with(&["notBeSilent", "notCall", "notRead"]);
+    let every = whole(of_names).into_iter().chain(whole_projects());
+    let mut met = BTreeSet::new();
+    every
+        .map(|(context, _)| context)
+        .filter(|context| {
+            let key = json!([context.set, context.project, context.roots]);
+            met.insert(key.to_string())
+        })
+        .collect()
+}
+
+/// What is said of handlers, variables and comments is said of one file as of all, in any order of the roots; a filter only
+/// leaves out; and no name is found both with a hint and without one.
+#[test]
+fn handlers_variables_and_comments_are_judged_of_one_file_as_of_all() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for context in every_project() {
+        let files = files_of(&context);
+        let mut reversed = context.clone();
+        reversed.roots.reverse();
+        for (name, args, filter) in [
+            ("notBeSilent", json!([]), "catchBroadly"),
+            ("haveTypeHints", json!([]), "areClassFields"),
+            ("haveTypeHints", json!([{ "refuseAny": true }]), "arePublic"),
+            ("haveAReason", json!([]), "areTypeIgnores"),
+        ] {
+            let condition = [condition(name, args)];
+            let fewer = filtered(&context, filter);
+            let (all, some) = (context.findings(&condition), fewer.findings(&condition));
+            if !found(&some).is_subset(&found(&all)) {
+                broken.push(format!("{filter} adds to {name}: {context:?}"));
+            }
+            if places(&some) != places(&filtered(&reversed, filter).findings(&condition)) {
+                broken.push(format!("{filter} {name}, the roots reversed: {context:?}"));
+            }
+            let mut apart = BTreeSet::new();
+            for file in &files {
+                let one = json!({ "name": "resideIn", "args": [file] });
+                let selection = [fewer.selection.as_slice(), &[one]].concat();
+                apart.extend(findings(&context.answer(&selection, &condition, false)));
+            }
+            asked += files.len();
+            if !files.is_empty() && apart != some {
+                broken.push(format!("{filter} {name}, one file at a time: {context:?}"));
+            }
+        }
+        let without = found(&context.findings(&[condition("haveTypeHints", json!([]))]));
+        let with = context.findings(&[condition("notHaveTypeHints", json!([]))]);
+        let on_one_line = found(&with).intersection(&without).count();
+        // Two names may share a line; no recorded project has one with a hint beside one without.
+        if on_one_line > 0 {
+            broken.push(format!("a hint and none on one line: {context:?}"));
+        }
+    }
+    report(
+        "handlers, variables and comments, a file at a time",
+        asked,
+        &broken,
+    );
+}
+
+/// A handler is broad by the name it reads: where one is found by its type, `notRead` finds `Exception` or `BaseException`
+/// between it and the handler's body, as surely.
+#[test]
+fn a_broad_handler_reads_the_name_that_makes_it_so() {
+    let (mut asked, mut broken) = (0, Vec::new());
+    for context in every_project() {
+        let broad = filtered(&context, "catchBroadly");
+        let silent = broad.findings(&[condition("notBeSilent", json!([]))]);
+        let names = ["Exception".to_owned(), "BaseException".to_owned()];
+        let read = context.findings(&[forbids("notRead", &names)]);
+        for (file, line, message, cause) in silent {
+            if cause || message.starts_with("`except:`") {
+                continue;
+            }
+            asked += 1;
+            // A type over several lines names it on one of the next few.
+            let is = |(at, on, _, cause): &Finding| {
+                let lines = if message.contains('…') { 9 } else { 0 };
+                *at == file && !cause && (line..=line + lines).contains(on)
+            };
+            if !read.iter().any(is) {
+                broken.push(format!("{file}:{line} {message}: {context:?}"));
+            }
+        }
+    }
+    eprintln!("laws: a broad handler reads its name: {asked} asked");
+    assert!(asked > 30, "only {asked} broad handlers were found");
+    assert!(broken.is_empty(), "{}", broken.join("\n"));
 }
 
 /// The folder the cases lie in is the one the runner of the cases reads.
