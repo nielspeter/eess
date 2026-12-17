@@ -14,10 +14,10 @@
  *   `instanceof` does not say which class it asks about. The question is refused by name. A library that
  *   asks `v instanceof Map` asks the same question, and is refused with it.
  */
-import { ArgumentOutOfRangeError, InvalidOperationError, member } from './native-read.js'
-import { classesLoaded } from './native-readers.js'
+import { member } from './native-read.js'
+import { classesLoaded, ruleFileNow } from './native-readers.js'
 import { tsMorphNamed } from './native-numberings.js'
-import type { Refuse } from './native-typescript.js'
+import { adopterTsMorphAt, type Refuse } from './native-typescript.js'
 
 /**
  * What the object a view stands in for has by a name: a method, a property, or nothing. ts-morph's own
@@ -41,21 +41,37 @@ export const CLASS_ASKED = 'the class (`instanceof`, `constructor`)'
 function classHeld(name: string, refuse: Refuse): object | undefined {
   const { seen, unseen } = classesLoaded()
   const [only, another] = seen
-  if (another !== undefined || unseen.length > 0) {
-    const loaded = [
-      ...seen.map((m) => tsMorphNamed(m.morph)),
-      ...unseen.map((m) => `a ts-morph eess-ts cannot see, only its ${tsMorphNamed(m)}`),
-    ]
-    return refuse(
-      `this process has loaded ${loaded.join(' and ')}, and eess-ts cannot see whose classes the rule compares with. A library that prints or compares the object asks for its class too. ` +
-        "Fix: ask a node with ts-morph's guards (`Node.isClassDeclaration(node)`) and a type or a symbol by its methods (`type.isUnion()`), which compare no class, or run the rules of each ts-morph in a process of its own.",
-    )
-  }
+  if (another !== undefined || unseen.length > 0) return refuse(whoseUnknown({ seen, unseen }))
   if (only === undefined) return undefined
   const found = member(only.exports, name)
   return typeof found === 'function'
     ? found
     : refuse(`${tsMorphNamed(only.morph)} exports no class ${name}.`)
+}
+
+/** Why a class cannot be told with these ts-morphs loaded, and what to do: as the numbers' refusal says it (`native-numberings.ts`), where the rule file is known and where not. */
+function whoseUnknown({ seen, unseen }: ReturnType<typeof classesLoaded>): string {
+  const file = ruleFileNow()
+  const its = file === undefined ? undefined : adopterTsMorphAt(file)
+  const loaded = [
+    ...seen.map(
+      ({ morph }) =>
+        tsMorphNamed(morph) + (morph === its ? `, which ${String(file)} resolves,` : ''),
+    ),
+    ...unseen.map(
+      (m) =>
+        `${tsMorphNamed(m)} without the ts-morph that brought it (a bundler inlined it, it was taken out of \`require.cache\`, or \`@ts-morph/common\` was imported by itself)`,
+    ),
+  ]
+  const [where, apart] =
+    file === undefined
+      ? ['process', 'run the rules of each ts-morph in a process of its own']
+      : ['run', 'check these rules in a run that does not import the other']
+  return (
+    `this ${where} has loaded ${loaded.join(' and ')}, and eess-ts cannot see whose classes the rule compares with. A library that prints or compares the object asks for its class too. ` +
+    "Fix: install one copy of ts-morph for both (`npm ls ts-morph` shows them), or ask a node with ts-morph's guards (`Node.isClassDeclaration(node)`) and a type or a symbol by its methods (`type.isUnion()`), which compare no class, " +
+    `or ${apart}.`
+  )
 }
 
 /** `found`'s prototype: where an `instanceof` walks on from. */
@@ -148,14 +164,27 @@ export function linkTo(
 }
 
 /**
+ * ts-morph's own `InvalidOperationError` (`@ts-morph/common`), which its `…OrThrow` methods throw:
+ * the native view throws it where ts-morph would, with ts-morph's message. Like ts-morph's, its name
+ * stays `Error`, so a stack names it as ts-morph's does.
+ */
+class InvalidOperationError extends Error {}
+
+/**
+ * ts-morph's own `ArgumentOutOfRangeError` (`@ts-morph/common`), which a position outside a file's
+ * text throws: the native view throws it where ts-morph would, with ts-morph's message; its name
+ * stays `Error`, as ts-morph's does.
+ */
+class ArgumentOutOfRangeError extends Error {}
+
+/**
  * `own`, or the error of the ts-morph the rule holds that `args` make of its class `name`, so a rule that
  * catches it knows it by `instanceof`. Where more than one is loaded it is `own`: to refuse in place of an
  * error would fail a rule that only catches it.
  */
 function errorHeld(own: Error, name: string, args: unknown[]): Error {
-  const { seen, unseen } = classesLoaded()
-  const found =
-    seen.length === 1 && unseen.length === 0 ? member(seen[0]?.exports, name) : undefined
+  const { seen } = classesLoaded()
+  const found = seen.length === 1 ? member(seen[0]?.exports, name) : undefined
   const made: unknown = typeof found === 'function' ? Reflect.construct(found, args) : own
   return made instanceof Error ? made : own
 }

@@ -23,6 +23,7 @@ import {
   anchorIn,
   commonOf,
   manifestOf,
+  resolvedTsMorphs,
   tsMorphIn,
   WORKING_DIRECTORY,
   type AdopterTsMorph,
@@ -137,11 +138,11 @@ const folderOf = (entry: string): string => dirname(dirname(entry))
 
 /**
  * The entry modules of the loaded `ts-morph`s, or `@ts-morph/common`s, by their files: known by the
- * package's manifest, not by what its folder is called.
+ * package's manifest, not by what its folder is called. `files` are the modules looked through.
  */
 const ENTRY = { 'ts-morph': 'ts-morph.js', '@ts-morph/common': 'ts-morph-common.js' } as const
-function loadedEntries(name: keyof typeof ENTRY): string[] {
-  return Object.keys(modules).filter(
+function loadedEntries(name: keyof typeof ENTRY, files = Object.keys(modules)): string[] {
+  return files.filter(
     (file) =>
       file.endsWith(ENTRY[name]) && basename(file) === ENTRY[name] && packageAt(file) === name,
   )
@@ -155,6 +156,11 @@ function packageAt(entry: string): unknown {
 }
 
 let loaded: readonly AdopterTsMorph[] = []
+/** The entries of the last pass over the cache, eess-ts's own among them. */
+let entries: Readonly<Record<keyof typeof ENTRY, readonly string[]>> = {
+  'ts-morph': [],
+  '@ts-morph/common': [],
+}
 let fresh = false
 
 /** Read the loaded ts-morphs again when next asked: at each call back, which may have loaded another. */
@@ -171,10 +177,13 @@ function loadedByCaller(): readonly AdopterTsMorph[] {
   if (fresh) return loaded
   fresh = true
   queueMicrotask(loadedMayChange)
+  const files = Object.keys(modules)
+  entries = {
+    'ts-morph': loadedEntries('ts-morph', files),
+    '@ts-morph/common': loadedEntries('@ts-morph/common', files),
+  }
   const callers = (name: keyof typeof ENTRY): string[] =>
-    loadedEntries(name)
-      .filter((file) => !realm.own.has(file))
-      .map(folderOf)
+    entries[name].filter((file) => !realm.own.has(file)).map(folderOf)
   const morphs = callers('ts-morph')
   // `@ts-morph/common` holds the enums, and a rule may import it directly: one no loaded ts-morph brought.
   const brought = new Set(morphs.map(commonOf))
@@ -224,7 +233,7 @@ interface LoadedTsMorph {
 }
 interface ClassesLoaded {
   readonly seen: readonly LoadedTsMorph[]
-  /** The `@ts-morph/common`s no loaded ts-morph brought: each of one whose module eess-ts cannot see (a bundler inlined it, or it was taken out of the cache). */
+  /** The `@ts-morph/common`s no loaded ts-morph brought: a bundler inlined the one that did, it was taken out of the cache, or the caller imports `@ts-morph/common` by itself. */
   readonly unseen: readonly AdopterTsMorph[]
 }
 /** The last answer, and the readers it was made of; `undefined` when it must be made again. */
@@ -234,25 +243,35 @@ let held: { readers: readonly AdopterTsMorph[]; classes: ClassesLoaded } | undef
  * The ts-morphs whose classes a rule may hold (bug 0748): each reader ({@link readers}) this thread has
  * loaded. Two copies of one version are two here, since their classes are two, while their numbers are
  * one. Where the rule's own code loaded none, the one eess-ts loaded for it (`project()._project`), whose
- * nodes it may hold. With none at all the cache is read again at each question, as the rule may load one
- * between two of them.
+ * nodes it may hold.
+ *
+ * With none loaded the answer stands until the next call back's pass over the cache ({@link readers})
+ * finds one, since a pass over a large process's modules is too slow for every question. In between only
+ * the ts-morphs eess-ts has resolved are looked up by name ({@link resolvedTsMorphs}), so one that a
+ * condition loads itself, between two questions, is found where the project, the rule file or the working
+ * directory resolves it.
  */
 export function classesLoaded(): ClassesLoaded {
-  const of = readers()
-  if (held?.readers === of) return held.classes
-  const every = loadedEntries('ts-morph').flatMap((file): LoadedTsMorph[] => {
+  let of = readers()
+  if (held !== undefined && held.readers === of) {
+    const late = (): boolean => resolvedTsMorphs().some((m) => modules[m.entry] !== undefined)
+    if (held.classes.seen.length > 0 || !late()) return held.classes
+    loadedMayChange()
+    of = readers()
+  }
+  const every = entries['ts-morph'].flatMap((file): LoadedTsMorph[] => {
     const exports: unknown = modules[file]?.exports
     return typeof exports === 'object' && exports !== null
       ? [{ morph: tsMorphIn(folderOf(file)), exports }]
       : []
   })
-  const commons = new Set(
-    loadedEntries('@ts-morph/common').map((file) => tsMorphIn(folderOf(file))),
-  )
-  const unseen = of.filter((m) => commons.has(m))
+  const commons = new Set(entries['@ts-morph/common'].map((file) => tsMorphIn(folderOf(file))))
   const its = every.filter((e) => of.includes(e.morph))
-  const classes = { seen: its.length > 0 ? its : every, unseen }
-  held = classes.seen.length > 0 ? { readers: of, classes } : undefined
+  const classes = {
+    seen: its.length > 0 ? its : every,
+    unseen: of.filter((m) => commons.has(m)),
+  }
+  held = { readers: of, classes }
   return classes
 }
 
@@ -271,6 +290,7 @@ export function loadingAside(): () => void {
   return () => {
     for (const file of Object.keys(modules)) if (!before.has(file)) realm.own.add(file)
     held = undefined
+    loadedMayChange()
   }
 }
 

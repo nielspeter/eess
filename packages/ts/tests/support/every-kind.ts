@@ -69,7 +69,9 @@ function js<const in out T extends string = 'a'>(a: string, ...b: any[]): assert
 try {} catch (e) { throw e satisfies any } finally {}; delete o[0]; typeof o; void 0; new A!(); (1, 2); a ? b : c`,
   `type M = keyof L | typeof import('./b.js').b | import('./b.js').b | \`a\${string}b\` | (new () => void) | (abstract new () => A) | ((x: this) => x is string) | null | undefined | void | never | unknown | any | object | symbol | boolean | -1 | 'a' | [a?: string, ...string[]] | string[] | (1) | L['a'] | { +readonly [K in 'a' as K]+?: 1 } | readonly 1[]
 type C = { [K in 'a']-?: K extends infer U ? U : never } & typeof o`,
-  `const s = class D extends (b as any)<string> {}, u = function* named() {}, w = async () => await import('./b.js'), x2 = b<string>, x3 = new Map<string, number>()`,
+  `const s = class D extends (b as any)<string> {
+  // d1
+}, u = function* named() {}, w = async () => await import('./b.js'), x2 = b<string>, x3 = new Map<string, number>()`,
   `function ov(a: 1): 1
 function ov(a: any) { var z = arguments; return a }
 function id<T>(x: T): T { return x }`,

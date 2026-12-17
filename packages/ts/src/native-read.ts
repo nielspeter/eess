@@ -81,17 +81,3 @@ export function standIns<T>(elements: readonly unknown[]): T[]
 export function standIns(elements: readonly unknown[]): unknown[] {
   return [...elements]
 }
-
-/**
- * ts-morph's own `InvalidOperationError` (`@ts-morph/common`), which its `…OrThrow` methods throw:
- * the native view throws it where ts-morph would, with ts-morph's message. Like ts-morph's, its name
- * stays `Error`, so a stack names it as ts-morph's does.
- */
-export class InvalidOperationError extends Error {}
-
-/**
- * ts-morph's own `ArgumentOutOfRangeError` (`@ts-morph/common`), which a position outside a file's
- * text throws: the native view throws it where ts-morph would, with ts-morph's message; its name
- * stays `Error`, as ts-morph's does.
- */
-export class ArgumentOutOfRangeError extends Error {}

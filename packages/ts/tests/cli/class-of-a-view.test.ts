@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import {
   CHECK,
@@ -51,7 +52,9 @@ function expectRefused(r: Ran, ...naming: string[]): void {
   expect(r.said).toContain('eess-ts cannot see whose classes the rule compares with')
   // The author of a rule that compares no class may have only printed the node (Vitest's `expect(node)`).
   expect(r.said).toContain('A library that prints or compares the object asks for its class too.')
-  expect(r.said).toContain("Fix: ask a node with ts-morph's guards")
+  expect(r.said).toContain(
+    'Fix: install one copy of ts-morph for both (`npm ls ts-morph` shows them), or ask a node',
+  )
   for (const name of naming) expect(r.said).toContain(name)
 }
 
@@ -119,7 +122,9 @@ describe.each([27, 28] as const)('the class of a view, ts-morph %i (bug 0748)', 
     expect(r.status).toBe(1)
     expect(checked(dir, 'other.rules.ts').status).toBe(0)
   })
+})
 
+describe.each([27, 28, 'installed'] as const)('every class of ts-morph %s (bug 0748)', (v) => {
   it("is ts-morph's own answer for every kind of node and every class it exports", () => {
     const files: Record<string, string> = { 'compare.mjs': COMPARE }
     for (const [f, text] of Object.entries(EVERY_KIND)) files[`packages/x/src/${f}`] = text
@@ -182,8 +187,7 @@ describe('whose class it is (bug 0748)', () => {
   /** A script run at the root, over the project of `packages/x`. */
   const SCRIPT = IMPORTS + PROJECT + IS_CLASS + CHECK
 
-  it('however the one ts-morph was loaded', () => {
-    const late = `createRequire(import.meta.url)('ts-morph').ClassDeclaration`
+  it('by `require()` as by `import`', () => {
     const dir = monorepo({
       root: 27,
       files: {
@@ -191,15 +195,60 @@ describe('whose class it is (bug 0748)', () => {
 import('@nielspeter/eess-ts').then(({ project, classes, defineCondition, createViolation }) => {
 ${PROJECT}${IS_CLASS}${CHECK}})
 `,
-        // Inside the condition, after a question answered with none loaded.
-        'late.mjs':
-          `import { createRequire } from 'node:module'\n${EESS}${PROJECT}` +
-          says(`[c.constructor.name, c instanceof ${late}, c.constructor === ${late}]`) +
-          CHECK,
       },
     })
     expect(said(called(dir, 'common.cjs'))).toBe(true)
-    expect(said(called(dir, 'late.mjs'))).toEqual(['ClassDeclaration', true, true])
+  })
+
+  it.each([
+    ["the project's", { pkg: 27 }, 'packages/x/late.mjs'],
+    ["the working directory's", { root: 27, pkg: 28 }, 'late.mjs'],
+    ["the rule file's", { others: { tools: 27 } }, 'tools/late.rules.ts'],
+  ] as const)(
+    'loaded inside the condition after a question was answered: %s',
+    (_, layout, file) => {
+      const late = `createRequire(import.meta.url)('ts-morph').ClassDeclaration`
+      const rule =
+        `import { createRequire } from 'node:module'\n${EESS}${PROJECT}` +
+        says(`[c.constructor.name, c instanceof ${late}, c.constructor === ${late}]`)
+      const cli = file.endsWith('.rules.ts')
+      const dir = monorepo({ ...layout, files: { [file]: rule + (cli ? EXPORT : CHECK) } })
+      const r = cli ? checked(dir, file) : called(dir, file)
+      expect(said(r)).toEqual(['ClassDeclaration', true, true])
+    },
+  )
+
+  it('loaded inside the condition where nothing eess-ts resolves names it: from the next call back on', () => {
+    // The first call back's `false` is bug 0742's.
+    const rule = says(
+      `(c.constructor, c instanceof createRequire(import.meta.url)('ts-morph').ClassDeclaration)`,
+    )
+    const dir = monorepo({
+      others: { tools: 27 },
+      files: {
+        'tools/check.mjs': `import { createRequire } from 'node:module'\n${EESS}${PROJECT}${rule}
+try { rule.check() } catch (error) { console.log('first ' + error.violations[0].message) }
+rule.check()
+`,
+      },
+    })
+    const r = called(dir, 'tools/check.mjs')
+    expect(r.said).toContain('first said false end')
+    expect(r.said).toContain('  said true end')
+  })
+
+  it('looks through the loaded modules once a call back, however many questions are asked', () => {
+    const read = `((keys) => {
+      let passes = 0
+      const { cache } = createRequire(import.meta.url)
+      Object.keys = (o) => (o === cache && passes++, keys(o))
+      for (let i = 0; i < 100; i++) void [c.constructor, c instanceof Map]
+      Object.keys = keys
+      return passes
+    })(Object.keys)`
+    const script = `import { createRequire } from 'node:module'\n${EESS}${PROJECT}${says(read)}${CHECK}`
+    const dir = monorepo({ root: 27, files: { 'none.mjs': script } })
+    expect(said(called(dir, 'none.mjs'))).toBe(1)
   })
 
   it("with no ts-morph loaded, a class of the view's own by ts-morph's name, and none is loaded for it", () => {
@@ -261,7 +310,15 @@ ${PROJECT}${IS_CLASS}${CHECK}})
       },
     })
     for (const script of ['main.mjs', 'constructor.mjs'])
-      expectRefused(called(dir, script), tsMorph(27), tsMorph(28), 'ts-morph 27.', 'ts-morph 28.')
+      expectRefused(
+        called(dir, script),
+        tsMorph(27),
+        tsMorph(28),
+        'this process has loaded ts-morph 2',
+        'ts-morph 27.',
+        'ts-morph 28.',
+        'or run the rules of each ts-morph in a process of its own.',
+      )
     expect(called(dir, 'caught.mjs').said).not.toMatch(/said .* end/)
     // The package's own rule, alone in its process, is answered.
     expect(said(called(dir, 'packages/x/check.mjs'))).toBe(true)
@@ -277,7 +334,13 @@ ${PROJECT}${IS_CLASS}${CHECK}})
           IMPORTS + `import { is } from './tools/is.mjs'\n` + PROJECT + says('is(c)') + EXPORT,
       },
     })
-    expectRefused(checked(dir, 'root.rules.ts'), tsMorph(27), tsMorph(28))
+    expectRefused(
+      checked(dir, 'root.rules.ts'),
+      tsMorph(27),
+      tsMorph(28),
+      'root.rules.ts resolves, and',
+      'or check these rules in a run that does not import the other.',
+    )
   })
 
   it('is refused where two installs of one version are loaded: their classes are two', () => {
@@ -302,12 +365,13 @@ ${PROJECT}${IS_CLASS}${CHECK}})
 const require = createRequire(import.meta.url)
 delete require.cache[require.resolve('ts-morph')]
 ${SCRIPT}`,
+        'itself.mjs': `import ${JSON.stringify(createRequire(path.join(tsMorph(28), 'package.json')).resolve('@ts-morph/common'))}\n${SCRIPT}`,
       },
     })
-    expectRefused(
-      called(dir, 'check.mjs'),
-      'a ts-morph eess-ts cannot see, only its @ts-morph/common',
-    )
+    const alone = 'without the ts-morph that brought it (a bundler inlined it, it was taken out'
+    expectRefused(called(dir, 'check.mjs'), '@ts-morph/common 0.28.', alone)
+    // Beside the rule's own ts-morph, a `@ts-morph/common` imported by itself looks the same.
+    expectRefused(called(dir, 'itself.mjs'), tsMorph(27), '@ts-morph/common 0.29.', alone)
   })
 
   it("is the rule's, not the one eess-ts loaded for `_project`", () => {
@@ -346,8 +410,10 @@ const held = other._project.getSourceFiles()[0].getClasses()[0]
         'check.mjs':
           EESS +
           PROJECT +
+          // Asked once with none loaded, then in the same turn with the one eess-ts loads for it.
+          `const a = p.getSourceFiles()[0].getClasses()[0]\nvoid a.constructor\n` +
           held('Y', 'packages/y') +
-          `console.log('first ' + (p.getSourceFiles()[0].getClasses()[0] instanceof Y))\n` +
+          `console.log('first ' + (a instanceof Y))\n` +
           held('Z', 'packages/z') +
           says('[c instanceof Y, c instanceof Z]') +
           CHECK,
@@ -397,16 +463,17 @@ const held = other._project.getSourceFiles()[0].getClasses()[0]
 
 describe("the errors ts-morph's methods throw (bug 0748)", () => {
   it('a rule that catches one is judged with two loaded', () => {
-    const read = `(() => { try { c.asKindOrThrow(SyntaxKind.SourceFile) } catch (e) { return [e instanceof Error, e.message] } })()`
+    const read = `(() => { try { c.asKindOrThrow(SyntaxKind.SourceFile) } catch (e) { return [e instanceof Error, e instanceof InvalidOperationError, e.message] } })()`
     const dir = monorepo({
       root: 27,
       pkg: 28,
       files: {
-        'main.mjs': `import './packages/x/one.mjs'\n${IMPORTS}${PROJECT}${says(read)}${CHECK}`,
+        // The rule's own copy first: its error is still of neither, whichever was loaded first.
+        'main.mjs': `${IMPORTS.replace('{ ClassDeclaration,', '{ InvalidOperationError,')}import './packages/x/one.mjs'\n${PROJECT}${says(read)}${CHECK}`,
         'packages/x/one.mjs': `import 'ts-morph'\n`,
       },
     })
-    expect(said(called(dir, 'main.mjs'))).toEqual([true, NOT_A_FILE])
+    expect(said(called(dir, 'main.mjs'))).toEqual([true, false, NOT_A_FILE])
   })
 
   it.each([27, 28] as const)("are of ts-morph %i's classes, with its message", (v) => {
