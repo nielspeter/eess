@@ -77,27 +77,43 @@ function own(target: object, key: PropertyKey, receiver: unknown): unknown {
   return v
 }
 
-/** What a runtime or a test library probes an object for: answered `undefined`, as by a plain object. */
-const PROBES = new Set(['then', 'toJSON', 'constructor', 'asymmetricMatch'])
+/**
+ * What the object a view stands in for has by a name: a method, a property, or nothing. ts-morph's own
+ * object is the one rule (bug 0743): what it has and the view lacks is refused, and what it has not is
+ * `undefined` here too. Libraries ask any value for names no ts-morph object has, to learn what it is:
+ * `then` (`await`), `toJSON`, `length` (lodash's, underscore's and Ramda's "is it a list?"), `message`,
+ * `nodeType` (Vitest's and chai's printers). No list of them ends. The price is a member a later
+ * ts-morph adds: `undefined` until the shape file has it, which `tests/core/view-members.test.ts` and
+ * `tests/core/ts-morph-shape.test.ts` fail on.
+ */
+export type MemberIs = 'method' | 'property' | 'absent'
+
+/** A member as a refusal names it: a method by its call. */
+export const memberNamed = (name: string, is: MemberIs): string =>
+  is === 'method' ? `${name}()` : name
 
 /**
- * `target` behind a guard (decisions 4340, 4344): a member it has is its own; a probe (`then`,
- * `toJSON`, a `$$`/`@@` symbol name) is `undefined`; any other method is refused by `refuse` (the
- * method's name and the target), never `undefined`, but where `refuses` says the object `target`
- * stands in for has no such member (finding 5571).
+ * `target` behind a guard (decisions 4340, 4344; bug 0743): a member it has is its own; one it has not
+ * is what `is` says of the object it stands in for ({@link MemberIs}). A method is refused by `refuse`
+ * where it is called, as ts-morph's own guards read one without calling it (`Node.hasStructure()`); a
+ * property where it is read; and a name that object has not is `undefined` (finding 5571). `in` answers
+ * as it would on that object.
  */
 export function refusing<T extends object>(
   target: T,
-  refuse: (method: string, t: T) => never,
-  refuses?: (method: string) => boolean,
+  is: (name: string) => MemberIs,
+  refuse: (name: string, is: MemberIs, t: T) => never,
 ): T {
   return new Proxy(target, {
     get(t, k, receiver) {
       if (typeof k !== 'string' || k in t) return own(t, k, receiver)
-      if (PROBES.has(k) || k.startsWith('$$') || k.startsWith('@@')) return undefined
-      // A member the object stands in for has not (finding 5571): `undefined`, as on that object.
-      if (refuses !== undefined && !refuses(k)) return undefined
-      return () => refuse(k, t)
+      const member = is(k)
+      if (member === 'absent') return undefined
+      return member === 'method' ? () => refuse(k, member, t) : refuse(k, member, t)
+    },
+    has(t, k) {
+      if (typeof k !== 'string') return k in t
+      return is(k) !== 'absent' || k in Object.prototype
     },
   })
 }

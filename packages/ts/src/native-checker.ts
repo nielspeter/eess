@@ -44,6 +44,7 @@ import { tsMorphAnchorOf } from './native-readers.js'
 import { flagsCross, optionsCross, programApart, readWith } from './native-numberings.js'
 import {
   EessViewError,
+  memberOfObject,
   registerCheckers,
   type NodeCore,
   type NodeView,
@@ -51,7 +52,14 @@ import {
 } from './native-view.js'
 import { tsMorphProjectHeld, tsMorphWorkspaceHeld } from './core/project.js'
 import { writeStderr, nativeEnvironmentVariable } from '@nielspeter/eess/internal'
-import { member, callMethod, list, refusing, InvalidOperationError } from './native-read.js'
+import {
+  member,
+  callMethod,
+  list,
+  memberNamed,
+  refusing,
+  InvalidOperationError,
+} from './native-read.js'
 
 type Ts = typeof tsm
 
@@ -503,13 +511,24 @@ function* declarationsOf(c: Checker, d: tsm.Node): Generator<tsm.Node> {
   }
 }
 
-/** A type or a symbol, behind a guard: a method it does not answer is refused by name, never `undefined`. */
-function guarded<T extends object>(target: T, what: string): T {
-  return refusing(target, (k) => {
-    throw new EessViewError(
-      `${k}() on a ${what}: the native view's ${what} does not answer this method (decision 4344)`,
-    )
-  })
+/** What a type's and a symbol's own methods say of what their compiler object holds. */
+const INSTEAD = {
+  Type: 'isUnion(), isString() or getFlags()',
+  Symbol: 'isAlias(), hasFlags() or getFlags()',
+}
+
+/** A type or a symbol, behind a guard: a member it does not answer is refused by name, never `undefined` (bug 0743). */
+function guarded<T extends object>(target: T, what: 'Type' | 'Symbol'): T {
+  return refusing(
+    target,
+    (k) => memberOfObject(what, k),
+    (k, is) => {
+      const instead = is === 'property' ? `; ask the ${what} itself: ${INSTEAD[what]}` : ''
+      throw new EessViewError(
+        `${memberNamed(k, is)} on a ${what}: the native view's ${what} does not answer this ${is} (decision 4344)${instead}`,
+      )
+    },
+  )
 }
 
 const has = (flags: number, flag: number): boolean => (flags & flag) === flag

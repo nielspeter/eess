@@ -44,8 +44,29 @@ PnP require.
 Your function receives eess's view of each node, typed as ts-morph's (`ClassDeclaration` here). The
 native engine reads the project, and the view answers ts-morph's methods from that reading; a type
 read (`getType()`, `getSymbol()`, `getBaseClass()`, `getReturnType()`) is answered by TypeScript's
-own checker. A method the view does not answer fails the rule with an error naming it, even when
-your function catches the error: it is never guessed.
+own checker. A member of ts-morph the view does not answer fails the rule with an error naming it: a
+method when you call it, a property when you read it. It is never guessed, and a function that catches
+the error is failed all the same.
+
+The view holds no TypeScript compiler objects, so ts-morph's `type.compilerType`,
+`symbol.compilerSymbol`, a comment range's `compilerObject` and what a node's `compilerNode` holds are
+refused. Ask the view itself:
+
+| Instead of                                  | write                                                     |
+| ------------------------------------------- | --------------------------------------------------------- |
+| `type.compilerType.flags & TypeFlags.Union` | `type.isUnion()`, or `type.getFlags() & TypeFlags.Union`  |
+| `type.compilerType.types`                   | `type.getUnionTypes()`, `type.getIntersectionTypes()`     |
+| `symbol.compilerSymbol.flags`               | `symbol.getFlags()`, `symbol.hasFlags(SymbolFlags.Class)` |
+| `symbol.compilerSymbol.declarations`        | `symbol.getDeclarations()`                                |
+| `node.compilerNode.kind`, `.pos`, `.end`    | `node.getKind()`, `node.getPos()`, `node.getEnd()`        |
+| `range.compilerObject.pos`                  | `range.getPos()`                                          |
+| `node.getProject().compilerOptions.get()`   | `node.getProject().getCompilerOptions()`                  |
+
+A question that reads no member is answered, not refused: `'compilerType' in type` and
+`typeof type.getConstraint === 'function'` are true, as on ts-morph's own, though the view has neither,
+and `node.compilerNode` is an object, since ts-morph's `Node.isNode()` asks for one.
+`node instanceof ClassDeclaration` and `node.constructor.name === 'ClassDeclaration'` are false for every
+node, with no error: use `Node.isClassDeclaration(node)`.
 
 Every number the view gives you or takes from you (a node's `getKind()`, a type's or symbol's
 `getFlags()`, a compiler option) is in the numbering of the ts-morph your project installed, so

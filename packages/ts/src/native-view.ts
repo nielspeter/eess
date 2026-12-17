@@ -24,15 +24,17 @@ import {
 } from './native-typescript.js'
 import { heldKindsApart, kindsApart } from './native-numberings.js'
 import { loadedMayChange, readerAnchor, readers, tsMorphAnchorOf } from './native-readers.js'
-import { KINDS, NODE, PROTOS } from './ts-morph-shape.js'
+import { KINDS, NODE, OBJECTS, PROPERTIES, PROTOS } from './ts-morph-shape.js'
 import type { ts } from 'ts-morph'
 import type { Checker, SymbolView, TypeView } from './native-checker.js'
 import { isRecord, nativeAskRead } from '@nielspeter/eess/internal'
 import {
   callMethod,
+  memberNamed,
   refusing,
   InvalidOperationError,
   ArgumentOutOfRangeError,
+  type MemberIs,
 } from './native-read.js'
 
 /** A kind table (`native-typescript.ts`'s `kindsAt`): each name's number, each number's name. */
@@ -753,6 +755,44 @@ class CommentRangeView {
 /** A view's kind number, as the view's own reads compare it: it crosses to no caller. */
 const kindOf = (v: NodeCore): number => v._file.kind(v._i)
 
+/** Refuse the member `asked` of the node `v` by name: what the native view does not answer, and why. */
+function refuseOn(v: NodeCore, asked: string, why: string): never {
+  throw new EessViewError(
+    `${asked} on a ${v.getKindName()} (${v._file.data.path}:${String(v.getStartLineNumber())}): ${why}`,
+  )
+}
+
+/** What stands in for each node's `compilerNode`, by the node's view. */
+const compilerNodes = new WeakMap<NodeCore, object>()
+/** {@link NodeCore.compilerNode}: an object that refuses each way its members are read (bug 0743). */
+function compilerNodeOf(v: NodeCore): object {
+  let standIn = compilerNodes.get(v)
+  if (standIn === undefined) {
+    const refuse = (member: string): never =>
+      refuseOn(
+        v,
+        `compilerNode${member}`,
+        'the native view has no TypeScript compiler node (decision 4340)',
+      )
+    // What ts-morph's guards of its own comment nodes read (`Node.isCommentStatement()`): no other node has it.
+    const comment = (): boolean => v.getKindName().endsWith('CommentTrivia')
+    standIn = new Proxy(
+      {},
+      {
+        get: (_t, k) =>
+          k === 'then' || (k === '_commentKind' && !comment())
+            ? undefined
+            : refuse(`.${String(k)}`),
+        has: (_t, k) => refuse(`.${String(k)}`),
+        getOwnPropertyDescriptor: (_t, k) => refuse(`.${String(k)}`),
+        ownKeys: () => refuse(''),
+      },
+    )
+    compilerNodes.set(v, standIn)
+  }
+  return standIn
+}
+
 /**
  * A node of the native view, as eess-ts reads ts-morph's `Node` (decision 4340). Its methods are
  * ts-morph's, one class per part of that surface (the walk, the tree, the roles, the statements,
@@ -766,9 +806,7 @@ export class NodeCore {
 
   /** Refuse `method()` on this node by name: what the native view does not answer, and why. */
   protected refuse(method: string, why: string): never {
-    throw new EessViewError(
-      `${method}() on a ${this.getKindName()} (${this._file.data.path}:${String(this.getStartLineNumber())}): ${why}`,
-    )
+    return refuseOn(this, `${method}()`, why)
   }
 
   /** The child that fills `role`, for a kind whose roles the engine reads. */
@@ -790,20 +828,12 @@ export class NodeCore {
     return filling(this._file, this._i, role).map((j) => this._file.node(j))
   }
 
-  /** `Node.isNode()` reads it; anything else that reads the compiler's node is refused. */
+  /**
+   * `Node.isNode()` reads it, so it is an object, one per view of a node, as ts-morph's is; anything
+   * that reads a member of it, or asks which it has, is refused (bug 0743).
+   */
   get compilerNode(): object {
-    return new Proxy(
-      {},
-      {
-        get: (_t, k) => {
-          if (k === Symbol.toPrimitive || k === 'then') return undefined
-          return this.refuse(
-            `compilerNode.${String(k)}`,
-            'the native view has no TypeScript compiler node',
-          )
-        },
-      },
-    )
+    return compilerNodeOf(this)
   }
 
   /** The rule's checker and this node's counterpart in its program; refused by name where there is none. */
@@ -2153,6 +2183,43 @@ function membersOfKind(kindName: string): Set<string> {
   return names
 }
 
+/** ts-morph's properties among the members `ts-morph-shape.ts` names: read, not called (bug 0743). */
+const properties = new Set(PROPERTIES.split(' '))
+const namedIn = (names: ReadonlySet<string>, name: string): MemberIs =>
+  names.has(name) ? (properties.has(name) ? 'property' : 'method') : 'absent'
+
+/** The members of ts-morph's `Type`, `Symbol`, `CommentRange` and `Project`, each read once. */
+const objectMembers = new Map<string, ReadonlySet<string>>()
+/** What ts-morph's object of the class `of` has by `name` (bug 0743). */
+export function memberOfObject(of: keyof typeof OBJECTS, name: string): MemberIs {
+  let names = objectMembers.get(of)
+  if (names === undefined) {
+    names = new Set(OBJECTS[of].split(' '))
+    objectMembers.set(of, names)
+  }
+  return namedIn(names, name)
+}
+
+/**
+ * Each member of ts-morph's `CommentRange` the view does not answer, made on the view's own class to
+ * refuse by name (bug 0743): a property when it is read, a method when it is called. A range stands
+ * behind no proxy, which could not be cloned (`structuredClone()`), as ts-morph's own can.
+ */
+for (const name of OBJECTS.CommentRange.split(' ')) {
+  if (name in CommentRangeView.prototype) continue
+  const is = memberOfObject('CommentRange', name)
+  const refuse = (): never => {
+    throw new EessViewError(
+      `${memberNamed(name, is)} on a CommentRange: the native view does not answer this ${is} (decision 4340)`,
+    )
+  }
+  Object.defineProperty(
+    CommentRangeView.prototype,
+    name,
+    is === 'method' ? { value: refuse } : { get: refuse },
+  )
+}
+
 /** Every member of every node class ts-morph exports: a view's member outside it is the host's own helper. */
 let anyNodeMembers: Set<string> | undefined
 function nodeMembers(): Set<string> {
@@ -2204,13 +2271,15 @@ function viewOf(file: FileView, i: number): NodeView {
   const ViewOfKind = viewClassOf(kindName)
   return refusing(
     new ViewOfKind(file, i),
-    (k, t) => {
+    (k) => namedIn(membersOfKind(kindName), k),
+    (k, is, t) => {
       const why = CHECKER.has(k)
         ? "it needs TypeScript's type checker, which the native engine does not run (decision 4340)"
-        : 'the native view does not answer this method (decision 4340)'
-      throw new EessViewError(`${k}() on a ${t.getKindName()} (${file.data.path}): ${why}`)
+        : `the native view does not answer this ${is} (decision 4340)`
+      throw new EessViewError(
+        `${memberNamed(k, is)} on a ${t.getKindName()} (${file.data.path}): ${why}`,
+      )
     },
-    (k) => membersOfKind(kindName).has(k),
   )
 }
 
@@ -2229,9 +2298,9 @@ export function viewFunction(
 ): unknown {
   // `node` and `fn` are views, or the caller's own ts-morph nodes where it built the project by
   // hand (`heldNodes`): each method is the node's own, called as eess-ts's `ArchFunction` calls it.
-  const refuse = (method: string, why: string): never => {
+  const refuse = (asked: string, why: string): never => {
     throw new EessViewError(
-      `${method}() on the function ${name ?? '<anonymous>'} (${String(callMethod(callMethod(node, 'getSourceFile'), 'getFilePath'))}:${String(callMethod(node, 'getStartLineNumber'))}): ${why}`,
+      `${asked} on the function ${name ?? '<anonymous>'} (${String(callMethod(callMethod(node, 'getSourceFile'), 'getFilePath'))}:${String(callMethod(node, 'getStartLineNumber'))}): ${why}`,
     )
   }
   const target = {
@@ -2243,19 +2312,19 @@ export function viewFunction(
     // eess-ts's `ArchFunction.getReturnType()`: the function-like node's, from TypeScript's checker.
     getReturnType: (): unknown =>
       fn === undefined
-        ? refuse('getReturnType', 'a function the native view has no function-like node of')
+        ? refuse('getReturnType()', 'a function the native view has no function-like node of')
         : callMethod(fn, 'getReturnType'),
     getParameters: (): unknown =>
       fn === undefined
-        ? refuse('getParameters', 'a function the native view has no function-like node of')
+        ? refuse('getParameters()', 'a function the native view has no function-like node of')
         : callMethod(fn, 'getParameters'),
     isExported: (): boolean =>
       facts.exported === undefined
-        ? refuse('isExported', 'the native view does not read it here')
+        ? refuse('isExported()', 'the native view does not read it here')
         : facts.exported,
     getScope: (): 'public' | 'protected' | 'private' =>
       facts.scope === undefined
-        ? refuse('getScope', 'the native view does not read it here')
+        ? refuse('getScope()', 'the native view does not read it here')
         : facts.scope,
     isAsync: (): boolean => {
       if (facts.async !== undefined) return facts.async
@@ -2266,9 +2335,9 @@ export function viewFunction(
       return callMethod(fn, 'hasModifierNamed', 'AsyncKeyword') === true
     },
   }
-  return refusing(target, (k) =>
-    refuse(k, 'the native view does not answer this method of a function (decision 4340)'),
-  )
+  // Every member of eess-ts's own `ArchFunction` is answered above: any other is none it has, and no
+  // ts-morph adds one.
+  return target
 }
 
 /**
@@ -2988,11 +3057,15 @@ function projectViewOf(
         : nativeProjectFiles(views, native, refuse)
     },
   }
-  const view = refusing(answers, (k) => {
-    throw new EessViewError(
-      `${k}() on the project of a native view: the native view answers getCompilerOptions() and getSourceFiles() only (decision 4340)`,
-    )
-  })
+  const view = refusing(
+    answers,
+    (k) => memberOfObject('Project', k),
+    (k, is) => {
+      throw new EessViewError(
+        `${memberNamed(k, is)} on the project of a native view: the native view answers getCompilerOptions() and getSourceFiles() only (decision 4340)`,
+      )
+    },
+  )
   if (tsconfigs !== undefined) viewTsconfigs.set(view, { tsconfigs, workspace: 'tsconfigs' in p })
   return view
 }

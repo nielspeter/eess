@@ -2,9 +2,9 @@ name: CI
 
 # Pull requests only (spike 0631). A push to `main` used to run the whole chain again after every
 # merge: 36% of CI's runner minutes, and 0 failures in 64 runs. A ruleset on the default branch now
-# requires this workflow's `test`, `nonvacuity` and `bun-load` to pass on a branch that is up to date
-# with `main`, with no bypass, so the tree a merge lands is the tree a PR run already passed, and a
-# direct push without those checks is refused. Release tags run `publish.yml`, which builds and tests
+# requires this workflow's `test`, `ts-morph-28`, `nonvacuity`, `bun-load` and `native` to pass on a
+# branch that is up to date with `main`, with no bypass, so the tree a merge lands is the tree a PR run
+# already passed, and a direct push without those checks is refused. Release tags run `publish.yml`, which builds and tests
 # on its own.
 on:
   # No `branches:` filter, deliberately. It filters the PR's BASE ref, so with
@@ -247,7 +247,8 @@ jobs:
   # Which parts of the tree the pull request changes, for the native jobs below. They are filtered
   # by a job-level `if:` on these outputs, never by `paths:`: a job its `if:` skips counts as passed
   # for a required check, while a workflow `paths:` skips leaves the check pending and the pull
-  # request unmergeable. `test`, `nonvacuity` and `bun-load` are never filtered (spike 0631).
+  # request unmergeable. The other required checks (`test`, `ts-morph-28`, `nonvacuity`, `bun-load`)
+  # are never filtered (spike 0631).
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5

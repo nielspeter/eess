@@ -9,7 +9,8 @@
 //
 // A node of a kind is ts-morph's `createWrappedNode` of a stand-in compiler node of that kind (a kind
 // it cannot wrap alone has `SyntaxList`'s or `Node`'s members), its members the own properties of
-// each prototype on its chain, as `native-view.ts` read them from ts-morph before.
+// each prototype on its chain, as `native-view.ts` read them from ts-morph before. A comment's kind has
+// `CommentStatement`'s, which has every member ts-morph's comment nodes add to `Node`'s (bug 0743).
 import { createRequire } from 'node:module'
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -17,17 +18,28 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
+/** The classes of ts-morph the view stands in for beside its nodes', each by its name there (bug 0743). */
+const OBJECTS = ['Type', 'Symbol', 'CommentRange', 'Project']
+
 /**
  * ts-morph's shape: the own members of each prototype of its node classes (`protos`, by number),
  * each kind's chain of them (`kinds`, the numbers space-separated), and `Node`'s (`node`), the
  * members of a node of a kind ts-morph does not name. Every node class ts-morph
  * exports has its prototypes listed, those no kind is wrapped in too: a member of any of them is a
- * member of ts-morph's nodes, which is how the view tells them from its own helpers.
+ * member of ts-morph's nodes, which is how the view tells them from its own helpers. Beside them, the
+ * members of each of `OBJECTS`, and the names (`properties`) that any of these classes answers with a
+ * getter: a property of ts-morph, which the view refuses when it is read, not when it is called.
  */
 export function shapeOf(tsMorph) {
   const { ts } = tsMorph
   const ids = new Map()
   const protos = []
+  const properties = new Set()
+  const membersOf = (p) => {
+    for (const [name, d] of Object.entries(Object.getOwnPropertyDescriptors(p)))
+      if (d.get !== undefined) properties.add(name)
+    return Object.getOwnPropertyNames(p)
+  }
   const chainOf = (start) => {
     const chain = []
     for (let p = start; typeof p === 'object' && p !== null && p !== Object.prototype; ) {
@@ -35,7 +47,7 @@ export function shapeOf(tsMorph) {
       if (id === undefined) {
         id = protos.length
         ids.set(p, id)
-        protos.push(Object.getOwnPropertyNames(p).sort().join(' '))
+        protos.push(membersOf(p).sort().join(' '))
       }
       chain.push(id)
       p = Object.getPrototypeOf(p)
@@ -63,7 +75,16 @@ export function shapeOf(tsMorph) {
   for (const v of Object.values(tsMorph)) {
     if (typeof v === 'function' && v.prototype instanceof tsMorph.Node) chainOf(v.prototype)
   }
-  return { protos, kinds, node }
+  for (const comment of ['SingleLineCommentTrivia', 'MultiLineCommentTrivia'])
+    kinds[comment] = chainOf(tsMorph.CommentStatement.prototype)
+  const objects = {}
+  for (const name of OBJECTS) {
+    const names = new Set()
+    for (let p = tsMorph[name].prototype; p !== Object.prototype; p = Object.getPrototypeOf(p))
+      for (const n of membersOf(p)) names.add(n)
+    objects[name] = [...names].sort().join(' ')
+  }
+  return { protos, kinds, node, objects, properties: [...properties].sort().join(' ') }
 }
 
 /** The text of `src/ts-morph-shape.ts` for `shape`, read from ts-morph `version`. */
@@ -86,6 +107,14 @@ export function shapeFile(shape, version) {
     '',
     "/** `Node`'s chain: the members of a node of a kind ts-morph does not name. */",
     `export const NODE = ${q(shape.node)}`,
+    '',
+    '/** The members of each other class of ts-morph the view stands in for, space-separated (bug 0743). */',
+    'export const OBJECTS = {',
+    ...Object.entries(shape.objects).map(([k, v]) => `  ${k}: ${q(v)},`),
+    '}',
+    '',
+    '/** Of all of these, the properties (getters): read, not called (bug 0743). */',
+    `export const PROPERTIES = ${q(shape.properties)}`,
     '',
   ].join('\n')
 }
