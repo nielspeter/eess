@@ -10,6 +10,9 @@ the walk finds what today's passes in two of 285 packages. The same walk reads w
 11 of the 13 avoidable causes go, and of 12,000 projects made at random no broad handler turned from a cause
 to green. It is more code, not less. The decision is the owner's.
 
+**Since then** (2026-12-17): the owner had pieces 1 and 2 built, the names; [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
+entry for task 93 says what was built, and where it differs: no second pass was needed. Piece 3, the tuples, waits.
+
 ## The question
 
 Today a read is followed forwards to every name it may be, with three bounds (`TAKEN`, `READS` and
