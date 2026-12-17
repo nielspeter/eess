@@ -1,5 +1,74 @@
 # @nielspeter/eess-ts
 
+## 1.0.4
+
+### Patch Changes
+
+- 3b472e6: A custom rule that read `type.compilerType.flags` or `symbol.compilerSymbol.flags` got `undefined`, so
+  `flags & TypeFlags.Union` was `0` and the rule passed over what it forbids, with no error. Such a read is
+  now refused by name (bug 0743). **A check that was green can turn red.**
+  - **What was wrong.** eess-ts hands your function its own view of a node, a type or a symbol, without
+    TypeScript's compiler objects behind it. A method it lacks was refused when called; a property was not.
+    It held for `type.compilerType`, `symbol.compilerSymbol`, a comment range's `compilerObject`, and
+    `node.getProject()`'s `compilerOptions` and `manipulationSettings`, with any ts-morph version.
+  - **What you see now.** The rule fails with `EessViewError: compilerType on a Type: …`, whether the
+    property is tested, compared, destructured or read through `?.`. A comment range's `wasForgotten()` and
+    `getSourceFile()` are refused by name too. A name that ts-morph's object does not
+    have is `undefined`, as on ts-morph's.
+  - **What to do.** Ask the view: `type.isUnion()` or `type.getFlags()`, `symbol.getFlags()` or
+    `symbol.hasFlags()`, `range.getPos()`, `node.getProject().getCompilerOptions()`. The guide's `definePredicate()`
+    section has each.
+  - **Now answered right.** `'getName' in node` is true where ts-morph's node has that method and false where
+    it has not; it was true for a source file, which has none. `Node.isNode()` of a type, a symbol, a project
+    or a function is false; it was true. `node.compilerNode === node.compilerNode` is true. ts-morph's guards
+    for its comment nodes (`Node.isCommentStatement()`) answer on every other node, and `haveNameMatching()` and
+    its siblings answer for a symbol; both were refused.
+  - **What can still pass wrongly.** A member that a ts-morph newer than 28.0.0 adds is `undefined`, not refused.
+
+- 75e4939: A custom rule that selected by `node instanceof ClassDeclaration`, or by `node.constructor`, found nothing: both
+  were false for every node, so the rule passed over what it forbids, with no error. They are now answered as on
+  ts-morph's own objects (bug 0748). **A check that was green can turn red**, and what it reports is what the rule
+  was written to find.
+  - **What is answered.** `instanceof` with any class you import from `ts-morph`, `constructor === ClassDeclaration`
+    and `constructor.name`, for a node, a type, a symbol, a comment range and a project. What `asKindOrThrow()` and
+    its siblings throw is an instance of ts-morph's `InvalidOperationError`.
+  - **What is refused.** The same questions, where a process has loaded two copies of ts-morph, also two of one
+    version, and eess-ts cannot tell which of them the rule imports. The message names both. eess-ts cannot see who asks, so
+    there `expect(node).toEqual(…)`, and the message when an `expect(node)` fails, are refused too.
+  - **What to do there.** Install one copy of ts-morph, or ask `Node.isClassDeclaration(node)`, which compares no class.
+  - **What can still pass wrongly.** With two copies loaded, `error instanceof InvalidOperationError` is false. So is
+    `instanceof` for a node of a file that eess-ts's engine has no view of, when your rule imports another copy than the
+    project's. A ts-morph newer than 28.0.0 that gives a kind of node another class is answered with the old one. The
+    guide's "A repository with two ts-morph versions" has the rarer cases.
+  - **What else changes.** A copy of a node (lodash's `clone()`) has ts-morph's prototype, so its methods throw, as
+    those of a copied ts-morph node do. After `Object.freeze(node)`, `instanceof` is refused.
+
+- 3c2d101: In a repository with two ts-morph versions, a custom rule could compare a number from one with a constant
+  of the other and pass wrongly. Such a value is now refused by name (bug 0736). **A check that was green
+  can turn red.** With one ts-morph version no number changes; a tool can bring a second one (`npm ls ts-morph`
+  shows them).
+  - **What was wrong.** A node's `getKind()`, a type's `getFlags()` and a compiler option are answered in the
+    numbers of the ts-morph the checked project installed. A rule that imports another version compares them
+    with other numbers: 27 and 28 differ in 64 of 71 `TypeFlags`, so `type.getFlags() & TypeFlags.Union` was
+    false for a union.
+  - **What is refused.** A value the two versions number differently. The message names both ts-morphs and
+    their folders. `eess-ts check` looks at the ts-morph the rule file resolves, and at any other that an
+    import of it brought. A rule run by `.check()` is compared with every ts-morph its process has loaded.
+  - **What to do.** Install one version, or compare by name: `type.isUnion()`, `node.getKindName()`.
+  - **A right rule can be refused too**, where eess-ts cannot tell which ts-morph it compares with: a rule
+    file that imports a tool with its own ts-morph, or a process that loads two. Run those rules apart.
+    Vitest's `forks` and `threads` pools keep test files apart, unless `isolate` is off or a setup file imports
+    the other ts-morph; `vmThreads` and `vmForks` do not.
+  - **Now answered right.** `new Project(…)` handed to a rule, and a matcher of your own (`syntaxKinds`), were
+    read with the working directory's ts-morph; `notAcceptParameterOfType(isString())` could miss a string
+    parameter. A project is read with the ts-morph that made it, a matcher with the checked project's.
+  - **What can still pass wrongly.** An imported condition, matcher or preset whose ts-morph another rule file of the
+    same run, or the config file, also uses; the nodes of `project()._project` and of a `new Project(…)`,
+    which answer their own ts-morph's numbers; a constant written into the rule as a number, or by a bundler;
+    and a mask such as `ObjectFlags.ObjectTypeKindMask`.
+
+  The guide's "A repository with two ts-morph versions" has each case and its remedy, for numbers and for `instanceof`.
+
 ## 1.0.3
 
 ### Patch Changes
