@@ -34,9 +34,11 @@ answer or throw there, but printing, comparing and cloning an object read it too
 
 ## Fix
 
-Not built. It needs a design of its own. The guide says to use `Node.isNode(node)`. To weigh: where the rule's
-process has loaded a ts-morph (`packages/ts/src/native-readers.ts` knows which), answering its class's prototype
-and constructor.
+Not built. [Spike 0755](../spikes/0755-can-a-view-be-an-instance-of-ts-morphs-class.md) measured the design and
+recommends it: the guard answers the prototype, and `constructor` the class, of the ts-morph this process has loaded,
+and refuses by name where it sees more than one. The spike also found the same defect in an error: `error instanceof
+InvalidOperationError` is false for what `asKindOrThrow()` throws. Until then the guide says to use
+`Node.isClassDeclaration(node)`.
 
 ## Verification
 
