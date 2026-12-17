@@ -34,7 +34,17 @@ const TOOLS: [(&str, &[&str]); 10] = [
             "enable-error-code",
         ],
     ),
-    ("pragma", &["no cover", "nocover", "no branch", "nobranch"]),
+    (
+        "pragma",
+        &[
+            "no cover",
+            "no-cover",
+            "nocover",
+            "no branch",
+            "no-branch",
+            "nobranch",
+        ],
+    ),
     (
         "pylint",
         &["disable", "disable-next", "enable", "skip-file"],
@@ -259,6 +269,7 @@ mod tests {
             "# type: ignore[misc]  # NOQA E501",
             "# type: ignore  # noqa:E501,F401 # pragma: no cover",
             "# type: ignore  # pragma: nocover",
+            "# type: ignore  # pragma: no-cover",
             "# type: ignore  # ruff: noqa: E501",
             "# type: ignore  # ruff: ignore[E501]",
             "# type: ignore  # pylint: disable=no-member,invalid-name",

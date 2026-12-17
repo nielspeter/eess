@@ -55,7 +55,7 @@
     "because": [
      {
       "file": "runs/app/broad.py",
-      "line": 16,
+      "line": 17,
       "says": [
        "`except:` is silent",
        "does not use the exception"
@@ -63,7 +63,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 23,
+      "line": 24,
       "says": [
        "`except Exception` is silent",
        "does not use the exception"
@@ -71,7 +71,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 30,
+      "line": 31,
       "says": [
        "`except BaseException` is silent",
        "does not use the exception"
@@ -79,7 +79,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 37,
+      "line": 38,
       "says": [
        "`except (ValueError, Exception)` is silent",
        "does not use the exception"
@@ -87,7 +87,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 44,
+      "line": 45,
       "says": [
        "`except builtins.Exception` is silent",
        "does not use the exception"
@@ -95,7 +95,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 51,
+      "line": 52,
       "says": [
        "`except Renamed` is silent",
        "does not use the exception"
@@ -103,7 +103,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 58,
+      "line": 59,
       "says": [
        "`except Assigned` is silent",
        "does not use the exception"
@@ -111,7 +111,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 66,
+      "line": 67,
       "says": [
        "`except here` is silent",
        "does not use the exception"
@@ -119,7 +119,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 73,
+      "line": 74,
       "says": [
        "`except Anything` is silent",
        "does not use the exception"
@@ -127,7 +127,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 80,
+      "line": 81,
       "says": [
        "`except Base` is silent",
        "does not use the exception"
@@ -135,7 +135,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 87,
+      "line": 88,
       "says": [
        "`except Plain` is silent",
        "does not use the exception"
@@ -143,7 +143,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 94,
+      "line": 95,
       "says": [
        "`except app.Whatever` is silent",
        "does not use the exception"
@@ -151,7 +151,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 101,
+      "line": 102,
       "says": [
        "`except errors.Anything` is silent",
        "does not use the exception"
@@ -159,7 +159,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 110,
+      "line": 111,
       "says": [
        "`except Exception` is silent",
        "does not use the exception"
@@ -167,7 +167,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 117,
+      "line": 118,
       "says": [
        "`except* Exception` is silent",
        "does not use the exception"
@@ -175,7 +175,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 124,
+      "line": 125,
       "says": [
        "`except (*errors.NARROW, Exception)` is silent",
        "does not use the exception"
@@ -183,7 +183,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 134,
+      "line": 135,
       "says": [
        "`except caught` is silent",
        "does not use the exception"
@@ -191,7 +191,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 146,
+      "line": 147,
       "says": [
        "`except Exception` is silent",
        "does not use the exception"
@@ -199,7 +199,7 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 151,
+      "line": 152,
       "says": [
        "`except Exception` is silent",
        "does not use the exception"
@@ -207,9 +207,25 @@
      },
      {
       "file": "runs/app/broad.py",
-      "line": 170,
+      "line": 171,
       "says": [
        "`except Chosen` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 178,
+      "says": [
+       "`except (kinds, Exception)` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 185,
+      "says": [
+       "`except (Any, Exception)` is silent",
        "does not use the exception"
       ]
      }
@@ -452,7 +468,7 @@
       "line": 104,
       "says": [
        "whether `except EITHER` catches broadly is not known",
-       "more than one value",
+       "holds is not read",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -510,94 +526,154 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "what each holds is written in the project: the broad ones are found, and the narrow, the empty and the one given itself pass",
+    "kind": "cause",
+    "note": "what a tuple holds is not read where it has a name, nor what is taken of one by a star or a sum; an empty one holds nothing",
     "because": [
      {
       "file": "runs/app/tuples.py",
       "line": 18,
       "says": [
-       "`except HERE` is silent",
-       "does not use the exception"
+       "whether `except HERE` catches broadly is not known",
+       "what `HERE` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
       "line": 25,
       "says": [
-       "`except GROWN` is silent",
-       "does not use the exception"
+       "whether `except GROWN` catches broadly is not known",
+       "what `GROWN` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
       "line": 32,
       "says": [
-       "`except MIXED` is silent",
-       "does not use the exception"
+       "whether `except MIXED` catches broadly is not known",
+       "what `MIXED` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/tuples.py",
+      "line": 39,
+      "says": [
+       "whether `except NARROW` catches broadly is not known",
+       "what `NARROW` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/tuples.py",
+      "line": 46,
+      "says": [
+       "whether `except TAKEN` catches broadly is not known",
+       "what `TAKEN` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
       "line": 53,
       "says": [
-       "`except errors.MIXED` is silent",
-       "does not use the exception"
+       "whether `except errors.MIXED` catches broadly is not known",
+       "what `errors.MIXED` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
       "line": 67,
       "says": [
-       "`except NARROW + (Exception,)` is silent",
-       "does not use the exception"
+       "whether `except NARROW + (Exception,)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
       "line": 74,
       "says": [
-       "`except SUMMED` is silent",
-       "does not use the exception"
+       "whether `except SUMMED` catches broadly is not known",
+       "what `SUMMED` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/tuples.py",
+      "line": 81,
+      "says": [
+       "whether `except errors.STARRED` catches broadly is not known",
+       "what `errors.STARRED` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
       "line": 88,
       "says": [
-       "`except (OSError, *MIXED)` is silent",
-       "does not use the exception"
+       "whether `except (OSError, *MIXED)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
-      "line": 95,
+      "line": 96,
       "says": [
-       "`except (kinds, Exception)` is silent",
-       "does not use the exception"
+       "whether `except mine` catches broadly is not known",
+       "what `mine` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
-      "line": 103,
+      "line": 106,
       "says": [
-       "`except mine` is silent",
-       "does not use the exception"
+       "whether `except mine` catches broadly is not known",
+       "what `mine` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/tuples.py",
-      "line": 130,
+      "line": 116,
       "says": [
-       "`except AGAIN` is silent",
-       "does not use the exception"
+       "whether `except mine` catches broadly is not known",
+       "what `mine` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/tuples.py",
+      "line": 123,
+      "says": [
+       "whether `except AGAIN` catches broadly is not known",
+       "what `AGAIN` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      }
     ]
    }
   },
   {
-   "name": "a name of one of several tuples",
+   "name": "a name of one of several values",
    "plan": {
     "chain": [
      {
@@ -646,63 +722,67 @@
    ],
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "each that the name may have is broad, so nothing turns on which it is",
+    "kind": "cause",
+    "note": "each that it may have is broad; a tuple's is not read, and of two builtins neither is the one",
     "because": [
      {
       "file": "runs/app/either.py",
-      "line": 30,
+      "line": 25,
       "says": [
-       "`except SHARED` is silent",
-       "does not use the exception"
+       "whether `except SHARED` catches broadly is not known",
+       "what `SHARED` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/either.py",
-      "line": 37,
+      "line": 32,
       "says": [
-       "`except KEPT` is silent",
-       "does not use the exception"
+       "whether `except KEPT` catches broadly is not known",
+       "what `KEPT` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/either.py",
-      "line": 44,
+      "line": 41,
       "says": [
-       "`except BUILTIN` is silent",
-       "does not use the exception"
+       "whether `except mine` catches broadly is not known",
+       "what `mine` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/either.py",
-      "line": 53,
+      "line": 55,
       "says": [
-       "`except mine` is silent",
-       "does not use the exception"
+       "whether `except WIDER` catches broadly is not known",
+       "what `WIDER` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/either.py",
-      "line": 60,
+      "line": 62,
       "says": [
-       "`except Any` is silent",
-       "does not use the exception"
+       "whether `except MORE` catches broadly is not known",
+       "what `MORE` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/either.py",
-      "line": 67,
+      "line": 48,
       "says": [
-       "`except WIDER` is silent",
-       "does not use the exception"
-      ]
-     },
-     {
-      "file": "runs/app/either.py",
-      "line": 74,
-      "says": [
-       "`except MORE` is silent",
-       "does not use the exception"
+       "whether `except Any` catches broadly is not known",
+       "is imported as `builtins.BaseException` and `builtins.Exception`",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      }
     ]
@@ -759,14 +839,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "which of them it has is not known, be they of two modules, of one and this one, or here",
+    "note": "which of them it has is not known, and what a tuple holds is not read; a class of the module's own beside the builtin is one of two",
     "because": [
      {
       "file": "runs/app/perhaps.py",
       "line": 35,
       "says": [
        "whether `except ODD` catches broadly is not known",
-       "more than one value",
+       "what `ODD` holds is not read",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -776,7 +856,7 @@
       "line": 42,
       "says": [
        "whether `except PART` catches broadly is not known",
-       "more than one value",
+       "what `PART` holds is not read",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -786,7 +866,7 @@
       "line": 49,
       "says": [
        "whether `except NAMED` catches broadly is not known",
-       "more than one value",
+       "what `NAMED` holds is not read",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -796,7 +876,7 @@
       "line": 60,
       "says": [
        "whether `except mine` catches broadly is not known",
-       "more than one value",
+       "what `mine` holds is not read",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -806,7 +886,7 @@
       "line": 67,
       "says": [
        "whether `except MORE` catches broadly is not known",
-       "more than one value",
+       "what `MORE` holds is not read",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -816,7 +896,7 @@
       "line": 74,
       "says": [
        "whether `except GROWN` catches broadly is not known",
-       "more than one value",
+       "what `GROWN` holds is not read",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -826,7 +906,7 @@
       "line": 81,
       "says": [
        "whether `except Err` catches broadly is not known",
-       "more than one value",
+       "is given more than one value, and one of them catches broadly",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -836,7 +916,7 @@
       "line": 88,
       "says": [
        "whether `except Clash` catches broadly is not known",
-       "more than one value",
+       "is given more than one value, and one of them catches broadly",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]
@@ -895,69 +975,218 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "a list, a set, a dictionary and what is made of one may hold more in time, so what they hold is not read",
+    "note": "a list, a set, a dictionary and what is made of one are no tuple, and may hold more in time",
     "because": [
      {
       "file": "runs/app/lists.py",
       "line": 16,
       "says": [
-       "holds is not read; name the exceptions in the handler itself",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except (*A_LIST,)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/lists.py",
       "line": 23,
       "says": [
-       "holds is not read; name the exceptions in the handler itself",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except (*A_SET,)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/lists.py",
       "line": 30,
       "says": [
-       "holds is not read; name the exceptions in the handler itself",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except (*A_DICT,)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/lists.py",
       "line": 37,
       "says": [
-       "holds is not read; name the exceptions in the handler itself",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except (*MADE,)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/lists.py",
       "line": 44,
       "says": [
-       "holds is not read; name the exceptions in the handler itself",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except TAKEN` catches broadly is not known",
+       "what `TAKEN` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/lists.py",
       "line": 51,
       "says": [
-       "holds is not read; name the exceptions in the handler itself",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except GROWN` catches broadly is not known",
+       "what `GROWN` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/lists.py",
       "line": 58,
       "says": [
-       "holds is not read; name the exceptions in the handler itself",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except (*errors.LISTED,)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      }
     ]
    }
   },
   {
-   "name": "a tuple that a star import takes over, and one that no line gives",
+   "name": "what a class, an object or a list of theirs holds, taken apart",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/objects.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what is taken apart by a star or a sum is several, and which is not read",
+    "because": [
+     {
+      "file": "runs/app/objects.py",
+      "line": 19,
+      "says": [
+       "whether `except (*Kinds.broad, KeyError)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/objects.py",
+      "line": 26,
+      "says": [
+       "whether `except Kinds.broad + (KeyError,)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/objects.py",
+      "line": 33,
+      "says": [
+       "whether `except (*errors.HELD.kinds, KeyError)` catches broadly is not known",
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/objects.py",
+      "line": 40,
+      "says": [
+       "whether `except TAKEN` catches broadly is not known",
+       "what `TAKEN` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/objects.py",
+      "line": 47,
+      "says": [
+       "whether `except SUMMED` catches broadly is not known",
+       "what `SUMMED` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/objects.py",
+      "line": 54,
+      "says": [
+       "whether `except ADDED` catches broadly is not known",
+       "what `ADDED` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/objects.py",
+      "line": 61,
+      "says": [
+       "whether `except HOLDS` catches broadly is not known",
+       "what `HOLDS` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "runs/app/objects.py",
+      "line": 71,
+      "says": [
+       "what it catches is an expression",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a tuple that a star import takes over, and one that a module makes",
    "plan": {
     "chain": [
      {
@@ -1007,25 +1236,93 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the star is of a module that has the first name too, and not the second; the third is made by the module's own function",
+    "note": "what the first two hold is not read; the third is given by the module's own function, which is a limit",
     "because": [
      {
       "file": "runs/app/over.py",
       "line": 11,
       "says": [
-       "more than one value",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except ODD` catches broadly is not known",
+       "what `ODD` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      },
      {
       "file": "runs/app/over.py",
-      "line": 25,
+      "line": 18,
       "says": [
-       "what `LAZY` holds is not read",
-       "and it does not matter once the handler logs the exception or raises it again"
+       "whether `except OWN` catches broadly is not known",
+       "what `OWN` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      }
     ]
+   }
+  },
+  {
+   "name": "narrow exceptions beside star imports and compiled modules",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "narrow.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "each names what it catches: a builtin, a class of its own, the library's, a compiled module's, and one that a module hands on",
+    "leftOut": []
    }
   },
   {
@@ -1083,15 +1380,25 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "which of the two is run is not known; the one is broad, the other is not",
+    "note": "which of the two is run is not known; the one is broad, the other is not, and a tuple is not read",
     "because": [
      {
       "file": "rooted/web/run.py",
       "line": 7,
       "says": [
        "whether `except RETRYABLE` catches broadly is not known",
-       "which module `RETRYABLE` comes from turns on which root comes first",
+       "what `RETRYABLE` holds is not read",
        "and it does not matter once the handler logs the exception or raises it again"
+      ]
+     },
+     {
+      "file": "rooted/web/run.py",
+      "line": 14,
+      "says": [
+       "whether `except ONE` catches broadly is not known",
+       "which module it comes from turns on which root comes first",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      }
     ]
@@ -1152,15 +1459,95 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "which of the two is run is not known; the one is broad, the other is not",
+    "note": "which of the two is run is not known; the one is broad, the other is not, and a tuple is not read",
     "because": [
      {
       "file": "rooted/web/run.py",
       "line": 7,
       "says": [
        "whether `except RETRYABLE` catches broadly is not known",
-       "which module `RETRYABLE` comes from turns on which root comes first",
+       "what `RETRYABLE` holds is not read",
        "and it does not matter once the handler logs the exception or raises it again"
+      ]
+     },
+     {
+      "file": "rooted/web/run.py",
+      "line": 14,
+      "says": [
+       "whether `except ONE` catches broadly is not known",
+       "which module it comes from turns on which root comes first",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a class or the builtin, in a script that is no module",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "rooted"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "script.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "rooted/jobs",
+    "rooted/web"
+   ],
+   "environment": {
+    "sys_path": []
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no root holds the script, and its own class is one of the two all the same",
+    "because": [
+     {
+      "file": "rooted/script.py",
+      "line": 15,
+      "says": [
+       "whether `except Err` catches broadly is not known",
+       "`Err` is given more than one value",
+       "and it does not matter once the handler logs the exception or raises it again",
+       "name the exceptions in the handler itself"
       ]
      }
     ]
@@ -1227,7 +1614,7 @@
       "file": "rooted/web/caught.py",
       "line": 7,
       "says": [
-       "`except ANY` is silent",
+       "`except EACH` is silent",
        "does not use the exception"
       ]
      }
@@ -1699,7 +2086,7 @@
       "line": 104,
       "says": [
        "whether `except EITHER` catches broadly is not known",
-       "more than one value",
+       "holds is not read",
        "name the exceptions in the handler itself"
       ]
      }
@@ -2428,16 +2815,25 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the first may be Exception; the second is a narrow tuple or what another package gives; a literal is nothing that can be caught",
+    "note": "the first may be Exception; the second may hold what a tuple does; a literal is nothing that can be caught",
     "because": [
      {
       "file": "open/fallback.py",
       "line": 20,
       "says": [
        "whether `except Failed` catches broadly is not known",
-       "more than one value",
+       "imported, and assigned too",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
+      ]
+     },
+     {
+      "file": "open/fallback.py",
+      "line": 27,
+      "says": [
+       "whether `except Several` catches broadly is not known",
+       "what `Several` holds is not read",
+       "and it does not matter once the handler logs the exception or raises it again"
       ]
      }
     ]
@@ -2720,12 +3116,14 @@
    "app.perhaps",
    "app.lists",
    "app.over",
+   "app.objects",
    "app.quiet",
    "app.told"
   ],
   "limits": [
    "unread.py Held.method",
-   "unread.py of_an_object"
+   "unread.py of_an_object",
+   "over.py one_that_a_module_makes"
   ],
   "unknown": [
    "unread.py a_parameter",
@@ -2736,6 +3134,26 @@
    "unread.py partly_read",
    "unread.py grown_by_a_call",
    "unread.py one_of_two_tuples",
+   "tuples.py a_tuple",
+   "tuples.py a_grown_one",
+   "tuples.py an_imported_tuple",
+   "tuples.py a_narrow_one",
+   "tuples.py one_given_another",
+   "tuples.py of_a_module",
+   "tuples.py a_sum",
+   "tuples.py of_a_sum",
+   "tuples.py of_stars",
+   "tuples.py among_others",
+   "tuples.py assigned_here",
+   "tuples.py added_to_here",
+   "tuples.py given_itself",
+   "tuples.py another_of_a_sum",
+   "either.py each_of_two_modules",
+   "either.py a_module_or_this_one",
+   "either.py by_another_name_here",
+   "either.py an_imported_one_added_to",
+   "either.py one_that_another_module_adds_to",
+   "either.py one_builtin_or_another",
    "perhaps.py either_of_two_modules",
    "perhaps.py a_module_or_a_narrow_one",
    "perhaps.py a_tuple_or_a_narrow_one",
@@ -2751,8 +3169,16 @@
    "lists.py a_tuple_of_one",
    "lists.py a_tuple_grown_by_one",
    "lists.py one_of_another_module",
+   "objects.py by_a_star",
+   "objects.py by_a_sum",
+   "objects.py of_an_object_by_a_star",
+   "objects.py taken",
+   "objects.py summed",
+   "objects.py added",
+   "objects.py held_by_one",
+   "objects.py Client.method",
    "over.py one_that_a_star_takes_over",
-   "over.py one_that_a_module_makes"
+   "over.py one_that_no_star_has"
   ]
  }
 }

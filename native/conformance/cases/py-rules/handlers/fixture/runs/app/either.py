@@ -18,11 +18,6 @@ from app.second import MORE
 
 WIDER += (Exception,)
 
-if SHARED:
-    BUILTIN = (ValueError, Exception)
-else:
-    BUILTIN = Exception
-
 
 def each_of_two_modules(go, flag):
     try:
@@ -35,13 +30,6 @@ def a_module_or_this_one(go, flag):
     try:
         go()
     except KEPT:
-        pass
-
-
-def a_tuple_or_the_builtin(go, flag):
-    try:
-        go()
-    except BUILTIN:
         pass
 
 

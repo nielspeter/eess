@@ -5,6 +5,7 @@ import app
 from app import errors
 from app.errors import *
 from .errors import *
+from app.either import Any
 from app.errors import Anything, Base
 
 Assigned = Exception
@@ -168,4 +169,18 @@ def set_by_a_function(go, flag):
     try:
         go()
     except Chosen:
+        pass
+
+
+def beside_one_not_known(go, flag, kinds=ValueError):
+    try:
+        go()
+    except (kinds, Exception):
+        pass
+
+
+def beside_one_of_two(go, flag):
+    try:
+        go()
+    except (Any, Exception):
         pass

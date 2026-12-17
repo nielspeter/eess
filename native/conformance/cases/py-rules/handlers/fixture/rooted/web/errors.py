@@ -1,2 +1,3 @@
 RETRYABLE = (ConnectionError, Exception)
-ANY = (ConnectionError, Exception)
+ONE = Exception
+EACH = Exception

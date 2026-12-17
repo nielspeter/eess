@@ -75,7 +75,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
             matches!(
                 names::names_one_of(asked, &candidates, self.modules),
                 Names::Yes(_)
-            ) || candidates.is_always_one_of(asked, file, self.modules)
+            ) || candidates.is_always_one_of(asked, self.modules)
         })
     }
 

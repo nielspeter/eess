@@ -997,7 +997,7 @@ fn handlers_variables_and_comments_are_judged_of_one_file_as_of_all() {
 }
 
 /// A handler is broad by the name it reads: where one is found by its type, `notRead` finds `Exception` or `BaseException`
-/// between it and the handler's body, as surely, or where a tuple is written that its type names.
+/// between it and the handler's body, as surely.
 #[test]
 fn a_broad_handler_reads_the_name_that_makes_it_so() {
     let (mut asked, mut broken) = (0, Vec::new());
@@ -1016,10 +1016,7 @@ fn a_broad_handler_reads_the_name_that_makes_it_so() {
                 let lines = if message.contains('…') { 9 } else { 0 };
                 *at == file && !cause && (line..=line + lines).contains(on)
             };
-            // `except ERRORS`, of a tuple that has that name.
-            let names_it = message.contains("Exception");
-            let in_a_tuple = !names_it && read.iter().any(|(.., cause)| !cause);
-            if !read.iter().any(is) && !in_a_tuple {
+            if !read.iter().any(is) {
                 broken.push(format!("{file}:{line} {message}: {context:?}"));
             }
         }

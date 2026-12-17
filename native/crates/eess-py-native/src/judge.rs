@@ -19,7 +19,7 @@ use crate::cycles::Cycles;
 use crate::defined::{self, Wanted};
 use crate::facts::{Call, Comment, CommentKind, Def, DefKind, Facts, Handler, Reference, Variable};
 use crate::globs::{self, DeadGlob};
-use crate::handlers::{self, Broad, Broadly};
+use crate::handlers::{self, Broad};
 use crate::hints;
 use crate::imports::{self, Condition, Fault};
 use crate::modules::Modules;
@@ -134,9 +134,9 @@ impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
         };
         let file = &element.file.absolute;
         match self.broad.judge(handler, facts, file) {
-            Broadly::Yes => true,
-            Broadly::No => false,
-            Broadly::Open(..) => self.passes_it(handler),
+            Names::Yes(_) => true,
+            Names::No => false,
+            Names::Open(_) => self.passes_it(handler),
         }
     }
 
@@ -145,7 +145,7 @@ impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
             return Vec::new();
         };
         let file = &element.file.absolute;
-        let Broadly::Open(mut why, is_named_there) = self.broad.judge(handler, facts, file) else {
+        let Names::Open(why) = self.broad.judge(handler, facts, file) else {
             return Vec::new();
         };
         if self.passes_it(handler) {
@@ -156,9 +156,6 @@ impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
         } else {
             ""
         };
-        if is_named_there {
-            why.push_str("; name the exceptions in the handler itself");
-        }
         let (name, line) = named(element, self.modules);
         vec![Undecided {
             file: element.file.file.clone(),

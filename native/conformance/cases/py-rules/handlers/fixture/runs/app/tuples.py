@@ -89,13 +89,6 @@ def among_others(go, flag):
         pass
 
 
-def beside_one_not_known(go, flag, kinds=ValueError):
-    try:
-        go()
-    except (kinds, Exception):
-        pass
-
-
 def assigned_here(go, flag):
     mine = (KeyError, Anything)
     try:

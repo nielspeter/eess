@@ -174,7 +174,7 @@ type ReadKey = (
     PathBuf,
     Vec<String>,
     (Vec<usize>, Vec<usize>),
-    (Option<&'static str>, Option<&'static str>, bool),
+    (Option<&'static str>, Option<&'static str>, bool, bool),
     names::OfItsOwn,
 );
 
@@ -1067,7 +1067,12 @@ impl<'p> Modules<'p> {
             file.to_path_buf(),
             read.parts.to_vec(),
             (resolved.imports.clone(), resolved.aliases.clone()),
-            (resolved.bound, resolved.lookup, resolved.opaque),
+            (
+                resolved.bound,
+                resolved.lookup,
+                resolved.opaque,
+                resolved.value,
+            ),
             own,
         );
         if let Some(known) = self.named.borrow().get(&key) {
