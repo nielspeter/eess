@@ -57,11 +57,10 @@ pub(crate) fn settle<Q: Questions + ?Sized>(questions: &Q, question: &Q::Questio
         })
     };
     let first = place_of(question, &mut open, &mut waiting);
-    while let Some(at) = waiting.pop() {
+    while let Some(at) = waiting.pop()
+        && let Some(asked) = open.get_mut(at)
+    {
         let mut new = Vec::new();
-        let Some(asked) = open.get_mut(at) else {
-            continue;
-        };
         asked.waits = false;
         let question = asked.question.clone();
         let answer = questions.answer(&question, &mut |other| {

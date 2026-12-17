@@ -430,15 +430,9 @@ impl Reading<'_, '_, '_> {
             ..Ways::default()
         };
         let (mut names, mut past) = (BTreeSet::new(), Vec::new());
-        for given in self
-            .facts
-            .imported
-            .iter()
-            .filter(|given| given.name == first)
-        {
-            let Some(import) = self.facts.imports.get(given.import) else {
-                continue;
-            };
+        let imported = self.facts.imported.iter();
+        let imported = imported.filter(|given| given.name == first);
+        for import in imported.filter_map(|given| self.facts.imports.get(given.import)) {
             match self
                 .modules
                 .resolve_in_it(module, import, self.order)
@@ -473,17 +467,11 @@ impl Reading<'_, '_, '_> {
         for name in &names {
             ways.add(To::Dotted(name.clone()), Stand::SURE, None);
         }
-        for alias in self
-            .facts
-            .aliases
-            .iter()
-            .filter(|alias| alias.name == first)
-        {
-            let Some(read) = self.facts.references.get(alias.reference) else {
-                continue;
-            };
+        let aliases = self.facts.aliases.iter();
+        for alias in aliases.filter(|alias| alias.name == first) {
             ways.add(To::Read(alias.reference), Stand::SURE, None);
-            names.insert(read.name.clone());
+            let read = self.facts.references.get(alias.reference);
+            names.extend(read.map(|read| read.name.clone()));
         }
         if !past.is_empty() {
             let why = format!(

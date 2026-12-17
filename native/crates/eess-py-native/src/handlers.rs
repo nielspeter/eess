@@ -5,7 +5,7 @@
 //! where nothing it runs raises, calls, or reads the exception it caught: what went wrong is then known to nobody.
 use std::path::Path;
 
-use crate::facts::{Facts, Handler};
+use crate::facts::{Facts, Handler, Reference};
 use crate::hints::reference_at;
 use crate::modules::Modules;
 use crate::names::{Asked, Asks, Meant, Names, OfItsOwn};
@@ -42,12 +42,10 @@ impl<'r, 'p> Broad<'r, 'p> {
         let mut open = None;
         for caught in &handler.catches {
             let read = caught.as_ref().and_then(|name| reference_at(facts, name));
-            let Some(read) = read else {
-                open.get_or_insert(format!("what it catches is an expression; {NAME_THEM}"));
-                continue;
-            };
             let own = OfItsOwn::ByItsModule;
-            let Some(meant) = Meant::of(read.into(), file, own, self.modules) else {
+            let meant = |read: &Reference| Meant::of(read.into(), file, own, self.modules);
+            let Some((read, meant)) = read.and_then(|read| Some((read, meant(read)?))) else {
+                open.get_or_insert(format!("what it catches is an expression; {NAME_THEM}"));
                 continue;
             };
             match meant.is_one_of(&self.asked) {

@@ -244,7 +244,7 @@ impl Walk<'_, '_> {
             goals: &goals,
         };
         let module = seeking.one_of(std::slice::from_ref(module));
-        seeking.why(id, module).unwrap_or_else(|| MORE.into())
+        seeking.why(id, module).unwrap_or(MORE.into())
     }
 
     /// Whether the dotted name `name` is one of a module of the project.

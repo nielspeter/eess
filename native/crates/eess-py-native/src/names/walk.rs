@@ -241,57 +241,57 @@ impl<'m, 'p> Walk<'m, 'p> {
         found
     }
 
-    /// What the name `id`, of a file or of a module, leads to.
+    /// What the name `id`, of a file or of a module, leads to; one that is not read may be anything.
     pub(super) fn leads(&self, id: Id, node: &Node) -> Rc<Leads> {
         self.once(&self.kept().leads, id, || {
-            let (Node::Read { file: at, .. } | Node::OfAModule { file: at, .. }) = node else {
-                return Leads::default();
-            };
-            let Some(file) = self.kept().file(*at) else {
-                return Leads::default();
-            };
-            let Some(facts) = &file.facts else {
-                return Leads {
-                    rest: true,
-                    ..Leads::default()
-                };
-            };
-            let reading = Reading {
-                facts,
-                file: &file.path,
-                modules: self.modules,
-                order: self.order,
-            };
-            let ways = match node {
+            let read = match node {
                 Node::OfAModule {
+                    file,
                     module,
                     package,
                     first,
-                    ..
-                } => reading.of_the_module((module, *package), first),
-                Node::Read { first, told, .. } => reading.of_a_read(first, told),
-                _ => Ways::default(),
+                } => self.read(*file, |it| it.of_the_module((module, *package), first)),
+                Node::Read { file, first, told } => {
+                    self.read(*file, |it| it.of_a_read(first, told))
+                }
+                _ => None,
             };
-            let to = |way: Way| {
-                let to = match &way.to {
-                    To::Dotted(name) => self.kept().dotted(name),
-                    To::Itself(names) => self.kept().id(Node::Itself(names.clone())),
-                    To::Read(read) => {
-                        let read = facts.references.get(*read)?;
-                        let own = OfItsOwn::ByItsModule;
-                        self.kept().read(*at, read.into(), own)?
-                    }
-                };
-                Some((to, way))
+            read.unwrap_or(Leads {
+                rest: true,
+                ..Leads::default()
+            })
+        })
+    }
+
+    /// What `ask` says of a name of the file `at`, as nodes.
+    fn read(&self, at: FileId, ask: impl FnOnce(Reading<'_, 'm, 'p>) -> Ways) -> Option<Leads> {
+        let file = self.kept().file(at)?;
+        let facts = file.facts.as_ref()?;
+        let ways = ask(Reading {
+            facts,
+            file: &file.path,
+            modules: self.modules,
+            order: self.order,
+        });
+        let to = |way: Way| {
+            let to = match &way.to {
+                To::Dotted(name) => self.kept().dotted(name),
+                To::Itself(names) => self.kept().id(Node::Itself(names.clone())),
+                To::Read(read) => {
+                    let read = facts.references.get(*read)?;
+                    let own = OfItsOwn::ByItsModule;
+                    self.kept().read(at, read.into(), own)?
+                }
             };
-            Leads {
-                ways: ways.ways.into_iter().filter_map(to).collect(),
-                gaps: ways.gaps,
-                rest: ways.rest,
-                parted: ways.parted,
-                value: ways.value,
-                defined: ways.defined,
-            }
+            Some((to, way))
+        };
+        Some(Leads {
+            ways: ways.ways.into_iter().filter_map(to).collect(),
+            gaps: ways.gaps,
+            rest: ways.rest,
+            parted: ways.parted,
+            value: ways.value,
+            defined: ways.defined,
         })
     }
 
