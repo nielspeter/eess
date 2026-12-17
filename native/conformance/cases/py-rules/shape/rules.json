@@ -429,32 +429,6 @@
    }
   },
   {
-   "name": "a subject not judged yet",
-   "plan": {
-    "chain": [
-     {
-      "name": "comments",
-      "args": [
-       {
-        "chain": [
-         {
-          "name": "project",
-          "args": [
-           {}
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "should",
-      "args": []
-     }
-    ]
-   }
-  },
-  {
    "name": "a condition not judged yet",
    "plan": {
     "chain": [
@@ -478,8 +452,12 @@
       "args": []
      },
      {
-      "name": "haveTypeHints",
-      "args": []
+      "name": "satisfy",
+      "args": [
+       {
+        "host": 0
+       }
+      ]
      }
     ]
    }

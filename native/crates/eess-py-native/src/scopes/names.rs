@@ -101,6 +101,10 @@ pub struct Resolution {
     /// Whether an assignment there gives it what no name says: what a call gives, an item, one of a `for`'s.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub opaque: bool,
+    /// Whether something there gives it a value that no one name says: what `opaque` is, a tuple, a parameter's. A definition,
+    /// an import and another name say what it is, and a literal is nothing that others name.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub value: bool,
     /// Where those imports' and those aliases' names are written, until their indices are known.
     #[serde(skip)]
     pub(crate) import_at: Vec<TextSize>,
@@ -129,6 +133,7 @@ pub(crate) fn resolution(
             imports: Vec::new(),
             aliases: Vec::new(),
             opaque: false,
+            value: false,
             import_at: Vec::new(),
             alias_at: Vec::new(),
         };
@@ -159,13 +164,15 @@ pub(crate) fn resolution(
         imports: Vec::new(),
         aliases: Vec::new(),
         opaque: place.assigned.contains(&Assigned::Other),
+        value: place.assigned.contains(&Assigned::Other)
+            || place.assigned.contains(&Assigned::Value),
         import_at: place.imports.clone(),
         alias_at: place
             .assigned
             .iter()
             .filter_map(|given| match given {
                 Assigned::Name(at) => Some(*at),
-                Assigned::Other => None,
+                Assigned::Other | Assigned::Value => None,
             })
             .collect(),
     }
@@ -189,9 +196,18 @@ impl Bindings {
         self.of_the_module.iter().flat_map(|(name, given)| {
             given.iter().filter_map(move |given| match given {
                 Assigned::Name(at) => Some((name.as_str(), *at)),
-                Assigned::Other => None,
+                Assigned::Other | Assigned::Value => None,
             })
         })
+    }
+
+    /// The module's own names that an assignment gives a value no one name says, each once and in order.
+    pub(crate) fn module_values(&self) -> BTreeSet<&str> {
+        let valued = |given: &Assigned| matches!(given, Assigned::Other | Assigned::Value);
+        let each = self.of_the_module.iter();
+        each.filter(|(_, given)| given.iter().any(valued))
+            .map(|(name, _)| name.as_str())
+            .collect()
     }
 }
 
@@ -377,12 +393,15 @@ impl Resolver<'_> {
 
     /// What the assignments of the scope at `index` in `chain` give `name`.
     fn given_in(&self, name: &str, index: usize, chain: &[&Node]) -> Vec<Assigned> {
-        let own = at(chain, index).assigned.get(name).into_iter().flatten();
+        let scope = at(chain, index);
+        let own = scope.assigned.get(name).into_iter().flatten();
+        let parameter = scope.uses.get(name).is_some_and(|used| used.parameter);
         let by_functions = (index == 0)
             .then(|| self.global_assigned.get(name))
             .flatten();
         own.chain(by_functions.into_iter().flatten())
             .copied()
+            .chain(parameter.then_some(Assigned::Value))
             .collect()
     }
 

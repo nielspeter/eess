@@ -11,7 +11,7 @@
 //! `__all__` and the `eess-exclude` comments are eess-py's classification of CPython's tree (`conformance/SCHEMA.md`, `eess-py-facts/1`).
 //! The walk recurses where the tree nests, which the depth guard bounds (spike 0687, bug 0688).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{TokenKind, Tokens};
@@ -101,6 +101,8 @@ pub enum DefKind {
     Class {
         /// Bases and keywords as written, in source order: `Base`, `metaclass=ABCMeta`, `**kw`.
         bases: Vec<String>,
+        /// Each base's name, where its reference is; `None` for one that is no dotted name (`Generic[T]`).
+        base_names: Vec<Option<NameAt>>,
     },
     Function {
         #[serde(rename = "async")]
@@ -210,6 +212,15 @@ pub struct Variable {
     /// Assigned a value: an annotation alone (`x: int`) has none.
     pub has_value: bool,
     pub in_class: bool,
+    /// The class whose field it is, by its index in the module's definitions.
+    pub class: Option<usize>,
+    /// What makes its value, where that is a call of a dotted name (`TypeVar` of `T = TypeVar("T")`), where its
+    /// reference is.
+    pub made_by: Option<NameAt>,
+    /// Whether a statement of its scope annotates its name: this one, or one above or below it.
+    pub annotated: bool,
+    /// Whether no statement above it in its scope is an assignment of its name.
+    pub first: bool,
 }
 
 /// A name the module reads (plan 0686, task 13): a name, or a dotted name (`os.environ`), loaded,
@@ -252,10 +263,14 @@ pub struct Handler {
     /// (`pass`), one `continue`, one `break`, or one `return` of nothing or a constant
     /// (`return_constant`); `None` for any other body.
     pub body: Option<BodyShape>,
-    /// A `raise` in the body, outside the functions and classes it defines.
+    /// The function or the class it is in, by its qualname; `None` at the module's top.
+    pub within: Option<String>,
+    /// A `raise` or an `assert` in what the body runs: not in the functions and lambdas it defines.
     pub raises: bool,
-    /// A call in the body, outside the functions, classes and lambdas it defines.
+    /// A call there, a decorator's among them.
     pub calls: bool,
+    /// A read there of the exception it catches, by the name after `as`.
+    pub uses: bool,
 }
 
 /// What a handler's body does, when it does one trivial thing (`Handler::body`).
@@ -320,7 +335,8 @@ pub struct ImportedName {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CommentKind {
-    /// `# type: ignore` or `# type: ignore[code]`, perhaps with a reason after it.
+    /// One that silences a type checker: `# type: ignore[code]`, another checker's own, or mypy's for a whole file
+    /// ([`crate::comments`]).
     TypeIgnore,
     /// A comment naming `eess-exclude`.
     EessExclude,
@@ -350,6 +366,8 @@ pub struct Facts {
     pub aliases: Vec<Alias>,
     /// The module's own names that an import gives it.
     pub imported: Vec<ImportedName>,
+    /// The module's own names that an assignment gives a value that no one name says ([`Resolution::value`]).
+    pub values: Vec<String>,
     pub comments: Vec<Comment>,
     /// The module's scope, and the scopes in it (task 17).
     pub scopes: crate::scopes::Scope,
@@ -369,6 +387,7 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             defs: Vec::new(),
             type_aliases: Vec::new(),
             imported: Vec::new(),
+            values: Vec::new(),
             variables: Vec::new(),
             calls: Vec::new(),
             references: Vec::new(),
@@ -432,6 +451,9 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         .collect();
     imported.sort();
     collector.facts.imported = imported;
+    let values = collector.bindings.module_values().into_iter();
+    collector.facts.values = values.map(str::to_owned).collect();
+    annotated_in_its_scope(&mut collector.facts.variables);
     let resolutions = collector
         .facts
         .calls
@@ -463,6 +485,22 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
     collector.facts
 }
 
+/// Says of each variable whether its scope annotates its name, and whether it is the first there of its name.
+fn annotated_in_its_scope(variables: &mut [Variable]) {
+    let of = |variable: &Variable| (variable.class, variable.name.clone());
+    let annotated: BTreeSet<_> = variables
+        .iter()
+        .filter(|variable| variable.annotation.is_some())
+        .map(of)
+        .collect();
+    let mut met = BTreeSet::new();
+    for variable in variables {
+        let name = of(variable);
+        variable.annotated = annotated.contains(&name);
+        variable.first = met.insert(name);
+    }
+}
+
 struct Collector<'a> {
     /// Where the module's calls and names are, and what each name resolves to.
     bindings: crate::scopes::Bindings,
@@ -485,9 +523,12 @@ struct Collector<'a> {
 
 /// A function's or a class's scope.
 struct Scope {
+    qualname: String,
     /// What the qualname of a definition in it begins with: `A.`, `f.<locals>.`.
     prefix: String,
     class: bool,
+    /// Its index in the module's definitions.
+    def: usize,
     /// The names its `global` statements declare.
     globals: Vec<String>,
 }
@@ -540,10 +581,16 @@ impl Collector<'_> {
             }
             _ => return,
         };
+        let made_by = match (stmt, targets.as_slice()) {
+            (Stmt::Assign(assign), [Expr::Name(_)]) => self.made_by(Some(&assign.value)),
+            (Stmt::AnnAssign(assign), _) => self.made_by(assign.value.as_deref()),
+            _ => None,
+        };
         let mut names = Vec::new();
         for target in targets {
             bound_names(target, &mut names);
         }
+        let class = self.scopes.last().map(|scope| scope.def);
         for name in names {
             let id = name.id.as_str();
             let field = self.in_class() && self.qualname(id) != id;
@@ -555,15 +602,21 @@ impl Collector<'_> {
                 annotation: annotation.map(|annotation| self.text(annotation.range())),
                 has_value,
                 in_class: field,
+                class: class.filter(|_| field),
+                made_by: made_by.clone(),
+                annotated: false,
+                first: false,
             };
             self.facts.variables.push(variable);
         }
     }
 
-    fn enter(&mut self, qualname: &str, class: bool, body: &[Stmt]) {
+    fn enter(&mut self, qualname: &str, def: usize, class: bool, body: &[Stmt]) {
         let mut globals = Globals(Vec::new());
         globals.visit_body(body);
         self.scopes.push(Scope {
+            qualname: qualname.to_owned(),
+            def,
             prefix: if class {
                 format!("{qualname}.")
             } else {
@@ -674,6 +727,12 @@ impl Collector<'_> {
         })
     }
 
+    /// The name that a value is a call of.
+    fn made_by(&self, value: Option<&Expr>) -> Option<NameAt> {
+        let called = value.and_then(Expr::as_call_expr)?;
+        self.name_at(&called.func)
+    }
+
     /// The line a definition starts on: its first decorator's expression's, else its keyword's.
     fn first_line(&self, stmt: TextRange, decorators: &[Decorator]) -> usize {
         decorators.first().map_or_else(
@@ -743,11 +802,7 @@ impl Collector<'_> {
                 continue;
             }
             let text = self.text(token.range());
-            let kind = if is_type_ignore(&text) {
-                CommentKind::TypeIgnore
-            } else if text.contains("eess-exclude") {
-                CommentKind::EessExclude
-            } else {
+            let Some(kind) = crate::comments::kind(&text) else {
                 continue;
             };
             let line = self.line(token.start());
@@ -785,6 +840,7 @@ impl Collector<'_> {
             },
             in_class: self.in_class(),
         };
+        let at = self.facts.defs.len();
         self.facts.defs.push(def);
         for decorator in &function.decorator_list {
             self.visit_decorator(decorator);
@@ -797,7 +853,7 @@ impl Collector<'_> {
         if let Some(returns) = &function.returns {
             self.visit_annotation(returns);
         }
-        self.enter(&qualname, false, &function.body);
+        self.enter(&qualname, at, false, &function.body);
         self.function += 1;
         self.visit_body(&function.body);
         self.function -= 1;
@@ -826,6 +882,8 @@ impl Collector<'_> {
                 items.sort_by_key(|(at, _)| *at);
                 items.into_iter().map(|(_, text)| text).collect()
             });
+        let positional = class.arguments.iter().flat_map(|given| &given.args);
+        let base_names = positional.map(|base| self.name_at(base)).collect();
         let def = Def {
             line: self.keyword_line(class.range, &class.decorator_list),
             name: class.name.id.to_string(),
@@ -834,9 +892,10 @@ impl Collector<'_> {
             decorator_names: self.decorator_names(&class.decorator_list),
             first_line: self.first_line(class.range, &class.decorator_list),
             type_params: self.type_params(class.type_params.as_deref()),
-            kind: DefKind::Class { bases },
+            kind: DefKind::Class { bases, base_names },
             in_class: self.in_class(),
         };
+        let at = self.facts.defs.len();
         self.facts.defs.push(def);
         for decorator in &class.decorator_list {
             self.visit_decorator(decorator);
@@ -848,7 +907,7 @@ impl Collector<'_> {
         if let Some(arguments) = &class.arguments {
             self.visit_arguments(arguments);
         }
-        self.enter(&qualname, true, &class.body);
+        self.enter(&qualname, at, true, &class.body);
         self.visit_body(&class.body);
         self.scopes.pop();
     }
@@ -892,7 +951,10 @@ impl Collector<'_> {
     fn handlers(&mut self, stmt: &StmtTry) {
         for ExceptHandler::ExceptHandler(handler) in &stmt.handlers {
             let type_ = handler.type_.as_deref();
-            let mut effects = Effects::default();
+            let mut effects = Effects {
+                caught: handler.name.as_ref().map(|name| name.id.as_str()),
+                ..Effects::default()
+            };
             effects.visit_body(&handler.body);
             let fact = Handler {
                 line: self.line(handler.start()),
@@ -907,8 +969,10 @@ impl Collector<'_> {
                     _ => vec![self.name_at(type_)],
                 }),
                 body: body_shape(&handler.body),
+                within: self.scopes.last().map(|scope| scope.qualname.clone()),
                 raises: effects.raises,
                 calls: effects.calls,
+                uses: effects.uses,
             };
             self.facts.handlers.push(fact);
         }
@@ -1213,18 +1277,45 @@ fn is_item_of(expr: &Expr, list: &str) -> bool {
     matches!(expr, Expr::Subscript(item) if is_name(&item.value, list))
 }
 
-/// Whether a handler's body raises or calls, outside what it defines (`Handler`).
+/// Whether what a handler's body runs raises, calls, or reads the exception it catches (`Handler`): a function's body and
+/// a lambda's do not run there, where a function's defaults and decorators and a class's body do.
 #[derive(Default)]
-struct Effects {
+struct Effects<'a> {
+    /// The name the handler gives the exception.
+    caught: Option<&'a str>,
     raises: bool,
     calls: bool,
+    uses: bool,
 }
 
-impl<'a> Visitor<'a> for Effects {
+impl<'a> Effects<'a> {
+    /// What runs where a function or a class is defined with these decorators, each of which is called with it.
+    fn decorated(&mut self, decorators: &'a [Decorator]) {
+        self.calls |= !decorators.is_empty();
+        for decorator in decorators {
+            self.visit_decorator(decorator);
+        }
+    }
+}
+
+impl<'a> Visitor<'a> for Effects<'a> {
     fn visit_stmt(&mut self, stmt: &'a Stmt) {
         match stmt {
-            Stmt::FunctionDef(_) | Stmt::ClassDef(_) => {}
-            Stmt::Raise(_) => {
+            Stmt::FunctionDef(function) => {
+                self.decorated(&function.decorator_list);
+                let parameters = function.parameters.iter_non_variadic_params();
+                for default in parameters.filter_map(|parameter| parameter.default.as_deref()) {
+                    self.visit_expr(default);
+                }
+            }
+            Stmt::ClassDef(class) => {
+                self.decorated(&class.decorator_list);
+                if let Some(arguments) = &class.arguments {
+                    self.visit_arguments(arguments);
+                }
+                self.visit_body(&class.body);
+            }
+            Stmt::Raise(_) | Stmt::Assert(_) => {
                 self.raises = true;
                 visitor::walk_stmt(self, stmt);
             }
@@ -1238,6 +1329,9 @@ impl<'a> Visitor<'a> for Effects {
             Expr::Call(_) => {
                 self.calls = true;
                 visitor::walk_expr(self, expr);
+            }
+            Expr::Name(name) if Some(name.id.as_str()) == self.caught => {
+                self.uses |= name.ctx == ExprContext::Load;
             }
             _ => visitor::walk_expr(self, expr),
         }
@@ -1379,26 +1473,9 @@ fn catches_import_error(handlers: &[ExceptHandler]) -> bool {
     })
 }
 
-/// A comment CPython reads as a type ignore (`ast.parse(..., type_comments=True).type_ignores`):
-/// `#`, spaces or tabs, `type:`, spaces or tabs, and `ignore`, not followed by an ASCII letter or
-/// digit or by a character outside ASCII; what follows is its tag (`[code]`, `  # reason`).
-fn is_type_ignore(comment: &str) -> bool {
-    let blanks = |text: &str| text.trim_start_matches([' ', '\t']).to_owned();
-    comment
-        .strip_prefix('#')
-        .map(blanks)
-        .and_then(|rest| rest.strip_prefix("type:").map(blanks))
-        .and_then(|rest| rest.strip_prefix("ignore").map(str::to_owned))
-        .is_some_and(|tag| {
-            tag.chars()
-                .next()
-                .is_none_or(|c| c.is_ascii() && !c.is_ascii_alphanumeric())
-        })
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{AllOp, CommentKind, DefKind, Facts, ImportKind, ParamKind, is_type_ignore};
+    use super::{AllOp, CommentKind, DefKind, Facts, ImportKind, NameAt, ParamKind};
     use crate::{Parse, PyVersion, facts};
 
     fn read(source: &str) -> Facts {
@@ -1502,7 +1579,12 @@ mod tests {
         assert_eq!(
             facts.defs[0].kind,
             DefKind::Class {
-                bases: vec!["Base".to_owned(), "metaclass=M".to_owned()]
+                bases: vec!["Base".to_owned(), "metaclass=M".to_owned()],
+                base_names: vec![Some(NameAt {
+                    line: 1,
+                    col: 8,
+                    parts: vec!["Base".to_owned()],
+                })],
             }
         );
     }
@@ -1555,19 +1637,6 @@ mod tests {
             comments,
             [(1, CommentKind::TypeIgnore), (2, CommentKind::EessExclude)]
         );
-    }
-
-    #[test]
-    fn type_ignore_is_read_as_mypy_reads_it() {
-        assert!(is_type_ignore("# type: ignore"));
-        assert!(is_type_ignore("#type:ignore[attr-defined]  # because"));
-        assert!(!is_type_ignore("# type: ignored"));
-        assert!(!is_type_ignore("# type: int"));
-        // As CPython 3.12 to 3.15 read them (`type_ignores`).
-        assert!(is_type_ignore("# type: ignore_foo"));
-        assert!(is_type_ignore("#\ttype:\tignore-x"));
-        assert!(!is_type_ignore("# type: ignoreé"));
-        assert!(!is_type_ignore("# type : ignore"));
     }
 
     #[test]

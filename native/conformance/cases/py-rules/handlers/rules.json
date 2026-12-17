@@ -1,0 +1,1586 @@
+{
+ "rules": [
+  {
+   "name": "every way to catch broadly, each silent",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/broad.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each names the builtin, by whatever name; the last is at the top of a class",
+    "because": [
+     {
+      "file": "runs/app/broad.py",
+      "line": 15,
+      "says": [
+       "`except:` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 22,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 29,
+      "says": [
+       "`except BaseException` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 36,
+      "says": [
+       "`except (ValueError, Exception)` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 43,
+      "says": [
+       "`except builtins.Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 50,
+      "says": [
+       "`except Renamed` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 57,
+      "says": [
+       "`except Assigned` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 65,
+      "says": [
+       "`except here` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 72,
+      "says": [
+       "`except Anything` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 79,
+      "says": [
+       "`except Base` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 86,
+      "says": [
+       "`except Plain` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 93,
+      "says": [
+       "`except app.Whatever` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 100,
+      "says": [
+       "`except errors.Anything` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 109,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 116,
+      "says": [
+       "`except* Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 123,
+      "says": [
+       "`except (*errors.NARROW, Exception)` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 133,
+      "says": [
+       "`except caught` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 145,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/broad.py",
+      "line": 150,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "handlers that name narrower exceptions",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/narrow.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "none of them is broad, the project's own and a group's among them",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a project's own class named Exception",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/shadow.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "it is the module's, and not the builtin",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "what a name holds that is not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/unread.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a tuple, a parameter, an expression: each may hold Exception; an empty tuple holds none; the handler that prints is passed either way, and what an object holds is not followed",
+    "because": [
+     {
+      "file": "runs/app/unread.py",
+      "line": 15,
+      "says": [
+       "whether `except HERE` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 22,
+      "says": [
+       "whether `except GROWN` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 29,
+      "says": [
+       "whether `except MIXED` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 36,
+      "says": [
+       "whether `except NARROW` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 43,
+      "says": [
+       "whether `except TAKEN` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 50,
+      "says": [
+       "whether `except errors.MIXED` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 64,
+      "says": [
+       "whether `except kinds` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 71,
+      "says": [
+       "whether `except tuple(errors.MIXED)` catches broadly is not known",
+       "what it catches is an expression"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 78,
+      "says": [
+       "whether `except NARROW + (Exception,)` catches broadly is not known",
+       "what it catches is an expression"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 85,
+      "says": [
+       "whether `except Exception if flag else ValueError` catches broadly is not known",
+       "what it catches is an expression"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a name holds, where the rule says that it selects none",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/unread.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether none is selected turns on the one that prints too",
+    "because": [
+     {
+      "file": "runs/app/unread.py",
+      "line": 15,
+      "says": [
+       "whether `except HERE` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 22,
+      "says": [
+       "whether `except GROWN` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 29,
+      "says": [
+       "whether `except MIXED` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 36,
+      "says": [
+       "whether `except NARROW` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 43,
+      "says": [
+       "whether `except TAKEN` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 50,
+      "says": [
+       "whether `except errors.MIXED` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 64,
+      "says": [
+       "whether `except kinds` catches broadly is not known",
+       "holds is not read"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 71,
+      "says": [
+       "whether `except tuple(errors.MIXED)` catches broadly is not known",
+       "what it catches is an expression"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 78,
+      "says": [
+       "whether `except NARROW + (Exception,)` catches broadly is not known",
+       "what it catches is an expression"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 85,
+      "says": [
+       "whether `except Exception if flag else ValueError` catches broadly is not known",
+       "what it catches is an expression"
+      ]
+     },
+     {
+      "file": "runs/app/unread.py",
+      "line": 92,
+      "says": [
+       "whether `except MIXED` catches broadly is not known",
+       "holds is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "every way to be silent",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/quiet.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "whatever it assigns, returns or defines, nobody is told",
+    "because": [
+     {
+      "file": "runs/app/quiet.py",
+      "line": 11,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 18,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 26,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 33,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 41,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 50,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 58,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 66,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 73,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 80,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 90,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 99,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 108,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 115,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/quiet.py",
+      "line": 122,
+      "says": [
+       "`except Exception` is silent",
+       "does not use the exception"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "every way to tell",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/told.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "each raises, calls or uses what it caught, on one path or on all",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "no handler is silent, broad or not",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/narrow.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "without the filter each is asked",
+    "because": [
+     {
+      "file": "runs/app/narrow.py",
+      "line": 13,
+      "says": [
+       "`except ValueError` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/narrow.py",
+      "line": 20,
+      "says": [
+       "`except (ValueError, KeyError, OSError)` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/narrow.py",
+      "line": 27,
+      "says": [
+       "`except AppError` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/narrow.py",
+      "line": 34,
+      "says": [
+       "`except (errors.AppError, json.JSONDecodeError, socket.error)` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/narrow.py",
+      "line": 41,
+      "says": [
+       "`except Exceptional` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/narrow.py",
+      "line": 48,
+      "says": [
+       "`except Alias` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/narrow.py",
+      "line": 55,
+      "says": [
+       "`except* ValueError` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/narrow.py",
+      "line": 62,
+      "says": [
+       "`except ExceptionGroup` is silent",
+       "does not use the exception"
+      ]
+     },
+     {
+      "file": "runs/app/narrow.py",
+      "line": 69,
+      "says": [
+       "`except (SystemExit, KeyboardInterrupt)` is silent",
+       "does not use the exception"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the broad handlers selected",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{broad,quiet}.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     }
+    ]
+   },
+   "select": true,
+   "roots": [
+    "runs"
+   ]
+  },
+  {
+   "name": "a selection that a handler leaves undecided",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/unread.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     }
+    ]
+   },
+   "select": true,
+   "roots": [
+    "runs"
+   ]
+  },
+  {
+   "name": "broad handlers with no condition",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/told.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ]
+  },
+  {
+   "name": "a name from a module nothing holds",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "missing.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a class named Exception that another package defines is that package's, whatever it is",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a star import of a module nothing holds",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "starred.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may bind Exception; ValueError is none whoever binds it",
+    "because": [
+     {
+      "file": "open/starred.py",
+      "line": 5,
+      "says": [
+       "whether `except Exception` catches broadly is not known",
+       "a `*` import may bind"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name imported or else assigned",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "fallback.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the first may be Exception; the second may hold what a tuple does; a literal is nothing that can be caught",
+    "because": [
+     {
+      "file": "open/fallback.py",
+      "line": 20,
+      "says": [
+       "whether `except Failed` catches broadly is not known",
+       "imported, and assigned too"
+      ]
+     },
+     {
+      "file": "open/fallback.py",
+      "line": 27,
+      "says": [
+       "whether `except Several` catches broadly is not known",
+       "holds is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a type over several lines, at a module's top",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "lines.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "its first line is shown; the element is the module",
+    "because": [
+     {
+      "file": "open/lines.py",
+      "line": 3,
+      "says": [
+       "`except (…` is silent",
+       "raises nothing"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "handlers of a file that does not parse",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "broken.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no handler of it is read",
+    "because": [
+     {
+      "file": "open/broken.py",
+      "line": 1,
+      "says": [
+       "has no facts",
+       "syntax error"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a suggestion and a reason of the rule's own",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/broad.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "errors/told",
+        "because": "a swallowed error is found weeks later",
+        "suggestion": "log it",
+        "docs": "https://example.org/errors"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ]
+  },
+  {
+   "name": "silent or not, asked of what is no handler",
+   "plan": {
+    "chain": [
+     {
+      "name": "functions",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ]
+  },
+  {
+   "name": "broad, asked of what is no handler",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ]
+  }
+ ],
+ "catches": {
+  "root": "runs",
+  "modules": [
+   "app.broad",
+   "app.narrow",
+   "app.shadow",
+   "app.unread",
+   "app.quiet",
+   "app.told"
+  ],
+  "limits": [
+   "unread.py:102 except self.kinds"
+  ]
+ }
+}

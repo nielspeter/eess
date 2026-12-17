@@ -1,0 +1,397 @@
+{
+ "rules": [
+  {
+   "name": "a type ignore says why",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{ignores,whole}.py"
+      ]
+     },
+     {
+      "name": "areTypeIgnores",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "codes and instructions to other tools are no reason, nor is the line above; a comment in a string is none",
+    "because": [
+     {
+      "file": "app/ignores.py",
+      "line": 2,
+      "says": [
+       "`# type: ignore`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 3,
+      "says": [
+       "`# type: ignore[import-untyped]`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 4,
+      "says": [
+       "`# type: ignore [import-untyped]`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 6,
+      "says": [
+       "`# type: ignore  # noqa: E402`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 9,
+      "says": [
+       "`# noqa: F401  # type: ignore[import-untyped]`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 10,
+      "says": [
+       "`# pyright: ignore[reportMissingImports]`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 12,
+      "says": [
+       "`# type: ignore # pyright: ignore[reportMissingImports]`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 14,
+      "says": [
+       "`# type: ignore  # pragma: no cover`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 15,
+      "says": [
+       "`# type: ignore  # pylint: disable=import-error`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 18,
+      "says": [
+       "`# type: ignore[import-untyped]`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 27,
+      "says": [
+       "`# type: ignore[list-item]`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/ignores.py",
+      "line": 28,
+      "says": [
+       "`# type: ignore[list-item]  #`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/whole.py",
+      "line": 1,
+      "says": [
+       "`# mypy: ignore-errors`",
+       "gives no reason"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "every comment that eess-py reads",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/waivers.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a waiver says why after its colon, as the kernel reads one; what closes a block says nothing",
+    "because": [
+     {
+      "file": "app/waivers.py",
+      "line": 1,
+      "says": [
+       "`# eess-exclude no-os`",
+       "gives no reason"
+      ]
+     },
+     {
+      "file": "app/waivers.py",
+      "line": 4,
+      "says": [
+       "`# eess-exclude-start no-sys`",
+       "gives no reason"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "type ignores where there is none",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/clean.py"
+      ]
+     },
+     {
+      "name": "areTypeIgnores",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "config",
+    "note": "it examined nothing, and says so",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "examined zero units"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "type ignores where there is none, declared",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/clean.py"
+      ]
+     },
+     {
+      "name": "areTypeIgnores",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "none is there, as the rule says",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "the comments selected",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/*.py"
+      ]
+     }
+    ]
+   },
+   "select": true
+  },
+  {
+   "name": "a reason asked of what is no comment",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     }
+    ]
+   }
+  }
+ ]
+}

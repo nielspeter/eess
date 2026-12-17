@@ -14,10 +14,12 @@ use eess_kernel::violation::{UNSUPPRESSABLE, Violation, written_keys};
 use serde_json::{Value, json};
 
 use crate::PyVersion;
+use crate::comments;
 use crate::cycles::Cycles;
 use crate::defined::{self, Wanted};
-use crate::facts::{Call, Def, DefKind, Facts, Reference, Variable};
+use crate::facts::{Call, Comment, CommentKind, Def, DefKind, Facts, Handler, Reference, Variable};
 use crate::globs::{self, DeadGlob};
+use crate::handlers::{self, Broad};
 use crate::hints;
 use crate::imports::{self, Condition, Fault};
 use crate::modules::Modules;
@@ -25,6 +27,7 @@ use crate::names::{self, Asked, Asks, Names, OfItsOwn, Read as NameRead};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::resolve::{Environment, Resolver, Root};
+use crate::variables::{self, Hinted};
 
 /// One thing a rule's filters and conditions read: an element of its subject, or a file with no
 /// facts, which holds an unknown number of them.
@@ -41,9 +44,11 @@ enum What<'p> {
     /// The file itself, as a module.
     Module(&'p Facts),
     Function(&'p Def, &'p Facts),
-    Variable(&'p Variable),
+    Variable(&'p Variable, &'p Facts),
     Call(&'p Call, &'p Facts),
     Reference(&'p Reference, &'p Facts),
+    Handler(&'p Handler, &'p Facts),
+    Comment(&'p Comment),
 }
 
 /// A file with no facts cannot be judged, whatever the rule asks of what it holds.
@@ -85,8 +90,8 @@ impl<'p> Predicate<Element<'p>> for Is {
 fn is_public(what: &What<'_>) -> bool {
     match what {
         What::Function(def, _) => hints::is_public(&def.qualname),
-        What::Variable(variable) => hints::is_public(&variable.qualname),
-        What::Unread | What::Module(_) | What::Call(..) | What::Reference(..) => false,
+        What::Variable(variable, _) => hints::is_public(&variable.qualname),
+        _ => false,
     }
 }
 
@@ -99,7 +104,51 @@ fn is_async(what: &What<'_>) -> bool {
 }
 
 fn is_class_field(what: &What<'_>) -> bool {
-    matches!(what, What::Variable(variable) if variable.in_class)
+    matches!(what, What::Variable(variable, _) if variable.in_class)
+}
+
+fn is_a_type_ignore(what: &What<'_>) -> bool {
+    matches!(what, What::Comment(comment) if comment.kind == CommentKind::TypeIgnore)
+}
+
+/// `catchBroadly()`: the handler catches every ordinary exception. One that may, by a name that is not known to be another's, is
+/// undecided, but where the rule passes it either way: one that is not silent, of a rule that asks no more.
+struct CatchesBroadly<'r, 'p> {
+    broad: Broad<'r, 'p>,
+    modules: &'r Modules<'p>,
+    only_if_silent: bool,
+}
+
+impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
+    fn test(&self, element: &Element<'p>) -> bool {
+        let What::Handler(handler, facts) = element.what else {
+            return true;
+        };
+        let file = &element.file.absolute;
+        matches!(self.broad.judge(handler, facts, file), Names::Yes(_))
+    }
+
+    fn undecided(&self, element: &Element<'p>) -> Vec<Undecided> {
+        let What::Handler(handler, facts) = element.what else {
+            return Vec::new();
+        };
+        if self.only_if_silent && !handlers::is_silent(handler) {
+            return Vec::new();
+        }
+        let file = &element.file.absolute;
+        let Names::Open(why) = self.broad.judge(handler, facts, file) else {
+            return Vec::new();
+        };
+        vec![Undecided {
+            file: element.file.file.clone(),
+            line: line_of(handler.line),
+            element: self.modules.held_in(handler.within.as_ref(), element.file),
+            message: format!(
+                "whether `{}` catches broadly is not known: {why}",
+                handlers::shown(handler)
+            ),
+        }]
+    }
 }
 
 /// `haveDecorator(...names)`: some decorator of the function is one of `names`, as the scopes and the
@@ -230,6 +279,12 @@ impl PyRule {
                 ("areMethods", _) => Box::new(Is(is_method)),
                 ("areAsync", _) => Box::new(Is(is_async)),
                 ("areClassFields", _) => Box::new(Is(is_class_field)),
+                ("areTypeIgnores", _) => Box::new(Is(is_a_type_ignore)),
+                ("catchBroadly", _) => Box::new(CatchesBroadly {
+                    broad: Broad::new(modules),
+                    modules,
+                    only_if_silent: self.asks_only_of_the_silent(),
+                }),
                 ("haveDecorator", PyArgs::Names(names)) => Box::new(Decorated {
                     names,
                     asked: Asked::of(names, self.missing(), Asks::It, modules),
@@ -255,7 +310,8 @@ impl PyRule {
                     .filter(|def| matches!(def.kind, DefKind::Function { .. }))
                     .for_each(|def| add(What::Function(def, facts))),
                 (Read::Facts(facts), "variables") => {
-                    facts.variables.iter().for_each(|v| add(What::Variable(v)));
+                    let variables = facts.variables.iter();
+                    variables.for_each(|variable| add(What::Variable(variable, facts)));
                 }
                 (Read::Facts(facts), "modules") => add(What::Module(facts)),
                 (Read::Facts(facts), "calls") => {
@@ -267,6 +323,14 @@ impl PyRule {
                 (Read::Facts(facts), "references") => {
                     let reads = facts.references.iter();
                     reads.for_each(|read| add(What::Reference(read, facts)));
+                }
+                (Read::Facts(facts), "exceptHandlers") => {
+                    let handlers = facts.handlers.iter();
+                    handlers.for_each(|handler| add(What::Handler(handler, facts)));
+                }
+                (Read::Facts(facts), "comments") => {
+                    let comments = facts.comments.iter();
+                    comments.for_each(|comment| add(What::Comment(comment)));
                 }
                 // Never read as another subject's.
                 (Read::Facts(_), other) => return Err(format!("{other}() has no elements")),
@@ -344,6 +408,7 @@ impl PyRule {
             }
             _ => None,
         };
+        let hinted = (self.subject == "variables").then(|| Hinted::new(modules));
         for element in selected {
             if let (What::Module(_), Some((cycles, deferred))) = (element.what, &cycles) {
                 let fix = if *deferred {
@@ -380,6 +445,45 @@ impl PyRule {
                         modules,
                         &mut judged,
                     );
+                }
+                (What::Variable(variable, facts), _) => {
+                    let found = match (condition.name, &hinted) {
+                        ("haveTypeHints", Some(hinted)) => {
+                            let file = &element.file.absolute;
+                            hinted.lacks(condition, variable, facts, file)
+                        }
+                        ("notHaveTypeHints", _) => variables::hinted(variable),
+                        (name, _) => return Err(format!("{name}() is judged by no condition")),
+                    };
+                    let fix = if condition.name == "haveTypeHints" {
+                        "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`); an alias of a type is a `TypeAlias`."
+                    } else {
+                        "Remove the annotation."
+                    };
+                    let (name, line) = (&variable.qualname, variable.line);
+                    let found = found.map(|said| self.found(name, element.file, line, said, fix));
+                    judged.violations.extend(found);
+                }
+                (What::Handler(handler, _), _) if condition.name == "notBeSilent" => {
+                    if handlers::is_silent(handler) {
+                        let message = format!(
+                            "`{}` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+                            handlers::shown(handler)
+                        );
+                        let fix = "Log the exception or raise it again, or catch only the exceptions the code has an answer to.";
+                        let name = modules.held_in(handler.within.as_ref(), element.file);
+                        let found = self.found(&name, element.file, handler.line, message, fix);
+                        judged.violations.push(found);
+                    }
+                }
+                (What::Comment(comment), _) if condition.name == "haveAReason" => {
+                    if !comments::has_a_reason(&comment.text, comment.kind) {
+                        let message = format!("`{}` gives no reason", comment.text);
+                        let fix = "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`).";
+                        let (name, line) = (&comment.text, comment.line);
+                        let found = self.found(name, element.file, line, message, fix);
+                        judged.violations.push(found);
+                    }
                 }
                 _ => return Err(format!("{}() is judged on no such element", condition.name)),
             }
@@ -474,11 +578,7 @@ impl PyRule {
         judged: &mut Judged,
     ) {
         let file = element.file;
-        let module = modules
-            .resolver
-            .module_of(&file.absolute)
-            .map(|(module, _)| module);
-        let name = module.as_deref().unwrap_or(&file.file);
+        let name = modules.held_in(None, file);
         let fix = if condition.name == "onlyImport" {
             "Remove the import, or allow what it names."
         } else {
@@ -489,15 +589,24 @@ impl PyRule {
                 judged.causes.push(Undecided {
                     file: file.file.clone(),
                     line: line_of(said.line),
-                    element: name.to_owned(),
+                    element: name.clone(),
                     message: said.message,
                 });
                 continue;
             }
             judged
                 .violations
-                .push(self.found(name, file, said.line, said.message, fix));
+                .push(self.found(&name, file, said.line, said.message, fix));
         }
+    }
+
+    /// Whether the rule passes whatever handler is not silent, so that nothing turns on whether one is selected: it asks
+    /// that none be silent and no more, and does not declare that it selects none.
+    fn asks_only_of_the_silent(&self) -> bool {
+        let mut conditions = self.of_kind(Kind::Condition).peekable();
+        conditions.peek().is_some()
+            && conditions.all(|condition| condition.name == "notBeSilent")
+            && self.steps.expect_empty != Some(true)
     }
 
     /// What is wrong with the rule's own targets (spike 0695, point 7), each a finding about the rule
@@ -685,16 +794,14 @@ impl PyRule {
                 let file = element.file;
                 let (name, line) = match element.what {
                     What::Function(def, _) => (def.qualname.clone(), def.first_line),
-                    What::Variable(variable) => (variable.qualname.clone(), variable.line),
+                    What::Variable(variable, _) => (variable.qualname.clone(), variable.line),
+                    What::Handler(handler, _) => {
+                        (modules.held_in(handler.within.as_ref(), file), handler.line)
+                    }
+                    What::Comment(comment) => (comment.text.clone(), comment.line),
                     What::Call(call, _) => (call.callee.clone(), call.line),
                     What::Reference(read, _) => (read.name.clone(), read.line),
-                    What::Module(_) | What::Unread => (
-                        modules
-                            .resolver
-                            .module_of(&file.absolute)
-                            .map_or_else(|| file.file.clone(), |(module, _)| module),
-                        1,
-                    ),
+                    What::Module(_) | What::Unread => (modules.held_in(None, file), 1),
                 };
                 json!({ "element": name, "file": file.file, "line": line })
             })

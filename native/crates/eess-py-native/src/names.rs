@@ -220,6 +220,8 @@ pub(crate) struct Candidates {
     unnamed: BTreeSet<Vec<String>>,
     /// Each module it is imported from that nothing holds, or that may be another.
     gone: Vec<Gone>,
+    /// Whether it may be a value that no one name says, and nothing taken of one.
+    value: bool,
 }
 
 /// A module that a name is imported from, and that is not known.
@@ -255,6 +257,30 @@ pub(crate) enum Names {
 }
 
 impl Candidates {
+    /// Whether it may be a value that no one name says: a parameter's, a tuple, what a call gives.
+    pub(crate) fn may_be_a_value(&self) -> bool {
+        self.value
+    }
+
+    /// Whether it names one of `asked` whichever of its names it is by, so that nothing turns on which, nor on whether the
+    /// module of one is found here (`typing_extensions` beside `typing`). A name by which a module of the project hands on
+    /// what it imports is none of its own: what it imports is among the others.
+    pub(crate) fn is_always_one_of(&self, asked: &Asked, modules: &Modules<'_>) -> bool {
+        let every = self.every().into_iter();
+        let mut own = every.filter(|name| !is_handed_on(name, modules)).peekable();
+        let known = self.cut.is_none() && self.unnamed.is_empty();
+        known && own.peek().is_some() && own.all(|name| asked.named(name).is_some())
+    }
+
+    /// The names it may have, each once.
+    pub(crate) fn every(&self) -> BTreeSet<&String> {
+        self.readings
+            .iter()
+            .flatten()
+            .chain(self.perhaps.keys())
+            .collect()
+    }
+
     fn named(&self, asked: &Asked) -> Names {
         if let Some(why) = &self.cut {
             return Names::Open(why.clone());
@@ -316,6 +342,18 @@ pub(crate) fn names_one_of(asked: &Asked, candidates: &Candidates, modules: &Mod
                 }))
     });
     open.map_or(Names::No, |gone| Names::Open(gone.why.clone()))
+}
+
+/// Whether the dotted name `name` is what a module of the project imports, under the name that gives it there.
+fn is_handed_on(name: &str, modules: &Modules<'_>) -> bool {
+    let Some((module, last)) = name.rsplit_once('.') else {
+        return false;
+    };
+    let Found::File { path, .. } = modules.resolver.find_in(module, Order::default()) else {
+        return false;
+    };
+    let facts = modules.facts_at(&path);
+    facts.is_some_and(|facts| facts.imported.iter().any(|given| given.name == last))
 }
 
 /// The module a dotted name a rule writes lies in: the longest one that is found, or all but its last part.
@@ -417,6 +455,7 @@ fn under_the_orders(
         candidates.unnamed.extend(held.unnamed);
         candidates.open = candidates.open.or(held.open);
         candidates.cut = candidates.cut.or(held.cut);
+        candidates.value |= held.value;
         candidates.long.extend(held.long);
         candidates.spread.extend(held.spread);
         for gone in held.gone {
@@ -477,6 +516,8 @@ struct Held {
     perhaps: BTreeMap<String, String>,
     unnamed: BTreeSet<Vec<String>>,
     gone: Vec<Gone>,
+    /// Whether it may be a value that no one name says.
+    value: bool,
 }
 
 impl Held {
@@ -485,6 +526,8 @@ impl Held {
         if rest.is_empty() {
             return self;
         }
+        // What an object holds is not followed.
+        self.value = false;
         let tail = rest.join(".");
         for parts in [&mut self.long, &mut self.spread] {
             if !parts.is_empty() {
@@ -520,6 +563,7 @@ impl Held {
         self.gone.extend(other.gone);
         self.open = self.open.take().or(other.open);
         self.cut = self.cut.take().or(other.cut);
+        self.value |= other.value;
         self.long.extend(other.long);
         self.spread.extend(other.spread);
     }
@@ -550,6 +594,7 @@ impl Held {
                 continue;
             }
             let (mut given, followed) = taken_from(&name, order, modules);
+            self.value |= std::mem::take(&mut given.value);
             // A name that no module takes from elsewhere is not followed, and not counted: `node.next.next`.
             if given == Held::default() {
                 continue;
@@ -729,8 +774,13 @@ fn taken_from(name: &str, order: Order, modules: &Modules<'_>) -> (Held, BTreeSe
             }
         }
     }
+    // A value says nothing of which names it is given.
+    let mut value = facts.values.binary_search(first).is_ok();
+    for held in &mut given {
+        value |= std::mem::take(&mut held.value);
+    }
     given.dedup();
-    let held = match given.as_slice() {
+    let mut held = match given.as_slice() {
         [] => not_said(module, &path, first, order, modules),
         [one] => one.clone(),
         _ => {
@@ -743,6 +793,7 @@ fn taken_from(name: &str, order: Order, modules: &Modules<'_>) -> (Held, BTreeSe
             all
         }
     };
+    held.value = value;
     (held.of(rest), followed)
 }
 
@@ -753,6 +804,7 @@ impl Held {
             == Held {
                 long: self.long.clone(),
                 spread: self.spread.clone(),
+                value: self.value,
                 ..Held::default()
             }
     }
@@ -840,10 +892,15 @@ impl Reading<'_, '_, '_> {
                 }
             }
             let mut left = Held::default();
-            for held in &to {
+            for held in &mut to {
                 left.long.extend(held.long.iter().cloned());
                 left.spread.extend(held.spread.iter().cloned());
+                // A value says nothing of which names it is given.
+                left.value |= std::mem::take(&mut held.value);
             }
+            let is_a_value =
+                || read.resolved.value || self.is_given_a_value(&read.resolved.aliases);
+            left.value |= rest.is_empty() && is_a_value();
             let mut given: Vec<Held> = to
                 .into_iter()
                 // Of a name that names nothing here (`x.annotation`), nothing is said: the name is read as the other it is
@@ -953,6 +1010,21 @@ impl Reading<'_, '_, '_> {
             queue.extend(&resolved.aliases);
         }
         true
+    }
+
+    /// Whether one of the reads `aliases`, or of those they are given, is of a name whose own value no one name says.
+    fn is_given_a_value(&self, aliases: &[usize]) -> bool {
+        let (mut met, mut queue) = (BTreeSet::new(), aliases.to_vec());
+        while let Some(at) = queue.pop() {
+            let read = self.facts.references.get(at).filter(|_| met.insert(at));
+            if let Some(read) = read.filter(|read| read.parts.len() == 1) {
+                if read.resolved.value {
+                    return true;
+                }
+                queue.extend(&read.resolved.aliases);
+            }
+        }
+        false
     }
 
     /// Whether a name is a function's own, and none of the module's, whatever the module calls by it.

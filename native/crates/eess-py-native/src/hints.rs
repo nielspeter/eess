@@ -119,7 +119,7 @@ fn tree(annotation: &str) -> Option<Expr> {
 /// Whether `annotation` is exactly `Any`, itself or as the text of a string (`"Any"`): a name whose last part, read
 /// through the module's imports, is `Any` (`Any`, `t.Any` of `import typing as t`, `Whatever` of `from typing
 /// import Any as Whatever`, a re-export's among them), but for an `Any` the module defines itself.
-fn is_any(annotation: &str, facts: &Facts) -> bool {
+pub(crate) fn is_any(annotation: &str, facts: &Facts) -> bool {
     let tree = match tree(annotation) {
         Some(Expr::StringLiteral(text)) => self::tree(text.value.to_str()),
         tree => tree,

@@ -20,7 +20,7 @@ import sys
 
 # Runs in the interpreter being recorded: the facts of one file, as one line of JSON.
 ORACLE = r"""
-import ast, dis, io, json, symtable, sys, tokenize
+import ast, dis, io, json, re, symtable, sys, tokenize
 
 path = sys.argv[1]
 with open(path, "rb") as f:
@@ -430,6 +430,8 @@ def read_global_import_origins(name):
 
 # What an assignment gives a name whose value no name says: what a call gives, an item, one of a `for`'s.
 OTHER = "other"
+# What is no one name's and holds what others may name: a tuple, a parameter's value, what is added to a name.
+VALUE = "value"
 LITERALS = (ast.Constant, ast.JoinedStr, ast.List, ast.Tuple, ast.Set, ast.Dict, ast.ListComp, ast.SetComp, ast.DictComp,
             ast.GeneratorExp, ast.Lambda, getattr(ast, "TemplateStr", ast.JoinedStr))
 
@@ -442,6 +444,8 @@ def given(value):
         return given(value.value)
     if loaded_name(value):
         return [value]
+    if isinstance(value, ast.Tuple) and value.elts:
+        return [VALUE]
     return [] if isinstance(value, LITERALS) else [OTHER]
 
 
@@ -484,6 +488,8 @@ def assigned_in(node, name, private, global_too=True):
                 found += [pair for target in stmt.targets for pair in assignments(target, stmt.value)]
             elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
                 found += assignments(stmt.target, stmt.value)
+            elif isinstance(stmt, ast.AugAssign) and isinstance(stmt.target, ast.Name):
+                found.append((stmt.target.id, VALUE))
             elif isinstance(stmt, (ast.For, ast.AsyncFor)):
                 found += assignments(stmt.target, None)
             elif isinstance(stmt, (ast.With, ast.AsyncWith)):
@@ -673,17 +679,23 @@ def body_shape(body):
     return None
 
 
-def effects(nodes):
-    raises = calls = False
+def effects(nodes, caught):
+    # What the statements of a handler do as they run, where `caught` is the name of the exception: whether one raises (an
+    # `assert` may), one calls, or one reads the exception. Not what a function or a lambda defined there does when it runs.
+    raises = calls = uses = False
     stack = list(nodes)
     while stack:
         node = stack.pop()
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+        if isinstance(node, ast.Lambda):
             continue
-        raises = raises or isinstance(node, ast.Raise)
-        calls = calls or isinstance(node, ast.Call)
+        calls = calls or isinstance(node, ast.Call) or bool(getattr(node, "decorator_list", []))
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            stack.extend([*node.decorator_list, *node.args.defaults, *filter(None, node.args.kw_defaults)])
+            continue
+        raises = raises or isinstance(node, (ast.Raise, ast.Assert))
+        uses = uses or isinstance(node, ast.Name) and node.id == caught and isinstance(node.ctx, ast.Load)
         stack.extend(ast.iter_child_nodes(node))
-    return raises, calls
+    return {"raises": raises, "calls": calls, "uses": uses}
 
 
 def item_of(expr, of):
@@ -803,16 +815,20 @@ class Facts:
             return
         for target in targets:
             for name in bound_names(target):
+                made_by = stmt.value.func if isinstance(stmt.value, ast.Call) and dotted_parts(stmt.value.func) and target is targets[0] and len(targets) == 1 and target is name else None
                 field = bool(self.classes) and not self.classes[-1][1].lookup(self.mangled(name.id)).is_declared_global()
                 self.variables.append({
                     "line": name.lineno, "col": name.col_offset, "name": name.id,
                     "qualname": f"{self.classes[-1][0]}.{name.id}" if field else name.id,
                     "annotation": annotation, "has_value": value, "in_class": field,
+                    "class": self.classes[-1][2] if field else None, "made_by": decorator_name(made_by) if made_by else None,
+                    # Whether its scope annotates it is the symbol table's own answer.
+                    "annotated": (self.classes[-1][1].lookup(self.mangled(name.id)) if field else TOP.lookup(name.id)).is_annotated(),
+                    "first": (self.classes[-1][2] if field else None, name.id) not in {(each["class"], each["name"]) for each in self.variables}
                 })
 
     def handlers_of(self, stmt):
         for handler in stmt.handlers:
-            raises, calls = effects(handler.body)
             self.handlers.append({
                 "line": handler.lineno, "col": handler.col_offset,
                 "type": segment(handler.type) if handler.type is not None else None,
@@ -820,7 +836,7 @@ class Facts:
                 "catches": [] if handler.type is None else [
                     decorator_name(t) if dotted_parts(t) else None for t in (handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type])
                 ],
-                "body": body_shape(handler.body), "raises": raises, "calls": calls,
+                "body": body_shape(handler.body), "within": self.qualnames[-1][0] if self.qualnames else None, **effects(handler.body, handler.name),
             })
 
     def stmt(self, stmt):
@@ -942,7 +958,11 @@ class Facts:
                 origin, aliases = fallen, fallen_aliases
         out["imports"] = aliases
         values = [value for scope in (binder, fallback) if scope is not None for value in self.assigned(parts[0], scope)]
-        out["aliases"], out["opaque"] = [value for value in values if value is not OTHER], OTHER in values
+        # A parameter's value is whatever a caller gives.
+        parameter = any(symbol is not None and symbol.is_parameter() for scope in (binder, fallback) if scope is not None
+                        for symbol in [lookup(scope[0], self.mangled(parts[0]))])
+        out["aliases"], out["opaque"] = [value for value in values if isinstance(value, ast.AST)], OTHER in values
+        out["value"] = parameter or OTHER in values or VALUE in values
         if origin[0] == "import":
             out["bound"], out["qualified"] = "import", ".".join([origin[1]] + parts[1:])
         elif origin[0] == "unbound":
@@ -1116,12 +1136,14 @@ class Facts:
             text = f"{keyword.arg}={value}" if keyword.arg is not None else f"**{value}"
             items.append(((keyword.lineno, keyword.col_offset), text))
         items.sort(key=lambda item: item[0])
+        at = len(self.defs)
         self.defs.append({
             "line": stmt.lineno, "name": stmt.name, "qualname": self.qualname(stmt),
             "in_class": IN_CLASS[(stmt.name, stmt.lineno)], "decorators": [segment(d) for d in stmt.decorator_list],
             "decorator_names": [decorator_name(d) for d in stmt.decorator_list],
             "first_line": stmt.decorator_list[0].lineno if stmt.decorator_list else stmt.lineno,
             "type_params": type_params(getattr(stmt, "type_params", [])), "kind": "class", "bases": [text for _, text in items],
+            "base_names": [decorator_name(base) if dotted_parts(base) else None for base in stmt.bases],
         })
         for decorator in stmt.decorator_list:
             self.node(decorator)
@@ -1134,7 +1156,7 @@ class Facts:
         for keyword in stmt.keywords:
             self.node(keyword)
         self.scope.append(stmt.name)
-        self.classes.append((self.qualname(stmt), CLASS_TABLES[(stmt.name, stmt.lineno)]))
+        self.classes.append((self.qualname(stmt), CLASS_TABLES[(stmt.name, stmt.lineno)], at))
         self.kinds.append("class")
         self.private.append(stmt.name)
         self.qualnames.append((self.qualname(stmt), "class"))
@@ -1218,12 +1240,17 @@ facts.body(tree.body)
 facts.calls.sort(key=lambda call: (call["line"], call["col"]))
 facts.references.sort(key=lambda reference: (reference["line"], reference["col"]))
 facts.handlers.sort(key=lambda handler: (handler["line"], handler["col"]))
+# The comments of other type checkers, which CPython knows nothing of, in any part of a comment; and a `type: ignore` that
+# does not begin it, which pyright reads. `ignore` ends where CPython ends it.
+OTHERS = re.compile(r"#[ \t]*(?:(?:pyright|ty|pyrefly):[ \t]*ignore(?![A-Za-z0-9]|[^\x00-\x7f])|mypy:[ \t]*ignore-errors)|#.*#[ \t]*type:[ \t]*ignore(?![A-Za-z0-9]|[^\x00-\x7f])")
 comments = []
 # `newline=""` keeps a lone carriage return a line end, as CPython's tokenizer reads the file.
 for token in tokenize.generate_tokens(io.StringIO(source, newline="").readline):
     if token.type != tokenize.COMMENT:
         continue
     if TYPE_IGNORES is not None and token.start[0] in TYPE_IGNORES and token.start[0] not in UNKNOWN_TYPE_COMMENTS:
+        kind = "type_ignore"
+    elif OTHERS.search(token.string):
         kind = "type_ignore"
     elif "eess-exclude" in token.string:
         kind = "eess_exclude"
@@ -1236,7 +1263,7 @@ for fact in facts.calls + facts.references:
     fact["imports"] = sorted(facts.alias_index[id(alias)] for alias in fact["imports"])
     # Left out where there is none, as eess-py-native writes them.
     fact["aliases"] = sorted({PLACES[value.lineno, value.col_offset] for value in fact.get("aliases", [])})
-    for field in ("aliases", "opaque"):
+    for field in ("aliases", "opaque", "value"):
         if not fact.get(field):
             fact.pop(field, None)
 # The module's own names that an assignment gives another's value: what is bound at its top, or under `global`.
@@ -1245,7 +1272,10 @@ names = {name for name, _ in ASSIGNED[id(tree)][0]} | {name for scope in scope_b
                                                         if isinstance(stmt, ast.Global) for name in stmt.names}
 MODULE_ALIASES = [{"name": name, "reference": at} for name in sorted(names)
                   for at in sorted({PLACES[value.lineno, value.col_offset] for value in
-                                    assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global) if value is not OTHER})]
+                                    assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global) if isinstance(value, ast.AST)})]
+# And those that one gives a value no one name says.
+VALUES = sorted(name for name in names if {OTHER, VALUE} & {value for value in assigned_in(tree, name, None) + assigned_elsewhere(tree, name, ast.Global)
+                                                          if isinstance(value, str)})
 IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for name in (each["asname"] or (each["name"] or each["module"].partition(".")[0])
                                                                                       for each in facts.imports) if name != "*"}
                    for at in {facts.alias_index[id(alias)] for _, alias in import_origins(tree.body, name, None, global_too=True) + global_import_origins(name)}),
@@ -1254,7 +1284,7 @@ answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,
     "references": facts.references, "handlers": facts.handlers, "all": facts.all,
-    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "scopes": SCOPES,
+    "lazy_modules": facts.lazy_modules, "aliases": MODULE_ALIASES, "imported": IMPORTED, "values": VALUES, "scopes": SCOPES,
     "comments": comments,
 }
 if REMOVED:

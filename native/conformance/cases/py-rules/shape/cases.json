@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "dd4de5c1585e9c13fe56e28a18e4df3eb12d1e9f9ef43c40ca9e9e753d17ca22",
+  "rules.json": "66fb80d11c990a638eec6bae921f38c809f4e8bde990941683f814fcd42adcd8",
   "fixture": "d4a8a5d3e7d8fb837e60b8b6c2119e40bc93164a6b58bc030bc147a8b456a96b"
  },
  "rules": [
@@ -26,7 +26,6 @@
   "declared non-empty and empty",
   "a project with no Python",
   "the caller's ignore",
-  "a subject not judged yet",
   "a condition not judged yet",
   "declared non-empty and not empty",
   "a filter after should, then that",
@@ -1318,11 +1317,8 @@
       }
      ]
     },
-    "a subject not judged yet": {
-     "notJudged": "comments()"
-    },
     "a condition not judged yet": {
-     "notJudged": "haveTypeHints()"
+     "notJudged": "satisfy()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -3115,11 +3111,8 @@
       }
      ]
     },
-    "a subject not judged yet": {
-     "notJudged": "comments()"
-    },
     "a condition not judged yet": {
-     "notJudged": "haveTypeHints()"
+     "notJudged": "satisfy()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -4922,11 +4915,8 @@
       }
      ]
     },
-    "a subject not judged yet": {
-     "notJudged": "comments()"
-    },
     "a condition not judged yet": {
-     "notJudged": "haveTypeHints()"
+     "notJudged": "satisfy()"
     },
     "declared non-empty and not empty": {
      "examined": 3,
@@ -6737,11 +6727,8 @@
       }
      ]
     },
-    "a subject not judged yet": {
-     "notJudged": "comments()"
-    },
     "a condition not judged yet": {
-     "notJudged": "haveTypeHints()"
+     "notJudged": "satisfy()"
     },
     "declared non-empty and not empty": {
      "examined": 3,

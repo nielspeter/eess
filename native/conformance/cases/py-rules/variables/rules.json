@@ -1,0 +1,949 @@
+{
+ "rules": [
+  {
+   "name": "the fields of classes",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/fields.py"
+      ]
+     },
+     {
+      "name": "areClassFields",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each name once; a loop's, a file's and a walrus's are none, nor a method's, an attribute or a dunder",
+    "because": [
+     {
+      "file": "runs/app/fields.py",
+      "line": 10,
+      "says": [
+       "`Settings.debug`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 11,
+      "says": [
+       "`Settings.model_config`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 16,
+      "says": [
+       "`Settings._private`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 17,
+      "says": [
+       "`Settings.__mangled`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 20,
+      "says": [
+       "`Settings.Meta.ordering`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 33,
+      "says": [
+       "`Point.forgotten`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 43,
+      "says": [
+       "`Loops.last`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 45,
+      "says": [
+       "`Loops.line`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 57,
+      "says": [
+       "`make.<locals>.Inside.bare`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the public fields of settings",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/fields.py"
+      ]
+     },
+     {
+      "name": "areClassFields",
+      "args": []
+     },
+     {
+      "name": "arePublic",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     },
+     {
+      "name": "rule",
+      "args": [
+       {
+        "id": "settings/typed",
+        "because": "the settings are read by their hints"
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what starts with an underscore is left out, and what a function holds",
+    "because": [
+     {
+      "file": "runs/app/fields.py",
+      "line": 10,
+      "says": [
+       "`Settings.debug`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 11,
+      "says": [
+       "`Settings.model_config`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 20,
+      "says": [
+       "`Settings.Meta.ordering`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 33,
+      "says": [
+       "`Point.forgotten`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 43,
+      "says": [
+       "`Loops.last`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 45,
+      "says": [
+       "`Loops.line`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "fields, Any refused",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/fields.py"
+      ]
+     },
+     {
+      "name": "areClassFields",
+      "args": []
+     },
+     {
+      "name": "arePublic",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "refuseAny": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an annotation that is Any, or a text of it, is none",
+    "because": [
+     {
+      "file": "runs/app/fields.py",
+      "line": 10,
+      "says": [
+       "`Settings.debug`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 11,
+      "says": [
+       "`Settings.model_config`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 20,
+      "says": [
+       "`Settings.Meta.ordering`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 33,
+      "says": [
+       "`Point.forgotten`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 43,
+      "says": [
+       "`Loops.last`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 45,
+      "says": [
+       "`Loops.line`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 14,
+      "says": [
+       "`Settings.whatever`",
+       "has only `Any`"
+      ]
+     },
+     {
+      "file": "runs/app/fields.py",
+      "line": 15,
+      "says": [
+       "`Settings.quoted`",
+       "has only `Any`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the members of enumerations",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/{enums,kinds}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "no member is asked for one: type checkers refuse it; a class that is none, and one that holds one, are asked",
+    "because": [
+     {
+      "file": "runs/app/enums.py",
+      "line": 57,
+      "says": [
+       "`Holder.field`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/enums.py",
+      "line": 50,
+      "says": [
+       "`NoEnumeration.ONE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/kinds.py",
+      "line": 21,
+      "says": [
+       "`Renamed`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "the variables of a module",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/module.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a type that a call declares is asked for none, nor a dunder or `_`; one annotated anywhere in its scope is hinted; each other name once",
+    "because": [
+     {
+      "file": "runs/app/module.py",
+      "line": 22,
+      "says": [
+       "`bare`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 27,
+      "says": [
+       "`first`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 27,
+      "says": [
+       "`second`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 28,
+      "says": [
+       "`one`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 28,
+      "says": [
+       "`two`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 29,
+      "says": [
+       "`inside`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 30,
+      "says": [
+       "`parted`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 31,
+      "says": [
+       "`Json`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 32,
+      "says": [
+       "`made`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 35,
+      "says": [
+       "`branch`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 39,
+      "says": [
+       "`within`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 40,
+      "says": [
+       "`counted`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 55,
+      "says": [
+       "`taken`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "no hints at all",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/module.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notHaveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each annotation, where it is",
+    "because": [
+     {
+      "file": "runs/app/module.py",
+      "line": 21,
+      "says": [
+       "`typed`",
+       "has a type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 23,
+      "says": [
+       "`declared`",
+       "has a type hint"
+      ]
+     },
+     {
+      "file": "runs/app/module.py",
+      "line": 26,
+      "says": [
+       "`later`",
+       "has a type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "names that may be another's",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "compat.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "either name is an enumeration's; what another package defines, or nothing holds, is not read, and its members are asked",
+    "because": [
+     {
+      "file": "open/compat.py",
+      "line": 33,
+      "says": [
+       "`Number.ONE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/compat.py",
+      "line": 37,
+      "says": [
+       "`Choice.ONE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/compat.py",
+      "line": 41,
+      "says": [
+       "`Unknown.ONE`",
+       "has no type hint"
+      ]
+     },
+     {
+      "file": "open/compat.py",
+      "line": 45,
+      "says": [
+       "`Round.ONE`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an option of functions",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreStarArgs": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ]
+  },
+  {
+   "name": "another option of functions",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreInitReturn": true
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ]
+  },
+  {
+   "name": "an option of functions, not given",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/kinds.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": [
+       {
+        "ignoreStarArgs": false,
+        "refuseAny": false
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ]
+  },
+  {
+   "name": "the variables selected",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/fields.py"
+      ]
+     }
+    ]
+   },
+   "select": true,
+   "roots": [
+    "runs"
+   ]
+  }
+ ],
+ "hinted": {
+  "root": "runs",
+  "modules": [
+   "app.kinds",
+   "app.fields",
+   "app.enums",
+   "app.module"
+  ]
+ }
+}
