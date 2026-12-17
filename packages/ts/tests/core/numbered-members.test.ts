@@ -145,7 +145,8 @@ function viewsOfAFile(): { comment: Set<string>; project: Set<string> } {
   const project = new Set<string>()
   const answers = source.indexOf('class ProjectView {')
   const body = source.slice(answers, source.indexOf('\n}\n', answers))
-  for (const m of body.matchAll(/^ {4}readonly (\w+): \(/gm)) if (m[1] !== undefined) project.add(m[1])
+  for (const m of body.matchAll(/^ {4}readonly (\w+): \(/gm))
+    if (m[1] !== undefined) project.add(m[1])
   return { comment, project }
 }
 

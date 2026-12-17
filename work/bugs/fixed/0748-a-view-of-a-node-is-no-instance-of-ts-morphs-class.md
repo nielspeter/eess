@@ -94,13 +94,14 @@ over both rule files) was a rule refused: each process held one copy. It takes a
       wrong (the spike).
 - [x] What is refused stays refused: 47,529 members of 296 kinds read alike before and after, and
       `packages/ts/tests/core/view-members.test.ts` holds that no method of a view is ts-morph's.
-- [x] What 1.0.3's right rules call: each exported function of 79 libraries, and Node's own, over a node, a type and a
+- [x] What a right rule may call: each exported function of 79 libraries, and Node's own, over a node, a type and a
       comment range, 384,867 calls that were not refused before. With one ts-morph loaded none is refused now, but for
       those es-toolkit makes after its own `deepFreeze()` froze the view.
 - [x] Each branch broken once and its test seen red: 34 rows. Four were green first: one is pinned, three were branches
       nothing needed, and are deleted.
 - [x] Time, alternating, seven runs, the median: eleven members of each of 214,087 nodes 851 ms before and 846 ms after;
-      making their views 82 ms and 66 ms, as a kind's views now share one guard; `check:arch` whole, 1,895 ms and 1,886 ms.
+      making their views 82 ms and 66 ms, as a kind's views now share one guard; `check:arch` whole, eleven
+      runs over one tree, 2,374 ms and 2,400 ms (fastest 2,277 and 2,289).
 - [x] No ts-morph is loaded where it was not: `packages/ts/tests/cli/ts-morph-unloaded.test.ts`, and a rule that asks for a
       class with none loaded leaves none.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.

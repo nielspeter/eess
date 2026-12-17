@@ -38,7 +38,7 @@ export const memberNamed = (name: string, is: MemberIs): string =>
 export const CLASS_ASKED = 'the class (`instanceof`, `constructor`)'
 
 /** The class `name` of the ts-morph the rule holds one of; `undefined` where none is loaded. */
-export function classHeld(name: string, refuse: Refuse): object | undefined {
+function classHeld(name: string, refuse: Refuse): object | undefined {
   const { seen, unseen } = classesLoaded()
   const [only, another] = seen
   if (another !== undefined || unseen.length > 0) {
@@ -71,7 +71,7 @@ function own(target: object, key: PropertyKey, receiver: unknown): unknown {
 }
 
 /** What a guard is told of the objects it stands before. */
-export interface Guarded<T extends object> {
+interface Guarded<T extends object> {
   /** The name of their class in ts-morph. */
   readonly className: string
   /** What ts-morph's object has by a name. */
