@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "cfca2a2f0e260da82c78c90e1774966e4a22c014ab621afb9b20bb79b767a43a",
-  "fixture": "0e367d34f2dd89da1d5add363fffe98dd087b865cd48845d70cc1e0e833202f9"
+  "rules.json": "5399919c04f51ae75bbe61979d332038e64f7bc2810241f401043f1b650c9813",
+  "fixture": "b58f41cf090fd06205ad7cb67b0a6d51a6aaf61c40f53c2ca5bd8e6fc2fe88a7"
  },
  "rules": [
   "every way to catch broadly, each silent",
@@ -19,6 +19,7 @@
   "what a name holds that is not read",
   "tuples that have a name",
   "a name of one of several values",
+  "a name that may be broad, beside one that is",
   "a name of one of several, one of them narrow",
   "what a list holds, by a star",
   "what a class, an object or a list of theirs holds, taken apart",
@@ -1283,6 +1284,27 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that may be broad, beside one that is": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'mixed.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/mixed.py",
+       "element": "mixed",
+       "line": 10,
+       "message": "`except (Held, Exception)` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
       }
      ],
      "red": true,
@@ -4043,6 +4065,27 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that may be broad, beside one that is": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'mixed.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/mixed.py",
+       "element": "mixed",
+       "line": 10,
+       "message": "`except (Held, Exception)` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
       }
      ],
      "red": true,
@@ -6813,6 +6856,27 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that may be broad, beside one that is": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'mixed.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/mixed.py",
+       "element": "mixed",
+       "line": 10,
+       "message": "`except (Held, Exception)` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
       }
      ],
      "red": true,
@@ -9591,6 +9655,27 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that may be broad, beside one that is": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "exceptHandlers that reside in 'mixed.py' and catch broadly should not be silent",
+       "ruleId": null,
+       "file": "open/mixed.py",
+       "element": "mixed",
+       "line": 10,
+       "message": "`except (Held, Exception)` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "because": null,
+       "docs": null,
+       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
       }
      ],
      "red": true,

@@ -787,6 +787,75 @@
    }
   },
   {
+   "name": "a name that may be broad, beside one that is",
+   "plan": {
+    "chain": [
+     {
+      "name": "exceptHandlers",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "mixed.py"
+      ]
+     },
+     {
+      "name": "catchBroadly",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notBeSilent",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "whichever `Held` is, `Exception` is named",
+    "because": [
+     {
+      "file": "open/mixed.py",
+      "line": 10,
+      "says": [
+       "`except (Held, Exception)` is silent",
+       "it raises nothing, calls nothing"
+      ]
+     }
+    ]
+   },
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   }
+  },
+  {
    "name": "a name of one of several, one of them narrow",
    "plan": {
     "chain": [
