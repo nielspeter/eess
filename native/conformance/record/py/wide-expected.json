@@ -1,6 +1,6 @@
 {
  "3.12": {
-  "facts": 1509238,
+  "facts": 1509235,
   "files": 10405,
   "kinds": {
    "CPython refuses, eess-py reads": 295,
@@ -14,7 +14,7 @@
   }
  },
  "3.15": {
-  "facts": 1514709,
+  "facts": 1514706,
   "files": 10405,
   "kinds": {
    "CPython refuses, eess-py reads": 209,
@@ -605,7 +605,7 @@
     },
     "no silent broad handler": {
      "causes": 3,
-     "examined": 7,
+     "examined": 8,
      "findings": 1
     },
     "no silent handler": {
@@ -990,7 +990,7 @@
     },
     "no silent broad handler": {
      "causes": 3,
-     "examined": 7,
+     "examined": 8,
      "findings": 1
     },
     "no silent handler": {

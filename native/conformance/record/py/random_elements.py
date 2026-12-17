@@ -69,7 +69,8 @@ class Module:
         held, near = self.others[other], other.startswith("pack.") and self.name.startswith("pack.")
         written = f".{other.rpartition('.')[2]}" if near and self.rnd.random() < 0.6 else other
         if self.rnd.random() < 0.3:
-            self.held |= held
+            # One that two `*` imports give, the one by way of the other perhaps, may be said not to be known.
+            self.held |= {name: "either" if kind == "broad" and name in self.held else kind for name, kind in held.items()}
             over = sorted(name for name, kind in held.items() if kind in ("broad", "narrow", "broads", "narrows"))
             if over and self.rnd.random() < 0.5:
                 # A name of its own that the star takes over, or that takes the star's over.
