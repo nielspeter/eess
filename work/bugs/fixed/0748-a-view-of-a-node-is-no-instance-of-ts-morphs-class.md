@@ -94,6 +94,9 @@ over both rule files) was a rule refused: each process held one copy. It takes a
       wrong (the spike).
 - [x] What is refused stays refused: 47,529 members of 296 kinds read alike before and after, and
       `packages/ts/tests/core/view-members.test.ts` holds that no method of a view is ts-morph's.
+- [x] What 1.0.3's right rules call: each exported function of 79 libraries, and Node's own, over a node, a type and a
+      comment range, 384,867 calls that were not refused before. With one ts-morph loaded none is refused now, but for
+      those es-toolkit makes after its own `deepFreeze()` froze the view.
 - [x] Each branch broken once and its test seen red: 34 rows. Four were green first: one is pinned, three were branches
       nothing needed, and are deleted.
 - [x] Time, alternating, seven runs, the median: eleven members of each of 214,087 nodes 851 ms before and 846 ms after;
