@@ -3324,6 +3324,73 @@
    }
   },
   {
+   "name": "a name that is open for two reasons",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "picked.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "of two reasons, the first by its words, whichever is met first (bug 0761)",
+    "because": [
+     {
+      "file": "open/picked.py",
+      "line": 14,
+      "says": [
+       "what `two()` calls is not known",
+       "`pick.environ` is imported as"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that is one for certain, and may be the same",
    "plan": {
     "chain": [

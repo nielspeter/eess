@@ -616,6 +616,7 @@ ROWS = [
     ('aliases: an annotated assignment gives nothing', SCOPES, '                if assign.value.is_some() {\n', '                if false {\n'),
     ('aliases: a bare annotation gives what no name says', SCOPES, '                if assign.value.is_some() {\n', '                if true {\n'),
     ("aliases: what functions give the module's name not read by it", NAMES, 'let by_functions = (index == 0)', 'let by_functions = (index == usize::MAX)'),
+    ('names: of two reasons, the one met first', NAMED, 'one.into_iter().chain(other).min()', 'one.into_iter().chain(other).next()'),
     ('names: an assignment followed no further', NAMED, '        if taken > TAKEN {', '        if !self.way.is_empty() {'),
     ('names: a read followed once, whatever is taken of it', NAMED, '!self.met.insert((at, after.clone()))', '!self.met.insert((at, Vec::new()))'),
     ('names: what is taken of an assigned name dropped', NAMED, '        (self.after, self.taken) = before;\n        held.of(rest)', '        (self.after, self.taken) = before;\n        held'),

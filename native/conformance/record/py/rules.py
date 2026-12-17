@@ -1979,7 +1979,7 @@ class Project:
                         held["cut"] = held["cut"] or ("it may be more names than are followed" if over == len(parts) - 1 else None)
                         held["spread"] = held["spread"] | set(parts[over or 0:])
                     break
-                held["gone"], held["unnamed"], held["open"] = held["gone"] + given["gone"], held["unnamed"] + given["unnamed"], held["open"] or given["open"]
+                held["gone"], held["unnamed"], held["open"] = held["gone"] + given["gone"], held["unnamed"] + given["unnamed"], first_said(held["open"], given["open"])
                 held["long"], held["spread"], held["cut"] = held["long"] | given["long"], held["spread"] | given["spread"], held["cut"] or given["cut"]
                 for each in given["names"]:
                     if doubted is None:
@@ -1995,7 +1995,7 @@ class Project:
             for name, reason in held["perhaps"].items():
                 may_be(perhaps, {each: reason for each in self.spelled(name, reading)})
             long, spread, cut = long | held["long"], spread | held["spread"], cut or held["cut"]
-            why, unnamed, gone = why or held["open"], unnamed + held["unnamed"], gone + [each for each in held["gone"] if each not in gone]
+            why, unnamed, gone = first_said(why, held["open"]), unnamed + held["unnamed"], gone + [each for each in held["gone"] if each not in gone]
         return Names(options, why, perhaps, unnamed, gone, cut, long, spread)
 
     def taken_in_the_project(self, name: str, reading: Reading) -> tuple:
@@ -2591,12 +2591,17 @@ def longer(held: dict, rest: list) -> dict:
             "unnamed": [[*parts, *rest] for parts in held["unnamed"]], "gone": [(module, missing, why, [*parts, *rest]) for module, missing, why, parts in held["gone"]]}
 
 
+def first_said(one, other):
+    """Of two reasons why a name is not known, the first by its words, whichever is met first."""
+    return min(filter(None, (one, other)), default=None)
+
+
 def join(held: dict, other: dict) -> None:
     held["names"] |= other["names"]
     may_be(held["perhaps"], other["perhaps"])
     held["unnamed"] += other["unnamed"]
     held["gone"] += other["gone"]
-    held["open"] = held["open"] or other["open"]
+    held["open"] = first_said(held["open"], other["open"])
     held["long"], held["spread"], held["cut"] = held["long"] | other["long"], held["spread"] | other["spread"], held["cut"] or other["cut"]
 
 
