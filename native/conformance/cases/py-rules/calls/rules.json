@@ -3391,6 +3391,73 @@
    }
   },
   {
+   "name": "a name that is open for two reasons, the other way round",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "picked_other.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the same, the reasons met the other way round",
+    "because": [
+     {
+      "file": "open/picked_other.py",
+      "line": 14,
+      "says": [
+       "what `two()` calls is not known",
+       "`pick.environ` is imported as"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that is one for certain, and may be the same",
    "plan": {
     "chain": [
