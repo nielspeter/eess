@@ -2006,6 +2006,94 @@
    }
   },
   {
+   "name": "a module of a conda environment in the project, on the interpreter's path",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_conda.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "tree/conda/lib",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "it is found there, and is installed, so it imports nothing of the project's",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".pixi",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "conda",
+      "files": 1
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     }
+    ]
+   }
+  },
+  {
    "name": "a name nothing imports on a cycle, in_hidden",
    "plan": {
     "chain": [

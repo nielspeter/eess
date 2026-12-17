@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "5b208db5c3611e85b4df84842673de72504de9ce80917a88281bb250fc676350",
-  "fixture": "bdfaa6eecc2c5ba42b16bbffc4629424c61bc4ca2de1d73e17475e741e4d0d19"
+  "rules.json": "27e54299c7266760bbe4097cc4949e42d5df32db327826aa4b37796846611591",
+  "fixture": "b39d34a5cf6c0c7f98f73e207a3ca95b134d1e1fa9a5a837344988259d258482"
  },
  "rules": [
   "a name nothing imports, in_conda",
@@ -35,6 +35,7 @@
   "a name nothing imports on a cycle, in_venv",
   "a name nothing imports on a cycle, in_nested_venv",
   "a name nothing imports on a cycle, in_docs",
+  "a module of a conda environment in the project, on the interpreter's path",
   "a name nothing imports on a cycle, in_hidden",
   "a conftest of another package lacks the name",
   "a conftest of another package lacks the name, the roots the other way",
@@ -2347,6 +2348,54 @@
      ]
     },
     "a name nothing imports on a cycle, in_docs": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".cache",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".pixi",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".venv",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      },
+      {
+       "path": "conda",
+       "reason": "a conda environment: it holds conda-meta",
+       "files": 1
+      },
+      {
+       "path": "third/in_broken_link",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "third/in_link",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
+    },
+    "a module of a conda environment in the project, on the interpreter's path": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -6348,6 +6397,54 @@
      ]
     },
     "a name nothing imports on a cycle, in_docs": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".cache",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".pixi",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".venv",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      },
+      {
+       "path": "conda",
+       "reason": "a conda environment: it holds conda-meta",
+       "files": 1
+      },
+      {
+       "path": "third/in_broken_link",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "third/in_link",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
+    },
+    "a module of a conda environment in the project, on the interpreter's path": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
@@ -10413,6 +10510,54 @@
       }
      ]
     },
+    "a module of a conda environment in the project, on the interpreter's path": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".cache",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".pixi",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".venv",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      },
+      {
+       "path": "conda",
+       "reason": "a conda environment: it holds conda-meta",
+       "files": 1
+      },
+      {
+       "path": "third/in_broken_link",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "third/in_link",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
+    },
     "a name nothing imports on a cycle, in_hidden": {
      "examined": 1,
      "sourceEmpty": false,
@@ -14395,6 +14540,54 @@
      ]
     },
     "a name nothing imports on a cycle, in_docs": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".cache",
+       "reason": "a hidden folder",
+       "files": 0
+      },
+      {
+       "path": ".gen",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".pixi",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".tox",
+       "reason": "a hidden folder",
+       "files": 1
+      },
+      {
+       "path": ".venv",
+       "reason": "a venv: it holds pyvenv.cfg",
+       "files": 3
+      },
+      {
+       "path": "conda",
+       "reason": "a conda environment: it holds conda-meta",
+       "files": 1
+      },
+      {
+       "path": "third/in_broken_link",
+       "reason": "a symbolic link to nothing"
+      },
+      {
+       "path": "third/in_link",
+       "reason": "a symbolic link to a package outside the project, not followed"
+      }
+     ]
+    },
+    "a module of a conda environment in the project, on the interpreter's path": {
      "examined": 1,
      "sourceEmpty": false,
      "undecided": 0,
