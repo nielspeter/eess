@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "5fb11841ded80163a2117178e8773b1106bcc70cbdfd8e0e6c32c8377c0cfb51",
+  "rules.json": "4beca5fe0e260ebaf95ab5ed09e9795467ac309a45567e2765c4c769a06b964f",
   "fixture": "0c7f27cb423c5c76eb8682824adc4bd017726c4da5542dddebeff0a324e76f67"
  },
  "rules": [
@@ -17,6 +17,7 @@
   "every comment that eess-py reads",
   "type ignores where there is none",
   "type ignores where there is none, declared",
+  "a waiver is no type ignore",
   "the comments selected",
   "a reason asked of what is no comment"
  ],
@@ -832,6 +833,15 @@
      "leftOut": []
     },
     "type ignores where there is none, declared": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a waiver is no type ignore": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -1773,6 +1783,15 @@
      "leftOut": []
     },
     "type ignores where there is none, declared": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a waiver is no type ignore": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,
@@ -2732,6 +2751,15 @@
      "red": false,
      "leftOut": []
     },
+    "a waiver is no type ignore": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
     "the comments selected": {
      "selected": [
       {
@@ -3683,6 +3711,15 @@
      "leftOut": []
     },
     "type ignores where there is none, declared": {
+     "examined": 0,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": []
+    },
+    "a waiver is no type ignore": {
      "examined": 0,
      "sourceEmpty": false,
      "undecided": 0,

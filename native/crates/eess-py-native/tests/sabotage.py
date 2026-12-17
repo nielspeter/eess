@@ -293,7 +293,7 @@ ROWS = [
     ('`builtins.__import__` not a dynamic import', RESOLVE, '                        | "builtins.__import__"\n', ''),
     ('a relative import resolved in the order the roots are given in', RESOLVE, 'orders.first().copied().unwrap_or_default()', 'drop(orders);\n                Order::default()'),
     # Filters that ask by name.
-    ('hints: a finding on the `def`, not the first decorator', JUDGE, 'self.found(&def.qualname, element.file, def.first_line, message, fix)', 'self.found(&def.qualname, element.file, def.line, message, fix)'),
+    ('hints: a finding on the `def`, not the first decorator', JUDGE, 'What::Function(def, _) => (def.qualname.clone(), def.first_line),', 'What::Function(def, _) => (def.qualname.clone(), def.line),'),
     ('filters: only the first name asked for', NAMED, 'for (at, name) in names.iter().enumerate() {\n            for order', 'for (at, name) in names.iter().enumerate().take(1) {\n            for order'),
     ('filters: a decorator the module defines only as written', NAMED, 'held.names.extend(own);', ''),
     ("filters: a `*` import's names taken as certain", NAMED, '                Binds::Unknown => {\n                    open = true;\n                    may_be(&mut held.perhaps, [(name, why.clone())]);\n                }\n', ''),

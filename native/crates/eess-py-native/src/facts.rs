@@ -441,16 +441,8 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
         .collect();
     aliases.sort_by(|a, b| (&a.name, a.reference).cmp(&(&b.name, b.reference)));
     collector.facts.aliases = aliases;
+    collector.facts.imported = collector.imported_names();
     let index = &collector.import_index;
-    let imported = collector.bindings.module_imports.iter();
-    let mut imported: Vec<ImportedName> = imported
-        .filter_map(|(name, at)| {
-            let (name, import) = (name.clone(), *index.get(at)?);
-            Some(ImportedName { name, import })
-        })
-        .collect();
-    imported.sort();
-    collector.facts.imported = imported;
     let values = collector.bindings.module_values().into_iter();
     collector.facts.values = values.map(str::to_owned).collect();
     annotated_in_its_scope(&mut collector.facts.variables);
@@ -534,6 +526,19 @@ struct Scope {
 }
 
 impl Collector<'_> {
+    /// The module's own names that an import gives it, in order.
+    fn imported_names(&self) -> Vec<ImportedName> {
+        let imported = self.bindings.module_imports.iter();
+        let mut imported: Vec<ImportedName> = imported
+            .filter_map(|(name, at)| {
+                let (name, import) = (name.clone(), *self.import_index.get(at)?);
+                Some(ImportedName { name, import })
+            })
+            .collect();
+        imported.sort();
+        imported
+    }
+
     fn line(&self, offset: TextSize) -> usize {
         self.index.line_index(offset).get()
     }

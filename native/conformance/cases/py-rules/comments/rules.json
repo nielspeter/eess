@@ -331,6 +331,60 @@
    }
   },
   {
+   "name": "a waiver is no type ignore",
+   "plan": {
+    "chain": [
+     {
+      "name": "comments",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {}
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/waivers.py"
+      ]
+     },
+     {
+      "name": "areTypeIgnores",
+      "args": []
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveAReason",
+      "args": []
+     },
+     {
+      "name": "expectEmpty",
+      "args": []
+     }
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "none of the waivers is selected",
+    "leftOut": []
+   }
+  },
+  {
    "name": "the comments selected",
    "plan": {
     "chain": [
