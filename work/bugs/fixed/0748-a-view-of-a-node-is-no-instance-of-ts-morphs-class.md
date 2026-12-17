@@ -110,8 +110,8 @@ over both rule files) was a rule refused: each process held one copy. It takes a
       runs over one tree, 2,374 ms and 2,400 ms (fastest 2,277 and 2,289).
 - [x] No ts-morph is loaded where it was not: `packages/ts/tests/cli/ts-morph-unloaded.test.ts`, and a rule that asks for a
       class with none loaded leaves none.
-- [x] The two reviews' findings. With no ts-morph loaded each question looked through every loaded module: 42 to 48 µs at 775 modules,
-      469 to 578 at 3,000. The answer now stands until the next call back, 0.4 to 0.7 µs at either size, and a ts-morph a condition loads in
+- [x] The two reviews' findings. With no ts-morph loaded each question looked through every loaded module: 41 to 48 µs at 775 modules,
+      469 to 578 at 3,000. The answer now stands until the next call back, under 1 µs from 100 to 3,000 modules, and a ts-morph a condition loads in
       between is looked up by name where the project, the rule file or the working directory resolves it. The refusal says first to
       install one copy. A comment in a class expression, and the error's class with two copies, have a test.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
