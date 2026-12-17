@@ -80,6 +80,26 @@ export function monorepo(l: Layout): string {
   return dir
 }
 
+/** Another install of ts-morph `major` in `folder`: its own copy, so its classes are others. */
+export function secondInstall(major: 27 | 28, folder: string): void {
+  const modules = path.join(folder, 'node_modules')
+  // Its dependencies are linked below, from where they resolve their own.
+  const own = path.join(tsMorph(major), 'node_modules')
+  fs.cpSync(tsMorph(major), path.join(modules, 'ts-morph'), {
+    recursive: true,
+    filter: (from) => !from.startsWith(own),
+  })
+  const from = createRequire(path.join(tsMorph(major), 'package.json'))
+  for (const [name, entry] of [
+    ['@ts-morph/common', '@ts-morph/common/package.json'],
+    ['code-block-writer', 'code-block-writer'],
+  ] as const) {
+    const real = from.resolve(entry)
+    fs.mkdirSync(path.dirname(path.join(modules, name)), { recursive: true })
+    fs.symlinkSync(real.slice(0, real.lastIndexOf(name) + name.length), path.join(modules, name))
+  }
+}
+
 export interface Ran {
   readonly status: number | null
   readonly said: string

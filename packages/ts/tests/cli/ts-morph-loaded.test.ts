@@ -18,6 +18,7 @@ import {
   monorepo,
   ran,
   says,
+  secondInstall,
   tsMorph,
 } from '../support/two-ts-morphs.js'
 
@@ -122,17 +123,7 @@ new Worker(new URL('./packages/x/check.mjs', import.meta.url))
         'main.mjs': `import 'ts-morph'\nimport './packages/x/check.mjs'\n`,
       },
     })
-    const copy = path.join(dir, 'packages/x/node_modules')
-    fs.cpSync(tsMorph(27), path.join(copy, 'ts-morph'), { recursive: true })
-    const from27 = createRequire(path.join(tsMorph(27), 'package.json'))
-    for (const [name, entry] of [
-      ['@ts-morph/common', '@ts-morph/common/package.json'],
-      ['code-block-writer', 'code-block-writer'],
-    ] as const) {
-      const real = from27.resolve(entry)
-      fs.mkdirSync(path.dirname(path.join(copy, name)), { recursive: true })
-      fs.symlinkSync(real.slice(0, real.lastIndexOf(name) + name.length), path.join(copy, name))
-    }
+    secondInstall(27, path.join(dir, 'packages/x'))
     expect(called(dir, 'main.mjs').said).toContain('said true')
   })
 
