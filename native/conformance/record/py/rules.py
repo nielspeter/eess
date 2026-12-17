@@ -3316,6 +3316,9 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
     wrong = []
     for name, half, at in ast.literal_eval(out.strip().splitlines()[-1]):
         real = at and os.path.realpath(at)
+        # What is installed is on no cycle of the project's, for it imports none of it.
+        if at and project.place(at, False)["owner"] != "project":
+            continue
         # A package that adds folders to its own path may load a file of another root, by a name that a module of its own root
         # has too (bug 0746): not read.
         over = reading.find(half.rpartition(".")[0]) if "." in half else {"found": "not-found"}
