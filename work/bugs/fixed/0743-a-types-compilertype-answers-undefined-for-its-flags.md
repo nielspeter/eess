@@ -109,7 +109,7 @@ pull request, and an adopter can install it before eess-ts has a release that kn
 ### What is not refused
 
 - `node instanceof ClassDeclaration` and `node.constructor.name`, wrong in silence:
-  [bug 0748](../0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md).
+  [bug 0748](./0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md).
 - A member a ts-morph newer than the shape file adds: `undefined`, and not `in` the view.
 - ts-morph's internal fields (`_context`), which it does not declare, on a node: `undefined`.
 - Reflection (`Object.getOwnPropertyDescriptor()` of a view's prototype): the view's class, not ts-morph's.
@@ -135,6 +135,6 @@ pull request, and an adopter can install it before eess-ts has a release that kn
       symbols of 13,700 identifiers, 328 ms and 334 ms (fastest 312 ms and 297 ms). No slowdown measured.
       No ts-morph is loaded where it was not (`packages/ts/tests/cli/ts-morph-unloaded.test.ts`).
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's merging head.
-- [ ] `instanceof`: deferred→[bug 0748](../0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md).
+- [ ] `instanceof`: deferred→[bug 0748](./0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md).
 
-Deferred: [bug 0748](../0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md).
+Deferred: [bug 0748](./0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md).

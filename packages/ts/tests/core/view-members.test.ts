@@ -8,7 +8,7 @@ import ts from 'typescript'
 import * as tsMorph from 'ts-morph'
 import { Node, Project } from 'ts-morph'
 import { functions, haveNameMatching, project, type ArchFunction } from '../../src/index.js'
-import { EessViewError, NodeView, refusals } from '../../src/native-view.js'
+import { EessViewError, isNativeView, NodeView, refusals } from '../../src/native-view.js'
 import { callMethod } from '../../src/native-read.js'
 import { isNode } from '../../src/node-kinds.js'
 import { SymbolView, TypeView } from '../../src/native-checker.js'
@@ -252,6 +252,9 @@ describe.each(TS_MORPHS)('what the view answers of the members of %s (bug 0743)'
         const has = answers[label]?.(m) === true
         counted[has ? 'answered' : 'refused']++
         if (typeof f !== 'function') wrong.push(`${name}.${m} is ${typeof f}`)
+        // The view's prototype is ts-morph's class (bug 0748), whose methods answer in no view's place.
+        else if (f === Reflect.get(Object.getPrototypeOf(view), m) && label !== 'CommentRange')
+          wrong.push(`${name}.${m}() is ts-morph's own`)
         else if (!has && !refused(() => Reflect.apply(f, view, []), `${m}()`))
           wrong.push(`${name}.${m}() is not refused by name`)
       }
@@ -292,9 +295,9 @@ function methodsOf(o: object): string[] {
 }
 /** What an object the view handed out is: which of the views above, or plain data (no methods). */
 function kindOf(o: object): string {
-  if (o instanceof NodeView) return 'Node'
-  if (o instanceof TypeView) return 'Type'
-  if (o instanceof SymbolView) return 'Symbol'
+  if (isNativeView(o)) return 'Node'
+  if (o instanceof tsMorph.Type) return 'Type'
+  if (o instanceof tsMorph.Symbol) return 'Symbol'
   const methods = methodsOf(o)
   if (methods.length === 0) return 'data'
   if (methods.includes('getNode')) return 'ArchFunction'
@@ -330,7 +333,7 @@ describe('the objects the view hands out (bug 0743)', () => {
       if (kind !== 'data' && !util.types.isProxy(o)) bare.add(kind)
       const named = { Type: 'getText', Symbol: 'getName' }[kind]
       const text = named === undefined ? '' : String(callMethod(o, named))
-      const key = `${kind} ${o instanceof NodeView ? o.getKindName() : text}`
+      const key = `${kind} ${isNativeView(o) ? o.getKindName() : text}`
       if (seen.has(key)) continue
       seen.add(key)
       kinds.add(kind)
@@ -352,7 +355,7 @@ describe('the objects the view hands out (bug 0743)', () => {
     expect(own?.getText()).toBe('// a comment')
     for (const answer of ['getPos', 'getEnd', 'getWidth', 'getText', 'getKind'])
       expect([answer, callMethod(comment, answer)]).toEqual([answer, callMethod(own, answer)])
-    expect(util.inspect(comment)).toBe('CommentRangeView {}')
+    expect(util.inspect(comment)).toBe('CommentRange {}')
     expect(JSON.stringify({ comment })).toBe('{"comment":{}}')
     expect(structuredClone(comment)).toEqual({})
     expect(Object.keys({ ...comment })).toEqual([])
@@ -451,6 +454,19 @@ describe('the objects the view hands out (bug 0743)', () => {
         false,
         false,
       ])
+  })
+
+  it('a frozen view answers its members, and refuses the class it can no longer name (bug 0748)', () => {
+    // A project of its own, so no other test is handed the frozen view.
+    const tsconfig = path.join(dir, 'tsconfig.frozen.json')
+    fs.writeFileSync(tsconfig, JSON.stringify({ files: ['src/b.ts'] }))
+    const node = Object.freeze(project(tsconfig).getSourceFiles()[0]?.getClass('b'))
+    if (node === undefined) throw new Error('not read')
+    expect(node.getName()).toBe('b')
+    expect(node.constructor).toBe(tsMorph.ClassDeclaration)
+    expect(() => node instanceof tsMorph.ClassDeclaration).toThrow(
+      /^the class \(`instanceof`, `constructor`\) on a ClassDeclaration \(.*\): the view was frozen/,
+    )
   })
 
   it('printing, comparing, awaiting or serialising a view is no refusal', async () => {

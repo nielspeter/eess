@@ -65,8 +65,11 @@ refused. Ask the view itself:
 A question that reads no member is answered, not refused: `'compilerType' in type` and
 `typeof type.getConstraint === 'function'` are true, as on ts-morph's own, though the view has neither,
 and `node.compilerNode` is an object, since ts-morph's `Node.isNode()` asks for one.
-`node instanceof ClassDeclaration` and `node.constructor.name === 'ClassDeclaration'` are false for every
-node, with no error: use `Node.isClassDeclaration(node)`.
+
+`instanceof` and `constructor` answer as on ts-morph's own objects, with the classes you import from
+`ts-morph`: `node instanceof ClassDeclaration`, `type instanceof Type`, `node.constructor === ClassDeclaration`.
+`Node.isClassDeclaration(node)` asks the same without comparing a class, and works in every layout: where a
+process has loaded two ts-morphs, a question about a class [can be refused](#a-repository-with-two-ts-morph-versions).
 
 Every number the view gives you or takes from you (a node's `getKind()`, a type's or symbol's
 `getFlags()`, a compiler option) is in the numbering of the ts-morph your project installed, so
@@ -101,16 +104,45 @@ Which ts-morph a rule compares with, eess-ts knows so:
   pools do, a test file at a time, unless `isolate` is off or a setup file imports the other ts-morph.
   Its `vmThreads` and `vmForks` pools share loaded modules between the files one worker runs.
 
-What is not compared, and can still pass wrongly:
+**Classes are stricter than numbers.** Two copies of ts-morph have two `ClassDeclaration`s, also where both are
+the same version, and a node is an instance of only one of them. So where eess-ts sees two copies a rule may
+hold, by the same two rules as above, it refuses `instanceof` and `constructor` on a node, a type, a symbol, a
+comment range and a project, and names both copies. A rule file that imports no ts-morph is refused as well once two
+other rule files of the run have each loaded their own. So is one where `@ts-morph/common`, the package ts-morph is built on, is
+loaded without the ts-morph that brought it: a bundler inlined that ts-morph (Vitest's `deps.inline`), it was taken
+out of `require.cache`, or something imports `@ts-morph/common` by itself. eess-ts cannot tell these apart.
+
+Nothing tells eess-ts who asks, so a library that asks is refused too: the deep equality of Vitest, Jest and chai, and
+the message of a failed `expect(node)`, lodash's `cloneDeep()` and `isPlainObject()`, and `node instanceof Map`. These
+are not: `console.log()` of a node, a type or a symbol, `JSON.stringify()`, a `Map` or `Set` of nodes, lodash's
+`uniq()`, `groupBy()` and `isEqual()` of a node with itself.
+
+Install one copy of ts-morph for both and nothing is refused (`npm ls ts-morph` shows them). Where you cannot, ask with
+`Node.isClassDeclaration(node)` and compare what nodes say (`node.getText()`), or give each ts-morph's rules a process of their own.
+
+What is not seen, and can still pass wrongly, for a number and a class alike:
 
 - an imported condition, matcher or preset whose ts-morph another rule file of the same run, or the config file,
   also uses: it is taken to be that file's. Check the rule file that imports it in a run of its own, and
   it is refused; if the config file imports that ts-morph, take the import out of it first;
 - the nodes of `project()._project`, and of a project you built yourself (`new Project(…)`): they are
-  that ts-morph's own nodes and answer its own numbers, so compare them with its constants. A named type
+  that ts-morph's own nodes and answer its own numbers, so compare them with its constants and its classes. A named type
   check of eess-ts over such a project is read with the ts-morph that made it;
-- a constant no loaded ts-morph shows: one written as a number, or by a bundler, into your rule's file;
-- a mask such as `ObjectFlags.ObjectTypeKindMask`, which the two define over different bits.
+- the nodes of a file eess-ts's engine has no view of, a rare form of source. eess-ts hands you the project's ts-morph's own nodes
+  there. If your rule imports another copy, `instanceof` is false for them, also where both are one version;
+- a constant no loaded ts-morph shows: one written as a number, or by a bundler, into your rule's file, and so a
+  class of a ts-morph bundled into it whole;
+- a ts-morph that a condition loads itself, with `require()`, after it has read its first number or asked its first
+  `instanceof`: it is seen from the next time your function is called;
+- a ts-morph taken out of `require.cache` and then loaded again: only the new copy is seen.
+
+And for one of them only:
+
+- a mask such as `ObjectFlags.ObjectTypeKindMask`, which the two define over different bits;
+- `error instanceof InvalidOperationError`, with two copies loaded: it is false, since refusing it would fail a rule that only
+  catches the error;
+- a class, with a ts-morph newer than the newest eess-ts knows (28.0.0): if it gives a kind of node a class of its own, the view still
+  answers with the old one, until an eess-ts release knows it.
 
 ### Parameterized Predicates
 

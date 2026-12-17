@@ -156,6 +156,8 @@ export const WORKING_DIRECTORY = join(LOADED_IN, 'package.json')
  */
 export interface AdopterTsMorph {
   readonly dir: string
+  /** Its entry module, as Node names it once it is loaded. */
+  readonly entry: string
   readonly carried: string | undefined
   typescript(): LoadedTypescript
 }
@@ -169,6 +171,7 @@ export function tsMorphIn(folder: string): AdopterTsMorph {
   let loaded: LoadedTypescript | undefined
   const made: AdopterTsMorph = {
     dir: folder,
+    entry: join(folder, 'dist', 'ts-morph.js'),
     carried: carriedVersion(folder),
     typescript: () => {
       if (loaded === undefined) {
@@ -204,6 +207,12 @@ export function adopterTsMorphAt(anchor: string): AdopterTsMorph | undefined {
   }
   tsMorphByAnchor.set(at, found ?? null)
   return found
+}
+
+/** Every ts-morph resolved so far, which a project's, a rule file's and the working directory's are. */
+export function resolvedTsMorphs(): readonly AdopterTsMorph[] {
+  adopterTsMorphAt(WORKING_DIRECTORY)
+  return [...tsMorphByFolder.values()]
 }
 
 /** The anchor that resolves `m` itself. */

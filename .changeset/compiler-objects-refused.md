@@ -22,6 +22,4 @@ now refused by name (bug 0743). **A check that was green can turn red.**
   or a function is false; it was true. `node.compilerNode === node.compilerNode` is true. ts-morph's guards
   for its comment nodes (`Node.isCommentStatement()`) answer on every other node, and `haveNameMatching()` and
   its siblings answer for a symbol; both were refused.
-- **What can still pass wrongly.** `node instanceof ClassDeclaration` is false for every node, and so is
-  `node.constructor.name === 'ClassDeclaration'` (bug 0748): use `Node.isClassDeclaration(node)`. A member
-  that a ts-morph newer than 28.0.0 adds is `undefined`, not refused.
+- **What can still pass wrongly.** A member that a ts-morph newer than 28.0.0 adds is `undefined`, not refused.

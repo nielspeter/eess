@@ -7,7 +7,8 @@
   no red test.
 - **Severity:** Medium — a wrong answer with no refusal, but only for a rule that asks for
   `project()._project` (`@internal`), is over a project another ts-morph built by hand, or meets a file
-  the engine builds no view of, in a repository with two ts-morph versions.
+  the engine builds no view of, in a repository with two ts-morph versions (for a class, also with two
+  installs of one version).
 - **Origin:** self-found · [bug 0736](./fixed/0736-a-rule-file-whose-ts-morph-differs-from-its-projects-is-answered-in-the-projects-numbering.md)
 - **Reported:** 2026-12-16
 
@@ -27,6 +28,14 @@ writes no number and compares none:
 A rule that imports another ts-morph than the one that made the nodes then compares the two in silence.
 A named type check of eess-ts over such a project is right, as it is read with the ts-morph that made
 it; only the numbers the nodes themselves answer are not compared.
+
+**A class is the same question**, and there two installs of one version are enough, since each has classes of
+its own. Found by the enforcement review of
+[bug 0748](./fixed/0748-a-view-of-a-node-is-no-instance-of-ts-morphs-class.md): a rule at the root over a package that
+installs ts-morph itself, 28 beside the root's 27 or a second 27. One file of the package holds
+`function outer() { namespace N { "use strict"; y } }`, which the engine builds no view of. `c instanceof ClassDeclaration`
+is true for a class in any other file and false for one in that file, in one run, by `eess-ts check` and by `.check()`. With one ts-morph both are
+true.
 
 ## Reproduction
 
@@ -60,6 +69,7 @@ knows it, which numbers the nodes as the rule reads them but is then not the pro
 - [ ] Red test written first: the reproduction above, refused or answered right.
 - [ ] The same for a project the caller built by hand, and for an element of a file the engine builds no
       view of.
+- [ ] The same for `instanceof`, with two installs of one version.
 - [ ] `npm run validate` green.
 
 Deferred: none

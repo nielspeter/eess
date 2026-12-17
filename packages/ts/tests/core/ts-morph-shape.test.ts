@@ -3,7 +3,7 @@ import * as tsMorph from 'ts-morph'
 import * as tsMorph27 from 'ts-morph-27'
 import * as tsMorph28 from 'ts-morph-28'
 import { readFileSync } from 'node:fs'
-import { KINDS, NODE, OBJECTS, PROPERTIES, PROTOS } from '../../src/ts-morph-shape.js'
+import { CLASSES, KINDS, NODE, OBJECTS, PROPERTIES, PROTOS } from '../../src/ts-morph-shape.js'
 import { shapeOf } from '../../scripts/ts-morph-shape.mjs'
 
 /**
@@ -18,6 +18,7 @@ describe("the view's ts-morph shape is ts-morph's own (bug 0725)", () => {
     const file = {
       protos: PROTOS,
       kinds: KINDS,
+      classes: CLASSES,
       node: NODE,
       objects: OBJECTS,
       properties: PROPERTIES,

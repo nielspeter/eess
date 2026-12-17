@@ -15,9 +15,11 @@ export const PKG = path.resolve(import.meta.dirname, '../..')
 export const BIN = path.join(PKG, 'dist', 'cli', 'bin.js')
 const require = createRequire(path.join(PKG, 'package.json'))
 
-/** The folder of a real ts-morph, by its major version. */
-export const tsMorph = (major: 24 | 27 | 28): string =>
-  path.dirname(require.resolve(`ts-morph-${String(major)}/package.json`))
+/** The folder of a real ts-morph: the one pinned of a major version, or the one this package installs (in CI also the newest 28). */
+export const tsMorph = (which: 24 | 27 | 28 | 'installed'): string =>
+  path.dirname(
+    require.resolve(`ts-morph${which === 'installed' ? '' : `-${String(which)}`}/package.json`),
+  )
 
 const tmpDirs: string[] = []
 afterEach(() => {
@@ -78,6 +80,26 @@ export function monorepo(l: Layout): string {
     link(tsMorph(major), path.join(at, 'node_modules/ts-morph'))
   for (const [file, text] of Object.entries(l.files)) write(file, text)
   return dir
+}
+
+/** Another install of the ts-morph `which` in `folder`: its own copy, so its classes are others. */
+export function secondInstall(which: 27 | 28 | 'installed', folder: string): void {
+  const modules = path.join(folder, 'node_modules')
+  // Its dependencies are linked below, from where they resolve their own.
+  const own = path.join(tsMorph(which), 'node_modules')
+  fs.cpSync(tsMorph(which), path.join(modules, 'ts-morph'), {
+    recursive: true,
+    filter: (from) => !from.startsWith(own),
+  })
+  const from = createRequire(path.join(tsMorph(which), 'package.json'))
+  for (const [name, entry] of [
+    ['@ts-morph/common', '@ts-morph/common/package.json'],
+    ['code-block-writer', 'code-block-writer'],
+  ] as const) {
+    const real = from.resolve(entry)
+    fs.mkdirSync(path.dirname(path.join(modules, name)), { recursive: true })
+    fs.symlinkSync(real.slice(0, real.lastIndexOf(name) + name.length), path.join(modules, name))
+  }
 }
 
 export interface Ran {

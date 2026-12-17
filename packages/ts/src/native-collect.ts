@@ -2308,8 +2308,8 @@ function listedFile(
         if (k === 'getBaseName') return () => basename(path)
         const target = sf()
         const v: unknown = Reflect.get(target, k, target)
-        // `bind` is typed `any`; what it makes is a function.
-        const bound: unknown = typeof v === 'function' ? v.bind(target) : v
+        // `bind` is typed `any`; what it makes is a function. A bound class is equal to none (bug 0748).
+        const bound: unknown = typeof v === 'function' && k !== 'constructor' ? v.bind(target) : v
         return bound
       },
       has: (_, k) => k in sf(),
@@ -2353,8 +2353,8 @@ function unviewedFile(
         if (k === 'getBaseName') return () => basename(path)
         const target = sf()
         const v: unknown = Reflect.get(target, k, target)
-        // `bind` is typed `any`; what it makes is a function.
-        const bound: unknown = typeof v === 'function' ? v.bind(target) : v
+        // `bind` is typed `any`; what it makes is a function. A bound class is equal to none (bug 0748).
+        const bound: unknown = typeof v === 'function' && k !== 'constructor' ? v.bind(target) : v
         return bound
       },
       has: (_, k) => k in sf(),

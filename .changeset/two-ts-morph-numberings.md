@@ -4,7 +4,7 @@
 
 In a repository with two ts-morph versions, a custom rule could compare a number from one with a constant
 of the other and pass wrongly. Such a value is now refused by name (bug 0736). **A check that was green
-can turn red.** With one ts-morph version nothing changes; a tool can bring a second one (`npm ls ts-morph`
+can turn red.** With one ts-morph version no number changes; a tool can bring a second one (`npm ls ts-morph`
 shows them).
 
 - **What was wrong.** A node's `getKind()`, a type's `getFlags()` and a compiler option are answered in the
@@ -27,4 +27,4 @@ shows them).
   which answer their own ts-morph's numbers; a constant written into the rule as a number, or by a bundler;
   and a mask such as `ObjectFlags.ObjectTypeKindMask`.
 
-The guide's "A repository with two ts-morph versions" has each case and its remedy.
+The guide's "A repository with two ts-morph versions" has each case and its remedy, for numbers and for `instanceof`.

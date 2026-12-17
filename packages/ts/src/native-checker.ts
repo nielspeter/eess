@@ -50,16 +50,10 @@ import {
   type NodeView,
   type Views,
 } from './native-view.js'
+import { CLASS_ASKED, guard, invalidOperation, memberNamed } from './native-guard.js'
 import { tsMorphProjectHeld, tsMorphWorkspaceHeld } from './core/project.js'
 import { writeStderr, nativeEnvironmentVariable } from '@nielspeter/eess/internal'
-import {
-  member,
-  callMethod,
-  list,
-  memberNamed,
-  refusing,
-  InvalidOperationError,
-} from './native-read.js'
+import { member, callMethod, list } from './native-read.js'
 
 type Ts = typeof tsm
 
@@ -223,8 +217,7 @@ class CheckerProgram {
     const signature = this.ts.isFunctionLike(node)
       ? this.checker.getSignatureFromDeclaration(node)
       : undefined
-    if (signature === undefined)
-      throw new InvalidOperationError('Expected the node to have a signature.')
+    if (signature === undefined) throw invalidOperation('Expected the node to have a signature.')
     return signature.getReturnType()
   }
 
@@ -353,14 +346,16 @@ export class Checker extends CheckerProgram {
 
   /** The view of a compiler type (ts-morph's `Type`), refusing what it does not answer. */
   type(t: tsm.Type): TypeView {
-    return guarded(new TypeView(this, t), 'Type')
+    return t.isTypeParameter()
+      ? new Proxy(new TypeParameterView(this, t), typeParameterGuard)
+      : new Proxy(new TypeView(this, t), typeGuard)
   }
 
   /** The view of a compiler symbol (ts-morph's `Symbol`), one per symbol. */
   symbol(s: tsm.Symbol): SymbolView {
     let v = this.symbols.get(s)
     if (v === undefined) {
-      v = guarded(new SymbolView(this, s), 'Symbol')
+      v = new Proxy(new SymbolView(this, s), symbolGuard)
       this.symbols.set(s, v)
     }
     return v
@@ -517,19 +512,27 @@ const INSTEAD = {
   Symbol: 'isAlias(), hasFlags() or getFlags()',
 }
 
-/** A type or a symbol, behind a guard: a member it does not answer is refused by name, never `undefined` (bug 0743). */
-function guarded<T extends object>(target: T, what: 'Type' | 'Symbol'): T {
-  return refusing(
-    target,
-    (k) => memberOfObject(what, k),
-    (k, is) => {
+/**
+ * The guard of the types, the type parameters or the symbols: a member one does not answer is refused by
+ * name, never `undefined` (bug 0743), and `instanceof` is ts-morph's class `className` (bug 0748).
+ */
+const guardOf = <T extends object>(what: 'Type' | 'Symbol', className: string): ProxyHandler<T> =>
+  guard<T>({
+    className,
+    is: (k) => memberOfObject(what, k),
+    refuse: (k, is) => {
       const instead = is === 'property' ? `; ask the ${what} itself: ${INSTEAD[what]}` : ''
       throw new EessViewError(
         `${memberNamed(k, is)} on a ${what}: the native view's ${what} does not answer this ${is} (decision 4344)${instead}`,
       )
     },
-  )
-}
+    refuseClass: (_, why) => {
+      throw new EessViewError(`${CLASS_ASKED} on a ${className}: ${why}`)
+    },
+  })
+const typeGuard = guardOf<TypeView>('Type', 'Type')
+const typeParameterGuard = guardOf<TypeView>('Type', 'TypeParameter')
+const symbolGuard = guardOf<SymbolView>('Symbol', 'Symbol')
 
 const has = (flags: number, flag: number): boolean => (flags & flag) === flag
 
@@ -1011,7 +1014,7 @@ class TypeMembers extends TypeCore {
   getArrayElementTypeOrThrow(message?: string): TypeView {
     const t = this.getArrayElementType()
     if (t === undefined)
-      throw new InvalidOperationError(message ?? 'Expected to find an array element type.')
+      throw invalidOperation(message ?? 'Expected to find an array element type.')
     return t
   }
   /** ts-morph's `Type.isArray()`, as the native view answers it. */
@@ -1058,6 +1061,7 @@ class TypeMembers extends TypeCore {
 
 /** ts-morph's `Type`, over the checker's: what eess-ts's type matchers and the census read. */
 export class TypeView extends TypeMembers {
+  static readonly name: string = 'Type'
   /** ts-morph's `Type.isString()`, as the native view answers it. */
   isString(): boolean {
     return this.flag(this._c.ts.TypeFlags.String)
@@ -1132,8 +1136,14 @@ export class TypeView extends TypeMembers {
   }
 }
 
+/** A type parameter's view: ts-morph makes it of a class of its own, with no member more (bug 0748). */
+class TypeParameterView extends TypeView {
+  static override readonly name = 'TypeParameter'
+}
+
 /** ts-morph's `Symbol`, over the checker's: a name and its declarations, each as a view. */
 export class SymbolView {
+  static readonly name = 'Symbol'
   constructor(
     private readonly _c: Checker,
     private readonly _s: tsm.Symbol,

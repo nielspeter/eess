@@ -55,7 +55,7 @@ function versionOf(m: AdopterTsMorph): string {
 }
 
 /** {@link versionOf}, with the TypeScript it carries and its folder. */
-const tsMorphNamed = (m: AdopterTsMorph): string =>
+export const tsMorphNamed = (m: AdopterTsMorph): string =>
   `${versionOf(m)} (TypeScript ${m.carried ?? m.typescript().ts.versionMajorMinor}, ${m.dir})`
 
 /**

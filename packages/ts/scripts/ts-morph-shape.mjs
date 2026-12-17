@@ -29,6 +29,8 @@ const OBJECTS = ['Type', 'Symbol', 'CommentRange', 'Project']
  * member of ts-morph's nodes, which is how the view tells them from its own helpers. Beside them, the
  * members of each of `OBJECTS`, and the names (`properties`) that any of these classes answers with a
  * getter: a property of ts-morph, which the view refuses when it is read, not when it is called.
+ * `classes` names the class each kind's node is made of, where it is not `Node` itself (bug 0748): the
+ * name ts-morph exports it by.
  */
 export function shapeOf(tsMorph) {
   const { ts } = tsMorph
@@ -56,6 +58,7 @@ export function shapeOf(tsMorph) {
   }
   const file = ts.createSourceFile('/eess-kind.ts', '', ts.ScriptTarget.Latest, true)
   const kinds = {}
+  const classes = {}
   for (const [name, kind] of Object.entries(ts.SyntaxKind)) {
     if (typeof kind !== 'number' || /^(First|Last)/.test(name)) continue
     let made
@@ -70,6 +73,10 @@ export function shapeOf(tsMorph) {
       made = Object.create(base.prototype)
     }
     kinds[name] = chainOf(Object.getPrototypeOf(made))
+    const { constructor } = Object.getPrototypeOf(made)
+    if (tsMorph[constructor.name] !== constructor)
+      throw new Error(`ts-morph does not export ${constructor.name}, the class of a ${name}`)
+    if (constructor !== tsMorph.Node) classes[name] = constructor.name
   }
   const node = chainOf(tsMorph.Node.prototype)
   for (const v of Object.values(tsMorph)) {
@@ -84,7 +91,7 @@ export function shapeOf(tsMorph) {
       for (const n of membersOf(p)) names.add(n)
     objects[name] = [...names].sort().join(' ')
   }
-  return { protos, kinds, node, objects, properties: [...properties].sort().join(' ') }
+  return { protos, kinds, classes, node, objects, properties: [...properties].sort().join(' ') }
 }
 
 /** The text of `src/ts-morph-shape.ts` for `shape`, read from ts-morph `version`. */
@@ -103,6 +110,11 @@ export function shapeFile(shape, version) {
     "/** Each kind's node class, as the numbers of the prototypes on its chain, space-separated. */",
     'export const KINDS: Readonly<Record<string, string>> = {',
     ...Object.entries(shape.kinds).map(([k, v]) => `  ${k}: ${q(v)},`),
+    '}',
+    '',
+    "/** The name of each kind's class, as ts-morph exports it; `Node` where it names none (bug 0748). */",
+    'export const CLASSES: Readonly<Record<string, string>> = {',
+    ...Object.entries(shape.classes).map(([k, v]) => `  ${k}: ${q(v)},`),
     '}',
     '',
     "/** `Node`'s chain: the members of a node of a kind ts-morph does not name. */",
