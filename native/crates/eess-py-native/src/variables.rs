@@ -72,10 +72,20 @@ impl<'r, 'p> Hinted<'r, 'p> {
         reference_at(facts, at).is_some_and(|read| {
             let own = OfItsOwn::ByItsModule;
             let candidates = self.modules.candidates(read.into(), facts, file, own);
-            matches!(
-                names::names_one_of(asked, &candidates, self.modules),
-                Names::Yes(_)
-            ) || candidates.is_always_one_of(asked, self.modules)
+            let old = || {
+                matches!(
+                    names::names_one_of(asked, &candidates, self.modules),
+                    Names::Yes(_)
+                ) || candidates.is_always_one_of(asked, self.modules)
+            };
+            let Some(origin) = &candidates.origin else {
+                return old();
+            };
+            let walk = || {
+                let meant = origin.meant(self.modules);
+                meant.is_some_and(|meant| matches!(meant.is_one_of(asked), Names::Yes(_)))
+            };
+            names::compare::both("an enumeration's or a declaration's", origin, old, walk)
         })
     }
 
@@ -100,6 +110,37 @@ impl<'r, 'p> Hinted<'r, 'p> {
 
     /// Whether the class that the name at `at` names is one of the project's, and an enumeration.
     fn is_of_an_enumeration(
+        &self,
+        at: &NameAt,
+        facts: &Facts,
+        file: &Path,
+        met: &mut BTreeSet<(PathBuf, usize)>,
+    ) -> bool {
+        let Some(read) = reference_at(facts, at) else {
+            return false;
+        };
+        let own = OfItsOwn::ByItsModule;
+        let candidates = self.modules.candidates(read.into(), facts, file, own);
+        let Some(origin) = &candidates.origin else {
+            return false;
+        };
+        let mut met_too = met.clone();
+        let old = || self.older_is_of_an_enumeration(at, facts, file, met);
+        let walk = || {
+            origin.meant(self.modules).is_some_and(|meant| {
+                meant.definitions().iter().any(|(path, name)| {
+                    self.modules.facts_at(path).is_some_and(|facts| {
+                        classes(&facts, name)
+                            .any(|class| self.is_enumeration(class, &facts, path, &mut met_too))
+                    })
+                })
+            })
+        };
+        names::compare::both("of an enumeration", origin, old, walk)
+    }
+
+    /// Whether the class that the name at `at` names is one of the project's, and an enumeration.
+    fn older_is_of_an_enumeration(
         &self,
         at: &NameAt,
         facts: &Facts,

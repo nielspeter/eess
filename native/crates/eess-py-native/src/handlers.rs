@@ -61,7 +61,7 @@ impl<'r, 'p> Broad<'r, 'p> {
                     open.get_or_insert(why);
                 }
                 Names::Open(why) => drop(open.get_or_insert(format!("{why}; {NAME_THEM}"))),
-                Names::No if candidates.may_be_a_value() => {
+                Names::No if self.may_be_a_value(&candidates) => {
                     let why = format!("what `{}` holds is not read; {NAME_THEM}", read.name);
                     open.get_or_insert(why);
                 }
@@ -71,9 +71,34 @@ impl<'r, 'p> Broad<'r, 'p> {
         open.map_or(Names::No, Names::Open)
     }
 
+    fn may_be_a_value(&self, candidates: &Candidates) -> bool {
+        let Some(origin) = &candidates.origin else {
+            return candidates.may_be_a_value();
+        };
+        let walk = || {
+            origin
+                .meant(self.modules)
+                .is_some_and(|meant| meant.may_be_a_value())
+        };
+        names::compare::both("a value", origin, || candidates.may_be_a_value(), walk)
+    }
+
+    fn may_be_its_own(&self, read: &Reference, facts: &Facts, candidates: &Candidates) -> bool {
+        let old = || self.defines_it(read, facts, candidates);
+        let Some(origin) = &candidates.origin else {
+            return old();
+        };
+        let walk = || {
+            origin
+                .meant(self.modules)
+                .is_some_and(|meant| !meant.definitions().is_empty())
+        };
+        names::compare::both("its own", origin, old, walk)
+    }
+
     /// Whether a module of the project defines a class or a function by the name of `read` too, here or where it is taken from:
     /// which of the two it has is not known.
-    fn may_be_its_own(&self, read: &Reference, facts: &Facts, candidates: &Candidates) -> bool {
+    fn defines_it(&self, read: &Reference, facts: &Facts, candidates: &Candidates) -> bool {
         let is_its_own = matches!(read.resolved.lookup, Some("global" | "name"));
         is_its_own && names::defines(facts, &read.name)
             || candidates

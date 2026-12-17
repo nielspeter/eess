@@ -836,7 +836,7 @@ fn script_dirs_in_roots(call: &ProjectCall, roots: &[Root], cwd: &str) -> Result
 
 /// The rule a plan writes, and the project it reads in `cwd` as Python `version` reads it, the
 /// request's `roots` and `environment` beside it; or why the rule is refused.
-fn loaded(
+pub(crate) fn loaded(
     plan: &Value,
     cwd: &str,
     version: PyVersion,

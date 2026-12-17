@@ -47,6 +47,8 @@ HINTS = f"{CRATE}/src/hints.rs"
 FACTS = f"{CRATE}/src/facts.rs"
 GLOBS = f"{CRATE}/src/globs.rs"
 NAMED = f"{CRATE}/src/names.rs"
+WALK_OF_NAMES = f"{CRATE}/src/names/walk.rs"
+SETTLE = f"{CRATE}/src/settle.rs"
 IMPORTS = f"{CRATE}/src/imports.rs"
 MODULES = f"{CRATE}/src/modules.rs"
 BINDINGS = f"{CRATE}/src/bindings.rs"
@@ -777,6 +779,9 @@ ROWS = [
     ("handlers: the body of a class it defines does not run", FACTS, "                self.visit_body(&class.body);\n            }\n            Stmt::Raise", "            }\n            Stmt::Raise"),
     ("handlers: the bases of a class it defines are not read", FACTS, "                if let Some(arguments) = &class.arguments {\n                    self.visit_arguments(arguments);\n                }\n                self.visit_body(&class.body);\n            }\n            Stmt::Raise", "                self.visit_body(&class.body);\n            }\n            Stmt::Raise"),
     ("handlers: giving its name away reads it", FACTS, "self.uses |= name.ctx == ExprContext::Load;", "self.uses = true;"),
+    # Task 93: the walk of names.
+    ("walk: an answer kept before it settled", SETTLE, "            if asked.answer != answer {\n", "            questions.keep(question, answer.clone());\n            if asked.answer != answer {\n"),
+    ("walk: what else a name may be dropped", WALK_OF_NAMES, "        self.module |= other.module && stand.counts;\n        self.other |= other.other && stand.counts;\n", "        self.module |= other.module && stand.counts;\n"),
     # Task 41: which variables are asked for a hint, and which comments for a reason.
     ("variables: `_` asked", VARIABLES, "name == \"_\" || ", ""),
     ("variables: a dunder asked", VARIABLES, "(name.len() > 4 && name.starts_with(\"__\") && name.ends_with(\"__\"))", "false"),

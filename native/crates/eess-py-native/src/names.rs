@@ -5,6 +5,15 @@
 //! A name is followed through an import, through the assignment of another name (`get = os.getenv`), and through each
 //! module of the project that takes it from elsewhere (`from app.compat import getenv`). It is not followed through an
 //! object (`self.get`), a parameter and its default, nor a module that is not the project's, whose source is not read.
+pub(crate) mod compare;
+mod meant;
+mod reasons;
+mod sought;
+#[cfg(test)]
+mod tests;
+mod walk;
+mod ways;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::rc::Rc;
@@ -14,6 +23,10 @@ use crate::facts::{Call, Facts, Import, ImportKind, Reference, Resolution};
 use crate::imports::import_of;
 use crate::modules::{Modules, Named, Thing, Written, not_read};
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
+
+pub(crate) use meant::Meant;
+use sought::Goals;
+pub(crate) use walk::Kept;
 
 /// How many names one is followed to through the modules that take it from elsewhere, before it is said that more may be.
 const MOST: usize = 256;
@@ -114,6 +127,8 @@ pub(crate) enum Asks {
 /// The names a rule asks for, each module among them by every name its file has.
 #[derive(Debug)]
 pub(crate) struct Asked {
+    goals: meant::Asking,
+    answered: meant::Answered,
     names: Vec<String>,
     /// Each name a read may have of them, with the one it is.
     spelled: BTreeMap<String, usize>,
@@ -159,6 +174,8 @@ impl Asked {
         }
         let missing = missing.filter(|name| names.contains(name));
         Asked {
+            goals: Goals::of(names, modules).into(),
+            answered: Default::default(),
             names: names.to_vec(),
             spelled: all,
             held: names
@@ -207,8 +224,9 @@ impl Asked {
 }
 
 /// The dotted names one read may name.
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub(crate) struct Candidates {
+    pub(crate) origin: Option<compare::Origin>,
     /// The names, under each order of the roots that can be.
     readings: Vec<BTreeSet<String>>,
     /// Why which of them it names is not known; `None` where it names them all alike.
@@ -252,7 +270,7 @@ fn plain(name: &str) -> &str {
 }
 
 /// Whether a read names what is asked for.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Names {
     /// The one it names, as the rule writes it.
     Yes(String),
@@ -334,6 +352,24 @@ impl Candidates {
 /// file has. A name imported from a module nothing holds may be one of them, where the module defines what
 /// is asked for by another name of its own, but where that name settles that it does not.
 pub(crate) fn names_one_of(asked: &Asked, candidates: &Candidates, modules: &Modules<'_>) -> Names {
+    let old = || named_by_one_of(asked, candidates, modules);
+    let Some(origin) = &candidates.origin else {
+        return old();
+    };
+    let walk = || {
+        origin
+            .meant(modules)
+            .map_or(Names::No, |meant| meant.is_one_of(asked))
+    };
+    compare::both(
+        &format!("{:?} {:?}", asked.asks, asked.names),
+        origin,
+        old,
+        walk,
+    )
+}
+
+fn named_by_one_of(asked: &Asked, candidates: &Candidates, modules: &Modules<'_>) -> Names {
     match candidates.named(asked) {
         Names::No => {}
         answer => return answer,
@@ -422,7 +458,7 @@ fn spelled(name: &str, order: Order, modules: &Modules<'_>) -> BTreeSet<String> 
 }
 
 /// How a name that the module itself binds, and that no import and no other name gives it, is read.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum OfItsOwn {
     /// As it is written too, for a rule may ask for it so (`name.setter`).
     AsWritten,

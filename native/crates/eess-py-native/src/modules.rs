@@ -220,6 +220,8 @@ pub(crate) struct Modules<'p> {
     called_by: OnceCell<(BTreeSet<String>, bool)>,
     /// Whether each first name of an import is a module of the project's.
     ours: RefCell<BTreeMap<String, bool>>,
+    /// What is kept of its names, whatever a rule asks for.
+    pub names: names::Kept<'p>,
 }
 
 /// Each folder on the way to `path`, the nearest first.
@@ -276,6 +278,7 @@ impl<'p> Modules<'p> {
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
+            names: names::Kept::default(),
         }
     }
 
@@ -1078,7 +1081,18 @@ impl<'p> Modules<'p> {
         if let Some(known) = self.named.borrow().get(&key) {
             return known.clone();
         }
-        let named = Rc::new(names::candidates(read, facts, file, self, own));
+        let mut named = if names::compare::walks_alone() {
+            names::Candidates::default()
+        } else {
+            names::candidates(read, facts, file, self, own)
+        };
+        named.origin = Some(names::compare::Origin {
+            parts: read.parts.to_vec(),
+            resolved: read.resolved.clone(),
+            file: file.to_path_buf(),
+            own,
+        });
+        let named = Rc::new(named);
         self.named.borrow_mut().insert(key, named.clone());
         named
     }

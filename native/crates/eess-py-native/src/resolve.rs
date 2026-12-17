@@ -578,10 +578,15 @@ impl Resolver {
 
     /// What `ask` answers, and the questions about the order of the roots that turned on, which are kept with it:
     /// whoever is told it again turns on them too.
-    fn turning_on<T>(&self, ask: impl FnOnce() -> T) -> (T, BTreeSet<String>) {
+    pub(crate) fn turning_on<T>(&self, ask: impl FnOnce() -> T) -> (T, BTreeSet<String>) {
         let outer = self.turned_on();
         let answer = ask();
         (answer, self.turned_on.replace(outer))
+    }
+
+    /// Keeps that an answer which was kept turned on `asked`, for [`Resolver::turned_on`].
+    pub(crate) fn turn_on(&self, asked: BTreeSet<String>) {
+        self.turned_on.borrow_mut().extend(asked);
     }
 
     /// What the package `name`, whose `__init__` is at `path`, does with its own `__path__` ([`PathUse`]). What may
