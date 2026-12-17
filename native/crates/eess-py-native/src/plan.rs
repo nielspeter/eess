@@ -985,6 +985,8 @@ pub(crate) mod tests {
             read_args("step", one_of, &[json!({ "ignoring": "b" })]),
             Ok(PyArgs::Options(vec![("ignoring", json!("b"))]))
         );
+        // An option reads on every subject its step does, unless the table says on which.
+        assert_eq!(OptionDef::of("ignoring", OptionKind::Flag).subjects, None);
         for not_one in [json!("c"), json!(true)] {
             assert!(
                 refused(one_of, json!({ "ignoring": not_one })).contains("not one of 'a', 'b'")

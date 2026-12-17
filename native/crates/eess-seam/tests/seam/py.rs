@@ -658,7 +658,7 @@ fn a_dead_glob_is_a_finding_carried_with_its_diagnosis() {
 }
 
 /// What a rule cannot be judged on is refused by name, never judged in part (ADR-025 clause 5): a
-/// subject or step not judged yet, a step on a subject that does not read it, a function the caller
+/// subject there is none of, a step or an option on a subject that does not read it, a function the caller
 /// wrote, a selection that holds a file with no facts, which `.select()` has no finding to say, a script
 /// folder the roots do not hold, and a Python eess-py does not read.
 #[test]
@@ -674,15 +674,11 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
         said["reason"].as_str().unwrap_or_default().to_owned()
     };
     let should = json!([step("should", json!([]))]);
+    let option = step("haveTypeHints", json!([{ "ignoreStarArgs": true }]));
+    let of_functions = json!([step("should", json!([])), option]);
     assert!(
-        refused(rule_request(
-            &dir,
-            "comments",
-            json!({}),
-            should.clone(),
-            12
-        ))
-        .contains("task 41")
+        refused(rule_request(&dir, "variables", json!({}), of_functions, 12))
+            .contains("option `ignoreStarArgs` reads on functions(), not on variables()")
     );
     assert!(
         refused(rule_request(&dir, "classes", json!({}), should.clone(), 12))

@@ -1,6 +1,6 @@
 {
  "3.12": {
-  "facts": 1502543,
+  "facts": 1509238,
   "files": 10405,
   "kinds": {
    "CPython refuses, eess-py reads": 295,
@@ -14,7 +14,7 @@
   }
  },
  "3.15": {
-  "facts": 1507904,
+  "facts": 1514709,
   "files": 10405,
   "kinds": {
    "CPython refuses, eess-py reads": 209,
