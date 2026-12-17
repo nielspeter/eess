@@ -217,6 +217,45 @@ export function readers(): readonly AdopterTsMorph[] {
   return ofRun.readers
 }
 
+/** A loaded ts-morph, and what it exports: the classes a rule that imports it holds. */
+interface LoadedTsMorph {
+  readonly morph: AdopterTsMorph
+  readonly exports: object
+}
+interface ClassesLoaded {
+  readonly seen: readonly LoadedTsMorph[]
+  /** The `@ts-morph/common`s no loaded ts-morph brought: each of one whose module eess-ts cannot see (a bundler inlined it, or it was taken out of the cache). */
+  readonly unseen: readonly AdopterTsMorph[]
+}
+/** The last answer, and the readers it was made of; `undefined` when it must be made again. */
+let held: { readers: readonly AdopterTsMorph[]; classes: ClassesLoaded } | undefined
+
+/**
+ * The ts-morphs whose classes a rule may hold (bug 0748): each reader ({@link readers}) this thread has
+ * loaded. Two copies of one version are two here, since their classes are two, while their numbers are
+ * one. Where the rule's own code loaded none, the one eess-ts loaded for it (`project()._project`), whose
+ * nodes it may hold. With none at all the cache is read again at each question, as the rule may load one
+ * between two of them.
+ */
+export function classesLoaded(): ClassesLoaded {
+  const of = readers()
+  if (held?.readers === of) return held.classes
+  const every = loadedEntries('ts-morph').flatMap((file): LoadedTsMorph[] => {
+    const exports: unknown = modules[file]?.exports
+    return typeof exports === 'object' && exports !== null
+      ? [{ morph: tsMorphIn(folderOf(file)), exports }]
+      : []
+  })
+  const commons = new Set(
+    loadedEntries('@ts-morph/common').map((file) => tsMorphIn(folderOf(file))),
+  )
+  const unseen = of.filter((m) => commons.has(m))
+  const its = every.filter((e) => of.includes(e.morph))
+  const classes = { seen: its.length > 0 ? its : every, unseen }
+  held = classes.seen.length > 0 ? { readers: of, classes } : undefined
+  return classes
+}
+
 /** The anchor that numbers what names no project (a matcher's kinds outside a rule): the first reader's; the working directory's where there is none. */
 export function readerAnchor(): string {
   const [first] = readers()
@@ -231,6 +270,7 @@ export function loadingAside(): () => void {
   const before = new Set(Object.keys(modules))
   return () => {
     for (const file of Object.keys(modules)) if (!before.has(file)) realm.own.add(file)
+    held = undefined
   }
 }
 

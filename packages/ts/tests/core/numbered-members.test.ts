@@ -138,14 +138,14 @@ function viewsOfAFile(): { comment: Set<string>; project: Set<string> } {
     'utf8',
   )
   const comment = new Set<string>()
-  const start = source.indexOf('class CommentRangeView {')
+  const start = source.indexOf('class CommentRangeView ')
   const end = source.indexOf('\n}\n', start)
   for (const m of source.slice(start, end).matchAll(/^ {2}(\w+)\(/gm))
     if (m[1] !== undefined) comment.add(m[1])
   const project = new Set<string>()
-  const answers = source.indexOf('function projectViewOf(')
+  const answers = source.indexOf('class ProjectView {')
   const body = source.slice(answers, source.indexOf('\n}\n', answers))
-  for (const m of body.matchAll(/^ {4}(\w+): \(/gm)) if (m[1] !== undefined) project.add(m[1])
+  for (const m of body.matchAll(/^ {4}readonly (\w+): \(/gm)) if (m[1] !== undefined) project.add(m[1])
   return { comment, project }
 }
 

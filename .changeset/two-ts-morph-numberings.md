@@ -15,6 +15,7 @@ shows them).
   their folders. `eess-ts check` looks at the ts-morph the rule file resolves, and at any other that an
   import of it brought. A rule run by `.check()` is compared with every ts-morph its process has loaded.
 - **What to do.** Install one version, or compare by name: `type.isUnion()`, `node.getKindName()`.
+  `instanceof` is refused in more of these layouts than a number is (bug 0748).
 - **A right rule can be refused too**, where eess-ts cannot tell which ts-morph it compares with: a rule
   file that imports a tool with its own ts-morph, or a process that loads two. Run those rules apart.
   Vitest's `forks` and `threads` pools keep test files apart, unless `isolate` is off or a setup file imports

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import fs from 'node:fs'
 import path from 'node:path'
 import {
   CHECK,
@@ -51,6 +52,9 @@ function expectRefused(r: Ran, ...naming: string[]): void {
   expect(r.said).toContain("Fix: ask a node with ts-morph's guards")
   for (const name of naming) expect(r.said).toContain(name)
 }
+
+/** What `c.asKindOrThrow(SyntaxKind.SourceFile)` throws. */
+const NOT_A_FILE = 'Expected the node to be of kind SourceFile, but it was ClassDeclaration.'
 
 /** Each object a rule is handed, by the class it is of, and how a rule reads it from the class `A`. */
 const OBJECTS = {
@@ -198,13 +202,13 @@ ${PROJECT}${IS_CLASS}${CHECK}})
 
   it("with no ts-morph loaded, a class of the view's own by ts-morph's name, and none is loaded for it", () => {
     const loaded = `Object.keys(createRequire(import.meta.url).cache).filter((f) => f.endsWith('ts-morph.js'))`
-    const reads = `(([type, symbol, range, two]) => ({
-      names: [c, type, symbol, range, c.getProject()].map((x) => x.constructor.name),
-      own: [c, type, symbol, range, c.getProject()].every((x) => x instanceof x.constructor && x instanceof Object),
+    const each = Object.values(OBJECTS).join(', ')
+    const reads = `((objects, two) => ({
+      names: objects.map((x) => x.constructor.name),
+      own: objects.every((x) => x instanceof x.constructor && x instanceof Object && !(x instanceof Map)),
       alike: two[0].constructor === two[1].constructor && two[0].constructor !== c.constructor,
       loaded: ${loaded},
-    }))([c.getProperties()[0].getType(), c.getSymbol(), c.getSourceFile().getStatements()[0].getLeadingCommentRanges()[0],
-      c.getSourceFile().getDescendants().filter((n) => n.getKindName() === 'Identifier')])`
+    }))([${each}], c.getSourceFile().getDescendants().filter((n) => n.getKindName() === 'Identifier'))`
     const dir = monorepo({
       root: 27,
       files: {
@@ -213,7 +217,7 @@ ${PROJECT}${IS_CLASS}${CHECK}})
       },
     })
     expect(said(called(dir, 'check.mjs'))).toEqual({
-      names: ['ClassDeclaration', 'Type', 'Symbol', 'CommentRange', 'Project'],
+      names: ['ClassDeclaration', 'Type', 'TypeParameter', 'Symbol', 'CommentRange', 'Project'],
       own: true,
       alike: true,
       loaded: [],
@@ -322,9 +326,52 @@ const held = other._project.getSourceFiles()[0].getClasses()[0]
         'packages/y/tsconfig.json': JSON.stringify({ include: ['src'] }),
         'packages/y/src/a.ts': 'export class B {}\n',
       },
-      others: { 'packages/y': 28 },
     })
+    secondInstall(28, path.join(dir, 'packages/y'))
     expect(said(called(dir, 'check.mjs'))).toEqual([true, false])
+  })
+
+  it('is refused where eess-ts loaded two for `_project`, and the rule none', () => {
+    const held = (name: string, folder: string): string =>
+      `const ${name} = project('${folder}/tsconfig.json')._project.getSourceFiles()[0].getClasses()[0].constructor\n`
+    const tsconfig = JSON.stringify({ include: ['src'] })
+    const dir = monorepo({
+      files: {
+        'packages/y/tsconfig.json': tsconfig,
+        'packages/y/src/a.ts': 'export class B {}\n',
+        'packages/z/tsconfig.json': tsconfig,
+        'packages/z/src/a.ts': 'export class B {}\n',
+        'check.mjs':
+          EESS +
+          PROJECT +
+          held('Y', 'packages/y') +
+          `console.log('first ' + (p.getSourceFiles()[0].getClasses()[0] instanceof Y))\n` +
+          held('Z', 'packages/z') +
+          says('[c instanceof Y, c instanceof Z]') +
+          CHECK,
+      },
+    })
+    secondInstall(27, path.join(dir, 'packages/y'))
+    secondInstall(28, path.join(dir, 'packages/z'))
+    const r = called(dir, 'check.mjs')
+    expect(r.said).toContain('first true')
+    expectRefused(r, 'packages/y/node_modules/ts-morph', 'packages/z/node_modules/ts-morph')
+  })
+
+  it('is refused where the ts-morph loaded exports no class of that name', () => {
+    const dir = monorepo({
+      files: {
+        'check.mjs': `import 'ts-morph'\n${EESS}${PROJECT}${says('c.constructor.name')}${CHECK}`,
+      },
+    })
+    secondInstall(27, dir)
+    const entry = path.join(dir, 'node_modules/ts-morph/dist/ts-morph.js')
+    fs.writeFileSync(entry, `require('@ts-morph/common')\n`)
+    const r = called(dir, 'check.mjs')
+    expect(r.said).not.toMatch(/said .* end/)
+    expect(r.said).toMatch(
+      /on a ClassDeclaration \(.*\): ts-morph 27\..* exports no class ClassDeclaration\./,
+    )
   })
 
   it('a rule that only prints, keeps and groups its nodes is judged, with two loaded', () => {
@@ -347,6 +394,19 @@ const held = other._project.getSourceFiles()[0].getClasses()[0]
 })
 
 describe("the errors ts-morph's methods throw (bug 0748)", () => {
+  it('a rule that catches one is judged with two loaded', () => {
+    const read = `(() => { try { c.asKindOrThrow(SyntaxKind.SourceFile) } catch (e) { return [e instanceof Error, e.message] } })()`
+    const dir = monorepo({
+      root: 27,
+      pkg: 28,
+      files: {
+        'main.mjs': `import './packages/x/one.mjs'\n${IMPORTS}${PROJECT}${says(read)}${CHECK}`,
+        'packages/x/one.mjs': `import 'ts-morph'\n`,
+      },
+    })
+    expect(said(called(dir, 'main.mjs'))).toEqual([true, NOT_A_FILE])
+  })
+
   it.each([27, 28] as const)("are of ts-morph %i's classes, with its message", (v) => {
     const caught = (at: string): string =>
       `(() => { try { ${at} } catch (e) { return [e instanceof InvalidOperationError, e instanceof ArgumentOutOfRangeError, e instanceof Error, e.message] } })()`
@@ -366,12 +426,7 @@ describe("the errors ts-morph's methods throw (bug 0748)", () => {
       },
     })
     expect(said(called(dir, 'check.mjs'))).toEqual([
-      [
-        true,
-        false,
-        true,
-        'Expected the node to be of kind SourceFile, but it was ClassDeclaration.',
-      ],
+      [true, false, true, NOT_A_FILE],
       [
         false,
         true,
