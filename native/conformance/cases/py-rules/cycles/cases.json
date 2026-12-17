@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "86a2d7747a8a8776ed33c7b2c2eda856a9a9d5099e16205b56175a6607db7414",
-  "fixture": "bdd49ab27f7ba5548752924a506109935ad546710d52ba3943706e746acd4014"
+  "rules.json": "657720398fa63ee53eff428bbf5aacf256c85bf634797322a7590ca2754a04f7",
+  "fixture": "1d7de1b81a5f324fdf888ddae3add933b2b581e97ec156a44ca9fa51bf580192"
  },
  "rules": [
   "two modules",
@@ -129,6 +129,7 @@
   "all that a package takes of itself, beside what is not there",
   "all of a folder, which gives none of its modules",
   "a module and another name it may have, of one file",
+  "a file left out, in a project whose root is a link",
   "a file that is left out and does not parse",
   "a folder that a build renames, beside a file that does not parse",
   "a relative import of a file that is no module",
@@ -3678,6 +3679,21 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a file left out, in a project whose root is a link": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      }
+     ]
     },
     "a file that is left out and does not parse": {
      "examined": 1,
@@ -7933,6 +7949,21 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a file left out, in a project whose root is a link": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      }
+     ]
     },
     "a file that is left out and does not parse": {
      "examined": 1,
@@ -12198,6 +12229,21 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a file left out, in a project whose root is a link": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      }
+     ]
     },
     "a file that is left out and does not parse": {
      "examined": 1,
@@ -16471,6 +16517,21 @@
      ],
      "red": true,
      "leftOut": []
+    },
+    "a file left out, in a project whose root is a link": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
+     "leftOut": [
+      {
+       "path": ".out",
+       "reason": "a hidden folder",
+       "files": 2
+      }
+     ]
     },
     "a file that is left out and does not parse": {
      "examined": 1,

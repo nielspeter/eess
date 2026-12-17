@@ -7541,6 +7541,62 @@
    }
   },
   {
+   "name": "a file left out, in a project whose root is a link",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "by_link/at"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "app/a.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "by_link/at"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`kit/tool.py` is read, and imports nothing",
+    "leftOut": [
+     {
+      "path": ".out",
+      "files": 2
+     }
+    ]
+   }
+  },
+  {
    "name": "a file that is left out and does not parse",
    "plan": {
     "chain": [

@@ -188,7 +188,8 @@ impl<'r, 'p> Cycles<'r, 'p> {
         let absolute =
             first.map_or_else(|| source.clone(), |path| self.modules.under_the_root(path));
         let at = self.spot(&path, &absolute);
-        if let Some(facts) = self.modules.facts_at(&place.file) {
+        // By its path under the root, which a link may lead to: by the file it is, it would be none of the project's.
+        if let Some(facts) = self.modules.facts_at(&absolute) {
             self.link(node, &at, &facts);
         } else if source.extension().is_some_and(|suffix| suffix == "py") {
             let message = format!("`{path}` has no facts: it cannot be read");
