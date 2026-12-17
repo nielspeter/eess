@@ -50,6 +50,11 @@ pub struct Environment {
     pub meta_path_finders: Vec<String>,
     /// The lines of the `.pth` files on the path that run code (`import …`).
     pub pth_import_lines: Vec<String>,
+    /// `dir(builtins)`; empty where the host does not send it.
+    pub builtin_names: BTreeSet<String>,
+    /// Each module of the standard library that a name the rule asks for lies in, with the names it holds as that
+    /// interpreter imports it; `None` for one that cannot be imported there (another platform's).
+    pub named_stdlib_modules: BTreeMap<String, Option<BTreeSet<String>>>,
 }
 
 /// A source root and why it is one (ADR-026 clause 2).
@@ -366,6 +371,35 @@ impl Resolver {
         })
     }
 
+    pub(crate) fn environment(&self) -> &Environment {
+        &self.environment
+    }
+
+    /// The source of the top-level module `name` in the folders of the interpreter's path, where Python holds the module
+    /// itself (`os`, which is frozen).
+    pub(crate) fn source_of(&self, name: &str) -> Option<PathBuf> {
+        let file = format!("{}.py", name.replace('.', "/"));
+        let mut at = self
+            .environment
+            .sys_path
+            .iter()
+            .map(|path| path.join(&file));
+        at.find(|path| path.is_file())
+    }
+
+    /// Whether `folder` is a root that is given.
+    pub(crate) fn is_root(&self, folder: &Path) -> bool {
+        self.roots
+            .iter()
+            .any(|root| normal(&root.path) == normal(folder))
+    }
+
+    /// Whether every root lies in the folder `real`, its links followed.
+    pub(crate) fn roots_lie_in(&self, real: &Path) -> bool {
+        let mut roots = self.entries.iter().filter(|entry| entry.root);
+        roots.all(|root| root.real.starts_with(real))
+    }
+
     /// Whether a root holds `path` as it is written.
     pub(crate) fn under_a_root(&self, path: &Path) -> bool {
         self.holder(path, false) == Some(ModuleOrigin::Project)
@@ -477,7 +511,7 @@ impl Resolver {
     }
 
     /// Where `found` comes from.
-    fn origin_of(&self, found: &Found) -> Option<ModuleOrigin> {
+    pub(crate) fn origin_of(&self, found: &Found) -> Option<ModuleOrigin> {
         match found {
             Found::NotFound | Found::Declined { .. } => None,
             Found::Builtin | Found::Frozen | Found::Stdlib => Some(ModuleOrigin::Stdlib),
@@ -1087,7 +1121,7 @@ pub fn qualify_relative(facts: &mut Facts, resolutions: &[ImportResolution]) {
 
 /// The calls that import a module by name when they run (`importlib.import_module(…)`,
 /// `importlib.__import__(…)`, `__import__(…)`), whether the name is a literal or computed: no import statement says which
-/// module. Which are literal, and so an edge, is task 38's (the call's argument is not a fact yet).
+/// module. A rule reads one of a literal as the import it is ([`crate::imports`]); this fact tells them apart by nothing.
 pub fn dynamic_imports(facts: &Facts) -> Vec<&crate::facts::Call> {
     facts
         .calls

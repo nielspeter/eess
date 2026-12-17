@@ -2,18 +2,19 @@
 //! are given (plan 0686, tasks 36 and 37; spike 0695 points 7, 8 and 11). What an import names is
 //! [`crate::modules`]'s to say; here it is compared with what the rule names. What is not known is a cause
 //! where the condition needs to know it, never an import that passes.
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::rc::Rc;
 
 use eess_kernel::glob::Glob;
 
-use crate::facts::{Facts, Import, ImportKind};
+use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
-use crate::modules::{Asked, Module, Modules, Named, Place, Thing};
+use crate::modules::{Asked, Dependency, Module, Modules, Named, Place, Thing};
 use crate::names::{self, Names};
 use crate::project;
-use crate::resolve::{Found, ModuleOrigin, Order};
+use crate::resolve::{Found, ModuleOrigin, is_dotted};
 use crate::targets::Target;
 
 /// What a condition says of one import, or of one call that imports.
@@ -102,30 +103,179 @@ fn statement(import: &Import) -> String {
     }
 }
 
-/// The reads of the module that import another by name when they run: `importlib.import_module`,
-/// `importlib.__import__` and `__import__`, called or handed on, whatever they are imported as. Each is a
-/// cause: no import statement says which module it names.
-fn dynamic(file: &Path, facts: &Facts, modules: &Modules<'_>) -> Vec<Said> {
-    let asked = [
-        "importlib.import_module",
-        "importlib.__import__",
-        "__import__",
-    ];
-    let reads = facts.references.iter().filter(|read| {
-        // Only an import, a `*` import or no binding at all can give either name.
-        (read.resolved.qualified.is_some() || read.resolved.declined.is_some())
-            && names::as_written(read, facts, file, modules).names_one_of(&asked) != Names::No
+/// The functions that import the module of a name given alone, as `import` does, when they run. `__builtins__` is the
+/// module of the builtins where a file runs, and its names where it is imported.
+pub(crate) const AS_IMPORT: &[&str] = &[
+    "importlib.import_module",
+    "importlib.__import__",
+    "__import__",
+    "__builtins__.__import__",
+];
+/// The one that imports what it must of a name, which may end in names that are no module's.
+pub(crate) const BY_NAME: &str = "pkgutil.resolve_name";
+
+/// One place where a module imports another: a name of an import statement, or a read of what imports one
+/// by name when it runs.
+pub(crate) struct Importing<'f> {
+    pub line: usize,
+    /// As it is written: `from .a import b as c`, `import_module("a.b")`.
+    pub written: String,
+    /// What it imports; `None` for a module nobody can name before it runs.
+    pub import: Option<Cow<'f, Import>>,
+    /// The scope a call or a read is in, for no statement says whether it runs only later.
+    pub scope: Option<&'f str>,
+}
+
+impl Importing<'_> {
+    /// Why what it imports is not known, where no name says it.
+    pub(crate) fn not_known(&self) -> String {
+        format!(
+            "what `{}` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule",
+            self.written
+        )
+    }
+}
+
+/// The names by which the code of the project may call one of those functions: their own, and each that an import or an
+/// assignment in it gives another of these names (`import_module as load`, `run = load`). By names alone, whatever module they
+/// are of, so a read of none of them is none of those functions.
+pub(crate) fn called_by(facts: &[&Facts]) -> BTreeSet<String> {
+    let own = AS_IMPORT.iter().chain(&[BY_NAME]);
+    let mut names: BTreeSet<String> = own.map(|name| names::last_part(name).to_owned()).collect();
+    loop {
+        let before = names.len();
+        for facts in facts {
+            let renamed = facts.imports.iter().filter_map(|import| {
+                let asname = import.asname.as_ref()?;
+                names
+                    .contains(import.name.as_ref()?)
+                    .then(|| asname.clone())
+            });
+            let renamed: Vec<String> = renamed.collect();
+            let given = facts.aliases.iter().filter_map(|alias| {
+                let read = facts.references.get(alias.reference)?;
+                names
+                    .contains(read.parts.last()?)
+                    .then(|| alias.name.clone())
+            });
+            let given: Vec<String> = given.collect();
+            names.extend(renamed.into_iter().chain(given));
+        }
+        if names.len() == before {
+            return names;
+        }
+    }
+}
+
+/// Whether `read` may name one of those functions: by its last name, or by that of a read it is given.
+fn may_be_one(read: &Reference, facts: &Facts, file: &Path, modules: &Modules<'_>) -> bool {
+    let (names, all_read) = modules.called_by();
+    let (mut met, mut queue) = (BTreeSet::new(), vec![read]);
+    while let Some(read) = queue.pop() {
+        if read.parts.last().is_some_and(|last| names.contains(last)) {
+            return true;
+        }
+        let mut imports = read.resolved.imports.iter();
+        let mut imports = imports.by_ref().filter_map(|at| facts.imports.get(*at));
+        // A file that the walk did not keep may give one another name, which is not among these.
+        if !all_read && read.resolved.declined == Some("star-import") {
+            return true;
+        }
+        if imports.any(|import| {
+            let taken = import.name.as_ref();
+            taken.is_some_and(|name| names.contains(name))
+                || !all_read && modules.is_from_the_project(file, import)
+        }) {
+            return true;
+        }
+        let given = read.resolved.aliases.iter();
+        let given = given.filter(|at| met.insert(**at));
+        queue.extend(given.filter_map(|at| facts.references.get(*at)));
+    }
+    false
+}
+
+/// Each place where the module `facts`, read at `file`, imports another. `from __future__ import …` tells the
+/// compiler how to read the file: no import. A call given one module's name, and nothing else, imports it as
+/// `import` does; every other read of such a function, called or handed on, imports what is not known.
+pub(crate) fn importing<'f>(
+    file: &Path,
+    facts: &'f Facts,
+    modules: &Modules<'_>,
+) -> Vec<Importing<'f>> {
+    let future =
+        |import: &&Import| import.level == 0 && import.module.as_deref() == Some("__future__");
+    let statements = facts.imports.iter().filter(|import| !future(import));
+    let statements = statements.map(|import| Importing {
+        line: import.line,
+        written: statement(import),
+        import: Some(Cow::Borrowed(import)),
+        scope: None,
     });
-    reads
-        .map(|read| Said {
-            line: read.line,
-            message: format!(
-                "what `{}` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule",
-                read.name
-            ),
-            cause: true,
+    let (as_imports, by_name) = modules.imports_by_name();
+    // One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read, here and by
+    // another module of the project; a `:=` hands it on besides.
+    let assigned = facts.aliases.iter().filter(|alias| {
+        let read = facts.references.get(alias.reference);
+        facts.variables.iter().any(|variable| {
+            variable.has_value
+                && variable.qualname == alias.name
+                && read.is_some_and(|read| read.line == variable.line)
         })
-        .collect()
+    });
+    let given: BTreeSet<usize> = assigned.map(|alias| alias.reference).collect();
+    let reads = facts.references.iter().enumerate();
+    let reads = reads.filter_map(move |(at, read)| {
+        if given.contains(&at) || !may_be_one(read, facts, file, modules) {
+            return None;
+        }
+        // What the read names is asked as `notCall` asks it: through assignments, and the project's own re-exports.
+        let own = names::OfItsOwn::ByItsModule;
+        let named = modules.candidates(read.into(), facts, file, own);
+        let as_import = names::names_one_of(as_imports, &named, modules);
+        let sure = matches!(as_import, Names::Yes(_));
+        if as_import == Names::No && names::names_one_of(by_name, &named, modules) == Names::No {
+            return None;
+        }
+        let named = called_with(read, facts).filter(|name| is_dotted(name) && sure);
+        Some(Importing {
+            line: read.line,
+            written: named.map_or_else(
+                || read.name.clone(),
+                |name| format!("{}(\"{name}\")", read.name),
+            ),
+            import: named.map(|name| Cow::Owned(import_of(name, read.line))),
+            scope: Some(&read.resolved.scope),
+        })
+    });
+    statements.chain(reads).collect()
+}
+
+/// The one text that `read` is called with, where it is a call's callee and given nothing else.
+fn called_with<'f>(read: &Reference, facts: &'f Facts) -> Option<&'f str> {
+    let at = |call: &&Call| (call.line, call.col) == (read.line, read.col);
+    let from = facts
+        .calls
+        .partition_point(|call| (call.line, call.col) < (read.line, read.col));
+    let mut here = facts.calls.get(from..)?.iter().take_while(at);
+    here.find(|call| call.parts.as_ref() == Some(&read.parts))?
+        .text
+        .as_deref()
+}
+
+/// `import name`, on this line.
+pub(crate) fn import_of(name: &str, line: usize) -> Import {
+    Import {
+        line,
+        kind: ImportKind::Import,
+        module: Some(name.to_owned()),
+        level: 0,
+        name: None,
+        asname: None,
+        lazy: false,
+        eager: true,
+        context: ImportContext::default(),
+    }
 }
 
 /// One of the two import conditions, its targets read: `notImport`, or `onlyImport` (`only`).
@@ -165,28 +315,28 @@ impl<'r, 'p> Condition<'r, 'p> {
 
     /// What the condition says of the imports of the module `facts`, read at `file`.
     pub(crate) fn judge(&self, file: &Path, facts: &Facts) -> Vec<Said> {
-        // `from __future__ import …` tells the compiler how to read the file: no dependency.
-        let future =
-            |import: &&Import| import.level == 0 && import.module.as_deref() == Some("__future__");
-        let imports = facts.imports.iter().filter(|import| !future(import));
-        imports
-            .filter_map(|import| self.say(file, import))
-            .chain(dynamic(file, facts, self.modules))
+        importing(file, facts, self.modules)
+            .iter()
+            .filter_map(|importing| match &importing.import {
+                Some(import) => self.say(file, &importing.written, import),
+                None => Some(Said {
+                    line: importing.line,
+                    message: importing.not_known(),
+                    cause: true,
+                }),
+            })
             .collect()
     }
 
     /// What the condition says of one import: what it says under every order of the roots, where that is
     /// one answer.
-    fn say(&self, file: &Path, import: &Import) -> Option<Said> {
+    fn say(&self, file: &Path, written: &str, import: &Import) -> Option<Said> {
         let (readings, every) = self.modules.readings(file, import);
         if !every {
             // An order not tried may answer otherwise: running out is a finding, never a pass (ADR-016).
             return Some(Said {
                 line: import.line,
-                message: format!(
-                    "what `{}` imports is not known: too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own, or set project(root=…) to a folder that holds fewer",
-                    statement(import)
-                ),
+                message: format!("what `{written}` imports is not known: {TOO_MANY}"),
                 cause: true,
             });
         }
@@ -194,9 +344,9 @@ impl<'r, 'p> Condition<'r, 'p> {
             .iter()
             .map(|named| {
                 if self.only {
-                    self.allowed(import, named)
+                    self.allowed(written, import, named)
                 } else {
-                    self.forbidden(import, named)
+                    self.forbidden(written, named)
                 }
             })
             .collect();
@@ -213,25 +363,8 @@ impl<'r, 'p> Condition<'r, 'p> {
                 (message.clone(), *cause)
             }
             _ => {
-                let lies: BTreeSet<String> =
-                    readings.iter().map(|named| self.lies(named)).collect();
-                let lies: Vec<String> = lies.into_iter().collect();
-                let which = match lies.as_slice() {
-                    // One module, which binds one thing or another.
-                    [one] => {
-                        format!("what {one} gives by that name turns on which root comes first")
-                    }
-                    [first @ .., _, _] if first.len() > 2 => format!(
-                        "it is {} or one of {} others, by which root comes first",
-                        lies[..3].join(", "),
-                        lies.len() - 3
-                    ),
-                    all => format!("it is {}, by which root comes first", all.join(" or ")),
-                };
-                let message = format!(
-                    "what `{}` imports is not known: {which}; give the modules names of their own, or set project(root=…) to a folder that holds one",
-                    statement(import),
-                );
+                let which = turns_on_the_roots(self.modules, &readings);
+                let message = format!("what `{written}` imports is not known: {which}");
                 (message, true)
             }
         };
@@ -244,16 +377,17 @@ impl<'r, 'p> Condition<'r, 'p> {
 
     /// `notImport`: an import that names a module some target names, the submodule before the module
     /// it is imported from; or why that is not known.
-    fn forbidden(&self, import: &Import, named: &Named) -> Option<(String, bool)> {
-        let holds_one = named
-            .others
+    fn forbidden(&self, written: &str, named: &Named) -> Option<(String, bool)> {
+        let named = named.depends_on();
+        let (module, others) = named.split_first()?;
+        let holds_one = others
             .iter()
-            .any(|other| matches!(other, Thing::Module(_)));
+            .any(|other| matches!(other.thing, Thing::Module(_)));
         let mut open = None;
-        for thing in named.others.iter().chain([&named.module]) {
+        for Dependency { thing, .. } in others.iter().chain([module]) {
             // A namespace package holds no code: whose a module of it is, the module says.
             let passed_through = holds_one
-                && std::ptr::eq(thing, &named.module)
+                && std::ptr::eq(*thing, module.thing)
                 && matches!(thing, Thing::Module(module) if module.namespace);
             for target in &self.targets {
                 if passed_through && matches!(target.asks, Asks::Owner(_)) {
@@ -262,27 +396,26 @@ impl<'r, 'p> Condition<'r, 'p> {
                 match self.forbids(target, thing) {
                     Answer::Yes => {
                         let message = format!(
-                            "`{}` imports {}, which the rule forbids: {}",
-                            statement(import),
+                            "`{written}` imports {}, which the rule forbids: {}",
                             self.shown(thing),
                             target.target.describe()
                         );
                         return Some((message, false));
                     }
-                    Answer::Unknown => open = open.or(Some(thing)),
+                    Answer::Unknown => open = open.or(Some(*thing)),
                     Answer::No => {}
                 }
             }
         }
-        open.map(|thing| (self.cause(import, thing), true))
+        open.map(|thing| (cause(self.modules, written, thing), true))
     }
 
     /// `onlyImport`: an import that names a module no target names, or why that is not known. It asks for
     /// the submodule alone where the package binds nothing else by its name.
-    fn allowed(&self, import: &Import, named: &Named) -> Option<(String, bool)> {
-        let module = (!named.alone).then_some(&named.module);
+    fn allowed(&self, written: &str, import: &Import, named: &Named) -> Option<(String, bool)> {
         let mut open = None;
-        for thing in module.into_iter().chain(&named.others) {
+        let asked = named.depends_on().into_iter();
+        for Dependency { thing, .. } in asked.filter(|named| !named.runs_only) {
             match self.allows(thing, import.context.try_import_error) {
                 Answer::Yes => {}
                 Answer::Unknown => open = open.or(Some(thing)),
@@ -293,8 +426,7 @@ impl<'r, 'p> Condition<'r, 'p> {
                         .map(|target| target.target.describe())
                         .collect();
                     let message = format!(
-                        "`{}` imports {}, which is none of what the rule allows: {}",
-                        statement(import),
+                        "`{written}` imports {}, which is none of what the rule allows: {}",
                         self.shown(thing),
                         targets.join(" or ")
                     );
@@ -302,7 +434,7 @@ impl<'r, 'p> Condition<'r, 'p> {
                 }
             }
         }
-        open.map(|thing| (self.cause(import, thing), true))
+        open.map(|thing| (cause(self.modules, written, thing), true))
     }
 
     /// Whether a target names any of what `thing` is.
@@ -432,16 +564,12 @@ impl<'r, 'p> Condition<'r, 'p> {
         })
     }
 
-    fn written(&self, path: &str) -> String {
-        project::from_cwd(&self.modules.project.root, path)
-    }
-
     /// A module an import names, with the project's file it is, where it is one.
     fn shown(&self, thing: &Thing) -> String {
         match thing {
             Thing::Module(Module { name, places, .. }) => {
                 match places.iter().flat_map(|place| &place.paths).next() {
-                    Some(path) => format!("`{name}` (`{}`)", self.written(path)),
+                    Some(path) => format!("`{name}` (`{}`)", shown_path(self.modules, path)),
                     None => format!("`{name}`"),
                 }
             }
@@ -452,68 +580,100 @@ impl<'r, 'p> Condition<'r, 'p> {
             }
         }
     }
+}
 
-    /// Which file an import is under one order of the roots.
-    fn lies(&self, named: &Named) -> String {
-        let Thing::Module(module) = named.others.first().unwrap_or(&named.module) else {
-            return "no module".to_owned();
-        };
-        let path = module.places.first().and_then(|place| {
-            place
-                .paths
-                .first()
-                .or(place.behind.as_ref())
-                .or(place.unread.as_ref())
-        });
-        match path {
-            Some(path) => format!("`{}`", self.written(path)),
-            None => format!("`{}`", module.name),
+/// Why an import of one name under too many roots is not known.
+pub(crate) const TOO_MANY: &str = "too many roots hold modules of one name to try every order of them, and the first decides; give the modules names of their own, or set project(root=…) to a folder that holds fewer";
+
+/// Why what an import names is not known where its `readings`, under the orders of the roots, differ.
+pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> String {
+    let lies: BTreeSet<String> = readings.iter().map(|named| lies(modules, named)).collect();
+    let lies: Vec<String> = lies.into_iter().collect();
+    let which = match lies.as_slice() {
+        // One module, which binds one thing or another.
+        [one] => format!("what {one} gives by that name turns on which root comes first"),
+        [first @ .., _, _] if first.len() > 2 => format!(
+            "it is {} or one of {} others, by which root comes first",
+            lies[..3].join(", "),
+            lies.len() - 3
+        ),
+        all => format!("it is {}, by which root comes first", all.join(" or ")),
+    };
+    format!(
+        "{which}; give the modules names of their own, or set project(root=…) to a folder that holds one"
+    )
+}
+
+/// A path of the project as a finding writes it.
+fn shown_path(modules: &Modules<'_>, path: &str) -> String {
+    project::from_cwd(&modules.project.root, path)
+}
+
+/// Which file an import is under one order of the roots.
+fn lies(modules: &Modules<'_>, named: &Named) -> String {
+    let thing = named
+        .others
+        .first()
+        .map_or(&named.module, |other| &other.thing);
+    let Thing::Module(module) = thing else {
+        return "no module".to_owned();
+    };
+    let path = module.places.first().and_then(|place| {
+        place
+            .paths
+            .first()
+            .or(place.behind.as_ref())
+            .or(place.unread.as_ref())
+    });
+    match path {
+        Some(path) => format!("`{}`", shown_path(modules, path)),
+        None => format!("`{}`", module.name),
+    }
+}
+
+/// Why what an import names by `thing` is not known.
+pub(crate) fn cause(modules: &Modules<'_>, written: &str, thing: &Thing) -> String {
+    let why = match thing {
+        Thing::Perhaps { why, .. } | Thing::May { why, .. } | Thing::Unplaced { why, .. } => {
+            why.clone()
         }
-    }
+        Thing::Module(module) => why_open(modules, module),
+    };
+    format!("what `{written}` imports is not known: {why}")
+}
 
-    fn cause(&self, import: &Import, thing: &Thing) -> String {
-        let why = match thing {
-            Thing::Perhaps { why, .. } | Thing::May { why, .. } | Thing::Unplaced { why, .. } => {
-                why.clone()
-            }
-            Thing::Module(module) => self.why_open(module),
-        };
-        format!("what `{}` imports is not known: {why}", statement(import))
+/// Why a module that is found is not known to be what a target names.
+fn why_open(modules: &Modules<'_>, module: &Module) -> String {
+    let name = &module.name;
+    if let Some(package) = &module.replaced {
+        return format!(
+            "the package `{package}` sets, or may set, its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in"
+        );
     }
-
-    /// Why a module that is found is not known to be what a target names.
-    fn why_open(&self, module: &Module) -> String {
-        let name = &module.name;
-        if let Some(package) = &module.replaced {
+    let rival = module.rivals.iter().flat_map(|rival| &rival.paths).next();
+    if let Some(rival) = rival {
+        return format!(
+            "`{name}` is found outside the project, and the project's `{}` is a module of that name too, under a root that is not given; give the root that holds it",
+            shown_path(modules, rival)
+        );
+    }
+    for place in &module.places {
+        if let Some(behind) = &place.behind {
             return format!(
-                "the package `{package}` sets, or may set, its own `__path__`, so another file may be found as `{name}` first; make it a namespace package (no `__init__.py`), or import the module by the folder it lies in"
+                "`{name}` is `{}`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
+                shown_path(modules, behind)
             );
         }
-        let rival = module.rivals.iter().flat_map(|rival| &rival.paths).next();
-        if let Some(rival) = rival {
+        if let Some(unread) = &place.unread {
             return format!(
-                "`{name}` is found outside the project, and the project's `{}` is a module of that name too, under a root that is not given; give the root that holds it",
-                self.written(rival)
+                "`{name}` is `{}`, which the walk leaves out and the environment's path holds; give its folder as a root, or leave it out of the environment",
+                shown_path(modules, unread)
             );
         }
-        for place in &module.places {
-            if let Some(behind) = &place.behind {
-                return format!(
-                    "`{name}` is `{}`, reached through a link to what the walk does not read; set project(root=…) to a folder that holds both",
-                    self.written(behind)
-                );
-            }
-            if let Some(unread) = &place.unread {
-                return format!(
-                    "`{name}` is `{}`, which the walk leaves out and the environment's path holds; give its folder as a root, or leave it out of the environment",
-                    self.written(unread)
-                );
-            }
-        }
-        format!(
-            "`{name}` is a namespace package whose folders are not all the project's, or not all another's; import the module of it that is meant"
-        )
     }
+    format!(
+        "`{name}` is a namespace package whose folders are not all the project's, or not all another's; import the module of it that is meant"
+    )
 }
 
 /// Each file of a module, or none for one only the interpreter holds.
@@ -635,7 +795,7 @@ fn fault(name: &String, missing: &BTreeSet<&String>, modules: &Modules<'_>) -> O
         (Found::NotFound, false) => Some(Fault::Dead {
             message: format!(
                 "modulesNamed('{name}') names no module: {}",
-                match modules.empty_of(name, Order::default()) {
+                match modules.empty_in_any(name) {
                     Some(folder) =>
                         format!("the folder `{}` holds no Python", modules.shown(&folder)),
                     None =>

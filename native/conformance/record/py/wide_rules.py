@@ -38,7 +38,7 @@ def load(name: str):
     return module
 
 
-wide, wide_resolve, rules = load("wide"), load("wide_resolve"), load("rules")
+wide, wide_resolve, wide_loads, wide_names, rules = load("wide"), load("wide_resolve"), load("wide_loads"), load("wide_names"), load("rules")
 
 
 def chain(subject: str, *steps: tuple) -> dict:
@@ -67,6 +67,27 @@ def imports(glob: str, condition: str, *targets: dict, but: tuple = ()) -> dict:
     return chain("modules", ("that",), ("resideIn", glob), *(("doNotResideIn", out) for out in but), ("should",), (condition, *targets))
 
 
+def cycles(glob: str) -> dict:
+    """The modules under `glob` are on no import cycle, with the imports made only later counted and left out (task 38)."""
+    over = lambda *options: chain("modules", ("that",), ("resideIn", glob), ("should",), ("beFreeOfCycles", *options))  # noqa: E731
+    return {"no import cycle": over(), "no import cycle, deferred imports left out": over({"ignoring": "deferred-imports"})}
+
+
+# A name of more parts than a loop's is followed for: what `node = node.parent` leaves out may be none of it (the re-check of task 39).
+LONG = "xml.dom.minidom.Document.documentElement.firstChild.nextSibling"
+
+
+def names(glob: str) -> dict:
+    """What the calls and the reads under `glob` name, followed through the project and what it installs (task 39)."""
+    def forbids(subject, condition, *names):
+        return chain(subject, ("that",), ("resideIn", glob), ("should",), (condition, *names))
+    return {"no environment read by a call": forbids("calls", "notCall", "os.getenv", "os.environ.get", "os.environ.setdefault", "os.putenv"),
+            "no environment read": forbids("references", "notRead", "os.environ"),
+            "no print, open or eval": forbids("calls", "notCall", "print", "open", "builtins.eval", "exec"),
+            "no Any, argv or warning": forbids("references", "notRead", "typing.Any", "sys.argv", "warnings.warn"),
+            "no name of seven parts": forbids("references", "notRead", LONG)}
+
+
 # project: {rule: its plan}. Task 34's are the plan's "with and without" the options, on pydantic; each
 # project's package is its own source, its tests and docs left out.
 RULES = {
@@ -86,6 +107,7 @@ RULES = {
         "only the package and what it installs": imports(
             "pydantic/**", "onlyImport", made("stdlib"), made("files", "pydantic/**"),
             made("modulesNamed", "pydantic_core", "typing_extensions", "annotated_types", "typing_inspection")),
+        **cycles("pydantic/**"), **names("pydantic/**"),
         "no hints in the tests": chain("functions", ("that",), ("resideIn", "tests/**"), ("should",), ("notHaveTypeHints",)),
     },
     # Task 35's filters, on projects that use what they ask for.
@@ -98,14 +120,19 @@ RULES = {
             "django/**", "notImport", made("modulesNamed", "psycopg", "psycopg2", "MySQLdb", "oracledb", "sqlite3"),
             but=("django/db/backends/**", "django/contrib/gis/db/backends/**")),
         "the package imports no test": imports("django/**", "notImport", made("files", "tests/**")),
+        **cycles("django/**"), **names("django/**"),
+        "no user read by name": chain("references", ("that",), ("resideIn", "django/**"), ("should",), ("notRead", "django.contrib.auth.models.User.objects")),
+        "no raw query": chain("calls", ("that",), ("resideIn", "django/**"), ("should",), ("notCall", "django.db.models.query.QuerySet.raw")),
     },
-    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**"))},
+    "attrs": {"only the standard library and itself": imports("src/**", "onlyImport", made("stdlib"), made("files", "src/**")), **cycles("src/**"), **names("src/**")},
     "fastapi": {
         "the package imports no example": imports("fastapi/**", "notImport", made("files", "docs_src/**", "tests/**")),
         "nothing third-party but its own": imports("fastapi/openapi/**", "notImport", made("thirdParty")),
+        **cycles("fastapi/**"), **names("fastapi/**"),
     },
     "langchain/core": {
         "no partner imported": imports("langchain_core/**", "notImport", made("modulesNamed", "langchain", "langsmith")),
+        **cycles("langchain_core/**"), **names("langchain_core/**"),
         "abstract methods hinted": hinted_where("langchain_core/**", ("haveDecorator", "abc.abstractmethod")),
         "deprecated functions hinted": hinted_where(
             "langchain_core/**", ("haveDecorator", "langchain_core._api.deprecation.deprecated", "langchain_core._api.deprecated")),
@@ -154,7 +181,10 @@ def projects_of(cache: pathlib.Path, python: str, minor: str, only: list) -> dic
             facts = wide.record(python, [path for path in every if reads[path] == "facts"], pathlib.Path(tmp))
         # Refused by the compiler alone: no facts, so the evaluator refuses a rule that selects one.
         reads.update({path: "compiler" for path, answer in facts.items() if "defs" not in answer})
-        found[project] = {"python": venv, "where": where, "roots": roots, "environment": wide_resolve.environment_of(venv),
+        # With the builtins' names, and the standard library's modules that the names its rules ask for lie in (task 39).
+        held = {key: value for key, value in rules.environment_for(venv, wanted_by(list(RULES[project].values()))).items()
+                if key in ("builtin_names", "named_stdlib_modules")}
+        found[project] = {"python": venv, "where": where, "roots": roots, "environment": {**wide_resolve.environment_of(venv), **held},
                           "reads": reads, "facts": facts}
     return found
 
@@ -173,12 +203,14 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
         for entry in sorted(folder.iterdir()):
             if entry.name.isidentifier() and (entry / "__init__.py").is_file():
                 installed.setdefault(entry.name, folder)
-    environment = json.loads(rules.interpreter(python, rules.ENVIRONMENT))
+    # The interpreter's own path beside them: the recorder's environment has none, for a case gives its own.
+    environment = {**rules.environment_for(python, (LONG,)), "sys_path": wide_resolve.environment_of(python)["sys_path"]}
     library = [entry for entry in environment["sys_path"] if not entry.endswith("site-packages")]
-    requests, names = [], []
+    requests, packages = [], []
     with tempfile.TemporaryDirectory(prefix="as-projects-", dir=cache) as tmp:
         for name, folder in installed.items():
-            if sum(len(files) for _, _, files in os.walk(folder / name)) > LARGEST:
+            # As it is installed: what an interpreter compiled there says nothing of its size.
+            if sum(len(files) for at, _, files in os.walk(folder / name) if not at.endswith("__pycache__")) > LARGEST:
                 continue
             project, beside = pathlib.Path(tmp) / name / "project", pathlib.Path(tmp) / name / "site"
             beside.mkdir(parents=True)
@@ -188,13 +220,15 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
             for entry in folder.iterdir():
                 if entry.name != name:
                     (beside / entry.name).symlink_to(entry)
-            names.append(name)
+            packages.append(name)
             requests.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(project),
                              "plan": imports(f"{name}/**", "notImport", made("files", "nobody_imports.py")),
                              "environment": {**environment, "sys_path": [str(beside), *library]}, "roots": [{"path": ".", "reason": "wide"}]})
-        answers = wide_resolve.native(requests)
-    out = {"judged": len(names), "larger, not judged": len(installed) - len(names), "refused": 0, "causes": 0, "of a path": {}}
-    for name, said in zip(names, answers):
+        more = cycles("**")["no import cycle, deferred imports left out"], names("**")["no name of seven parts"]
+        answers = wide_resolve.native([{**request, "plan": plan or request["plan"]} for plan in (None, *more) for request in requests])
+        answers, of_cycles, of_long = (answers[at:at + len(requests)] for at in range(0, len(answers), len(requests)))
+    out = {"judged": len(packages), "larger, not judged": len(installed) - len(packages), "refused": 0, "causes": 0, "of a path": {}}
+    for name, said in zip(packages, answers):
         if not said["judged"]:
             out["refused"] += 1
             continue
@@ -202,7 +236,17 @@ def packages_as_projects(cache: pathlib.Path, python: str, minor: str) -> dict:
         of_a_path = sum("its own `__path__`" in message for message in causes)
         out["causes"] += len(causes)
         out["of a path"].update({name: of_a_path} if of_a_path else {})
+    # And what is not known of their cycles, as they load, and of what they read, where a long name is asked for.
+    for key, answers in (("causes of cycles", of_cycles), ("causes of a long name", of_long)):
+        open_ = {name: sum(bool(finding.get("bypassFilters") and finding["file"]) for finding in said["findings"]) for name, said in zip(packages, answers) if said["judged"]}
+        out[key] = {name: causes for name, causes in open_.items() if causes}
     return out
+
+
+def wanted_by(plans: list) -> tuple:
+    """The dotted names that the steps of some rules ask for."""
+    steps = [step for plan in plans for step in plan["chain"] if step["name"] in ("haveDecorator", "notCall", "notRead")]
+    return tuple(sorted({name for step in steps for name in step["args"]}))
 
 
 def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int:
@@ -227,12 +271,14 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 took = time.time() - started
                 rule, refused = rules.read_rule(plan)
                 resolved = None
-                if rule and (rules.targets_of(rule) or any(name == "haveDecorator" for name, _ in rule["steps"])):
+                # The names the project's rules ask for, of which Python says whether each is there: asked once for them all.
+                wanted = wanted_by(list(RULES[project].values()))
+                if rule and (rules.targets_of(rule) or wanted or any(name == "beFreeOfCycles" for name, _ in rule["steps"])):
                     facts = {path: at["facts"][path] for path, read in at["reads"].items() if read == "facts"}
                     # What importlib finds turns on the names a rule gives, not on its files: asked once for each.
-                    asked = project, tuple(rules.named_modules(plan))
+                    asked = project, tuple(rules.named_modules(plan)), wanted
                     if asked not in resolutions:
-                        resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked[1])
+                        resolutions[asked] = rules.resolutions(at["python"], at["where"], at["roots"], at["environment"], facts, asked[1], wanted)
                     resolved = resolutions[asked]
                 want = refused or rules.judge(rule, at["where"], at["roots"], at["reads"], at["facts"], resolved)
                 if "refusedFor" in want or "notJudged" in want or not said["judged"]:
@@ -251,6 +297,20 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                     for side, rows in (("the evaluator's alone", theirs - mine), ("the engine's alone", mine - theirs)):
                         for row in list(rows)[:3]:
                             print(f"      {side}: {row[2]}:{row[4]} {row[5]}")
+        # What Python has on a cycle as it loads each, on the first interpreter: the others' venvs hold less of what a
+        # package needs to load.
+        if python == pythons[0]:
+            loads = {}
+            for project, at in found.items():
+                loads[project], differ = wide_loads.compare(project, at["where"], at["python"], at["environment"], wide_resolve.native,
+                                                            cycles("**")["no import cycle, deferred imports left out"])
+                print(f"  {project:10} loaded by Python: {loads[project]}  {'agree' if not differ else 'DIFFER ' + str(differ[:5])}")
+                failed = failed or bool(differ)
+            if update and not only:
+                expected["loads"] = loads
+            elif not only and expected.get("loads") != loads:
+                print(f"  what loads differs from {EXPECTED.name}: recorded {json.dumps(expected.get('loads'))}")
+                failed = True
         # On the first interpreter alone: what another reads of them is the same source.
         if not only and python == pythons[0]:
             started = time.time()
@@ -261,6 +321,16 @@ def compare(cache: pathlib.Path, pythons: list, update: bool, only: list) -> int
                 expected["packages"] = said
             elif was != said:
                 print(f"  the packages differ from {EXPECTED.name}:\n    recorded {json.dumps(was)}\n    now      {json.dumps(said)}")
+                failed = True
+        # And whether the names a rule may ask for of the standard library are said to be there.
+        if not only:
+            asked, wrongly = wide_names.compare(python, rules, wide_resolve.native)
+            print(f"  the standard library's names: {asked}  {'each there, and no other' if not wrongly else 'WRONGLY ' + str(wrongly[:5])}")
+            failed = failed or bool(wrongly)
+            if update:
+                expected.setdefault("names", {})[minor] = asked
+            elif expected.get("names", {}).get(minor) != asked:
+                print(f"  the names asked differ from {EXPECTED.name}: recorded {json.dumps(expected.get('names', {}).get(minor))}")
                 failed = True
         held = expected.setdefault("rules", {})
         if only:

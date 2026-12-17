@@ -2738,13 +2738,13 @@
      {
       "name": "resideIn",
       "args": [
-       "app/star.py"
+       "app/twice.py"
       ]
      },
      {
       "name": "haveDecorator",
       "args": [
-       "property"
+       "functools.cache"
       ]
      }
     ]

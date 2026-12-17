@@ -9,6 +9,8 @@
 
 mod bindings;
 mod checks;
+mod cycles;
+mod defined;
 pub mod facts;
 mod globs;
 mod hints;
@@ -33,7 +35,7 @@ use ruff_python_parser::{
 /// The CPython a source is read as: the versions eess-py claims (plan 0686). So far the version
 /// chooses only the words of a message that changed between them; the grammar of each comes with
 /// task 7.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum PyVersion {
     Py312,
     Py313,

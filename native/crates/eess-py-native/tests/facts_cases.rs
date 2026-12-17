@@ -33,7 +33,7 @@ const FACTS: Kind = Kind {
 const SETS: [&str; 1] = ["facts"];
 
 /// The lists, as CPython's recorder names them.
-const LISTS: [&str; 9] = [
+const LISTS: [&str; 12] = [
     "imports",
     "defs",
     "type_aliases",
@@ -42,6 +42,9 @@ const LISTS: [&str; 9] = [
     "references",
     "handlers",
     "all",
+    "lazy_modules",
+    "aliases",
+    "imported",
     "comments",
 ];
 
@@ -497,6 +500,26 @@ fn check_the_set_reaches_each_kind(name: &str, doc: &Value) {
             "imports",
             "function",
             json!(true),
+        ),
+        ("an import made at once", "imports", "eager", json!(true)),
+        (
+            "an import that may be lazy",
+            "imports",
+            "eager",
+            json!(false),
+        ),
+        ("a call given one text", "calls", "text", json!("a.b")),
+        (
+            "a list of __lazy_modules__",
+            "lazy_modules",
+            "names",
+            json!(["csv"]),
+        ),
+        (
+            "a change of __lazy_modules__ not read",
+            "lazy_modules",
+            "op",
+            json!("other"),
         ),
         ("a class", "defs", "kind", json!("class")),
         ("a function", "defs", "kind", json!("function")),

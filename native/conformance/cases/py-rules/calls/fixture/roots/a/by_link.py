@@ -1,0 +1,3 @@
+import linked
+
+linked.run()

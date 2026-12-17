@@ -1006,7 +1006,8 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 `eess_py_native::facts::Facts` serialises to:
 
 - `imports`: `line`, `kind`, `module`, `level`, `name`, `asname`, `lazy` (PEP 810, Python 3.15),
-  and the contexts `type_checking`, `try_import_error`, `function`;
+  `eager` (made at once even of a module `__lazy_modules__` lists: in a function, a class's body, under a handler
+  or the `finally` of a `try`, and a `*` import), and the contexts `type_checking`, `try_import_error`, `function`;
 - `defs`: `line`, `name`, `qualname`, `in_class`, `decorators`, `decorator_names` (each
   decorator's dotted name once its calls are taken off, as `line`, `col` and `parts`, where its
   reference is; null for one that names nothing), `first_line` (its first decorator's, else `line`),
@@ -1016,8 +1017,9 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 - `variables`: `line`, `col`, `name`, `qualname`, `annotation`, `has_value`, `in_class`, each name an
   `=` or an annotated assignment binds at module level or in a class's scope (a class inside a
   function too); a target in parentheses (`(x): int = 1`) has no annotation, as CPython keeps none;
-- `calls`: `line`, `col`, `callee`, `parts` (the callee's names when it is a dotted name), and its
-  resolution, in source order;
+- `calls`: `line`, `col`, `callee`, `parts` (the callee's names when it is a dotted name), `text` (its
+  argument, where it is given one text by its place and nothing else), `decorator: true` for one that Python makes of a decorator
+  that is a name alone, and its resolution, in source order;
 - `references`: `line`, `col`, `name`, `parts`, and its resolution, each name or dotted name loaded,
   taken whole, and each augmented assignment's target (`os.environ |= …` reads `os.environ`), in
   source order; a call's or a reference's resolution (task 19, spike 0693) is the `scope` it is in
@@ -1029,10 +1031,16 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
   and the rest when an import binds the name it reads, whatever else binds it; the name as written
   when no scope binds it; null for a local alone), why it is not resolved (`declined`:
   `star-import`, `relative-import`, `imported-twice`), and the imports that bind it (`imports`,
-  their indices in `imports`, a relative one's and each of a name imported twice among them);
-- `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as a dotted name's
+  their indices in `imports`, a relative one's and each of a name imported twice among them); and, where there is
+  one, what assignments give the name it reads (task 39): `aliases`, the indices in `references` of the names
+  assigned to it (`get = os.getenv`, a pair taken apart, a `:=`), and `opaque: true` where what no name says is (a
+  call's answer, an item, a `for`'s, a `with`'s). `aliases` beside `references` lists the same of the module's own
+  names, `{ "name", "reference" }`, which another module may import, and `imported` the imports that give it one,
+  `{ "name", "import" }`: in its own code, not a class's, or under `global`;
+- `handlers`: `line`, `col`, `type`, `name`, `star`, `catches` (each type named, as `line`, `col` and a dotted name's
   parts, or null), `body`, `raises`, `calls`, each `except` clause in source order;
-- `all`: `line`, `op`, `names`;
+- `all`: `line`, `op`, `names`, each change of `__all__`; `lazy_modules`, the same of `__lazy_modules__`, whose
+  names may be a set's too;
 - `comments`: `line`, `kind`, `text`;
 - `scopes`: the module's scope (`kind`, `name`, `line`, `symbols`, `children`), each symbol its
   `name` and the `symtable.Symbol` answers true of it (`parameter`, `imported`, `assigned`,
@@ -1044,7 +1052,8 @@ own process. A case is the input's `file`, the `bytes` and `sha256` it was recor
 **What is CPython's answer**, asked of it: text (`ast.get_source_segment`), a line (`lineno`; an
 import's, its name's `alias.lineno`) and a column (`col_offset`, bytes of UTF-8), a definition's
 qualname (the compiled code's `co_qualname`, compiled, never run) and `in_class` (`symtable` puts it
-in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), a scope's symbols and how each
+in a class's scope), a `type: ignore` comment (`type_ignores`), `lazy` (`is_lazy`), `eager` on 3.15 (the import's own
+instruction says `+ eager`, read with `dis`; before 3.15, and in code the compiler removed, eess-py's classification), a scope's symbols and how each
 resolves (`symtable`), how each name a call or a reference starts with is looked up (`lookup`: the
 compiled code's instruction at the name's line and column, read with `dis`, never run, the
 innermost code's where two codes hold one there; a second local a fused instruction loads, on its
@@ -1143,7 +1152,7 @@ own `__path__`; and the calls that import by a computed name.
 
 # Python rules — schema `eess-py-rules/1`
 
-Recorded by `record/py/rules.py` (plan 0686, tasks 31 to 37;
+Recorded by `record/py/rules.py` (plan 0686, tasks 31 to 39;
 [spike 0695](../../work/spikes/0695-how-an-eess-py-rule-reaches-the-engine.md) point 12) on each CPython
 eess-py claims: what the engine must answer for each rule of a set. A set (`cases/py-rules/<set>`) holds
 `fixture/`, the project the rules read and every request's working directory, and `rules.json`, each
@@ -1208,6 +1217,61 @@ puts under another in `sys.modules` (`from os import path`) is named as that mod
 `__init__` imports, and may name any other where `__all__` is not read or the `__init__` runs a module of the
 project.
 
+A call of `importlib.import_module`, `importlib.__import__` or `__import__` (by whatever name, as `notCall` reads it below: an assignment's, or one a module of the project hands on) that is
+given one text, and nothing else, where that is a module's name, imports it as `import` does, for each of the three
+conditions; any other read of one of them, and any of `pkgutil.resolve_name`, imports what is not known.
+
+`beFreeOfCycles` asks of each module selected whether an import of it leads back to it, through the project's files,
+selected or not, each the file it is by whatever path it is reached. An import leads to what it **depends on**, which is the one
+reading of it that the other two conditions take too: the module it names; for `from m import x`, the module `m.x`
+alone where `m` binds no other `x`, or only a `__getattr__` of `m` could give one; `m` alone where `m` binds `x` whenever it runs (a
+statement of its own body, that nothing undoes); and one of the two, not known which, where it may. And each **package over it** that has
+an `__init__`, which Python runs before it goes on: `from app.db.base import Base` runs `app/db/__init__.py`, but not `app/__init__.py` where the
+importing module is in `app`, for that is running already. `notImport` and `onlyImport` do not ask what only runs. `notImport` asks
+`m` beside `m.x` all the same, and `onlyImport` where `m` binds `x` or is not read. An import that leads back to its module whichever way it is
+read is a finding, with the shortest way; a module's import of itself is none. One that leads back only by a link that is not known is
+a cause, at that link, said once for a rule and by the module that holds it, selected or not: the first such links met from
+the module asked about. What may be another file is a link to each it may be (`may`, above: the order of the roots, a package's
+`__path__`, an installed copy, a `*` import); a module nobody finds is one to any file where it is the project's (its package is
+there and lacks it, a file the walk does not keep bears its name, or it is a relative import that goes past the top), to the file that
+bears its name under a root nobody gave, or under the folder of the importing file where a build may give that folder another name (one no import
+of the project calls by its own, nor takes a module of by a relative import), and to none where it is none of the project's: a package that is not installed imports
+nothing of it, as one that is. A computed import, a file with no facts, and what lies behind a link the walk does not read lead to
+any file. A compiled module with no source beside it is taken to import none of the project's.
+`ignoring: "deferred-imports"` leaves out the imports made only later than their module is loaded: in a function or a lambda (a
+class's body in one too), `lazy` as it is written, and, on 3.15, one whose module a literal `__lazy_modules__` above it lists, by the
+module's whole name, where Python makes none at once (`eager`). One under `if TYPE_CHECKING:` never runs, so it is no link, with the option or
+without, as eess-ts leaves a type-only import out of a cycle; `else:` and `if not TYPE_CHECKING:` count, and `notImport` and `onlyImport` count all three.
+Python says so beside: the recorder imports each module of each fixture alone, and where that raises for a module only
+partly run, a cycle must go through that module; and `record/py/wide_loads.py` compares what real packages import as they load, statement by statement.
+
+`notCall` asks what each call names and `notRead` what each read names, by a dotted name, `builtins.open` and `open` one
+name. A call names one of them where it is that name, and a read where it is that name or what is in it: `os.environ.get` reads
+`os.environ`. What a name names is followed through imports, through assignments of another name, and through each module of the project
+that takes it from elsewhere, a `*` import's too, each module by every name its file has. A name that no such assignment gives
+(`opaque`) is read as it is written, and a call that no dotted name makes is of nothing a rule can ask for; but a decorator that is a name
+alone (`@lru_cache`) is one, for Python calls it. A builtin's name that the module binds only where a condition holds, under an `if`, in a `try`, or
+taken away again by a `del`, may be the builtin too. A name that a rule asks for is followed as well, through the project's own modules: `app.old`, which `app` takes from
+`app.legacy`, is `app.legacy.old`, and one that may be either of two is a cause at each. A dotted name of a module that is found is the module's, not the builtin's of its name (`format.run`). A call or a read that is never evaluated counts, as it is
+written to be one. Of several names a name may have, one that an import of this file gives is certain, whatever else binds it
+(spike 0693); else two are a cause where one of them is asked for, and so are a name a `*` import binds beside another, a name of a module
+nobody finds, that is not read, or that a module's `__getattr__` serves, listed in its `__all__` or not, whose end is asked for, one taken from past the top-level package, and a name that more than 256 are
+followed from. Assignments that come back to one another are followed for 512 steps, and what a loop takes of a name by way of itself (`node = node.next`) for four
+parts. Past any of these it is a cause only where the rule asks for a name that could be what was left out: one that ends in a part taken on the way or, past four parts, whose last five are all taken by the loop. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
+a module that is not the project's takes from elsewhere.
+
+A name that `notCall`, `notRead` or `haveDecorator` asks for and that names nothing is dead, a finding: no module has the
+name's first part past its module, as its source says or, for one of the standard library's, the interpreter (`named_stdlib_modules` of the
+environment: each such module with its names, `null` for one that cannot be imported here, whose names are dead too with those of every module under it, and a cause where the
+host sends nothing of it). `.expectMissing(name)` declares it, and expires; and a name it declares is none of what a package that is not there gives. Where no source
+says (a `__getattr__`, a module that gives itself names by code, a compiled one of somebody else's), nothing is said, which task 42 discloses; `notCall` of a
+module is dead, for nothing calls one. `record/py/wide_names.py` asks every name of every module of the standard library, and one of each that it has not.
+
+The set `calls` is **run by Python** beside (`runs` in its `rules.json`): `sys.monitoring` says of every call what is called, and the bytecode of
+each read what is read, by identity with what is asked for, at its line and column. Each is found by the evaluator and none
+besides, but for `limits`, which lists each that the paragraph above does not follow, and `wider`, the files where a name is
+bound twice and the evaluator rightly says more than one run shows.
+
 A file has one identity, its real path: every path the walk keeps it by is a path of it for `files()`, and
 every name a root, an entry of the interpreter's path or a linked folder of the project gives it is a name of
 it for `modulesNamed('a.b')`, which names `a.b` and what lies under it, part by part. It is the project's where
@@ -1263,8 +1327,8 @@ asked for is defined by the same last name, unless the module's name settles it 
 
 **What Python itself is asked, as it runs**: the recorder runs each import statement of a fixture in each
 interpreter, under each order of the roots that loads its file, and stops where the evaluator reads it
-otherwise: an import Python raises for is one the evaluator cannot place, and a module it binds is among
-those the evaluator names. It prints how many bound a module, raised and were skipped (their own package raised, or
+otherwise: an import Python raises for is one the evaluator cannot place, a module it binds is among
+those the evaluator names, and the file it takes a name of, or the one it takes, is the one the evaluator says it depends on. It prints how many bound a module, raised and were skipped (their own package raised, or
 an installed package sets its path, which is not read), and stops where none bound one. A dotted name of the standard library in a target is asked of the interpreter's
 own. A fixture holds no empty folder, which git does not store, and the recorder refuses one; a folder that cannot
 be read is made by the crate's own tests (`src/judge.rs`), as git stores no mode.
@@ -1291,12 +1355,18 @@ the engine's answer, finding by finding, apart from the recorder's.
 conditions and projects of the cases: two conditions in one rule find what each finds alone, in either
 order; the order of a condition's targets, and of the roots, changes no finding's place or kind; a
 target nothing imported is changes no other finding; modules judged one at a time answer as together; and
-two imports that reach one real file are answered alike by every target. `record/py/random_rules.py` makes
+two imports that reach one real file are answered alike by every target; a cycle is found of one module as of all, in any
+order of the roots, with deferred imports wherever it is without them, and each import on one leads back by imports that
+`notImport` forbids; a rule of several names finds where a rule of each does, in any order of them and of the roots, and of
+one file as of all, and `builtins.x` where `x` is; and what `notCall` finds is found by `notRead`. `record/py/random_rules.py` makes
 projects at random, runs their imports by Python, compares the engine with the recorder's evaluator on rules
-made at random, and asks four laws of them: the conditions apart, the order of the targets and of the roots, and
-two imports of one file, grouped by importlib's answers. It prints its seed and how many imports bound a module,
+made at random, cycles among them, and asks five laws of them: the conditions apart, the order of the targets and of the roots, and
+two imports of one file, grouped by importlib's answers, and the two readings of a cycle. It prints its seed and how many imports bound a module,
 raised or were skipped, and is red where they are too few to say anything; CI runs it. A project it finds
 becomes a recorded case.
+It makes as many that run from the start to the end (`record/py/random_names.py`), of every way a module gives a name
+another name: there Python says what each call calls and each read reads, as of the set `calls`, the evaluator must say the same, and the
+engine what the evaluator says.
 
  A set is
 whole: recorded and answered on each CPython eess-py claims, at least one rule, `rules.json` naming

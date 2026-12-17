@@ -17,9 +17,9 @@ use ruff_python_ast::statement_visitor::{StatementVisitor, walk_stmt};
 use ruff_python_ast::token::{TokenKind, Tokens};
 use ruff_python_ast::visitor::{self, Visitor};
 use ruff_python_ast::{
-    Decorator, ExceptHandler, Expr, ExprContext, ModModule, Operator, ParameterWithDefault,
-    Parameters, Stmt, StmtClassDef, StmtFunctionDef, StmtIf, StmtImport, StmtImportFrom, StmtTry,
-    StmtTypeAlias, TypeParam, TypeParams,
+    Decorator, ExceptHandler, Expr, ExprCall, ExprContext, ModModule, Operator,
+    ParameterWithDefault, Parameters, Stmt, StmtClassDef, StmtFunctionDef, StmtIf, StmtImport,
+    StmtImportFrom, StmtTry, StmtTypeAlias, TypeParam, TypeParams,
 };
 use ruff_python_parser::Parsed;
 use ruff_source_file::LineIndex;
@@ -64,6 +64,9 @@ pub struct Import {
     pub asname: Option<String>,
     /// `lazy import a` or `lazy from a import b` (PEP 810, Python 3.15): bound when first used.
     pub lazy: bool,
+    /// Where it is made at once even of a module that `__lazy_modules__` lists (PEP 810): in a function, in a
+    /// class's body, under a handler or the `finally` of a `try`, and a `*` import.
+    pub eager: bool,
     #[serde(flatten)]
     pub context: ImportContext,
 }
@@ -150,6 +153,12 @@ pub struct Call {
     pub callee: String,
     /// The callee's names when it is a dotted name (`["os", "getenv"]`), else `None`.
     pub parts: Option<Vec<String>>,
+    /// Its argument, where that is one text given by its place, and nothing else is given:
+    /// `a.b` of `import_module("a.b")`.
+    pub text: Option<String>,
+    /// Whether it is a decorator that is a name alone (`@lru_cache`), at that name: Python calls it with what it decorates.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub decorator: bool,
     #[serde(flatten)]
     pub resolved: Resolution,
 }
@@ -234,10 +243,11 @@ pub struct Handler {
     /// An `except*` clause.
     pub star: bool,
     /// Each type the clause names, a tuple's one by one, as a dotted name's parts
-    /// (`["errors", "Exception"]`), or `None` for a type that is no dotted name (`errors[0]`);
+    /// (`["errors", "Exception"]`) and where that is written, as the reference of it that says what it
+    /// names, or `None` for a type that is no dotted name (`errors[0]`);
     /// empty for a bare `except:`. Which are broad is the rule's to judge, through the bindings
     /// in scope (plan 0686, tasks 19 and 40).
-    pub catches: Vec<Option<Vec<String>>>,
+    pub catches: Vec<Option<NameAt>>,
     /// The body's shape once string statements, `pass` and `...` are left out: nothing left
     /// (`pass`), one `continue`, one `break`, or one `return` of nothing or a constant
     /// (`return_constant`); `None` for any other body.
@@ -258,7 +268,8 @@ pub enum BodyShape {
     ReturnConstant,
 }
 
-/// How a statement outside any function or class changes `__all__`.
+/// How a statement outside any function or class changes a list of names the module keeps
+/// (`__all__`, `__lazy_modules__`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub enum AllOp {
     #[serde(rename = "=")]
@@ -269,7 +280,7 @@ pub enum AllOp {
     Extend,
     #[serde(rename = "append")]
     Append,
-    /// A change eess-py does not read: an item set or deleted, `__all__` deleted or imported, an
+    /// A change eess-py does not read: an item set or deleted, the list deleted or imported, an
     /// augmented assignment other than `+=`, a list method other than `extend` and `append`, or one
     /// of those two called otherwise than with one value. Never dropped, so a rule over `__all__`
     /// can say it cannot judge it.
@@ -277,14 +288,32 @@ pub enum AllOp {
     Other,
 }
 
-/// A change of `__all__` outside any function or class. `names` is `None` when they are not a
-/// literal of strings, or the change is one eess-py does not read: a computed `__all__` is not
-/// guessed.
+/// A change of `__all__`, or of `__lazy_modules__`, outside any function or class. `names` is `None` when
+/// they are not a literal of strings, or the change is one eess-py does not read: a computed list is
+/// not guessed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct AllChange {
     pub line: usize,
     pub op: AllOp,
     pub names: Option<Vec<String>>,
+}
+
+/// A name of a module that an assignment gives the value of another, in the module's own code or in a function that
+/// declares it global.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Alias {
+    pub name: String,
+    /// The name whose value it is given, by its index in the module's references.
+    pub reference: usize,
+}
+
+/// A name of a module that an import gives it: one in its own code, not in a class's, or in a function or a class that
+/// declares the name global.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub struct ImportedName {
+    pub name: String,
+    /// The import that gives it, by its index in the module's imports.
+    pub import: usize,
 }
 
 /// The comments a rule reads.
@@ -315,6 +344,12 @@ pub struct Facts {
     pub references: Vec<Reference>,
     pub handlers: Vec<Handler>,
     pub all: Vec<AllChange>,
+    /// The changes of `__lazy_modules__`: the modules Python 3.15 imports lazily from there on (PEP 810).
+    pub lazy_modules: Vec<AllChange>,
+    /// The module's own names that an assignment gives another name's value (`getenv = os.getenv`).
+    pub aliases: Vec<Alias>,
+    /// The module's own names that an import gives it.
+    pub imported: Vec<ImportedName>,
     pub comments: Vec<Comment>,
     /// The module's scope, and the scopes in it (task 17).
     pub scopes: crate::scopes::Scope,
@@ -333,24 +368,70 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             imports: Vec::new(),
             defs: Vec::new(),
             type_aliases: Vec::new(),
+            imported: Vec::new(),
             variables: Vec::new(),
             calls: Vec::new(),
             references: Vec::new(),
             handlers: Vec::new(),
             all: Vec::new(),
+            lazy_modules: Vec::new(),
+            aliases: Vec::new(),
             comments: Vec::new(),
             scopes,
         },
         type_checking: 0,
         try_import_error: 0,
         function: 0,
+        tries: 0,
         scopes: Vec::new(),
         import_index: BTreeMap::new(),
+        reference_at: BTreeMap::new(),
     };
     collector.visit_body(&parsed.syntax().body);
     collector.read_comments();
-    // Each resolution's imports by their index, now that every import is read.
+    // Calls in source order: the walk meets a comprehension's clauses before its element. Two
+    // calls that start at one place (`f()()`) stay as the walk met them, the one around first.
+    collector
+        .facts
+        .calls
+        .sort_by_key(|call| (call.line, call.col));
+    collector
+        .facts
+        .references
+        .sort_by_key(|reference| (reference.line, reference.col));
+    // Each resolution's imports and aliases by their index, now that every import is read and the references are in
+    // order.
+    let places: Vec<(usize, usize)> = collector
+        .facts
+        .references
+        .iter()
+        .map(|reference| (reference.line, reference.col))
+        .collect();
+    let reference_at = |at: &TextSize| {
+        let place = collector.reference_at.get(at)?;
+        places.binary_search(place).ok()
+    };
+    let aliases = collector.bindings.module_aliases();
+    let mut aliases: Vec<Alias> = aliases
+        .filter_map(|(name, at)| {
+            Some(Alias {
+                name: name.to_owned(),
+                reference: reference_at(&at)?,
+            })
+        })
+        .collect();
+    aliases.sort_by(|a, b| (&a.name, a.reference).cmp(&(&b.name, b.reference)));
+    collector.facts.aliases = aliases;
     let index = &collector.import_index;
+    let imported = collector.bindings.module_imports.iter();
+    let mut imported: Vec<ImportedName> = imported
+        .filter_map(|(name, at)| {
+            let (name, import) = (name.clone(), *index.get(at)?);
+            Some(ImportedName { name, import })
+        })
+        .collect();
+    imported.sort();
+    collector.facts.imported = imported;
     let resolutions = collector
         .facts
         .calls
@@ -370,17 +451,10 @@ pub(crate) fn read(source: &str, parsed: &Parsed<ModModule>, version: PyVersion)
             .filter_map(|at| index.get(at).copied())
             .collect();
         resolution.imports.sort_unstable();
+        let aliases = resolution.alias_at.iter();
+        resolution.aliases = aliases.filter_map(reference_at).collect();
+        resolution.aliases.sort_unstable();
     }
-    // Calls in source order: the walk meets a comprehension's clauses before its element. Two
-    // calls that start at one place (`f()()`) stay as the walk met them, the one around first.
-    collector
-        .facts
-        .calls
-        .sort_by_key(|call| (call.line, call.col));
-    collector
-        .facts
-        .references
-        .sort_by_key(|reference| (reference.line, reference.col));
     // A `try`'s handlers are met before a `try` in its body.
     collector
         .facts
@@ -399,10 +473,14 @@ struct Collector<'a> {
     type_checking: usize,
     try_import_error: usize,
     function: usize,
+    /// The `try` statements whose handlers or `finally` the statement being visited runs under.
+    tries: usize,
     /// The functions and classes around the statement being visited, innermost last.
     scopes: Vec<Scope>,
     /// Each import's index in the facts, by where its alias is written.
     import_index: BTreeMap<TextSize, usize>,
+    /// Each reference's line and column, by where it is written.
+    reference_at: BTreeMap<TextSize, (usize, usize)>,
 }
 
 /// A function's or a class's scope.
@@ -582,13 +660,18 @@ impl Collector<'_> {
                 while let Expr::Call(call) = named {
                     named = &call.func;
                 }
-                dotted_parts(named).map(|parts| NameAt {
-                    line: self.line(named.start()),
-                    col: self.col(named.start()),
-                    parts,
-                })
+                self.name_at(named)
             })
             .collect()
+    }
+
+    /// The dotted name that `expr` is, where it is written.
+    fn name_at(&self, expr: &Expr) -> Option<NameAt> {
+        dotted_parts(expr).map(|parts| NameAt {
+            line: self.line(expr.start()),
+            col: self.col(expr.start()),
+            parts,
+        })
     }
 
     /// The line a definition starts on: its first decorator's expression's, else its keyword's.
@@ -673,9 +756,12 @@ impl Collector<'_> {
     }
 
     fn record_all(&mut self, stmt: &Stmt) {
+        let line = self.line(stmt.start());
         if let Some((op, names)) = all_change(stmt) {
-            let line = self.line(stmt.start());
             self.facts.all.push(AllChange { line, op, names });
+        }
+        if let Some((op, names)) = list_change(stmt, LAZY_MODULES) {
+            self.facts.lazy_modules.push(AllChange { line, op, names });
         }
     }
 
@@ -702,6 +788,7 @@ impl Collector<'_> {
         self.facts.defs.push(def);
         for decorator in &function.decorator_list {
             self.visit_decorator(decorator);
+            self.called_as_a_decorator(&decorator.expression);
         }
         if let Some(type_params) = &function.type_params {
             self.visit_type_params(type_params);
@@ -753,6 +840,7 @@ impl Collector<'_> {
         self.facts.defs.push(def);
         for decorator in &class.decorator_list {
             self.visit_decorator(decorator);
+            self.called_as_a_decorator(&decorator.expression);
         }
         if let Some(type_params) = &class.type_params {
             self.visit_type_params(type_params);
@@ -784,15 +872,21 @@ impl Collector<'_> {
         self.type_checking -= usize::from(type_checking);
     }
 
-    fn import_error_try(&mut self, stmt: &StmtTry) {
-        self.try_import_error += 1;
+    /// A `try`, each part in the tree's order: which of them handle an `ImportError`, and which Python runs under a
+    /// handler or a `finally` of it, as its `else` is only where it has one.
+    fn try_parts(&mut self, stmt: &StmtTry) {
+        let import_error = usize::from(catches_import_error(&stmt.handlers));
+        self.tries += 1;
+        self.try_import_error += import_error;
         self.visit_body(&stmt.body);
         for handler in &stmt.handlers {
             self.visit_except_handler(handler);
         }
-        self.try_import_error -= 1;
+        self.try_import_error -= import_error;
+        self.tries -= usize::from(stmt.finalbody.is_empty());
         self.visit_body(&stmt.orelse);
         self.visit_body(&stmt.finalbody);
+        self.tries -= usize::from(!stmt.finalbody.is_empty());
     }
 
     fn handlers(&mut self, stmt: &StmtTry) {
@@ -807,8 +901,10 @@ impl Collector<'_> {
                 name: handler.name.as_ref().map(|name| name.id.to_string()),
                 star: stmt.is_star,
                 catches: type_.map_or_else(Vec::new, |type_| match type_ {
-                    Expr::Tuple(tuple) => tuple.elts.iter().map(dotted_parts).collect(),
-                    _ => vec![dotted_parts(type_)],
+                    Expr::Tuple(tuple) => {
+                        tuple.elts.iter().map(|each| self.name_at(each)).collect()
+                    }
+                    _ => vec![self.name_at(type_)],
                 }),
                 body: body_shape(&handler.body),
                 raises: effects.raises,
@@ -816,6 +912,11 @@ impl Collector<'_> {
             };
             self.facts.handlers.push(fact);
         }
+    }
+
+    /// Whether an import here is made at once ([`Import::eager`]).
+    fn is_eager(&self) -> bool {
+        !self.scopes.is_empty() || self.tries > 0
     }
 
     fn import(&mut self, import: &StmtImport) {
@@ -831,6 +932,7 @@ impl Collector<'_> {
                 name: None,
                 asname: alias.asname.as_ref().map(|asname| asname.id.to_string()),
                 lazy: import.is_lazy,
+                eager: self.is_eager(),
                 context,
             })
             .collect();
@@ -859,6 +961,7 @@ impl Collector<'_> {
                 name: Some(alias.name.id.to_string()),
                 asname: alias.asname.as_ref().map(|asname| asname.id.to_string()),
                 lazy: from.is_lazy,
+                eager: self.is_eager() || alias.name.id == "*",
                 context,
             })
             .collect();
@@ -901,7 +1004,7 @@ impl<'a> Visitor<'a> for Collector<'_> {
             Stmt::FunctionDef(function) => self.function(function),
             Stmt::ClassDef(class) => self.class(class),
             Stmt::If(stmt) => self.if_clauses(stmt),
-            Stmt::Try(stmt) if catches_import_error(&stmt.handlers) => self.import_error_try(stmt),
+            Stmt::Try(stmt) => self.try_parts(stmt),
             Stmt::AugAssign(assign) if is_dotted(&assign.target) => {
                 self.reference(&assign.target);
                 self.visit_expr(&assign.value);
@@ -921,6 +1024,8 @@ impl<'a> Visitor<'a> for Collector<'_> {
                 col: self.col(start),
                 callee: self.text(call.func.range()),
                 parts,
+                text: lone_text(call),
+                decorator: false,
                 resolved,
             };
             self.facts.calls.push(call);
@@ -953,14 +1058,34 @@ impl Collector<'_> {
         crate::scopes::resolution(&self.bindings, at, parts)
     }
 
+    /// The call that Python makes of a decorator which is a name alone; one that is a call gives what it calls no name.
+    fn called_as_a_decorator(&mut self, expr: &Expr) {
+        let Some(parts) = dotted_parts(expr) else {
+            return;
+        };
+        let resolved = self.resolution(first_name_start(expr), Some(&parts));
+        let call = Call {
+            line: self.line(expr.start()),
+            col: self.col(expr.start()),
+            callee: self.text(expr.range()),
+            parts: Some(parts),
+            text: None,
+            decorator: true,
+            resolved,
+        };
+        self.facts.calls.push(call);
+    }
+
     /// `expr`, a dotted name, as a name the module reads.
     fn reference(&mut self, expr: &Expr) {
         let start = expr.start();
         let parts = dotted_parts(expr).unwrap_or_default();
         let resolved = self.resolution(first_name_start(expr), Some(&parts));
+        let (line, col) = (self.line(start), self.col(start));
+        self.reference_at.insert(start, (line, col));
         let reference = Reference {
-            line: self.line(start),
-            col: self.col(start),
+            line,
+            col,
             name: self.text(expr.range()),
             parts,
             resolved,
@@ -990,28 +1115,46 @@ pub(crate) fn dotted_parts(expr: &Expr) -> Option<Vec<String>> {
     }
 }
 
+/// The text a call is given, where it is given nothing else. One that holds half a character alone (`"\ud800"`), which
+/// the parser reads as U+FFFD, is none, and so is one that holds that.
+fn lone_text(call: &ExprCall) -> Option<String> {
+    match (&*call.arguments.args, &*call.arguments.keywords) {
+        ([Expr::StringLiteral(text)], []) => Some(text.value.to_str().to_owned()),
+        _ => None,
+    }
+    .filter(|text| !text.contains('\u{fffd}'))
+}
+
+/// The list of the modules Python 3.15 imports lazily (PEP 810).
+const LAZY_MODULES: &str = "__lazy_modules__";
+
 /// How `stmt` changes `__all__`, if it does, and the names when they are a literal of strings.
 pub(crate) fn all_change(stmt: &Stmt) -> Option<(AllOp, Option<Vec<String>>)> {
+    list_change(stmt, "__all__")
+}
+
+/// How `stmt` changes the module's list `list`, if it does, and the names when they are a literal of strings.
+fn list_change(stmt: &Stmt, list: &str) -> Option<(AllOp, Option<Vec<String>>)> {
+    let is_item_of_all = |expr: &Expr| is_item_of(expr, list);
+    let string_list = |expr: &Expr| string_list(expr, list);
     match stmt {
-        Stmt::Assign(assign) if assign.targets.iter().any(|t| is_name(t, "__all__")) => {
+        Stmt::Assign(assign) if assign.targets.iter().any(|t| is_name(t, list)) => {
             Some((AllOp::Assign, string_list(&assign.value)))
         }
         Stmt::Assign(assign) if assign.targets.iter().any(is_item_of_all) => {
             Some((AllOp::Other, None))
         }
-        Stmt::AnnAssign(assign) if assign.value.is_some() && is_name(&assign.target, "__all__") => {
+        Stmt::AnnAssign(assign) if assign.value.is_some() && is_name(&assign.target, list) => {
             Some((AllOp::Assign, assign.value.as_deref().and_then(string_list)))
         }
         Stmt::AnnAssign(assign) if assign.value.is_some() && is_item_of_all(&assign.target) => {
             Some((AllOp::Other, None))
         }
-        Stmt::AugAssign(assign)
-            if assign.op == Operator::Add && is_name(&assign.target, "__all__") =>
-        {
+        Stmt::AugAssign(assign) if assign.op == Operator::Add && is_name(&assign.target, list) => {
             Some((AllOp::AugAdd, string_list(&assign.value)))
         }
         Stmt::AugAssign(assign)
-            if is_name(&assign.target, "__all__") || is_item_of_all(&assign.target) =>
+            if is_name(&assign.target, list) || is_item_of_all(&assign.target) =>
         {
             Some((AllOp::Other, None))
         }
@@ -1019,32 +1162,33 @@ pub(crate) fn all_change(stmt: &Stmt) -> Option<(AllOp, Option<Vec<String>>)> {
             if delete
                 .targets
                 .iter()
-                .any(|t| is_name(t, "__all__") || is_item_of_all(t)) =>
+                .any(|t| is_name(t, list) || is_item_of_all(t)) =>
         {
             Some((AllOp::Other, None))
         }
         Stmt::ImportFrom(from)
-            if from.names.iter().any(|alias| {
-                alias.asname.as_ref().unwrap_or(&alias.name).id.as_str() == "__all__"
-            }) =>
+            if from
+                .names
+                .iter()
+                .any(|alias| alias.asname.as_ref().unwrap_or(&alias.name).id.as_str() == list) =>
         {
             Some((AllOp::Other, None))
         }
-        Stmt::Expr(expr) => method_change(&expr.value),
+        Stmt::Expr(expr) => method_change(&expr.value, list),
         _ => None,
     }
 }
 
-/// A list method called on `__all__` as a statement: `extend` and `append` with one value are
+/// A list method called on the list `list` as a statement: `extend` and `append` with one value are
 /// read; they called otherwise, and the other methods that change a list, are a change not read.
-fn method_change(expr: &Expr) -> Option<(AllOp, Option<Vec<String>>)> {
+fn method_change(expr: &Expr, list: &str) -> Option<(AllOp, Option<Vec<String>>)> {
     let Expr::Call(call) = expr else {
         return None;
     };
     let Expr::Attribute(method) = &*call.func else {
         return None;
     };
-    if !is_name(&method.value, "__all__") {
+    if !is_name(&method.value, list) {
         return None;
     }
     let one = match (&*call.arguments.args, &*call.arguments.keywords) {
@@ -1052,7 +1196,7 @@ fn method_change(expr: &Expr) -> Option<(AllOp, Option<Vec<String>>)> {
         _ => None,
     };
     match (method.attr.id.as_str(), one) {
-        ("extend", Some(arg)) => Some((AllOp::Extend, string_list(arg))),
+        ("extend", Some(arg)) => Some((AllOp::Extend, string_list(arg, list))),
         ("append", Some(Expr::StringLiteral(string))) => {
             Some((AllOp::Append, Some(vec![string.value.to_str().to_owned()])))
         }
@@ -1064,9 +1208,9 @@ fn method_change(expr: &Expr) -> Option<(AllOp, Option<Vec<String>>)> {
     }
 }
 
-/// `__all__[…]`: an item or a slice of `__all__`, as a target.
-fn is_item_of_all(expr: &Expr) -> bool {
-    matches!(expr, Expr::Subscript(item) if is_name(&item.value, "__all__"))
+/// `__all__[…]`: an item or a slice of the list `list`, as a target.
+fn is_item_of(expr: &Expr, list: &str) -> bool {
+    matches!(expr, Expr::Subscript(item) if is_name(&item.value, list))
 }
 
 /// Whether a handler's body raises or calls, outside what it defines (`Handler`).
@@ -1190,10 +1334,13 @@ fn is_name(expr: &Expr, id: &str) -> bool {
     matches!(expr, Expr::Name(name) if name.id.as_str() == id)
 }
 
-fn string_list(expr: &Expr) -> Option<Vec<String>> {
+/// The texts `expr` lists, where it is a literal of them: a list or a tuple, and for `__lazy_modules__`, which
+/// Python asks only whether it holds a name, a set.
+fn string_list(expr: &Expr, list: &str) -> Option<Vec<String>> {
     let elts = match expr {
         Expr::List(list) => &list.elts,
         Expr::Tuple(tuple) => &tuple.elts,
+        Expr::Set(set) if list == LAZY_MODULES => &set.elts,
         _ => return None,
     };
     elts.iter()

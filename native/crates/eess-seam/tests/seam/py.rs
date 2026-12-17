@@ -27,7 +27,9 @@ fn environment(minor: u64) -> Value {
         "stdlib_module_names": ["sys", "importlib"],
         "extension_suffixes": [".so"],
         "meta_path_finders": [],
-        "pth_import_lines": []
+        "pth_import_lines": [],
+        "builtin_names": ["print"],
+        "named_stdlib_modules": { "sys": ["argv"], "winreg": null }
     })
 }
 
@@ -107,6 +109,40 @@ fn each_answer_a_file_can_have_is_given_by_name() {
     assert_eq!(lookup(&on_314), "global", "{}", on_314["annotated.py"]);
 }
 
+/// A rule over a `project()` that cannot be read is refused by what is wrong with it, and never judged over another.
+#[test]
+fn a_rule_over_no_project_eess_py_can_read_is_refused_naming_what_is_wrong() {
+    let dir = scratch("py-no-project");
+    let project = |args: Value| json!({ "chain": [{ "name": "project", "args": args }] });
+    let cases = [
+        (
+            json!({ "chain": [{ "name": "other", "args": [] }] }),
+            "not one project() call",
+        ),
+        (project(json!([])), "takes one options object"),
+        (project(json!([{}, {}])), "takes one options object"),
+        (project(json!(["x"])), "not an options object"),
+        (project(json!([{ "root": 1 }])), "project({ root }) is 1"),
+        (
+            project(json!([{ "root": "nowhere" }])),
+            "project({ root: \"nowhere\" }) is no folder in",
+        ),
+        (project(json!([{ "ignore": "x" }])), "not a list of texts"),
+        (project(json!([{ "ignore": [1] }])), "holds 1, not a text"),
+    ];
+    for (subject, named) in cases {
+        let plan = json!({ "chain": [
+            { "name": "modules", "args": [subject] },
+            { "name": "should", "args": [] },
+            { "name": "notImport", "args": [{ "chain": [{ "name": "stdlib", "args": [] }] }] },
+        ] });
+        let body = json!({ "plan": plan, "environment": environment(12), "roots": [] });
+        let said = said(&request("eess-py", "rule", Some(&dir), body));
+        assert_eq!(said["judged"], false, "{said}");
+        assert!(said["reason"].as_str().unwrap().contains(named), "{said}");
+    }
+}
+
 /// A request missing what it needs is refused, naming what; a Python eess-py does not read is
 /// judged, and refused by name.
 #[test]
@@ -122,6 +158,12 @@ fn a_request_missing_what_it_needs_is_refused_naming_it() {
         environment["version_info"] = info;
         environment
     };
+    let named_stdlib_modules = |modules: Value| {
+        let mut environment = environment(12);
+        environment["named_stdlib_modules"] = modules;
+        environment
+    };
+    let rule = |environment: Value| json!({ "plan": { "chain": [] }, "environment": environment, "roots": [] });
     let cases = [
         (json!({ "files": [] }), "facts", "`environment`"),
         (
@@ -148,6 +190,28 @@ fn a_request_missing_what_it_needs_is_refused_naming_it() {
             json!({ "environment": version_info(json!(["3", "12"])), "files": [] }),
             "facts",
             "two numbers",
+        ),
+        // What says whether a name that a rule asks for is there: left out, a misspelt one would pass.
+        (rule(without("builtin_names")), "rule", "no `builtin_names`"),
+        (
+            rule(without("named_stdlib_modules")),
+            "rule",
+            "no `named_stdlib_modules`",
+        ),
+        (
+            rule(named_stdlib_modules(json!(["os"]))),
+            "rule",
+            "`named_stdlib_modules` that is not an object",
+        ),
+        (
+            rule(named_stdlib_modules(json!({ "os": 0 }))),
+            "rule",
+            "`named_stdlib_modules.os` that is not a list of texts",
+        ),
+        (
+            json!({ "plan": { "chain": [] }, "environment": environment(12), "roots": [1] }),
+            "rule",
+            "a root that is not `{\"path\", \"reason\"}`",
         ),
     ];
     for (body, op, named) in cases {
@@ -611,7 +675,14 @@ fn what_a_rule_cannot_be_judged_on_is_refused_by_name() {
     };
     let should = json!([step("should", json!([]))]);
     assert!(
-        refused(rule_request(&dir, "calls", json!({}), should.clone(), 12)).contains("task 39")
+        refused(rule_request(
+            &dir,
+            "comments",
+            json!({}),
+            should.clone(),
+            12
+        ))
+        .contains("task 41")
     );
     assert!(
         refused(rule_request(&dir, "classes", json!({}), should.clone(), 12))

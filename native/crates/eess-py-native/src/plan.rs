@@ -20,8 +20,8 @@ use crate::targets::{self, Target, factories};
 pub const SUBJECTS: &[(&str, Option<u32>)] = &[
     ("functions", None),
     ("modules", None),
-    ("calls", Some(39)),
-    ("references", Some(39)),
+    ("calls", None),
+    ("references", None),
     ("exceptHandlers", Some(40)),
     ("variables", None),
     ("comments", Some(41)),
@@ -61,10 +61,11 @@ pub enum Args {
 #[serde(rename_all = "camelCase")]
 pub enum NameKind {
     /// What a module defines, or a builtin (`functools.cache`, `os.environ`, `property`), by any name its
-    /// module has. Whether one names anything is not said yet: task 39's, for every such step.
+    /// module has. One that names nothing is a finding ([`crate::defined`]).
     Definition,
-    /// A module a `modulesNamed()` of the same rule names, and which no environment holds.
-    MissingModule,
+    /// A name that a step of the same rule asks for, a `modulesNamed()`'s module among them, and that no environment
+    /// holds.
+    Missing,
 }
 
 /// One option of a step, as the plan writes it: its key and what it takes.
@@ -158,12 +159,7 @@ const ALL: &[&str] = &[
 ];
 
 /// The subjects not judged yet, on which a path filter waits for the subject's own task.
-const PATH_FILTERS_PENDING: &[(&str, u32)] = &[
-    ("calls", 39),
-    ("references", 39),
-    ("exceptHandlers", 40),
-    ("comments", 41),
-];
+const PATH_FILTERS_PENDING: &[(&str, u32)] = &[("exceptHandlers", 40), ("comments", 41)];
 
 /// eess-py's steps (spike 0695, point 5): the one table of which subject reads which step. A test
 /// writes it out as data (`steps.json`), which task 81's description must equal.
@@ -267,21 +263,21 @@ pub const STEPS: &[StepDef] = &[
             name: "ignoring",
             takes: OptionKind::OneOf(&["deferred-imports"]),
         }]),
-        pending: &[("modules", 38)],
+        pending: &[],
     },
     StepDef {
         name: "notCall",
         kind: Kind::Condition,
         subjects: &["calls"],
         args: Args::Names(NameKind::Definition),
-        pending: &[("calls", 39)],
+        pending: &[],
     },
     StepDef {
         name: "notRead",
         kind: Kind::Condition,
         subjects: &["references"],
         args: Args::Names(NameKind::Definition),
-        pending: &[("references", 39)],
+        pending: &[],
     },
     StepDef {
         name: "notBeSilent",
@@ -300,8 +296,8 @@ pub const STEPS: &[StepDef] = &[
     StepDef {
         name: "expectMissing",
         kind: Kind::Declaration,
-        subjects: &["modules"],
-        args: Args::Names(NameKind::MissingModule),
+        subjects: &["functions", "modules", "calls", "references"],
+        args: Args::Names(NameKind::Missing),
         pending: &[],
     },
 ];
@@ -375,6 +371,17 @@ impl PyStep {
                 format!("{} {}", words(self.name), targets::described(targets))
             }
             PyArgs::None | PyArgs::Options(_) => words(self.name),
+        }
+    }
+
+    /// The text the step's option `name` was given.
+    pub(crate) fn option(&self, name: &str) -> Option<&str> {
+        match &self.args {
+            PyArgs::Options(given) => {
+                let of = given.iter().find(|(given, _)| *given == name);
+                of.and_then(|(_, value)| value.as_str())
+            }
+            _ => None,
         }
     }
 
@@ -610,7 +617,18 @@ impl PyRule {
             .flatten()
     }
 
-    /// The names `.expectMissing(…)` declares that no module of the environment has.
+    /// The names the rule's steps ask for of what a module defines, each with its step.
+    pub(crate) fn definitions(&self) -> impl Iterator<Item = (&PyStep, &Vec<String>)> {
+        self.steps.steps.iter().filter_map(|step| match step {
+            RuleStep::Dialect(step) if step.kind != Kind::Declaration => match &step.args {
+                PyArgs::Names(names) => Some((step, names)),
+                _ => None,
+            },
+            _ => None,
+        })
+    }
+
+    /// The names `.expectMissing(…)` declares that nothing in the environment has.
     pub(crate) fn missing(&self) -> impl Iterator<Item = &String> {
         self.of_kind(Kind::Declaration)
             .filter_map(|step| match &step.args {
@@ -624,13 +642,14 @@ impl PyRule {
     /// nothing, and is refused as stale (spike 0695, point 7).
     fn missing_is_named(&self) -> Result<(), String> {
         let stale = self.missing().find(|name| {
-            !self
-                .targets()
+            let mut targets = self.targets();
+            !targets
                 .any(|target| matches!(target, Target::ModulesNamed(names) if names.contains(name)))
+                && !self.definitions().any(|(_, names)| names.contains(name))
         });
         match stale {
             Some(name) => Err(format!(
-                "expectMissing('{name}') declares a name no condition of the rule has in modulesNamed(): remove it"
+                "expectMissing('{name}') declares a name no condition of the rule has in modulesNamed(), and no step of it asks for: remove it"
             )),
             None => Ok(()),
         }
@@ -754,7 +773,7 @@ pub(crate) mod tests {
     fn what_eess_py_does_not_read_is_refused_by_name() {
         let refused = |c: Vec<Value>| read(&c).unwrap_err();
         assert!(refused(chain("classes", json!([]))).contains("no subject of eess-py's"));
-        assert!(refused(chain("calls", json!([]))).contains("task 39"));
+        assert!(refused(chain("comments", json!([]))).contains("task 41"));
         assert!(
             refused(chain(
                 "functions",
@@ -782,10 +801,10 @@ pub(crate) mod tests {
         );
         assert!(
             refused(chain(
-                "modules",
-                json!([step("should", json!([])), step("beFreeOfCycles", json!([]))])
+                "variables",
+                json!([step("should", json!([])), step("haveTypeHints", json!([]))])
             ))
-            .contains("task 38")
+            .contains("task 41")
         );
         // A name declared missing is one a condition names.
         let expecting = |name: &str| {

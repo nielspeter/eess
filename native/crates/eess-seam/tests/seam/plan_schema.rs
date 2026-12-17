@@ -316,7 +316,8 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
                 "environment": {
                     "version_info": [3, 12, 0], "sys_path": [], "builtin_module_names": ["sys"],
                     "frozen_module_names": [], "frozen_package_names": [], "stdlib_module_names": ["os", "sys"],
-                    "extension_suffixes": [".so"], "meta_path_finders": [], "pth_import_lines": []
+                    "extension_suffixes": [".so"], "meta_path_finders": [], "pth_import_lines": [],
+                    "builtin_names": ["print"], "named_stdlib_modules": { "os": ["getenv"], "winreg": null }
                 },
                 "roots": [{ "path": ".", "reason": "the project folder" }],
             }),
@@ -365,6 +366,19 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
                 object.remove(key);
             }
         }
+        requests.push(r);
+    }
+    // And of the environment, what says whether a name that a rule asks for is there.
+    for (key, sent) in [
+        ("builtin_names", None),
+        ("named_stdlib_modules", None),
+        ("named_stdlib_modules", Some(json!(["os"]))),
+        ("named_stdlib_modules", Some(json!({ "os": 0 }))),
+    ] {
+        let mut r = py_rule(json!([{ "name": "should", "args": [] }]), false);
+        let environment = r["environment"].as_object_mut().unwrap();
+        environment.remove(key);
+        environment.extend(sent.map(|sent| (key.to_owned(), sent)));
         requests.push(r);
     }
     requests.extend([
@@ -516,7 +530,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (30, 18, 4),
+        (30, 22, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();
