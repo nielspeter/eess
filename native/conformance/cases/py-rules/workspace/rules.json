@@ -1,0 +1,4241 @@
+{
+ "rules": [
+  {
+   "name": "a name nothing imports, in_venv",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_venv.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what a venv in the project holds is installed, and none of the project's",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     },
+     {
+      "path": "old/**",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_nested_venv",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_nested_venv.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a venv in a hidden folder is one too",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     },
+     {
+      "path": "old/**",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_docs",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_docs.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a folder with no Python in it is called by no import",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     },
+     {
+      "path": "old/**",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_cache",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_cache.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "nor is one a tool keeps its notes in, by the names it read",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     },
+     {
+      "path": "old/**",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_hidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_hidden.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a hidden folder may hold the project's own code",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_hidden.py",
+      "line": 1,
+      "says": [
+       "`import in_hidden`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_ignored",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_ignored.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what `ignore` leaves out is the project's",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_ignored.py",
+      "line": 1,
+      "says": [
+       "`import in_ignored`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_link",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_link.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a link leads to what nobody read",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_link.py",
+      "line": 1,
+      "says": [
+       "`import in_link`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_broken_link",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_broken_link.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one that leads to nothing here may lead to it elsewhere",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_broken_link.py",
+      "line": 1,
+      "says": [
+       "`import in_broken_link`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_stub",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_stub.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a stub says that there is such a module",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_stub.py",
+      "line": 1,
+      "says": [
+       "`import in_stub`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_extension",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_extension.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "an extension is a module",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_extension.py",
+      "line": 1,
+      "says": [
+       "`import in_extension`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, over_python",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_over_python.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a folder over a file of Python's is a package's",
+    "because": [
+     {
+      "file": "tree/src/app/uses_over_python.py",
+      "line": 1,
+      "says": [
+       "`import over_python`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_a_package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_a_package.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a package is the project's, whatever else marks it",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_a_package.py",
+      "line": 1,
+      "says": [
+       "`import in_a_package`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in_left_out_link",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree",
+            "ignore": [
+             "old/**"
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_left_out_link.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a link in a hidden folder is one too",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_left_out_link.py",
+      "line": 1,
+      "says": [
+       "`import in_left_out_link`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in a folder of a venv that the rule names",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_named.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src",
+    "tree/.venv/share/acme"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the caller gave the folder as a root, so what is in it is the project's",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_named.py",
+      "line": 1,
+      "says": [
+       "`import in_named`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in a folder of a venv that the rule does not name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_named.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the same file, and nobody named the folder it is in",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in a venv beside the folder the rule names, in_venv",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_venv.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src",
+    "tree/.venv/share/acme"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the walk enters the venv only toward that folder",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv/lib",
+      "files": 1
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     },
+     {
+      "path": ".venv/share",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports, in a venv beside the folder the rule names, in_loose",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_loose.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "vendor"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "tree/src",
+    "tree/.venv/share/acme"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "nor is a file beside the way the project's",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv/lib",
+      "files": 1
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     },
+     {
+      "path": ".venv/share",
+      "files": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports on a cycle, in_venv",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_venv.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what a venv in the project holds is installed, and none of the project's",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports on a cycle, in_nested_venv",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_nested_venv.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a venv in a hidden folder is one too",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports on a cycle, in_docs",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_docs.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "a folder with no Python in it is called by no import",
+    "leftOut": [
+     {
+      "path": ".cache",
+      "files": 0
+     },
+     {
+      "path": ".gen",
+      "files": 1
+     },
+     {
+      "path": ".tox",
+      "files": 1
+     },
+     {
+      "path": ".venv",
+      "files": 3
+     },
+     {
+      "path": "third/in_broken_link"
+     },
+     {
+      "path": "third/in_link"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name nothing imports on a cycle, in_hidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "tree"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/uses_in_hidden.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "tree/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the file in the hidden folder may import it",
+    "because": [
+     {
+      "file": "tree/src/app/uses_in_hidden.py",
+      "line": 1,
+      "says": [
+       "`import in_hidden`",
+       "no root and no folder of the environment"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a conftest of another package lacks the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "pytest run over both folders gives this test the other package's conftest, and Python raises ImportError there: nothing is imported that is `json`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a conftest of another package lacks the name, the roots the other way",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/b/tests",
+    "ways/a/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the order given decides nothing",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a conftest of another package lacks the name, one root",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "there is one conftest",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a conftest of another package lacks the name, that package forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "b/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the import reaches the other package's conftest before it raises",
+    "because": [
+     {
+      "file": "ways/a/tests/test_one.py",
+      "line": 1,
+      "says": [
+       "`from conftest import ONE`",
+       "`ways/a/tests/conftest.py` or no module"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a conftest of another package lacks the name, its own forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_own.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/tests/conftest.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one order imports what is forbidden",
+    "because": [
+     {
+      "file": "ways/a/tests/test_own.py",
+      "line": 1,
+      "says": [
+       "`from conftest import ONE`",
+       "`ways/a/tests/conftest.py` or no module"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a conftest of another package has the name, that package forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_both.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "b/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "one name, two files, one of them forbidden",
+    "because": [
+     {
+      "file": "ways/a/tests/test_both.py",
+      "line": 1,
+      "says": [
+       "`from conftest import BOTH`",
+       "by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a conftest of another package lacks the name, both packages allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/**",
+           "b/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "whichever conftest runs is allowed, and nothing else is imported",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a conftest of another package lacks the name, its own package allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the other package's conftest may run",
+    "because": [
+     {
+      "file": "ways/a/tests/test_one.py",
+      "line": 1,
+      "says": [
+       "`from conftest import ONE`",
+       "by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name no conftest has",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_neither.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no order finds it, so the import is broken and what it means is not known",
+    "because": [
+     {
+      "file": "ways/a/tests/test_neither.py",
+      "line": 1,
+      "says": [
+       "`from conftest import THREE`",
+       "`conftest` is `ways/a/tests/conftest.py`, with no `THREE` in it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name no conftest has, everything allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_neither.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`onlyImport` settles no broken import",
+    "because": [
+     {
+      "file": "ways/a/tests/test_neither.py",
+      "line": 1,
+      "says": [
+       "`from conftest import THREE`",
+       "with no `THREE` in it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module another package lacks, support",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_support.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python raises ModuleNotFoundError under the other order",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a module another package lacks, support, that package forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_support.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "b/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python runs the other package's `support`, a package, before it raises",
+    "because": [
+     {
+      "file": "ways/a/tests/test_support.py",
+      "line": 1,
+      "says": [
+       "`from support.db import X`",
+       "or no module, by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module another package lacks, support, its own package allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_support.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the same of what may run",
+    "because": [
+     {
+      "file": "ways/a/tests/test_support.py",
+      "line": 1,
+      "says": [
+       "`from support.db import X`",
+       "or no module, by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module another package lacks, support, both allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_support.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/**",
+           "b/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "whichever runs is allowed",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a module another package lacks, support, forbidden by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_support.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "support"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "its name says what it is, found or not",
+    "because": [
+     {
+      "file": "ways/a/tests/test_support.py",
+      "line": 1,
+      "says": [
+       "`from support.db import X`",
+       "modules named 'support'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module another package lacks, tools",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_tools.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python raises ModuleNotFoundError under the other order",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a module another package lacks, tools, that package forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_tools.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "b/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python runs the other package's `tools`, a module that is no package, before it raises",
+    "because": [
+     {
+      "file": "ways/a/tests/test_tools.py",
+      "line": 1,
+      "says": [
+       "`import tools.db`",
+       "or no module, by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module another package lacks, tools, its own package allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_tools.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the same of what may run",
+    "because": [
+     {
+      "file": "ways/a/tests/test_tools.py",
+      "line": 1,
+      "says": [
+       "`import tools.db`",
+       "or no module, by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module another package lacks, tools, both allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_tools.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "a/**",
+           "b/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "whichever runs is allowed",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a module another package lacks, tools, forbidden by name",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_tools.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "tools"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "its name says what it is, found or not",
+    "because": [
+     {
+      "file": "ways/a/tests/test_tools.py",
+      "line": 1,
+      "says": [
+       "`import tools.db`",
+       "modules named 'tools'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a conftest of another package lacks the name, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_one.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ],
+    "meta_path_finders": [
+     "_EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "Python asks no finder for a module of what is no package",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a module another package lacks, support, beside another finder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ways"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/tests/test_support.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "ways/a/tests",
+    "ways/b/tests"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ],
+    "meta_path_finders": [
+     "_EditableFinder"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a finder may serve `support.db` from `json`",
+    "because": [
+     {
+      "file": "ways/a/tests/test_support.py",
+      "line": 1,
+      "says": [
+       "`from support.db import X`",
+       "by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is not in what is found, package",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/lacks_package.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module is found, and the environment is not to blame",
+    "because": [
+     {
+      "file": "words/src/app/lacks_package.py",
+      "line": 1,
+      "says": [
+       "`from lib import X`",
+       "`lib` is `words/src/lib/__init__.py`, with no `X` in it; correct the name, or give the root that holds it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is not in what is found, plain",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/lacks_plain.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module is found, and the environment is not to blame",
+    "because": [
+     {
+      "file": "words/src/app/lacks_plain.py",
+      "line": 1,
+      "says": [
+       "`from lib.plain import X`",
+       "`lib.plain` is `words/src/lib/plain.py`, with no `X` in it; correct the name, or give the root that holds it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is not in what is found, folder",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/lacks_folder.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module is found, and the environment is not to blame",
+    "because": [
+     {
+      "file": "words/src/app/lacks_folder.py",
+      "line": 1,
+      "says": [
+       "`from room import X`",
+       "`room` is `words/src/room`, with no module `X` in it; correct the name, install the package that holds it where the rules run, or give the root that holds it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is not in what is found, relative",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/lacks_relative.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "json"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module is found, and the environment is not to blame",
+    "because": [
+     {
+      "file": "words/src/app/lacks_relative.py",
+      "line": 1,
+      "says": [
+       "`from . import X`",
+       "`app` is `words/src/app/__init__.py`, with no `X` in it; correct the name, or give the root that holds it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is not in what is found, spread",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/lacks_spread.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/lib/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module is installed, and has no such name",
+    "because": [
+     {
+      "file": "words/src/app/lacks_spread.py",
+      "line": 1,
+      "says": [
+       "`from space import X`",
+       "`space` is found, with no module `X` in it; correct the name, install the package that holds it where the rules run, or give the root that holds it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is not in what is found, under a root beside the project",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/lacks_beside.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/lib/**"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src",
+    "words/../beside"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the root holds it, and the project's folder does not",
+    "because": [
+     {
+      "file": "words/src/app/lacks_beside.py",
+      "line": 1,
+      "says": [
+       "`from apart import X`",
+       "`apart` is `beside/apart.py`, with no `X` in it; correct the name, or give the root that holds it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a violation of a target of four names",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "yaml",
+           "toml",
+           "lib.plain",
+           "lib"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "yaml",
+       "toml"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the first name that the import is, and not the four",
+    "because": [
+     {
+      "file": "words/src/app/takes.py",
+      "line": 1,
+      "says": [
+       "`import lib.plain`",
+       "which the rule forbids: modules named 'lib.plain', one of 4"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a violation of a target of three names",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "modulesNamed",
+          "args": [
+           "toml",
+           "lib.plain",
+           "lib"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "toml"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a few names are said whole",
+    "because": [
+     {
+      "file": "words/src/app/takes.py",
+      "line": 1,
+      "says": [
+       "`import lib.plain`",
+       "which the rule forbids: modules named 'toml', 'lib.plain', 'lib'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a violation of a target of four globs",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/app/**",
+           "src/room/**",
+           "src/*/plain.py",
+           "src/lib/*.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the glob that matches, and not the four",
+    "because": [
+     {
+      "file": "words/src/app/takes.py",
+      "line": 1,
+      "says": [
+       "`import lib.plain`",
+       "which the rule forbids: files 'src/*/plain.py', one of 4"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is set, deleted and read",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "words"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/app/sets.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "words/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "Python loads `os.environ` in each, so the words are of a use",
+    "because": [
+     {
+      "file": "words/src/app/sets.py",
+      "line": 4,
+      "says": [
+       "`os.environ` is used here",
+       "which the rule forbids"
+      ]
+     },
+     {
+      "file": "words/src/app/sets.py",
+      "line": 6,
+      "says": [
+       "`os.environ` is used here",
+       "which the rule forbids"
+      ]
+     },
+     {
+      "file": "words/src/app/sets.py",
+      "line": 7,
+      "says": [
+       "`os.environ` is used here",
+       "which the rule forbids"
+      ]
+     },
+     {
+      "file": "words/src/app/sets.py",
+      "line": 5,
+      "says": [
+       "`environ` uses `os.environ`",
+       "which the rule forbids"
+      ]
+     },
+     {
+      "file": "words/src/app/sets.py",
+      "line": 7,
+      "says": [
+       "`os.environ.get` uses `os.environ`",
+       "which the rule forbids"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

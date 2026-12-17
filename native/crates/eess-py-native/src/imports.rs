@@ -80,6 +80,24 @@ struct Compared<'r> {
     target: &'r Target,
 }
 
+impl<'r> Compared<'r> {
+    fn read(target: &'r Target, modules: &Modules<'_>) -> Result<Self, String> {
+        let asks = match target {
+            Target::Files(globs) => {
+                let read = globs.iter().map(|glob| Glob::new(glob, false));
+                Asks::Files(read.collect::<Result<_, _>>()?)
+            }
+            Target::ModulesNamed(names) => Asks::Modules(modules.asked(names)),
+            Target::Stdlib => Asks::Owner(ModuleOrigin::Stdlib),
+            Target::ThirdParty => Asks::Owner(ModuleOrigin::ThirdParty),
+        };
+        Ok(Compared { asks, target })
+    }
+}
+
+/// The most names of a target that a finding lists: of more, it says the one that the import is.
+const FEW: usize = 3;
+
 enum Asks {
     Files(Vec<Glob>),
     Modules(Asked),
@@ -293,21 +311,10 @@ impl<'r, 'p> Condition<'r, 'p> {
         missing: &'r BTreeSet<&'r String>,
         modules: &'r Modules<'p>,
     ) -> Result<Self, String> {
-        let compared = |target: &'r Target| -> Result<Compared<'r>, String> {
-            let asks = match target {
-                Target::Files(globs) => {
-                    let read = globs.iter().map(|glob| Glob::new(glob, false));
-                    Asks::Files(read.collect::<Result<_, _>>()?)
-                }
-                Target::ModulesNamed(names) => Asks::Modules(modules.asked(names)),
-                Target::Stdlib => Asks::Owner(ModuleOrigin::Stdlib),
-                Target::ThirdParty => Asks::Owner(ModuleOrigin::ThirdParty),
-            };
-            Ok(Compared { asks, target })
-        };
+        let compared = targets.iter().map(|target| Compared::read(target, modules));
         Ok(Condition {
             only,
-            targets: targets.iter().map(compared).collect::<Result<_, _>>()?,
+            targets: compared.collect::<Result<_, _>>()?,
             missing,
             modules,
         })
@@ -340,13 +347,16 @@ impl<'r, 'p> Condition<'r, 'p> {
                 cause: true,
             });
         }
+        // Python raises where nothing of the name is found, and then nothing more is imported. Under every order, the import
+        // is broken, and what is meant by it is not known; where another order finds it, that order says what is.
+        let found = readings.iter().any(|named| !named.lacks_something());
         let mut answers: Vec<Option<(String, bool)>> = readings
             .iter()
             .map(|named| {
                 if self.only {
-                    self.allowed(written, import, named)
+                    self.allowed(written, import, named, found)
                 } else {
-                    self.forbidden(written, named)
+                    self.forbidden(written, named, found)
                 }
             })
             .collect();
@@ -376,10 +386,10 @@ impl<'r, 'p> Condition<'r, 'p> {
     }
 
     /// `notImport`: an import that names a module some target names, the submodule before the module
-    /// it is imported from; or why that is not known.
-    fn forbidden(&self, written: &str, named: &Named) -> Option<(String, bool)> {
-        let named = named.depends_on();
-        let (module, others) = named.split_first()?;
+    /// it is imported from; or why that is not known. `found`: whether some order of the roots finds all it names.
+    fn forbidden(&self, written: &str, named: &Named, found: bool) -> Option<(String, bool)> {
+        let depends = named.depends_on();
+        let (module, others) = depends.split_first()?;
         let holds_one = others
             .iter()
             .any(|other| matches!(other.thing, Thing::Module(_)));
@@ -401,9 +411,14 @@ impl<'r, 'p> Condition<'r, 'p> {
                         let message = format!(
                             "`{written}` imports {}, which the rule forbids: {}",
                             self.shown(thing, &is_it),
-                            target.target.describe()
+                            self.matched(target.target, thing)
                         );
                         return Some((message, false));
+                    }
+                    // What Python ran before it found nothing is asked instead: what is imported, or the packages over it.
+                    Answer::Unknown if found && thing.is_missing() => {
+                        let mut runs = named.run_before(thing);
+                        open = open.or(runs.find(|run| self.forbids(target, run) != Answer::No));
                     }
                     Answer::Unknown => open = open.or(Some(*thing)),
                     Answer::No => {}
@@ -414,12 +429,24 @@ impl<'r, 'p> Condition<'r, 'p> {
     }
 
     /// `onlyImport`: an import that names a module no target names, or why that is not known. It asks for
-    /// the submodule alone where the package binds nothing else by its name.
-    fn allowed(&self, written: &str, import: &Import, named: &Named) -> Option<(String, bool)> {
+    /// the submodule alone where the package binds nothing else by its name. `found` as [`Condition::forbidden`]'s.
+    fn allowed(
+        &self,
+        written: &str,
+        import: &Import,
+        named: &Named,
+        found: bool,
+    ) -> Option<(String, bool)> {
+        let optional = import.context.try_import_error;
         let mut open = None;
         let asked = named.depends_on().into_iter();
         for Dependency { thing, .. } in asked.filter(|named| !named.runs_only) {
-            match self.allows(thing, import.context.try_import_error) {
+            if found && thing.is_missing() {
+                let mut runs = named.run_before(thing);
+                open = open.or(runs.find(|run| self.allows(run, optional) != Answer::Yes));
+                continue;
+            }
+            match self.allows(thing, optional) {
                 Answer::Yes => {}
                 Answer::Unknown => open = open.or(Some(thing)),
                 Answer::No => {
@@ -444,6 +471,20 @@ impl<'r, 'p> Condition<'r, 'p> {
             }
         }
         open.map(|thing| (cause(self.modules, written, thing), true))
+    }
+
+    /// A target that names `thing`, as the finding says it: whole where it has a few names, and else the first that does.
+    fn matched(&self, target: &Target, thing: &Thing) -> String {
+        let each = target.each();
+        let names_it = |one: &&Target| {
+            let one = Compared::read(one, self.modules);
+            one.is_ok_and(|one| self.forbids(&one, thing) == Answer::Yes)
+        };
+        let one = each.iter().filter(|_| each.len() > FEW).find(names_it);
+        one.map_or_else(
+            || target.describe(),
+            |one| format!("{}, one of {}", one.describe(), each.len()),
+        )
     }
 
     /// Whether a target names any of what `thing` is.

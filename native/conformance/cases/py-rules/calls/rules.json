@@ -157,7 +157,7 @@
       "file": "runs/plain.py",
       "line": 15,
       "says": [
-       "`os.environ.get` reads `os.environ`",
+       "`os.environ.get` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -165,7 +165,7 @@
       "file": "runs/plain.py",
       "line": 15,
       "says": [
-       "`environ.get` reads `os.environ`",
+       "`environ.get` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -173,7 +173,7 @@
       "file": "runs/plain.py",
       "line": 16,
       "says": [
-       "`os.environ.setdefault` reads `os.environ`",
+       "`os.environ.setdefault` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -181,7 +181,7 @@
       "file": "runs/plain.py",
       "line": 17,
       "says": [
-       "`environ` reads `os.environ`",
+       "`environ` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -189,7 +189,7 @@
       "file": "runs/plain.py",
       "line": 17,
       "says": [
-       "`os.environ` reads `os.environ`",
+       "`os.environ` is used here",
        "the rule forbids"
       ]
      },
@@ -197,7 +197,7 @@
       "file": "runs/plain.py",
       "line": 18,
       "says": [
-       "`system.environ.items` reads `os.environ`",
+       "`system.environ.items` uses `os.environ`",
        "the rule forbids"
       ]
      }
@@ -827,7 +827,7 @@
       "file": "runs/uses_compat.py",
       "line": 10,
       "says": [
-       "`env` reads `os.environ`",
+       "`env` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -835,7 +835,7 @@
       "file": "runs/uses_compat.py",
       "line": 10,
       "says": [
-       "`compat.env.get` reads `os.environ`",
+       "`compat.env.get` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -843,7 +843,7 @@
       "file": "runs/uses_compat.py",
       "line": 10,
       "says": [
-       "`compat.environ` reads `os.environ`",
+       "`compat.environ` uses `os.environ`",
        "the rule forbids"
       ]
      }
@@ -1641,7 +1641,7 @@
       "file": "runs/limits.py",
       "line": 7,
       "says": [
-       "`os.environ` reads `os.environ`",
+       "`os.environ` is used here",
        "the rule forbids"
       ]
      },
@@ -1649,7 +1649,7 @@
       "file": "runs/limits.py",
       "line": 31,
       "says": [
-       "`os.environ` reads `os.environ`",
+       "`os.environ` is used here",
        "the rule forbids"
       ]
      }
@@ -1711,7 +1711,7 @@
       "file": "runs/plain.py",
       "line": 20,
       "says": [
-       "`os.path.join` reads `os.path`",
+       "`os.path.join` uses `os.path`",
        "the rule forbids"
       ]
      }
@@ -3927,7 +3927,7 @@
       "file": "open/whole.py",
       "line": 5,
       "says": [
-       "what `n0.os.environ.get` reads is not known",
+       "what `n0.os.environ.get` uses is not known",
        "it may be more names than are followed"
       ]
      },
@@ -3935,7 +3935,7 @@
       "file": "open/whole.py",
       "line": 6,
       "says": [
-       "what `n0` reads is not known",
+       "what `n0` uses is not known",
        "it may be more names than are followed"
       ]
      }
@@ -7007,7 +7007,7 @@
       "file": "open/climb.py",
       "line": 4,
       "says": [
-       "`z.b.c.d.e.f` reads `tree.b`",
+       "`z.b.c.d.e.f` uses `tree.b`",
        "the rule forbids"
       ]
      },
@@ -7015,7 +7015,7 @@
       "file": "open/climb.py",
       "line": 5,
       "says": [
-       "`z.b.c.d.e.f.g` reads `tree.b`",
+       "`z.b.c.d.e.f.g` uses `tree.b`",
        "the rule forbids"
       ]
      }

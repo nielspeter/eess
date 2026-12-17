@@ -334,7 +334,9 @@ fn two_conditions_find_what_each_finds_alone_in_either_order() {
 }
 
 /// The order of a condition's targets keeps each finding's place and kind, and `notImport` of two targets
-/// finds where `notImport` of either does: a violation where one of them does, else a cause.
+/// finds where `notImport` of either does: a violation where one of them does, else a cause. A place where each alone is a
+/// cause by which root comes first may be a violation of the two together, where one order finds what the first names and
+/// every other what the second does; no such place may be anything less.
 #[test]
 fn the_order_of_a_conditions_targets_changes_no_findings_place_or_kind() {
     let (mut asked, mut broken) = (0, Vec::new());
@@ -349,9 +351,16 @@ fn the_order_of_a_conditions_targets_changes_no_findings_place_or_kind() {
         if found != places(&context.findings(&[reversed])) {
             broken.push(format!("reversed: {context:?}\n  {whole:?}"));
         }
-        let of =
-            |condition: &Condition| places(&context.findings(&[condition.as_step("notImport")]));
-        let (both, either) = (of(&whole), [of(&a), of(&b)].concat_places());
+        let of = |condition: &Condition| context.findings(&[condition.as_step("notImport")]);
+        let (both, a, b) = (places(&of(&whole)), of(&a), of(&b));
+        let mut either = [places(&a), places(&b)].concat_places();
+        for (file, line) in by_the_roots(&a).intersection(&by_the_roots(&b)) {
+            let violation = (file.clone(), *line, false);
+            if both.contains(&violation) {
+                either.remove(&(file.clone(), *line, true));
+                either.insert(violation);
+            }
+        }
         if both != either {
             broken.push(format!(
                 "either: {context:?}\n  {whole:?}\n  {both:?}\n  {either:?}"
@@ -359,6 +368,13 @@ fn the_order_of_a_conditions_targets_changes_no_findings_place_or_kind() {
         }
     }
     report("the order of targets", asked, &broken);
+}
+
+/// The places of the causes that which root comes first decides.
+fn by_the_roots(findings: &BTreeSet<Finding>) -> BTreeSet<(String, i64)> {
+    let turns = |(_, _, message, cause): &&Finding| *cause && message.contains("root comes first");
+    let place = |(file, line, ..): &Finding| (file.clone(), *line);
+    findings.iter().filter(turns).map(place).collect()
 }
 
 trait Places {

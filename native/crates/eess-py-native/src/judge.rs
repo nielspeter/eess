@@ -488,7 +488,8 @@ impl PyRule {
     }
 
     /// What `notCall` or `notRead` says of one call or one read: found where it names one of `asked`, and a cause where it
-    /// may. A call of what no name says (`f()()`, `names[0]()`) is of nothing a rule can ask for by name.
+    /// may. Python loads `os.environ` in `os.environ["A"] = "1"` as it does where the value is read, so a finding says that
+    /// the name is used. A call of what no name says (`f()()`, `names[0]()`) is of nothing a rule can ask for by name.
     fn evaluate_names(
         &self,
         asked: &Asked,
@@ -510,7 +511,7 @@ impl PyRule {
                 facts,
                 read.name.clone(),
                 read.line,
-                "reads",
+                "uses",
             ),
             _ => return,
         };
@@ -526,11 +527,15 @@ impl PyRule {
         match names::names_one_of(asked, &named, modules) {
             Names::No => {}
             Names::Yes(what) => {
-                let message = format!("`{written}` {verb} `{what}`, which the rule forbids");
+                let message = if written == what {
+                    format!("`{what}` is used here, which the rule forbids")
+                } else {
+                    format!("`{written}` {verb} `{what}`, which the rule forbids")
+                };
                 let fix = if verb == "calls" {
                     "Remove the call, or move what needs it to a module the rule does not select."
                 } else {
-                    "Remove the read, or move what needs it to a module the rule does not select."
+                    "Remove the use, or move what needs it to a module the rule does not select."
                 };
                 let found = self.found(name, file, line, message, fix);
                 judged.violations.push(found);
@@ -1012,6 +1017,60 @@ mod tests {
             };
             assert!(found.iter().all(gone), "{name}: {said}");
         }
+    }
+
+    /// What lies in a folder of packages, or among a version control's own files, is none of the project's, so an import that
+    /// nothing holds is settled whatever is there, for a rule of imports and one of cycles; what Python compiled is of a
+    /// module the project has, or had. No fixture can hold these: git stores none of them.
+    #[cfg(unix)]
+    #[test]
+    fn what_is_installed_in_the_tree_or_a_version_controls_says_nothing_of_an_import() {
+        let forbids_os = json!([
+            step("resideIn", json!(["gone_user.py"])),
+            step("should", json!([])),
+            step(
+                "notImport",
+                json!([{ "chain": [step("modulesNamed", json!(["os"]))] }])
+            )
+        ]);
+        let no_cycle = json!([
+            step("resideIn", json!(["gone_user.py"])),
+            step("should", json!([])),
+            step("beFreeOfCycles", json!([]))
+        ]);
+        for (name, path, causes) in [
+            ("store", "app/node_modules/x/gone.py", [0, 0]),
+            ("git", ".git/refs/heads/gone.py", [0, 0]),
+            ("hg", ".hg/gone.py", [0, 0]),
+            ("jj", ".jj/gone.py", [0, 0]),
+            ("svn", "app/.svn/gone.py", [0, 0]),
+            ("hook", ".githooks/gone.py", [1, 1]),
+            // A package's module is imported by its full name, so no cycle goes by it.
+            (
+                "package",
+                "app/node_modules/__init__.py|app/node_modules/gone.py",
+                [1, 0],
+            ),
+        ] {
+            let mut more = vec![
+                ("gone_user.py", "import gone\n"),
+                ("back.py", "import gone_user\n"),
+            ];
+            more.extend(path.split('|').map(|path| (path, "import back\n")));
+            let rules = [("imports", &forbids_os), ("cycles", &no_cycle)];
+            for ((rule, steps), causes) in rules.into_iter().zip(causes) {
+                let project = format!("{name}-{rule}");
+                let said = over_a_folder(&project, false, &more, json!({}), steps.clone(), false);
+                let found = said["findings"].as_array().unwrap().len();
+                assert_eq!(found, causes, "{project}: {said}");
+            }
+        }
+        let compiled = [
+            ("gone_user.py", "import gone\n"),
+            ("app/__pycache__/gone.cpython-312.pyc", ""),
+        ];
+        let said = over_a_folder("compiled", false, &compiled, json!({}), forbids_os, false);
+        assert_eq!(said["findings"].as_array().unwrap().len(), 1, "{said}");
     }
 
     /// A module that nothing finds may lie in a folder that cannot be read, and may then be on a cycle.

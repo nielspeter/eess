@@ -71,8 +71,7 @@
       "line": 1,
       "says": [
        "`from co import db`",
-       "no root and no folder of the environment",
-       "`co.db`"
+       "with no module `db` in it"
       ]
      }
     ]
@@ -211,8 +210,7 @@
       "line": 1,
       "says": [
        "`from . import db`",
-       "no root and no folder of the environment",
-       "`co.db`"
+       "with no module `db` in it"
       ]
      }
     ]
@@ -289,8 +287,7 @@
       "line": 1,
       "says": [
        "`from co import db`",
-       "no root and no folder of the environment",
-       "`co.db`"
+       "with no module `db` in it"
       ]
      }
     ]
@@ -779,8 +776,7 @@
       "line": 1,
       "says": [
        "`from myapp import infrastructur`",
-       "no root and no folder of the environment",
-       "`myapp.infrastructur`"
+       "with no `infrastructur` in it"
       ]
      }
     ]
@@ -857,8 +853,7 @@
       "line": 1,
       "says": [
        "`from myapp import later`",
-       "no root and no folder of the environment",
-       "`myapp.later`"
+       "with no `later` in it"
       ]
      }
     ]
@@ -935,8 +930,7 @@
       "line": 1,
       "says": [
        "`from myapp import stub`",
-       "no root and no folder of the environment",
-       "`myapp.stub`"
+       "with no `stub` in it"
       ]
      }
     ]
@@ -1013,8 +1007,7 @@
       "line": 1,
       "says": [
        "`from cracked import gone`",
-       "no root and no folder of the environment",
-       "`cracked.gone`"
+       "with no `gone` in it"
       ]
      }
     ]
@@ -1422,8 +1415,7 @@
       "line": 2,
       "says": [
        "`from . import gone`",
-       "no root and no folder of the environment",
-       "`guarded.gone`"
+       "with no `gone` in it"
       ]
      }
     ]
@@ -1708,7 +1700,7 @@
       "line": 2,
       "says": [
        "`from stars import LOST`",
-       "no root and no folder of the environment"
+       "with no `LOST` in it"
       ]
      },
      {
@@ -1716,7 +1708,7 @@
       "line": 3,
       "says": [
        "`from stars import HIDDEN`",
-       "no root and no folder of the environment"
+       "with no `HIDDEN` in it"
       ]
      }
     ]
@@ -3012,8 +3004,7 @@
       "line": 1,
       "says": [
        "`from broken import *`",
-       "no root and no folder of the environment",
-       "`broken.gone`"
+       "with no `gone` in it"
       ]
      }
     ]
@@ -4334,15 +4325,85 @@
     ]
    },
    "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`leans` binds `given` only where the first `helpers` is found; where the other is, Python raises, so nothing is imported that is forbidden",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a module a package holds, or a name it takes from a module two roots hold",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "two"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "uses_leans_on.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "leans_on/given.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "two",
+    "two/tests/a",
+    "two/tests/b"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "`leans` binds `given` only where the first `helpers` is found, and raises where the other is",
+    "note": "where the first `helpers` is found `leans_on` may give its `given`, and where the other is, only its own module of that name",
     "because": [
      {
-      "file": "two/uses_leans.py",
+      "file": "two/uses_leans_on.py",
       "line": 1,
       "says": [
-       "`from leans import given`",
+       "`from leans_on import given`",
        "which root comes first"
       ]
      }
@@ -16270,7 +16331,7 @@
       "line": 1,
       "says": [
        "`from built.db import gone`",
-       "no root and no folder of the environment"
+       "with no `gone` in it"
       ]
      }
     ]
@@ -16497,7 +16558,7 @@
       "line": 1,
       "says": [
        "`from helpers import db`",
-       "no root and no folder of the environment"
+       "with no `db` in it"
       ]
      }
     ]
@@ -23407,6 +23468,99 @@
     "red": true,
     "kind": "cause",
     "note": "the other root's `star_src` lists `__path__`, whichever condition asks first",
+    "because": [
+     {
+      "file": "many/tests/a/helpers/star_use.py",
+      "line": 1,
+      "says": [
+       "`import star_one.gone`",
+       "sets, or may set, its own `__path__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that takes all of what two roots hold, files forbidden twice",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "many"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "tests/a/helpers/star_use.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "tests/a/star_src.py"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "tests/b/star_src.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "many/tests/a",
+    "many/tests/b"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the other root's `star_src` lists `__path__`, so `star_one.other` may be any file there, whichever condition asks first",
     "because": [
      {
       "file": "many/tests/a/helpers/star_use.py",

@@ -817,6 +817,148 @@
    }
   },
   {
+   "name": "a name that the module found does not have",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacks"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "takes.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "other.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacks"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what is found is said, and not the environment",
+    "because": [
+     {
+      "file": "lacks/takes.py",
+      "line": 1,
+      "says": [
+       "`from lib import gone`",
+       "`lib` is `lacks/lib.py`, with no `gone` in it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that the folder found does not hold",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "lacks"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "opens.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "other.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "lacks"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what is found is said, and not the environment",
+    "because": [
+     {
+      "file": "lacks/opens.py",
+      "line": 1,
+      "says": [
+       "`from room import gone`",
+       "`room` is `lacks/room`, with no module `gone` in it"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a target that names nothing",
    "plan": {
     "chain": [
@@ -1292,7 +1434,7 @@
       "file": "names/uses.py",
       "line": 8,
       "says": [
-       "`os.environ` reads `os.environ`",
+       "`os.environ` is used here",
        "which the rule forbids"
       ]
      }
@@ -2407,6 +2549,88 @@
    }
   },
   {
+   "rule": "a name that the module found does not have",
+   "file": "lacks/takes.py",
+   "line": 1,
+   "try": "correct the name",
+   "says": "correct the name",
+   "edits": [
+    [
+     "lacks/takes.py",
+     "import gone",
+     "import here"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a name that the module found does not have",
+   "file": "lacks/takes.py",
+   "line": 1,
+   "try": "give its root",
+   "says": "give the root that holds it",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "roots": [
+    "lacks",
+    "more"
+   ],
+   "write": {
+    "more/lib.py": "gone = 1\n"
+   }
+  },
+  {
+   "rule": "a module that the folder found does not hold",
+   "file": "lacks/opens.py",
+   "line": 1,
+   "try": "correct the name",
+   "says": "correct the name",
+   "edits": [
+    [
+     "lacks/opens.py",
+     "import gone",
+     "import one"
+    ]
+   ],
+   "clears": 1
+  },
+  {
+   "rule": "a module that the folder found does not hold",
+   "file": "lacks/opens.py",
+   "line": 1,
+   "try": "install it",
+   "says": "install the package that holds it where the rules run",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "write": {
+    "site/room/gone.py": ""
+   }
+  },
+  {
+   "rule": "a module that the folder found does not hold",
+   "file": "lacks/opens.py",
+   "line": 1,
+   "try": "give its root",
+   "says": "give the root that holds it",
+   "edits": [],
+   "clears": 1,
+   "runs": false,
+   "roots": [
+    "lacks",
+    "more"
+   ],
+   "write": {
+    "more/room/gone.py": ""
+   }
+  },
+  {
    "rule": "a target that names nothing",
    "file": "",
    "line": 0,
@@ -2603,7 +2827,7 @@
    "file": "names/uses.py",
    "line": 8,
    "try": "remove it",
-   "says": "Remove the read",
+   "says": "Remove the use",
    "edits": [
     [
      "names/uses.py",
