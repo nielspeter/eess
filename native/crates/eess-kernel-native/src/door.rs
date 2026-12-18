@@ -672,4 +672,61 @@ mod tests {
         assert_eq!(listing.says(OsStr::new("y.py")), Said::Unsure);
         assert_eq!(open.says(OsStr::new("y.py")), Said::Is(Kind::File));
     }
+
+    /// Every way a read asks the disk is recorded, through its own door or one made of its recorder
+    /// (eess-ts's file system holds the recorder): a link asked of itself and followed, its target,
+    /// a folder's entries, a file's text, one not UTF-8 an error. Each change of what was asked makes the
+    /// record no longer hold; the record weighs what it holds.
+    #[cfg(unix)]
+    #[test]
+    fn every_way_a_read_asks_is_recorded_and_held_to_the_disk() {
+        let dir = std::env::temp_dir().join(format!("eess-kernel-ways-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("folder")).unwrap();
+        std::fs::write(dir.join("text.py"), "t = 1\n").unwrap();
+        std::fs::write(dir.join("latin.py"), b"\xe9\n").unwrap();
+        std::os::unix::fs::symlink(dir.join("text.py"), dir.join("link.py")).unwrap();
+        settle();
+        let read = Reading::new();
+        assert!(read.fingerprint().is_empty() && read.holds());
+        let door = read.door();
+        assert!(
+            door.symlink_metadata(&dir.join("link.py"))
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(
+            door.read_link(&dir.join("link.py")).unwrap(),
+            dir.join("text.py")
+        );
+        assert_eq!(door.read_dir(&dir.join("folder")).unwrap().len(), 0);
+        assert!(
+            door.read_to_string(&dir.join("latin.py")).is_err(),
+            "not UTF-8"
+        );
+        let recorder = read.recorder();
+        let held = Door::recorded(&recorder);
+        assert!(held.exists(&dir.join("text.py")) && held.is_file(&dir.join("text.py")));
+        assert!(held.is_dir(&dir.join("folder")));
+        let fingerprint = read.fingerprint();
+        assert_eq!(
+            fingerprint.len(),
+            5,
+            "the link itself, the folder listed and asked what it is, latin.py, text.py"
+        );
+        assert_eq!(fingerprint.bytes(), read.bytes());
+        assert!(fingerprint.holds() && read.holds());
+        std::fs::remove_file(dir.join("link.py")).unwrap();
+        std::os::unix::fs::symlink(dir.join("latin.py"), dir.join("link.py")).unwrap();
+        assert!(
+            !fingerprint.holds() && !read.holds(),
+            "the link asked of itself changed"
+        );
+        assert!(
+            plain().read(&dir.join("text.py")).is_ok(),
+            "the door outside any read"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

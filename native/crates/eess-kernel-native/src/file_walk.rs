@@ -270,6 +270,24 @@ mod tests {
 
     use super::*;
 
+    /// An entry that is neither a file, a folder nor a link (a socket) is neither walked nor reported,
+    /// as the stock walk passes it over; the files beside it are listed.
+    #[cfg(unix)]
+    #[test]
+    fn a_marked_walk_passes_over_an_entry_that_is_no_file_folder_or_link() {
+        let dir = std::env::temp_dir().join(format!("eess-walk-other-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("a.py"), "").unwrap();
+        let socket = std::os::unix::net::UnixListener::bind(dir.join("s.sock")).unwrap();
+        let root = dir.to_string_lossy().into_owned();
+        let walked = walk_marked(&crate::door::plain(), "", &root, &root, &|_, _| None);
+        drop(socket);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(walked.files, vec!["a.py"]);
+        assert!(walked.not_walked.is_empty());
+    }
+
     /// A folder the walk cannot read is reported with its path and the error, never passed over: the
     /// files beside it are still listed. Run as root, `read_dir` reads a folder of mode 000, so the
     /// test cannot make one: it fails rather than pass without having seen the branch.

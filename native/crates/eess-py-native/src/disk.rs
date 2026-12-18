@@ -7,7 +7,7 @@
 //! decides is the same whatever the roots (a folder's entries and what each is, a path's real path, a
 //! file's bytes and its facts, a package's own `__path__` reading). What depends on the roots stays in
 //! each run's [`crate::resolve::Resolver`]. A read is handed out again only while its fingerprint holds
-//! ([`Reading::fingerprint`]); no answer outlives it (spike 0714's finding 3).
+//! ([`Reading::holds`]); no answer outlives it (spike 0714's finding 3).
 //!
 //! An entry's kind is answered from its folder's listing where the read listed that folder, and asked
 //! of the door only for a link, or for a name the listing cannot tell from an entry on a volume that
@@ -18,7 +18,7 @@ use std::hash::Hash;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use eess_kernel::door::{self as kernel, Fingerprint, Listing, Said};
+use eess_kernel::door::{self as kernel, Listing, Said};
 use eess_kernel::stamp::Kind;
 
 use crate::PyVersion;
@@ -29,8 +29,6 @@ use crate::facts::Facts;
 pub enum Asked {
     /// What a path is, links followed.
     Kind,
-    /// What a path is itself, a link not followed.
-    OwnKind,
     /// A path's real path.
     RealPath,
     /// A folder's entries.
@@ -45,7 +43,6 @@ type Kept<K, V> = Mutex<HashMap<K, V>>;
 pub struct Reading {
     core: kernel::Reading,
     kinds: Kept<PathBuf, Option<Kind>>,
-    own_kinds: Kept<PathBuf, Option<Kind>>,
     real: Kept<PathBuf, Option<PathBuf>>,
     lists: Kept<PathBuf, Result<Arc<Listing>, String>>,
     bytes: Kept<PathBuf, Option<Arc<[u8]>>>,
@@ -84,7 +81,6 @@ impl Reading {
         Reading {
             core,
             kinds: Mutex::default(),
-            own_kinds: Mutex::default(),
             real: Mutex::default(),
             lists: Mutex::default(),
             bytes: Mutex::default(),
@@ -93,12 +89,6 @@ impl Reading {
             own_paths: Mutex::default(),
             asked: Mutex::default(),
         }
-    }
-
-    /// What the read depended on so far: every path it asked of the disk. Taken at each check, for
-    /// the read goes on as rules ask (resolution is lazy).
-    pub fn fingerprint(&self) -> Fingerprint {
-        self.core.fingerprint()
     }
 
     /// Every path that reached the disk, what was asked of it, and how many times: once each, but
@@ -136,7 +126,7 @@ impl Reading {
         2 * held + listed + self.core.bytes()
     }
 
-    /// Whether the read still holds: every path it asked of the disk is as it was ([`Fingerprint`]),
+    /// Whether the read still holds: every path it asked of the disk is as it was ([`kernel::Fingerprint`]),
     /// checked without copying what it asked.
     pub fn holds(&self) -> bool {
         self.core.holds()
@@ -175,20 +165,6 @@ impl Reading {
                     Some(eess_kernel::stamp::Stamp::of(&meta).kind)
                 })
             }
-        }
-    }
-
-    /// What `path` is itself, a link not followed ([`Kind::Link`]); `None` where nothing is there.
-    pub fn own_kind(&self, path: &Path) -> Option<Kind> {
-        match self.listed(path) {
-            Some(Said::Absent) => None,
-            Some(Said::Is(kind)) => Some(kind),
-            Some(Said::Link) => Some(Kind::Link),
-            Some(Said::Unsure) | None => keep(&self.own_kinds, &path.to_path_buf(), || {
-                self.counted(path, Asked::OwnKind);
-                let meta = self.door().symlink_metadata(path).ok()?;
-                Some(eess_kernel::stamp::Stamp::of(&meta).kind)
-            }),
         }
     }
 
@@ -360,7 +336,6 @@ mod tests {
         assert!(read.is_dir(&dir.join("pkg")));
         assert!(!read.is_file(&dir.join("absent.py")));
         assert!(read.is_dir(&dir.join("link")));
-        assert_eq!(read.own_kind(&dir.join("link")), Some(Kind::Link));
         assert!(read.is_dir(&dir.join("link")));
         let asked: Vec<_> = read
             .asked()
