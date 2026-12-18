@@ -14,7 +14,7 @@
 
 The law of a project's runs (task 97, `runs_broken` in `native/conformance/record/py/random_rules.py`) is broken for two rules of
 project 39, `beFreeOfCycles` among them: "the runs' findings are not the runs' own alone", the one finding
-`rooted/tests/a/space/__init__.py:1`, element `space`, "what `import yaml.core as core` imports is not known: no root and no folder of
+line 1 of `rooted/tests/a/space/__init__.py`, element `space`, "what `import yaml.core as core` imports is not known: no root and no folder of
 the environment's path holds `yaml.core`".
 
 The file is in two runs: the project's (roots `rooted/libs`, `rooted`), where it is the module `tests.a.space`, and the run of
