@@ -2030,6 +2030,15 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         judged in the tests rules and 3 in the shipped ones, 58 of the 60 planted lines; `eess check` 1.30 s against the import check's 0.38 s, as before. **Left, each to its task:** a dead selector said
         beside a dead target, the folder hint for a filter's glob, the project's root and the interpreter named where every rule fails (bug [0776](../bugs/0776-eess-py-says-a-glob-matches-no-file-without-the-root-it-read-from.md)), and
         what the summary says it examined (43); `exec`'s text not read, said in the README (71).
+        **The re-checks** (2026-12-18) closed B1 and B2 and found two more, fixed here. **N1:** reading "one of a run's own roots holds the file" as "the run collects it" made the project's run, whose
+        root is the project's folder where its `tests/` is a package, judge every member's files, and a member's `from conftest import *` red; a run now collects another's file only through a root
+        that lies in that run's folder, which is how the host says it (pytest's recorded path), and the case is a unit test. **The law did not pin B1** (`collects` sabotaged to `false` left it green:
+        its nested cases resolve alike in both runs); it now asks two made workspaces where the collecting run answers otherwise, the nested member and N1's, and each sabotage turns it red.
+        **A rebuilt wheel of one version is kept from uv's cache:** `wheels.py --preview` gives both wheels the local version `+<commit time>.g<sha>` (`.dirty<seconds>` for a changed tree), the
+        library reports it and eess-py pins it exactly; CI's platform builds are previews; `eess --version` names eess-py's build and the engine's. Tried on a copy of the trial: build A installed,
+        build B in its place, `uv sync` keeps A (the lock names it, and `--version` says so), `uv lock --upgrade-package` takes B, and a fresh machine's `uv sync --locked` installs B (with the
+        lock still naming A, it fails naming the missing file); the README says so. The README's `[tool.uv]` step names the key alone, its build time is as measured, and it says that pytest
+        shares a helper of one name between two rule folders.
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
   - [ ] Task 75, built once and **not done** (the architecture review of tasks 75 and 81, 2026-12-18); kept on the branch `eess-py-api-extract`, not merged, and **redone as a group of its own, with the format defined in a schema file under `native/api/` first**. eess-py's preview does not depend on it.

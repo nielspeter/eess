@@ -79,6 +79,9 @@ the summary, a `notes` list in `--format json` and a warning annotation in `--fo
 
 What else to know:
 
+- Two rule folders that each have a helper of one name (`common.py`), run in one pytest process, share
+  the one pytest imports first: pytest puts each test folder on the path and imports a module once by its
+  name. Give each folder's helpers a name of its own. `eess check` keeps each rule file's helpers apart.
 - A project's rules share one engine handle, which reads the project's files once and keeps them:
   `project.clear()` forgets them, for a test that writes sources between two rules.
 - `.excluding("…")` waives the findings whose element, file or message it names; one that waives
@@ -114,17 +117,25 @@ any script that syncs) and `uv run` keep eess installed:
 
 1. **Get the wheels.** A pull request into eess's `eess-py` branch builds them in CI: the workflow run's
    artifacts `native-linux-x64-gnu`, `native-linux-arm64-gnu` and `native-darwin-arm64` each hold the
-   platform's `eess_binding` wheel (`out/wheel/`) and `eess_py`'s (`out/py/`), as a release would build
+   platform's `eess_binding` wheel (`out/wheel/`) and `eess_py`'s (`out/py/`), built as a release builds
    them (glibc 2.28, macOS 11). `gh run download <run id> -n native-linux-x64-gnu -n native-darwin-arm64`
-   fetches them. Or build this machine's from a checkout (it needs the Rust toolchain
-   `native/rust-toolchain.toml` pins and maturin; about two minutes): `python3
-native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --out dist/py` and
-   `uv build --wheel --out-dir dist/py packages/py`. A wheel built so is for this machine's glibc only.
+   fetches them. Or build this machine's from a checkout; it needs the Rust toolchain
+   `native/rust-toolchain.toml` pins and maturin, and took from 34 s (Rust's build cache warm) to 211 s
+   (cold, on a loaded machine):
+
+   ```sh
+   python3 native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --only py --preview --out dist/py
+   ```
+
+   A wheel built so is for this machine's glibc only. Either way the build is a preview: both wheels'
+   versions end in `+<commit time>.g<commit>` (`eess_py-1.0.0+1797595091.g06dbded7-py3-none-any.whl`), so
+   a newer build is a newer version, and `uv run eess --version` says which build runs.
+
 2. **Put them in a folder of the repository**, every platform's together: `vendor/eess/`.
-3. **Name the folder to uv**, in the workspace's `pyproject.toml`:
+3. **Name the folder to uv:** add this key to the `[tool.uv]` table of the workspace's `pyproject.toml`
+   (and the table, `[tool.uv]`, if it has none):
 
    ```toml
-   [tool.uv]
    find-links = ["vendor/eess"]
    ```
 
@@ -132,7 +143,22 @@ native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform
    every platform in the folder, so a Mac and a Linux machine install from the same lock.
 
 Then, from the workspace's root: `uv sync --all-packages` (the rules need every member installed), and
-`uv run eess check tools/eess/arch_rules.py` or `uv run pytest tools/eess`.
+`uv run eess check tools/eess/arch_rules.py` or `uv run pytest tools/eess`. Commit `vendor/eess/` and
+`uv.lock`: a teammate's `uv sync --locked` installs the same build.
+
+**Taking a newer build.** Put its wheels in the folder in place of the old ones, then
+
+```sh
+uv lock --upgrade-package eess-py --upgrade-package eess-binding
+uv sync --all-packages
+uv run eess --version   # eess-py 1.0.0+<the new build>, eess-binding 1.0.3+<the new build>
+```
+
+Without the first line every `uv sync` keeps the build the lock names, even with its wheels gone from
+the folder, and a teammate's `uv sync --locked` then fails, naming the missing file. A wheel built
+without `--preview` has the same version as the one before it, and uv takes that version from its cache
+whatever the folder holds: after replacing such wheels, run
+`uv sync --all-packages --reinstall-package eess-py --reinstall-package eess-binding`.
 
 ## License
 
