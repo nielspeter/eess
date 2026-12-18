@@ -12,7 +12,7 @@
 ## Symptom
 
 20,000 modules, each `import` the next, the last the first. `modules(p).should().beFreeOfCycles()` gives a finding for each import, and
-each finding names every module of the cycle (`m0.py:1` → `m1.py:1` → …). 500 modules take 0.1 seconds, 1,000 take 0.3 and 2,000 take
+each finding names every module of the cycle (line 1 of `m0.py`, then line 1 of `m1.py`, and on). 500 modules take 0.1 seconds, 1,000 take 0.3 and 2,000 take
 1.2; 20,000 ran for 23 minutes and was killed by the system (rc -9).
 
 ## Reproduction

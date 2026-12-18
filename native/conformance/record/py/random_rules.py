@@ -403,18 +403,19 @@ def alone(request: dict, base: pathlib.Path, root: str, files: list) -> list:
     return out
 
 
-def alike_alone(whole: dict, each: list, answers) -> list:
-    """Where a file asked alone is answered otherwise than among all."""
-    out = []
+def alike_alone(whole: dict, each: list, answers) -> tuple:
+    """Where a file asked alone is answered otherwise than among all; and how many were asked and judged both ways."""
+    out, asked = [], 0
     for request, file in each:
         answer = next(answers)
         if not whole["judged"] or not answer["judged"]:
             continue
+        asked += 1
         among = {place for place in places(whole["findings"]) if place[0] == file}
         alone_ = {place for place in places(answer["findings"]) if place[0] == file}
         if alone_ != among:
             out.append(f"`{file}` asked alone is answered otherwise than among all: {sorted(alone_ ^ among)}")
-    return out
+    return out, asked
 
 
 def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle: str, driver: str) -> tuple:
@@ -502,8 +503,9 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
                                 f"\n    the evaluator's alone: {list(theirs - mine)[:3]}")
     for number, _ in good:
         for index, of in enumerate(each[number]):
-            counted["alone"] += len(of)
-            failures += [f"{what} {number}: {law}" for law in alike_alone(wholes[number, index], of, answers)]
+            otherwise, asked = alike_alone(wholes[number, index], of, answers)
+            counted["alone"] += asked
+            failures += [f"{what} {number}: {law}" for law in otherwise]
     return failures, counted
 
 
@@ -591,8 +593,9 @@ def main() -> int:
         for number, made, of, wide in zip(args.number or range(args.projects), projects, asked, each):
             wholes = [answer for answer in seen_wide.pop(0)] if seen_wide else []
             for whole, one in zip(wholes, wide):
-                counted["alone"] += len(one)
-                failures += [f"project {number}: {law}" for law in alike_alone(whole, one, answers)]
+                otherwise, asked = alike_alone(whole, one, answers)
+                counted["alone"] += asked
+                failures += [f"project {number}: {law}" for law in otherwise]
         if args.number:
             print("\n".join(failures) or f"0 of {counted['rules']} rules differ")
             return 1 if failures else 0

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "c218e4065d2a1fa26458fdbc800858d0a36487f97788ccff956f7305b54c6634",
-  "fixture": "eff3b030512991e877a2b6f7a8c98ba26bab0533ede1848bd68231377f9caa6a"
+  "rules.json": "36f0bafe754fabf33a8747b8e4f21dffbb16a4f71e35cc1efbc567e1a45769ea",
+  "fixture": "afdb84002187105616c91fa8925022d0bf6a7a8ed52984233aecb8a48e0686a2"
  },
  "rules": [
   "calls by each import",
@@ -108,6 +108,7 @@
   "taken from a module that defines it beside an import that may fail",
   "an __init__ that takes all of its own module and reads it by its name",
   "a module of a cycle of star imports, asked alone or among all",
+  "a module of a star cycle that another module asks of first",
   "one of three, two of them asked for",
   "one of three, each asked for",
   "a module of a namespace package",
@@ -4739,6 +4740,40 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a star cycle that another module asks of first": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'cyc3?.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cyc3m.py",
+       "element": "a",
+       "line": 6,
+       "message": "what `a` uses is not known: `cyc3u.getenv`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'cyc3?.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cyc3u.py",
+       "element": "getenv",
+       "line": 2,
+       "message": "what `getenv` uses is not known: `cyc3u.getenv`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -11490,6 +11525,40 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a star cycle that another module asks of first": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'cyc3?.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cyc3m.py",
+       "element": "a",
+       "line": 6,
+       "message": "what `a` uses is not known: `cyc3u.getenv`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'cyc3?.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cyc3u.py",
+       "element": "getenv",
+       "line": 2,
+       "message": "what `getenv` uses is not known: `cyc3u.getenv`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -18266,6 +18335,40 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a star cycle that another module asks of first": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'cyc3?.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cyc3m.py",
+       "element": "a",
+       "line": 6,
+       "message": "what `a` uses is not known: `cyc3u.getenv`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'cyc3?.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cyc3u.py",
+       "element": "getenv",
+       "line": 2,
+       "message": "what `getenv` uses is not known: `cyc3u.getenv`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -25054,6 +25157,40 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a star cycle that another module asks of first": {
+     "examined": 7,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'cyc3?.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cyc3m.py",
+       "element": "a",
+       "line": 6,
+       "message": "what `a` uses is not known: `cyc3u.getenv`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      },
+      {
+       "rule": "references that reside in 'cyc3?.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cyc3u.py",
+       "element": "getenv",
+       "line": 2,
+       "message": "what `getenv` uses is not known: `cyc3u.getenv`, which it comes from, is no module eess-py finds",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,

@@ -876,8 +876,7 @@ ROWS = [
     ("review: too many sets to look for pass", SOUGHT, "            self.ran_out = true;\n", "            let _ = 0;\n"),
     ("review: running out is no cause of the rule", JUDGE, "            self.ran_out(asked.ran_out().into_iter(), &mut judged);\n", ""),
     ("review: an enumeration's bases above the first not asked", VARIABLES, "                .is_some_and(|class| self.bases_say(class, &facts, &path, &mut met, &mut waiting))", "                .is_some_and(|_| false)"),
-    ("review: a chain of `*` imports stops at the second", BINDINGS, "                                Started::Stars(starring) => waiting.push(starring),\n                            }\n                        } else {", "                                Started::Stars(_) => given = Some(Binds::Unknown),\n                            }\n                        } else {"),
-    ("review: what a `*` import gave is kept where a cycle cut it short", BINDINGS, "                if !done.cut {\n", "                if true {\n"),
+    ("review: a chain of `*` imports stops at the second", BINDINGS, "                                Started::Stars(starring) => waiting.push(starring),\n                            }\n                        }\n", "                                Started::Stars(_) => given = Some(Binds::Unknown),\n                            }\n                        }\n"),
     ("review: a module's `*` imports past the first not asked whether they hold a name", DEFINED, "                        Held::Stars(holding) => Next::Push(holding),", "                        Held::Stars(_) => Next::Given(None),"),
     ("review: a definition beside what else a module binds the name to is none of them", WAYS, "        if ways.defined && !ways.ways.is_empty() {\n            let own", "        if false {\n            let own"),
     ("review: a binder of the scopes read as another", NAMES, "        Origin::Declined(Declined::StarImport) => Binder::StarImport,", "        Origin::Declined(Declined::StarImport) => Binder::Unbound,"),
@@ -885,7 +884,6 @@ ROWS = [
     ("review: running out of the enumerations is no cause", JUDGE, "        let hinted = hinted.iter().flat_map(Hinted::ran_out);", "        let hinted = hinted.iter().flat_map(Hinted::ran_out).filter(|_| false);"),
     ("review: a decorator asked of after running out is passed", JUDGE, "        self.asked.ran_out().or(open).map_or(Names::No, Names::Open)", "        open.map_or(Names::No, Names::Open)"),
     ("review: an __init__'s own module beside a `*` import not read", WAYS, "!matches!(told.binding, Binding::Unbound | Binding::Star)", "!matches!(told.binding, Binding::Unbound)"),
-    ("review: what the asking module said of itself is kept", BINDINGS, "                cut: running,", "                cut: false,"),
     # Task 41: which variables are asked for a hint, and which comments for a reason.
     ("variables: `_` asked", VARIABLES, "name == \"_\" || ", ""),
     ("variables: a dunder asked", VARIABLES, "(name.len() > 4 && name.starts_with(\"__\") && name.ends_with(\"__\"))", "false"),

@@ -6526,6 +6526,81 @@
    }
   },
   {
+   "name": "a module of a star cycle that another module asks of first",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "cyc3?.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the same whether `cyc3m.py` was asked before it or not (the enforcement re-check, B1)",
+    "because": [
+     {
+      "file": "open/cyc3m.py",
+      "line": 6,
+      "says": [
+       "what `a` uses is not known",
+       "`cyc3u.getenv`, which it comes from, is no module eess-py finds"
+      ]
+     },
+     {
+      "file": "open/cyc3u.py",
+      "line": 2,
+      "says": [
+       "what `getenv` uses is not known",
+       "`cyc3u.getenv`, which it comes from, is no module eess-py finds"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "one of three, two of them asked for",
    "plan": {
     "chain": [

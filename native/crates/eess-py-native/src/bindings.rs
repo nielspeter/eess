@@ -217,7 +217,6 @@ impl Modules<'_> {
         let mut waiting: Vec<Box<Starring>> = Vec::new();
         let mut given = match self.start(written, module, path, name, as_star) {
             Started::Said(binds) => return binds,
-            Started::Known(binds) => return binds,
             Started::Stars(starring) => {
                 waiting.push(starring);
                 None
@@ -230,18 +229,12 @@ impl Modules<'_> {
                     None => Some(Self::unstarred(top, name)),
                     Some((Some(module), Found::File { path, .. })) => {
                         top.next += 1;
+                        // A module met before is read as giving nothing: what it gives was asked of it there.
                         if starred.insert(path.clone()) {
-                            if self.runs(written, &path) {
-                                // What the asking module's own file says turns on the import that asks.
-                                waiting.iter_mut().for_each(|starring| starring.cut = true);
-                            }
                             match self.start(written, &module, &path, name, true) {
-                                Started::Said(binds) | Started::Known(binds) => given = Some(binds),
+                                Started::Said(binds) => given = Some(binds),
                                 Started::Stars(starring) => waiting.push(starring),
                             }
-                        } else {
-                            // Met before: what waits on it is cut short, and is not kept.
-                            waiting.iter_mut().for_each(|starring| starring.cut = true);
                         }
                         None
                     }
@@ -257,11 +250,7 @@ impl Modules<'_> {
             if let Some(held) = held
                 && let Some(done) = waiting.pop()
             {
-                let held = self.as_starred(&done, held, name, written.order);
-                if !done.cut {
-                    self.star_said.borrow_mut().insert(done.asking, held);
-                }
-                given = Some(held);
+                given = Some(self.as_starred(&done, held, name, written.order));
             }
         }
         given.unwrap_or(Binds::Unknown)
@@ -303,22 +292,8 @@ impl Modules<'_> {
         let order = written.order;
         let running = self.runs(written, path);
         let above = running.then_some(written.import.line);
-        // What is kept is what the module says by itself, whoever asks: the asking module's own file, which is read only above the
-        // import that asks, is never kept, and nor is anything that waited on it (`Started::Running`).
-        let asking = (
-            path.to_path_buf(),
-            module.to_owned(),
-            name.to_owned(),
-            order,
-            as_star,
-        );
-        if let (false, Some(known)) = (running, self.star_said.borrow().get(&asking)) {
-            return Started::Known(*known);
-        }
         let starring = |stars: Vec<(Option<String>, Found)>, itself: bool| {
             Box::new(Starring {
-                asking: asking.clone(),
-                cut: running,
                 module: module.to_owned(),
                 facts: facts.clone(),
                 above,
@@ -450,20 +425,8 @@ impl Modules<'_> {
     }
 }
 
-/// What a module is asked, and all that its answer reads but the modules it was asked of before: its file and its name (which
-/// its relative `*` imports are read by), the name asked, the order of the roots, and whether as a `*` import of it.
-///
-/// Why a kept answer is the one the question would get afresh, whatever was asked before: only an answer whose walk met no
-/// module twice is kept (a module met again is read as giving nothing, which turns on the order of the walk, so all that waits
-/// on it is `cut`), and none that read the asking module's own file (that turns on the import that asks). What is left reads
-/// the files alone, which do not change while a project is judged.
-pub(crate) type Asking = (PathBuf, String, String, Order, bool);
-
 /// A module whose `*` imports are being asked for a name.
 struct Starring {
-    asking: Asking,
-    /// Whether a module met before was passed over, so that the answer is not kept.
-    cut: bool,
     module: String,
     facts: Rc<Facts>,
     above: Option<usize>,
@@ -479,8 +442,6 @@ struct Starring {
 /// What a module says before its `*` imports are asked.
 enum Started {
     Said(Binds),
-    /// Kept from before.
-    Known(Binds),
     Stars(Box<Starring>),
 }
 
