@@ -142,7 +142,7 @@ fn one_handle_reads_each_file_once_and_lists_each_folder_once() {
 /// The rules of one handle make the runs of pytest of a request once while the project's read holds (spike
 /// 0800): each run's resolver and what it keeps of the modules depend on what the runs were made from and on
 /// no rule, so every later rule is handed them, and answers as a fresh handle does. Runs made from other
-/// roots are made again.
+/// roots are made again: the runs in another order, and the same roots run as one.
 #[test]
 fn one_handle_makes_the_runs_once_for_its_rules() {
     let doc = json_file(&RULES.set("imports").join("cases.json"));
@@ -167,6 +167,30 @@ fn one_handle_makes_the_runs_once_for_its_rules() {
             let kept = judge::rule_request_held(asked.as_object().unwrap(), false, &cwd, &mut held);
             let fresh = judge::rule_request(asked.as_object().unwrap(), false, &cwd);
             assert_eq!(kept.unwrap().said, fresh.unwrap().said, "the runs reversed");
+            // The same roots, every member's tests in the project's one run: three `conftest`s on its path, so
+            // what `import conftest` is turns on their order, which each member's own run does not.
+            let mut asked = request(rule("beta"), &environment);
+            let tests: Vec<Value> = asked["runs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|run| run["roots"].as_array().unwrap().clone())
+                .collect();
+            asked["runs"] = json!([{ "folder": ".", "reason": "the test's", "roots": tests }]);
+            let kept = judge::rule_request_held(asked.as_object().unwrap(), false, &cwd, &mut held);
+            let fresh = judge::rule_request(asked.as_object().unwrap(), false, &cwd);
+            let (kept, fresh) = (kept.unwrap().said, fresh.unwrap().said);
+            assert_eq!(kept, fresh, "one run of every member's tests");
+            let apart = judge::rule_request(
+                request(rule("beta"), &environment).as_object().unwrap(),
+                false,
+                &cwd,
+            );
+            assert_ne!(
+                fresh,
+                apart.unwrap().said,
+                "the two ways to run them answer alike"
+            );
             (once, held.runs_made(), held.reads())
         })
         .unwrap()
@@ -175,8 +199,8 @@ fn one_handle_makes_the_runs_once_for_its_rules() {
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(
         made,
-        (1, 2, 1),
-        "(runs made for three rules, and after other runs; reads)"
+        (1, 3, 1),
+        "(runs made for three rules, and after two other runs; reads)"
     );
 }
 

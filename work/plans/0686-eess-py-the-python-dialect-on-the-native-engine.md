@@ -2032,7 +2032,13 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         design to take as a spike first, which would bring the 13 rules near the 0.44 s they take as one run. Taken as
         [spike 0800](../spikes/0800-how-eess-py-judges-a-workspaces-runs-without-repeating-work.md) (2026-12-18, after [plan 0795](./completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)): each run's resolver and modules kept in the held read,
         keyed by the environment and the whole set of runs, take the 13 rules from 0.72–0.82 s of CPU to 0.38–0.45 s on the trial
-        with the same findings; sharing answers between runs is not recommended. The design is for a decision.
+        with the same findings; sharing answers between runs is not recommended. Built (2026-12-18, branch `eess-py-runs`):
+        `KeptRuns` in `judge.rs`, each run's resolver and its `Memo` (`modules.rs`) kept with the held read, what one rule's names need
+        of the standard library the rule's own (`Modules::named_stdlib_modules`), and which runs judge each file decided once (`Owners`).
+        **Proven:** `tests/reads_once.rs` (runs made once for three rules, red at 3 with the keep off; other runs over the same roots made
+        again, red as a false green with the runs left out of the key); the kept law of `random_rules.py` widened to every request of
+        names, elements and imports, shuffled and twice over on one kept handle, red on a kept answer keyed without the rule's names and
+        on a key without the shared roots.
   - [x] Tasks 97, 56 and 57 after their reviews (enforcement and customer, 2026-12-18): two blocks of the enforcement review, two of the customer's, and the findings ranked after them, each red first.
         **E-B1, a member nested in another:** pytest run from `apps/a` collects the tests of `apps/a/zplugins/p` too and puts their folder on its path (its own `sys.path`, recorded, is the oracle:
         `tests/test_roots.py`), so the plugin's `from helpers_x import Y` may be the host's helper; judged in its innermost run alone it was green. A file is now judged in the run that owns it and in every run
