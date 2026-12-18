@@ -8,6 +8,11 @@ version, does not unwind or does not load: wherever the wheel was built for the 
 `--target` given or not, as `build:native` checks wherever the platform is the host's. No wheel may
 carry Python's bytecode cache.
 
+The licence and the third-party notices are `packages/binding`'s, the files the npm package ships:
+copied beside each `pyproject.toml` for the build (git ignores the copies) and taken out after, and a
+wheel whose `.dist-info/licenses/` does not hold them, as they are, is refused. A build by maturin
+alone, without them there, makes a wheel without them, which this refuses.
+
     python wheels.py [--profile binding|binding-quick] [--target <rust target>]
                      [--compatibility <tag>] [--out <folder>] [--only platform|fallback]
 
@@ -30,11 +35,17 @@ import tempfile
 import time
 import tomllib
 import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import NoReturn
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 MANIFESTS = (HERE / "pyproject.toml", HERE / "fallback" / "pyproject.toml")
+BINDING = REPO / "packages/binding"
+#: The licence files each wheel ships, from the binding package: the platform wheel carries others'
+#: compiled code, so their notices; the fallback carries eess's loader alone.
+LICENCES = {"platform": ("LICENSE", "THIRD-PARTY-NOTICES.md"), "fallback": ("LICENSE",)}
 
 
 def die(message: str) -> NoReturn:
@@ -64,7 +75,9 @@ def platform_wheel(version: str, args: argparse.Namespace, out: pathlib.Path) ->
     if args.compatibility:
         command += ["--compatibility", args.compatibility]
     env = {**os.environ, "EESS_BINDING_VERSION": version}
-    if subprocess.run(command, cwd=HERE, env=env).returncode != 0:
+    with licences_in(HERE, "platform"):
+        built = subprocess.run(command, cwd=HERE, env=env).returncode
+    if built != 0:
         die(f"{' '.join(command)} failed")
     made = [w for w in set(out.glob("*.whl")) - before if "-abi3-" in w.name] or [
         w for w in out.glob(f"eess_binding-{version}-cp*-abi3-*.whl")
@@ -111,11 +124,33 @@ def held(name: str) -> str:
     return "eess_binding/_native" if native else name
 
 
+@contextmanager
+def licences_in(folder: pathlib.Path, kind: str) -> Iterator[None]:
+    """The binding package's licence files copied into `folder` while a build reads them."""
+    copied = [folder / name for name in LICENCES[kind]]
+    try:
+        for to in copied:
+            shutil.copyfile(BINDING / to.name, to)
+        yield
+    finally:
+        for to in copied:
+            to.unlink(missing_ok=True)
+
+
 def unexpected(wheel: pathlib.Path, kind: str) -> list[str]:
-    """What a wheel holds outside its `.dist-info` that its kind does not, and what it lacks."""
+    """What a wheel holds outside its `.dist-info` that its kind does not, what it lacks, and each
+    licence file of the binding package it does not ship as it is."""
     with zipfile.ZipFile(wheel) as opened:
-        names = {held(n) for n in opened.namelist() if ".dist-info/" not in n}
-    return sorted(names - HOLDS[kind]) + sorted(f"no {m}" for m in HOLDS[kind] - names)
+        listed = opened.namelist()
+        names = {held(n) for n in listed if ".dist-info/" not in n}
+        licences = {n.rpartition("/")[2]: opened.read(n) for n in listed if ".dist-info/licenses/" in n}
+    found = sorted(names - HOLDS[kind]) + sorted(f"no {m}" for m in HOLDS[kind] - names)
+    for name in LICENCES[kind]:
+        if name not in licences:
+            found.append(f"no licenses/{name}")
+        elif licences[name] != (BINDING / name).read_bytes():
+            found.append(f"licenses/{name} is not packages/binding's")
+    return found
 
 
 def holds_only(wheel: pathlib.Path, kind: str) -> None:
@@ -152,7 +187,9 @@ def fallback_wheel(version: str, out: pathlib.Path) -> pathlib.Path:
         command = [uv, "build", "--wheel", "--out-dir", str(out), str(folder)]
     else:
         command = [sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", str(out), str(folder)]
-    if subprocess.run(command, cwd=HERE).returncode != 0:
+    with licences_in(folder, "fallback"):
+        built = subprocess.run(command, cwd=HERE).returncode
+    if built != 0:
         die(f"{' '.join(command)} failed")
     wheel = out / f"eess_binding-{version}-py3-none-any.whl"
     if not wheel.exists():

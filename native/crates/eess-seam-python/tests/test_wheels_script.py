@@ -1,6 +1,7 @@
 """`wheels.py`'s own checks (the devops review of tasks 46 to 49): the wheel is loaded and its stamp
 checked wherever it was built for the machine building it, `--target` given or not, as CI always
-gives one; and each wheel holds its files and nothing else, no bytecode cache among them. Needs no wheel:
+gives one; each wheel holds its files and nothing else, no bytecode cache among them; and it ships
+the binding package's licence files as they are, copied in for the build and never linked. Needs no wheel:
 
     python native/crates/eess-seam-python/tests/test_wheels_script.py
 """
@@ -30,11 +31,14 @@ class Wheels(unittest.TestCase):
         self.assertRegex(host, r"^[a-z0-9_]+-[a-z0-9_]+-[a-z0-9_]+")
 
     def test_a_wheel_holds_its_files_and_no_bytecode(self) -> None:
-        def wheel(folder: str, *names: str) -> pathlib.Path:
+        def wheel(folder: str, *names: str, licences: dict[str, bytes] | None = None) -> pathlib.Path:
             made = pathlib.Path(folder) / "eess_binding-1.0.0-py3-none-any.whl"
+            shipped = licences if licences is not None else {n: (wheels.BINDING / n).read_bytes() for n in wheels.LICENCES["platform"]}
             with zipfile.ZipFile(made, "w") as written:
                 for name in [*names, "eess_binding-1.0.0.dist-info/RECORD"]:
                     written.writestr(name, "")
+                for name, text in shipped.items():
+                    written.writestr(f"eess_binding-1.0.0.dist-info/licenses/{name}", text)
             return made
 
         loader = ("eess_binding/__init__.py", "eess_binding/py.typed")
@@ -50,6 +54,32 @@ class Wheels(unittest.TestCase):
                              ["no eess_binding/_native", "no eess_binding/_native.pyi"])
             with self.assertRaises(SystemExit):
                 wheels.holds_only(wheel(folder, *loader, cache), "fallback")
+
+    def test_a_wheel_ships_the_binding_packages_licence_files_as_they_are(self) -> None:
+        # maturin alone, with no licence beside its pyproject.toml, builds a wheel with none.
+        licence = (wheels.BINDING / "LICENSE").read_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            made = pathlib.Path(folder) / "eess_binding-1.0.0-py3-none-any.whl"
+            for licences, said in [
+                ({}, ["no licenses/LICENSE", "no licenses/THIRD-PARTY-NOTICES.md"]),
+                ({"LICENSE": licence}, ["no licenses/THIRD-PARTY-NOTICES.md"]),
+                ({"LICENSE": b"MIT", "THIRD-PARTY-NOTICES.md": b"stale"},
+                 ["licenses/LICENSE is not packages/binding's", "licenses/THIRD-PARTY-NOTICES.md is not packages/binding's"]),
+            ]:
+                with zipfile.ZipFile(made, "w") as written:
+                    for name in ("eess_binding/__init__.py", "eess_binding/py.typed", "eess_binding/_native.pyi", "eess_binding/_native.abi3.so"):
+                        written.writestr(name, "")
+                    for name, text in licences.items():
+                        written.writestr(f"eess_binding-1.0.0.dist-info/licenses/{name}", text)
+                self.assertEqual(wheels.unexpected(made, "platform"), said)
+
+    def test_the_licence_files_are_copied_for_the_build_and_taken_out_after(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            at = pathlib.Path(folder)
+            with wheels.licences_in(at, "platform"):
+                self.assertEqual(sorted(p.name for p in at.iterdir()), ["LICENSE", "THIRD-PARTY-NOTICES.md"])
+                self.assertFalse((at / "LICENSE").is_symlink())
+            self.assertEqual(list(at.iterdir()), [])
 
 
 if __name__ == "__main__":

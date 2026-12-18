@@ -17,6 +17,8 @@ version = "1.0.3"
 description = "eess's native engines for Python: one abi3 wheel per platform the release ships, judge(request) -> answer."
 requires-python = ">=3.12"
 license = "MIT"
+# `packages/binding`'s, copied here by `wheels.py` for the build: maturin alone, without them, builds
+# a wheel with no licence, which `wheels.py` refuses.
 license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
 classifiers = [
   "Programming Language :: Rust",

@@ -27,6 +27,9 @@ class Fallback(unittest.TestCase):
         files = sorted(str(f) for f in importlib.metadata.files("eess-binding") or [] if not str(f).startswith("eess_binding-"))
         self.assertEqual([f for f in files if not f.endswith(".pyc")], ["eess_binding/__init__.py", "eess_binding/py.typed"])
         self.assertFalse(eess_binding.available)
+        licences = [f for f in importlib.metadata.files("eess-binding") or [] if "licenses" in f.parts]
+        self.assertEqual([f.name for f in licences], ["LICENSE"])
+        self.assertEqual(pathlib.Path(str(licences[0].locate())).read_bytes(), (REPO / "packages/binding/LICENSE").read_bytes())
 
     def test_every_request_is_refused_by_name_naming_the_platform_and_the_claimed(self) -> None:
         why = eess_binding.why

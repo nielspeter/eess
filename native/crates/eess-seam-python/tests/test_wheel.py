@@ -34,6 +34,12 @@ class InstalledWheel(unittest.TestCase):
         files = [str(f) for f in importlib.metadata.files("eess-binding") or []]
         self.assertTrue(any(f.startswith("eess_binding/_native.") and f.endswith((".so", ".pyd")) for f in files), files)
 
+    def test_the_wheel_ships_the_binding_packages_licence_and_notices(self) -> None:
+        files = {f.name: f for f in importlib.metadata.files("eess-binding") or [] if "licenses" in f.parts}
+        self.assertEqual(sorted(files), ["LICENSE", "THIRD-PARTY-NOTICES.md"])
+        for name, file in files.items():
+            self.assertEqual(pathlib.Path(str(file.locate())).read_bytes(), (REPO / "packages/binding" / name).read_bytes(), name)
+
     def test_the_wheel_the_library_and_the_package_say_one_version(self) -> None:
         package = json.loads((REPO / "packages/binding/package.json").read_text(encoding="utf-8"))["version"]
         self.assertEqual(importlib.metadata.version("eess-binding"), package)

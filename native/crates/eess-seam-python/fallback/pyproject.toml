@@ -14,6 +14,7 @@ version = "1.0.3"
 description = "eess's native engines for Python: on a platform the release ships no library for, the loader alone, which refuses every request by name."
 requires-python = ">=3.12"
 license = "MIT"
+# `packages/binding`'s, copied here by `../wheels.py` for the build.
 license-files = ["LICENSE"]
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
