@@ -27,6 +27,7 @@ import os
 import pathlib
 import random
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -547,7 +548,16 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     every = sorted(rules.python_paths(base))
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
     facts = rules.facts_of(python, oracle, driver, every)
-    ran = rules.ran_as_named(python, base, runs, environment, facts)
+    try:
+        ran = rules.ran_as_named(python, base, runs, environment, facts)
+    except subprocess.CalledProcessError as error:
+        if rules.NAMED not in error.cmd:
+            raise
+        # The maker's fault, not the engine's: the projects of `random_names.py` are made to run (bugs 0762 and 0770).
+        raised = (error.stderr or "").strip().splitlines()[-1:] or ["nothing"]
+        raise SystemExit(f"random_names.py made a project that Python cannot run, which is the maker's fault and says nothing of the "
+                         f"engine: Python raises {raised[0]} as it runs it. Make it again by `random_names.write(<folder>, {seed!r})`, "
+                         "and run its `runs/start.py`'s `main()`") from None
     environment = {**environment, "sys_path": []}
     asked, receipts = [], []
     resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"], tuple(runs["names"]))

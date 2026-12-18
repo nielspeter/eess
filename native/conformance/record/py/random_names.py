@@ -53,7 +53,9 @@ class Module:
     def take(self) -> None:
         rnd, other = self.rnd, self.rnd.choice(sorted(self.others)) if self.others else None
         package, _, module = (other or "").rpartition(".")
-        held = self.others.get(other, {})
+        # What a `*` import of it gives, a module it binds among them; a name is taken by its name only where it is no module.
+        given = self.others.get(other, {})
+        held = {name: kind for name, kind in given.items() if not isinstance(kind, dict)}
         asname = lambda: f" as {self.fresh()}" if rnd.random() < 0.6 else ""  # noqa: E731
         bound = lambda written, plain: written.rpartition(" as ")[2] if " as " in written else plain  # noqa: E731
         choice = rnd.choice(("os", "getenv", "environ", "own", "module", "from", "from", "star")) if other else rnd.choice(("os", "getenv", "environ", "own"))
@@ -70,17 +72,17 @@ class Module:
             name = self.fresh()
             near = package and self.name.startswith(package + ".")
             written = rnd.choice((f"import {other} as {name}", f"from {'.' if near else package} import {module} as {name}" if package else f"import {other} as {name}"))
-            self.hold(name, held)
+            self.hold(name, given)
         elif choice == "from" and held:
             name = rnd.choice(sorted(held))
             near = package and self.name.startswith(package + ".") and rnd.random() < 0.7
             written = f"from {'.' + module if near else other} import {name}{asname()}"
             self.hold(bound(written, name), held[name])
         else:
-            if not self.rebinds and set(held) & set(self.held):
+            if not self.rebinds and set(given) & set(self.held):
                 return
             written = f"from {other} import *"
-            self.held |= held
+            self.held |= given
         self.lines.append(written)
 
     def assign(self) -> None:
@@ -199,10 +201,12 @@ def write(base: pathlib.Path, seed: str) -> dict:
     for name in MODULES:
         made = Module(rnd, name, dict(others), rebinds)
         sources[name] = made.source()
-        # What another may take of it: no name that `*` leaves out is made.
-        others[name] = {held: kind for held, kind in made.held.items() if not isinstance(kind, dict)}
-        if rnd.random() < 0.2 and others[name]:
-            listed = rnd.sample(sorted(others[name]), rnd.randint(1, len(others[name])))
+        # What another may take of it: what a `*` import gives, every name it binds, a module too, for Python's `*` takes each
+        # (bugs 0762 and 0770: a name bound again to a module was given as what it held before). `__all__` lists no module.
+        others[name] = dict(made.held)
+        named = sorted(held for held, kind in made.held.items() if not isinstance(kind, dict))
+        if rnd.random() < 0.2 and named:
+            listed = rnd.sample(named, rnd.randint(1, len(named)))
             sources[name] = f"__all__ = {listed!r}\n" + sources[name]
             others[name] = {held: kind for held, kind in others[name].items() if held in listed}
     extra = shapes(rnd) if rnd.random() < 0.5 else {}
