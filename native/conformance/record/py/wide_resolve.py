@@ -310,13 +310,14 @@ def executing(python: str, roots: list[str], environment: dict, module: str, nam
 
 def as_the_report_writes(answer: dict, cwd: str) -> dict:
     """`answer` with each finding's file written from the working directory `cwd`, as the kernel's report writes it, once
-    it is seen to be absolute: a finding names its file by its absolute path, as eess-ts's and eess-md's do (bug 0788), and
+    it is seen to be absolute and normal (no `.` or `..` part), as the kernel's diff filter compares it string to string
+    (the review of bug 0788, its F3): a finding names its file by its absolute path, as eess-ts's and eess-md's do (bug 0788), and
     the evaluator names it from the working directory, as a person reads it. A finding of no file names none."""
     for finding in answer.get("findings", []):
         file = finding.get("file")
         if file:
-            if not os.path.isabs(file):
-                sys.exit(f"a finding names its file by its absolute path (bug 0788): {finding}")
+            if not os.path.isabs(file) or file != os.path.normpath(file):
+                sys.exit(f"a finding names its file by its absolute path, normal (bug 0788): {finding}")
             finding["file"] = os.path.relpath(file, cwd).replace(os.sep, "/")
     return answer
 

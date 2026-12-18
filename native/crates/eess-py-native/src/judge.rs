@@ -865,7 +865,8 @@ impl PyRule {
         Ok(CollectResult::new(violations, evidence))
     }
 
-    /// `.select()`: the elements the filters hold of, each by what a finding names it by. It hands no
+    /// `.select()`: the elements the filters hold of, each by its name and its file written from the working directory,
+    /// where a finding names its file absolute (bug 0788; the selection follows it in plan 0686's task 103). It hands no
     /// finding back, so it refuses what a rule would report of its selection: a subject left undecided
     /// (ADR-021 clause 6), and a glob that matches no file, but for a selector the rule declares empty.
     fn selection(

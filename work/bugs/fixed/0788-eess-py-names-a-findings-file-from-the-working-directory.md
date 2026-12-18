@@ -41,7 +41,8 @@ pattern (task 80) or a module by its name.
 
 No recorded case changed. The recordings, and the verdicts written by hand, name each file from the fixture, as the
 report writes it and as the reference evaluator writes it; the rule cases, the laws and the random comparison now
-see that each finding of the engine's names an absolute path, then write it from the working directory with the
+see that each finding of the engine's names an absolute and normal path (no `.` or `..` part, as the diff
+filter compares it string to string; the enforcement review's F3), then write it from the working directory with the
 kernel's own function before they compare (`tests/written/mod.rs`, `record/py/wide_resolve.py`), so a finding named
 any other way fails them.
 

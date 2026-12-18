@@ -595,7 +595,7 @@ The audit read where eess-py built its own version of what the family has. Three
 [bug 0789](../bugs/fixed/0789-eess-py-fails-a-rule-for-an-unused-exclusion.md) (an unused exclusion); the tasks it
 names are pointed at the family's mechanisms in their rows (42 to 45, 80, 82, 83 and 88). These are its items that no
 task held. Each takes the family's mechanism; none adds one of eess-py's own. Four bugs recorded against eess-py are
-rooted in the kernel and are fixed there, for every host: [bug 0777](../bugs/0777-a-rule-that-examines-nothing-suggests-what-its-message-says.md)
+rooted in the kernel and are to be fixed there, for every host (each record says so): [bug 0777](../bugs/0777-a-rule-that-examines-nothing-suggests-what-its-message-says.md)
 (the kernel's suggestion), [bug 0781](../bugs/0781-a-run-whose-rule-file-did-not-load-says-1-of-0-rules-failing.md)
 (`Check::found`), [bug 0783](../bugs/0783-a-line-eess-py-cannot-judge-is-of-kind-configuration-in-json.md)
 (`format_json.rs`'s kind) and [bug 0784](../bugs/0784-a-rule-written-wrong-is-refused-as-not-ported.md) (a code on the kernel's
