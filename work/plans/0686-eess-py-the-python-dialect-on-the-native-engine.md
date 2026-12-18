@@ -1913,6 +1913,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **Left, from the review, each with its task:** `pytest_plugins = ["a.fixtures"]` is an import the engine does not read (a bug to record, beside task 39's literal `import_module`); task 97's design, written into its row; what no file shows (`PYTEST_ADDOPTS`, a command line's arguments,
         `PYTHONPATH`, a conftest's `sys.path` edits and `collect_ignore`, `consider_namespace_packages`, `--ignore` resolved against the folder pytest is run from, `pytest <member>` from the root) for `docs/python.md` (71); a member with `tool.uv.package = false` gets no root, and the cause of
         its imports could point at `script_dirs` (an engine message); [ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)'s row for clause 2 names these oracles when CI runs them (64), and py-tests installs uv (64).
+  - [x] Tasks 50 and 51, the runs after the second re-check (2026-12-18): B1 closed (`runs=` the caller's; a file only stops a statement, never stands in for it). Recorded from it, neither blocking: a `runs="members"` that the root's configuration contradicts is said only in the roots' reasons, which a green run
+        does not print, so the receipt of task 97 carries the statement and the builder (81) shows the contradiction beside a green; and the refusal's advice for `runs="members"` rests on two members that cannot share a run, which says nothing of the others, so its words are to say only that (task 81, which writes the builder's refusals).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
 - [ ] H. Python writes every dialect (tasks 81 to 91).
