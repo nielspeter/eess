@@ -1,7 +1,9 @@
 //! A project's runs of pytest in one request (plan 0686, task 97): a request that names `runs` is
 //! answered as its runs asked one by one, each alone with the roots it has, and combined by hand. Each
 //! file is judged in the run whose folder is the longest that holds it; each subject is examined once,
-//! in its own run; what a run says of the rule itself is said once; a refusal in one run is the rule's;
+//! in its own run, and judged too in each run one of whose own roots holds it (a member nested in another,
+//! whose run collects it); what a run says is said once; no refusal turns on a run's roots (each is
+//! the plan's or the project's, made in the first run as in any), so the first run's is the rule's;
 //! and a name only another run's roots hold is said to be that run's, where alone it asks for a root.
 //! Asked of every recorded rule case, with runs made of its roots (each root's folder a run of its own,
 //! the project's folder the run of what no other holds) and of the folders under its project: the
@@ -210,6 +212,59 @@ fn runs_of(case: &Value, fixture: &Path) -> Option<(String, Vec<String>, Vec<Run
     (runs.len() > 1).then_some((project, shared, runs))
 }
 
+/// A member nested in another, made of a case's root two folders or more below the project's: the inner
+/// member is that root's folder, its run puts the root on the path; the outer member is the first folder
+/// on the way, its run puts its own folder and the root on the path, so it collects what the inner run owns (the enforcement review of task 97, its B1). `None`
+/// where the case has no such root.
+fn nested_of(case: &Value, fixture: &Path) -> Option<(String, Vec<String>, Vec<Run>)> {
+    let call = &case["plan"]["chain"][0]["args"][0]["chain"][0]["args"][0];
+    let project = call["root"].as_str().map_or_else(|| ".".to_owned(), normal);
+    let roots: Vec<String> = case["roots"]
+        .as_array()?
+        .iter()
+        .map(|r| normal(r.as_str().unwrap()))
+        .collect();
+    if roots
+        .iter()
+        .any(|root| behind_a_marker(fixture, &project, root))
+    {
+        return None;
+    }
+    let below = |root: &str| -> Option<Vec<String>> {
+        let rest = if project == "." {
+            root
+        } else {
+            root.strip_prefix(&format!("{project}/"))?
+        };
+        let parts: Vec<String> = rest.split('/').map(str::to_owned).collect();
+        (parts.len() >= 2).then_some(parts)
+    };
+    let (root, parts) = roots
+        .iter()
+        .find_map(|root| below(root).map(|parts| (root.clone(), parts)))?;
+    let outer = normal(&format!("{project}/{}", parts[0]));
+    let inner = root.clone();
+    if outer == inner || !holds_python(&fixture.join(&inner)) {
+        return None;
+    }
+    let shared = roots.iter().filter(|r| **r != root).cloned().collect();
+    let runs = vec![
+        Run {
+            folder: project.clone(),
+            roots: Vec::new(),
+        },
+        Run {
+            folder: outer.clone(),
+            roots: vec![outer, root.clone()],
+        },
+        Run {
+            folder: inner,
+            roots: vec![root],
+        },
+    ];
+    Some((project, shared, runs))
+}
+
 fn holds_python(folder: &Path) -> bool {
     std::fs::read_dir(folder).is_ok_and(|entries| {
         entries.filter_map(Result::ok).any(|entry| {
@@ -223,33 +278,78 @@ fn holds_python(folder: &Path) -> bool {
     })
 }
 
-/// `plan` restricted to the files of run `at` of `runs`, by path filters written before its own:
-/// what a run asked alone examines, finds and leaves undecided of its own files.
-fn restricted(plan: &Value, project: &str, runs: &[Run], at: usize) -> Value {
-    let from_project = |folder: &str| {
-        if project == "." {
-            folder.to_owned()
-        } else {
-            folder
-                .strip_prefix(&format!("{project}/"))
-                .unwrap_or(folder)
-                .to_owned()
-        }
+/// A folder of the project as a glob of the rule's, which matches paths from the project's root.
+fn glob_of(project: &str, folder: &str) -> Option<String> {
+    if folder == project {
+        return None;
+    }
+    let from = if project == "." {
+        folder
+    } else {
+        folder
+            .strip_prefix(&format!("{project}/"))
+            .unwrap_or(folder)
     };
-    let mut steps = vec![json!({ "name": "that", "args": [] })];
-    if runs[at].folder != project {
-        let glob = format!("{}/**", from_project(&runs[at].folder));
-        steps.push(json!({ "name": "resideIn", "args": [glob] }));
-    }
-    for (other, run) in runs.iter().enumerate() {
-        // The deeper runs inside this one hold their files.
-        let inside =
-            other != at && under(&run.folder, &runs[at].folder) && run.folder != runs[at].folder;
-        if inside {
-            let glob = format!("{}/**", from_project(&run.folder));
-            steps.push(json!({ "name": "doNotResideIn", "args": [glob] }));
+    Some(format!("{from}/**"))
+}
+
+/// The files run `at` of `runs` judges, as path filters over the project: first those it owns (its folder,
+/// less the deeper runs' folders in it), then, for each of its own roots, those of each other run that the
+/// root holds, which the run collects too (the enforcement review of task 97, its B1). Each piece is a list
+/// of (filter, glob) and whether the run owns its files.
+fn pieces(project: &str, runs: &[Run], at: usize) -> Vec<(Vec<(&'static str, String)>, bool)> {
+    let inside = |outer: &str, inner: &str| inner != outer && under(inner, outer);
+    let piece = |base: &str, owner: usize| -> Vec<(&'static str, String)> {
+        let mut filters = Vec::new();
+        filters.extend(glob_of(project, base).map(|glob| ("resideIn", glob)));
+        for (other, run) in runs.iter().enumerate() {
+            if other != owner
+                && inside(&runs[owner].folder, &run.folder)
+                && under(&run.folder, base)
+            {
+                filters.extend(glob_of(project, &run.folder).map(|glob| ("doNotResideIn", glob)));
+            }
+        }
+        filters
+    };
+    let mut out = vec![(piece(&runs[at].folder, at), true)];
+    for root in runs[at].roots.iter().map(|root| normal(root)) {
+        for (owner, run) in runs.iter().enumerate() {
+            if owner == at {
+                continue;
+            }
+            let deeper = |base: &str| {
+                runs.iter().enumerate().any(|(other, e)| {
+                    other != owner && inside(&run.folder, &e.folder) && under(base, &e.folder)
+                })
+            };
+            let found = if under(&run.folder, &root) {
+                Some(piece(&run.folder, owner))
+            } else if under(&root, &run.folder) && !deeper(&root) {
+                // The root lies in the other run's folder: its files there, less those a run deeper still owns.
+                Some(piece(&root, owner))
+            } else {
+                None
+            };
+            // Two roots that hold the same files collect them once.
+            if let Some(filters) =
+                found.filter(|filters| !out.iter().any(|(had, _)| had == filters))
+            {
+                out.push((filters, false));
+            }
         }
     }
+    out
+}
+
+/// `plan` restricted by `filters`, written before its own.
+fn restricted(plan: &Value, filters: &[(&'static str, String)]) -> Value {
+    let mut steps = vec![json!({ "name": "that", "args": [] })];
+    steps.extend(
+        filters
+            .iter()
+            .map(|(name, glob)| json!({ "name": name, "args": [glob] })),
+    );
     let mut plan = plan.clone();
     let chain = plan["chain"].as_array_mut().unwrap();
     for (offset, step) in steps.into_iter().enumerate() {
@@ -311,6 +411,7 @@ fn differs(
     fixture: &Path,
     (project, shared, runs): (&str, &[String], &[Run]),
     elsewhere: &mut usize,
+    collecting: &mut usize,
 ) -> Vec<String> {
     let plan = &case["plan"];
     let select = case["select"] == true;
@@ -337,23 +438,25 @@ fn differs(
             return out;
         }
     }
-    // Each run's own files, asked alone.
-    let alone: Vec<(Value, Option<Value>, String)> = runs
-        .iter()
-        .enumerate()
-        .map(|(at, run)| {
-            let restricted = restricted(plan, project, runs, at);
+    // Each run's own files, and those it collects of another's, asked alone with its roots.
+    let mut alone: Vec<(usize, bool, Value, Option<Value>, String)> = Vec::new();
+    let mut added: Vec<String> = Vec::new();
+    for (at, run) in runs.iter().enumerate() {
+        for (filters, owned) in pieces(project, runs, at) {
+            added.extend(filters.iter().map(|(_, glob)| format!("('{glob}')")));
+            let restricted = restricted(plan, &filters);
             let (said, collected) = said(
                 request(&restricted, environment, &roots_of(run), None),
                 select,
                 fixture,
             );
-            (said, collected, sentence(&restricted))
-        })
-        .collect();
+            alone.push((at, owned, said, collected, sentence(&restricted)));
+        }
+    }
+    *collecting += usize::from(alone.iter().any(|(_, owned, ..)| !owned));
     if select {
         // Refused where a run refuses; else each run's own elements, in the walk's order.
-        let refused = alone.iter().any(|(said, ..)| said["judged"] != true);
+        let refused = alone.iter().any(|(_, _, said, ..)| said["judged"] != true);
         if refused != (whole["judged"] != true) {
             out.push(format!("a run refuses: {refused}; the runs answer {whole}"));
             return out;
@@ -362,10 +465,15 @@ fn differs(
             return out;
         }
         let place = |e: &Value| e.to_string();
-        let mut by_hand: Vec<Value> = alone
-            .iter()
-            .flat_map(|(said, ..)| said["elements"].as_array().unwrap().clone())
-            .collect();
+        // An element two runs select is one.
+        let mut by_hand: Vec<Value> = Vec::new();
+        for (_, _, said, ..) in &alone {
+            for element in said["elements"].as_array().unwrap() {
+                if !by_hand.contains(element) {
+                    by_hand.push(element.clone());
+                }
+            }
+        }
         let mut elements = whole["elements"].as_array().unwrap().clone();
         by_hand.sort_by_key(place);
         elements.sort_by_key(place);
@@ -380,45 +488,38 @@ fn differs(
         out.push(format!("no run refuses, and the runs answer {whole}"));
         return out;
     };
-    let mut by_hand: BTreeSet<String> = BTreeSet::new();
+    // Run by run, in the request's order: what an earlier run said is said once (a multiset otherwise).
+    let mut by_hand: Vec<String> = Vec::new();
     let mut of_the_rule: BTreeSet<String> = BTreeSet::new();
     let (mut examined, mut undecided) = (0, 0);
     let original = sentence(plan);
-    let added: Vec<String> = runs
-        .iter()
-        .map(|run| {
-            let glob = if project == "." {
-                run.folder.clone()
-            } else {
-                run.folder
-                    .strip_prefix(&format!("{project}/"))
-                    .unwrap_or(&run.folder)
-                    .to_owned()
+    for at in 0..runs.len() {
+        let before = by_hand.len();
+        for (_, owned, said, receipt, restricted) in alone.iter().filter(|(run, ..)| *run == at) {
+            let Some(receipt) = receipt else {
+                out.push(format!("a run restricted to its files is refused: {said}"));
+                return out;
             };
-            format!("('{glob}/**')")
-        })
-        .collect();
-    for (said, receipt, restricted) in &alone {
-        let Some(receipt) = receipt else {
-            out.push(format!("a run restricted to its files is refused: {said}"));
-            return out;
-        };
-        for finding in receipt["violations"].as_array().unwrap() {
-            let file = finding["file"].as_str().unwrap_or_default();
-            // What is said of the filters the law added (a folder the caller's `ignore` leaves out).
-            let message = finding["message"].as_str().unwrap_or_default();
-            if file.is_empty() && added.iter().any(|glob| message.contains(glob.as_str())) {
-                continue;
+            for finding in receipt["violations"].as_array().unwrap() {
+                let file = finding["file"].as_str().unwrap_or_default();
+                // What is said of the filters the law added (a folder the caller's `ignore` leaves out).
+                let message = finding["message"].as_str().unwrap_or_default();
+                if file.is_empty() && added.iter().any(|glob| message.contains(glob.as_str())) {
+                    continue;
+                }
+                let seen = seen(finding, restricted, &original);
+                if file.is_empty() {
+                    of_the_rule.insert(seen);
+                } else if !by_hand[..before].contains(&seen) {
+                    by_hand.push(seen);
+                }
             }
-            let into = if file.is_empty() {
-                &mut of_the_rule
-            } else {
-                &mut by_hand
-            };
-            into.insert(seen(finding, restricted, &original));
+            // Each subject examined, and counted undecided, in the run that owns it.
+            if *owned {
+                examined += receipt["evidence"]["examined"].as_i64().unwrap();
+                undecided += receipt["evidence"]["undecided"].as_i64().unwrap_or(0);
+            }
         }
-        examined += receipt["evidence"]["examined"].as_i64().unwrap();
-        undecided += receipt["evidence"]["undecided"].as_i64().unwrap_or(0);
     }
     let findings = collected["violations"].as_array().unwrap();
     *elsewhere += findings
@@ -436,14 +537,44 @@ fn differs(
             .map(|f| seen(f, "", ""))
             .collect()
     };
-    let (on_files, about_the_rule) = (on(true), on(false));
-    let on_files_set: BTreeSet<String> = on_files.iter().cloned().collect();
+    let (_, about_the_rule) = (on(true), on(false));
+    // One cause two runs give in their own words (alone, "no root holds `x`"; with the runs, "only another
+    // run finds `x`") reads as one by hand; a finding said twice in the same words stays two.
+    let mut on_files: Vec<String> = Vec::new();
+    let mut raw: Vec<&Value> = Vec::new();
+    for finding in findings
+        .iter()
+        .filter(|f| !f["file"].as_str().unwrap_or_default().is_empty())
+    {
+        let normal = seen(finding, "", "");
+        let worded_otherwise = on_files
+            .iter()
+            .zip(&raw)
+            .any(|(had, was)| *had == normal && *was != finding);
+        if !worded_otherwise {
+            on_files.push(normal);
+            raw.push(finding);
+        }
+    }
     let about_set: BTreeSet<String> = about_the_rule.iter().cloned().collect();
-    if on_files_set != by_hand {
-        let runs_only: Vec<_> = on_files_set.difference(&by_hand).take(3).collect();
-        let hand_only: Vec<_> = by_hand.difference(&on_files_set).take(3).collect();
+    // Compared as lists, so a finding said twice is seen (the enforcement review's S16).
+    on_files.sort();
+    by_hand.sort();
+    if on_files != by_hand {
+        let runs_only: Vec<_> = on_files
+            .iter()
+            .filter(|f| !by_hand.contains(f))
+            .take(3)
+            .collect();
+        let hand_only: Vec<_> = by_hand
+            .iter()
+            .filter(|f| !on_files.contains(f))
+            .take(3)
+            .collect();
         out.push(format!(
-            "the findings on files differ:\n      the runs' alone {runs_only:?}\n      by hand alone  {hand_only:?}"
+            "the findings on files differ ({} against {} by hand):\n      the runs' alone {runs_only:?}\n      by hand alone  {hand_only:?}",
+            on_files.len(),
+            by_hand.len()
         ));
     }
     if about_set != of_the_rule || about_the_rule.len() != about_set.len() {
@@ -504,7 +635,8 @@ fn one_request_equals_the_runs_asked_one_by_one() {
         }
     }
     let next = AtomicUsize::new(0);
-    let (asked, several, elsewhere) = (
+    let (asked, several, elsewhere, collecting) = (
+        AtomicUsize::new(0),
         AtomicUsize::new(0),
         AtomicUsize::new(0),
         AtomicUsize::new(0),
@@ -544,17 +676,20 @@ fn one_request_equals_the_runs_asked_one_by_one() {
                             "{at}: one run of the project's folder answers otherwise than none:\n      one  {named}\n      none {none}"
                         ));
                     }
-                    if let Some((project, shared, runs)) = runs_of(case, fixture) {
+                    let made = [runs_of(case, fixture), nested_of(case, fixture)];
+                    for (project, shared, runs) in made.into_iter().flatten() {
                         several.fetch_add(1, Ordering::Relaxed);
-                        let mut named_elsewhere = 0;
+                        let (mut named_elsewhere, mut collects) = (0, 0);
                         let differ = differs(
                             case,
                             environment,
                             fixture,
                             (&project, &shared, &runs),
                             &mut named_elsewhere,
+                            &mut collects,
                         );
                         elsewhere.fetch_add(named_elsewhere, Ordering::Relaxed);
+                        collecting.fetch_add(collects, Ordering::Relaxed);
                         found.extend(differ.into_iter().map(|d| {
                             format!("{at} (runs {runs:?}, shared {shared:?}): {d}")
                         }));
@@ -564,14 +699,15 @@ fn one_request_equals_the_runs_asked_one_by_one() {
             });
         }
     });
-    let (asked, several, elsewhere) = (
+    let (asked, several, elsewhere, collecting) = (
         asked.into_inner(),
         several.into_inner(),
         elsewhere.into_inner(),
+        collecting.into_inner(),
     );
     let failures = failures.into_inner().unwrap();
     eprintln!(
-        "py-rules runs: {asked} rules asked as one run, {several} as several, {elsewhere} findings of a name only another run holds"
+        "py-rules runs: {asked} rules asked as one run, {several} as several ({collecting} with a run that collects another's files), {elsewhere} findings of a name only another run holds"
     );
     assert!(
         failures.is_empty(),
@@ -584,4 +720,8 @@ fn one_request_equals_the_runs_asked_one_by_one() {
         "too few cases asked as several runs: {several}"
     );
     assert!(elsewhere > 0, "no finding of a name only another run holds");
+    assert!(
+        collecting > 50,
+        "too few cases with a run that collects another's files: {collecting}"
+    );
 }

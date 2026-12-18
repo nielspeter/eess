@@ -272,6 +272,14 @@ fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     }
 }
 
+/// What a run's filters select: of the files it owns, and of those another run owns that it collects
+/// too, with the subjects of each that they cannot judge.
+struct Picked<'p> {
+    owned: Vec<Element<'p>>,
+    also: Vec<Element<'p>>,
+    undecided: Vec<Undecided>,
+}
+
 /// What a rule says of an element, or of itself: what is wrong, and what it cannot judge.
 #[derive(Default)]
 struct Judged {
@@ -724,13 +732,21 @@ impl PyRule {
         project: &'p Project,
         modules: &Modules<'_>,
         run: Ran<'_>,
-    ) -> Result<(Vec<Element<'p>>, Vec<Undecided>), String> {
+    ) -> Result<Picked<'p>, String> {
         let predicates = self.predicates(modules)?;
         let predicates: Vec<&dyn Predicate<Element<'_>>> =
             predicates.iter().map(|p| &**p as _).collect();
-        let mut elements = self.elements(project)?;
-        elements.retain(|element| run.holds(&element.file.absolute));
-        let (selected, mut undecided) = partition(&elements, &predicates);
+        let every = self.elements(project)?;
+        let (owned, collected): (Vec<Element<'p>>, Vec<Element<'p>>) = every
+            .into_iter()
+            .filter(|element| {
+                run.owns(&element.file.absolute) || run.collects(&element.file.absolute)
+            })
+            .partition(|element| run.owns(&element.file.absolute));
+        let (also, undecided_also) = partition(&collected, &predicates);
+        let (selected, mut undecided) = partition(&owned, &predicates);
+        // A subject two runs leave undecided for one cause is said, and counted, once (`told`).
+        undecided.extend(undecided_also);
         // A folder that cannot be read is every run's: what it may hold is said once, whichever run says it.
         for folder in &project.unreadable {
             let filters = self.of_kind(Kind::Filter);
@@ -746,7 +762,11 @@ impl PyRule {
                 });
             }
         }
-        Ok((selected, undecided))
+        Ok(Picked {
+            owned: selected,
+            also,
+            undecided,
+        })
     }
 
     /// The findings of `causes`, one for each, which nothing suppresses, but for one `already` says.
@@ -797,7 +817,9 @@ impl PyRule {
         let mut examined = 0;
         for (at, modules) in runs.iter().enumerate() {
             let run = owners.run(at);
-            let (selected, of_the_run) = self.select(project, modules, run)?;
+            let picked = self.select(project, modules, run)?;
+            let selected: Vec<Element<'_>> =
+                picked.owned.iter().chain(&picked.also).copied().collect();
             let said_before = violations.len();
             let mut said = Judged::default();
             // A project with no Python file names none: the kernel's zero-loaded finding says that.
@@ -816,17 +838,18 @@ impl PyRule {
                         said.causes.extend(judged.causes);
                     }
                 }
-                examined += selected.len();
+                // Each subject is examined in the run that owns it, once.
+                examined += picked.owned.len();
             }
-            // What an earlier run said of the rule itself is said once.
+            // What an earlier run said is said once: of the rule itself, and of a file two runs collect.
             for violation in said.violations {
-                if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {
+                if !violations[..said_before].contains(&violation) {
                     violations.push(violation);
                 }
             }
             // A cause is said once however many runs give it (`told`).
             causes.extend(said.causes);
-            undecided.extend(of_the_run);
+            undecided.extend(picked.undecided);
         }
         let subjects = self.told(&undecided, &violations);
         let evidence = Evidence {
@@ -853,9 +876,10 @@ impl PyRule {
     ) -> Result<Value, String> {
         let (mut selected, mut undecided) = (Vec::new(), Vec::new());
         for (at, modules) in runs.iter().enumerate() {
-            let (of_the_run, not_known) = self.select(project, modules, owners.run(at))?;
-            selected.extend(of_the_run.into_iter().map(|element| (element, at)));
-            undecided.extend(not_known);
+            let picked = self.select(project, modules, owners.run(at))?;
+            let of_the_run = picked.owned.into_iter().chain(picked.also);
+            selected.extend(of_the_run.map(|element| (element, at)));
+            undecided.extend(picked.undecided);
         }
         refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;
         let declared = self.steps.expect_empty == Some(true);
@@ -868,13 +892,15 @@ impl PyRule {
         }
         // In the walk's order, as one run of everything selects them.
         selected.sort_by_key(|(element, _)| owners.position(&element.file.absolute));
-        let elements: Vec<Value> = selected
-            .iter()
-            .map(|(element, at)| {
-                let (name, line) = named(element, &runs[*at]);
-                json!({ "element": name, "file": element.file.file, "line": line })
-            })
-            .collect();
+        let mut elements: Vec<Value> = Vec::new();
+        for (element, at) in &selected {
+            let (name, line) = named(element, &runs[*at]);
+            let said = json!({ "element": name, "file": element.file.file, "line": line });
+            // An element two runs select is one element.
+            if !elements.contains(&said) {
+                elements.push(said);
+            }
+        }
         Ok(json!({
             "judged": true,
             "elements": elements,
@@ -907,12 +933,20 @@ pub(crate) struct Judging {
     /// Its folder as the request spells it.
     pub(crate) shown: String,
     pub(crate) resolver: Resolver,
+    /// The roots it adds to those every run shares, `.` and `..` applied: what it puts on the path for
+    /// the files it collects, which a deeper run's folder may hold too.
+    own: Vec<std::path::PathBuf>,
 }
 
-/// Which run each file of a project is judged in: the one whose folder is the longest that holds it.
+/// Which runs each file of a project is judged in (plan 0686, task 97): the one whose folder is the
+/// longest that holds it, which owns it, and every other run one of whose own roots holds it, for that
+/// run collects it too (pytest run from a member's folder collects a member nested in it, and puts its
+/// test folders on the path: the enforcement review of task 97, its B1).
 pub(crate) struct Owners {
     /// Each file's run, and its place in the walk, by its path as it is read (`.` and `..` applied).
     files: std::collections::BTreeMap<std::path::PathBuf, (usize, usize)>,
+    /// Each run's own roots.
+    own: Vec<Vec<std::path::PathBuf>>,
 }
 
 /// One run, as the files it holds are asked of.
@@ -923,13 +957,22 @@ pub(crate) struct Ran<'o> {
 }
 
 impl Ran<'_> {
-    /// Whether the run judges the file at `path`.
-    fn holds(&self, path: &std::path::Path) -> bool {
+    /// Whether the run owns the file at `path`: it is examined, and its subjects counted, there.
+    fn owns(&self, path: &std::path::Path) -> bool {
         let path = project::normal(path);
         self.owners
             .files
             .get(&path)
             .is_some_and(|&(run, _)| run == self.at)
+    }
+
+    /// Whether the run judges the file at `path` that another run owns: one of its own roots holds it.
+    fn collects(&self, path: &std::path::Path) -> bool {
+        let path = project::normal(path);
+        !self.owns(&path)
+            && self.owners.own[self.at]
+                .iter()
+                .any(|root| path.starts_with(root))
     }
 }
 
@@ -949,7 +992,8 @@ impl Owners {
             };
             files.insert(path, (run, place));
         }
-        Ok(Owners { files })
+        let own = runs.iter().map(|run| run.own.clone()).collect();
+        Ok(Owners { files, own })
     }
 
     /// The run whose folder is the longest that holds `path`.
@@ -1117,6 +1161,7 @@ pub(crate) fn loaded(
             folder: None,
             shown: ".".to_owned(),
             resolver: resolver(each_once(shared.iter())),
+            own: Vec::new(),
         }],
         Some(runs) => runs
             .iter()
@@ -1124,6 +1169,11 @@ pub(crate) fn loaded(
                 folder: Some(run.folder.clone()),
                 shown: run.shown.clone(),
                 resolver: resolver(each_once(shared.iter().chain(&run.roots))),
+                own: run
+                    .roots
+                    .iter()
+                    .map(|root| project::normal(&root.path))
+                    .collect(),
             })
             .collect(),
     };
@@ -1268,7 +1318,32 @@ pub fn terminal_answer(
         .map(|text| (Exclusion::Text(text.clone()), false))
         .collect();
     let ctx = terminal::filter_context(&facts, exclusions);
-    let receipt = terminal::evidenced(&facts, collected);
+    let mut receipt = terminal::evidenced(&facts, collected);
+    // An exclusion that waives nothing is a finding of the rule's, which nothing suppresses, as its
+    // builder's docstring says (the customer review of tasks 97, 56 and 57, its F3): a stale waiver
+    // rots silently otherwise. The kernel writes its own notice of it too.
+    let stale: Vec<Violation> = rule
+        .steps
+        .exclusions
+        .iter()
+        .filter(|text| {
+            !receipt.violations.iter().any(|v| {
+                !v.bypass_filters && [&v.element, &v.file, &v.message].contains(text)
+            })
+        })
+        .map(|text| {
+            configuration_finding(
+                &facts.facts(),
+                format!(
+                    "this rule's .excluding('{text}') matches no finding, so it waives nothing: it may be stale after a rename or a fix"
+                ),
+                Some(format!(
+                    "Remove '{text}' from .excluding(), or correct it to the element, file or message of the finding it means. {UNSUPPRESSABLE}"
+                )),
+            )
+        })
+        .collect();
+    receipt.violations.extend(stale);
     let options = terminal::CheckOptions::format(format);
     let mut session = Session::new(cwd.to_owned());
     session.writes_only();
@@ -2157,6 +2232,30 @@ mod tests {
         let excluding = step("excluding", json!(["tools/check.py"]));
         let (all_waived, _, _) = asked(json!([excluding.clone()]));
         let (waived, left, _) = asked(json!([excluding, step("expectAllExcluded", json!([]))]));
+        // An exclusion that waives nothing is a finding, which no `.warn()` passes (the customer review's F3).
+        let (stale, stale_left, _) = asked(json!([step("excluding", json!(["tools/gone.py"]))]));
+        let said_stale = |v: &Value| {
+            v["message"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("matches no finding")
+        };
+        assert!(
+            stale["threw"]["violations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(said_stale),
+            "{stale}"
+        );
+        assert!(
+            stale_left["result"]["violations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(said_stale),
+            "{stale_left}"
+        );
         // Every finding waived is itself a finding unless declared (eess bug 0233), as eess-ts's terminal says.
         let message = all_waived["threw"]["violations"][0]["message"]
             .as_str()
@@ -2176,5 +2275,73 @@ mod tests {
         assert!(waived["threw"].is_null(), "{waived}");
         assert_eq!(left["result"]["violations"], json!([]), "{left}");
         assert!(none.contains("\"select\""), "{none}");
+    }
+
+    /// A member nested in another (the enforcement review of task 97, its B1): pytest run from `apps/a`
+    /// collects `apps/a/zplugins/p`'s tests too, and puts their folder on its path beside `apps/a/tests`, so
+    /// the plugin's `from helpers_x import Y` may be the host's helper there. Judged in every run that
+    /// collects it, the file is red; in its own run alone, it was green. Each module is examined once.
+    #[test]
+    fn a_file_is_judged_in_every_run_that_collects_it() {
+        let dir = std::env::temp_dir().join(format!("eess-py-runs-nested-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for (file, text) in [
+            ("apps/a/tests/helpers_x.py", "Y = 'a'\n"),
+            ("apps/a/tests/test_a.py", "from helpers_x import Y\n"),
+            ("apps/a/zplugins/p/tests/helpers_x.py", "Y = 'p'\n"),
+            (
+                "apps/a/zplugins/p/tests/test_p.py",
+                "from helpers_x import Y\n",
+            ),
+            ("apps/a/zplugins/p/tests/broken.py", "def f(:\n"),
+            ("apps/ab/x.py", ""),
+        ] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let files = json!({ "chain": [step("files", json!(["apps/a/tests/**"]))] });
+        let plan = json!({ "chain": chain("modules", json!([
+            step("that", json!([])), step("resideIn", json!(["apps/a/zplugins/**"])),
+            step("should", json!([])), step("notImport", json!([files])),
+        ])) });
+        let root = |path: &str| json!({ "path": path, "reason": "pytest's prepend rule" });
+        let run = |folder: &str, roots: Value| json!({ "folder": folder, "reason": "the test's", "roots": roots });
+        let asked = |runs: Value| {
+            let request = json!({ "plan": plan, "environment": bare_environment(), "roots": [], "runs": runs });
+            said_in(&dir, &request)
+        };
+        let nested = asked(json!([
+            run(".", json!([])),
+            run(
+                "apps/a",
+                json!([root("apps/a/tests"), root("apps/a/zplugins/p/tests")])
+            ),
+            run(
+                "apps/a/zplugins/p",
+                json!([root("apps/a/zplugins/p/tests")])
+            ),
+        ]));
+        // A folder that shares the start of another's name is not in it: `apps/ab` is no part of `apps/a`.
+        let prefix = asked(json!([run("apps/a", json!([root("apps/a/tests")]))]));
+        let _ = std::fs::remove_dir_all(&dir);
+        // Each subject examined once, and one that has no facts undecided once, in the run that owns it.
+        assert_eq!(nested["examined"], 2, "{nested}");
+        assert_eq!(nested["undecided"], 1, "{nested}");
+        let at_p: Vec<&str> = nested["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|f| f["file"] == "apps/a/zplugins/p/tests/test_p.py")
+            .map(|f| f["message"].as_str().unwrap())
+            .collect();
+        assert!(
+            at_p.iter().any(|m| m.contains("apps/a/tests/helpers_x.py")),
+            "{nested}"
+        );
+        assert_eq!(
+            prefix["reason"],
+            "no run of the request's `runs` holds `apps/ab/x.py`, so none would judge it: give a run of a folder that holds it, such as the project's",
+            "{prefix}"
+        );
     }
 }
