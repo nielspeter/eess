@@ -856,3 +856,78 @@ fn a_rule_is_described_off_its_plan() {
     assert_eq!(said["described"]["id"], "app/no-db", "{said}");
     assert_eq!(said["described"]["because"], "one home", "{said}");
 }
+
+/// What a green rests on (plan 0686, task 97): a rule judged as the caller declared its tests run, which the
+/// project's configuration contradicts, says so beside its terminal (`notes`, in the kernel's words), and the
+/// `eess` command's run says it once beside its summary however many rules carry it (task 57); a declaration
+/// nothing contradicts says nothing.
+#[test]
+fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
+    let dir = scratch("py-declared");
+    project_files(&dir, &[("app/a.py", b"import sys\n"), ("lib/b.py", b"")]);
+    let mut asked = rule_request(
+        &dir,
+        "modules",
+        json!({}),
+        json!([
+            step("should", json!([])),
+            step(
+                "notImport",
+                json!([{ "chain": [{ "name": "files", "args": ["lib/**"] }] }])
+            )
+        ]),
+        12,
+    );
+    asked["terminal"] = json!("check");
+    let note = "judged as the caller declared its tests run (runs=\"members\"), which the project's configuration contradicts: the root's testpaths";
+    let mut contradicted = asked.clone();
+    contradicted["declared"] = json!({ "runs": "members", "contradicts": "the root's testpaths" });
+    let mut declared = asked.clone();
+    declared["declared"] = json!({ "runs": "together" });
+    let green = said(&contradicted);
+    assert!(green["threw"].is_null(), "{green}");
+    assert_eq!(green["notes"], json!([note]), "{green}");
+    assert_eq!(said(&declared)["notes"], json!([]));
+    // The command's run: each builder's declaration beside its receipt, said once beside the summary line.
+    let mut violations = contradicted.clone();
+    violations["terminal"] = json!("violations");
+    let result = said(&violations)["result"].clone();
+    let builder = json!({ "receipt": result, "declared": contradicted["declared"] });
+    let run = |format: &str| {
+        let ended = request(
+            "eess",
+            "run",
+            Some(&dir),
+            json!({ "run": "eess", "format": format, "started": 0,
+                    "ruleFiles": [{ "file": "rules.py", "builders": [builder, builder, { "receipt": result }] }] }),
+        );
+        said(&ended)
+    };
+    let terminal = run("terminal");
+    let json_run = run("json");
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(terminal["count"], 0, "{terminal}");
+    let writes: Vec<&str> = terminal["writes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|w| w[1].as_str().unwrap())
+        .collect();
+    assert!(
+        writes
+            .iter()
+            .any(|w| w.contains("✓ eess — 3 rules across 1 file · 0 failing")),
+        "{writes:?}"
+    );
+    assert_eq!(
+        writes.iter().filter(|w| w.contains(note)).count(),
+        1,
+        "{writes:?}"
+    );
+    assert!(
+        !json_run["writes"]
+            .to_string()
+            .contains("judged as the caller declared"),
+        "{json_run}"
+    );
+}
