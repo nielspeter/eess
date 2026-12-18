@@ -93,7 +93,9 @@ impl DiffFilter {
     }
 }
 
-/// `diffAware(baseBranch)`: `git diff --name-only <base>...HEAD` in the working directory.
+/// `diffAware(baseBranch)`: `git diff --name-only <base>...HEAD` in the working directory. git
+/// names each file from the top level of the work tree wherever it runs, so the names are read from
+/// there ([`top_level`], bug 0811); stock read them from the working directory.
 pub fn diff_aware(session: &mut Session, base_branch: &str) -> DiffFilter {
     let range = format!("{base_branch}...HEAD");
     let ran = std::process::Command::new("git")
@@ -102,15 +104,7 @@ pub fn diff_aware(session: &mut Session, base_branch: &str) -> DiffFilter {
         .stdin(std::process::Stdio::piped())
         .output();
     let ran = match ran {
-        // The first line of Node's error message for each way the command fails: one that could
-        // not start is named by libuv's code (`spawnSync git ENOENT`, `ENOTDIR`, …).
-        Err(error) => {
-            let code = error
-                .raw_os_error()
-                .and_then(crate::js::uv)
-                .map_or("UNKNOWN", |(code, _)| code);
-            Err(format!("spawnSync git {code}"))
-        }
+        Err(error) => Err(could_not_start(&error)),
         Ok(output) if !output.status.success() => {
             Err(format!("Command failed: git diff --name-only {range}"))
         }
@@ -118,25 +112,64 @@ pub fn diff_aware(session: &mut Session, base_branch: &str) -> DiffFilter {
     };
     let ran = match ran {
         Ok(output) => output,
-        Err(failure) => {
-            session.write_stderr(&format!("[eess] Could not run git diff against '{base_branch}' ({failure}). All violations will be reported."));
-            return DiffFilter::new(None, base_branch);
-        }
+        Err(failure) => return could_not_say(session, base_branch, &failure),
     };
     let output = String::from_utf8_lossy(&ran.stdout).into_owned();
     let output = crate::js::trim(&output);
     if output.is_empty() {
         return DiffFilter::new(Some(HashSet::new()), base_branch);
     }
+    let top = match top_level(&session.cwd) {
+        Ok(top) => top,
+        Err(failure) => return could_not_say(session, base_branch, &failure),
+    };
     DiffFilter::new(
         Some(
             output
                 .split('\n')
-                .map(|relative| paths::resolve(&session.cwd, relative))
+                .map(|relative| paths::resolve(&top, relative))
                 .collect(),
         ),
         base_branch,
     )
+}
+
+/// A filter that filters nothing, git having not said what changed, and the line that says so.
+fn could_not_say(session: &mut Session, base_branch: &str, failure: &str) -> DiffFilter {
+    session.write_stderr(&format!("[eess] Could not run git diff against '{base_branch}' ({failure}). All violations will be reported."));
+    DiffFilter::new(None, base_branch)
+}
+
+/// The first line of Node's error message for a command that could not start: named by libuv's
+/// code (`spawnSync git ENOENT`, `ENOTDIR`, …).
+fn could_not_start(error: &std::io::Error) -> String {
+    let code = error
+        .raw_os_error()
+        .and_then(crate::js::uv)
+        .map_or("UNKNOWN", |(code, _)| code);
+    format!("spawnSync git {code}")
+}
+
+/// The top level of the work tree that holds `cwd`, written from `cwd`: `cwd` and git's way up from
+/// it (`--show-cdup`), so a folder reached through a link keeps its spelling, as the project's paths
+/// do (`--show-toplevel` answers with links resolved). `Err` where git cannot say, and where no work
+/// tree holds `cwd` (inside `.git`, where git still diffs and `--show-cdup` answers nothing).
+fn top_level(cwd: &str) -> Result<String, String> {
+    let ran = std::process::Command::new("git")
+        .args(["rev-parse", "--is-inside-work-tree", "--show-cdup"])
+        .current_dir(cwd)
+        .stdin(std::process::Stdio::piped())
+        .output()
+        .map_err(|error| could_not_start(&error))?;
+    if !ran.status.success() {
+        return Err("Command failed: git rev-parse --is-inside-work-tree --show-cdup".to_string());
+    }
+    let answer = String::from_utf8_lossy(&ran.stdout);
+    let mut lines = answer.lines();
+    if lines.next() != Some("true") {
+        return Err("the working directory is not inside a work tree".to_string());
+    }
+    Ok(paths::resolve(cwd, lines.next().unwrap_or_default()))
 }
 
 #[cfg(test)]
