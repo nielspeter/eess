@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "5399919c04f51ae75bbe61979d332038e64f7bc2810241f401043f1b650c9813",
+  "rules.json": "07e7130cf3f3e439a89c60fe2aa098e1d1d22d4892938bf2f136ade7dbdaaa0f",
   "fixture": "b58f41cf090fd06205ad7cb67b0a6d51a6aaf61c40f53c2ca5bd8e6fc2fe88a7"
  },
  "rules": [
@@ -2517,7 +2517,7 @@
        "file": "open/fallback.py",
        "element": "once",
        "line": 20,
-       "message": "whether `except Failed` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Failed` is imported, and assigned too; name the exceptions in the handler itself",
+       "message": "whether `except Failed` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Failed` is imported where the import may fail, and bound otherwise too; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5298,7 +5298,7 @@
        "file": "open/fallback.py",
        "element": "once",
        "line": 20,
-       "message": "whether `except Failed` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Failed` is imported, and assigned too; name the exceptions in the handler itself",
+       "message": "whether `except Failed` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Failed` is imported where the import may fail, and bound otherwise too; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -8089,7 +8089,7 @@
        "file": "open/fallback.py",
        "element": "once",
        "line": 20,
-       "message": "whether `except Failed` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Failed` is imported, and assigned too; name the exceptions in the handler itself",
+       "message": "whether `except Failed` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Failed` is imported where the import may fail, and bound otherwise too; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10888,7 +10888,7 @@
        "file": "open/fallback.py",
        "element": "once",
        "line": 20,
-       "message": "whether `except Failed` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Failed` is imported, and assigned too; name the exceptions in the handler itself",
+       "message": "whether `except Failed` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Failed` is imported where the import may fail, and bound otherwise too; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

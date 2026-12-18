@@ -140,7 +140,8 @@ fn is_of_python(module: &str, found: &Found, modules: &Modules<'_>) -> bool {
     of_python && names.contains(&first_name(module))
 }
 
-/// Whether the module `module`, found as `found`, binds the name `first`, where its source or the interpreter says.
+/// Whether the module `module`, found as `found`, binds the name `first`, where its source or the interpreter says. The
+/// modules it takes `*` from wait on the heap, for a chain of them can be of any length.
 fn holds(
     module: &str,
     found: &Found,
@@ -148,58 +149,136 @@ fn holds(
     modules: &Modules<'_>,
     met: &mut BTreeSet<PathBuf>,
 ) -> Option<bool> {
+    let mut waiting: Vec<Holding> = Vec::new();
+    let mut given = match holding(module, found, first, modules, met) {
+        Held::Said(said) => return said,
+        Held::Stars(holding) => {
+            waiting.push(holding);
+            None
+        }
+    };
+    while let Some(top) = waiting.last_mut() {
+        let next = match given.take() {
+            // One that the module takes from another decides, but where its name is private.
+            Some(Some(true)) if !first.starts_with('_') => Next::Done(Some(true)),
+            Some(child) => {
+                top.known &= child.is_some();
+                Next::Ask
+            }
+            None => Next::Ask,
+        };
+        let next = match (next, top.stars.get(top.next).cloned()) {
+            (Next::Ask, None) => {
+                // A module of it that something loads is a name of it too.
+                let module_of_it = modules.find_named(&format!("{}.{first}", top.module));
+                let loaded = !matches!(module_of_it, Found::NotFound | Found::Declined { .. });
+                Next::Done(if loaded {
+                    Some(true)
+                } else {
+                    top.known.then_some(false)
+                })
+            }
+            (Next::Ask, Some((from, found))) => {
+                top.next += 1;
+                match (&found, from) {
+                    // Of a module that only another platform has, as `os` takes them of `nt`.
+                    (Found::Stdlib, _) => Next::Given(Some(false)),
+                    (_, None) => Next::Given(None),
+                    (found, Some(from)) => match holding(&from, found, first, modules, met) {
+                        Held::Said(said) => Next::Given(said),
+                        Held::Stars(holding) => Next::Push(holding),
+                    },
+                }
+            }
+            (next, _) => next,
+        };
+        match next {
+            Next::Done(said) => {
+                waiting.pop();
+                given = Some(said);
+            }
+            Next::Given(said) => given = Some(said),
+            Next::Push(holding) => waiting.push(holding),
+            Next::Ask => {}
+        }
+    }
+    given.flatten()
+}
+
+/// A module whose `*` imports are asked whether one binds a name.
+struct Holding {
+    module: String,
+    stars: Vec<(Option<String>, Found)>,
+    next: usize,
+    /// Whether all that may bind it is read so far.
+    known: bool,
+}
+
+/// What the module on top does next.
+enum Next {
+    Ask,
+    Given(Option<bool>),
+    Push(Holding),
+    Done(Option<bool>),
+}
+
+/// What a module says before its `*` imports are asked, or the `*` imports to ask.
+enum Held {
+    Said(Option<bool>),
+    Stars(Holding),
+}
+
+fn holding(
+    module: &str,
+    found: &Found,
+    first: &str,
+    modules: &Modules<'_>,
+    met: &mut BTreeSet<PathBuf>,
+) -> Held {
     if OF_EVERY_MODULE.contains(&first) {
-        return Some(true);
+        return Held::Said(Some(true));
     }
     let environment = modules.resolver.environment();
     if is_of_python(module, found, modules)
         && let Some(Some(names)) = environment.named_stdlib_modules.get(module)
     {
-        return Some(names.contains(first));
+        return Held::Said(Some(names.contains(first)));
     }
     let path = match found {
         Found::File { path, .. } => path.clone(),
         // A folder binds nothing: what is no module of it is not there.
-        Found::Namespace { .. } => return Some(false),
+        Found::Namespace { .. } => return Held::Said(Some(false)),
         // One that Python holds frozen is read from its source, where a folder has it.
-        _ => modules.resolver.source_of(module)?,
+        _ => match modules.resolver.source_of(module) {
+            Some(path) => path,
+            None => return Held::Said(None),
+        },
     };
     if !met.insert(path.clone()) {
         // Modules that take all of each other: this one is asked of already.
-        return Some(false);
+        return Held::Said(Some(false));
     }
-    let facts = modules.any_facts_at(&path)?;
+    let Some(facts) = modules.any_facts_at(&path) else {
+        return Held::Said(None);
+    };
     if is_symbol(&facts, first) || is_set_elsewhere(&facts, first) {
-        return Some(true);
+        return Held::Said(Some(true));
     }
     let is_init = is_init(&path);
-    let serves = is_symbol(&facts, "__getattr__");
-    let mut known = !serves && !may_add(&facts);
-    for star in facts
+    let stars = facts
         .imports
         .iter()
-        .filter(|import| import.name.as_deref() == Some("*"))
-    {
+        .filter(|import| import.name.as_deref() == Some("*"));
+    let stars = stars.map(|star| {
         let resolution = modules.resolve_in_it((module, is_init), star, Order::default());
-        let given = match &resolution.found {
-            // Of a module that only another platform has, as `os` takes them of `nt`.
-            Found::Stdlib => Some(false),
-            found => resolution
-                .module
-                .and_then(|from| holds(&from, found, first, modules, met)),
-        };
-        match given {
-            Some(true) if !first.starts_with('_') => return Some(true),
-            Some(_) => {}
-            None => known = false,
-        }
-    }
-    // A module of it that something loads is a name of it too.
-    let module_of_it = modules.find_named(&format!("{module}.{first}"));
-    if !matches!(module_of_it, Found::NotFound | Found::Declined { .. }) {
-        return Some(true);
-    }
-    known.then_some(false)
+        (resolution.module, resolution.found)
+    });
+    Held::Stars(Holding {
+        module: module.to_owned(),
+        stars: stars.collect(),
+        next: 0,
+        known: !is_symbol(&facts, "__getattr__") && !may_add(&facts),
+    })
 }
 
 fn is_init(path: &Path) -> bool {

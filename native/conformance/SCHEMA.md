@@ -1260,11 +1260,15 @@ alone (`@lru_cache`) is one, for Python calls it. A builtin's name that the modu
 taken away again by a `del`, may be the builtin too. A name that a rule asks for is followed as well, through the project's own modules: `app.old`, which `app` takes from
 `app.legacy`, is `app.legacy.old`, and one that may be either of two is a cause at each. A dotted name of a module that is found is the module's, not the builtin's of its name (`format.run`). A call or a read that is never evaluated counts, as it is
 written to be one. Of several names a name may have, one that an import of this file gives is certain, whatever else binds it
-(spike 0693); else it is a finding where each of them is asked for, whichever it is, and a cause where only some are. A cause too are a name
-that a `*` import binds beside another, one of a module nobody finds, that is not read, or that a module's `__getattr__` serves, listed in its `__all__`
+(spike 0693), but where every import of it is in a `try` that catches `ImportError`: then what else binds it, a definition or the builtin, may be it too
+(`def loads`, then `try: from _speedups import loads`). Else it is a finding where each of them is asked for, whichever it is, and a cause where only some are. A cause too are a name
+that a `*` import binds beside another, or may bind where what it gives is not read, one of a module nobody finds, that is not read, or that a module's `__getattr__` serves, listed in its `__all__`
 or not, whose end is asked for, and one taken from past the top-level package; each is as much so through a module of the project that hands it on. Where a package binds the name of
-a module of its own to something else, that is what the name is. Nothing says how far a name is followed (spike 0759): a loop (`node = node.next`) gives every name that it can, `tree`, `tree.next`, and so on, and a rule that asks for
-one of them has a cause. The words of a cause are read from where the name's ways part, and the first by its words is said. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
+a module of its own to something else, that is what the name is; where it binds it to the module too (`from . import x`, and `import y as x` under an `if`), it is either. A name
+that nothing binds in a package's `__init__` is the package's module of that name, where there is one: importing a submodule binds its name in the package. Nothing cuts a name
+short (spike 0759): a loop (`node = node.next`) gives every name that it can, `tree`, `tree.next`, and so on, and a rule that asks for
+one of them has a cause. What is counted is how many sets of what is left of the names asked for a rule looks for: past 4,096 (a loop of the project's own that takes a name it asks for
+apart two ways doubles them at each step) the rule has one cause, never a pass (ADR-016). The words of a cause are read from where the name's ways part, and the first by its words is said. Not followed: an object's attribute (`self.get`), a parameter and its default, what a list holds, `getattr`, and what
 a module that is not the project's takes from elsewhere.
 
 A name that `notCall`, `notRead` or `haveDecorator` asks for and that names nothing is dead, a finding: no module has the

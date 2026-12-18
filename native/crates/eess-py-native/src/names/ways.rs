@@ -48,6 +48,11 @@ impl Stand {
         counts: false,
     };
 
+    /// Whether `new` is this or what one more way beside it makes (the solver's claim).
+    pub(super) fn grows_into(self, new: Stand) -> bool {
+        (self.doubted || !new.doubted) && (!self.counts || new.counts)
+    }
+
     /// Of one way after the other.
     pub(super) fn then(self, next: Stand) -> Stand {
         Stand {
@@ -157,10 +162,10 @@ impl Ways {
 pub(super) struct Told {
     imports: Vec<usize>,
     aliases: Vec<usize>,
-    bound: Option<&'static str>,
-    declined: Option<&'static str>,
+    binding: Binding,
+    /// Whether the scopes declined to resolve it.
+    declined: bool,
     is_a_functions: bool,
-    unbound: bool,
     opaque: bool,
     value: bool,
     own: OfItsOwn,
@@ -180,17 +185,50 @@ impl Told {
         Told {
             imports: resolved.imports.clone(),
             aliases: resolved.aliases.clone(),
-            bound: resolved.bound,
-            declined: resolved.declined,
+            binding: Binding::of(resolved),
+            declined: resolved.declined.is_some(),
             // A function's own, and none of the module's, whatever the module calls by it.
             is_a_functions: matches!(
                 resolved.lookup,
                 Some("fast" | "cell" | "free" | "class_or_free")
             ),
-            unbound: resolved.bound == Some("none"),
             opaque: resolved.opaque,
             value: resolved.value,
             own,
+        }
+    }
+}
+
+/// What binds a name where it is read, as the scopes say (`scopes/names.rs`), each word they write.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) enum Binding {
+    /// An import, one that the scopes resolve or one written relative or twice.
+    Import,
+    /// An assignment, a parameter, a definition.
+    Local,
+    /// No scope: a builtin, or a name that nothing defines.
+    Unbound,
+    /// No scope, and the module has a `*` import that may.
+    Star,
+    /// A word that eess-py does not read, so that what the name is is not known: never a pass.
+    Unknown,
+}
+
+impl Binding {
+    pub(super) fn of(resolved: &Resolution) -> Binding {
+        let lookup = matches!(
+            resolved.lookup,
+            None | Some(
+                "fast" | "cell" | "free" | "global" | "name" | "class_or_global" | "class_or_free"
+            )
+        );
+        match (resolved.bound, resolved.declined) {
+            _ if !lookup => Binding::Unknown,
+            (Some("import"), None | Some("relative-import" | "imported-twice")) => Binding::Import,
+            (Some("local"), None) => Binding::Local,
+            (Some("none"), None) => Binding::Unbound,
+            (Some("none"), Some("star-import")) => Binding::Star,
+            _ => Binding::Unknown,
         }
     }
 }
@@ -218,6 +256,13 @@ struct Starred {
     may_fail: Option<String>,
 }
 
+impl Starred {
+    /// Every name they may give it, for certain or not.
+    fn given(self) -> impl Iterator<Item = String> {
+        self.sure.into_iter().chain(self.perhaps)
+    }
+}
+
 impl Reading<'_, '_, '_> {
     /// What gives `first` what it is, as the module itself reads it.
     pub(super) fn of_a_read(&self, first: &str, told: &Told) -> Ways {
@@ -230,29 +275,59 @@ impl Reading<'_, '_, '_> {
             let why = format!(
                 "`{first}` is bound only where a condition holds, and is the builtin where it does not"
             );
-            ways.add(To::itself(first), Stand::ASIDE, Some(&why.into()));
+            // Where an import may fail, the builtin is what the name is then: it counts against the import.
+            let stand = if told.binding == Binding::Import && self.import_may_fail(told) {
+                Stand::DOUBTED
+            } else {
+                Stand::ASIDE
+            };
+            ways.add(To::itself(first), stand, Some(&why.into()));
         }
         let has_stars = !told.is_a_functions && stars_of(self.facts).next().is_some();
-        // An import is what the name is, whatever else binds it (spike 0693).
+        // An import is what the name is, whatever else binds it (spike 0693), but where the import may fail.
         let mut assigned = (Stand::SURE, None);
-        if told.bound == Some("import") {
+        if told.binding == Binding::Unknown {
+            let why = format!(
+                "what binds `{first}` is not read: the scopes say it in words eess-py does not know"
+            );
+            ways.add_past(why.into(), [Some(first)]);
+            return ways;
+        }
+        if told.binding == Binding::Import {
             self.add_imports(&mut ways, first, told);
             if has_stars {
                 let why = format!("`{first}` is imported, and a `*` import binds it too").into();
-                for name in self.starred(first).sure {
+                for name in self.starred(first).given() {
                     ways.add(To::Dotted(name), Stand::ASIDE, Some(&why));
                 }
             }
-            let why = format!("`{first}` is imported, and assigned too").into();
-            assigned = (Stand::ASIDE, Some(why));
-        } else if told.declined == Some("star-import") {
+            if self.import_may_fail(told) {
+                // `def loads`, then `try: from _speedups import loads`: where the import fails, the other is the name.
+                if ways.defined {
+                    let place = self.modules.place(self.file, false);
+                    let names = place.names.iter().map(|module| format!("{module}.{first}"));
+                    ways.add(To::Itself(names.collect()), Stand::SURE, None);
+                }
+                if ways.defined || !told.aliases.is_empty() {
+                    let why = format!(
+                        "`{first}` is imported where the import may fail, and bound otherwise too"
+                    );
+                    ways.parted = Some(why.into());
+                }
+            } else {
+                let why = format!("`{first}` is imported, and assigned too").into();
+                assigned = (Stand::ASIDE, Some(why));
+            }
+        } else if told.binding == Binding::Star {
             self.add_stars(&mut ways, first, told);
+        } else if let Some(module) = self.own_module(first, told) {
+            ways.add(To::Dotted(module), Stand::SURE, None);
         } else {
             self.add_its_own(&mut ways, first, told);
-            if told.bound == Some("local") && has_stars {
+            if told.binding == Binding::Local && has_stars {
                 // Which of the two it is turns on their order, which is not read.
                 let why = format!("`{first}` is bound here, and a `*` import binds it too").into();
-                for name in self.starred(first).sure {
+                for name in self.starred(first).given() {
                     ways.add(To::Dotted(name), Stand::DOUBTED, Some(&why));
                 }
             }
@@ -265,7 +340,7 @@ impl Reading<'_, '_, '_> {
             let given = given.filter_map(|at| self.facts.references.get(*at));
             let given: BTreeSet<&String> = given.map(|read| &read.name).collect();
             let given = listed(&given);
-            ways.parted = Some(if told.declined.is_some() {
+            ways.parted = Some(if told.declined {
                 format!("`{first}` is given by a `*` import, and assigned {given}").into()
             } else {
                 format!("`{first}` is assigned {given}").into()
@@ -274,10 +349,39 @@ impl Reading<'_, '_, '_> {
         ways
     }
 
+    /// Whether every import that binds the name is in a `try` that catches `ImportError`, and so may not bind it.
+    fn import_may_fail(&self, told: &Told) -> bool {
+        let imports = told
+            .imports
+            .iter()
+            .filter_map(|at| self.facts.imports.get(*at));
+        imports.map(|import| import.context.try_import_error).min() == Some(true)
+    }
+
+    /// The module of a package's own that a name of its `__init__` that nothing binds is: importing a submodule binds its name in
+    /// the package (`from .legacy import x`, then `legacy.old()`).
+    fn own_module(&self, first: &str, told: &Told) -> Option<String> {
+        let is_init = self.file.file_stem().is_some_and(|stem| stem == "__init__");
+        let builtins = &self.modules.resolver.environment().builtin_names;
+        if told.binding != Binding::Unbound || !is_init || builtins.contains(first) {
+            return None;
+        }
+        let place = self.modules.place(self.file, false);
+        let names = place
+            .names
+            .iter()
+            .map(|package| format!("{package}.{first}"));
+        let found = |name: &String| {
+            let found = self.modules.resolver.find_in(name, self.order);
+            matches!(found, Found::File { .. } | Found::Namespace { .. })
+        };
+        names.into_iter().find(found)
+    }
+
     /// Whether `first` is a builtin's name that the module binds, and every statement that binds it may not run.
     fn may_be_the_builtin(&self, first: &str, told: &Told) -> bool {
         let builtins = &self.modules.resolver.environment().builtin_names;
-        matches!(told.bound, Some("local" | "import"))
+        matches!(told.binding, Binding::Local | Binding::Import)
             && !told.is_a_functions
             && builtins.contains(first)
             && (is_symbol(self.facts, first) || is_set_elsewhere(self.facts, first))
@@ -288,13 +392,13 @@ impl Reading<'_, '_, '_> {
     /// nothing says what it is, as eess-ts reads one that it cannot follow.
     fn add_its_own(&self, ways: &mut Ways, first: &str, told: &Told) {
         let mut names = Vec::new();
-        let is_the_modules = told.bound == Some("local") && !told.is_a_functions;
+        let is_the_modules = told.binding == Binding::Local && !told.is_a_functions;
         if is_the_modules {
             let modules = self.modules.place(self.file, false);
             let own = modules.names.iter();
             names.extend(own.map(|module| format!("{module}.{first}")));
         }
-        if told.unbound || told.opaque || told.own == OfItsOwn::AsWritten {
+        if told.binding == Binding::Unbound || told.opaque || told.own == OfItsOwn::AsWritten {
             names.push(first.to_owned());
         }
         if is_the_modules || !names.is_empty() {
@@ -353,7 +457,11 @@ impl Reading<'_, '_, '_> {
         } else {
             (Stand::DOUBTED, Some(&why))
         };
-        if known && starred.sure.is_empty() {
+        if let (true, true, Some(module)) =
+            (known, starred.sure.is_empty(), self.own_module(first, told))
+        {
+            ways.add(To::Dotted(module), Stand::SURE, None);
+        } else if known && starred.sure.is_empty() {
             ways.add(To::itself(first), told.beside_others(), None);
         } else if !known {
             ways.add(To::itself(first), stand, why);
@@ -392,9 +500,7 @@ impl Reading<'_, '_, '_> {
                         import: &star,
                         order: self.order,
                     };
-                    let binds =
-                        self.modules
-                            .star_binds(written, &module, path, first, &mut Vec::new());
+                    let binds = self.modules.star_binds(written, &module, path, first);
                     always |= !matches!(binds, Binds::No | Binds::Unknown)
                         && self.modules.always_binds(path, first);
                     binds
@@ -405,9 +511,10 @@ impl Reading<'_, '_, '_> {
             };
             let name = format!("{module}.{first}");
             match binds {
-                Binds::No => {}
+                // What a `*` import is told: whether the module gives the name, or that it is not known.
+                Binds::No | Binds::Itself | Binds::Served { .. } => {}
                 Binds::Unknown => starred.perhaps.push(name),
-                _ => {
+                Binds::Yes => {
                     starred.may_fail.get_or_insert(module);
                     starred.sure.insert(name);
                 }
@@ -447,21 +554,29 @@ impl Reading<'_, '_, '_> {
                 None => past.push(import.name.as_deref()),
             }
         }
+        // What a `*` import that is not read may give, where the module binds the name otherwise too.
+        let mut unread = Vec::new();
         for star in stars_of(self.facts) {
             let resolution = self.modules.resolve_in_it(module, star, self.order);
-            if let (Some(from), Found::File { path, .. }) = (resolution.module, &resolution.found) {
-                let written = Written {
-                    file: self.file,
-                    import: star,
-                    order: self.order,
-                };
-                if self
-                    .modules
-                    .star_binds(written, &from, path, first, &mut Vec::new())
-                    == Binds::Yes
-                {
-                    names.insert(format!("{from}.{first}"));
+            let Some(from) = resolution.module else {
+                continue;
+            };
+            let binds = match &resolution.found {
+                Found::File { path, .. } => {
+                    let written = Written {
+                        file: self.file,
+                        import: star,
+                        order: self.order,
+                    };
+                    self.modules.star_binds(written, &from, path, first)
                 }
+                Found::Namespace { .. } => Binds::No,
+                _ => Binds::Unknown,
+            };
+            match binds {
+                Binds::Yes => drop(names.insert(format!("{from}.{first}"))),
+                Binds::Unknown => unread.push(format!("{from}.{first}")),
+                Binds::No | Binds::Itself | Binds::Served { .. } => {}
             }
         }
         for name in &names {
@@ -485,6 +600,12 @@ impl Reading<'_, '_, '_> {
         } else if ways.ways.is_empty() {
             ways.rest = true;
             ways.gaps.extend(self.not_said(module.0, first));
+        }
+        if !ways.ways.is_empty() || ways.defined || ways.value {
+            let why: Word = may_be_starred(first).into();
+            for name in unread {
+                ways.add(To::Dotted(name), Stand::ASIDE, Some(&why));
+            }
         }
         ways
     }

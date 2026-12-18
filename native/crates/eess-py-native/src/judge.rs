@@ -203,7 +203,9 @@ impl Decorated<'_, '_> {
                 Names::Open(why) => open = open.or(Some(why)),
             }
         }
-        open.map_or(Names::No, Names::Open)
+        // What was not asked all of what is asked for is not known (ADR-016).
+        open.or_else(|| self.asked.ran_out())
+            .map_or(Names::No, Names::Open)
     }
 }
 
@@ -431,6 +433,16 @@ impl PyRule {
         if let Some(asked) = &named {
             for element in selected {
                 self.evaluate_names(asked, element, modules, &mut judged);
+            }
+            // Running out is one cause for the rule, never a pass (ADR-016).
+            if let Some(why) = asked.ran_out() {
+                let rule = self.terminal();
+                judged.causes.push(Undecided {
+                    file: String::new(),
+                    line: 0,
+                    element: rule.id.clone().unwrap_or_else(|| rule.description.clone()),
+                    message: why,
+                });
             }
             return Ok(judged);
         }
@@ -1087,6 +1099,54 @@ mod tests {
             let most = if subject == "modules" { 2 } else { 1 };
             assert!(found.len() <= most, "{condition}: {answer}");
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A name that one order of six roots alone takes to `os.getenv`, through three modules each held by two roots: too
+    /// many orders to try, and the last-part filter trusts no order that was not tried (the enforcement review, F3).
+    #[test]
+    fn a_name_that_only_an_order_not_tried_reaches_is_a_cause() {
+        let dir = std::env::temp_dir().join(format!("eess-py-six-roots-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let texts = [
+            "def f(x): ...\n",
+            "from m1 import f\n",
+            "def f(x): ...\n",
+            "from m2 import f\n",
+            "def f(x): ...\n",
+            "from os import getenv as f\n",
+        ];
+        let mut roots = Vec::new();
+        for (at, text) in texts.iter().enumerate() {
+            let root = dir.join(format!("r{at}"));
+            std::fs::create_dir_all(&root).unwrap();
+            std::fs::write(root.join(format!("m{}.py", at / 2)), text).unwrap();
+            roots.push(Root {
+                path: root,
+                reason: "the test's".to_owned(),
+            });
+        }
+        std::fs::write(dir.join("r0/u.py"), "from m0 import f\n\nf('A')\n").unwrap();
+        let steps = json!([
+            step("resideIn", json!(["r0/u.py"])),
+            step("should", json!([])),
+            step("notCall", json!(["os.getenv"]))
+        ]);
+        let plan = json!({ "chain": chain("calls", steps) });
+        let environment = Environment {
+            stdlib_module_names: ["os".to_owned()].into(),
+            builtin_module_names: ["os".to_owned()].into(),
+            named_stdlib_modules: [("os".to_owned(), Some(["getenv".to_owned()].into()))].into(),
+            ..Environment::default()
+        };
+        let cwd = dir.to_string_lossy();
+        let answer = answered(&plan, false, &cwd, PyVersion::Py312, &environment, &roots).said;
+        let found = answer["findings"].as_array().unwrap();
+        let says = |finding: &Value| {
+            let message = finding["message"].as_str().unwrap();
+            message.contains("too many roots hold modules of one name") && finding["line"] == 3
+        };
+        assert!(found.iter().any(says), "{answer}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

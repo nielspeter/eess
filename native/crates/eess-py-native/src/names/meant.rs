@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use super::nodes::{Id, node_of};
-use super::sought::Goals;
+use super::sought::{Goals, MOST_GOALS};
 use super::walk::{ALL, Everywhere, Said, Seeking, Walk, everywhere};
 use super::ways::{Gap, Word};
 use super::{Asks, MORE, Names, OfItsOwn, Read, last_part, plain, prefixes};
@@ -30,6 +30,17 @@ pub(crate) struct Asked {
 }
 
 impl Asked {
+    /// Why some reads were not asked all of what is asked for: there was too much to look for (ADR-016).
+    pub(crate) fn ran_out(&self) -> Option<String> {
+        let names = self.names.iter().map(|name| format!("`{name}`"));
+        let names = names.collect::<Vec<_>>().join(", ");
+        self.goals.borrow().ran_out.then(|| {
+            format!(
+                "what is left of {names} once a read's last parts are taken off is more than {MOST_GOALS} sets of names to look for, so some reads were not asked all of it: a loop of the project's own takes one of them apart; ask for a name that no loop of the project takes apart"
+            )
+        })
+    }
+
     /// `missing`: the names that the rule declares missing.
     pub(crate) fn of<'m>(
         names: &[String],
@@ -166,7 +177,7 @@ impl<'m, 'p> Meant<'m, 'p> {
     /// where the module's name settles that it does not.
     fn in_a_gap(&self, asked: &Asked) -> Option<Word> {
         let mut gaps: BTreeMap<(&Word, &Word, bool), BTreeSet<&Word>> = BTreeMap::new();
-        for gap in self.names.gaps.iter().flatten() {
+        for gap in self.names.gaps.iter().flat_map(|gaps| gaps.iter()) {
             let Gap {
                 why,
                 module,

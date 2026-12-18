@@ -22,7 +22,7 @@ impl Resolver {
     ) -> PathUse {
         let given = stars.iter().map(|(level, module)| {
             let name = absolute_from(package, *level, module.as_deref());
-            self.path_of_a_list(name, order, &mut BTreeSet::new())
+            self.path_of_lists(name, order)
         });
         given.max().unwrap_or(PathUse::Reads)
     }
@@ -30,11 +30,25 @@ impl Resolver {
     /// Whether the `__all__` of `module` lists `__path__` (`Replaces`), does not (`Reads`), or is not read (`Adds`:
     /// it may be given one, and is not known to be). One put together from the lists of other modules is followed
     /// into them. No module of the standard library lists it (each was asked, on the four Pythons).
+    /// The lists that lists are put together from wait on the heap: a chain of them can be of any length.
+    fn path_of_lists(&self, module: Option<String>, order: Order) -> PathUse {
+        let (mut asked, mut waiting, mut most) = (BTreeSet::new(), vec![module], PathUse::Reads);
+        while let Some(module) = waiting.pop() {
+            most = most.max(self.path_of_a_list(module, order, &mut asked, &mut waiting));
+            if most == PathUse::Replaces {
+                break;
+            }
+        }
+        most
+    }
+
+    /// What the `__all__` of one module says, its others put on `waiting`.
     fn path_of_a_list(
         &self,
         module: Option<String>,
         order: Order,
         asked: &mut BTreeSet<String>,
+        waiting: &mut Vec<Option<String>>,
     ) -> PathUse {
         let Some(module) = module else {
             return PathUse::Adds;
@@ -86,10 +100,8 @@ impl Resolver {
         let (true, Some(lists)) = (all.read, lists) else {
             return PathUse::Adds;
         };
-        let given = lists
-            .into_iter()
-            .map(|list| self.path_of_a_list(Some(list), order, asked));
-        given.max().unwrap_or(PathUse::Reads)
+        waiting.extend(lists.into_iter().map(Some));
+        PathUse::Reads
     }
 }
 

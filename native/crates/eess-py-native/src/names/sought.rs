@@ -39,7 +39,18 @@ pub(super) struct Goals {
     /// The last part of each name.
     pub lasts: HashSet<Word>,
     pub said: HashMap<(Id, GoalId, Order), Said>,
+    /// Whether there were more to look for than [`MOST_GOALS`], so that some reads were not asked all of it (ADR-016).
+    pub ran_out: bool,
 }
+
+/// How many sets of what is left of the names asked for one rule may look for. Each is what is left once a read's last parts
+/// are taken off, so there are only so many; but a loop of the project's own that takes a name apart two ways, asked for,
+/// makes them twice as many for each step it takes (`s = s.a`, `s = s.b`). The most that any rule of the five wide projects
+/// and the 285 packages needs is 20.
+pub(super) const MOST_GOALS: usize = 4_096;
+
+/// The goal that asks for nothing, which is given where there are too many.
+const NONE: GoalId = GoalId::MAX;
 
 impl Goals {
     /// What a rule asks for by `names`.
@@ -78,6 +89,10 @@ impl Goals {
     ) -> GoalId {
         if let Some(known) = self.ids.get(&sought) {
             return *known;
+        }
+        if self.goals.len() >= MOST_GOALS {
+            self.ran_out = true;
+            return NONE;
         }
         // Which order of the roots decides what is asked for is none of what a read turns on.
         let (goal, _) = walk

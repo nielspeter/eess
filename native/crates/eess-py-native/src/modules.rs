@@ -205,6 +205,8 @@ pub(crate) struct Modules<'p> {
     settled: RefCell<BTreeMap<Settling, bool>>,
     /// Whether the module at each file always binds a name, asked once.
     always: RefCell<BTreeMap<(PathBuf, String), bool>>,
+    /// What each module said of a name, its `*` imports followed, where no cycle cut that short.
+    pub(crate) star_said: RefCell<BTreeMap<crate::bindings::Asking, crate::bindings::Binds>>,
     /// What [`Modules::imports_by_name`] answered.
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
@@ -264,6 +266,7 @@ impl<'p> Modules<'p> {
             anchors: OnceCell::new(),
             settled: RefCell::new(BTreeMap::new()),
             always: RefCell::new(BTreeMap::new()),
+            star_said: RefCell::new(BTreeMap::new()),
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),

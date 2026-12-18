@@ -2889,7 +2889,7 @@
       "line": 20,
       "says": [
        "whether `except Failed` catches broadly is not known",
-       "imported, and assigned too",
+       "`Failed` is imported where the import may fail, and bound otherwise too",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]

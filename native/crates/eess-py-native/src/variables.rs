@@ -8,6 +8,7 @@
 //! annotation of.
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use crate::facts::{Def, DefKind, Facts, NameAt, Variable};
 use crate::hints::{is_any, reference_at};
@@ -78,39 +79,57 @@ impl<'r, 'p> Hinted<'r, 'p> {
     }
 
     /// Whether `class`, in the file at `file`, is an enumeration: one of its bases is `enum`'s, or a class of the project
-    /// that is one.
-    fn is_enumeration(
+    /// that is one. The classes above it wait on the heap, for a source can write a chain of any length.
+    fn is_enumeration(&self, class: &Def, facts: &Facts, file: &Path) -> bool {
+        let mut met = BTreeSet::new();
+        let mut waiting: Vec<(PathBuf, Rc<Facts>, usize)> = Vec::new();
+        if self.bases_say(class, facts, file, &mut met, &mut waiting) {
+            return true;
+        }
+        while let Some((path, facts, at)) = waiting.pop() {
+            let class = facts.defs.get(at);
+            if class
+                .is_some_and(|class| self.bases_say(class, &facts, &path, &mut met, &mut waiting))
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Whether a base of `class` is one of `enum`'s; the classes of the project that its other bases may be wait.
+    fn bases_say(
         &self,
         class: &Def,
         facts: &Facts,
         file: &Path,
         met: &mut BTreeSet<(PathBuf, usize)>,
+        waiting: &mut Vec<(PathBuf, Rc<Facts>, usize)>,
     ) -> bool {
         let DefKind::Class { base_names, .. } = &class.kind else {
             return false;
         };
-        met.insert((file.to_path_buf(), class.line))
-            && base_names.iter().flatten().any(|base| {
-                self.is(&self.enumerations, base, facts, file)
-                    || self.is_of_an_enumeration(base, facts, file, met)
-            })
-    }
-
-    /// Whether the class that the name at `at` names is one of the project's, and an enumeration.
-    fn is_of_an_enumeration(
-        &self,
-        at: &NameAt,
-        facts: &Facts,
-        file: &Path,
-        met: &mut BTreeSet<(PathBuf, usize)>,
-    ) -> bool {
-        self.meant(at, facts, file).is_some_and(|meant| {
-            meant.definitions().iter().any(|(path, name)| {
-                self.modules.facts_at(path).is_some_and(|facts| {
-                    classes(&facts, name).any(|class| self.is_enumeration(class, &facts, path, met))
-                })
-            })
-        })
+        if !met.insert((file.to_path_buf(), class.line)) {
+            return false;
+        }
+        for base in base_names.iter().flatten() {
+            if self.is(&self.enumerations, base, facts, file) {
+                return true;
+            }
+            let meant = self.meant(base, facts, file);
+            for (path, name) in meant.iter().flat_map(|meant| meant.definitions()) {
+                let Some(facts) = self.modules.facts_at(path) else {
+                    continue;
+                };
+                let defs = facts.defs.iter().enumerate();
+                let at = defs.filter(|(_, def)| {
+                    def.qualname == **name && matches!(def.kind, DefKind::Class { .. })
+                });
+                let at: Vec<usize> = at.map(|(at, _)| at).collect();
+                waiting.extend(at.into_iter().map(|at| (path.clone(), facts.clone(), at)));
+            }
+        }
+        false
     }
 
     /// `haveTypeHints()`: what `variable` lacks to be hinted, as the step's options read that; `None` where it is, or where
@@ -136,8 +155,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
         let class = variable.class.and_then(|at| facts.defs.get(at));
         let declares = variable.made_by.as_ref();
         if declares.is_some_and(|at| self.is(&self.declares, at, facts, file))
-            || class
-                .is_some_and(|class| self.is_enumeration(class, facts, file, &mut BTreeSet::new()))
+            || class.is_some_and(|class| self.is_enumeration(class, facts, file))
         {
             return None;
         }
@@ -148,12 +166,6 @@ impl<'r, 'p> Hinted<'r, 'p> {
 /// `_`, and the names with two underscores on each side.
 fn is_left_alone(name: &str) -> bool {
     name == "_" || (name.len() > 4 && name.starts_with("__") && name.ends_with("__"))
-}
-
-/// The classes of a module by the qualname `name`.
-fn classes<'f>(facts: &'f Facts, name: &str) -> impl Iterator<Item = &'f Def> {
-    let is = move |def: &&Def| def.qualname == name && matches!(def.kind, DefKind::Class { .. });
-    facts.defs.iter().filter(is)
 }
 
 /// `notHaveTypeHints()`: that `variable` has one, or `None` where it has none.

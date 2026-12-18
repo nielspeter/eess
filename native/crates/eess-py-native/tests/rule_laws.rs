@@ -840,6 +840,7 @@ fn several_names_are_found_where_each_is_whatever_their_order() {
             let all = forbids(step, &names);
             let together = context.findings(std::slice::from_ref(&all));
             let mut apart = BTreeMap::new();
+            let mut causes_at: BTreeMap<(String, i64), Vec<&String>> = BTreeMap::new();
             for name in &names {
                 let one = context.findings(&[forbids(step, std::slice::from_ref(name))]);
                 asked += 1;
@@ -856,6 +857,9 @@ fn several_names_are_found_where_each_is_whatever_their_order() {
                     .map(|(file, line, _, cause)| ((file, line), cause))
                     .collect();
                 for (place, cause) in places {
+                    if cause {
+                        causes_at.entry(place.clone()).or_default().push(name);
+                    }
                     let (found, may_be) = apart.entry(place).or_insert((false, 0));
                     *found |= !cause;
                     *may_be += usize::from(cause);
@@ -877,6 +881,42 @@ fn several_names_are_found_where_each_is_whatever_their_order() {
             });
             if !same || !as_sure {
                 broken.push(format!("{step} {names:?}, each alone: {context:?}"));
+            }
+            // Where several names, each alone a cause, are found for certain together, the read is one of them: without any one
+            // of them it may be that one, so the others are no longer certain there. A third value the read may have is then seen
+            // where the rule asks for it too (the enforcement review, R4).
+            let promoted = of_all.iter().filter(|(place, only_a_cause)| {
+                !**only_a_cause && !apart.get(*place).is_some_and(|(found, _)| *found)
+            });
+            for (place, _) in promoted {
+                for left_out in causes_at.get(place).into_iter().flatten() {
+                    let covered = names.iter().any(|other| {
+                        other != *left_out
+                            && (left_out.starts_with(&format!("{other}."))
+                                || (step == "notRead"
+                                    && other.starts_with(&format!("{left_out}.")))
+                                || *left_out == &format!("builtins.{other}")
+                                || *other == format!("builtins.{left_out}"))
+                    });
+                    let rest: Vec<String> = names
+                        .iter()
+                        .filter(|name| name != left_out)
+                        .cloned()
+                        .collect();
+                    if covered || rest.is_empty() {
+                        continue;
+                    }
+                    asked += 1;
+                    let without = context.findings(&[forbids(step, &rest)]);
+                    let certain = without.iter().any(|(file, line, _, cause)| {
+                        (file, line) == (&place.0, &place.1) && !cause
+                    });
+                    if certain {
+                        broken.push(format!(
+                            "{step} {names:?} without {left_out}, at {place:?}: {context:?}"
+                        ));
+                    }
+                }
             }
             let reversed: Vec<String> = names.iter().rev().cloned().collect();
             let mut roots = context.clone();
