@@ -299,6 +299,7 @@ impl Project {
     pub(crate) fn python_files_not_kept(&self) -> Vec<String> {
         let inside = |folder: std::path::PathBuf| {
             let walked = walk_marked(
+                &eess_kernel::door::plain(),
                 "",
                 &folder.to_string_lossy(),
                 &self.root_path.to_string_lossy(),
@@ -392,7 +393,7 @@ fn not_the_projects(folder: &Path, relative: &str) -> Option<String> {
 /// followed, so the list is bounded).
 pub(crate) fn python_files_under(folder: &Path, root: &Path) -> Vec<String> {
     let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
-    let mut files = walk_marked("", &dir, &root, &|_, _| None).files;
+    let mut files = walk_marked(&eess_kernel::door::plain(), "", &dir, &root, &|_, _| None).files;
     files.retain(|f| f.ends_with(".py"));
     files
 }
@@ -465,7 +466,13 @@ pub(crate) fn importable_stems(
     suffixes: &[&str],
 ) -> (BTreeSet<String>, bool) {
     let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
-    let walked = walk_marked("", &dir, &root, &not_the_projects);
+    let walked = walk_marked(
+        &eess_kernel::door::plain(),
+        "",
+        &dir,
+        &root,
+        &not_the_projects,
+    );
     let is_link = |why: &NotWalked| matches!(why, NotWalked::FolderLink | NotWalked::BrokenLink);
     let not_walked = walked.not_walked.iter();
     let links = not_walked.clone().filter(|(_, why)| is_link(why));
@@ -748,9 +755,13 @@ pub fn load(
         .map_err(|e| format!("project({{ ignore }}) holds a glob that does not read: {e}"))?;
     let named = Named::of(Path::new(cwd), &root_path, call, roots)?;
     let root = root_path.to_string_lossy().into_owned();
-    let walked = walk_marked("", &root, &root, &|folder, relative| {
-        named.decide(&root_path, folder, relative)
-    });
+    let walked = walk_marked(
+        &eess_kernel::door::plain(),
+        "",
+        &root,
+        &root,
+        &|folder, relative| named.decide(&root_path, folder, relative),
+    );
     named.reached(&walked, &call.root)?;
     let mut project = Project {
         cwd: normal(Path::new(cwd)),

@@ -325,6 +325,83 @@ impl<'a> Door<'a> {
             .map(|entry| entry.path())
             .collect())
     }
+
+    /// The folder at `path`'s entries with what each is itself, as the listing says it (`d_type`, a
+    /// link not followed), recorded as the listing alone ([`Listing`]). An entry whose kind cannot be
+    /// read is left out, as the marked walk has always left it (bug 0739).
+    pub fn list(self, path: &Path) -> io::Result<Listing> {
+        self.0.stamp(path, How::Listed);
+        let mut entries: Vec<(PathBuf, Kind)> = std::fs::read_dir(path)?
+            .flatten()
+            .filter_map(|entry| Some((entry.path(), kind_of(entry.file_type().ok()?))))
+            .collect();
+        entries.sort_by(|a, b| {
+            let (a, b) = (a.0.file_name(), b.0.file_name());
+            a.map(std::ffi::OsStr::as_encoded_bytes)
+                .cmp(&b.map(std::ffi::OsStr::as_encoded_bytes))
+        });
+        Ok(Listing::of(entries))
+    }
+}
+
+fn kind_of(file_type: std::fs::FileType) -> Kind {
+    if file_type.is_symlink() {
+        Kind::Link
+    } else if file_type.is_dir() {
+        Kind::Folder
+    } else if file_type.is_file() {
+        Kind::File
+    } else {
+        Kind::Other
+    }
+}
+
+/// A folder's entries, each with what it is itself, in byte order of their names ([`Door::list`]).
+///
+/// What the listing says of an entry that is no link holds for as long as the listing's stamp does:
+/// an entry changes what it is only by being removed and made again, which moves the folder's times
+/// (spike 0786). So a reader that keeps a listing may answer an entry's kind from it, and ask the door
+/// again only of a link, whose target the listing does not say ([`Listing::says`]). An entry absent
+/// from it is absent while the stamp holds, as a probe of it would record.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Listing {
+    entries: Vec<(PathBuf, Kind)>,
+    by_name: HashMap<std::ffi::OsString, Kind>,
+}
+
+/// What a [`Listing`] says of a name in its folder.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Said {
+    /// No entry of that name.
+    Absent,
+    /// An entry that is no link: a file, a folder, or something else.
+    Is(Kind),
+    /// A link: what it leads to is the door's to say.
+    Link,
+}
+
+impl Listing {
+    fn of(entries: Vec<(PathBuf, Kind)>) -> Listing {
+        let by_name = entries
+            .iter()
+            .filter_map(|(path, kind)| Some((path.file_name()?.to_os_string(), *kind)))
+            .collect();
+        Listing { entries, by_name }
+    }
+
+    /// The entries, each by its path and what it is itself, in byte order of their names.
+    pub fn entries(&self) -> &[(PathBuf, Kind)] {
+        &self.entries
+    }
+
+    /// What the listing says of the entry named `name`.
+    pub fn says(&self, name: &std::ffi::OsStr) -> Said {
+        match self.by_name.get(name) {
+            None => Said::Absent,
+            Some(Kind::Link) => Said::Link,
+            Some(kind) => Said::Is(*kind),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -377,6 +454,94 @@ mod tests {
         assert!(!text.holds(), "a file read was written");
         let outside = plain();
         assert!(outside.exists(&file));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Spike 0786: a listing says what each entry is, a link as a link; and each change that alters
+    /// what it says moves the folder's stamp, so a read that listed the folder no longer holds: an
+    /// entry made, an entry removed, a file made a folder in its place. What a link leads to, changed,
+    /// is told by the stamp of what the reader asked of the door through it; the listing is unchanged. A file's text edited alters
+    /// nothing the listing says, and the listing still holds.
+    #[cfg(unix)]
+    #[test]
+    fn a_listing_says_what_each_entry_is_while_its_stamp_holds() {
+        use std::ffi::OsStr;
+        let dir = std::env::temp_dir().join(format!("eess-kernel-listing-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("in/pkg")).unwrap();
+        std::fs::create_dir_all(dir.join("one")).unwrap();
+        std::fs::write(dir.join("in/m.py"), "m = 1\n").unwrap();
+        std::fs::write(dir.join("in/gone.py"), "").unwrap();
+        std::fs::write(dir.join("in/swap"), "").unwrap();
+        std::os::unix::fs::symlink(dir.join("one"), dir.join("in/link")).unwrap();
+        settle();
+        let listed = |read: &Reading| read.door().list(&dir.join("in")).unwrap();
+        let read = Reading::new();
+        let listing = listed(&read);
+        let names: Vec<_> = listing
+            .entries()
+            .iter()
+            .map(|(p, k)| (p.file_name().unwrap().to_owned(), *k))
+            .collect();
+        assert_eq!(
+            names,
+            vec![
+                ("gone.py".into(), Kind::File),
+                ("link".into(), Kind::Link),
+                ("m.py".into(), Kind::File),
+                ("pkg".into(), Kind::Folder),
+                ("swap".into(), Kind::File),
+            ]
+        );
+        assert_eq!(listing.says(OsStr::new("pkg")), Said::Is(Kind::Folder));
+        assert_eq!(listing.says(OsStr::new("link")), Said::Link);
+        assert_eq!(listing.says(OsStr::new("absent.py")), Said::Absent);
+        assert_eq!(read.fingerprint().len(), 1, "the listing alone is recorded");
+        let holds = |change: &dyn Fn()| {
+            let read = Reading::new();
+            let before = listed(&read);
+            // What a reader asks of a link: what it leads to.
+            assert!(read.door().is_dir(&dir.join("in/link")));
+            let fingerprint = read.fingerprint();
+            change();
+            let held = fingerprint.holds();
+            settle();
+            (held, before != listed(&Reading::new()))
+        };
+        assert_eq!(
+            holds(&|| std::fs::write(dir.join("in/m.py"), "m = 2\n").unwrap()),
+            (true, false),
+            "a text edited"
+        );
+        assert_eq!(
+            holds(&|| std::fs::write(dir.join("in/new.py"), "").unwrap()),
+            (false, true),
+            "an entry made"
+        );
+        assert_eq!(
+            holds(&|| std::fs::remove_file(dir.join("in/gone.py")).unwrap()),
+            (false, true),
+            "an entry removed"
+        );
+        let swap = || {
+            std::fs::remove_file(dir.join("in/swap")).unwrap();
+            std::fs::create_dir(dir.join("in/swap")).unwrap();
+        };
+        assert_eq!(
+            holds(&swap),
+            (false, true),
+            "a file made a folder in its place"
+        );
+        // The link stays as it is; what it leads to is made a file. The listing says the same.
+        let retarget = || {
+            std::fs::remove_dir(dir.join("one")).unwrap();
+            std::fs::write(dir.join("one"), "").unwrap();
+        };
+        assert_eq!(
+            holds(&retarget),
+            (false, false),
+            "what a link leads to, changed"
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

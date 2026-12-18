@@ -1,5 +1,8 @@
 //! `file-walk.ts`: every file under a directory, as paths relative to a root.
 
+use crate::door::Listing;
+use crate::stamp::Kind;
+
 /// `walkFiles(dir, root, ignoreDirs)` run in the working directory `cwd`: a relative `dir` or `root`
 /// is read from there, as Node reads one from `process.cwd()` (an empty `cwd` reads them as given,
 /// for a walk whose `dir` and `root` are one directory, whose paths are then the same from any
@@ -97,64 +100,113 @@ pub struct Walked {
 /// reason to leave it out, or `None` to walk it.
 pub type LeaveOut<'a> = dyn Fn(&std::path::Path, &str) -> Option<String> + 'a;
 
+/// What a marked walk asks of the disk ([`walk_marked`]): a folder's listing, and what a link leads
+/// to. The kernel's door answers it ([`crate::door::Door`]); a dialect's read that keeps its listings
+/// answers it from them, so a folder its walk and its resolver both read is listed once (spike 0786).
+pub trait Lister {
+    /// The folder at `dir`'s entries with what each is itself, or why it cannot be listed.
+    fn list(&self, dir: &std::path::Path) -> Result<std::sync::Arc<Listing>, String>;
+    /// What `path` is, links followed; `None` where nothing can be stat'd there.
+    fn followed(&self, path: &std::path::Path) -> Option<Kind>;
+}
+
+impl Lister for crate::door::Door<'_> {
+    fn list(&self, dir: &std::path::Path) -> Result<std::sync::Arc<Listing>, String> {
+        (*self)
+            .list(dir)
+            .map(std::sync::Arc::new)
+            .map_err(|error| error.to_string())
+    }
+
+    fn followed(&self, path: &std::path::Path) -> Option<Kind> {
+        let meta = (*self).metadata(path).ok()?;
+        Some(crate::stamp::Stamp::of(&meta).kind)
+    }
+}
+
 /// Every file under `dir`, read from `cwd`, relative to `root`, in [`walk_files`]' order, for a
 /// dialect that must say what it did not read (spike 0695, point 3): a folder is left out only by
 /// `leave_out`, which sees the folder's path, so it can decide by what the folder holds rather than
 /// by its name; a folder left out, a folder that cannot be read, a symbolic link to a folder (not
 /// followed) and a link to nothing are each reported in `not_walked`, never passed over. A symbolic
-/// link to a file is followed and listed, as the file it names is read through it.
-pub fn walk_marked(cwd: &str, dir: &str, root: &str, leave_out: &LeaveOut<'_>) -> Walked {
+/// link to a file is followed and listed, as the file it names is read through it. Every folder is
+/// listed, and every link followed, through `lister` (spike 0786): a read's door, or the plain one.
+pub fn walk_marked(
+    lister: &dyn Lister,
+    cwd: &str,
+    dir: &str,
+    root: &str,
+    leave_out: &LeaveOut<'_>,
+) -> Walked {
     let mut walked = Walked::default();
     if !dir.is_empty() {
-        walk_marked_into(cwd, std::path::Path::new(dir), root, leave_out, &mut walked);
+        let at = Walk {
+            lister,
+            cwd,
+            root,
+            leave_out,
+        };
+        at.folder(std::path::Path::new(dir), &mut walked);
     }
     walked
 }
 
-fn walk_marked_into(
-    cwd: &str,
-    dir: &std::path::Path,
-    root: &str,
-    leave_out: &LeaveOut<'_>,
-    walked: &mut Walked,
-) {
-    let from_root =
-        |path: &std::path::Path| crate::paths::relative(cwd, root, &path.to_string_lossy());
-    let read = std::path::Path::new(cwd).join(dir);
-    let entries = match std::fs::read_dir(&read) {
-        Ok(entries) => entries,
-        Err(error) => {
-            walked
-                .not_walked
-                .push((from_root(dir), NotWalked::Unreadable(error.to_string())));
-            return;
-        }
-    };
-    let listed = listed_sorted(entries);
-    for (name, kind) in listed {
-        let path = dir.join(&name);
-        if kind.is_symlink() {
-            match std::fs::metadata(std::path::Path::new(cwd).join(&path)) {
-                Ok(target) if target.is_dir() => {
-                    walked
-                        .not_walked
-                        .push((from_root(&path), NotWalked::FolderLink));
+/// One marked walk's fixed parts.
+struct Walk<'w> {
+    lister: &'w dyn Lister,
+    cwd: &'w str,
+    root: &'w str,
+    leave_out: &'w LeaveOut<'w>,
+}
+
+impl Walk<'_> {
+    fn folder(&self, dir: &std::path::Path, walked: &mut Walked) {
+        let from_root = |path: &std::path::Path| {
+            crate::paths::relative(self.cwd, self.root, &path.to_string_lossy())
+        };
+        let read = std::path::Path::new(self.cwd).join(dir);
+        let listing = match self.lister.list(&read) {
+            Ok(listing) => listing,
+            Err(error) => {
+                walked
+                    .not_walked
+                    .push((from_root(dir), NotWalked::Unreadable(error)));
+                return;
+            }
+        };
+        for (entry, kind) in listing.entries() {
+            let Some(name) = entry.file_name() else {
+                continue;
+            };
+            let path = dir.join(name);
+            match kind {
+                Kind::Link => {
+                    match self
+                        .lister
+                        .followed(&std::path::Path::new(self.cwd).join(&path))
+                    {
+                        Some(Kind::Folder) => walked
+                            .not_walked
+                            .push((from_root(&path), NotWalked::FolderLink)),
+                        Some(Kind::File) => walked.files.push(from_root(&path)),
+                        _ => walked
+                            .not_walked
+                            .push((from_root(&path), NotWalked::BrokenLink)),
+                    }
                 }
-                Ok(target) if target.is_file() => walked.files.push(from_root(&path)),
-                Ok(_) | Err(_) => walked
-                    .not_walked
-                    .push((from_root(&path), NotWalked::BrokenLink)),
+                Kind::Folder => {
+                    let relative = from_root(&path);
+                    let folder = std::path::Path::new(self.cwd).join(&path);
+                    match (self.leave_out)(&folder, &relative) {
+                        Some(reason) => walked
+                            .not_walked
+                            .push((relative, NotWalked::LeftOut(reason))),
+                        None => self.folder(&path, walked),
+                    }
+                }
+                Kind::File => walked.files.push(from_root(&path)),
+                Kind::Other => {}
             }
-        } else if kind.is_dir() {
-            let relative = from_root(&path);
-            match leave_out(&std::path::Path::new(cwd).join(&path), &relative) {
-                Some(reason) => walked
-                    .not_walked
-                    .push((relative, NotWalked::LeftOut(reason))),
-                None => walk_marked_into(cwd, &path, root, leave_out, walked),
-            }
-        } else if kind.is_file() {
-            walked.files.push(from_root(&path));
         }
     }
 }
@@ -190,11 +242,17 @@ mod tests {
         std::os::unix::fs::symlink(dir.join("real/c.py"), dir.join("file_link.py")).unwrap();
         std::os::unix::fs::symlink(dir.join("nowhere"), dir.join("broken.py")).unwrap();
         let root = dir.to_string_lossy().into_owned();
-        let walked = walk_marked("", &root, &root, &|path, relative| {
-            path.join("pyvenv.cfg")
-                .exists()
-                .then(|| format!("{relative} holds pyvenv.cfg"))
-        });
+        let walked = walk_marked(
+            &crate::door::plain(),
+            "",
+            &root,
+            &root,
+            &|path, relative| {
+                path.join("pyvenv.cfg")
+                    .exists()
+                    .then(|| format!("{relative} holds pyvenv.cfg"))
+            },
+        );
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(walked.files, vec!["file_link.py", "pkg/a.py", "real/c.py"]);
         assert_eq!(
@@ -228,7 +286,7 @@ mod tests {
             .unwrap();
         let readable_anyway = std::fs::read_dir(dir.join("locked")).is_ok();
         let root = dir.to_string_lossy().into_owned();
-        let walked = walk_marked("", &root, &root, &|_, _| None);
+        let walked = walk_marked(&crate::door::plain(), "", &root, &root, &|_, _| None);
         std::fs::set_permissions(dir.join("locked"), std::fs::Permissions::from_mode(0o755))
             .unwrap();
         let _ = std::fs::remove_dir_all(&dir);
