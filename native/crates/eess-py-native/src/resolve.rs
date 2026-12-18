@@ -20,7 +20,6 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 use std::sync::Arc;
 
 use serde::Serialize;
@@ -227,6 +226,10 @@ struct SearchEntry {
     root: bool,
 }
 
+/// About what one answer a resolver or a run's modules keep weighs, in bytes, with its key: a path or a name,
+/// what was found, and the questions it turned on.
+pub(crate) const KEPT_ANSWER: usize = 256;
+
 /// An answer, and the questions about the order of the roots that turned on.
 type Asked<T> = (T, BTreeSet<String>);
 
@@ -242,7 +245,7 @@ pub struct Resolver {
     found: RefCell<BTreeMap<(String, Order), Asked<Found>>>,
     /// What decides each name asked of among the roots, where their order does; and those names among what
     /// was found since [`Resolver::turned_on`] was asked last.
-    questions: RefCell<BTreeMap<String, Option<Rc<Question>>>>,
+    questions: RefCell<BTreeMap<String, Option<Arc<Question>>>>,
     turned_on: RefCell<BTreeSet<String>>,
     /// Whose each found file or folder is.
     owners: RefCell<BTreeMap<PathBuf, Option<ModuleOrigin>>>,
@@ -934,6 +937,13 @@ impl Resolver {
     /// The project's read, which every disk question of this resolver goes through.
     pub(crate) fn reading(&self) -> &Reading {
         &self.reading
+    }
+
+    /// About what the answers it has kept weigh, in bytes: a kept resolver is weighed with its read (spike 0800).
+    pub(crate) fn weight(&self) -> usize {
+        let found = self.found.borrow().len() + self.path_uses.borrow().len();
+        let other = self.questions.borrow().len() + self.owners.borrow().len();
+        KEPT_ANSWER * (found + other)
     }
 }
 

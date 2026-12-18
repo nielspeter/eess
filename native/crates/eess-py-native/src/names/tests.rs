@@ -37,7 +37,7 @@ fn over<T>(
     }];
     let version = PyVersion::Py312;
     let cwd = dir.to_string_lossy();
-    let (_, project, runs) = loaded(
+    let (_, project, kept, _) = loaded(
         &plan,
         &cwd,
         version,
@@ -47,7 +47,8 @@ fn over<T>(
         &mut crate::judge::Held::default(),
     )
     .unwrap();
-    let modules = Modules::new(&project, &runs[0].resolver, version);
+    let mut modules = kept.modules(&project, version, &environment.named_stdlib_modules);
+    let modules = modules.remove(0);
     let file = project
         .files
         .iter()

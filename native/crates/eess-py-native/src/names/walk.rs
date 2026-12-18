@@ -10,7 +10,7 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::sync::Arc;
 
 use super::nodes::{FileId, Id, Kept, Node};
 use super::sought::{Goal, Goals, Sought};
@@ -63,7 +63,7 @@ pub(super) struct Placed {
 
 /// What is kept of an answer beside it: the questions on the order of the roots that it turned on.
 type Tops = BTreeSet<String>;
-pub(super) type ByOrder<T> = RefCell<HashMap<(Id, Order), (Rc<T>, Tops)>>;
+pub(super) type ByOrder<T> = RefCell<HashMap<(Id, Order), (Arc<T>, Tops)>>;
 
 /// How many words of a name are worth keeping. No answer turns on it.
 const MANY: usize = 64;
@@ -110,7 +110,7 @@ pub(super) struct Ground {
     /// Whether it may be anything but a module that is found.
     pub other: bool,
     /// Shared between the names that have the same, for one may reach thousands of names (`a1 = a0`, `a2 = a1`, …).
-    pub gaps: Rc<BTreeSet<Gap>>,
+    pub gaps: Arc<BTreeSet<Gap>>,
     pub value: bool,
     /// The classes and the functions of the project that it may be, each by its file and its qualname.
     pub defined: BTreeSet<(FileId, Word)>,
@@ -156,11 +156,11 @@ impl Ground {
     }
 
     /// Takes in the gaps of another: the same set, where this one has none.
-    fn take_gaps(&mut self, other: &Rc<BTreeSet<Gap>>) {
+    fn take_gaps(&mut self, other: &Arc<BTreeSet<Gap>>) {
         if self.gaps.is_empty() {
             self.gaps = other.clone();
-        } else if !Rc::ptr_eq(&self.gaps, other) && !other.is_subset(&self.gaps) {
-            Rc::make_mut(&mut self.gaps).extend(other.iter().cloned());
+        } else if !Arc::ptr_eq(&self.gaps, other) && !other.is_subset(&self.gaps) {
+            Arc::make_mut(&mut self.gaps).extend(other.iter().cloned());
         }
     }
 
@@ -222,7 +222,7 @@ impl Said {
 
 /// What a name is under each order of the roots that can decide it.
 pub(super) struct Everywhere {
-    pub gaps: Vec<Rc<BTreeSet<Gap>>>,
+    pub gaps: Vec<Arc<BTreeSet<Gap>>>,
     pub value: bool,
     pub defined: BTreeSet<(PathBuf, Word)>,
     /// The last parts and the parts of its names, where every order was tried.
@@ -240,7 +240,7 @@ pub(super) struct Walk<'m, 'p> {
 }
 
 /// What the node `id`, read in the file at `file`, is under each order of the roots, asked once.
-pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Rc<Everywhere> {
+pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Arc<Everywhere> {
     if let Some(known) = modules.names.everywhere.borrow().get(&id) {
         return known.clone();
     }
@@ -259,7 +259,7 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Rc<Every
         });
         defined.extend(each);
     }
-    let found = Rc::new(Everywhere {
+    let found = Arc::new(Everywhere {
         gaps: all.iter().map(|ground| ground.gaps.clone()).collect(),
         value: all.iter().any(|ground| ground.value),
         defined,
@@ -271,17 +271,17 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Rc<Every
 }
 
 impl<'m, 'p> Walk<'m, 'p> {
-    fn kept(&self) -> &'m Kept<'p> {
+    fn kept(&self) -> &'m Kept {
         &self.modules.names
     }
 
     /// What `ask` says of a node under this order, asked once; whoever is told it again turns on the roots that it did.
-    fn once<T>(&self, known: &ByOrder<T>, id: Id, ask: impl FnOnce() -> T) -> Rc<T> {
+    fn once<T>(&self, known: &ByOrder<T>, id: Id, ask: impl FnOnce() -> T) -> Arc<T> {
         let resolver = self.modules.resolver;
         let kept = known.borrow().get(&(id, self.order)).cloned();
         let (found, tops) = kept.unwrap_or_else(|| {
             let (found, tops) = resolver.turning_on(ask);
-            let found = (Rc::new(found), tops);
+            let found = (Arc::new(found), tops);
             known.borrow_mut().insert((id, self.order), found.clone());
             found
         });
@@ -290,7 +290,7 @@ impl<'m, 'p> Walk<'m, 'p> {
     }
 
     /// What the name `id`, of a file or of a module, leads to; one that is not read may be anything.
-    pub(super) fn leads(&self, id: Id, node: &Node) -> Rc<Leads> {
+    pub(super) fn leads(&self, id: Id, node: &Node) -> Arc<Leads> {
         self.once(&self.kept().leads, id, || {
             let read = match node {
                 Node::OfAModule {
@@ -343,7 +343,7 @@ impl<'m, 'p> Walk<'m, 'p> {
         })
     }
 
-    pub(super) fn placed(&self, id: Id, name: &str) -> Rc<Placed> {
+    pub(super) fn placed(&self, id: Id, name: &str) -> Arc<Placed> {
         self.once(&self.kept().placed, id, || Placed {
             spelled: spelled(name, self.order, self.modules),
             lies: self.lies(name),
@@ -404,7 +404,7 @@ impl<'m, 'p> Walk<'m, 'p> {
         (besides || !leads.gaps.is_empty()).then_some(bound)
     }
 
-    pub(super) fn ground(&self, id: Id) -> Rc<Ground> {
+    pub(super) fn ground(&self, id: Id) -> Arc<Ground> {
         let ground = settle(&Grounds(*self), &id);
         self.modules.resolver.turn_on(ground.tops.clone());
         ground
@@ -421,33 +421,33 @@ struct Grounds<'m, 'p>(Walk<'m, 'p>);
 
 impl Questions for Grounds<'_, '_> {
     type Question = Id;
-    type Answer = Rc<Ground>;
+    type Answer = Arc<Ground>;
 
-    fn kept(&self, id: &Id) -> Option<Rc<Ground>> {
+    fn kept(&self, id: &Id) -> Option<Arc<Ground>> {
         let grounds = self.0.kept().grounds.borrow();
         grounds.get(&(*id, self.0.order)).cloned()
     }
 
-    fn answer(&self, id: &Id, known: &mut dyn FnMut(&Id) -> Rc<Ground>) -> Rc<Ground> {
+    fn answer(&self, id: &Id, known: &mut dyn FnMut(&Id) -> Arc<Ground>) -> Arc<Ground> {
         let resolver = self.0.modules.resolver;
         let (mut ground, tops) = resolver.turning_on(|| self.of(*id, known));
         ground.tops.extend(tops);
-        Rc::new(ground)
+        Arc::new(ground)
     }
 
-    fn keep(&self, id: Id, ground: Rc<Ground>) {
+    fn keep(&self, id: Id, ground: Arc<Ground>) {
         let mut grounds = self.0.kept().grounds.borrow_mut();
         grounds.insert((id, self.0.order), ground);
     }
 
     #[cfg(debug_assertions)]
-    fn grows(old: &Rc<Ground>, new: &Rc<Ground>) -> bool {
+    fn grows(old: &Arc<Ground>, new: &Arc<Ground>) -> bool {
         old.grows_into(new)
     }
 }
 
 impl Grounds<'_, '_> {
-    fn of(&self, id: Id, known: &mut dyn FnMut(&Id) -> Rc<Ground>) -> Ground {
+    fn of(&self, id: Id, known: &mut dyn FnMut(&Id) -> Arc<Ground>) -> Ground {
         let (kept, mut ground) = (self.0.kept(), Ground::default());
         let Some(node) = kept.node(id) else {
             return ground;
@@ -486,7 +486,7 @@ impl Grounds<'_, '_> {
                             of_a_module: true,
                             ..gap.clone()
                         });
-                        ground.gaps = Rc::new(gaps.collect());
+                        ground.gaps = Arc::new(gaps.collect());
                         ground.modules.insert(name.clone(), stand);
                     }
                 }
@@ -507,7 +507,7 @@ impl Grounds<'_, '_> {
                         last: true,
                         ..gap.clone()
                     };
-                    Rc::make_mut(&mut ground.gaps).extend([before, taken]);
+                    Arc::make_mut(&mut ground.gaps).extend([before, taken]);
                 }
                 for (file, name) in &held.defined {
                     let within = format!("{name}.{part}");
@@ -533,7 +533,7 @@ impl Grounds<'_, '_> {
                     if let Some(part) = &gap.part {
                         ground.is_called(part);
                     }
-                    Rc::make_mut(&mut ground.gaps).insert(gap.clone());
+                    Arc::make_mut(&mut ground.gaps).insert(gap.clone());
                 }
                 if leads.defined {
                     ground.defined.insert((*file, first.clone()));
@@ -602,7 +602,7 @@ impl Seeking<'_, '_, '_> {
         })
     }
 
-    fn goal(&self, goal: GoalId) -> Rc<Goal> {
+    fn goal(&self, goal: GoalId) -> Arc<Goal> {
         let goals = self.goals.borrow();
         goals.goals.get(goal).cloned().unwrap_or_default()
     }

@@ -10,7 +10,7 @@ use std::borrow::Cow;
 use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::sync::Arc;
 
 use crate::PyVersion;
 use crate::bindings::{Binds, always_binds};
@@ -46,7 +46,7 @@ pub(crate) struct Place {
 #[derive(Debug)]
 pub(crate) struct Module {
     pub name: String,
-    pub places: Vec<Rc<Place>>,
+    pub places: Vec<Arc<Place>>,
     pub namespace: bool,
     /// Whether it is a package with an `__init__`, which may hold modules.
     pub package: bool,
@@ -54,7 +54,7 @@ pub(crate) struct Module {
     pub names: BTreeSet<String>,
     /// The project's own files that bear its name, where it is found outside the project: one of them is
     /// what the code means where a root is not given, and an installed copy stands in for it.
-    pub rivals: Vec<Rc<Place>>,
+    pub rivals: Vec<Arc<Place>>,
     /// The package over it that sets, or may set, its own `__path__`, so that another file of its name may be found first.
     pub replaced: Option<String>,
 }
@@ -72,9 +72,9 @@ pub(crate) enum Thing {
         /// Whether `m` adds to its own `__path__`, so that the submodule may be anyone's.
         spans: bool,
         /// The project's own files that bear the submodule's name ([`Module::rivals`]).
-        rivals: Vec<Rc<Place>>,
+        rivals: Vec<Arc<Place>>,
         /// The project's files it is where `m` finds it in another folder than its own.
-        elsewhere: Vec<Rc<Place>>,
+        elsewhere: Vec<Arc<Place>>,
     },
     /// The modules of a package of which `from m import *` may take any.
     May {
@@ -172,11 +172,47 @@ impl Asked {
 /// What [`Modules::settles`] is asked: the names, those of them declared missing, and the first part of the other.
 type Settling = (Vec<String>, Vec<String>, String);
 
-/// The modules of one project, as its imports, its decorators and its rules name them.
+/// The modules of one project, as its imports, its decorators and its rules name them, in one run: the
+/// project, the run's resolver, and what the run keeps of them ([`Memo`]) for every rule judged of it.
 pub(crate) struct Modules<'p> {
     pub project: &'p Project,
     pub resolver: &'p Resolver,
     pub version: PyVersion,
+    memo: &'p Memo,
+    /// What the request says the standard library's modules hold, for the names its rule asks for: the
+    /// rule's, never the run's ([`crate::judge`] keeps the runs for rules of other names).
+    pub(crate) named_stdlib_modules: &'p BTreeMap<String, Option<BTreeSet<String>>>,
+    /// The other runs of pytest of the request, each by its folder as the request spells it, and their
+    /// resolvers: a name no root of this run holds and one of theirs does is said to be theirs, and
+    /// no root is asked for (plan 0686, task 97).
+    pub(crate) elsewhere: Vec<(String, &'p Resolver)>,
+}
+
+impl std::ops::Deref for Modules<'_> {
+    type Target = Memo;
+
+    fn deref(&self) -> &Memo {
+        self.memo
+    }
+}
+
+/// What one run keeps of a project's modules, whatever a rule asks for: made once for the run's resolver over
+/// the project, and asked by every rule judged in that run on the handle while the project's read holds (spike 0800).
+/// What a rule asks for itself is kept in its own [`names::Asked`], never here between two rules.
+///
+/// Why no field can depend on the rule that filled it (the enforcement review of spike 0800's build):
+/// - `root`, `real_root`, `kept`, `seen`, `stems`, `bearers`, `unread`, `called`, `anchors` and `called_by` are
+///   made from the project's files and the read alone, whichever rule asks first.
+/// - `places`, `read`, `others_read`, `always` and `ours` are kept by everything their answer reads (a path, a path
+///   and a name, a first name), each made whole by a function of the project, the read and the run's resolver.
+/// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
+///   rule's question is its key, so another rule's is another entry.
+/// - `names` holds the nodes of the project's names and what each is under each order, whatever a rule asks for;
+///   what a rule's names are said to be is in its `Asked` (`Goals`), with the budget of names to look for.
+/// - `by_name` is such an `Asked`, of the functions that import by name, so it is a rule's: it is let go before
+///   the runs are kept for the next rule ([`Memo::forget_the_rule`]), and each rule makes it again, with a
+///   budget of its own, as before the runs were kept.
+pub(crate) struct Memo {
     /// The project's root, as the request spells it and with its links followed.
     root: PathBuf,
     real_root: PathBuf,
@@ -184,13 +220,13 @@ pub(crate) struct Modules<'p> {
     kept: BTreeMap<PathBuf, Vec<String>>,
     /// Each other path the walk saw, and each folder that holds one.
     seen: BTreeSet<String>,
-    places: RefCell<BTreeMap<(PathBuf, bool), Rc<Place>>>,
+    places: RefCell<BTreeMap<(PathBuf, bool), Arc<Place>>>,
     /// The facts of each module whose own names were asked of.
     read: RefCell<BTreeMap<PathBuf, Option<std::sync::Arc<Facts>>>>,
     /// Those of the modules that are not the project's, which only a rule's own names are asked of.
     others_read: RefCell<BTreeMap<PathBuf, Option<std::sync::Arc<Facts>>>>,
     /// What its names are, whatever a rule asks for.
-    pub names: names::Kept<'p>,
+    pub names: names::Kept,
     /// The names something in the project's folder could be imported by, and whether all of it was read.
     stems: OnceCell<(BTreeSet<String>, bool)>,
     /// The project's files by each name they would have under a root nobody gave.
@@ -198,23 +234,19 @@ pub(crate) struct Modules<'p> {
     /// The Python files of its folder the walk did not keep, each by its path from the root.
     unread: OnceCell<Vec<String>>,
     /// Each name an absolute import of the project writes, and each it starts with.
-    called: OnceCell<BTreeSet<&'p str>>,
+    called: OnceCell<BTreeSet<String>>,
     /// Each folder that a relative import of the project is of.
     anchors: OnceCell<BTreeSet<PathBuf>>,
     /// What [`Modules::settles`] answered, by the names and the first part asked of.
     settled: RefCell<BTreeMap<Settling, bool>>,
     /// Whether the module at each file always binds a name, asked once.
     always: RefCell<BTreeMap<(PathBuf, String), bool>>,
-    /// What [`Modules::imports_by_name`] answered.
+    /// What [`Modules::imports_by_name`] answered for the rule being judged: never kept for the next.
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
     called_by: OnceCell<(BTreeSet<String>, bool)>,
     /// Whether each first name of an import is a module of the project's.
     ours: RefCell<BTreeMap<String, bool>>,
-    /// The other runs of pytest of the request, each by its folder as the request spells it, and their
-    /// resolvers: a name no root of this run holds and one of theirs does is said to be theirs, and
-    /// no root is asked for (plan 0686, task 97).
-    pub(crate) elsewhere: Vec<(String, &'p Resolver)>,
 }
 
 /// Each folder on the way to `path`, the nearest first.
@@ -224,8 +256,25 @@ fn folders_of(path: &str) -> impl Iterator<Item = &str> {
     })
 }
 
-impl<'p> Modules<'p> {
-    pub(crate) fn new(project: &'p Project, resolver: &'p Resolver, version: PyVersion) -> Self {
+impl Memo {
+    /// Lets go of what the rule just judged asked for itself, before the runs are kept for the next rule.
+    pub(crate) fn forget_the_rule(&mut self) {
+        self.by_name = OnceCell::new();
+    }
+
+    /// About what it has kept weighs, in bytes: the facts it holds are the read's, weighed there.
+    pub(crate) fn weight(&self) -> usize {
+        let places = self.places.borrow().len() + self.read.borrow().len();
+        let more = self.others_read.borrow().len()
+            + self.settled.borrow().len()
+            + self.always.borrow().len()
+            + self.ours.borrow().len();
+        let kept = self.kept.len() + self.seen.len();
+        crate::resolve::KEPT_ANSWER * (places + more + kept + self.names.len())
+    }
+
+    /// What a run whose resolver is `resolver` keeps of `project`'s modules, nothing asked yet.
+    pub(crate) fn new(project: &Project, resolver: &Resolver) -> Self {
         let root = normal(&project.root_path);
         let reading = resolver.reading();
         let real = |path: &str| {
@@ -250,11 +299,8 @@ impl<'p> Modules<'p> {
             .chain(others())
             .map(str::to_owned)
             .collect();
-        Modules {
+        Memo {
             real_root: reading.real_path(&root).unwrap_or_else(|| root.clone()),
-            project,
-            resolver,
-            version,
             root,
             kept,
             seen,
@@ -272,17 +318,36 @@ impl<'p> Modules<'p> {
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
+        }
+    }
+}
+
+impl<'p> Modules<'p> {
+    /// The modules of `project` in the run of `resolver`, with what the run keeps of them (`memo`, made by
+    /// [`Memo::new`] for that resolver and project).
+    pub(crate) fn new(
+        project: &'p Project,
+        resolver: &'p Resolver,
+        version: PyVersion,
+        memo: &'p Memo,
+    ) -> Self {
+        Modules {
+            project,
+            resolver,
+            version,
+            memo,
+            named_stdlib_modules: &resolver.environment().named_stdlib_modules,
             elsewhere: Vec::new(),
         }
     }
 
     /// The file, or the namespace package's `folder`, found at `path`.
-    pub(crate) fn place(&self, path: &Path, folder: bool) -> Rc<Place> {
+    pub(crate) fn place(&self, path: &Path, folder: bool) -> Arc<Place> {
         let key = (path.to_path_buf(), folder);
         if let Some(place) = self.places.borrow().get(&key) {
             return place.clone();
         }
-        let place = Rc::new(self.placed(path, folder));
+        let place = Arc::new(self.placed(path, folder));
         self.places.borrow_mut().insert(key, place.clone());
         place
     }
@@ -429,7 +494,7 @@ impl<'p> Modules<'p> {
 
     /// The module `name`, found as `found`.
     pub(crate) fn module(&self, name: &str, found: &Found) -> Module {
-        let places: Vec<Rc<Place>> = match found {
+        let places: Vec<Arc<Place>> = match found {
             Found::File { path, .. } => vec![self.place(path, false)],
             Found::Namespace { portions } => {
                 portions.iter().map(|path| self.place(path, true)).collect()
@@ -453,7 +518,7 @@ impl<'p> Modules<'p> {
     pub(crate) fn imported(&self, written: Written<'_>, name: &str, found: &Found) -> Module {
         let order = written.order;
         let mut module = self.module(name, found);
-        let installed = |place: &Rc<Place>| {
+        let installed = |place: &Arc<Place>| {
             place.owner == Some(ModuleOrigin::ThirdParty) && place.paths.is_empty()
         };
         if !module.places.is_empty() && module.places.iter().all(installed) {
@@ -516,7 +581,7 @@ impl<'p> Modules<'p> {
     }
 
     /// The project's files that would have the name `name` under some folder over them.
-    pub(crate) fn bearers_of(&self, name: &str) -> Vec<Rc<Place>> {
+    pub(crate) fn bearers_of(&self, name: &str) -> Vec<Arc<Place>> {
         let named = self.bearers().get(name).into_iter().flatten();
         named
             .map(|bearer| self.place(&self.root.join(&bearer.path), false))
@@ -531,7 +596,7 @@ impl<'p> Modules<'p> {
     /// The project's files that would be the module `inside` of the folder over `file`, where a build gives that folder
     /// another name than it has (`package_dir = {"mypkg": "lib"}`): a root that is given is no such folder, nor is one
     /// that some import of the project calls by the name it has, or takes a module of by a relative import.
-    pub(crate) fn renamed(&self, inside: &str, file: &Path) -> Vec<Rc<Place>> {
+    pub(crate) fn renamed(&self, inside: &str, file: &Path) -> Vec<Arc<Place>> {
         let called = self.called.get_or_init(|| {
             let facts = self
                 .project
@@ -544,10 +609,12 @@ impl<'p> Modules<'p> {
             let absolute = facts
                 .flat_map(|facts| &facts.imports)
                 .filter(|import| import.level == 0);
-            let over = |name: &'p str| {
+            let over = |name: &str| {
                 std::iter::successors(Some(name), |name| {
                     name.rsplit_once('.').map(|(over, _)| over)
                 })
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
             };
             absolute
                 .filter_map(|import| import.module.as_deref())
@@ -593,7 +660,7 @@ impl<'p> Modules<'p> {
 
     /// The Python files of the project's that the walk did not keep, by its `ignore` or in a folder it leaves
     /// out, and that would have the name `name` under some folder that is no package.
-    pub(crate) fn unread_bearing(&self, name: &str) -> Vec<Rc<Place>> {
+    pub(crate) fn unread_bearing(&self, name: &str) -> Vec<Arc<Place>> {
         let unread = self.files_not_kept();
         let tail = name.replace('.', "/");
         let bears = |path: &&String| {
@@ -618,7 +685,7 @@ impl<'p> Modules<'p> {
     /// installed one, for a package's own module is imported by its full name (`proj/celery.py` is
     /// `proj.celery`). A folder with no `__init__` holds no code that an import of its name could mean (a
     /// `docs/redis/` beside the installed `redis`).
-    pub(crate) fn bearing(&self, name: &str, file: &Path, entries: &[PathBuf]) -> Vec<Rc<Place>> {
+    pub(crate) fn bearing(&self, name: &str, file: &Path, entries: &[PathBuf]) -> Vec<Arc<Place>> {
         let importing = self.place(file, false).file.clone();
         let first = first_name(name);
         let copied = |root: &str| {
@@ -1217,7 +1284,7 @@ impl<'p> Modules<'p> {
         let reading = self.resolver.reading();
         reading.facts(path, self.version, || {
             match project::read_file(reading, path, self.version) {
-                Read::Facts(facts) => Some(*facts),
+                Read::Facts(facts) => Some(facts),
                 _ => None,
             }
         })
@@ -1505,7 +1572,7 @@ impl Module {
 
     /// Whether it is the files it is found as, and the walk reads what they hold.
     pub(crate) fn is_known(&self) -> bool {
-        let read = |place: &Rc<Place>| place.behind.is_none() && place.unread.is_none();
+        let read = |place: &Arc<Place>| place.behind.is_none() && place.unread.is_none();
         !self.may_be_another() && self.places.iter().all(read)
     }
 }
@@ -1524,7 +1591,7 @@ impl Thing {
     /// What tells it from another: its names, the files they are, whether each is known, and why one is not.
     fn key(&self) -> Vec<Told> {
         let of = |module: &Module| {
-            let known = |place: &Rc<Place>| (place.file.clone(), place.behind.is_none());
+            let known = |place: &Arc<Place>| (place.file.clone(), place.behind.is_none());
             let files = module.places.iter().map(known);
             let replaced = module.replaced.as_deref().unwrap_or_default();
             (format!("{} {replaced}", module.name), files.collect())

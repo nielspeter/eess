@@ -5,7 +5,7 @@
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use eess_kernel::glob::Glob;
 
@@ -586,7 +586,7 @@ impl<'r, 'p> Condition<'r, 'p> {
     }
 
     /// Whether some target names each file of the project that bears a module's name.
-    fn allows_each(&self, rivals: &[Rc<Place>]) -> bool {
+    fn allows_each(&self, rivals: &[Arc<Place>]) -> bool {
         rivals.iter().all(|rival| {
             let names = |target: &Compared<'_>| names_rival(&target.asks, rival) == Answer::Yes;
             self.targets.iter().any(names)

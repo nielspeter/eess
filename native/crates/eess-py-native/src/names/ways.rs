@@ -3,7 +3,7 @@
 //! leads to is followed by [`super::walk`].
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use super::{OfItsOwn, listed};
 use crate::bindings::{Binds, is_set_elsewhere, is_symbol};
@@ -13,7 +13,7 @@ use crate::modules::{Modules, Named, Thing, Written, not_read};
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
 
 /// A word of the source, or of a reason.
-pub(super) type Word = Rc<str>;
+pub(super) type Word = Arc<str>;
 
 /// The builtins that no module of the standard library but `builtins` gives to a `*` import, on any Python that eess-py reads:
 /// each module of each is asked by the wide run (`conformance/record/py/wide_names.py`).

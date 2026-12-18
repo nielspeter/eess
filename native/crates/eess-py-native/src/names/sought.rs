@@ -2,7 +2,7 @@
 //! `app.legacy`, is `app.legacy.old` too, and a read of either is found.
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap, HashSet};
-use std::rc::Rc;
+use std::sync::Arc;
 
 use super::nodes::{Id, Node};
 use super::walk::{GoalId, Lies, Said, Seeking, Walk};
@@ -33,7 +33,7 @@ pub(super) struct Goal {
 /// What a rule asks for, and what was answered for it.
 #[derive(Debug, Default)]
 pub(super) struct Goals {
-    pub goals: Vec<Rc<Goal>>,
+    pub goals: Vec<Arc<Goal>>,
     ids: HashMap<Vec<Sought>, GoalId>,
     pub left: HashMap<(GoalId, Word), Option<GoalId>>,
     /// The last part of each name.
@@ -99,7 +99,7 @@ impl Goals {
             .modules
             .resolver
             .turning_on(|| walk.goal(sought.clone(), names));
-        self.goals.push(Rc::new(goal));
+        self.goals.push(Arc::new(goal));
         let id = self.goals.len() - 1;
         self.ids.insert(sought, id);
         id

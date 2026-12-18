@@ -98,9 +98,8 @@ fn is_there(wanted: Wanted<'_>, modules: &Modules<'_>) -> Is {
 fn of_the_module(wanted: Wanted<'_>, module: &str, found: &Found, modules: &Modules<'_>) -> Is {
     let inside = wanted.name[module.len()..].trim_start_matches('.');
     // What the standard library's hold, the interpreter says: much of it is compiled, or put together as it runs.
-    let environment = modules.resolver.environment();
     let of_python = is_of_python(module, found, modules);
-    let said = &environment.named_stdlib_modules;
+    let said = modules.named_stdlib_modules;
     // One under a module that cannot be imported cannot be either.
     let over = prefixes(module).find(|over| said.get(*over) == Some(&None));
     let module_or_over = over.unwrap_or(module);
@@ -238,9 +237,8 @@ fn holding(
     if OF_EVERY_MODULE.contains(&first) {
         return Held::Said(Some(true));
     }
-    let environment = modules.resolver.environment();
     if is_of_python(module, found, modules)
-        && let Some(Some(names)) = environment.named_stdlib_modules.get(module)
+        && let Some(Some(names)) = modules.named_stdlib_modules.get(module)
     {
         return Held::Said(Some(names.contains(first)));
     }
