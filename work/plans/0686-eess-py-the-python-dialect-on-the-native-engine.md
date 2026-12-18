@@ -1971,8 +1971,8 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **Proven** (red first: each test below fails on the engine before it): `tests/rule_runs.rs`, the law "one request equals the runs asked one by one", on every recorded rule case: one run of every file
         named answers byte for byte as none (1,202 cases), and 1,146 asked as several runs (a run for each root's folder and each folder of the project) answer as each run asked alone, with its roots, restricted by path
         to its own files, combined by hand (findings on files, what is said of the rule once, `examined` and `undecided` summed, `deadGlob`); the random comparison (`record/py/random_rules.py`) asks the same law of 330
-        rules over 80 projects with test folders as runs, 71 findings of a module only another run holds among them, 0 differ; four unit tests (`judge.rs`: two members whose `conftest.py` are each their own, a deeper run,
-        a run's root in a hidden folder, the refusals); and the roots each run of a request carries equal what `uv sync` and pytest put on the path for that run (`tests/test_roots.py`). Sabotage rows (`tests/sabotage.py`,
+        rules over 80 projects with test folders as runs, 71 findings of a module only another run holds among them, 0 differ; six unit tests (`judge.rs`: two members whose `conftest.py` are each their own, a deeper run,
+        a run's root in a hidden folder, the refusals, a run from outside the root); and the roots each run of a request carries equal what `uv sync` and pytest put on the path for that run (`tests/test_roots.py`). Sabotage rows (`tests/sabotage.py`,
         `runs:`): 14, each red; three more were equivalent (a cause or an unreadable folder said by every run, which the kernel's `told` says once; a dead glob where something was examined, which no rule's filters let
         happen), so their guards were taken out rather than kept unpinned.
         **On the trial's workspace**, a fresh pull, through `eess check` and pytest (below): the tests rules' 24 violations, 0 of the 99 `conftest` lines, the 19 lines not judged; the 13 shipped rules' 3; 58 of the 60
@@ -1987,7 +1987,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         `EnvironmentNotRead`; an engine's fault is `EngineFault`, neither. Nothing in Python formats a report. **One engine handle per project:** `Project` keeps an `eess_binding.Engine`, its roots and each environment it read;
         the seam's handle keeps the projects its eess-py rules read (`py::State`, `judge::Held`, four, by working directory, `project()` call, roots and Python), so a project's rules read it once: counted by the engine
         (`project::loads`, `eess-seam/tests/py_held.rs`: two rules on one handle read it once, other roots or another handle again, `clear()` forgets it, a fresh engine keeps nothing; the cache's guard sabotaged, red).
-        On the trial's workspace one handle takes 1.11 s for the 13 rules where a fresh handle per rule took 1.59 s. **Meanings, as eess-ts's** (`tests/test_terminals.py`, 12 tests): a rule that examines nothing is the
+        On the trial's workspace one handle takes 1.11 s for the 13 rules where a fresh handle per rule took 1.59 s. **Meanings, as eess-ts's** (`tests/test_terminals.py`, 12 tests; the engine's `.excluding()` through the kernel's terminal, every finding waived a finding unless declared, `judge.rs`): a rule that examines nothing is the
         kernel's finding from all three terminals; an undecided subject fails `check()` and `warn()` and is handed back by `violations()`; `expect_empty()` passes an empty selection and fails a selected one; a refusal raises
         from each terminal. **Left, each to its task:** a selection's door (`.select()`) for the 17 recorded selections the builder now gives no terminal (beside the 36 that assert nothing), 58; the kernel's words in a
         Python report, 43.
