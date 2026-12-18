@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b1f60daef5370af9e3e113e00bfbfce8abdc4bb819796a50208e0516892a6073",
-  "fixture": "77fa75c0ff6d55b195c18b59f3104ea6eaba661b996a84a6258c702a6a875713"
+  "rules.json": "54b5f3161759aed088623d2e32272e51ec83b25be486ad95ba8e1ae4b399cbca",
+  "fixture": "e880f690bb7edb792dee22a44413a8c05d57c2744721bbf706368be53624df32"
  },
  "rules": [
   "the fields of classes",
@@ -22,6 +22,8 @@
   "names that may be another's",
   "a name that is imported past the top, or not",
   "an enumeration above, in a file that is no module",
+  "an enumeration in a class",
+  "a package that binds its module's name to the module or to an enumeration",
   "an option of functions",
   "another option of functions",
   "an option of functions, not given",
@@ -1252,6 +1254,48 @@
        "element": "Plain.ONE",
        "line": 13,
        "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration in a class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'nested.py' should have type hints",
+       "ruleId": null,
+       "file": "open/nested.py",
+       "element": "Plain.ONE",
+       "line": 14,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that binds its module's name to the module or to an enumeration": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'bound_user.py' should have type hints",
+       "ruleId": null,
+       "file": "open/bound_user.py",
+       "element": "Chosen.ONE",
+       "line": 5,
+       "message": "`Chosen.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
@@ -2637,6 +2681,48 @@
        "element": "Plain.ONE",
        "line": 13,
        "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration in a class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'nested.py' should have type hints",
+       "ruleId": null,
+       "file": "open/nested.py",
+       "element": "Plain.ONE",
+       "line": 14,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that binds its module's name to the module or to an enumeration": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'bound_user.py' should have type hints",
+       "ruleId": null,
+       "file": "open/bound_user.py",
+       "element": "Chosen.ONE",
+       "line": 5,
+       "message": "`Chosen.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
@@ -4040,6 +4126,48 @@
      "red": true,
      "leftOut": []
     },
+    "an enumeration in a class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'nested.py' should have type hints",
+       "ruleId": null,
+       "file": "open/nested.py",
+       "element": "Plain.ONE",
+       "line": 14,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that binds its module's name to the module or to an enumeration": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'bound_user.py' should have type hints",
+       "ruleId": null,
+       "file": "open/bound_user.py",
+       "element": "Chosen.ONE",
+       "line": 5,
+       "message": "`Chosen.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "an option of functions": {
      "refusedFor": "reads on functions(), not on variables()",
      "path": "`ignoreStarArgs`"
@@ -5435,6 +5563,48 @@
        "element": "Plain.ONE",
        "line": 13,
        "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an enumeration in a class": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'nested.py' should have type hints",
+       "ruleId": null,
+       "file": "open/nested.py",
+       "element": "Plain.ONE",
+       "line": 14,
+       "message": "`Plain.ONE` has no type hint",
+       "because": null,
+       "docs": null,
+       "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a package that binds its module's name to the module or to an enumeration": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "variables that reside in 'bound_user.py' should have type hints",
+       "ruleId": null,
+       "file": "open/bound_user.py",
+       "element": "Chosen.ONE",
+       "line": 5,
+       "message": "`Chosen.ONE` has no type hint",
        "because": null,
        "docs": null,
        "suggestion": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`."

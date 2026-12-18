@@ -901,6 +901,136 @@
    }
   },
   {
+   "name": "an enumeration in a class",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "nested.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`Holds.Kind` is one, and `Holds` is none",
+    "because": [
+     {
+      "file": "open/nested.py",
+      "line": 14,
+      "says": [
+       "`Plain.ONE`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that binds its module's name to the module or to an enumeration",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "bound_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`kinds` is the module or `enum`, and of the module `Enum` is no enumeration",
+    "because": [
+     {
+      "file": "open/bound_user.py",
+      "line": 5,
+      "says": [
+       "`Chosen.ONE`",
+       "has no type hint"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "an option of functions",
    "plan": {
     "chain": [

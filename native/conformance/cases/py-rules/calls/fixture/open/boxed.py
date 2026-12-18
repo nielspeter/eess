@@ -1,0 +1,3 @@
+class Box:
+    @staticmethod
+    def run(name: str) -> None: ...

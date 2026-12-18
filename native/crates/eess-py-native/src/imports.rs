@@ -3,7 +3,7 @@
 //! [`crate::modules`]'s to say; here it is compared with what the rule names. What is not known is a cause
 //! where the condition needs to know it, never an import that passes.
 use std::borrow::Cow;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::rc::Rc;
 
@@ -12,7 +12,7 @@ use eess_kernel::glob::Glob;
 use crate::facts::{Call, Facts, Import, ImportContext, ImportKind, Reference};
 use crate::globs;
 use crate::modules::{Asked, Dependency, Module, Modules, Named, Place, Thing};
-use crate::names::{self, Names};
+use crate::names::{self, Meant, Names};
 use crate::project;
 use crate::resolve::{Found, ModuleOrigin, is_dotted};
 use crate::targets::Target;
@@ -158,31 +158,30 @@ impl Importing<'_> {
 /// assignment in it gives another of these names (`import_module as load`, `run = load`). By names alone, whatever module they
 /// are of, so a read of none of them is none of those functions.
 pub(crate) fn called_by(facts: &[&Facts]) -> BTreeSet<String> {
-    let own = AS_IMPORT.iter().chain(&[BY_NAME]);
-    let mut names: BTreeSet<String> = own.map(|name| names::last_part(name).to_owned()).collect();
-    loop {
-        let before = names.len();
-        for facts in facts {
-            let renamed = facts.imports.iter().filter_map(|import| {
-                let asname = import.asname.as_ref()?;
-                names
-                    .contains(import.name.as_ref()?)
-                    .then(|| asname.clone())
-            });
-            let renamed: Vec<String> = renamed.collect();
-            let given = facts.aliases.iter().filter_map(|alias| {
-                let read = facts.references.get(alias.reference)?;
-                names
-                    .contains(read.parts.last()?)
-                    .then(|| alias.name.clone())
-            });
-            let given: Vec<String> = given.collect();
-            names.extend(renamed.into_iter().chain(given));
-        }
-        if names.len() == before {
-            return names;
+    // Each name that an import or an assignment gives another, by that other.
+    let mut gives: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for facts in facts {
+        let renamed = facts.imports.iter().filter_map(|import| {
+            let name = import.name.as_deref()?;
+            Some((name, import.asname.as_deref()?))
+        });
+        let given = facts.aliases.iter().filter_map(|alias| {
+            let read = facts.references.get(alias.reference)?;
+            Some((read.parts.last()?.as_str(), alias.name.as_str()))
+        });
+        for (from, to) in renamed.chain(given) {
+            gives.entry(from).or_default().push(to);
         }
     }
+    let own = AS_IMPORT.iter().chain(&[BY_NAME]);
+    let mut waiting: Vec<&str> = own.map(|name| names::last_part(name)).collect();
+    let mut names = BTreeSet::new();
+    while let Some(name) = waiting.pop() {
+        if names.insert(name.to_owned()) {
+            waiting.extend(gives.get(name).into_iter().flatten());
+        }
+    }
+    names
 }
 
 /// Whether `read` may name one of those functions: by its last name, or by that of a read it is given.
@@ -233,13 +232,13 @@ pub(crate) fn importing<'f>(
     let (as_imports, by_name) = modules.imports_by_name();
     // One that a name of the module is assigned, by a statement on its line, is followed wherever that name is read, here and by
     // another module of the project; a `:=` hands it on besides.
+    let variables = facts.variables.iter().filter(|variable| variable.has_value);
+    let variables: BTreeSet<(&str, usize)> = variables
+        .map(|variable| (variable.qualname.as_str(), variable.line))
+        .collect();
     let assigned = facts.aliases.iter().filter(|alias| {
         let read = facts.references.get(alias.reference);
-        facts.variables.iter().any(|variable| {
-            variable.has_value
-                && variable.qualname == alias.name
-                && read.is_some_and(|read| read.line == variable.line)
-        })
+        read.is_some_and(|read| variables.contains(&(alias.name.as_str(), read.line)))
     });
     let given: BTreeSet<usize> = assigned.map(|alias| alias.reference).collect();
     let reads = facts.references.iter().enumerate();
@@ -249,10 +248,10 @@ pub(crate) fn importing<'f>(
         }
         // What the read names is asked as `notCall` asks it: through assignments, and the project's own re-exports.
         let own = names::OfItsOwn::ByItsModule;
-        let named = modules.candidates(read.into(), facts, file, own);
-        let as_import = names::names_one_of(as_imports, &named, modules);
+        let meant = Meant::of(read.into(), file, own, modules)?;
+        let as_import = meant.is_one_of(as_imports);
         let sure = matches!(as_import, Names::Yes(_));
-        if as_import == Names::No && names::names_one_of(by_name, &named, modules) == Names::No {
+        if as_import == Names::No && meant.is_one_of(by_name) == Names::No {
             return None;
         }
         let named = called_with(read, facts).filter(|name| is_dotted(name) && sure);

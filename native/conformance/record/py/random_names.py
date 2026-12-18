@@ -155,6 +155,42 @@ class Module:
         return "\n".join(self.lines) + "\n"
 
 
+def shapes(rnd: random.Random) -> dict:
+    """Modules of the shapes the reviews of task 93 found, each in a project of its own, made either way at random: what a
+    belief that the engine and the evaluator share would read wrong, Python says. Each has a `main`."""
+    made, flag = {}, rnd.choice(("True", "False"))
+    shape = rnd.choice(("bound", "own", "star", "fails", "namespace"))
+    if shape == "bound":
+        # A package that binds the name of its own module to the module, or to another.
+        made["sa.__init__"] = f"from . import mod\n\nif {flag}:\n    import os as mod\n"
+        made["sa.mod"] = "def getenv(name: str) -> str:\n    return name\n"
+        made["sau"] = "from sa import mod\n\n\ndef main() -> None:\n    mod.getenv('A')\n"
+    elif shape == "own":
+        # An `__init__` that reads its own module by the name the import of it gave.
+        # By an import of a name of it, or by a `*` import that gives nothing (asyncio's own `__init__` does so).
+        taken = rnd.choice(("from .legacy import x", "from .legacy import *"))
+        made["sb.__init__"] = f"{taken}\n\n\ndef main() -> None:\n    legacy.getenv('A')\n"
+        made["sb.legacy"] = rnd.choice(("from os import getenv\n", "def getenv(name: str) -> str:\n    return name\n")) + "x = 1\n__all__ = ['x']\n"
+        made["sbu"] = "import sb\n\n\ndef main() -> None:\n    sb.main()\n"
+    elif shape == "star":
+        # A `*` import that is not read, before or after the module's own binding.
+        made["sc_lib"] = "import os\n\n__all__ = [name for name in ('getenv',)]\nfrom os import getenv\n"
+        own, star = "def getenv(name: str) -> str:\n    return name\n", "from sc_lib import *\n"
+        made["sc"] = (own + star if flag == "True" else star + own) + "\n\ndef main() -> None:\n    getenv('A')\n"
+    elif shape == "fails":
+        # An import that may fail, beside a definition of the name.
+        # One that is there, one that is not, and one that is there and raises as it is imported.
+        module = rnd.choice(("os", "sd_missing", "sd_broken"))
+        made["sd_broken"] = "from os import getenv\n\nraise ImportError('not here')\n"
+        made["sd"] = (f"def getenv(name: str) -> str:\n    return name\n\n\ntry:\n    from {module} import getenv\nexcept ImportError:\n    pass\n"
+                      "\n\ndef main() -> None:\n    getenv('A')\n")
+    else:
+        # A module of a namespace package.
+        made["se.a"] = rnd.choice(("from os import getenv\n", "def getenv(name: str) -> str:\n    return name\n"))
+        made["seu"] = "import se.a\n\n\ndef main() -> None:\n    se.a.getenv('A')\n"
+    return made
+
+
 def write(base: pathlib.Path, seed: str) -> dict:
     """Makes a project under `base`, and says how it is run and what is asked of it."""
     rnd = random.Random(seed)
@@ -169,8 +205,11 @@ def write(base: pathlib.Path, seed: str) -> dict:
             listed = rnd.sample(sorted(others[name]), rnd.randint(1, len(others[name])))
             sources[name] = f"__all__ = {listed!r}\n" + sources[name]
             others[name] = {held: kind for held, kind in others[name].items() if held in listed}
-    sources["start"] = "\n".join(f"import {name}" for name in ("common", *MODULES)) + "\n\n\ndef main() -> None:\n" + "".join(
-        f"    {name}.main()\n" for name in ("common", *MODULES))
+    extra = shapes(rnd) if rnd.random() < 0.5 else {}
+    sources |= extra
+    mains = [name for name, source in extra.items() if "def main()" in source and not name.endswith("__init__") and "." not in name]
+    sources["start"] = "\n".join(f"import {name}" for name in ("common", *MODULES, *mains)) + "\n\n\ndef main() -> None:\n" + "".join(
+        f"    {name}.main()\n" for name in ("common", *MODULES, *mains))
     for name, source in sources.items():
         path = base / "runs" / (name.replace(".", "/") + ".py")
         path.parent.mkdir(parents=True, exist_ok=True)
