@@ -18,10 +18,11 @@ given; it reads no `pyproject.toml`, `setup.cfg`, `pytest.ini` or `tox.ini`. Wha
 - **The folders the caller names** (`script_dirs`): a folder scripts are run from cannot be told from a
   package by reading it.
 
-How a uv workspace's tests run is decided, never assumed: in runs of their own, one per member, where
-two members' test files would import as one module (pytest cannot collect them in one run); in one
-run where the root's configuration has `testpaths` that reach into members; else refused by name until
-the caller says (`runs=`). What the runs share (`shared`) and what each adds (`runs`) are kept apart.
+How a uv workspace of more than one member runs its tests is the caller's to say (`runs=`), as a script
+folder is: no file shows how CI runs pytest, and inferring it passed forbidden imports twice (the reviews
+of tasks 50 and 51). Left out, it is refused by name, the refusal saying what the files suggest; given,
+it is refused only where the files prove pytest cannot run so. What the runs share (`shared`) and what
+each adds (`runs`) are kept apart.
 
 What a file cannot show is not derived, and a reason never claims it: `PYTEST_ADDOPTS` and arguments
 given to pytest on a command line, `PYTHONPATH`, a `conftest.py`'s own `sys.path` edits and
@@ -46,10 +47,10 @@ __all__ = ["BACKENDS", "Root", "Roots", "RootsNotRead", "Run", "roots"]
 
 
 class RootsNotRead(ValueError):
-    """The project's configuration does not say where its sources lie, or how its tests run: a build
-    backend whose layout eess-py does not read, a `setup.py`, a file that does not read or parse, a
-    configuration of pytest above the project, or a workspace whose runs no file decides. Never a guess
-    in the roots' place."""
+    """The project's configuration does not say where its sources lie, or the caller has not said how its
+    tests run: a build backend whose layout eess-py does not read, a `setup.py`, a file that does not
+    read or parse, a configuration of pytest above the project, or a workspace's `runs` not given, or
+    given as pytest cannot run. Never a guess in the roots' place."""
 
 
 @dataclass(frozen=True)
@@ -119,9 +120,9 @@ def roots(
     """The roots of the project in `project`, each with its reason.
 
     `script_dirs`: folders scripts are run from, relative to the project, as given. `runs`: how a uv
-    workspace's tests are run, where its files do not decide it: `"members"`, one run of pytest from each
-    member, and the project folder's for what no member holds; `"together"`, one run from the project
-    folder. Left out, it is decided from the files, or refused by name."""
+    workspace of more than one member runs its tests, which it must say: `"members"`, one run of pytest
+    from each member, and the project folder's for what no member holds; `"together"`, one run from the
+    project folder. A project with one member, or no workspace, needs none."""
     folder = Path(project).resolve()
     shared: list[Root] = []
     members = _members(folder)
@@ -134,7 +135,7 @@ def roots(
     if _workspace(folder) is None and not _builds(folder):
         shared.insert(0, Root(".", "the project folder: nothing installs the project, so it runs from here (`python -m`)"))
     others = [m for m in members if m != "."]
-    if not others:
+    if len(others) <= 1:
         made = [_run(folder, ".", [], "the project's tests: one run of pytest from its folder")]
     else:
         mode, why = _decide(folder, others, runs)
@@ -544,40 +545,80 @@ def _gathered(project: Path, folder: str, members: Sequence[str]) -> tuple[_Conf
     return config, collected
 
 
-def _decide(project: Path, members: Sequence[str], given: str | None) -> tuple[str, str]:
-    """How the workspace's tests run, and why: as given; in runs of their own where two members' test
-    files would import as one module in a run of pytest's prepend mode, which stops on it ("import file
-    mismatch"); together where the project's configuration has `testpaths` that reach into members;
-    else refused by name."""
-    if given == "together":
-        return "together", "the caller said the workspace's tests run together (`runs=\"together\"`)"
-    if given == "members":
-        return "members", "the caller said each member's tests run on their own (`runs=\"members\"`)"
+def _duplicate(project: Path, collected: Iterable[tuple[str, Path]]) -> tuple[Path, Path, str] | None:
+    """Two test files, of two owners, that prepend mode would import as one module: pytest stops on the
+    second ("import file mismatch"), so no one run collects both."""
     seen: dict[str, tuple[str, Path]] = {}
-    for member in members:
-        config, collected = _gathered(project, member, [])
-        if _mode(config) not in ("prepend", "append"):
+    for owner, file in collected:
+        if file.name == "conftest.py":
             continue
-        for file in collected:
-            if file.name == "conftest.py":
-                continue
-            name = _as_module(file)
-            owner, other = seen.setdefault(name, (member, file))
-            if owner != member:
-                return "members", (
-                    f"`{_rel(project, other)}` and `{_rel(project, file)}` both import as `{name}`, so one run of pytest "
-                    "cannot collect both (\"import file mismatch\")"
-                )
-    config = _locate(project, project)
-    if config.folder == project:
-        reached = [p for p in _starts(project, config) if p != project and any(p.is_relative_to(project / m) for m in members)]
-        if reached:
-            return "together", f"`{_rel(project, config.file or project)}`'s `testpaths` reach into the members ({', '.join(_rel(project, p) for p in reached)})"
-    raise RootsNotRead(
-        "the files do not say how this workspace's tests run: pass `runs=\"members\"` where each member's tests "
-        "run on their own (one member's `conftest.py` and test folders are then never another's), or "
-        "`runs=\"together\"` where one run of pytest collects them all (every member's test folders on the path at once)"
+        name = _as_module(file)
+        first, other = seen.setdefault(name, (owner, file))
+        if first != owner:
+            return other, file, name
+    return None
+
+
+def _owner(project: Path, file: Path, members: Sequence[str]) -> str:
+    return next((m for m in sorted(members, key=len, reverse=True) if file.is_relative_to(project / m)), ".")
+
+
+def _evidence(project: Path, members: Sequence[str]) -> tuple[str | None, str | None]:
+    """What the files suggest of how a workspace's tests run, as advice and never acted on: test files of
+    two members that would import as one module (one run cannot collect them, so `"members"`), and the
+    root configuration's `testpaths` that reach into members (`"together"`)."""
+    everything: list[tuple[str, Path]] = []
+    for member in members:
+        member_config, collected = _gathered(project, member, [])
+        if _mode(member_config) in ("prepend", "append"):
+            everything += [(member, f) for f in collected]
+    clash = _duplicate(project, everything)
+    apart = (
+        f"`{_rel(project, clash[0])}` and `{_rel(project, clash[1])}` both import as `{clash[2]}`, so pytest cannot run them "
+        "together (\"import file mismatch\"): `runs=\"members\"`"
+    ) if clash is not None else None
+    reached = _reached(project, members)
+    together = (
+        f"the root's `testpaths` reach into members ({', '.join(reached)}): `runs=\"together\"`" if reached else None
     )
+    return apart, together
+
+
+def _reached(project: Path, members: Sequence[str]) -> list[str]:
+    """The folders of members that the project folder's own configuration's `testpaths` collect."""
+    config = _locate(project, project)
+    if config.folder != project or not config.paths("testpaths"):
+        return []
+    return [_rel(project, p) for p in _starts(project, config) if p != project and any(p.is_relative_to(project / m) for m in members)]
+
+
+def _decide(project: Path, members: Sequence[str], given: str | None) -> tuple[str, str]:
+    """How the workspace's tests run, which the caller says (ADR-026 clause 2: what no file can show is
+    the caller's, as a script folder is): its files may suggest it, and a refusal says what they
+    suggest, but nothing is inferred. Refused, too, where the files prove pytest cannot run as said."""
+    if given not in ("members", "together"):
+        apart, together = _evidence(project, members)
+        advice = "; ".join(a for a in (apart, together) if a) or "they suggest neither"
+        said = f"`runs` is {given!r}, which is neither" if given is not None else "the workspace's runs are not given"
+        raise RootsNotRead(
+            f"{said}: pass `runs=\"members\"` where each member's tests run on their own (one member's `conftest.py` and "
+            "test folders are then never another's), or `runs=\"together\"` where one run of pytest from the project folder "
+            f"collects them all (every member's test folders on the path at once). What the files suggest: {advice}"
+        )
+    if given == "together":
+        config, collected = _gathered(project, ".", [])
+        if _mode(config) in ("prepend", "append"):
+            clash = _duplicate(project, ((_owner(project, f, members), f) for f in collected))
+            if clash is not None:
+                one, two, name = clash
+                raise RootsNotRead(
+                    f"`runs=\"together\"`, and pytest cannot run them together: `{_rel(project, one)}` and `{_rel(project, two)}` "
+                    f"both import as `{name}` (\"import file mismatch\"); pass `runs=\"members\"`"
+                )
+        return "together", "the caller said the workspace's tests run together (`runs=\"together\"`)"
+    reached = _reached(project, members)
+    note = f"; the root's `testpaths` would collect {', '.join(reached)} together, which the caller says is not how they run" if reached else ""
+    return "members", f"the caller said each member's tests run on their own (`runs=\"members\"`){note}"
 
 
 def _run(project: Path, folder: str, members: Sequence[str], why: str, keep: bool = False) -> Run | None:

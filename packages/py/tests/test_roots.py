@@ -106,7 +106,7 @@ def not_import(inside: str, forbidden: str) -> dict[str, Any]:
 
 
 def test_a_workspaces_members_by_their_backends_layouts(copy: pathlib.Path) -> None:
-    found = _roots.roots(copy / "workspace")
+    found = _roots.roots(copy / "workspace", runs="members")
     assert sorted(paths(found.shared)) == [
         "apps/one/src", "apps/two/src", "libs/flitsrc/src", "libs/hatchdev", "libs/hatchflat", "libs/hatchpk/code",
         "libs/hatchsources/lib", "libs/hatchsrc/src", "libs/pdmsrc/src", "libs/poetryfrom/source", "libs/stcfg/lib",
@@ -121,7 +121,7 @@ def test_a_workspaces_members_by_their_backends_layouts(copy: pathlib.Path) -> N
 
 def test_the_installed_roots_are_what_uv_sync_puts_on_the_path(workspace: tuple[pathlib.Path, str]) -> None:
     project, python = workspace
-    assert on_path(python, project) == sorted(paths(_roots.roots(project).shared))
+    assert on_path(python, project) == sorted(paths(_roots.roots(project, runs="members").shared))
     # The one finder of the editable installs is setuptools' for the mapped `package-dir`, which no folder stands for.
     finders = subprocess.run([python, "-I", "-c", "import sys; print([f.__module__ + '.' + f.__qualname__ for f in sys.meta_path "
                               "if isinstance(f, type) and f.__module__ not in ('_frozen_importlib', '_frozen_importlib_external')])"],
@@ -256,43 +256,70 @@ def test_the_reasons_of_a_run(copy: pathlib.Path) -> None:
     assert importlib.mode == "importlib" and paths(importlib.roots) == ["lib"]
 
 
-# ---- how a workspace's tests run: decided, never assumed (the review's B1) -----------------------------------------
+# ---- how a workspace's tests run: the caller's to say, the files' evidence as advice (the review's B1) -----------
 
 
-def test_members_runs_are_proven_where_two_test_files_import_as_one_module(workspace: tuple[pathlib.Path, str]) -> None:
+def test_a_workspace_of_members_needs_its_runs_said_and_the_refusal_gives_the_files_advice(workspace: tuple[pathlib.Path, str]) -> None:
     project, python = workspace
-    found = _roots.roots(project)
+    with pytest.raises(_roots.RootsNotRead) as refused:
+        _roots.roots(project)
+    said = str(refused.value)
+    assert 'pass `runs="members"`' in said and 'or `runs="together"`' in said
+    assert ("What the files suggest: `apps/one/tests/test_shared.py` and `apps/two/tests/test_shared.py` both import as "
+            "`test_shared`, so pytest cannot run them together") in said and said.endswith('`runs="members"`')
+    found = _roots.roots(project, runs="members")
     assert [run.folder for run in found.runs] == [".", "apps/one", "apps/two"]
-    why = "`apps/one/tests/test_shared.py` and `apps/two/tests/test_shared.py` both import as `test_shared`"
-    assert all(why in run.reason for run in found.runs), [run.reason for run in found.runs]
+    assert all('the caller said each member\'s tests run on their own (`runs="members"`)' in run.reason for run in found.runs)
     for run in found.runs[1:]:
         assert gained(project / run.folder, python, project) == sorted(paths(run.roots))
     # `apps/two` has no configuration of its own: pytest reads the root's `pytest.ini`, past `apps/two/pyproject.toml`.
     assert "shared" in paths(found.runs[2].roots)
     one = paths(found.of(found.runs[1]))
     assert "apps/one/tests" in one and "apps/two/tests" not in one
+    # And together is refused where pytest cannot run so: the files prove it.
+    with pytest.raises(_roots.RootsNotRead, match="pytest cannot run them together"):
+        _roots.roots(project, runs="together")
 
 
-def test_together_is_shown_where_the_roots_testpaths_reach_into_members(copy: pathlib.Path) -> None:
+def test_the_roots_testpaths_are_advice_for_together(copy: pathlib.Path) -> None:
     project = copy / "together"
-    (run,) = _roots.roots(project).runs
-    assert run.folder == "." and "`pyproject.toml`'s `testpaths` reach into the members" in run.reason
-    assert paths(run.roots) == ["apps/a/tests", "apps/b/tests"]
+    with pytest.raises(_roots.RootsNotRead, match="the root's `testpaths` reach into members .apps/a/tests, apps/b/tests.: `runs=\"together\"`"):
+        _roots.roots(project)
+    (run,) = _roots.roots(project, runs="together").runs
+    assert run.folder == "." and paths(run.roots) == ["apps/a/tests", "apps/b/tests"]
     assert gained(project, sys.executable, project) == ["apps/a/tests", "apps/b/tests"]
     # From a member's folder, which is not the rootdir, pytest takes no `testpaths`: it walks the member.
     members = _roots.roots(project, runs="members")
     (a,) = [r for r in members.runs if r.folder == "apps/a"]
     assert sorted(paths(a.roots)) == gained(project / "apps" / "a", sys.executable, project) == ["apps/a/elsewhere", "apps/a/tests"]
+    assert "the root's `testpaths` would collect apps/a/tests, apps/b/tests together" in a.reason
 
 
-def test_a_workspace_whose_files_do_not_decide_is_refused_until_the_caller_says(copy: pathlib.Path) -> None:
+def test_a_workspace_whose_files_suggest_nothing_is_refused_until_the_caller_says(copy: pathlib.Path) -> None:
     # The review's pD. Split by member, `apps/b`'s `import zz_common` is `apps/b`'s own; one run of pytest at the
-    # root gives it `apps/a`'s, which the rule forbids. A silent default of either would be a guess.
+    # root gives it `apps/a`'s, which the rule forbids. Which is meant, only the caller knows.
     project = copy / "undecided"
-    with pytest.raises(_roots.RootsNotRead, match='pass `runs="members"`.*or `runs="together"`'):
+    with pytest.raises(_roots.RootsNotRead, match="What the files suggest: they suggest neither"):
         _roots.roots(project)
-    together = _roots.roots(project, runs="together")
-    said = judged(project, not_import("apps/b/**", "apps/a/**"), together.together())
+    with pytest.raises(_roots.RootsNotRead, match="`runs` is 'both', which is neither"):
+        _roots.roots(project, runs="both")  # type: ignore[arg-type]
+    said = judged(project, not_import("apps/b/**", "apps/a/**"), _roots.roots(project, runs="together").together())
     assert said["findings"], "one run at the root: what `import zz_common` imports depends on the order, which is red"
-    members = _roots.roots(project, runs="members")
-    assert all("the caller said" in run.reason for run in members.runs)
+
+
+def test_members_configured_to_run_together_are_never_split_by_a_guess(copy: pathlib.Path) -> None:
+    # The re-check's pG: the root's `testpaths` collect `apps/a` and `apps/b` together, where `apps/b`'s
+    # `import zz_common` is `apps/a`'s; `apps/c/tests/test_a.py` has `apps/a`'s name. The first fix split them by
+    # that name, and the forbidden import was green. The refusal gives both pieces of evidence; nothing is inferred.
+    project = copy / "configured"
+    with pytest.raises(_roots.RootsNotRead) as refused:
+        _roots.roots(project)
+    assert '`runs="members"`; the root\'s `testpaths` reach into members' in str(refused.value)
+    together = _roots.roots(project, runs="together")
+    assert paths(together.together()) == ["apps/a/src", "apps/b/src", "apps/c/src", "apps/a/tests", "apps/b/tests"]
+    assert gained(project, sys.executable, project) == ["apps/a/tests", "apps/b/tests"]
+    said = judged(project, not_import("apps/b/**", "apps/a/**"), together.together())
+    assert said["findings"], "as the project's configuration runs them, `apps/b` imports `apps/a`'s helper: red"
+    # Said to run apart, the split is the caller's statement, and every run's reason says so beside the evidence.
+    apart = _roots.roots(project, runs="members")
+    assert all("the caller said" in run.reason and "would collect apps/a/tests, apps/b/tests together" in run.reason for run in apart.runs)
