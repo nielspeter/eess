@@ -42,8 +42,10 @@ class InstalledWheel(unittest.TestCase):
 
     def test_the_wheel_the_library_and_the_package_say_one_version(self) -> None:
         package = json.loads((REPO / "packages/binding/package.json").read_text(encoding="utf-8"))["version"]
-        self.assertEqual(importlib.metadata.version("eess-binding"), package)
-        self.assertEqual(json.loads(eess_binding.version())["binding"], package)
+        # A preview build (`wheels.py --preview`) adds its commit as a local segment, to all three alike.
+        installed = importlib.metadata.version("eess-binding")
+        self.assertEqual(installed.partition("+")[0], package)
+        self.assertEqual(json.loads(eess_binding.version())["binding"], installed)
 
     def test_the_platforms_are_the_binding_packages_napi_targets(self) -> None:
         targets = json.loads((REPO / "packages/binding/package.json").read_text(encoding="utf-8"))["napi"]["targets"]

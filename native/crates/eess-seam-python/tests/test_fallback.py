@@ -23,7 +23,7 @@ NAMES = ("judge", "Engine().judge", "judge_async", "Engine().judge_async")
 class Fallback(unittest.TestCase):
     def test_the_wheel_holds_the_loader_alone_at_the_binding_packages_version(self) -> None:
         package = json.loads((REPO / "packages/binding/package.json").read_text(encoding="utf-8"))["version"]
-        self.assertEqual(importlib.metadata.version("eess-binding"), package)
+        self.assertEqual(importlib.metadata.version("eess-binding").partition("+")[0], package)
         files = sorted(str(f) for f in importlib.metadata.files("eess-binding") or [] if not str(f).startswith("eess_binding-"))
         self.assertEqual([f for f in files if not f.endswith(".pyc")], ["eess_binding/__init__.py", "eess_binding/py.typed"])
         self.assertFalse(eess_binding.available)

@@ -90,9 +90,11 @@ jobs:
           MATURIN: pipx run maturin==1.16.0
         run: |
           python=$([ -x /opt/python/cp312-cp312/bin/python ] && echo /opt/python/cp312-cp312/bin/python || echo python)
+          # A preview build: both wheels' versions carry the commit (`+<time>.g<sha>`), so a team that takes a
+          # newer build gets it, never the older one from its installer's cache.
           "$python" native/crates/eess-seam-python/wheels.py --profile binding --target ${{ matrix.target }} \
-            ${{ matrix.wheel-floor }} --only platform --out "$GITHUB_WORKSPACE/out/wheel"
-          "$python" -m pip wheel --no-deps --wheel-dir "$GITHUB_WORKSPACE/out/py" packages/py
+            ${{ matrix.wheel-floor }} --only platform --only py --preview --out "$GITHUB_WORKSPACE/out/wheel"
+          mkdir -p out/py && mv out/wheel/eess_py-*.whl out/py/
       - name: What the artifacts need (floor, machine, unwinding)
         run: native/ci/inspect-library.sh ${{ matrix.platform }} packages/binding/eess-binding.${{ matrix.platform }}.node out/wheel/*.whl
       - uses: actions/upload-artifact@v5

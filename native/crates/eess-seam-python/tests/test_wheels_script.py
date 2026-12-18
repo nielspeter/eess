@@ -81,6 +81,46 @@ class Wheels(unittest.TestCase):
                 self.assertFalse((at / "LICENSE").is_symlink())
             self.assertEqual(list(at.iterdir()), [])
 
+    def test_a_preview_build_is_named_by_its_commit_and_ordered_by_its_time(self) -> None:
+        # A rebuilt wheel of one version is kept from uv's cache (the customer re-check of tasks 97, 56 and 57).
+        self.assertEqual(wheels.label_of(1766040000, "06dbded7", None), "1766040000.g06dbded7")
+        self.assertEqual(wheels.label_of(1766040000, "06dbded7", 1766050000), "1766040000.g06dbded7.dirty1766050000")
+        label = wheels.preview_label()
+        self.assertRegex(label, r"^[0-9]+\.g[0-9a-f]{8}(\.dirty[0-9]+)?$")
+
+    def test_a_preview_wheel_is_restamped_whole(self) -> None:
+        import base64
+        import hashlib
+
+        with tempfile.TemporaryDirectory() as folder:
+            made = pathlib.Path(folder) / "eess_py-1.0.0-py3-none-any.whl"
+            with zipfile.ZipFile(made, "w") as written:
+                written.writestr("eess_py/__init__.py", "x = 1\n")
+                written.writestr("eess_py-1.0.0.dist-info/METADATA",
+                                 "Metadata-Version: 2.4\nName: eess-py\nVersion: 1.0.0\nRequires-Dist: eess-binding==1.0.3\n")
+                written.writestr("eess_py-1.0.0.dist-info/RECORD", "stale\n")
+            stamped = wheels.restamped(made, "12.gabcdef01", {"eess-binding": "1.0.3+12.gabcdef01"})
+            self.assertEqual(stamped.name, "eess_py-1.0.0+12.gabcdef01-py3-none-any.whl")
+            self.assertFalse(made.exists())
+            with zipfile.ZipFile(stamped) as opened:
+                names = opened.namelist()
+                self.assertEqual(sorted(names), ["eess_py-1.0.0+12.gabcdef01.dist-info/METADATA",
+                                                 "eess_py-1.0.0+12.gabcdef01.dist-info/RECORD", "eess_py/__init__.py"])
+                metadata = opened.read("eess_py-1.0.0+12.gabcdef01.dist-info/METADATA").decode()
+                self.assertIn("\nVersion: 1.0.0+12.gabcdef01\n", metadata)
+                self.assertIn("\nRequires-Dist: eess-binding==1.0.3+12.gabcdef01\n", metadata)
+                record = opened.read("eess_py-1.0.0+12.gabcdef01.dist-info/RECORD").decode().splitlines()
+                for name in names:
+                    if name.endswith("/RECORD"):
+                        self.assertIn(f"{name},,", record)
+                        continue
+                    data = opened.read(name)
+                    digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+                    self.assertIn(f"{name},sha256={digest},{len(data)}", record)
+            # A pin the wheel does not hold is refused, never left as it was.
+            with self.assertRaises(SystemExit):
+                wheels.restamped(stamped, "13.gabcdef02", {"eess-binding": "1.0.3+13.gabcdef02"})
+
 
 if __name__ == "__main__":
     unittest.main()

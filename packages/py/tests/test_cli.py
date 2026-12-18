@@ -244,3 +244,12 @@ def test_what_ends_the_run_otherwise_fails_it(app: pathlib.Path, monkeypatch: py
     code = _cli.main(["check", "--format", "terminal", file])
     out = capsys.readouterr()
     assert code == 1 and says in out.out + out.err, (what, out)
+
+
+def test_the_version_names_the_build_of_eess_py_and_of_the_engine(app: pathlib.Path) -> None:
+    # A preview wheel rebuilt is another version, `+<commits>.g<sha>` (`wheels.py --preview`), and the
+    # version says which ran: eess-py's, and the one the engine's library reports (the customer re-check).
+    ran = eess(app, "--version")
+    engine = json.loads(eess_binding.version())["binding"]
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert ran.stdout == f"eess-py {importlib.metadata.version('eess-py')}, eess-binding {engine}\n", ran.stdout

@@ -226,10 +226,14 @@ def _resolved(format: str) -> str:
 
 
 def _version() -> str:
+    """eess-py's version and the one the engine's library reports: a preview build's carries its commit
+    (`+<commits>.g<sha>`), so the line says which build ran."""
     try:
-        return importlib.metadata.version("eess-py")
+        own = importlib.metadata.version("eess-py")
     except importlib.metadata.PackageNotFoundError:
-        return "unknown"
+        own = "unknown"
+    engine: object = json.loads(eess_binding.version()).get("binding")
+    return f"eess-py {own}, eess-binding {engine if isinstance(engine, str) else 'unknown'}"
 
 
 if __name__ == "__main__":
