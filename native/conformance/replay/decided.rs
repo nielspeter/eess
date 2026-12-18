@@ -149,6 +149,7 @@ impl Decided {
             return decided;
         };
         let records = records_near(dir);
+        let bugs = bugs_near(dir);
         for (key, entry) in entries {
             if section.is_empty() && key == "about" {
                 continue;
@@ -164,7 +165,7 @@ impl Decided {
                 }
             };
             let record = entry["record"].as_str().unwrap_or_default().to_string();
-            if let Some(why) = record_problem(records.as_ref(), &record) {
+            if let Some(why) = record_problem(records.as_ref(), bugs.as_deref(), &record) {
                 decided
                     .problems
                     .push(format!("  {key}: DECIDED WITHOUT A RECORD: {why}"));
@@ -383,14 +384,44 @@ impl Records {
     }
 }
 
-/// Why `record` names no record: it must be `finding NNNN`, a record of the lab (`Records`).
-fn record_problem(records: Option<&Records>, record: &str) -> Option<String> {
-    let Some(number) = record
-        .strip_prefix("finding ")
+/// The folder of this repository's bug records: the nearest `work/bugs` above `dir`.
+pub fn bugs_near(dir: &Path) -> Option<PathBuf> {
+    let dir = fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+    dir.ancestors()
+        .map(|at| at.join("work/bugs"))
+        .find(|folder| folder.is_dir())
+}
+
+/// `text`'s four digits after `prefix`, if it is `<prefix>NNNN`.
+fn numbered<'a>(text: &'a str, prefix: &str) -> Option<&'a str> {
+    text.strip_prefix(prefix)
         .filter(|n| n.len() == 4 && n.bytes().all(|b| b.is_ascii_digit()))
-    else {
+}
+
+/// Why `record` names no record: it must be `finding NNNN`, a record of the lab (`Records`), or
+/// `bug NNNN`, a bug record of this repository (`work/bugs/` or `work/bugs/fixed/`, `bugs`), as new
+/// work cites this repository's records (bug 0811; `replay/decided.mjs` reads them the same way since
+/// bug 0725).
+fn record_problem(records: Option<&Records>, bugs: Option<&Path>, record: &str) -> Option<String> {
+    if let Some(number) = numbered(record, "bug ") {
+        let Some(folder) = bugs else {
+            return Some(format!("{record} has no record in work/bugs"));
+        };
+        let found = [folder.to_path_buf(), folder.join("fixed")]
+            .iter()
+            .filter_map(|d| fs::read_dir(d).ok())
+            .flatten()
+            .filter_map(Result::ok)
+            .any(|e| {
+                e.file_name()
+                    .to_str()
+                    .is_some_and(|n| n.starts_with(&format!("{number}-")) && n.ends_with(".md"))
+            });
+        return (!found).then(|| format!("{record} has no record in {}", folder.display()));
+    }
+    let Some(number) = numbered(record, "finding ") else {
         return Some(format!(
-            "`record` is {record:?}, not `finding NNNN` (the record that decided the change)"
+            "`record` is {record:?}, not `finding NNNN` or `bug NNNN` (the record that decided the change)"
         ));
     };
     records?.state(number).err()
@@ -552,6 +583,8 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("work/findings/closed")).unwrap();
         std::fs::write(root.join("work/findings/closed/6086-a-decision.md"), "").unwrap();
+        std::fs::create_dir_all(root.join("work/bugs/fixed")).unwrap();
+        std::fs::write(root.join("work/bugs/fixed/0811-a-fix.md"), "").unwrap();
         let dir = root.join("cases/x");
         std::fs::create_dir_all(&dir).unwrap();
         let pin = |record: &str| json!({ "record": record, "cause": "…", "answer": 1 });
@@ -561,6 +594,7 @@ mod tests {
             "stock": pin("finding 6086"),
             "unused": pin("finding 6086"),
             "unnamed": pin("bug 0304"),
+            "fixed": pin("bug 0811"),
             "unknown": pin("finding 9999"),
             "reordered": { "record": "finding 6086", "cause": "…", "answer": { "a": 1, "b": [{ "c": 2, "d": 3 }] } },
         } });
@@ -572,6 +606,7 @@ mod tests {
         decided.judge("changed", Ok(true), false, &|| json!(2));
         decided.judge("stock", Ok(false), false, &one);
         decided.judge("unnamed", Ok(true), false, &one);
+        decided.judge("fixed", Ok(true), false, &one);
         decided.judge("unknown", Ok(true), false, &one);
         let reordered: serde_json::Value =
             serde_json::from_str(r#"{ "a": 1, "b": [{ "d": 3, "c": 2 }] }"#).unwrap();
@@ -586,7 +621,10 @@ mod tests {
             ("changed (finding 6086)", "DECIDED ANSWER CHANGED"),
             ("stock (finding 6086)", "DECIDED BUT EQUAL TO STOCK"),
             ("unused (finding 6086)", "DECIDED BUT NO LONGER USED"),
-            ("unnamed", "DECIDED WITHOUT A RECORD"),
+            (
+                "unnamed",
+                "DECIDED WITHOUT A RECORD: bug 0304 has no record in",
+            ),
             ("unknown", "finding 9999 has no record"),
             (
                 "reordered (finding 6086)",
@@ -601,10 +639,11 @@ mod tests {
             );
         }
         assert!(!problems.contains("kept"), "{problems}");
+        assert!(!problems.contains("fixed"), "{problems}");
         assert_eq!(problems.lines().count(), 6, "{problems}");
         assert_eq!(
             decided.summary(),
-            "decided 6 by record: bug 0304 1, finding 6086 4, finding 9999 1"
+            "decided 7 by record: bug 0304 1, bug 0811 1, finding 6086 4, finding 9999 1"
         );
     }
 }
