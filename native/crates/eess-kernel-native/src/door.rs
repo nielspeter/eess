@@ -182,14 +182,28 @@ impl Fingerprint {
 
     /// About what the fingerprint keeps, in bytes: each path's text and its stamp.
     pub fn bytes(&self) -> usize {
-        self.asked
-            .iter()
-            .map(|(asked, _)| {
-                asked.path.as_os_str().len() + std::mem::size_of::<(Asked, Option<Stamp>)>()
-            })
-            .sum::<usize>()
-            + std::mem::size_of::<Fingerprint>()
+        weight_of(self.asked.iter().map(|(asked, _)| asked))
     }
+}
+
+/// About what a record of the paths `asked` keeps, in bytes: each path's text and its stamp.
+fn weight_of<'a>(asked: impl Iterator<Item = &'a Asked>) -> usize {
+    asked
+        .map(|asked| asked.path.as_os_str().len() + std::mem::size_of::<(Asked, Option<Stamp>)>())
+        .sum::<usize>()
+        + std::mem::size_of::<Fingerprint>()
+}
+
+/// Whether every stamp of `kept` whose times the read depended on changed at least
+/// [`crate::stamp::RACY`] before the read began at `started`, and no two parts of it stamped one path
+/// differently (`torn`).
+fn settled(kept: &HashMap<Asked, Option<Stamp>>, started: SystemTime, torn: bool) -> bool {
+    !torn
+        && kept.iter().all(|(asked, stamp)| {
+            stamp
+                .as_ref()
+                .is_none_or(|stamp| !asked.timed(stamp) || stamp.settled(started))
+        })
 }
 
 /// One read: its [`Recorder`]. Made only by [`Reading::new`], which a dialect's read modules may call
@@ -223,20 +237,14 @@ impl Reading {
     /// Whether the read still holds ([`Fingerprint::holds`]), checked over what it asked without copying
     /// it: what a holder of a read that goes on asks once for each rule.
     pub fn holds(&self) -> bool {
-        if self.recorder.torn.load(Ordering::Relaxed) {
-            return false;
-        }
         let kept = self
             .recorder
             .asked
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let started = self.recorder.started;
-        kept.iter().all(|(asked, stamp)| {
-            stamp
-                .as_ref()
-                .is_none_or(|stamp| !asked.timed(stamp) || stamp.settled(started))
-        }) && kept.iter().all(|(asked, was)| asked.stamp() == *was)
+        let torn = self.recorder.torn.load(Ordering::Relaxed);
+        settled(&kept, self.recorder.started, torn)
+            && kept.iter().all(|(asked, was)| asked.stamp() == *was)
     }
 
     /// About what the read's record keeps, in bytes, as its [`Fingerprint::bytes`] would say, without
@@ -247,12 +255,7 @@ impl Reading {
             .asked
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        kept.keys()
-            .map(|asked| {
-                asked.path.as_os_str().len() + std::mem::size_of::<(Asked, Option<Stamp>)>()
-            })
-            .sum::<usize>()
-            + std::mem::size_of::<Fingerprint>()
+        weight_of(kept.keys())
     }
 
     /// What the read depended on, as the disk was when each path was first asked. A read that goes
@@ -264,14 +267,9 @@ impl Reading {
             .asked
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        let started = self.recorder.started;
+        let torn = self.recorder.torn.load(Ordering::Relaxed);
         Fingerprint {
-            settled: !self.recorder.torn.load(Ordering::Relaxed)
-                && kept.iter().all(|(asked, stamp)| {
-                    stamp
-                        .as_ref()
-                        .is_none_or(|stamp| !asked.timed(stamp) || stamp.settled(started))
-                }),
+            settled: settled(&kept, self.recorder.started, torn),
             asked: kept
                 .iter()
                 .map(|(asked, stamp)| (asked.clone(), stamp.clone()))
