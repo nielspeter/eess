@@ -1681,7 +1681,7 @@ mod tests {
             "both within the bound"
         );
         // A rule asks more of the first project's read: it grows past the bound.
-        let (_, reading) = held.project(&cwd, &one, &[], PyVersion::Py312).unwrap();
+        let (_, reading, _) = held.project(&cwd, &one, &[], PyVersion::Py312).unwrap();
         for at in 0..200 {
             // Under a folder the read never listed, so each is asked of the door and recorded.
             let _ = reading.kind(&dir.join("unlisted").join(format!("asked_{at}.py")));
@@ -1692,6 +1692,85 @@ mod tests {
             "the map is walked, and the earlier read let go"
         );
         assert!(kept(&held, "one") && !kept(&held, "two"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The runs kept with a held read weigh with it (spike 0800, and the enforcement review of its build, F3): a rule that
+    /// makes the runs of one project keep more answers, its read unchanged, is weighed anew at the next trim through the
+    /// read's own announcement (`BoundedMap::grew`), and the earlier project is let go, never the one the rule asked of.
+    #[test]
+    fn runs_that_grew_with_a_held_read_are_weighed_with_it_and_the_earlier_let_go() {
+        let dir = std::env::temp_dir().join(format!("eess-py-runs-grew-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for file in ["one/a.py", "two/b.py"] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), "import os\n").unwrap();
+        }
+        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
+        let environment = with_os();
+        let rule = |names: Vec<String>| {
+            let targets = json!([{ "chain": [step("modulesNamed", json!(names))] }]);
+            let steps = [step("should", json!([])), step("notImport", targets)];
+            json!({ "chain": chain("modules", json!(steps)) })
+        };
+        let ask = |held: &mut Held, root: &str, plan: &Value| {
+            let roots = [Root {
+                path: dir.join(root),
+                reason: "the test's".to_owned(),
+            }];
+            let cwd = dir.join(root).to_string_lossy().into_owned();
+            let said = answered(
+                plan,
+                false,
+                &cwd,
+                PyVersion::Py312,
+                &environment,
+                &given(&roots),
+                held,
+            );
+            assert_eq!(said.said["judged"], true, "{}", said.said);
+            held.trim()
+        };
+        let weight = |held: &Held| -> usize {
+            let kept = held.keys.iter().filter_map(|key| held.kept.get(key));
+            kept.map(HeldRead::weight).sum()
+        };
+        let few = rule(vec!["n0".to_owned()]);
+        let many = rule((0..300).map(|at| format!("n{at}")).collect());
+        let alone = |root: &str| {
+            let mut held = Held::default();
+            ask(&mut held, root, &few);
+            weight(&held)
+        };
+        let mut held = Held::bounded(alone("one") + alone("two") + 1_000);
+        let read = |held: &Held, root: &str| {
+            let under = dir.join(root);
+            held.asked()
+                .iter()
+                .any(|(path, _, _)| path.starts_with(&under))
+        };
+        assert_eq!(ask(&mut held, "one", &few) + ask(&mut held, "two", &few), 0);
+        assert!(
+            read(&held, "one") && read(&held, "two"),
+            "both within the bound"
+        );
+        let read_weighs = |held: &Held| -> usize {
+            let one = format!("{:?}", dir.join("one").to_string_lossy());
+            let kept = held.keys.iter().filter(|key| key.contains(&one));
+            kept.filter_map(|key| held.kept.get(key))
+                .map(|held| held.reading.weight())
+                .sum()
+        };
+        let before = read_weighs(&held);
+        // The first project's runs find 300 names more, and its read weighs what it did.
+        assert_eq!(ask(&mut held, "one", &many), 1, "the earlier read let go");
+        assert_eq!(
+            read_weighs(&held),
+            before,
+            "the read grew: the runs' share is not what is weighed"
+        );
+        assert!(read(&held, "one") && !read(&held, "two"));
+        assert_eq!(held.runs_made(), 2, "the runs of each project made once");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

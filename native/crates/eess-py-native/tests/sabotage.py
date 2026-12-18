@@ -78,6 +78,7 @@ ROWS = [
     ("keep: the runs kept by no runs", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?}");', 'let key = format!("{environment:?} {shared:?} {version:?}");'),
     ("keep: the runs handed over whatever they were made from", JUDGE, "(kept.key == runs).then_some(kept)", "Some(kept)"),
     ("keep: the runs not handed back after a stopped request", JUDGE, "        held.keep_runs(&at, kept);\n        let (mut said, judged) = said?;", "        let (mut said, judged) = said?;\n        held.keep_runs(&at, kept);"),
+    ("keep: the runs weigh nothing with their read", JUDGE, "self.reading.weight() + runs", "self.reading.weight()"),
     ("keep: a rule's by-name walk kept for the next rule", JUDGE, "        runs.memos.iter_mut().for_each(Memo::forget_the_rule);\n", ""),
     # The comprehensions CPython inlines (`inline_comprehension`).
     ("a merge overwrites the scope's entry", SCOPES, "        match uses.get(name) {\n            None => {", "        match None::<&Use> {\n            None => {"),
