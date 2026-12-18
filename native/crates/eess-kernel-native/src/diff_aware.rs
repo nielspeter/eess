@@ -97,11 +97,55 @@ impl DiffFilter {
 /// names each file from the top level of the work tree wherever it runs, so the names are read from
 /// there ([`top_level`], bug 0811); stock read them from the working directory.
 pub fn diff_aware(session: &mut Session, base_branch: &str) -> DiffFilter {
+    diff_aware_located(session, base_branch, &Located::of_process())
+}
+
+/// Where git is told the repository and its work tree are (`GIT_DIR`, `GIT_WORK_TREE`), as each
+/// git command here is given them: git sets `GIT_DIR`, and no `GIT_WORK_TREE`, for every hook in a
+/// linked worktree.
+#[derive(Default)]
+pub struct Located {
+    pub git_dir: Option<std::ffi::OsString>,
+    pub work_tree: Option<std::ffi::OsString>,
+}
+
+impl Located {
+    /// As the process holds them.
+    pub fn of_process() -> Self {
+        Self {
+            git_dir: std::env::var_os("GIT_DIR"),
+            work_tree: std::env::var_os("GIT_WORK_TREE"),
+        }
+    }
+
+    /// `git <args>` in `cwd`, told where the repository is as `self` says.
+    fn git(&self, cwd: &str, args: &[&str]) -> std::process::Command {
+        let mut git = std::process::Command::new("git");
+        git.args(args)
+            .current_dir(cwd)
+            .stdin(std::process::Stdio::piped());
+        for (name, value) in [
+            ("GIT_DIR", &self.git_dir),
+            ("GIT_WORK_TREE", &self.work_tree),
+        ] {
+            match value {
+                Some(value) => git.env(name, value),
+                None => git.env_remove(name),
+            };
+        }
+        git
+    }
+}
+
+/// [`diff_aware`], git told where the repository is as `located` says.
+pub fn diff_aware_located(
+    session: &mut Session,
+    base_branch: &str,
+    located: &Located,
+) -> DiffFilter {
     let range = format!("{base_branch}...HEAD");
-    let ran = std::process::Command::new("git")
-        .args(["diff", "--name-only", &range])
-        .current_dir(&session.cwd)
-        .stdin(std::process::Stdio::piped())
+    let ran = located
+        .git(&session.cwd, &["diff", "--name-only", &range])
         .output();
     let ran = match ran {
         Err(error) => Err(could_not_start(&error)),
@@ -119,7 +163,7 @@ pub fn diff_aware(session: &mut Session, base_branch: &str) -> DiffFilter {
     if output.is_empty() {
         return DiffFilter::new(Some(HashSet::new()), base_branch);
     }
-    let top = match top_level(&session.cwd) {
+    let top = match top_level(&session.cwd, located) {
         Ok(top) => top,
         Err(failure) => return could_not_say(session, base_branch, &failure),
     };
@@ -154,11 +198,9 @@ fn could_not_start(error: &std::io::Error) -> String {
 /// it (`--show-cdup`), so a folder reached through a link keeps its spelling, as the project's paths
 /// do (`--show-toplevel` answers with links resolved). `Err` where git cannot say, and where no work
 /// tree holds `cwd` (inside `.git`, where git still diffs and `--show-cdup` answers nothing).
-fn top_level(cwd: &str) -> Result<String, String> {
-    let ran = std::process::Command::new("git")
-        .args(["rev-parse", "--is-inside-work-tree", "--show-cdup"])
-        .current_dir(cwd)
-        .stdin(std::process::Stdio::piped())
+fn top_level(cwd: &str, located: &Located) -> Result<String, String> {
+    let ran = located
+        .git(cwd, &["rev-parse", "--is-inside-work-tree", "--show-cdup"])
         .output()
         .map_err(|error| could_not_start(&error))?;
     if !ran.status.success() {
@@ -174,7 +216,7 @@ fn top_level(cwd: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{DiffFilter, diff_aware};
+    use super::{DiffFilter, Located, diff_aware, diff_aware_located};
     use crate::session::Session;
     use serde_json::json;
     use std::path::{Path, PathBuf};
@@ -228,6 +270,105 @@ mod tests {
             filter.to_host()["changed"].clone(),
             session.stderr_writes().to_vec(),
         )
+    }
+
+    /// [`changed_from`], git told where the repository is as `located` says.
+    fn changed_located(cwd: &Path, located: &Located) -> (serde_json::Value, Vec<String>) {
+        let mut session = Session::new(cwd.to_string_lossy().into_owned());
+        let filter = diff_aware_located(&mut session, "main", located);
+        (
+            filter.to_host()["changed"].clone(),
+            session.stderr_writes().to_vec(),
+        )
+    }
+
+    /// What `git <args>` prints in `dir`, its last newline left off.
+    fn git_says(dir: &Path, args: &[&str]) -> String {
+        let ran = std::process::Command::new("git")
+            .args(args)
+            .current_dir(dir)
+            .output()
+            .unwrap();
+        assert!(ran.status.success(), "git {args:?}: {ran:?}");
+        String::from_utf8(ran.stdout)
+            .unwrap()
+            .trim_end()
+            .to_string()
+    }
+
+    /// `diff.relative`, set in the repository's configuration, makes git name each file from the
+    /// working directory and leave out every file outside it. The names the filter reads do not
+    /// depend on it: from a folder below the top as from the top, it holds every changed file by
+    /// its own path, the one outside the folder too (bug 0811).
+    #[test]
+    fn a_relative_diff_configuration_does_not_move_the_names() {
+        let top = a_workspace("relative");
+        std::fs::create_dir_all(top.join("packages/lib")).unwrap();
+        std::fs::write(top.join("packages/lib/c.ts"), "export {}\n").unwrap();
+        git(&top, &["add", "-A"]);
+        git(&top, &["commit", "-q", "-m", "lib"]);
+        git(&top, &["config", "diff.relative", "true"]);
+        let changed: Vec<String> = ["packages/app/src/b.ts", "packages/lib/c.ts"]
+            .iter()
+            .map(|f| top.join(f).to_string_lossy().into_owned())
+            .collect();
+        for cwd in [top.clone(), top.join("packages/app")] {
+            assert_eq!(
+                changed_from(&cwd),
+                (json!(changed), vec![]),
+                "from {}",
+                cwd.display()
+            );
+        }
+        std::fs::remove_dir_all(&top).unwrap();
+    }
+
+    /// A hook in a linked worktree is given `GIT_DIR` and no `GIT_WORK_TREE`, and git then reads the
+    /// working directory as the top level. From a folder below the worktree's top the filter still
+    /// holds the file's own path; where `GIT_DIR` names a repository the working directory is not
+    /// in, the top cannot be told, and the filter filters nothing and says why (bug 0811).
+    #[test]
+    fn a_hook_s_git_dir_does_not_make_the_working_directory_the_top_level() {
+        let top = a_workspace("hook");
+        let tree = top.with_extension("tree");
+        let _ = std::fs::remove_dir_all(&tree);
+        git(&top, &["branch", "-q", "other", "feature"]);
+        git(
+            &top,
+            &["worktree", "add", "-q", &tree.to_string_lossy(), "other"],
+        );
+        let hook = Located {
+            git_dir: Some(git_says(&tree, &["rev-parse", "--absolute-git-dir"]).into()),
+            work_tree: None,
+        };
+        let b = tree
+            .join("packages/app/src/b.ts")
+            .to_string_lossy()
+            .into_owned();
+        for cwd in [tree.clone(), tree.join("packages/app")] {
+            assert_eq!(
+                changed_located(&cwd, &hook),
+                (json!([b]), vec![]),
+                "from {}",
+                cwd.display()
+            );
+        }
+
+        let elsewhere = top.with_extension("elsewhere");
+        let _ = std::fs::remove_dir_all(&elsewhere);
+        std::fs::create_dir_all(&elsewhere).unwrap();
+        let (changed, said) = changed_located(&elsewhere, &hook);
+        assert_eq!(changed, json!(null));
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(
+            said[0].contains("All violations will be reported"),
+            "{said:?}"
+        );
+        assert!(said[0].contains("GIT_DIR"), "{said:?}");
+
+        for dir in [&elsewhere, &tree, &top] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
     }
 
     /// git names a changed file from the repository's top level wherever it runs (bug 0811): from

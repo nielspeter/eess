@@ -24,23 +24,25 @@ function envWithoutGit(): NodeJS.ProcessEnv {
 
 let top = ''
 let outside = ''
+let tree = ''
+let hooks = ''
+
+/** git's options for a commit of the test's own. */
+const COMMITTER = [
+  '-c',
+  'user.name=eess-test',
+  '-c',
+  'user.email=eess-test@example.invalid',
+  '-c',
+  'commit.gpgsign=false',
+]
 
 function git(...args: string[]): void {
-  execFileSync(
-    'git',
-    [
-      '-c',
-      'user.name=eess-test',
-      '-c',
-      'user.email=eess-test@example.invalid',
-      '-c',
-      'commit.gpgsign=false',
-      '-c',
-      'core.hooksPath=/dev/null',
-      ...args,
-    ],
-    { cwd: top, stdio: 'pipe', env: envWithoutGit() },
-  )
+  execFileSync('git', [...COMMITTER, '-c', 'core.hooksPath=/dev/null', ...args], {
+    cwd: top,
+    stdio: 'pipe',
+    env: envWithoutGit(),
+  })
 }
 
 function write(at: string, text: string): void {
@@ -110,7 +112,7 @@ beforeAll(() => {
 })
 
 afterAll(() => {
-  for (const dir of [top, outside]) {
+  for (const dir of [tree, hooks, top, outside]) {
     if (dir !== '') fs.rmSync(dir, { recursive: true, force: true })
   }
 })
@@ -128,6 +130,47 @@ describe('check --changed below the repository top level (bug 0811)', () => {
     expect(r.out).toContain('packages/app/src/bad.ts:2')
     expect(r.out).not.toContain('src/old.ts')
     expect(r.status).toBe(1)
+  })
+
+  it('keeps the finding from a package folder when git is configured to diff relative to it', () => {
+    // `diff.relative` makes git name files from the working directory, and leave out the rest.
+    git('config', 'diff.relative', 'true')
+    try {
+      const r = check(path.join(top, 'packages/app'), 'arch.rules.ts')
+      expect(r.out).toContain('src/bad.ts:2')
+      expect(r.out).not.toContain('src/old.ts')
+      expect(r.status).toBe(1)
+    } finally {
+      git('config', '--unset', 'diff.relative')
+    }
+  })
+
+  it('a pre-commit hook in a linked worktree that checks from a package folder refuses the commit', () => {
+    // git runs a linked worktree's hooks with `GIT_DIR` set and no `GIT_WORK_TREE`, and then reads
+    // the working directory as the top level: the hook's `cd packages/app` moves it.
+    tree = `${top}-tree`
+    hooks = `${top}-hooks`
+    git('worktree', 'add', '-q', '-b', 'hooked', tree, 'feature')
+    const scope = path.join(tree, 'packages/app/node_modules/@nielspeter')
+    fs.mkdirSync(scope, { recursive: true })
+    fs.symlinkSync(path.resolve(import.meta.dirname, '../..'), path.join(scope, 'eess-ts'))
+    write(
+      path.join(hooks, 'pre-commit'),
+      '#!/bin/sh\ncd packages/app && exec ' +
+        `"${process.execPath}" "${BIN}" check arch.rules.ts --changed --base main --format terminal\n`,
+    )
+    fs.chmodSync(path.join(hooks, 'pre-commit'), 0o755)
+    write(path.join(tree, 'notes.txt'), 'notes\n')
+    execFileSync('git', ['add', 'notes.txt'], { cwd: tree, stdio: 'pipe', env: envWithoutGit() })
+    const r = spawnSync(
+      'git',
+      [...COMMITTER, '-c', `core.hooksPath=${hooks}`, 'commit', '-q', '-m', 'notes'],
+      { cwd: tree, encoding: 'utf8', env: envWithoutGit() },
+    )
+    const out = `${r.stdout}${r.stderr}`
+    expect(out).toContain('src/bad.ts:2')
+    expect(out).not.toContain('src/old.ts')
+    expect(r.status).not.toBe(0)
   })
 
   it('outside any repository reports every finding and says git could not answer', () => {
