@@ -6,11 +6,13 @@ use std::path::Path;
 
 use eess_kernel::file_walk::{NotWalked, Walked, walk_marked};
 use eess_kernel::glob::Glob;
+use eess_kernel::stamp::Kind;
 use ruff_source_file::LineIndex;
 use ruff_text_size::TextSize;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::disk::Reading;
 use crate::facts::Facts;
 use crate::plan::PROJECT_OPTIONS;
 use crate::resolve::Root;
@@ -216,7 +218,7 @@ impl Project {
     /// What the walk did not walk, each path with why, and the count of its Python files where they are
     /// the project's; a folder that cannot be read is also a cause of the rules that may select what it
     /// holds.
-    fn disclose(&mut self, not_walked: &[(String, NotWalked)], named: &Named) {
+    fn disclose(&mut self, reading: &Reading, not_walked: &[(String, NotWalked)], named: &Named) {
         for (path, why) in not_walked {
             let of = |reason: String, files: Option<usize>, what: Left| LeftOut {
                 path: path.clone(),
@@ -227,9 +229,9 @@ impl Project {
             let left = match why {
                 NotWalked::LeftOut(reason) => {
                     let folder = self.root_path.join(path);
-                    let files = python_files_in(&folder);
-                    let marker = leave_out(&folder, path).or_else(|| {
-                        let (_, marker) = named.beside_the_way(&self.root_path, path)?;
+                    let files = python_files_in(reading, &folder);
+                    let marker = leave_out(reading, &folder, path).or_else(|| {
+                        let (_, marker) = named.beside_the_way(reading, &self.root_path, path)?;
                         Some(marker)
                     });
                     // Nothing but a marker leaves a folder out.
@@ -237,10 +239,10 @@ impl Project {
                     of(reason.clone(), Some(files), Left::Folder(marker))
                 }
                 NotWalked::FolderLink => {
-                    let leads = std::fs::canonicalize(self.root_path.join(path)).ok();
+                    let leads = reading.real_path(&self.root_path.join(path));
                     self.links
                         .extend(leads.clone().map(|leads| (path.clone(), leads)));
-                    folder_link(&self.root_path, path, leads, not_walked)
+                    folder_link(reading, &self.root_path, path, leads, not_walked)
                 }
                 NotWalked::BrokenLink => {
                     of("a symbolic link to nothing".to_owned(), None, Left::Link)
@@ -270,14 +272,18 @@ impl Project {
     /// The names something of the project's could be imported by ([`stems_of`]), and whether every folder of it was
     /// read: of what the walk read, of what `ignore` leaves out, and of each folder it left out but those that hold
     /// somebody else's ([`Marker::is_not_the_projects`]).
-    pub(crate) fn importable_stems(&self, suffixes: &[&str]) -> (BTreeSet<String>, bool) {
+    pub(crate) fn importable_stems(
+        &self,
+        reading: &Reading,
+        suffixes: &[&str],
+    ) -> (BTreeSet<String>, bool) {
         let kept = self.files.iter().map(|file| &file.path);
         let files = kept.chain(&self.ignored).chain(&self.others);
         let links = self.left_out.iter().filter(|left| left.what == Left::Link);
         let mut stems = stems_of(files, links.map(|left| &left.path), suffixes);
         let mut whole = self.unreadable.is_empty();
         for folder in self.folders_not_walked() {
-            let (inside, read) = importable_stems(&folder, &self.root_path, suffixes);
+            let (inside, read) = importable_stems(reading, &folder, &self.root_path, suffixes);
             stems.extend(inside);
             whole &= read;
         }
@@ -296,14 +302,14 @@ impl Project {
 
     /// The Python files of the project's that the walk did not keep, by its `ignore` or in a folder it left out, each by
     /// its path from the root.
-    pub(crate) fn python_files_not_kept(&self) -> Vec<String> {
+    pub(crate) fn python_files_not_kept(&self, reading: &Reading) -> Vec<String> {
         let inside = |folder: std::path::PathBuf| {
             let walked = walk_marked(
-                &eess_kernel::door::plain(),
+                reading,
                 "",
                 &folder.to_string_lossy(),
                 &self.root_path.to_string_lossy(),
-                &not_the_projects,
+                &not_the_projects(reading),
             );
             walked.files.into_iter()
         };
@@ -355,14 +361,15 @@ const VERSION_CONTROL: &[&str] = &[".git", ".hg", ".jj", ".svn"];
 /// Why a folder is not walked, by what it holds, never by a name a package can have (spike 0695,
 /// point 3): a folder holding `__init__.py` or `__init__.pyi` is always walked; a venv (`pyvenv.cfg`,
 /// Python's own marker), a conda environment (`conda-meta/`), a hidden folder, `node_modules` and `__pycache__` are not.
-pub fn leave_out(folder: &Path, relative: &str) -> Option<Marker> {
-    if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {
+pub fn leave_out(reading: &Reading, folder: &Path, relative: &str) -> Option<Marker> {
+    if reading.is_file(&folder.join("__init__.py")) || reading.is_file(&folder.join("__init__.pyi"))
+    {
         return None;
     }
     let name = relative.rsplit('/').next().unwrap_or(relative);
-    if folder.join("pyvenv.cfg").is_file() {
+    if reading.is_file(&folder.join("pyvenv.cfg")) {
         Some(Marker::Venv)
-    } else if folder.join("conda-meta").is_dir() {
+    } else if reading.is_dir(&folder.join("conda-meta")) {
         Some(Marker::Conda)
     } else if VERSION_CONTROL.contains(&name) {
         Some(Marker::VersionControl)
@@ -378,39 +385,41 @@ pub fn leave_out(folder: &Path, relative: &str) -> Option<Marker> {
 }
 
 /// Whether `folder` is an environment, by its marker: what is there is installed.
-pub(crate) fn is_an_environment(folder: &Path) -> bool {
-    folder.join("pyvenv.cfg").is_file() || folder.join("conda-meta").is_dir()
+pub(crate) fn is_an_environment(reading: &Reading, folder: &Path) -> bool {
+    reading.is_file(&folder.join("pyvenv.cfg")) || reading.is_dir(&folder.join("conda-meta"))
 }
 
 /// How a walk of a folder of the project's that was left out passes over what is somebody else's.
-fn not_the_projects(folder: &Path, relative: &str) -> Option<String> {
-    let marker = leave_out(folder, relative).filter(|marker| marker.is_not_the_projects())?;
-    Some(marker.said().to_owned())
+fn not_the_projects(reading: &Reading) -> impl Fn(&Path, &str) -> Option<String> + '_ {
+    move |folder, relative| {
+        let marker = leave_out(reading, folder, relative).filter(|m| m.is_not_the_projects())?;
+        Some(marker.said().to_owned())
+    }
 }
 
 /// The Python files a folder not walked holds, each path from `root`: each `.py` file under it, a
 /// link to a file among them, as the walk would keep them were nothing left out (no link to a folder
 /// followed, so the list is bounded).
-pub(crate) fn python_files_under(folder: &Path, root: &Path) -> Vec<String> {
+pub(crate) fn python_files_under(reading: &Reading, folder: &Path, root: &Path) -> Vec<String> {
     let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
-    let mut files = walk_marked(&eess_kernel::door::plain(), "", &dir, &root, &|_, _| None).files;
+    let mut files = walk_marked(reading, "", &dir, &root, &|_, _| None).files;
     files.retain(|f| f.ends_with(".py"));
     files
 }
 
 /// How many Python files a folder not walked holds, as the run's explanation names it: as many as
 /// [`python_files_under`] lists, and without their paths, for a venv holds thousands of files and every rule says this.
-fn python_files_in(folder: &Path) -> usize {
+fn python_files_in(reading: &Reading, folder: &Path) -> usize {
     let (mut count, mut inside) = (0, vec![folder.to_path_buf()]);
     while let Some(folder) = inside.pop() {
-        for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
-            let Ok(kind) = entry.file_type() else {
-                continue;
-            };
-            let is_python = || entry.file_name().as_encoded_bytes().ends_with(b".py");
-            if kind.is_dir() {
-                inside.push(entry.path());
-            } else if is_python() && (kind.is_file() || entry.path().is_file()) {
+        let Ok(listing) = reading.list(&folder) else {
+            continue;
+        };
+        for (entry, kind) in listing.entries() {
+            let is_python = || entry.as_os_str().as_encoded_bytes().ends_with(b".py");
+            if *kind == Kind::Folder {
+                inside.push(entry.clone());
+            } else if is_python() && (*kind == Kind::File || reading.is_file(entry)) {
                 count += 1;
             }
         }
@@ -430,21 +439,21 @@ pub(crate) fn from_root(path: &Path, root: &Path) -> Option<String> {
 }
 
 /// Whether some file under `folder`, or under a folder a link there leads to, ends in one of `suffixes`.
-pub(crate) fn holds_python(folder: &Path, suffixes: &[&str]) -> bool {
+pub(crate) fn holds_python(reading: &Reading, folder: &Path, suffixes: &[&str]) -> bool {
     let mut inside = vec![folder.to_path_buf()];
     let mut entered = BTreeSet::new();
     while let Some(folder) = inside.pop() {
         // A folder that cannot be read may hold some; one a link leads back to was read.
-        let (Ok(entries), Ok(real)) = (std::fs::read_dir(&folder), std::fs::canonicalize(&folder))
+        let (Some(entries), Some(real)) = (reading.entries(&folder), reading.real_path(&folder))
         else {
             return true;
         };
         if !entered.insert(real) {
             continue;
         }
-        for entry in entries.flatten() {
-            let (name, at) = (entry.file_name(), entry.path());
-            if at.is_dir() {
+        for at in entries {
+            let name = at.file_name().unwrap_or_default().to_os_string();
+            if reading.is_dir(&at) {
                 // What Python compiled and left: no module is loaded from it once its source is gone.
                 inside.extend((name != "__pycache__").then_some(at));
             } else if suffixes
@@ -461,18 +470,13 @@ pub(crate) fn holds_python(folder: &Path, suffixes: &[&str]) -> bool {
 /// The names that what lies under `folder` could be imported by ([`stems_of`]), by its path from `root`, and whether every
 /// folder there could be read.
 pub(crate) fn importable_stems(
+    reading: &Reading,
     folder: &Path,
     root: &Path,
     suffixes: &[&str],
 ) -> (BTreeSet<String>, bool) {
     let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
-    let walked = walk_marked(
-        &eess_kernel::door::plain(),
-        "",
-        &dir,
-        &root,
-        &not_the_projects,
-    );
+    let walked = walk_marked(reading, "", &dir, &root, &not_the_projects(reading));
     let is_link = |why: &NotWalked| matches!(why, NotWalked::FolderLink | NotWalked::BrokenLink);
     let not_walked = walked.not_walked.iter();
     let links = not_walked.clone().filter(|(_, why)| is_link(why));
@@ -510,18 +514,21 @@ fn stems_of<'p>(
 /// files there; one whose target lies outside the project's root says so, uncounted, so a link to a
 /// large tree is never walked to count it (the reviews of tasks 30 to 32).
 fn folder_link(
+    reading: &Reading,
     root: &Path,
     path: &str,
     leads: Option<std::path::PathBuf>,
     not_walked: &[(String, NotWalked)],
 ) -> LeftOut {
     let link = root.join(path);
-    let what = if link.join("__init__.py").is_file() || link.join("__init__.pyi").is_file() {
+    let what = if reading.is_file(&link.join("__init__.py"))
+        || reading.is_file(&link.join("__init__.pyi"))
+    {
         "a package"
     } else {
         "a folder"
     };
-    let real_root = std::fs::canonicalize(root).ok();
+    let real_root = reading.real_path(root);
     let inside = leads
         .zip(real_root)
         .and_then(|(leads, root)| from_root(&leads, &root));
@@ -540,7 +547,7 @@ fn folder_link(
         LeftOut {
             path: path.to_owned(),
             reason: format!("a symbolic link to {what}, not followed"),
-            files: Some(python_files_in(&link)),
+            files: Some(python_files_in(reading, &link)),
             what: Left::Link,
         }
     } else {
@@ -589,7 +596,13 @@ pub(crate) fn normal(path: &Path) -> std::path::PathBuf {
 struct Named(Vec<String>);
 
 impl Named {
-    fn of(cwd: &Path, root: &Path, call: &ProjectCall, roots: &[Root]) -> Result<Named, String> {
+    fn of(
+        reading: &Reading,
+        cwd: &Path,
+        root: &Path,
+        call: &ProjectCall,
+        roots: &[Root],
+    ) -> Result<Named, String> {
         let root = normal(root);
         let cwd = normal(cwd);
         let mut named = Vec::new();
@@ -603,7 +616,7 @@ impl Named {
                     root.strip_prefix(&cwd).unwrap_or(&root).display()
                 ));
             }
-            if !path.is_dir() {
+            if !reading.is_dir(&path) {
                 return Err(format!(
                     "project({{ scriptDirs }}) names `{dir}`, which is no folder: give a folder the caller runs scripts from"
                 ));
@@ -613,7 +626,7 @@ impl Named {
         for given in roots {
             let path = normal(&given.path);
             let shown = path.strip_prefix(&cwd).unwrap_or(&path).display();
-            if path.starts_with(&root) && !path.is_dir() {
+            if path.starts_with(&root) && !reading.is_dir(&path) {
                 return Err(format!(
                     "the request's root `{shown}` ({}) is no folder: the host derives the roots from folders that are there",
                     given.reason
@@ -622,9 +635,9 @@ impl Named {
             // A root spelled through another path than the working directory's (a link, a real
             // path) would be read as outside the project, and its folder left out by its marker.
             let under_by_another_path = !path.starts_with(&root)
-                && std::fs::canonicalize(&path)
-                    .ok()
-                    .zip(std::fs::canonicalize(&root).ok())
+                && reading
+                    .real_path(&path)
+                    .zip(reading.real_path(&root))
                     .is_some_and(|(path, root)| path.starts_with(root));
             if under_by_another_path {
                 return Err(format!(
@@ -665,14 +678,19 @@ impl Named {
     /// Whether what lies at `relative` is beside the way through a marked folder the walk enters only
     /// toward a named folder: the nearest such ancestor and its marker. The ancestors are read from
     /// the nearest up, stopping at a named one, below which the markers apply as anywhere.
-    fn beside_the_way(&self, root: &Path, relative: &str) -> Option<(String, Marker)> {
+    fn beside_the_way(
+        &self,
+        reading: &Reading,
+        root: &Path,
+        relative: &str,
+    ) -> Option<(String, Marker)> {
         let mut at = relative;
         while let Some((ancestor, _)) = at.rsplit_once('/') {
             if self.is_named(ancestor) {
                 return None;
             }
             if self.on_the_way(ancestor)
-                && let Some(marker) = leave_out(&root.join(ancestor), ancestor)
+                && let Some(marker) = leave_out(reading, &root.join(ancestor), ancestor)
             {
                 return Some((ancestor.to_owned(), marker));
             }
@@ -705,14 +723,20 @@ impl Named {
     /// How the walk decides on a folder: a named folder and each folder on the way to one are
     /// walked; what lies in a folder passed through is left out by its marker; anything else by
     /// its own.
-    fn decide(&self, root: &Path, folder: &Path, relative: &str) -> Option<String> {
+    fn decide(
+        &self,
+        reading: &Reading,
+        root: &Path,
+        folder: &Path,
+        relative: &str,
+    ) -> Option<String> {
         if self.is_named(relative) || self.on_the_way(relative) {
             return None;
         }
-        if let Some(own) = leave_out(folder, relative) {
+        if let Some(own) = leave_out(reading, folder, relative) {
             return Some(own.said().to_owned());
         }
-        let (ancestor, marker) = self.beside_the_way(root, relative)?;
+        let (ancestor, marker) = self.beside_the_way(reading, root, relative)?;
         Some(format!(
             "in `{ancestor}`, {}, which the walk enters only toward a folder the rule names",
             marker.said()
@@ -734,6 +758,7 @@ pub fn loads() -> u64 {
 /// when its root is no folder, one of its `ignore` globs is not one, or a folder the rule names
 /// (a `scriptDirs` entry, a root under the project's) is not there or cannot be walked.
 pub fn load(
+    reading: &Reading,
     cwd: &str,
     call: &ProjectCall,
     roots: &[Root],
@@ -741,7 +766,7 @@ pub fn load(
 ) -> Result<Project, String> {
     LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let root_path = Path::new(cwd).join(&call.root);
-    if !root_path.is_dir() {
+    if !reading.is_dir(&root_path) {
         return Err(format!(
             "project({{ root: {:?} }}) is no folder in {cwd}: give the folder the rules read",
             call.root
@@ -753,15 +778,11 @@ pub fn load(
         .map(|g| Glob::new(g, false).map(|glob| (g.clone(), glob)))
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| format!("project({{ ignore }}) holds a glob that does not read: {e}"))?;
-    let named = Named::of(Path::new(cwd), &root_path, call, roots)?;
+    let named = Named::of(reading, Path::new(cwd), &root_path, call, roots)?;
     let root = root_path.to_string_lossy().into_owned();
-    let walked = walk_marked(
-        &eess_kernel::door::plain(),
-        "",
-        &root,
-        &root,
-        &|folder, relative| named.decide(&root_path, folder, relative),
-    );
+    let walked = walk_marked(reading, "", &root, &root, &|folder, relative| {
+        named.decide(reading, &root_path, folder, relative)
+    });
     named.reached(&walked, &call.root)?;
     let mut project = Project {
         cwd: normal(Path::new(cwd)),
@@ -769,7 +790,7 @@ pub fn load(
         root_path: root_path.clone(),
         ..Project::default()
     };
-    project.disclose(&walked.not_walked, &named);
+    project.disclose(reading, &walked.not_walked, &named);
     let mut passed: Vec<LeftOut> = Vec::new();
     let mut ignored: Vec<(String, usize)> = Vec::new();
     for path in walked.files {
@@ -778,7 +799,7 @@ pub fn load(
             continue;
         }
         let parent = path.rsplit_once('/').map_or("", |(parent, _)| parent);
-        if let Some((ancestor, marker)) = named.beside_the_way(&root_path, &path) {
+        if let Some((ancestor, marker)) = named.beside_the_way(reading, &root_path, &path) {
             let said = marker.said();
             match passed.iter_mut().find(|l| l.path == parent) {
                 Some(LeftOut { files: Some(n), .. }) => *n += 1,
@@ -806,7 +827,7 @@ pub fn load(
             continue;
         }
         let absolute = normal(&root_path.join(&path));
-        let read = read_file(&absolute, version);
+        let read = read_file(reading, &absolute, version);
         project.files.push(PyFile {
             file: from_cwd(&call.root, &path),
             absolute,
@@ -827,11 +848,11 @@ pub fn load(
 }
 
 /// One file read as Python `version` reads it.
-pub(crate) fn read_file(path: &Path, version: PyVersion) -> Read {
-    let bytes = match std::fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(_) => return Read::Declined("not-read".to_owned()),
+pub(crate) fn read_file(reading: &Reading, path: &Path, version: PyVersion) -> Read {
+    let Some(bytes) = reading.bytes(path) else {
+        return Read::Declined("not-read".to_owned());
     };
+    let bytes = bytes.to_vec();
     // Other encodings are task 8's: until then, declined by name (decision 3).
     let Ok(source) = String::from_utf8(bytes) else {
         return Read::Declined("not-utf-8".to_owned());
@@ -865,9 +886,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("gone/__pycache__")).unwrap();
         std::fs::write(dir.join("gone/__pycache__/db.cpython-312.pyc"), "").unwrap();
-        assert!(!holds_python(&dir, &[".py", ".pyc"]));
+        assert!(!holds_python(&Reading::new(), &dir, &[".py", ".pyc"]));
         std::fs::write(dir.join("gone/db.pyc"), "").unwrap();
-        assert!(holds_python(&dir, &[".py", ".pyc"]));
+        assert!(holds_python(&Reading::new(), &dir, &[".py", ".pyc"]));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -963,7 +984,13 @@ mod tests {
         };
         let loaded = |script_dirs: &[&str], roots: &[&str]| {
             let roots: Vec<Root> = roots.iter().map(|r| root(r)).collect();
-            load(&cwd, &call(script_dirs), &roots, PyVersion::Py312)
+            load(
+                &Reading::new(),
+                &cwd,
+                &call(script_dirs),
+                &roots,
+                PyVersion::Py312,
+            )
         };
         let unnamed = loaded(&[], &["."]).unwrap();
         let named = loaded(
@@ -981,6 +1008,7 @@ mod tests {
         let root_not_there = loaded(&[], &[".", "gone"]);
         // The refusal's remedy: the folder the link names as the project's root is walked.
         let remedy = load(
+            &Reading::new(),
             &cwd,
             &ProjectCall {
                 root: "elsewhere/pkg".to_owned(),
@@ -994,6 +1022,7 @@ mod tests {
         // A scriptDirs entry outside the project's root, spelled either way.
         let outside = |dir: &str| {
             load(
+                &Reading::new(),
                 &cwd,
                 &ProjectCall {
                     root: "app".to_owned(),
@@ -1012,6 +1041,7 @@ mod tests {
         let _ = std::fs::remove_file(&through);
         std::os::unix::fs::symlink(&dir, &through).unwrap();
         let by_another_path = load(
+            &Reading::new(),
             &through.to_string_lossy(),
             &call(&[]),
             &[
@@ -1156,8 +1186,16 @@ mod tests {
             mode(0o000);
             let readable_anyway = std::fs::read_dir(&locked).is_ok();
             let asked = call(json!({})).unwrap();
-            let project = load(&dir.to_string_lossy(), &asked, &[], PyVersion::Py312).unwrap();
-            let (stems, read) = project.importable_stems(&[".py"]);
+            let reading = Reading::new();
+            let project = load(
+                &reading,
+                &dir.to_string_lossy(),
+                &asked,
+                &[],
+                PyVersion::Py312,
+            )
+            .unwrap();
+            let (stems, read) = project.importable_stems(&reading, &[".py"]);
             mode(0o755);
             let _ = std::fs::remove_dir_all(&dir);
             assert!(!readable_anyway, "run as root? this test cannot see it");
@@ -1188,7 +1226,7 @@ mod tests {
                 std::fs::write(dir.join(folder).join(marker), "").unwrap();
             }
         }
-        let decided = |f: &str| leave_out(&dir.join(f), f);
+        let decided = |f: &str| leave_out(&Reading::new(), &dir.join(f), f);
         let answers: Vec<Option<&str>> = [
             "build",
             "venv",

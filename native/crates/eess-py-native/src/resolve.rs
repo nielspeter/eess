@@ -12,7 +12,8 @@
 //! folder holds, is a standard-library module, never "not found" (decision 1, clause 4); whether
 //! `from m import x` names a submodule is decided by the files, never by that name.
 //!
-//! The folders are read once each and kept (`Listings`). A path entry that is a file (a zip
+//! The folders are read once each, through the project's read ([`crate::disk::Reading`], plan 0795),
+//! which every run's resolver shares. A path entry that is a file (a zip
 //! archive) cannot be searched here: a search that reaches one is declined by name (task 27 widens
 //! the declines).
 
@@ -20,13 +21,16 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use serde::Serialize;
 
 use crate::PyVersion;
+use crate::disk::Reading;
 use crate::facts::{Facts, ImportKind};
 use crate::own_path::{self, PathUse};
 use crate::project::normal;
+use eess_kernel::stamp::Kind;
 
 mod orders;
 mod stars;
@@ -202,14 +206,14 @@ pub struct ImportResolution {
 
 /// A folder's entries, as `FileFinder` caches them: its files and its folders, by name.
 #[derive(Debug, Default)]
-struct Listing {
+pub(crate) struct Listing {
     files: BTreeSet<String>,
     dirs: BTreeSet<String>,
 }
 
 /// What a search entry is.
 enum Searched {
-    Folder(Rc<Listing>),
+    Folder(Arc<Listing>),
     /// A file: a zip archive importlib would search with `zipimporter`.
     File,
     /// Missing or unreadable: importlib skips it.
@@ -228,6 +232,8 @@ type Asked<T> = (T, BTreeSet<String>);
 
 /// The resolver of one project: its environment, its roots, and the folders it has read.
 pub struct Resolver {
+    /// The project's read: every folder, path and file this resolver asks of the disk.
+    reading: Arc<Reading>,
     environment: Environment,
     roots: Vec<Root>,
     /// The roots, then the path's entries.
@@ -240,13 +246,8 @@ pub struct Resolver {
     turned_on: RefCell<BTreeSet<String>>,
     /// Whose each found file or folder is.
     owners: RefCell<BTreeMap<PathBuf, Option<ModuleOrigin>>>,
-    /// Each folder read, as read (`None`: missing or unreadable), and the entries that are files.
-    listings: RefCell<BTreeMap<PathBuf, Option<Rc<Listing>>>>,
-    files: RefCell<BTreeSet<PathBuf>>,
     /// What each package does with its own `__path__`, by its name, its `__init__` and the order it was found in.
     path_uses: RefCell<BTreeMap<(String, PathBuf, Order), Asked<PathUse>>>,
-    /// How each package `__init__` read uses its own `__path__`.
-    own_paths: RefCell<BTreeMap<PathBuf, Rc<own_path::OwnPath>>>,
     /// The Python that reads them.
     version: PyVersion,
     /// The files the walk of the project met, each its real path: none of them is an installed one.
@@ -254,10 +255,16 @@ pub struct Resolver {
 }
 
 impl Resolver {
-    pub fn new(environment: Environment, roots: Vec<Root>, version: PyVersion) -> Self {
+    /// The resolver of `roots`, then the interpreter's path, reading the disk through `reading`.
+    pub fn new(
+        reading: Arc<Reading>,
+        environment: Environment,
+        roots: Vec<Root>,
+        version: PyVersion,
+    ) -> Self {
         let entry = |path: &Path, root: bool| SearchEntry {
             given: normal(path),
-            real: std::fs::canonicalize(path).unwrap_or_else(|_| normal(path)),
+            real: reading.real_path(path).unwrap_or_else(|| normal(path)),
             root,
         };
         let entries = roots
@@ -266,6 +273,7 @@ impl Resolver {
             .chain(environment.sys_path.iter().map(|path| entry(path, false)))
             .collect();
         Resolver {
+            reading,
             environment,
             roots,
             entries,
@@ -273,10 +281,7 @@ impl Resolver {
             questions: RefCell::new(BTreeMap::new()),
             turned_on: RefCell::new(BTreeSet::new()),
             owners: RefCell::new(BTreeMap::new()),
-            listings: RefCell::new(BTreeMap::new()),
-            files: RefCell::new(BTreeSet::new()),
             path_uses: RefCell::new(BTreeMap::new()),
-            own_paths: RefCell::new(BTreeMap::new()),
             version,
             walked: BTreeSet::new(),
         }
@@ -290,7 +295,7 @@ impl Resolver {
     /// Whether the file at `path` lies in what is installed, and is none the walk of the project met.
     fn is_installed(&self, path: &Path) -> bool {
         let owner = self.owner_at(path);
-        let real = || std::fs::canonicalize(path).unwrap_or_else(|_| normal(path));
+        let real = || self.reading.real_path(path).unwrap_or_else(|| normal(path));
         matches!(owner, Some(ModuleOrigin::ThirdParty | ModuleOrigin::Stdlib))
             && !self.walked.contains(&real())
     }
@@ -334,7 +339,10 @@ impl Resolver {
             return *owner;
         }
         let written = normal(path);
-        let real = std::fs::canonicalize(path).unwrap_or_else(|_| written.clone());
+        let real = self
+            .reading
+            .real_path(path)
+            .unwrap_or_else(|| written.clone());
         let owner = self
             .holder(&real, true)
             .or_else(|| self.holder(&written, false));
@@ -384,7 +392,7 @@ impl Resolver {
             .sys_path
             .iter()
             .map(|path| path.join(&file));
-        at.find(|path| path.is_file())
+        at.find(|path| self.reading.is_file(path))
     }
 
     /// Whether `folder` is a root that is given.
@@ -594,18 +602,13 @@ impl Resolver {
     /// the one found, which is a limit the plan states; and of an installed package it is not asked at all, which is
     /// another.
     fn path_use_of(&self, name: &str, path: &Path, order: Order) -> PathUse {
-        let known = self.own_paths.borrow().get(path).cloned();
-        let read = known.unwrap_or_else(|| {
+        let read = self.reading.own_path(path, self.version, || {
             let at = self.source_beside(path);
-            let source = std::fs::read(at.as_deref().unwrap_or(path));
+            let source = self.reading.bytes(at.as_deref().unwrap_or(path));
             // A byte that is not UTF-8 stands in a text or a comment, or the parse fails.
             let source = source.map(|source| String::from_utf8_lossy(&source).into_owned());
             let read = source.map(|source| own_path::read(&source, self.version));
-            let read = Rc::new(read.unwrap_or_else(|_| own_path::OwnPath::not_read()));
-            self.own_paths
-                .borrow_mut()
-                .insert(path.to_path_buf(), read.clone());
-            read
+            read.unwrap_or_else(own_path::OwnPath::not_read)
         });
         if read.how == PathUse::Replaces || self.is_installed(path) {
             return read.how;
@@ -624,7 +627,8 @@ impl Resolver {
         let name = path.file_name()?.to_str()?;
         let mut suffixes = self.environment.extension_suffixes.iter();
         let stem = suffixes.find_map(|suffix| name.strip_suffix(suffix.as_str()))?;
-        Some(path.with_file_name(format!("{stem}.py"))).filter(|source| source.is_file())
+        Some(path.with_file_name(format!("{stem}.py")))
+            .filter(|source| self.reading.is_file(source))
     }
 
     /// The absolute name of a relative import, `level` dots up from `file`'s package; `None` past
@@ -915,40 +919,40 @@ impl Resolver {
             .chain([".py", ".pyc"])
     }
 
-    /// What `folder` is, read once.
+    /// What `folder` is, read once for the project's read.
     fn searched(&self, folder: &Path) -> Searched {
-        if self.files.borrow().contains(folder) {
-            return Searched::File;
+        match self
+            .reading
+            .folder(folder, || read_listing(&self.reading, folder))
+        {
+            Some(listing) => Searched::Folder(listing),
+            None if self.reading.is_file(folder) => Searched::File,
+            None => Searched::Nothing,
         }
-        if let Some(read) = self.listings.borrow().get(folder) {
-            return read.clone().map_or(Searched::Nothing, Searched::Folder);
-        }
-        let read = read_listing(folder).map(Rc::new);
-        let is_file = read.is_none() && folder.is_file();
-        self.listings
-            .borrow_mut()
-            .insert(folder.to_path_buf(), read.clone());
-        if is_file {
-            self.files.borrow_mut().insert(folder.to_path_buf());
-            return Searched::File;
-        }
-        read.map_or(Searched::Nothing, Searched::Folder)
+    }
+
+    /// The project's read, which every disk question of this resolver goes through.
+    pub(crate) fn reading(&self) -> &Reading {
+        &self.reading
     }
 }
 
-fn read_listing(folder: &Path) -> Option<Listing> {
+fn read_listing(reading: &Reading, folder: &Path) -> Option<Listing> {
     let mut listing = Listing::default();
-    for entry in std::fs::read_dir(folder).ok()? {
-        let entry = entry.ok()?;
-        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+    for entry in reading.entries(folder)? {
+        let Some(name) = entry
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(str::to_owned)
+        else {
             continue;
         };
         // A link is what it points to, as `os.path.isdir` and `isfile` read it.
-        match std::fs::metadata(entry.path()) {
-            Ok(meta) if meta.is_dir() => {
+        match reading.kind(&entry) {
+            Some(Kind::Folder) => {
                 listing.dirs.insert(name);
             }
-            Ok(meta) if meta.is_file() => {
+            Some(Kind::File) => {
                 listing.files.insert(name);
             }
             _ => {}

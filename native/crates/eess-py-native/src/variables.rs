@@ -8,7 +8,6 @@
 //! annotation of.
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 
 use crate::facts::{Def, DefKind, Facts, NameAt, Variable};
 use crate::hints::{is_any, reference_at};
@@ -88,7 +87,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
     /// that is one. The classes above it wait on the heap, for a source can write a chain of any length.
     fn is_enumeration(&self, class: &Def, facts: &Facts, file: &Path) -> bool {
         let mut met = BTreeSet::new();
-        let mut waiting: Vec<(PathBuf, Rc<Facts>, usize)> = Vec::new();
+        let mut waiting: Vec<(PathBuf, std::sync::Arc<Facts>, usize)> = Vec::new();
         if self.bases_say(class, facts, file, &mut met, &mut waiting) {
             return true;
         }
@@ -110,7 +109,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
         facts: &Facts,
         file: &Path,
         met: &mut BTreeSet<(PathBuf, usize)>,
-        waiting: &mut Vec<(PathBuf, Rc<Facts>, usize)>,
+        waiting: &mut Vec<(PathBuf, std::sync::Arc<Facts>, usize)>,
     ) -> bool {
         let DefKind::Class { base_names, .. } = &class.kind else {
             return false;

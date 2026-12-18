@@ -4,6 +4,7 @@
 //! nothing, or leaves out nothing it was written to leave out.
 use eess_kernel::glob::{Glob, negation};
 
+use crate::disk::Reading;
 use crate::plan::{PyArgs, PyStep};
 use crate::project::{Project, python_files_under};
 
@@ -26,6 +27,7 @@ impl DeadGlob {
 /// The dead globs of the rule's path filters, then of its project's `ignore`, in the order written.
 /// None where the walk kept no Python file: the kernel's zero-loaded finding says that.
 pub(crate) fn dead<'r>(
+    reading: &Reading,
     filters: impl Iterator<Item = &'r PyStep>,
     ignore: &[String],
     project: &Project,
@@ -44,7 +46,7 @@ pub(crate) fn dead<'r>(
         if !matches_any(glob, &kept)? && !may_match_unread(glob, project)? {
             dead.push(DeadGlob {
                 site: format!("{}('{written}')", step.name),
-                diagnosis: diagnosis(glob, project)?,
+                diagnosis: diagnosis(reading, glob, project)?,
                 selects: (step.name == "resideIn") != negated,
             });
         }
@@ -57,7 +59,7 @@ pub(crate) fn dead<'r>(
         if !matches_any(glob, &walked)? && !may_match_unread(glob, project)? {
             dead.push(DeadGlob {
                 site: format!("project({{ ignore }}) glob '{glob}'"),
-                diagnosis: diagnosis(glob, project)?,
+                diagnosis: diagnosis(reading, glob, project)?,
                 selects: false,
             });
         }
@@ -145,12 +147,16 @@ pub(crate) fn admit_under<'r>(
 }
 
 /// Why the glob of a condition's target names no file the walk kept, if it names none.
-pub(crate) fn names_nothing(glob: &str, project: &Project) -> Result<Option<String>, String> {
+pub(crate) fn names_nothing(
+    reading: &Reading,
+    glob: &str,
+    project: &Project,
+) -> Result<Option<String>, String> {
     let kept: Vec<&str> = project.files.iter().map(|f| f.path.as_str()).collect();
     if matches_any(glob, &kept)? {
         return Ok(None);
     }
-    diagnosis(glob, project).map(Some)
+    diagnosis(reading, glob, project).map(Some)
 }
 
 fn python_files(n: usize) -> String {
@@ -159,7 +165,11 @@ fn python_files(n: usize) -> String {
 
 /// Why `glob`, which matches no Python file the walk kept, matches none: what it does match, of what
 /// the walk left out and of what is not Python, or how it is written otherwise than a glob is read.
-pub(crate) fn diagnosis(glob: &str, project: &Project) -> Result<String, String> {
+pub(crate) fn diagnosis(
+    reading: &Reading,
+    glob: &str,
+    project: &Project,
+) -> Result<String, String> {
     let read = Glob::new(glob, false)?;
     let ignored = project.ignored.iter().filter(|p| read.is_match(p)).count();
     if ignored > 0 {
@@ -176,7 +186,11 @@ pub(crate) fn diagnosis(glob: &str, project: &Project) -> Result<String, String>
             }
             continue;
         }
-        let inside = python_files_under(&project.root_path.join(&left.path), &project.root_path);
+        let inside = python_files_under(
+            reading,
+            &project.root_path.join(&left.path),
+            &project.root_path,
+        );
         let matched = inside.iter().filter(|p| read.is_match(p)).count();
         if matched > 0 {
             return Ok(format!(

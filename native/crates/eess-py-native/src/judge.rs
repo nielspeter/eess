@@ -17,6 +17,7 @@ use crate::PyVersion;
 use crate::comments;
 use crate::cycles::Cycles;
 use crate::defined::{self, Wanted};
+use crate::disk::Reading;
 use crate::facts::{Call, Comment, CommentKind, Def, DefKind, Facts, Handler, Reference, Variable};
 use crate::globs::{self, DeadGlob};
 use crate::handlers::{self, Broad};
@@ -798,7 +799,13 @@ impl PyRule {
         runs: &[Modules<'_>],
         owners: &Owners,
     ) -> Result<CollectResult, String> {
-        let dead = globs::dead(self.of_kind(Kind::Filter), &self.project.ignore, project)?;
+        let reading = reading_of(runs)?;
+        let dead = globs::dead(
+            reading,
+            self.of_kind(Kind::Filter),
+            &self.project.ignore,
+            project,
+        )?;
         // A glob that leaves nothing out is said whatever the rule examined; one that selects nothing
         // is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
         let rule = self.terminal();
@@ -883,7 +890,13 @@ impl PyRule {
         }
         refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;
         let declared = self.steps.expect_empty == Some(true);
-        let dead = globs::dead(self.of_kind(Kind::Filter), &self.project.ignore, project)?;
+        let reading = reading_of(runs)?;
+        let dead = globs::dead(
+            reading,
+            self.of_kind(Kind::Filter),
+            &self.project.ignore,
+            project,
+        )?;
         if let Some(glob) = dead.iter().find(|glob| !(glob.selects && declared)) {
             return Err(format!(
                 "select() cannot answer: a glob of the rule matches no file, and select() hands back no findings to report it. {}. Correct the glob, or use the rule's check(), warn() or violations(), which report it.",
@@ -923,6 +936,12 @@ fn script_dirs_in_roots(call: &ProjectCall, roots: &[Root], cwd: &str) -> Result
         }
     }
     Ok(())
+}
+
+/// The project's read, which every run's resolver shares (plan 0795).
+fn reading_of<'r>(runs: &[Modules<'r>]) -> Result<&'r Reading, String> {
+    let first = runs.first().ok_or("a rule judged in no run")?;
+    Ok(first.resolver.reading())
 }
 
 /// One run of pytest as a rule is judged in it (plan 0686, task 97): its folder, and the resolver of
@@ -1042,7 +1061,18 @@ impl Owners {
 /// `clear()` forgets them. A few are kept, the last read first.
 #[derive(Default)]
 pub struct Held {
-    kept: Vec<(HeldKey, std::sync::Arc<Project>)>,
+    kept: Vec<(HeldKey, std::sync::Arc<Project>, std::sync::Arc<Reading>)>,
+}
+
+impl Held {
+    /// Every path the reads this handle keeps asked of the disk, what was asked of it, and how many
+    /// times (plan 0795): each once, however many rules and runs judged on the read.
+    pub fn asked(&self) -> Vec<(std::path::PathBuf, crate::disk::Asked, u32)> {
+        self.kept
+            .iter()
+            .flat_map(|(_, _, reading)| reading.asked())
+            .collect()
+    }
 }
 
 /// What a project is read with: the working directory, the `project()` call, every root, and the
@@ -1068,7 +1098,7 @@ impl Held {
         call: &ProjectCall,
         roots: &[Root],
         version: PyVersion,
-    ) -> Result<std::sync::Arc<Project>, String> {
+    ) -> Result<(std::sync::Arc<Project>, std::sync::Arc<Reading>), String> {
         let mut paths: Vec<std::path::PathBuf> = roots
             .iter()
             .map(|root| project::normal(&root.path))
@@ -1083,16 +1113,24 @@ impl Held {
             roots: paths,
             version,
         };
-        if let Some(at) = self.kept.iter().position(|(held, _)| *held == key) {
+        if let Some(at) = self.kept.iter().position(|(held, _, _)| *held == key) {
             let kept = self.kept.remove(at);
-            let project = std::sync::Arc::clone(&kept.1);
+            let read = (
+                std::sync::Arc::clone(&kept.1),
+                std::sync::Arc::clone(&kept.2),
+            );
             self.kept.insert(0, kept);
-            return Ok(project);
+            return Ok(read);
         }
-        let project = std::sync::Arc::new(project::load(cwd, call, roots, version)?);
-        self.kept.insert(0, (key, std::sync::Arc::clone(&project)));
+        let reading = std::sync::Arc::new(Reading::new());
+        let project = std::sync::Arc::new(project::load(&reading, cwd, call, roots, version)?);
+        let read = (
+            std::sync::Arc::clone(&project),
+            std::sync::Arc::clone(&reading),
+        );
+        self.kept.insert(0, (key, project, reading));
         self.kept.truncate(HELD);
-        Ok(project)
+        Ok(read)
     }
 }
 
@@ -1132,21 +1170,18 @@ pub(crate) fn loaded(
         .chain(runs.into_iter().flatten().flat_map(|run| &run.roots))
         .cloned()
         .collect();
-    let project = held.project(cwd, &rule.project, &every, version)?;
+    let (project, reading) = held.project(cwd, &rule.project, &every, version)?;
     let root = project::normal(&project.root_path);
     // A run's folder is read as the files' paths are, so it is spelled as the working directory spells them.
-    let real_root = match std::fs::canonicalize(&root) {
-        Ok(real) => real,
-        Err(_) => root.clone(),
-    };
+    let real_root = reading.real_path(&root).unwrap_or_else(|| root.clone());
     for run in runs.into_iter().flatten() {
         // Through a link, or from outside the root to a folder under it: the files the walk keeps lie elsewhere.
-        let real = std::fs::canonicalize(&run.folder).ok();
+        let real = reading.real_path(&run.folder);
         let by_another_path = match run.folder.strip_prefix(&root) {
             Ok(under) => real.is_some_and(|real| real != real_root.join(under)),
             Err(_) => real.is_some_and(|real| real.starts_with(&real_root)),
         };
-        if !run.folder.is_dir() {
+        if !reading.is_dir(&run.folder) {
             return Err(format!(
                 "the request's run of `{}` ({}) is no folder: the host derives the runs from folders that are there",
                 run.shown, run.reason
@@ -1161,14 +1196,15 @@ pub(crate) fn loaded(
     }
     let real = |path: &String| {
         let path = root.join(path);
-        std::fs::canonicalize(&path).unwrap_or(path)
+        reading.real_path(&path).unwrap_or(path)
     };
     let files = project.files.iter().map(|file| &file.path);
     let walked = files.chain(&project.ignored).chain(&project.others);
     let walked: std::collections::BTreeSet<_> = walked.map(real).collect();
     // Compared with the files' paths, so `.` and `..` are applied to both.
     let resolver = |roots: Vec<Root>| {
-        Resolver::new(environment.clone(), roots, version).of_the_project(walked.clone())
+        let reading = std::sync::Arc::clone(&reading);
+        Resolver::new(reading, environment.clone(), roots, version).of_the_project(walked.clone())
     };
     let judging = match runs {
         None => vec![Judging {

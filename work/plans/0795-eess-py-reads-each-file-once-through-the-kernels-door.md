@@ -54,10 +54,10 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
 - `file_walk::walk_marked` takes what it lists through (a `Lister`: the kernel's door, or a dialect's
   read that keeps its listings). Its order, its reports and its error texts are unchanged.
 
-## Piece 3 — eess-py's read through the door, one read per request
+## Piece 3 — eess-py's read through the door, one read per held project
 
-- `eess_py_native::disk::Read`: the kernel's `Reading` and the answers it keeps, for as long as the
-  read is kept:
+- `eess_py_native::disk::Reading`: the kernel's `Reading` and the answers it keeps, for as long as
+  the read is kept:
   - each folder's listing with kinds;
   - each path's kind;
   - each path's real path;
@@ -66,17 +66,25 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
   - the resolver's parsed listing of each folder;
   - each `__init__`'s own-path reading.
 
-  The read is passed to what reads (`project::load`, `Resolver`, `Modules`, `bindings::always_binds`),
-  never reached by a global.
+  The read is passed to what reads (`project::load` and the project's walks, `Resolver`, which every
+  `Modules` reaches it through, `bindings::always_binds`, the glob diagnosis), never reached by a
+  global. `judge::Held` keeps each project with its read, as it kept the project alone before: one
+  read for every rule and run judged on it.
 
-- `project.rs`, `resolve.rs` and its parts, `modules.rs`, `bindings.rs` and `judge.rs` deny
-  `clippy::disallowed_methods` and `clippy::disallowed_types` outside tests. A test keeps each `deny`.
+- The crate denies `clippy::disallowed_methods` and `clippy::disallowed_types` outside tests
+  (`lib.rs`), so every module of it reaches the disk through the read alone; the read's own module
+  says why it makes a kernel read (`#[expect]`). A test keeps the `deny` and the list's entries.
 - `Resolver` loses its disk caches to the read and keeps what depends on its roots. It is still made
   per run per rule (spike 0786, finding 5).
-- `Modules` takes a project file's facts from the `Project`, and an installed file's from the read.
-- The door counts what reaches the disk (`Read::counts`). The read-count test drives a project of
-  several members, runs and rules through one request and fails when a file is read twice or a folder
-  listed twice. Red with the door counting and nothing kept; green with the answers kept.
+- `Modules` takes a file's facts from the read, which parses each source once for every run and rule.
+  (The project's own files are parsed once more there than in the `Project`: once per read, not per
+  rule and run.)
+- The read counts what reaches the disk (`Reading::asked`, `Held::asked`). The read-count test
+  (`tests/reads_once.rs`) drives a workspace of three members, four runs and three rules through
+  `rule_request_held` on one handle and fails when a path is asked of the disk twice. With the read
+  keeping nothing, as today's code asked the disk at every call, it is red: 63 paths asked more than
+  once, one folder listed 92 times and one path's kind asked 91 times. With the answers kept, each
+  once.
 
 ## Piece 4 — the held read, checked and bounded
 
