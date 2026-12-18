@@ -578,6 +578,7 @@ ROWS = [
     ("cycles: a folder called by its name is taken for a renamed one", MODULES, "holds && !names.any(|name| called.contains(name.as_str()))", "let _ = names.next();\n            holds"),
     ("cycles: a folder of relative imports is taken for a renamed one", MODULES, "                && !anchors.contains(&normal(&folder));", "                && (true || !anchors.contains(&normal(&folder)));"),
     ("cycles: what an installed copy stands for is not known of", CYCLES, "                let mut places = module.rivals.clone();", "                let mut places: Vec<Rc<Place>> = Vec::new();"),
+    ("cycles: a module a `*` takes is taken for certain, whatever the package binds by its name", CYCLES, "let bound_instead = named.star_takes_either(dependency.thing).is_some();", "let bound_instead = false;"),
     ("cycles: an installed copy is the source for certain", CYCLES, "        Thing::Module(module) => !module.rivals.is_empty(),", "        Thing::Module(_) => false,"),
     ("cycles: another folder of a package's path is not looked in", CYCLES, "places.extend(inside.iter().flat_map(|name| self.modules.bearers_of(name)));", "let _ = inside;"),
     ("cycles: a module only a package's path finds is none", CYCLES, "(rivals.iter().chain(elsewhere).cloned().collect(), false),", "(rivals.iter().chain(elsewhere.iter().take(0)).cloned().collect(), false),"),

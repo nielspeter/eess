@@ -2911,6 +2911,137 @@
    }
   },
   {
+   "name": "all of a package that may bind a module it lists",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/listing/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`*` takes the module `__all__` lists or what the package bound by its name, and which is not known; the module leads back (bug 0765)",
+    "because": [
+     {
+      "file": "known/src/listing/run.py",
+      "line": 1,
+      "says": [
+       "`from listing import *`",
+       "may bind that name to something else than its module `listing.db`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "all of a package whose own import of its module may fail, that module forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_tried.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/tried/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the `*` names the module its `__init__` imports, as `from tried import db` does, whatever it takes in the end (bug 0765)",
+    "because": [
+     {
+      "file": "known/src/takes_tried.py",
+      "line": 1,
+      "says": [
+       "`from tried import *` imports `tried.db`",
+       "files 'src/tried/db.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that is the package's or a folder's",
    "plan": {
     "chain": [

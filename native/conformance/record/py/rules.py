@@ -2159,6 +2159,8 @@ class Cycles:
                 continue
             files, may_be_any, none_too = self.files(thing, file)
             any_ = any_ or may_be_any
+            # A module a `*` import takes by its name where the package may bind that name to something else: it, or none of it.
+            bound_instead = star and "places" in thing and thing.get("takes") == "either"
             known = "places" in thing and not thing["replaced"] and not thing["rivals"]
             if thing is module:
                 instead = either or any("perhaps" in other and self.files(other, file)[0] for other in others)
@@ -2171,13 +2173,14 @@ class Cycles:
             elif known or not files:
                 sure |= files
             else:
-                ways += [{each} for each in sorted(files)] + ([set()] if none_too else [])
+                ways += [{each} for each in sorted(files)] + ([set()] if none_too or bound_instead else [])
             own_doubt = "places" not in thing or thing["replaced"] or thing["rivals"] or any(place["behind"] or place["unread"] for place in thing["places"])
-            if why is None and (files and not known or may_be_any) and (own_doubt or either and module.get("package")):
-                first = others[0] if others else {}
+            binds_instead = either and module.get("package") or bound_instead
+            if why is None and (files and not known or may_be_any) and (own_doubt or binds_instead):
+                first = thing if bound_instead else others[0] if others else {}
                 why = (f"what `{written}` imports is not known: `{module['module']}` may bind that name to something else than its module "
                        f"`{first['module']}`; import the module as `{first['module']}`, or give one of them another name"
-                       if either and module.get("package") and "places" in thing else f"what `{written}` imports is not known: {self.project.why(thing)}")
+                       if binds_instead and "places" in thing else f"what `{written}` imports is not known: {self.project.why(thing)}")
         # Each package run on the way, whichever of the two is taken.
         for thing in named.get("runs", ()):
             files, may_be_any, none_too = self.files(thing, file)

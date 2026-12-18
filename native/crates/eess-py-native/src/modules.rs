@@ -1385,6 +1385,20 @@ impl Named {
         }
     }
 
+    /// The package and `thing`, where `thing` is a module that a `*` import takes by its name and the package may bind that
+    /// name to something else: the `*` takes the one or the other, as `from package import name` does
+    /// ([`Named::takes_either`]), so it takes the module or none of it.
+    pub(crate) fn star_takes_either(&self, thing: &Thing) -> Option<(&str, &str)> {
+        let mut others = self.others.iter().filter(|_| self.star);
+        let other = others.find(|other| std::ptr::eq(&other.thing, thing))?;
+        match (&self.module, &other.thing, other.takes) {
+            (Thing::Module(package), Thing::Module(module), Takes::Either) if package.package => {
+                Some((&package.name, &module.name))
+            }
+            _ => None,
+        }
+    }
+
     /// What the import depends on: the module it is written from first, then what else it names.
     pub(crate) fn depends_on(&self) -> Vec<Dependency<'_>> {
         // A module that is no package holds no module: the name it lacks is nobody's.

@@ -311,7 +311,8 @@ impl<'r, 'p> Cycles<'r, 'p> {
                 ways.push(files);
             } else if doubtful {
                 ways.extend(files.into_iter().map(|file| BTreeSet::from([file])));
-                ways.extend(may_be_none(dependency.thing).then(BTreeSet::new));
+                let bound_instead = named.star_takes_either(dependency.thing).is_some();
+                ways.extend((bound_instead || may_be_none(dependency.thing)).then(BTreeSet::new));
             } else {
                 certain.extend(files);
             }
@@ -327,7 +328,10 @@ impl<'r, 'p> Cycles<'r, 'p> {
 
     /// Why what an import depends on by `thing` is not known; `None` where the rest of what it names says that.
     fn why(&self, named: &Named, written: &str, thing: &Thing) -> Option<String> {
-        match (named.takes_either(), thing) {
+        let either = named
+            .takes_either()
+            .or_else(|| named.star_takes_either(thing));
+        match (either, thing) {
             (Some((package, module)), Thing::Module(_)) => Some(format!(
                 "what `{written}` imports is not known: `{package}` may bind that name to something else than its module `{module}`; import the module as `{module}`, or give one of them another name"
             )),
