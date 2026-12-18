@@ -412,16 +412,20 @@ impl Modules<'_> {
         matches!(found, Found::File { .. } | Found::Namespace { .. })
     }
 
-    /// Whether `from module import *` binds `name`.
+    /// Whether `from module import *` binds `name`, the module's source at `path`.
     pub(crate) fn star_binds(
         &self,
         written: Written<'_>,
-        module: &str,
-        path: &Path,
-        name: &str,
+        (module, path, name): (&str, &Path, &str),
     ) -> Binds {
-        let mut starred = BTreeSet::from([path.to_path_buf()]);
-        self.binds_past(written, module, path, name, &mut starred, true)
+        self.binds_past(
+            written,
+            module,
+            path,
+            name,
+            &mut BTreeSet::from([path.to_path_buf()]),
+            true,
+        )
     }
 }
 

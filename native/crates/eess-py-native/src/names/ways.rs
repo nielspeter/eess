@@ -495,7 +495,7 @@ impl Reading<'_, '_, '_> {
                         import: &star,
                         order: self.order,
                     };
-                    let binds = self.modules.star_binds(written, &module, path, first);
+                    let binds = self.modules.star_binds(written, (&module, path, first));
                     always |= !matches!(binds, Binds::No | Binds::Unknown)
                         && self.modules.always_binds(path, first);
                     binds
@@ -563,7 +563,7 @@ impl Reading<'_, '_, '_> {
                         import: star,
                         order: self.order,
                     };
-                    self.modules.star_binds(written, &from, path, first)
+                    self.modules.star_binds(written, (&from, path, first))
                 }
                 Found::Namespace { .. } => Binds::No,
                 _ => Binds::Unknown,

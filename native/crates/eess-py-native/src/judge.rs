@@ -960,6 +960,32 @@ mod tests {
     use super::*;
     use crate::plan::tests::{chain, step};
 
+    /// Python's `os`, a module of the standard library built in, with its `getenv` named.
+    fn with_os() -> Environment {
+        Environment {
+            stdlib_module_names: ["os".to_owned()].into(),
+            builtin_module_names: ["os".to_owned()].into(),
+            named_stdlib_modules: [("os".to_owned(), Some(["getenv".to_owned()].into()))].into(),
+            ..Environment::default()
+        }
+    }
+
+    /// The findings of `plan` over `roots` in the folder `dir`, as Python 3.12 reads it in `environment`.
+    fn findings(
+        plan: &Value,
+        dir: &std::path::Path,
+        roots: &[Root],
+        environment: &Environment,
+    ) -> Value {
+        let cwd = dir.to_string_lossy();
+        answered(plan, false, &cwd, PyVersion::Py312, environment, roots).said
+    }
+
+    /// Whether `finding`'s message has `words` in it.
+    fn says(finding: &Value, words: &str) -> bool {
+        finding["message"].as_str().unwrap().contains(words)
+    }
+
     /// A rule over a project of `files` in a folder of its own, `locked` unreadable while it is judged.
     /// Run as root, a folder of mode 000 can be read, so this fails rather than pass unseen.
     #[cfg(unix)]
@@ -1140,21 +1166,10 @@ mod tests {
                 step(condition, args)
             ]);
             let plan = json!({ "chain": chain(subject, steps) });
-            let environment = Environment {
-                stdlib_module_names: ["os".to_owned()].into(),
-                builtin_module_names: ["os".to_owned()].into(),
-                named_stdlib_modules: [("os".to_owned(), Some(["getenv".to_owned()].into()))]
-                    .into(),
-                ..Environment::default()
-            };
-            let cwd = dir.to_string_lossy();
-            let answer = answered(&plan, false, &cwd, PyVersion::Py312, &environment, &roots).said;
+            let answer = findings(&plan, &dir, &roots, &with_os());
             let found = answer["findings"].as_array().unwrap();
-            let says = |finding: &Value| {
-                let message = finding["message"].as_str().unwrap();
-                message.contains("too many roots hold modules of one name")
-            };
-            assert!(found.first().is_some_and(says), "{condition}: {answer}");
+            let cut = |finding: &Value| says(finding, "too many roots hold modules of one name");
+            assert!(found.first().is_some_and(cut), "{condition}: {answer}");
             // A name cut short may be `import_module` too: of the read of it, and of no more.
             let most = if subject == "modules" { 2 } else { 1 };
             assert!(found.len() <= most, "{condition}: {answer}");
@@ -1272,14 +1287,10 @@ mod tests {
             steps.extend(filters.as_array().unwrap().iter().cloned());
             steps.extend([step("should", json!([])), step(condition, args)]);
             let plan = json!({ "chain": chain(subject, json!(steps)) });
-            let cwd = dir.to_string_lossy();
-            let answer = answered(&plan, false, &cwd, PyVersion::Py312, &environment, &roots).said;
+            let answer = findings(&plan, &dir, &roots, &environment);
             let found = answer["findings"].as_array().unwrap();
-            let says = |finding: &Value| {
-                let message = finding["message"].as_str().unwrap();
-                message.contains("4096 sets of names to look for")
-            };
-            assert!(found.iter().any(says), "{subject} {condition}: {answer}");
+            let ran_out = |finding: &Value| says(finding, "4096 sets of names to look for");
+            assert!(found.iter().any(ran_out), "{subject} {condition}: {answer}");
         }
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -1315,20 +1326,12 @@ mod tests {
             step("notCall", json!(["os.getenv"]))
         ]);
         let plan = json!({ "chain": chain("calls", steps) });
-        let environment = Environment {
-            stdlib_module_names: ["os".to_owned()].into(),
-            builtin_module_names: ["os".to_owned()].into(),
-            named_stdlib_modules: [("os".to_owned(), Some(["getenv".to_owned()].into()))].into(),
-            ..Environment::default()
-        };
-        let cwd = dir.to_string_lossy();
-        let answer = answered(&plan, false, &cwd, PyVersion::Py312, &environment, &roots).said;
+        let answer = findings(&plan, &dir, &roots, &with_os());
         let found = answer["findings"].as_array().unwrap();
-        let says = |finding: &Value| {
-            let message = finding["message"].as_str().unwrap();
-            message.contains("too many roots hold modules of one name") && finding["line"] == 3
+        let cut = |finding: &Value| {
+            says(finding, "too many roots hold modules of one name") && finding["line"] == 3
         };
-        assert!(found.iter().any(says), "{answer}");
+        assert!(found.iter().any(cut), "{answer}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

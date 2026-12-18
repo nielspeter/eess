@@ -123,7 +123,7 @@ impl<'r, 'p> Hinted<'r, 'p> {
                 return true;
             }
             let meant = self.meant(base, facts, file);
-            for (path, name) in meant.iter().flat_map(|meant| meant.definitions()) {
+            for (path, name) in meant.iter().flat_map(Meant::definitions) {
                 let Some(facts) = self.modules.facts_at(path) else {
                     continue;
                 };
