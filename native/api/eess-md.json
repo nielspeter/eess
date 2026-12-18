@@ -1,0 +1,2434 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-md",
+ "package": "@nielspeter/eess-md",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs; ADR-027 clause 3, phase 1)",
+ "classes": [
+  {
+   "name": "CodeBlockRuleBuilder",
+   "file": "packages/md/src/builders/code-blocks.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "doc": "Rule builder over the blocks `parseCodeBlocks` parsed. Its elements are the parsed set, so a\npredicate can only narrow what a parser saw, never select a block no parser saw.\n\nNo rule surface here is async: the parse happens once in `parseCodeBlocks`, and this builder reads\nits facts synchronously (plan 0412; an async `check()` would need an ADR).",
+   "methods": [
+    {
+     "name": "resideInFile",
+     "doc": "Filter to blocks in documents whose repo-relative path matches the file glob.",
+     "params": [
+      {
+       "name": "_glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "Filter to blocks in documents whose repo-relative path matches the folder glob.",
+     "params": [
+      {
+       "name": "_glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "The selection must be empty: each selected block is a finding, at its opening fence.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "parse",
+     "doc": "Assert every selected block parses: an `invalid` or `unrecognised` verdict is a finding.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "CorpusRuleBuilder",
+   "file": "packages/md/src/builders/corpus-rule-builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "doc": "What every rule builder over a `corpus()` shares (plan 0456): a corpus that\nloaded no document is an empty source, which outranks every declaration\n(ADR-010 §3); an absence rule over a broken selector is a finding (bug 0460);\na positive rule emptied by an `inDocuments` scope names it (plan 0457); the\nsection-name scan over every section name its predicates and conditions read\n(plan 0496); and `notExist()`, each element reported where `locate` puts it.",
+   "methods": [
+    {
+     "name": "notExist",
+     "doc": "The selection must be empty: each selected element is a finding, at its own line.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "DocsRuleBuilder",
+   "file": "packages/md/src/builders/docs.ts",
+   "extends": [
+    "CorpusRuleBuilder"
+   ],
+   "doc": "Rule builder over the corpus's markdown documents.\n\n`.that()` methods filter documents (predicates); `.should()` methods assert\nover them (conditions). `haveSection` is a single phase-dispatched method —\na predicate after `.that()`, a condition after `.should()` — mirroring the\ndual-use methods in the TS dialect (plan 0041).",
+   "methods": [
+    {
+     "name": "resideInFolder",
+     "doc": "Filter to documents whose repo-relative path matches the folder glob.",
+     "params": [
+      {
+       "name": "_glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFile",
+     "doc": "Filter to documents whose repo-relative path matches the file glob.",
+     "params": [
+      {
+       "name": "_glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameMatching",
+     "doc": "Filter to documents whose file name matches the pattern.",
+     "params": [
+      {
+       "name": "_re",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveSection",
+     "doc": "Dual-use: predicate after `.that()`, condition after `.should()`. With `depth` (plan 0496), only\na heading at that level counts, a heading of the name at another level is named in the finding,\nand the name is scanned for a heading this rule cannot read (`SectionRuleBuilder`'s scan). With\n`satisfying` (plan 0582), at least one section of the name must satisfy a section predicate, such\nas `sectionsWithCodePointer()`: one finding per document, at the first such section, naming\nevery one; a section the predicate cannot judge is reported at its own line (ADR-021).",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      },
+      {
+       "name": "_options",
+       "type": {
+        "ts": "HaveSectionOptions"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveField",
+     "doc": "Dual-use (plan 0469): after `.that()`, select the documents whose labelled value resolves (and,\nwith `oneOf`, is allowed); after `.should()`, assert every selected document has it. The value is\nread as `fields()` reads it, and resolved in one place: structured forms beat plain prose, two\nstructured values conflict. Every cause that makes a value unreadable is reported in either\nposition: as a selector, such a document is undecided (ADR-021), neither selected nor dropped,\nand `.select()` over it refuses. A readable value outside `oneOf` is, as a selector, the filter\ndoing its job: pair the rule with `fields(...).resolveAgainst(...)` to catch a misspelling.",
+     "params": [
+      {
+       "name": "_spec",
+       "type": {
+        "ts": "HaveFieldOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveTitle",
+     "doc": "Dual-use (plan 0522): the document's title is its first heading, at depth 1, matching `name`\nwhen given (a string exactly, or a `RegExp`). After `.should()` a document with no heading, a\nfirst heading at another depth, or a title that does not match is a finding naming which.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string | RegExp | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveTable",
+     "doc": "Assert each matched document contains a GFM table with the required columns.",
+     "params": [
+      {
+       "name": "_opts",
+       "type": {
+        "ts": "HaveTableOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beUniqueBy",
+     "doc": "Assert no two matched documents share `key`'s value (plan 0459). Every member of a group is a\nfinding at its own line 1, naming the others; `what` names the value in the message. Exact match:\nnormalise in `key`. Remove a document without a value with `.that()` first.",
+     "params": [
+      {
+       "name": "_key",
+       "type": {
+        "ts": "(d: MdDocument) => string"
+       }
+      },
+      {
+       "name": "_what",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "agreeWithFolder",
+     "doc": "Plan 0495 (proposal 017, block 5): each document's value and the folder it sits in say the same\nthing. `groups` bind values to folders, one group may bind `'rest'`, and the values are a closed\nset within the bound folders: a value no group names, in a folder a group binds, is reported. A\ndocument in no group's folders whose value is in no group is not judged; add a `'rest'` group to\nclose the set everywhere. `direction` is the kernel's: left is the value, right is the folder.\nThe value is read as `fields()` reads it and resolved as `haveField` resolves it, so a value that\ncannot be read is reported, never judged by its first occurrence. An agreement that selected\ndocuments and judged none is its own finding.",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "AgreeWithFolderOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "agreeWithPath",
+     "doc": "Plan 0556 (proposal 017, block 16): a value read out of each document's own path and the same\nvalue read out of its title agree, such as a record's number in its file name and in its H1. Each\npattern's named group `value` is the value (a pattern without one is refused here); a value that\nis not there, or is empty, is never a value, so two sides that read nothing do not agree. A\ndocument whose path, title, or title's value cannot be read is its own finding; a pattern that\nreads nothing across the selection is one finding, not one per document. Compared as exact\nstrings unless `normalize` is given, which applies to both.",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "AgreeWithPathOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ]
+  },
+  {
+   "name": "LinkRuleBuilder",
+   "file": "packages/md/src/builders/links.ts",
+   "extends": [
+    "CorpusRuleBuilder"
+   ],
+   "doc": "Rule builder over the corpus's markdown links.",
+   "methods": [
+    {
+     "name": "areInternal",
+     "doc": "Filter to links that point within the repo (no scheme).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areExternal",
+     "doc": "Filter to links with an external scheme (http, mailto, protocol-relative).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areLabelled",
+     "doc": "Filter to links declared under `label` (plan 0405), in any of the ledger's\nforms (`**Label:**`, `**Label**:`, `__Label__:`, `Label:`), matched exactly\nand case-sensitively. A link is under the label when it sits in the block the\nlabel opens, in that block's nested lists, or — for a label alone on its line\n— in the lists directly after it. The nearest label decides: walking out from\nthe link, the first block that is the label, or opens with a wrapped label of\nits own, settles it; a plain line that is not the label settles nothing.\n\nThe rule also reports, over the whole corpus, what it cannot read: a wrapped\nlabel that misses the declared one only by case or spacing, a different\nwrapped label inside the declaration, the label where no block starts, and a\nwrapped declaration with nothing under it. That check\nruns through this method only: a selection taken with `.select()` carries no\nfindings, so it carries no such check either.",
+     "params": [
+      {
+       "name": "_label",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areInSection",
+     "doc": "Filter to links under a heading matching `name` — a string exactly, or a\n`RegExp` — at any depth beneath it, matched the way `haveSection()` matches\n(plan 0405). A heading that misses a string `name` only by case or spacing\nis reported, as for `areLabelled()`; the scan is the one every corpus\nbuilder shares (plan 0496).",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resolve",
+     "doc": "Condition: internal links resolve to an existing repo file. Static-site\ncorpora with extensionless links pass `tryExtensions`/`tryIndex`, e.g.\n`resolve({ tryExtensions: ['.md'], tryIndex: 'index.md' })`.",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "LinkResolveOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveLiveTargets",
+     "doc": "Filter to links whose target is not a frozen document (plan 0406) — a frozen\nrecord is history and cannot be edited to answer. Pass the options you pass\n`beLinkedBack()`, so the two resolve a link the same way. Every other target\nis kept, and examined.",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "LinkResolveOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beLinkedBack",
+     "doc": "Condition: each link's target links back to the link's document (plan 0406).\nAny link back answers; several are one answer, and an incidental mention\ncounts. A target that cannot answer — frozen, outside the corpus, missing, a\ndirectory, the record itself, an external URL — is one finding naming its\ncause, with its remedy as the suggestion. Takes the options `resolve()`\ntakes, so a corpus with extensionless links resolves both ends the same way.",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "LinkResolveOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ]
+  },
+  {
+   "name": "MentionRuleBuilder",
+   "file": "packages/md/src/builders/mentions.ts",
+   "extends": [
+    "CorpusRuleBuilder"
+   ],
+   "doc": "Rule builder over mentions (plan 0539): every match of the caller's pattern in a document's\nparagraphs, headings and table cells, inline code included. A match in text this rule cannot read\nis never an element: it is reported, unless the rule's predicates decide it out without its link.",
+   "methods": [
+    {
+     "name": "resideInFile",
+     "doc": "Filter to mentions in documents whose repo-relative path matches the file glob.",
+     "params": [
+      {
+       "name": "_glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "Filter to mentions in documents whose repo-relative path matches the folder glob.",
+     "params": [
+      {
+       "name": "_glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beLinked",
+     "doc": "Every selected mention sits in a link. Presence only: the link's target is not judged. With\n`fix`, a plain mention exactly one record holds carries a fix linking it there (plan 0550).",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "BeLinkedOptions<R>"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "appearInTheCitedFile",
+     "doc": "Every selected mention names code that appears in the file it cites (plan 0648): the pattern's\n`name` group, as a whole token, in the file its `path` group resolves to, in code or in text. It\nclaims the file holds the name, not that a cited line does. Needs the mentions read with\n`keepBackticks`, and `name` and `path` each inside one code span; refused when the rule is\nbuilt otherwise. A mention it cannot judge is a finding that fails `.warn()`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ]
+  },
+  {
+   "name": "PointerRuleBuilder",
+   "file": "packages/md/src/builders/pointers.ts",
+   "extends": [
+    "CorpusRuleBuilder"
+   ],
+   "doc": "Rule builder over the corpus's `path:line` code pointers.",
+   "methods": [
+    {
+     "name": "areLive",
+     "doc": "Filter to pointers in live documents (not in a frozen folder).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areFrozen",
+     "doc": "Filter to pointers in frozen documents (historical records).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resolve",
+     "doc": "Condition: pointers resolve to a real file with the line in range. By\ndefault a pointer resolves by unique path-suffix (`admin/index.vue` matches\nthe one file ending in it); pass `{ paths: 'exact' }` to require full\nrepo-relative paths.",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "PointerResolveOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ]
+  },
+  {
+   "name": "RowsRuleBuilder",
+   "file": "packages/md/src/builders/rows.ts",
+   "extends": [
+    "CorpusRuleBuilder"
+   ],
+   "doc": "Rule builder over table rows drawn from the corpus.\n\nA row is a first-class element (`MdRow`): its located-column accessor\n(`get(role)`), its real source line, and back references to its document and\ntable. Rows are drawn from **every** table (across all documents) that sits\nunder the requested section and has all the requested columns.\n\nThe primary use is `.select()` — turning spec-table rows into one side of a\nkernel `correspondence()` so a table can be bound to code and fail on drift.\nThe standard `.that().satisfy(…)` / `.should().satisfy(…)` surface is\ninherited, so rows are also directly rule-able.",
+   "methods": []
+  },
+  {
+   "name": "SectionRuleBuilder",
+   "file": "packages/md/src/builders/sections.ts",
+   "extends": [
+    "CorpusRuleBuilder"
+   ],
+   "doc": "Rule builder over the corpus's sections (plan 0496): every heading at a document's top level,\nwith the lines it governs, so a requirement can be stated per section.\n\n```ts\nsections(c).that().areNamed(/^Phase \\d+/).should().haveSubsection('Files changed').check()\n```\n\nEvery section name a rule reads (`areNamed`, `areInSection`, `haveSubsection`) is scanned in the\ndocuments the rule can see: a heading that misses a string name only by case or spacing, and a\nheading of the name inside a list item or blockquote (which does not start a section), are\nfindings of this rule, whatever it examined.",
+   "methods": [
+    {
+     "name": "areNamed",
+     "doc": "Filter to sections whose heading text matches: a string exactly, or a `RegExp`, as `haveSection` matches.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areAtDepth",
+     "doc": "Filter to sections whose heading level is `depth` (1 to 6; anything else is refused).",
+     "params": [
+      {
+       "name": "_depth",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areInSection",
+     "doc": "Filter to sections under a heading matching `name`, at any depth above them: the meaning\n`links().areInSection()` has.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveSubsection",
+     "doc": "Dual-use: after `.that()`, the sections that contain a section of `name`; after `.should()`,\nevery selected section must contain one. With `depth`, only a subsection at that level counts.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      },
+      {
+       "name": "_options",
+       "type": {
+        "ts": "SubsectionOptions"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveTable",
+     "doc": "Assert every selected section contains a table with the columns. `docs().haveTable({ section })`\npasses when any table under a heading of the name has them; this asserts it of each section.",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "SectionTableOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveContent",
+     "doc": "Dual-use (plan 0522): the section holds something after its heading, subsections included: a\nblock other than a heading, a thematic break or an HTML comment.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveCodeBlock",
+     "doc": "Dual-use (plan 0522): the section holds a code block, tagged `lang` when given (any letter case).",
+     "params": [
+      {
+       "name": "_options",
+       "type": {
+        "ts": "SectionCodeBlockOptions"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveListItem",
+     "doc": "Dual-use (plan 0522): the section holds a list item, at any depth.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveLink",
+     "doc": "Dual-use (plan 0522): the section holds a link, as `links()` reads one: inline, reference-style,\nor an `href` in raw HTML. A section whose only links are HTML links eess-md cannot read is\nundecided (plan 0580): reported, never \"holds no link\" and never silently selected.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveCodePointer",
+     "doc": "Dual-use (plan 0522): the section holds a code pointer, as `pointers()` reads one. Whether it is\nlive is `pointers(c).that().satisfy(inSections(…)).should().resolve()`, a second rule.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ]
+  },
+  {
+   "name": "TaskItemRuleBuilder",
+   "file": "packages/md/src/builders/task-items.ts",
+   "extends": [
+    "CorpusRuleBuilder"
+   ],
+   "doc": "Rule builder over the corpus's boxes: GFM's `- [ ]` / `- [x]`, and the marks the caller declares\n(plan 0454). A box with a mark no one declared, or a near-GFM box, is never an element: a rule\nwhose predicates reach it reports it.",
+   "methods": [
+    {
+     "name": "areOpen",
+     "doc": "Filter to open boxes: `[ ]`, and every mark declared `'open'`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areChecked",
+     "doc": "Filter to done boxes: `[x]`, and every mark declared `'done'`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveTextMatching",
+     "doc": "Dual-use (plan 0503): after `.that()`, the boxes whose text matches `re`; after `.should()`,\nevery selected box's text must match, and one that does not is a finding quoting it. A box's\ntext is all of its own content, its nested boxes excepted (bug 0507). `g` and `y` are dropped.",
+     "params": [
+      {
+       "name": "_re",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ]
+  },
+  {
+   "name": "TermRuleBuilder",
+   "file": "packages/md/src/builders/vocabulary.ts",
+   "extends": [
+    "CorpusRuleBuilder"
+   ],
+   "doc": "Rule builder over labeled named references in the corpus's prose.",
+   "methods": [
+    {
+     "name": "resideInFile",
+     "doc": "Filter to references in documents whose path matches the glob.",
+     "params": [
+      {
+       "name": "_glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resolveAgainst",
+     "doc": "Assert every value is allowed: a term of the vocabulary, or a whole-value match of the pattern.\nA field's finding names its label and line, never the set.",
+     "params": [
+      {
+       "name": "_allowed",
+       "type": {
+        "ts": "RegExp | Vocabulary"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beUniqueBy",
+     "doc": "Assert no two values share `key`'s value (plan 0459's addendum), each occurrence a finding at its\nown line naming the others. Exact match: normalise in `key` (`066` and `0066` differ unless it\ndoes). A value this rule cannot read is reported on its own, never grouped.",
+     "params": [
+      {
+       "name": "_key",
+       "type": {
+        "ts": "(t: MdTerm) => string"
+       }
+      },
+      {
+       "name": "_what",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ]
+  }
+ ],
+ "entries": [
+  {
+   "name": "codeBlocks",
+   "params": [
+    {
+     "name": "parsed",
+     "type": {
+      "ts": "ParsedCodeBlocks"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CodeBlockRuleBuilder"
+   },
+   "doc": "Entry point: rules over the code blocks one `parseCodeBlocks` call parsed.\n\n```ts\nconst parsed = await parseCodeBlocks(corpus, { language: 'mermaid', parser })\ncodeBlocks(parsed).should().parse().check()\n```",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "correspondence",
+   "params": [
+    {
+     "name": "opts",
+     "type": {
+      "ts": "CorrespondenceOptions<L, R>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CorrespondenceBuilder<L, R>"
+   },
+   "doc": "Bind two selections into a correspondence.",
+   "from": ".",
+   "recordedBy": "its builder"
+  },
+  {
+   "name": "docs",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "DocsRuleBuilder"
+   },
+   "doc": "Entry point: build rules over the corpus's markdown documents.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "fields",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "FieldOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "TermRuleBuilder"
+   },
+   "doc": "Entry point: rules over a labelled value, read in the forms the caller names (plan 0468):\n`fields(c, { label: 'Status', forms: ['bold', 'heading'] }).should().resolveAgainst(states)`.\nA label the rule's selection writes with markup it does not read is reported; plain prose is not.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "links",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "LinkRuleBuilder"
+   },
+   "doc": "Entry point: build rules over the corpus's links: Markdown inline and reference-style links, and an\n`href` on an `<a>` or `<area>` in raw HTML (plan 0580). An HTML link that cannot be read is reported\nas `md/unread-link`, unsuppressable, wherever the rule's predicates reach it.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "mentions",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "MentionOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "MentionRuleBuilder"
+   },
+   "doc": "Entry point: rules over every match of `pattern` in the corpus's text (plan 0539):\n`mentions(c, { pattern: /\\b(?<kind>bug|plan)\\s+(?<n>\\d{3})\\b/gi }).should().beLinked().check()`.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "pointers",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "PointerRuleBuilder"
+   },
+   "doc": "Entry point: build rules over the corpus's code pointers.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "rows",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "opts",
+     "type": {
+      "ts": "RowMatchOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "RowsRuleBuilder"
+   },
+   "doc": "Entry point: build rules over table rows in the corpus.\n\n```ts\nconst packageRows = rows(c, {\n  section: /^Packages$/,\n  columns: { pkg: /^Package$/, status: /^Status$/ },\n}).select({\n  label: 'README package row',\n  identify: (r) => ({ name: r.get('pkg'), file: r.doc.relPath, line: r.line }),\n})\n```",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sections",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "SectionRuleBuilder"
+   },
+   "doc": "Entry point: build rules over the corpus's sections (plan 0496).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "taskItems",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TaskItemOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "TaskItemRuleBuilder"
+   },
+   "doc": "Entry point: build rules over the corpus's boxes. Declare each box mark beyond GFM's in `marks`,\nopen, done or unjudged: `taskItems(c, { marks: { '~': 'open', '?': 'unjudged' } })`.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "terms",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TermsOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "TermRuleBuilder"
+   },
+   "doc": "Entry point: build rules over labeled named references (`Label: Value` lines).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  }
+ ],
+ "recorded": [
+  {
+   "name": "areFrozen",
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdDocument>"
+   },
+   "doc": "Documents `corpus()` marked frozen: matched by its `frozen` globs (plan 0457).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "areInTitleLinks",
+   "params": [
+    {
+     "name": "_options",
+     "type": {
+      "ts": "TitleLinkOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdMention>"
+   },
+   "doc": "Plan 0549: mentions in a link whose text is its target's title, such as a board row\n`[0448 — a Bun load guard, and bug 0439's fix](./0448-….md)`, which quotes another record because the\ntitle does. True only when all four hold:\n\n1. the link resolves to a corpus document (`link.target.kind === 'document'`), never to itself;\n2. the link's text says more than the mention: a letter or digit outside it;\n3. the link's text less `linkPrefix` equals the target's title less `titlePrefix` (as `haveTitle()`\n   reads it), whitespace collapsed and ASCII letter case ignored;\n4. the mention starts in the link's text (`link.offset`), and not in the stripped prefix.\n\nEquality, not containment: a text that only had to occur in the title could be the mention and the\ntitle's next word, a stamp. Equality also puts the mention's own text at its place in the title. A\npredicate, so a rule over a link's target drops these with `not()`.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "areLinked",
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdMention>"
+   },
+   "doc": "Plan 0549: mentions that sit in a link, as `beLinked()` reads one. A predicate, so a rule over a\nlink's target selects the linked mentions: `.that().satisfy(areLinked())`. An unread mention's link\nis unknown, so a rule whose predicates read it reports that mention (ADR-021).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "areLive",
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdDocument>"
+   },
+   "doc": "Documents `corpus()` did not mark frozen (plan 0457).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "areSelfMentions",
+   "params": [
+    {
+     "name": "_keys",
+     "type": {
+      "ts": "SelfMentionKeys"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdMention>"
+   },
+   "doc": "Plan 0539: mentions of the document they sit in, such as a record's own number in its title. True\nwhen both keys are defined and equal. A predicate, so a rule drops them with `not()`:\n`.that().satisfy(not(areSelfMentions(keys)))`. Normalise letter case in the keys: a pattern read\nwith `i` captures `ADR` and `adr` alike.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "collectMentions",
+   "params": [
+    {
+     "name": "root",
+     "type": {
+      "ts": "Root"
+     }
+    },
+    {
+     "name": "pattern",
+     "type": {
+      "ts": "RegExp"
+     }
+    },
+    {
+     "name": "reading",
+     "type": {
+      "ts": "MentionReading"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "{ readonly mentions: MdMentionMatch[]; readonly unread: UnreadMentionRef[]; }"
+   },
+   "doc": "`collectMentions(root, pattern, reading)`: every mention of `pattern` in one document, read and unread.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "collectTaskItems",
+   "params": [
+    {
+     "name": "root",
+     "type": {
+      "ts": "Root"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TaskItemOptions & { readonly source: string; }"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "MdTaskItemRef[]"
+   },
+   "doc": "`collectTaskItems(root, { marks, source })`: the boxes of the document `root` is the parse of.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "corpus",
+   "params": [
+    {
+     "name": "options",
+     "type": {
+      "ts": "CorpusOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Corpus"
+   },
+   "doc": "Load a markdown corpus. Walks `roots` from `cwd`, parses each `.md` file with\nGFM enabled, and records frozen membership per file. The full repo file tree\nis indexed so later phases can resolve code pointers and cross-links.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "corpusFromText",
+   "params": [
+    {
+     "name": "files",
+     "type": {
+      "ts": "Readonly<Record<string, string>>"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TextCorpusOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Corpus"
+   },
+   "doc": "A corpus built from text, for tests and for reading records held as text (plan 0455, plan 0632).\n`files` maps repo-relative POSIX paths to their text: the documents, and any other file a link or\npointer names. It is `corpus()` with the walk swapped out, so links, pointers and every rule resolve\nas they would over the same files on disk, and a waiver directive applies as it would on disk: the\ncorpus registers its texts with the kernel, which reads a violating document's waivers from them\n(ADR-024).\n\nWhat cannot behave as on disk is refused with an `ArchConfigError`, never silently different:\na path that is not one canonical repo-relative path, a path that is also a directory of another,\ntwo paths that differ only in letter case (a case-insensitive disk cannot hold both), a path under a\ndirectory `corpus()` never walks, and a `root` that exists on disk, is relative, overlaps another\ntext corpus's root, is already used for other texts, or lies under or above `/__eess_text_corpus__`.\nA pointer rule over it with `externalRoots` is refused too: those roots are read from the real disk,\nso the test would depend on the checkout it runs in.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "findState",
+   "doc": "The `State:` token in the header region, with its line — one scan, shared by\nthe done-item test and the placement check so the two cannot disagree about\nwhat a document says it is.",
+   "params": [
+    {
+     "name": "text",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "vocabulary",
+     "type": {
+      "ts": "readonly string[]"
+     }
+    },
+    {
+     "name": "root",
+     "type": {
+      "ts": "Root | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "labels",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "{ state?: string; raw: string; line: number; } | null"
+   },
+   "from": "./rules/ledger",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "haveNameMatching",
+   "params": [
+    {
+     "name": "_re",
+     "type": {
+      "ts": "RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>"
+   },
+   "doc": "Documents whose file name (not its folder) matches the pattern.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "haveSection",
+   "params": [
+    {
+     "name": "_name",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    },
+    {
+     "name": "_options",
+     "type": {
+      "ts": "HaveSectionOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Condition<MdDocument>"
+   },
+   "doc": "Condition: every matched document must have a heading matching `name` (at `depth`, when given).\nA heading of the name that does not count, at another depth or inside a list item or blockquote,\nis named in the finding. With `depth`, the name is recorded for the section-name scan (plan 0496).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "haveTable",
+   "params": [
+    {
+     "name": "_opts",
+     "type": {
+      "ts": "HaveTableOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Condition<MdDocument>"
+   },
+   "doc": "Condition: the document must contain a GFM table with the required columns.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "haveTableRowsSatisfying",
+   "params": [
+    {
+     "name": "_opts",
+     "type": {
+      "ts": "HaveTableRowsOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Condition<MdDocument>"
+   },
+   "doc": "Generic table-row validator — the primitive `adrEnforcement` composes. For\neach document, finds the first table (optionally within a section) whose\nheader matches every column pattern, and runs the `row` callback per data\nrow. Table presence itself is `haveTable`'s job; this validates the rows of a\nmatching table. Row extraction is shared with the `rows()` entry point via\n`matchTableRows` (here in `first` mode, preserving the historical\nsingle-table behavior); the reported line stays the table's start line.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "haveTitle",
+   "params": [
+    {
+     "name": "_name",
+     "type": {
+      "ts": "string | RegExp | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Condition<MdDocument>"
+   },
+   "doc": "Condition: every matched document has a title (a first heading at depth 1), matching `name` if given.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "inDocuments",
+   "params": [
+    {
+     "name": "_p",
+     "type": {
+      "ts": "Predicate<MdDocument>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<T>"
+   },
+   "doc": "Lift a document predicate onto any element that carries its document:\n`taskItems(c).that().satisfy(inDocuments(areLive()))`. A document the predicate cannot judge\n(ADR-021) leaves its elements undecided, reported by the rule, never dropped.\n\nCompose inside the scope (`inDocuments(or(p, q))`), not around it: a positive rule names a scope\nthat matched no document only when the scope is one of its own predicates.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "inSections",
+   "params": [
+    {
+     "name": "_p",
+     "type": {
+      "ts": "Predicate<MdSectionElement>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<T>"
+   },
+   "doc": "Plan 0503 — lift a section predicate onto any element that sits on a line of its document\n(boxes, links, pointers, rows, terms, fields): `taskItems(c).that().satisfy(inSections(\nsectionsNamed('Acceptance criteria')))`. An element is in a section when the section contains its\nline, from the heading line to its last line; \"under\" is any enclosing section, so a box under\n`### Detail` inside `## Acceptance` is under both. Membership is strong Kleene over the enclosing\nsections (ADR-021): selected when `p` holds for one, undecided when it holds for none and cannot\njudge one, otherwise not selected.\n\nThe section names `p` reads are recorded for the section-name scan when `p` is one of md's\nsection predicates itself; one wrapped in the kernel's `not()`, `and()` or `or()` is not seen,\nsince those keep no reference to their inputs (bug 0512). On a positive rule a scope that selects\nno section is named; on `notExist()` it is green, as an absence rule over nothing is: guard it.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "ledgerStats",
+   "doc": "The denominator, computed by the preset itself.\n\n`withReadableState` is the number nobody could see when bug 0119 happened: the\nplacement check had never examined a document, and every summary line in the\nrepo reported a healthy done-count derived purely from folder membership. A\ncaller that prints this cannot be blind and green at the same time — if the\nregion assumption drifts from the corpus again, this drops and says so.\n\nCallers must not re-derive it. `check-ledger.mjs` did, with a copy of the very\nexpression 0119 removed, and its copy disagreed with the preset on 56 of 56\nrecords while heading a section captioned \"so a green is provably non-vacuous\".\n\nPure read-only counting, not a rule — no evidence gate applies here.",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "HonestyAtCloseOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "LedgerStats"
+   },
+   "from": "./rules/ledger",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "longestOf",
+   "params": [
+    {
+     "name": "allowed",
+     "type": {
+      "ts": "readonly string[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "(raw: string) => string"
+   },
+   "doc": "`longestOf(allowed)`: the longest allowed value the text starts with.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "matchTableRows",
+   "params": [
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument"
+     }
+    },
+    {
+     "name": "opts",
+     "type": {
+      "ts": "RowMatchOptions"
+     }
+    },
+    {
+     "name": "mode",
+     "type": {
+      "ts": "RowMatchMode"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "MdRow[]"
+   },
+   "doc": "`matchTableRows(doc, opts, mode)`: the rows of the document's tables that carry every column.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "parseCodeBlocks",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ParseCodeBlocksOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Promise<ParsedCodeBlocks>"
+   },
+   "doc": "`parseCodeBlocks(corpus, { language, parser, budget })`: the engine checks the options, selects\nthe blocks of the language and reads the parser's verdicts; the host runs the parser.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "predicateHaveField",
+   "params": [
+    {
+     "name": "spec",
+     "type": {
+      "ts": "HaveFieldOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>"
+   },
+   "doc": "`haveField` as a predicate: documents whose value exists and is allowed (plan 0469). A document\nwhose value cannot be read is undecided (ADR-021). Its region is checked at the call, by the\nengine, as eess-md checks it.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "predicateHaveSection",
+   "params": [
+    {
+     "name": "_name",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    },
+    {
+     "name": "_options",
+     "type": {
+      "ts": "HaveSectionOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>"
+   },
+   "doc": "Predicate form of `haveSection` — \"documents that have section X\", at `depth` when given (plan\n0496). The name is recorded for the section-name scan of the rule that holds it.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "predicateHaveTextMatching",
+   "params": [
+    {
+     "name": "_re",
+     "type": {
+      "ts": "RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<T>"
+   },
+   "doc": "Plan 0503 — the free predicate twin of `taskItems().haveTextMatching()` (ADR-023 clause 2: the\nmethod keeps the plain word): elements whose `text` matches the caller's pattern: a box's text (all of its own\ncontent, bug 0507), and any other element that carries one. The pattern is read without `g` and\n`y`, so `lastIndex` never carries from one element to the next. eess-md fixes no words: each\ncaller passes its own pattern.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "presentExternalRoots",
+   "params": [
+    {
+     "name": "roots",
+     "type": {
+      "ts": "readonly string[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "readonly string[]"
+   },
+   "doc": "`presentExternalRoots(roots)`: the roots that are a folder on this disk.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "resideInFile",
+   "params": [
+    {
+     "name": "_glob",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>"
+   },
+   "doc": "Documents whose repository-relative path matches the file glob, e.g. `'guides/*.md'`.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "resideInFolder",
+   "params": [
+    {
+     "name": "_glob",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdDocument>"
+   },
+   "doc": "Documents whose repository-relative path matches the folder glob, e.g. `'guides/**'`.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "resolveFieldValue",
+   "params": [
+    {
+     "name": "doc",
+     "type": {
+      "ts": "MdDocument"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "FieldReadingOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "FieldReading"
+   },
+   "doc": "`resolveFieldValue(doc, options)`: one document's field as `haveField` decides it.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "resolveLink",
+   "params": [
+    {
+     "name": "link",
+     "type": {
+      "ts": "LinkToResolve"
+     }
+    },
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "LinkResolveOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "LinkTarget"
+   },
+   "doc": "`resolveLink(link, corpus, options)`: where a link points, its fragment judged.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsAtDepth",
+   "params": [
+    {
+     "name": "_depth",
+     "type": {
+      "ts": "number"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "The heading level is `depth` (1 to 6; anything else is refused).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsInSection",
+   "params": [
+    {
+     "name": "_name",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "Sections under a heading matching `name`, at any depth above them: the root form of\n`sections().that().areInSection()`, one factory with `links().areInSection()`.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsNamed",
+   "params": [
+    {
+     "name": "_name",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "The heading text matches `name`: a string exactly, or a `RegExp`, as `haveSection` matches.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsWithCodeBlock",
+   "params": [
+    {
+     "name": "_options",
+     "type": {
+      "ts": "SectionCodeBlockOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "Sections that hold a code block, tagged `lang` when given, in any letter case (ADR-019). The\npredicate behind `sections().haveCodeBlock()` (plan 0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsWithCodePointer",
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "Sections that hold a code pointer (`path.ext:line`), as `pointers()` reads one, in a subsection\ntoo. Whether it is live is a second rule, `pointers(c)…resolve()`. The predicate behind\n`sections().haveCodePointer()` (plan 0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsWithContent",
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "Sections that hold something after their heading, subsections included: a block other than a\nheading, a thematic break or an HTML comment. The predicate behind `sections().haveContent()`, for\n`inSections()` and `satisfy()` (plan 0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsWithLink",
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "Sections that hold a link, as `links()` reads one: inline, reference-style, or an `href` in raw\nHTML. A section whose only links are HTML links eess-md cannot read is undecided (ADR-021): a rule\nreports each such site at its own line, and never selects or drops the section silently. Its\n`test()` called directly on such a section throws an `ArchConfigError`: apply it through a rule,\nor forward its `undecided()` with its `test()`. The predicate behind `sections().haveLink()` (plan\n0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsWithListItem",
+   "params": [],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "Sections that hold a list item, at any depth. The predicate behind `sections().haveListItem()`\n(plan 0636).\n\nA section's lines include its subsections', so a document's title section holds whatever any\nsection in the document holds: inside `inSections`, narrow with `sectionsAtDepth()`, or\n`not(inSections(…))` passes every element of a document that holds it once, anywhere.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "sectionsWithSubsection",
+   "params": [
+    {
+     "name": "_name",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    },
+    {
+     "name": "_options",
+     "type": {
+      "ts": "SubsectionOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<MdSectionElement>"
+   },
+   "doc": "Sections that contain a section of `name` (at `depth`, when given).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "untilDelimiter",
+   "params": [
+    {
+     "name": "chars",
+     "type": {
+      "ts": "readonly string[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "(raw: string) => string"
+   },
+   "doc": "`untilDelimiter(chars)`: the value up to the first delimiter.",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  },
+  {
+   "name": "vocabulary",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "VocabularyOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Vocabulary"
+   },
+   "doc": "Derive a controlled vocabulary from the corpus: its terms are the engine's (finding 5209).",
+   "from": ".",
+   "recordedBy": "recordedEntry"
+  }
+ ],
+ "options": [
+  {
+   "name": "CorpusOptions",
+   "doc": "Configuration for a markdown corpus.",
+   "fields": [
+    {
+     "name": "roots",
+     "type": {
+      "ts": "readonly string[]"
+     },
+     "doc": "Globs (repo-relative, POSIX) selecting the markdown files to load, e.g. `['docs/**']`."
+    },
+    {
+     "name": "frozen",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Globs marking frozen folders — historical records held to their own time\nrather than to today's code.\n\nWhat this actually does, stated after the previous wording was measured\nfalse (bug 0253): a frozen document's LINKS are still checked, and its code\npointers are excluded from `pointers().areLive()` — so they are not examined\nat all. They are not \"reported but never failed\"; nothing reports them.\nA frozen record also cannot answer a declared relation: `links().haveLiveTargets()`\ndrops a link into one, and `beLinkedBack()` reports it as frozen without it\n(plan 0406).\n\nOmitted, no document is frozen (bug 0497, ADR-022 clause 1): which folders hold\nhistory is the caller's to say, so name your project's lifecycle folders, e.g.\n`frozen: ['**\\/completed/**', '**\\/archived/**']` (`delivered`, `wont-do`, …).\n\nGlobs you pass are judged at load (bug 0499): one that can never match a\npath under `cwd` (a leading `/`, a `../`), or that marks none of the\ndocuments the corpus loaded, is refused with an `ArchConfigError`. A folder\nthat holds no record yet is declared in `expectEmptyFrozen`, not removed:\nremoved, a record that lands there later is read as live, and an absence\nrule over the frozen documents never sees it."
+    },
+    {
+     "name": "ignore",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Globs of files that are not loaded as documents (bug 0673). A matching path stays in\n`fileIndex`: a link into it resolves, and a fragment on it is reported as not judged,\nbecause the corpus did not read it (plan 0404). The only folders never walked are the\nbuilt-in ones (`node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt`, `.vercel`):\na link into one does not resolve."
+    },
+    {
+     "name": "cwd",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Repo root the globs and pointers resolve against. Defaults to `process.cwd()`."
+    },
+    {
+     "name": "expectEmptyRoots",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Roots that load no Markdown on purpose: a lane with no records yet, a root that holds code\nrather than documents (`'src/**'`), or a test fixture that writes only the folder its rule\nreads. Beside a root that loads, a root that matches no file, or files but no Markdown\ndocument (bug 0478), is refused unless it is named here. The declaration expires (ADR-010 §3):\na named root that loads a document is refused, so the folder is never silently unexamined once\nit fills. Each name must be one of `roots`."
+    },
+    {
+     "name": "expectEmptyFrozen",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Frozen globs that mark no document on purpose: a lifecycle folder with no record yet\n(`'**\\/wont-do/**'` before anything is filed there). A named glob may mark nothing without being\nrefused. The declaration expires (ADR-010 §3): a named glob that marks a document is refused, so\nthe declaration is dropped once the folder fills. Each name must be one of `frozen` (bug 0499)."
+    }
+   ]
+  },
+  {
+   "name": "CorrespondenceOptions",
+   "fields": [
+    {
+     "name": "left",
+     "type": {
+      "ts": "Selection<L>"
+     }
+    },
+    {
+     "name": "right",
+     "type": {
+      "ts": "Selection<R>"
+     }
+    },
+    {
+     "name": "keyBy",
+     "type": {
+      "ts": "KeyBy<L, R> | undefined"
+     },
+     "optional": true,
+     "doc": "Fast path: extract a join key per element (O(n+m)). Defaults to `identify().name`."
+    },
+    {
+     "name": "matchBy",
+     "type": {
+      "ts": "((left: L, right: R) => boolean) | undefined"
+     },
+     "optional": true,
+     "doc": "General fallback: arbitrary predicate (O(n×m)). Use only when no key exists."
+    },
+    {
+     "name": "suggest",
+     "type": {
+      "ts": "{ readonly left?: ((info: ElementInfo, right: Selection<R>) => string) | undefined; readonly right?: ((info: ElementInfo, left: Selection<L>) => string) | undefined; } | undefined"
+     },
+     "optional": true,
+     "doc": "Optional per-side fix suggestions for the two-sided message."
+    }
+   ]
+  },
+  {
+   "name": "FieldOptions",
+   "doc": "What `fields()` reads: one label (and its aliases) in the forms the caller names.",
+   "fields": [
+    {
+     "name": "label",
+     "type": {
+      "ts": "string"
+     },
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace."
+    },
+    {
+     "name": "aliases",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Other spellings of the same label, each reported under its own name."
+    },
+    {
+     "name": "forms",
+     "type": {
+      "ts": "readonly FieldForm[]"
+     },
+     "doc": "The forms to read. Required: eess-md has no default form."
+    },
+    {
+     "name": "value",
+     "type": {
+      "ts": "((raw: string) => string) | undefined"
+     },
+     "optional": true,
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`."
+    },
+    {
+     "name": "split",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined"
+     },
+     "optional": true,
+     "doc": "Splits one value into several, after `value` has cut it."
+    },
+    {
+     "name": "region",
+     "type": {
+      "ts": "FieldRegion | undefined"
+     },
+     "optional": true,
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one."
+    }
+   ]
+  },
+  {
+   "name": "FieldReadingOptions",
+   "doc": "The options `resolveFieldValue` takes: a field's, without `haveField`'s `oneOf`.",
+   "fields": [
+    {
+     "name": "label",
+     "type": {
+      "ts": "string"
+     },
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace."
+    },
+    {
+     "name": "aliases",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Other spellings of the same label, each reported under its own name."
+    },
+    {
+     "name": "forms",
+     "type": {
+      "ts": "readonly FieldForm[]"
+     },
+     "doc": "The forms to read. Required: eess-md has no default form."
+    },
+    {
+     "name": "value",
+     "type": {
+      "ts": "((raw: string) => string) | undefined"
+     },
+     "optional": true,
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`."
+    },
+    {
+     "name": "split",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined"
+     },
+     "optional": true,
+     "doc": "Splits one value into several, after `value` has cut it."
+    },
+    {
+     "name": "region",
+     "type": {
+      "ts": "FieldRegion | undefined"
+     },
+     "optional": true,
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one."
+    },
+    {
+     "name": "oneOf",
+     "type": {
+      "ts": "undefined"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "HaveFieldOptions",
+   "doc": "What `haveField` asks of a document (plan 0469).",
+   "fields": [
+    {
+     "name": "oneOf",
+     "type": {
+      "ts": "Allowed | undefined"
+     },
+     "optional": true,
+     "doc": "The allowed values, after the caller's `value`: what `resolveAgainst` takes."
+    },
+    {
+     "name": "label",
+     "type": {
+      "ts": "string"
+     },
+     "doc": "The label, compared ignoring ASCII case and runs of whitespace."
+    },
+    {
+     "name": "aliases",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Other spellings of the same label, each reported under its own name."
+    },
+    {
+     "name": "forms",
+     "type": {
+      "ts": "readonly FieldForm[]"
+     },
+     "doc": "The forms to read. Required: eess-md has no default form."
+    },
+    {
+     "name": "value",
+     "type": {
+      "ts": "((raw: string) => string) | undefined"
+     },
+     "optional": true,
+     "doc": "Where the value ends and how it is cleaned. Replaces the default, `cleanValue`."
+    },
+    {
+     "name": "split",
+     "type": {
+      "ts": "((value: string) => readonly string[]) | undefined"
+     },
+     "optional": true,
+     "doc": "Splits one value into several, after `value` has cut it."
+    },
+    {
+     "name": "region",
+     "type": {
+      "ts": "FieldRegion | undefined"
+     },
+     "optional": true,
+     "doc": "`'header'`: read only the document's header, the lines before its first heading of depth 2 or\nmore that is not a `## Label: value` heading. Default: the whole document. This is narrower than\nthe region `honestyAtClose` reads its `State:` from (bug 0119). A label below the header is\nneither read nor reported; plan 0469's `haveField` reports a value outside the region.\n`{ section, depth? }` (plan 0505): read only inside the sections of that name; `haveField`\nreports a document without one, and a value outside every one."
+    }
+   ]
+  },
+  {
+   "name": "HaveSectionOptions",
+   "doc": "How `haveSection` reads a section (plan 0496).",
+   "fields": [
+    {
+     "name": "depth",
+     "type": {
+      "ts": "number | undefined"
+     },
+     "optional": true,
+     "doc": "The heading level the section must have (1 to 6). Without it, any level counts."
+    },
+    {
+     "name": "satisfying",
+     "type": {
+      "ts": "Predicate<MdSectionElement> | undefined"
+     },
+     "optional": true,
+     "doc": "A section predicate at least one of the matching sections must satisfy (plan 0582), such as\n`sectionsWithCodePointer()`. A section it cannot judge leaves the document undecided (ADR-021):\nreported where the verdict depends on it, never a pass and never dropped."
+    }
+   ]
+  },
+  {
+   "name": "HaveTableOptions",
+   "fields": [
+    {
+     "name": "section",
+     "type": {
+      "ts": "string | RegExp | undefined"
+     },
+     "optional": true,
+     "doc": "Restrict to a table under this heading."
+    },
+    {
+     "name": "columns",
+     "type": {
+      "ts": "readonly RegExp[]"
+     },
+     "doc": "Each regex must match at least one header cell."
+    }
+   ]
+  },
+  {
+   "name": "HaveTableRowsOptions",
+   "fields": [
+    {
+     "name": "section",
+     "type": {
+      "ts": "string | RegExp | undefined"
+     },
+     "optional": true,
+     "doc": "Restrict to a table under this heading."
+    },
+    {
+     "name": "columns",
+     "type": {
+      "ts": "Readonly<Record<string, RegExp>>"
+     },
+     "doc": "role → header pattern. The table must have all of these columns; the row\nvalidator reads cells via `ctx.get(role)`."
+    },
+    {
+     "name": "row",
+     "type": {
+      "ts": "(ctx: MdRow) => string[]"
+     },
+     "doc": "Return violation messages for a data row (empty = row is fine)."
+    }
+   ]
+  },
+  {
+   "name": "HonestyAtCloseOptions",
+   "doc": "`honestyAtClose` — the ledger-reconciliation gate for an engineering corpus.\n\nThe working method's first firm principle: when an item is finished, every\npart of it ends as *done*, *done-otherwise*, *deferred to a named home*, or\n*dropped on purpose* — and the deferral count is said out loud. \"Silence is\nnot 'nothing deferred.'\" A *done*-item that still carries an undisposed open\nbox has silently lost scope.\n\nThis preset enforces only the mechanically-knowable slice — the *silent* case.\nWhether a `deferred→<home>` is *truthful* is Tier-4 judgment for the reviewer.\nSo it is a necessary-not-sufficient floor (form-gated / content-judgment).\n\nThree findings: `silent-open-box`, `deferred-none-lie`, `state-folder-mismatch`\n(see plan 0068 Phase 3). The GFM task boxes are read from mdast (via\n`collectTaskItems`), so a `- [ ]` in fenced code or a blockquote is excluded\nfor free — no hand-rolled stripping. `deferred: none` summaries and the\n`State:` header token are unambiguous prose lines, scanned from the source.\n\n**Expressed through the builder DSL** (bug 0131, closed by plan 0101 Phase 1):\npreviously this preset hand-iterated `corpus.documents()` directly, calling\nno `RuleBuilder`/`TerminalBuilder` at all — invisible to every kernel-level\nguarantee, including the ADR-010 evidence gate the fold (plan 0088) landed.\n`docs(corpus)` and `taskItems(corpus)` already existed and already\n`extends RuleBuilder<T, Corpus>` — the detection logic below is unchanged\nfrom the pre-fold version (same regexes, same `findState`/`isDoneItem`\nhelpers, same messages), only its *iteration* now goes through the DSL, so\nthis preset inherits the fold's fail-closed floor like every sibling\nbuilder-based rule already does.",
+   "fields": [
+    {
+     "name": "doneFolders",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Path segments that mark a document as *done* (in addition to a terminal\n`State:` token in its header). Default: the common terminal folders."
+    },
+    {
+     "name": "boardFiles",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Board/index basenames that are not items and are never scanned."
+    },
+    {
+     "name": "closeInPlace",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "When `true`, items close *in place* rather than moving to a done-folder, so\nthe \"a `State: Done` item must sit in a done-folder\" half of the placement\ncheck is disabled. Default `false`."
+    },
+    {
+     "name": "states",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "The full `State:` vocabulary this corpus uses. A token outside it is\n**reported** (`ledger/unknown-state`), not ignored. A bug-shaped lane passes its own,\ne.g. `['Draft', 'Ready', 'Fixed', 'Rejected', 'Parked']`.\n\n**Declare it together with {@link terminalStates}, or omit both** for the plan lane's\ndefaults. One alone throws an `ArchConfigError` (bug 0284)."
+    },
+    {
+     "name": "terminalStates",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Which of {@link states} mean *closed*; a bug lane passes `['Fixed', 'Rejected']`.\nMembers are treated as known states whether or not they also appear in {@link states}.\n\n**Declare it together with {@link states}, or omit both** for the defaults\n(`['Done', \"Won't-do\"]`). One alone throws an `ArchConfigError` (bug 0284)."
+    },
+    {
+     "name": "expectEmptyHeaders",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this corpus may legitimately hold zero non-board documents\nright now — a freshly-bootstrapped lane before its first real item is\nauthored (e.g. a `kit/`-seeded `work/plans/` containing only\n`ROADMAP.md`). Default `false`: an empty non-board selection is treated\nas a dead selector (wrong glob, broken `boardFiles`) and reported.\n\nThis is a genuine, caller-declared claim, not something `honestyAtClose`\ncan infer — nothing else in the corpus distinguishes \"nothing authored\nyet\" from \"the selector broke.\" Per ADR-010 it **expires**: the day a\nreal document appears, `examined > 0` while this is still declared `true`\nis itself reported (\"the declaration has expired\"), so remove it once\nthe lane has real content.\n\nIt does not cover a corpus that loaded no document at all: that is an\nempty source, which outranks every declaration (ADR-010 §3, plan 0456). A\nlane needs at least its board file on disk."
+    },
+    {
+     "name": "marks",
+     "type": {
+      "ts": "Readonly<Record<string, BoxMarkState>> | undefined"
+     },
+     "optional": true,
+     "doc": "Box marks beyond GFM's `[ ]` and `[x]`, each declared open, done or unjudged (plan 0454, bug\n0525): a declared open mark is an open box and needs a disposition like `[ ]`; a declared done\nmark is a closed box; a declared unjudged mark is neither, and no rule here judges it. An\nundeclared mark in a done record is a finding. Pass the same object you pass to `taskItems()`."
+    },
+    {
+     "name": "label",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "The label a record's state is written under. Default `State`. A corpus that\nwrites `**Status:** Done` passes `label: 'Status'` (bug 0444)."
+    },
+    {
+     "name": "aliases",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Other labels read as the state, beside {@link label}: `aliases: ['Status']`."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "LinkResolveOptions",
+   "doc": "Options for resolving a link URL against the repo tree. Covers static-site\nconventions (VitePress, Docusaurus, MkDocs, GitBook…) generically instead of\nnaming any tool: extensionless links resolve by trying extensions and/or a\ndirectory index file.",
+   "fields": [
+    {
+     "name": "tryExtensions",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Extensions to try when the URL as written doesn't resolve, e.g. `['.md']`\nfor sites that link `./guide` meaning `./guide.md`. Tried in order."
+    },
+    {
+     "name": "tryIndex",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Directory index filename to try, e.g. `'index.md'` for sites where\n`./guide/` (or `./guide`) means `./guide/index.md`."
+    },
+    {
+     "name": "rootDir",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Content root for site-absolute links (leading `/`). Static-site generators\nresolve `/page` against the site's content root, not the repo root — e.g.\n`rootDir: 'docs'` makes `/guide` mean `docs/guide(.md)`. Repo-root\nresolution is still tried first, so plain repo-absolute links keep working."
+    },
+    {
+     "name": "resolveDirectories",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Resolve a link naming a real directory (`./fixed/` or `./fixed`, with or\nwithout the trailing slash — both forms occur in this repo's own corpus)\neven when it has no index file. Correct for a repo-hosted corpus (GitHub,\nGitLab render a directory link as its listing); wrong for a static-site\ncorpus where a bare directory is not itself a page — there, reach for\n{@link tryIndex} instead. Off by default: this widens what \"resolves\"\nmeans, and a link resolving that shouldn't is a false green, not a\nconvenience. Default `false`.\n\nA link naming a real directory always wins over an unrelated typo — if\n`./foo` was meant as a deleted `foo.md` but a directory `foo/` happens to\nexist at that path, it resolves as the directory. Not a new failure mode:\nGitHub renders that link as the directory listing too, so this only\ncloses the gap between the gate and what the link actually does when\nfollowed, it doesn't introduce a new way to be surprised by it.\n\n`resolveLink` reports a directory as its own case whatever this says; the\noption decides whether `resolve()` accepts that case."
+    },
+    {
+     "name": "anchorRule",
+     "type": {
+      "ts": "AnchorRule | undefined"
+     },
+     "optional": true,
+     "doc": "The renderer's anchor rule, which judges a link's `#fragment` against the headings and HTML\nanchors of its target (bug 0136). The linking document's renderer's, since a reader stays in\none. Default {@link githubAnchors }, github.com's renderer's; pass another for a corpus a\ndifferent renderer publishes. A fragment is judged on any Markdown file (one the corpus did\nnot load is read for its anchors alone), on a directory's page (`AnchorRule.directoryPages`),\nand as a line (`#L5`, `#L5-L9`, `#L5C3`) on a file that is not Markdown or after `?plain=1`;\nanything else is not judged, which `resolve()` reports (bug 0575)."
+    }
+   ]
+  },
+  {
+   "name": "MentionOptions",
+   "doc": "What a `mentions()` rule matches: the caller's pattern. No default exists (ADR-022).",
+   "fields": [
+    {
+     "name": "pattern",
+     "type": {
+      "ts": "RegExp"
+     }
+    },
+    {
+     "name": "resolve",
+     "type": {
+      "ts": "LinkResolveOptions | undefined"
+     },
+     "optional": true,
+     "doc": "How a mention's `link.target` resolves (plan 0549): the options a `links().resolve()` rule takes,\nso a corpus with extensionless links does not read every link as `missing`."
+    },
+    {
+     "name": "keepBackticks",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Run the pattern over the text with inline code's backticks kept, as `MdMentionLink.text` reads a\nlink's text, and give each mention `codeGroups`: the pattern's named groups that lie wholly\ninside one inline-code span (plan 0647). Off by default, so every existing rule reads as before."
+    }
+   ]
+  },
+  {
+   "name": "ParseCodeBlocksOptions",
+   "fields": [
+    {
+     "name": "language",
+     "type": {
+      "ts": "string"
+     },
+     "doc": "The info-string language, matched exactly: `mermaid` does not read a `Mermaid` block."
+    },
+    {
+     "name": "parser",
+     "type": {
+      "ts": "CodeBlockParser"
+     }
+    },
+    {
+     "name": "budget",
+     "type": {
+      "ts": "CodeBlockBudget | undefined"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "RowMatchOptions",
+   "doc": "Options shared by `rows()` and `haveTableRowsSatisfying`.",
+   "fields": [
+    {
+     "name": "section",
+     "type": {
+      "ts": "string | RegExp | undefined"
+     },
+     "optional": true,
+     "doc": "Restrict to tables under a heading matching this."
+    },
+    {
+     "name": "columns",
+     "type": {
+      "ts": "Readonly<Record<string, RegExp>>"
+     },
+     "doc": "role → header pattern. A table participates only if its header matches\nevery pattern; the row's `get(role)` then reads the located cell."
+    }
+   ]
+  },
+  {
+   "name": "SectionCodeBlockOptions",
+   "doc": "Options for a code block a section holds: the language its tag must name, compared as ADR-019 says.",
+   "fields": [
+    {
+     "name": "lang",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "SubsectionOptions",
+   "doc": "Options for a subsection: the depth it must sit at, when it matters.",
+   "fields": [
+    {
+     "name": "depth",
+     "type": {
+      "ts": "number | undefined"
+     },
+     "optional": true,
+     "doc": "The subsection's heading level (1 to 6). Without it, any depth below the section counts."
+    }
+   ]
+  },
+  {
+   "name": "TaskItemOptions",
+   "doc": "How a caller reads box marks beyond GFM's (plan 0454).",
+   "fields": [
+    {
+     "name": "marks",
+     "type": {
+      "ts": "Readonly<Record<string, BoxMarkState>> | undefined"
+     },
+     "optional": true,
+     "doc": "Box marks beyond GFM's `[ ]` and `[x]`, each declared open (it blocks a close), done, or\nunjudged (no close rule judges it)."
+    }
+   ]
+  },
+  {
+   "name": "TermsOptions",
+   "fields": [
+    {
+     "name": "label",
+     "type": {
+      "ts": "RegExp"
+     },
+     "doc": "Pattern locating a labeled reference on a line — e.g. `/Bounded Context:/`."
+    },
+    {
+     "name": "value",
+     "type": {
+      "ts": "((rest: string) => string) | undefined"
+     },
+     "optional": true,
+     "doc": "Extract the referenced value from the text following the label match.\nDefault: strip markdown emphasis characters and trim."
+    }
+   ]
+  },
+  {
+   "name": "TextCorpusOptions",
+   "doc": "Configuration for a corpus built from text. The same as {@link CorpusOptions}, except that\n`roots` is optional and there is no `cwd`: the files are the map's keys.",
+   "fields": [
+    {
+     "name": "roots",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Globs selecting the documents. Defaults to every `.md` path in `files`."
+    },
+    {
+     "name": "frozen",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "As `corpus()`'s `frozen`: no document is frozen unless its folder is named (bug 0497)."
+    },
+    {
+     "name": "ignore",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "As `corpus()`'s `ignore`: matching paths stay in the index and are not loaded."
+    },
+    {
+     "name": "expectEmptyRoots",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "As `corpus()`'s `expectEmptyRoots`."
+    },
+    {
+     "name": "expectEmptyFrozen",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "As `corpus()`'s `expectEmptyFrozen` (bug 0499): frozen globs that may mark no document yet."
+    },
+    {
+     "name": "root",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "The absolute root documents report in `file`. It must not exist on disk, and it names one text\nper path for the process: the kernel reads a violating document's waivers from the texts this\ncorpus registers under it (ADR-024). Defaults to `/__eess_text_corpus__/<hash>`, named by the\nmap's content, so equal maps share a root and different maps never collide. Leave it unset unless\na test asserts on `file`; a root under or above `/__eess_text_corpus__` is refused."
+    }
+   ]
+  },
+  {
+   "name": "TitleLinkOptions",
+   "doc": "What `areInTitleLinks` strips before it compares (plan 0549). Both `RegExp`s are the caller's (ADR-022).",
+   "fields": [
+    {
+     "name": "linkPrefix",
+     "type": {
+      "ts": "RegExp | undefined"
+     },
+     "optional": true,
+     "doc": "Stripped once from the start of the link's text before it is compared, such as `/^\\d{4} — /`."
+    },
+    {
+     "name": "titlePrefix",
+     "type": {
+      "ts": "RegExp | undefined"
+     },
+     "optional": true,
+     "doc": "Stripped once from the start of the target's title before it is compared, such as `/^Bug \\d{4}: /`."
+    }
+   ]
+  },
+  {
+   "name": "VocabularyOptions",
+   "doc": "Controlled-vocabulary primitive (plan 0069 Phase 4): derive a term set from\nthe corpus, then assert that named references in prose resolve against it.\n\nBoth halves are consumer parameters — where the terms come from\n(`fromFolders` / `fromHeadings` / explicit `terms`) and what a reference\nlooks like (the `label` pattern). Nothing domain-shaped lives here.",
+   "fields": [
+    {
+     "name": "fromFolders",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Glob over directory paths (repo-relative, POSIX); each matched\ndirectory's basename becomes a term — e.g. folders-as-canonical-names."
+    },
+    {
+     "name": "fromHeadings",
+     "type": {
+      "ts": "{ readonly files: string; readonly depth?: number; } | undefined"
+     },
+     "optional": true,
+     "doc": "Glob over documents; every heading whose depth matches becomes a term."
+    },
+    {
+     "name": "terms",
+     "type": {
+      "ts": "readonly string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Explicit terms, unioned with the derived ones."
+    },
+    {
+     "name": "normalize",
+     "type": {
+      "ts": "((value: string) => string) | undefined"
+     },
+     "optional": true,
+     "doc": "Normalization applied to terms AND references before comparing. Default: trim."
+    }
+   ]
+  }
+ ]
+}

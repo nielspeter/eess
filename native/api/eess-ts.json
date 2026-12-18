@@ -1,0 +1,5623 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-ts",
+ "package": "@nielspeter/eess-ts",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs; ADR-027 clause 3, phase 1)",
+ "classes": [
+  {
+   "name": "CallRuleBuilder",
+   "file": "packages/ts/src/builders/call-rule-builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "doc": "Rule builder for call-expression-level architecture rules.\n\nOperates on CallExpression nodes across all source files,\nwrapped in the ArchCall model for uniform predicate access.",
+   "methods": [
+    {
+     "name": "haveNameMatching",
+     "doc": "Narrows the selection to call expressions that have a name matching `pattern`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameStartingWith",
+     "doc": "Narrows the selection to call expressions that have a name starting with `prefix`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "prefix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameEndingWith",
+     "doc": "Narrows the selection to call expressions that have a name ending with `suffix`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "suffix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFile",
+     "doc": "Narrows the selection to call expressions that reside in a file matching `glob`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "Narrows the selection to call expressions that reside in a folder matching `glob`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "onObject",
+     "doc": "Narrows the selection to call expressions that are called on the object `name`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "withMethod",
+     "doc": "Narrows the selection to call expressions that call a method matching `nameOrRegex`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "nameOrRegex",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "withArgMatching",
+     "doc": "Narrows the selection to call expressions that have argument `index` matching `pattern`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "index",
+       "type": {
+        "ts": "number"
+       }
+      },
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "withStringArg",
+     "doc": "Narrows the selection to call expressions that have string argument `index` matching `glob`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "index",
+       "type": {
+        "ts": "number"
+       }
+      },
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "identifiedByArg",
+     "doc": "Fold the indexed argument's source text into the violation\n`element` and `message`, so identity-keyed registrations (HTTP\nroutes, event handlers, registry entries, etc.) can be excluded\nindividually rather than only by file.\n\nWhen the indexed argument is a `StringLiteral` or\n`NoSubstitutionTemplateLiteral`, the violation reads\n`` `${callee}(${rawText})` `` (e.g. `app.post(\"/auth/token\")`).\nOtherwise (template with substitutions, `as const`, parenthesized,\nidentifier, spread, out-of-bounds, non-string literal) it degrades\ngracefully to the bare `${callee}` form.\n\n**Identity scope — predicates see the bare callee.** This method\naffects violation output and `.excluding()` matching only;\npredicates that read `archCall.getName()` (e.g. `haveNameMatching`,\n`haveNameStartingWith`) continue to see the bare `app.post`. To\nfilter by argument value, use `.withStringArg(i, glob)` or\n`.withArgMatching(i, pattern)`.",
+     "params": [
+      {
+       "name": "index",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveCallbackContaining",
+     "doc": "Assert that the call's callback argument(s) contain a match.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveCallbackContaining",
+     "doc": "Assert that the call's callback argument(s) do NOT contain a match.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "The filtered call set must be empty.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveArgumentWithProperty",
+     "doc": "Assert that at least one object literal argument has ALL named properties.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveArgumentWithProperty",
+     "doc": "Assert that NO object literal argument has ANY of the named properties.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveArgumentContaining",
+     "doc": "Assert that at least one argument subtree contains a match.\n\nSearches ALL arguments recursively — a superset of `haveCallbackContaining`.\nUse `haveCallbackContaining` when you only want to search callback bodies.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveArgumentContaining",
+     "doc": "Assert that NO argument subtree contains a match.\n\nSearches ALL arguments recursively — a superset of `notHaveCallbackContaining`.\nUse `notHaveCallbackContaining` when you only want to search callback bodies.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "getMatchedCalls",
+     "doc": "Get the ArchCall elements that match the current predicate chain.\nUsed by within() to extract callbacks from matched calls.",
+     "params": [],
+     "returns": {
+      "ts": "ArchCall[]"
+     }
+    }
+   ],
+   "privateMethods": 2
+  },
+  {
+   "name": "ClassRuleBuilder",
+   "file": "packages/ts/src/builders/class-rule-builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "methods": [
+    {
+     "name": "haveNameMatching",
+     "doc": "After `.that()`: filter classes whose name matches the pattern.\nAfter `.should()`: assert matched classes have names matching the pattern.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameStartingWith",
+     "doc": "Narrows the selection to classes that have a name starting with `prefix`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "prefix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameEndingWith",
+     "doc": "Narrows the selection to classes that have a name ending with `suffix`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "suffix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFile",
+     "doc": "After `.that()`: filter classes that reside in a file matching the glob.\nAfter `.should()`: assert matched classes reside in a file matching the glob.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "After `.that()`: filter classes that reside in a folder matching the glob.\nAfter `.should()`: assert matched classes reside in a folder matching the glob.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areExported",
+     "doc": "Narrows the selection to classes that are exported.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areNotExported",
+     "doc": "Narrows the selection to classes that are not exported.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "extend",
+     "doc": "After `.that()`: filter classes that extend the given class, directly or through\nintermediate classes (ADR-017). After `.should()`: assert matched classes extend it.",
+     "params": [
+      {
+       "name": "className",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "implement",
+     "doc": "After `.that()`: filter classes that implement the given interface — in their own clause,\nan ancestor's, or through an interface that extends it (ADR-017). After `.should()`: assert\nmatched classes implement it.",
+     "params": [
+      {
+       "name": "interfaceName",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveDecorator",
+     "doc": "Narrows the selection to classes that have a decorator `name`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveDecoratorMatching",
+     "doc": "Narrows the selection to classes that have a decorator matching `regex`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "regex",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areAbstract",
+     "doc": "Narrows the selection to classes that are abstract.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveMethodNamed",
+     "doc": "After `.that()`: filter classes that have a method with the given name.\nAfter `.should()`: assert matched classes have a method with the given name.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveMethodMatching",
+     "doc": "Narrows the selection to classes that have a method matching `regex`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "regex",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "havePropertyNamed",
+     "doc": "Narrows the selection to classes that have a property named `name`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beExported",
+     "doc": "Asserts that the selected classes are exported.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "Asserts that the selected classes do not exist.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "shouldNotHaveMethodMatching",
+     "doc": "Asserts that the selected classes do not have a method matching `regex`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "regex",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "shouldHavePropertyNamed",
+     "doc": "Asserts that the selected classes have a property named by each of `names`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "shouldNotHavePropertyNamed",
+     "doc": "Asserts that the selected classes do not have a property named by any of `names`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "havePropertyMatching",
+     "doc": "Asserts that the selected classes have a property matching `pattern`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHavePropertyMatching",
+     "doc": "Asserts that the selected classes do not have a property matching `pattern`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveOnlyReadonlyProperties",
+     "doc": "Asserts that the selected classes have only readonly properties.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "maxProperties",
+     "doc": "Asserts that the selected classes have at most `max` properties.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "max",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "acceptParameterOfType",
+     "doc": "Asserts that the selected classes accept a parameter of a type matching `matcher`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "TypeMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notAcceptParameterOfType",
+     "doc": "Asserts that the selected classes do not accept a parameter of a type matching `matcher`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "TypeMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "contain",
+     "doc": "Assert that the class body contains at least one match.\n\"Body\" = the member code only — method, constructor and accessor bodies, parameter defaults,\nproperty initializers and static blocks. A decorator, a computed name or a base class is\nwiring, and cannot satisfy it (bug 0307).",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notContain",
+     "doc": "Assert that no code the class runs contains a match: its member code, and every decorator\nexpression, computed member name and the `extends` expression (bug 0307). Produces one\nviolation per matching node found.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "useInsteadOf",
+     "doc": "Assert: must NOT contain 'bad' AND must contain 'good'.\nBetter violation messages than combining notContain + contain separately.",
+     "params": [
+      {
+       "name": "bad",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      },
+      {
+       "name": "good",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveEmptyBody",
+     "doc": "Assert that matched classes do not have empty bodies (zero members).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "CrossLayerBuilder",
+   "file": "packages/ts/src/builders/cross-layer-builder.ts",
+   "doc": "Builder for cross-layer consistency rules.\n\nUnlike RuleBuilder<T>, this operates on pairs of elements from different layers.\nThe chain is: `.layer()` -> `.mapping()` -> `.forEachPair()` -> `.should()` -> `.check()`",
+   "methods": [
+    {
+     "name": "layer",
+     "doc": "Define a layer by name and glob pattern.\nAt least two layers must be defined before calling `.mapping()`.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      },
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "mapping",
+     "doc": "Provide a mapping function that determines which elements form pairs.\nThe function receives one element from each layer and returns `true` if they should be paired.\n\nRequires at least 2 layers to have been defined.",
+     "params": [
+      {
+       "name": "fn",
+       "type": {
+        "ts": "(a: SourceFile, b: SourceFile) => boolean"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "MappedCrossLayerBuilder"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "CrossProjectBuilder",
+   "file": "packages/ts/src/builders/correspondence-builder.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "doc": "The two-sided join: bind two artifacts by key and fail on the difference.\n\nWhere every other builder selects subjects and asserts something about each,\nthis one declares two (or more) named SIDES, derives a key set from each, and\nreports the set difference. It is the kernel's answer to \"these two things must\nagree\" — a route table against its permission map, a diagram against the code,\na README table against the workspace.\n\n```ts\ncrossProject(project)\n  .side('routes', classes(project).that().haveDecorator('Controller'), routeKey)\n  .side('matrix', Object.keys(ROUTE_PERMISSIONS))\n  .should()\n  .beComplete()\n  .check()\n```\n\n`beComplete()` reports keys the second side is missing, `haveNoOrphans()` the\nreverse, and `beBijective()` both. A builder with fewer than two sides has\ncompared nothing, and `examinedUnits()` reports that as zero rather than\nletting it pass vacuously (ADR-010).",
+   "methods": [
+    {
+     "name": "side",
+     "doc": "Add a side from a selection, keyed by `keyFn`.\nAdd a side from an already-derived key set (pre-normalized).\nDeclare one side of the pairing.\n\n`source` is either a `RuleBuilder` selection — in which case `keyFn` is\nREQUIRED, because a subject has no inherent key and guessing one silently\nmis-joins the two sides — or a ready-made key source.\n\nCall it twice; a builder with fewer than two sides has compared nothing,\nwhich `examinedUnits()` reports as zero rather than passing vacuously.",
+     "overloads": [
+      {
+       "params": [
+        {
+         "name": "name",
+         "type": {
+          "ts": "string"
+         }
+        },
+        {
+         "name": "source",
+         "type": {
+          "ts": "RuleBuilder<T>"
+         }
+        },
+        {
+         "name": "keyFn",
+         "type": {
+          "ts": "KeyFn<T>"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       },
+       "doc": "Add a side from a selection, keyed by `keyFn`."
+      },
+      {
+       "params": [
+        {
+         "name": "name",
+         "type": {
+          "ts": "string"
+         }
+        },
+        {
+         "name": "keys",
+         "type": {
+          "ts": "KeysSource"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       },
+       "doc": "Add a side from an already-derived key set (pre-normalized)."
+      }
+     ]
+    },
+    {
+     "name": "should",
+     "doc": "Optional readability markers — the assertion terminals may be called directly.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "andShould",
+     "doc": "Reads as English between two conditions (`.beComplete().andShould()…`) and\nchanges nothing — the builder is already in its condition phase.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beComplete",
+     "doc": "Every key of the first side must have a match in the second (A ⊆ B).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNoOrphans",
+     "doc": "Every key of the second side must have a source in the first (B ⊆ A).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beBijective",
+     "doc": "Both directions — the two key sets must be identical.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that a NAMED side is empty — plan 0097, replacing `allowEmpty()`.\n\nThe difference is the whole point, and it is not a rename. `allowEmpty()`\nPERMITTED a side to be empty and never spoke again: a permanent, silent\nopt-out that stayed green the day the side filled up and the rule started\ncertifying nothing about it. This ASSERTS the side is empty, and fails the\nday it stops being — an intent that expires and reports itself, which is\nthe property ADR-010 part 3 requires of every declaration. Plan 0069's\nappendix rejected the permanent form for the rule family with receipts; a\nsibling family had it shipped and documented.\n\n**The zero-argument form throws here**, and that is the correction of a\ndefect this method shipped with. The parameter has to be optional — a\nrequired one is not a valid override of `TerminalBuilder`'s zero-arg\n`expectEmpty()` — but the OVERRIDE VALIDITY argument justifies the\nsignature, not the semantics. Inheriting the base meaning gave\n`crossProject().expectEmpty()` a whole-rule flag that suppressed the\nempty-side finding for BOTH sides and that the expiry branch never read:\n`allowEmpty` restored, permanent and silent, in fewer characters than\nbefore, on the release that deleted it. Measured green over two populated\nsides, forever.\n\nA crossProject compares two named sides, so \"this rule is empty\" has no\nmeaning that is not per-side. Refusing at build time is the same answer\nthis class already gives a contradiction, and it is loud where the\ninherited semantics were silent.",
+     "params": [
+      {
+       "name": "side",
+       "type": {
+        "ts": "string | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "examinedUnits",
+     "doc": "How many units this rule actually examined — ADR-010's evidence that a pass\nwas constructed rather than defaulted.\n\nBoth materialized sides, summed — zero until two sides are declared, which is itself the evidence that nothing was compared.",
+     "params": [],
+     "returns": {
+      "ts": "number"
+     }
+    },
+    {
+     "name": "emptyDeclarationAdvice",
+     "doc": "Declared when EVERY side is — plan 0097.\n\nThe base implementation reads the whole-rule flag, which this class refuses\nto let anyone set. Without this override, 0098's floor would red a rule\nwhose every side the author declared, with a finding telling them to\ndeclare. The per-side loop in `collectViolations` does not need this — its\nmembership test covers each side directly — which is exactly why the\nprevious private version was dead code and was removed. This one is for\nthe root, which asks the question about the rule rather than about a side.\n\n**This was recorded as unobservable-until-0098, and that equivalence EXPIRED**\nthe moment plan 0096 made `diagnose()` its first reader. Reverting this\noverride to the base body — which for this class can never be true, since the\nzero-arg `expectEmpty()` throws — makes a rule whose every side is declared\nreport `zero-subjects` again, telling the author to declare what they\ndeclared. A recorded equivalence is a claim with a lifetime, and this one's\nended one commit after it was written; it is guarded now.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "declaresEmpty",
+     "doc": "Whether the author declared this rule's empty result intentional.\n\nOverrides `TerminalBuilder`'s `.expectEmpty()` reading, because this builder\nhas more than one side and each can be declared empty independently.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "distinctKeysOn",
+     "doc": "Fail if a side maps two distinct subjects to one key (over-normalization guard).",
+     "params": [
+      {
+       "name": "sideName",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "assertsSomething",
+     "doc": "Wrong arity counts as asserting nothing, **whatever assertion was chosen**.\n\n`.beComplete()` on a one-sided crossProject cannot assert anything: there\nis no second side to compare against, so the call is a claim about a\ncomparison that does not exist. Reading only the assertion flags let that\npair through the gate and into `collectViolations()`, where the arity check\nthrows a `RangeError` — and until bug 0025 that error escaped the CLI and\ndropped every remaining rule file's findings.\n\nSo the same fault now reports the same way whether or not an assertion was\nchosen, and `assertionAdvice()` below already names the right remedy for it\n(another `.side(...)`, never `.beComplete()`). The arity throw stays as an\ninvariant on `collectViolations()`, unreachable through the terminals.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "assertionAdvice",
+     "doc": "The remedy for this builder's assertion-less state, as one string.\n\nOne channel, so `diagnose()`'s advice and the finding's own message cannot\ndisagree. Overrides `TerminalBuilder`'s generic text with wording specific to\nwhat this builder is missing.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Named by id or by its sides, not 'unnamed' (plan 0070 §4).",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    }
+   ],
+   "privateMethods": 3
+  },
+  {
+   "name": "DuplicateBodiesBuilder",
+   "file": "packages/ts/src/smells/duplicate-bodies.ts",
+   "extends": [
+    "SmellBuilder"
+   ],
+   "methods": [
+    {
+     "name": "withMinSimilarity",
+     "doc": "Set the AST similarity threshold. Default: 0.85.",
+     "params": [
+      {
+       "name": "threshold",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "minDistinctVocabulary",
+     "doc": "Minimum count of distinct identifier/literal text either body must carry\nbefore a pair is even compared — not raw line count, and not similarity.\nTwo bodies can share a syntactic shape for no reason other than the shape\nbeing mandated (a wither, a getter, a boilerplate skeleton); below this\nthreshold a \"match\" carries no information about what the code actually\ndoes. Default: 8 — see plan 0103's Phase 0 triage for how it was chosen.\nTune down for a codebase with terser naming than this default assumes;\ntune up if short, low-vocabulary bodies keep surfacing as noise.",
+     "params": [
+      {
+       "name": "n",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Named by id or by what the detector checks — the inherited version returns\nthe sentinel `'unnamed'`, and `inconsistent-siblings.ts` already carries this\noverride for that reason.\n\nIt became load-bearing in plan 0099: the floor makes an over-filtered\ndetector FAIL, and `dedupeConfigFindings` keys on `(file, ruleId ?? rule,\nelement)`. With `file: ''` and `'unnamed'` in both other slots, three\ngenuinely different detectors — different similarity, different\n`ignorePaths` — collapsed into one finding claiming they were \"one option\"\nand \"one edit\". Two were silently discarded and the survivor said\n`Rule: unnamed`.",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "examinedUnits",
+     "doc": "Units this detector examined — plan 0096.",
+     "params": [],
+     "returns": {
+      "ts": "number"
+     }
+    }
+   ],
+   "privateMethods": 3
+  },
+  {
+   "name": "FunctionRuleBuilder",
+   "file": "packages/ts/src/builders/function-rule-builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "doc": "Rule builder for function-level architecture rules.\n\nOperates on every named function — declarations, variables holding a function, and class\nmembers: methods, constructors, accessors and function-valued properties (bug 0315) — unified\nthrough the ArchFunction model.",
+   "methods": [
+    {
+     "name": "haveNameMatching",
+     "doc": "After `.that()`: filter functions whose name matches the pattern.\nAfter `.should()`: assert matched functions have names matching the pattern.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameStartingWith",
+     "doc": "Narrows the selection to functions that have a name starting with `prefix`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "prefix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameEndingWith",
+     "doc": "Narrows the selection to functions that have a name ending with `suffix`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "suffix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFile",
+     "doc": "After `.that()`: filter functions in a file matching the glob.\nAfter `.should()`: assert functions reside in a file matching the glob.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "After `.that()`: filter functions in a folder matching the glob.\nAfter `.should()`: assert functions reside in a folder matching the glob.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areExported",
+     "doc": "Narrows the selection to functions that are exported.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areNotExported",
+     "doc": "Narrows the selection to functions that are not exported.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "arePublic",
+     "doc": "Narrows the selection to functions that are public.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areProtected",
+     "doc": "Narrows the selection to functions that are protected.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "arePrivate",
+     "doc": "Narrows the selection to functions that are private.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areAsync",
+     "doc": "Narrows the selection to functions that are async.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areNotAsync",
+     "doc": "Narrows the selection to functions that are not async.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areOfKind",
+     "doc": "Narrows the selection to functions of any of the given kinds: `'function'`, `'method'`,\n`'constructor'`, `'getter'`, `'setter'` or `'property'` (bug 0315).\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "kinds",
+       "type": {
+        "ts": "FunctionKind[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areNotOfKind",
+     "doc": "Narrows the selection to functions of none of the given kinds. A rule that requires something a\nconstructor or an accessor cannot give — `beAsync()`, `contain(call(...))` — keeps to the\nfunctions that can with `.that().areNotOfKind('constructor', 'getter', 'setter')` (bug 0315).\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "kinds",
+       "type": {
+        "ts": "FunctionKind[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveParameterCount",
+     "doc": "Narrows the selection to functions that have exactly `n` parameters.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "n",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveParameterCountGreaterThan",
+     "doc": "Narrows the selection to functions that have more than `n` parameters.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "n",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveParameterCountLessThan",
+     "doc": "Narrows the selection to functions that have fewer than `n` parameters.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "n",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveParameterNamed",
+     "doc": "Narrows the selection to functions that have a parameter named `name`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveReturnType",
+     "doc": "Narrows the selection to functions that have a return type matching `pattern`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveRestParameter",
+     "doc": "Narrows the selection to functions that have a rest parameter.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveOptionalParameter",
+     "doc": "Narrows the selection to functions that have an optional parameter.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveParameterOfType",
+     "doc": "Narrows the selection to functions that have parameter `index` of a type matching `matcher`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "index",
+       "type": {
+        "ts": "number"
+       }
+      },
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "TypeMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveParameterNameMatching",
+     "doc": "Narrows the selection to functions that have a parameter name matching `pattern`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "withCondition",
+     "doc": "Register a condition. Public API for passing standalone conditions\n(like notExist(), beExported()) into the builder chain.",
+     "params": [
+      {
+       "name": "condition",
+       "type": {
+        "ts": "Condition<ArchFunction>"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "The filtered function set must be empty.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beExported",
+     "doc": "Functions must be exported from their module.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beAsync",
+     "doc": "Functions must be async.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "acceptParameterOfType",
+     "doc": "Assert that at least one parameter has a type matching the given matcher.\n\n**Scope note:** Scans only the function's own parameter list.\nA set accessor is a function of its own, `Class.set x`, since bug 0315;\nthe class-level counterpart scans the whole class at once.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "TypeMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notAcceptParameterOfType",
+     "doc": "Assert that NO parameter has a type matching the given matcher.\nReports one violation per matching parameter.\n\n**Scope note:** Scans only the function's own parameter list.\nA set accessor is a function of its own, `Class.set x`, since bug 0315;\nthe class-level counterpart scans the whole class at once.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "TypeMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveReturnTypeMatching",
+     "doc": "Assert that the function's return type satisfies the given TypeMatcher.\n\nUses TypeMatcher for composability with `isString()`, `matching()`,\n`not()`, `exactly()`, etc.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "TypeMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "contain",
+     "doc": "Assert that the function body contains at least one match.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notContain",
+     "doc": "Assert that the function body does NOT contain any match.\nProduces one violation per matching node found.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "useInsteadOf",
+     "doc": "Assert: must NOT contain 'bad' AND must contain 'good'.\nBetter violation messages than combining notContain + contain separately.",
+     "params": [
+      {
+       "name": "bad",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      },
+      {
+       "name": "good",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveEmptyBody",
+     "doc": "Assert that matched functions do not have empty bodies.\nExpression-bodied arrows always pass (no block body).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "followPattern",
+     "doc": "Assert that matched functions follow an architectural pattern.\n\nChecks that return types contain all properties defined in\nthe pattern's returnShape with matching types.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "ArchPattern"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "GraphqlRuleBuilder",
+   "file": "packages/ts/src/graphql/graphql-rule-builder.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "doc": "What `SchemaRuleBuilder` and `ResolverRuleBuilder` both are.\n\nThe two were one class written twice: identical `_predicates`/`_conditions`\nfields, identical `that`/`and`/`should`/`andShould`, `copy`,\n`assertsSomething`, `describeRule`, `selected`, `examinedUnits` and\n`collectViolations` — `no-copy-paste` reported the last pair as literally the\nsame text. Extracting the shared body into a free function only shortened the\ncopy; the honest reading of the finding is that the class is the duplicate.\n\nNeither extends `RuleBuilder`, because a GraphQL element is not a ts-morph\nnode and the predicate/condition surfaces are the schema's own. What they do\nshare is every piece of the ADR-010 evidence path, which is precisely where\ntwo copies have already cost this repo something: they once derived their\n`examined` count separately and disagreed, so a chain whose `.that()`\nselected nothing reported 14 units examined, handed its conditions 0, and\npassed green with `diagnose()` silent (plan 0096). One class is what makes\n\"the preview derives from the same computation the gate uses\" structural.\n\nSubclasses supply the four things that genuinely differ: where elements come\nfrom, the noun this family counts, the subject its description opens with,\nand the conditions its assertion-less remedy should name.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Begin the predicate phase. Purely a readability marker.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Add another predicate (AND).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Begin the condition phase.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "andShould",
+     "doc": "Add another condition (AND).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "assertsSomething",
+     "doc": "Whether this rule states an assertion at all — the assertion gate's question.\n\nTrue once a condition has been added.\n\nOverrides the `TerminalBuilder` default (`true`), whose JSDoc carries the\ncontract and the reason this is public rather than protected.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "assertionAdvice",
+     "doc": "The remedy for this builder's assertion-less state, as one string.\n\nOne channel, so `diagnose()`'s advice and the finding's own message cannot\ndisagree. Overrides `TerminalBuilder`'s generic text with wording specific to\nwhat this builder is missing.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Named by id or description, not 'unnamed' (plan 0070 §4).",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "examinedUnits",
+     "doc": "How many units this rule actually examined — ADR-010's evidence that a pass\nwas constructed rather than defaulted. The selection, not what precedes it.",
+     "params": [],
+     "returns": {
+      "ts": "number"
+     }
+    }
+   ],
+   "privateMethods": 4
+  },
+  {
+   "name": "InconsistentSiblingsBuilder",
+   "file": "packages/ts/src/smells/inconsistent-siblings.ts",
+   "extends": [
+    "SmellBuilder"
+   ],
+   "methods": [
+    {
+     "name": "forPattern",
+     "doc": "The pattern that most siblings should follow.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "examinedUnits",
+     "doc": "Units this detector examined — plan 0096: sibling files in folders large\nenough to be compared.\n\nCounted in units ITERATED, never in pattern matches: a tripwire that\nexamines every sibling and matches none has non-empty evidence, which is the\n0.34.0 carve-out this must not break.",
+     "params": [],
+     "returns": {
+      "ts": "number"
+     }
+    },
+    {
+     "name": "assertsSomething",
+     "doc": "Whether this rule states an assertion at all — the assertion gate's question.\n\nTrue once a condition has been added.\n\nOverrides the `TerminalBuilder` default (`true`), whose JSDoc carries the\ncontract and the reason this is public rather than protected.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "A structural description of this rule without executing it — what `explain`\nprints and what the ADR/citation gates read.",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "assertionAdvice",
+     "doc": "The remedy for this builder's assertion-less state, as one string.\n\nOne channel, so `diagnose()`'s advice and the finding's own message cannot\ndisagree. Overrides `TerminalBuilder`'s generic text with wording specific to\nwhat this builder is missing.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "inertAdvice",
+     "doc": "The `DiagnosableRule` hook — public, no-arg, exactly the shape the\ninterface requires. Recomputes `inertAssessment()` fresh, so `diagnose()`\non a builder that never ran `check()` still gets truthful numbers.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    }
+   ],
+   "privateMethods": 7
+  },
+  {
+   "name": "JsxRuleBuilder",
+   "file": "packages/ts/src/builders/jsx-rule-builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "doc": "Rule builder for JSX element architecture rules.\n\nOperates on JsxElement and JsxSelfClosingElement nodes across all .tsx/.jsx\nsource files, wrapped in the ArchJsxElement model for uniform predicate access.\n\nUses **distinct names** for predicates vs conditions on attributes:\n- Predicates (`.that()` phase): `withAttribute`, `withAttributeMatching`\n- Conditions (`.should()` phase): `haveAttribute`, `notHaveAttribute`,\n  `haveAttributeMatching`, `notHaveAttributeMatching`",
+   "methods": [
+    {
+     "name": "haveNameMatching",
+     "doc": "Narrows the selection to JSX elements that have a name matching `pattern`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameStartingWith",
+     "doc": "Narrows the selection to JSX elements that have a name starting with `prefix`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "prefix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameEndingWith",
+     "doc": "Narrows the selection to JSX elements that have a name ending with `suffix`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "suffix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFile",
+     "doc": "Narrows the selection to JSX elements that reside in a file matching `glob`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "Narrows the selection to JSX elements that reside in a folder matching `glob`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areHtmlElements",
+     "doc": "Narrows the selection to JSX elements that are the HTML elements named in `tags`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "tags",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areComponents",
+     "doc": "Narrows the selection to JSX elements that are the components named in `names`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "withAttribute",
+     "doc": "Narrows the selection to JSX elements that have the attribute `name`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "withAttributeMatching",
+     "doc": "Narrows the selection to JSX elements that have attribute `name` with a value matching `value`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      },
+      {
+       "name": "value",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "The filtered JSX element set must be empty.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveAttribute",
+     "doc": "Every matched element must have the named attribute.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveAttribute",
+     "doc": "No matched element may have the named attribute.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveAttributeMatching",
+     "doc": "Every matched element must have the named attribute matching the value.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      },
+      {
+       "name": "value",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveAttributeMatching",
+     "doc": "No matched element may have the named attribute matching the value.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      },
+      {
+       "name": "value",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "MappedCrossLayerBuilder",
+   "file": "packages/ts/src/builders/cross-layer-builder.ts",
+   "doc": "Intermediate builder after `.mapping()` has been called.\nThe layers are resolved and pairs computed.",
+   "methods": [
+    {
+     "name": "forEachPair",
+     "doc": "Iterate over each matched pair. Returns a builder for attaching conditions.",
+     "params": [],
+     "returns": {
+      "ts": "PairConditionBuilder"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ModuleRuleBuilder",
+   "file": "packages/ts/src/builders/module-rule-builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "doc": "Rule builder for module-level (SourceFile) architecture rules.\n\nEach .ts file in the project is treated as a module. Predicates filter\nwhich modules to check, conditions assert constraints on their imports.",
+   "methods": [
+    {
+     "name": "haveNameMatching",
+     "doc": "Filter modules whose file name matches the given regex.\nThe regex is tested against the base file name (e.g., \"user-service.ts\").",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFile",
+     "doc": "After `.that()`: filter modules that reside in a file matching the given glob.\nAfter `.should()`: assert modules reside in a file matching the given glob.\nMatched against the file's names from its roots, as the `resideInFile` predicate is.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "After `.that()`: filter modules that reside in a folder matching the given glob.\nAfter `.should()`: assert modules reside in a folder matching the given glob.\nMatched against the folder's names from its roots, as the `resideInFolder` predicate is.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "importFrom",
+     "doc": "Filter modules that import from a path matching any of the given globs.\nPass `{ ignoreTypeImports: true }` to exclude type-only imports.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "importFromWithOptions",
+     "doc": "Filter modules that import from a path matching any of the given globs,\nwith options to control type-import handling.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       }
+      },
+      {
+       "name": "options",
+       "type": {
+        "ts": "ImportOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notImportFrom",
+     "doc": "After `.that()`: filter modules that do NOT import from matching globs.\nAfter `.should()`: assert that no import resolves to a matching glob.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notImportFromWithOptions",
+     "doc": "After `.that()`: filter modules that do NOT import from matching globs.\nAfter `.should()`: assert that no import resolves to a matching glob.\nWith options to control type-import handling.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       }
+      },
+      {
+       "name": "options",
+       "type": {
+        "ts": "ImportOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "exportSymbolNamed",
+     "doc": "Filter modules that export a symbol with the given name.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "havePathMatching",
+     "doc": "Filter modules whose file path matches the given glob.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "onlyImportFrom",
+     "doc": "Every import must resolve to a path matching at least one of the globs.\nPass `{ ignoreTypeImports: true }` to exclude type-only imports.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "onlyImportFromWithOptions",
+     "doc": "Every import must resolve to a path matching at least one of the globs,\nwith options to control type-import handling.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       }
+      },
+      {
+       "name": "options",
+       "type": {
+        "ts": "ImportOptions"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveAliasedImports",
+     "doc": "No import may use an aliased specifier (`import { x as y }`).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "onlyHaveTypeImportsFrom",
+     "doc": "Imports from matching paths must use `import type`.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "The filtered module set must be empty.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "contain",
+     "doc": "Assert that the module contains at least one match for the matcher.\nDefault: searches the entire file including class/function bodies.\nWith `{ scopeToModule: true }`: only searches top-level module-scope code.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      },
+      {
+       "name": "options",
+       "type": {
+        "ts": "ModuleBodyOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notContain",
+     "doc": "Assert that the module does NOT contain any match for the matcher.\nDefault: searches the entire file including class/function bodies.\nWith `{ scopeToModule: true }`: only searches top-level module-scope code.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      },
+      {
+       "name": "options",
+       "type": {
+        "ts": "ModuleBodyOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "useInsteadOf",
+     "doc": "Assert: module must NOT contain 'bad' AND must contain 'good'.",
+     "params": [
+      {
+       "name": "bad",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      },
+      {
+       "name": "good",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      },
+      {
+       "name": "options",
+       "type": {
+        "ts": "ModuleBodyOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveDefaultExport",
+     "doc": "Assert that matched modules do NOT have a default export.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveDefaultExport",
+     "doc": "Assert that matched modules have a default export.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveMaxExports",
+     "doc": "Assert that matched modules have at most `max` named exports.\nDefault exports are not counted.",
+     "params": [
+      {
+       "name": "max",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "onlyBeImportedVia",
+     "doc": "Assert that every file importing this module matches at least one glob.\nEnforces barrel/facade patterns. Modules with zero importers pass vacuously.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beImported",
+     "doc": "Assert that at least one other module in the project imports this module.\nDetects dead/orphaned files. Use `.excluding()` to skip entry points.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNoUnusedExports",
+     "doc": "Assert that every named export is referenced by at least one other file.\nDetects unused exports. More expensive than file-level checks — scope\nwith `.that().resideInFolder()` to limit the search space.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "PairConditionBuilder",
+   "file": "packages/ts/src/builders/cross-layer-builder.ts",
+   "doc": "Builder after `.forEachPair()` — attach a pair condition via `.should()`.",
+   "methods": [
+    {
+     "name": "should",
+     "doc": "Attach a pair condition to evaluate against matched pairs.",
+     "params": [
+      {
+       "name": "condition",
+       "type": {
+        "ts": "PairCondition<SourceFile, SourceFile>"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "PairFinalBuilder"
+     }
+    }
+   ]
+  },
+  {
+   "name": "PairFinalBuilder",
+   "file": "packages/ts/src/builders/cross-layer-builder.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "doc": "Terminal builder — call `.check()`, `.warn()`, or `.because()`.",
+   "methods": [
+    {
+     "name": "getProject",
+     "doc": "The project this rule was built against. See `RuleBuilder.getProject`.",
+     "params": [],
+     "returns": {
+      "ts": "ArchProject | undefined"
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The layer globs, one tree each.\n\nPer layer rather than one `any` node, for the same reason as\n`assignedFrom`: a dead glob means that layer is empty, and every pair\ninvolving it is silently unchecked. Folding them together would report a\nfault only when EVERY layer was empty.",
+     "params": [],
+     "returns": {
+      "ts": "readonly GlobNode[]"
+     }
+    },
+    {
+     "name": "examinedUnits",
+     "doc": "How many units this rule actually examined — ADR-010's evidence that a pass\nwas constructed rather than defaulted.\n\nThe materialized elements of the layer selection.",
+     "params": [],
+     "returns": {
+      "ts": "number"
+     }
+    }
+   ],
+   "privateMethods": 3
+  },
+  {
+   "name": "ResolverRuleBuilder",
+   "file": "packages/ts/src/graphql/resolver-rule-builder.ts",
+   "extends": [
+    "GraphqlRuleBuilder"
+   ],
+   "doc": "Fluent rule builder for GraphQL resolver architecture rules.\n\nOperates on TypeScript resolver files analyzed through the ArchFunction model.\nReuses the body analysis engine from plan 0011 for conditions like contain/notContain.",
+   "methods": [
+    {
+     "name": "getProject",
+     "doc": "The project this rule was built against. See `RuleBuilder.getProject`.",
+     "params": [],
+     "returns": {
+      "ts": "ArchProject | undefined"
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The discovery glob, if `resolvers()` supplied it.\n\n`tsconfig-relative` is load-bearing, not cosmetic: it is what exempts this\nglob from the anchor check, because `resolvers(p, 'src/resolvers/**')` — the\nspelling in this class's own example — is correct as written. Declared\n`'absolute'` it would be reported unanchored, telling the author to break a\nworking rule.",
+     "params": [],
+     "returns": {
+      "ts": "readonly GlobNode[]"
+     }
+    },
+    {
+     "name": "resolveFieldReturning",
+     "doc": "Filter to resolver functions for fields returning types matching the pattern.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "contain",
+     "doc": "Assert that the resolver body contains at least one match.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notContain",
+     "doc": "Assert that the resolver body does NOT contain any match.",
+     "params": [
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "useInsteadOf",
+     "doc": "Assert: must NOT contain 'bad' AND must contain 'good'.",
+     "params": [
+      {
+       "name": "bad",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      },
+      {
+       "name": "good",
+       "type": {
+        "ts": "ExpressionMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 4
+  },
+  {
+   "name": "RuleBuilder",
+   "file": "packages/ts/src/core/rule-builder.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "doc": "Abstract base class for the predicate/condition rule builders.\n\nConcrete entry points (plans 0007+) extend this and:\n1. Implement `getElements()` to return the elements to check\n2. Add predicate methods that call `addPredicate()`\n3. Add condition methods that call `addCondition()`\n\nThe builder accumulates predicates and conditions. Nothing executes\nuntil a terminal method (`.check()`, `.warn()`, `.severity()`) is called.\n\nExtends `TerminalBuilder`, which owns everything that is not about the\npredicate/condition pipeline: `because`, `rule`, `excluding`, `violations`,\n`check`, `warn`, `asSeverity`, `severity`. Those used to exist twice, once\nhere and once there, and the two copies had already drifted — this class's\n`excluding()` documented matching against element/file/message while the\nother still claimed element only, and the more accurate one was the one\nfewer builders inherited.\n\nThe cost of the second root was not duplication, it was silent\nnon-coverage: the materialized subject set (plan 0064) and the\nempty-selector guard (plan 0067) were added here and never reached the\nseven builders on the other branch. Plan 0069 needs `globs()` to reach all\nthirteen, so it goes on the root and the root is now singular.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Begin the predicate phase. Returns a COPY, per bug 0016 — a held selection\nis never edited by narrowing it. Every ordinary chain is unaffected,\nbecause the copy is what the chain continues on; what changed is that\n`held.that()...` no longer reaches back into `held`.\nPurely a readability marker — `.that().haveNameMatching(...)` reads like English.\nExplicitly resets phase to 'predicate' — defensive against `.should().that()` misuse.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Add another predicate (AND). Returns `this` for chaining.\n`.that().extend('Base').and().resideInFolder('src/repos/**')` means both must match.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Begin the condition phase. Returns a forked builder for named selection safety.\nCreates a fresh builder with the same predicates but empty conditions.\nSets phase to 'condition' so dual-use methods dispatch correctly.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "andShould",
+     "doc": "Add another condition that must ALSO pass (AND).\n`.should().notContain(call('x')).andShould().notContain(call('y'))` means both must hold.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "satisfy",
+     "doc": "Plug in a custom predicate or condition.\n\nAfter `.that()` — pass a `Predicate<T>` to filter elements.\nAfter `.should()` — pass a `Condition<T>` to assert against filtered elements.\n\nDispatch is structural: if the object has a `test` method it is treated\nas a predicate; if it has `evaluate` it is treated as a condition.",
+     "params": [
+      {
+       "name": "custom",
+       "type": {
+        "ts": "Predicate<T> | Condition<T>"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "select",
+     "doc": "Return the predicate-filtered elements as a labelled `Selection<T>` for\ncross-validation (`crossProject()`). The set is exactly the elements this\nrule would evaluate — the same filtering `.check()` applies.\n\n**Restored in plan 0165 Phase 2.** `select()` is eess's, not upstream's: it\nis the side of the kernel's two-sided join, and `@nielspeter/eess-crossvalidate`\nis built entirely on it — four of its five source files failed `tsc` and 33 of\nits tests failed without it. The wholesale engine copy of plan 0165 dropped it\nalong with the rest of eess's `RuleBuilder`.\n\nStateless by construction, which is why it can live here while the kernel keeps\nits own copy: it reads `getElements()` and `_predicates` and returns a plain\nobject. The duplication that matters — and that Phase 1 measured breaking — is\nmodule-level STATE, not a pure method.",
+     "params": [
+      {
+       "name": "opts",
+       "type": {
+        "ts": "{ label: string; identify: (element: T) => ElementInfo; }"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "Selection<T>"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Return a structured description of this rule without executing it.\nUsed by the `explain` CLI subcommand.",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "subjects",
+     "doc": "Return the subject set this rule would evaluate: the elements matched by\nthe predicate chain (`.that()...`), before any condition runs. Executes the\npredicate filter and returns the materialized set.\n\nDistinct from the abstract `getElements()`, which is the *pre-filter*\npopulation. This is the materialization contract (F1, plan 0064) that\ncomposable primitives build on — `crossProject().side(selection, keyFn)`\nkeys each subject, and `.expectNonEmpty()` (plan 0064+) asserts the set is\nnon-empty. It does not evaluate conditions and never warns about their\nabsence, so it is safe to call on a bare `.that()` selection.\n\nNote (ADR-007): the returned `T` is the builder's element type (e.g. a\nts-morph `ClassDeclaration` for `classes()`), so this is an acknowledged\nraw-node seam for callers that derive keys from subjects.",
+     "params": [],
+     "returns": {
+      "ts": "readonly T[]"
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The selector and condition globs this rule declares.\n\n`position` is derived, not declared: a predicate registered while\n`_phase` is `'predicate'` is a selector, one registered after `.should()`\nis a condition. That is a structural fact about where the code is, which\nis why it is not on `DeclaredGlob` for an author to get wrong.",
+     "params": [],
+     "returns": {
+      "ts": "readonly GlobNode[]"
+     }
+    },
+    {
+     "name": "assertsCardinality",
+     "doc": "Plan 0074: is EVERY condition satisfied by an empty selection?\n\n`.every()`, not `.some()` — `andShould()` ANDs, so a rule reading\n`.should().notExist().andShould().beExported()` still asserts something\nabout subjects that exist, and exempting it on the strength of one\ncardinality condition would silence the other. 0069's appendix names this\nas an implementation constraint; the first cut used `.some()`.\n\nAn empty condition list is NOT exempt: `[].every()` is `true`, and a rule\nwith no conditions is the assertion-less case that its own gate reports.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "getProject",
+     "doc": "The project this rule was built against.\n\nPublic because the empty-project and dead-glob findings are constructed by\n`TerminalBuilder`, which has no project of its own to consult.",
+     "params": [],
+     "returns": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "assertsSomething",
+     "doc": "Whether this rule asserts anything about the elements it selected.\n\n`.that()...` with no `.should()` selects a set and then says nothing about\nit, so it can never fail — proposal 019. Exposed as a method because\n`_conditions` is protected and `doctor` must not duck-type a private name.\n\n**A misplaced predicate disqualifies the rule even when conditions exist**,\nwhich `_conditions.length > 0` alone did not. Measured on the shipped 0.23.0\nbranch, and it is the worst shape of the seven rather than a corner:\n\n    functions(p).that().haveNameMatching(/^parse/).should().notExist().areAsync()\n      subjects 4 -> 0   violations 4 -> 0   diagnose() []   check() passes\n\n`areAsync()` after `.should()` lands in `addPredicate` and retroactively\nnarrows the set every condition is evaluated over — here to nothing, so\n`notExist` holds vacuously. The rule reads as deliberate, its description\nreads as deliberate, and it certifies nothing. Every other assertion-less\nshape at least looks unfinished; this one does not, so the author has no\nreason to look. Under ADR-008 the finding is not optional: the remedy is\none method call and nothing about it is a judgement call.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "assertionAdvice",
+     "doc": "Three assertion-less states, three remedies (plan 0070). Branching on\n`_reachedShould`/`_misplaced`, never `_phase` — `.should().that()` lands\nin the predicate phase having reached `.should()`, and would be told a\nverifiable falsehood by any phase-derived message.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "examinedUnits",
+     "doc": "Units this rule examined — plan 0098: the POST-predicate subjects, which is\nexactly what `subjects()` returns and what the conditions receive.\n\nPublic for the same structural reason as `assertsSomething()`: `diagnose()`\nreads it through a structural interface and a protected member cannot\nsatisfy one. One definition, two readers — `collectViolations()` above and\nthe preview — so the number the gate carries and the number the preview\nreports cannot drift apart.",
+     "params": [],
+     "returns": {
+      "ts": "number"
+     }
+    }
+   ],
+   "privateMethods": 8
+  },
+  {
+   "name": "RuleDeclaration",
+   "file": "packages/ts/src/core/terminal-builder.ts",
+   "doc": "The declaration half of every rule builder: what the author states.\n\nOwns `because`, `rule`, `excluding`, `describeRule`, `asSeverity`, the two\nemptiness assertions and the filter state — everything a chain accumulates\nBEFORE anything runs. {@link TerminalBuilder} extends this with the terminals\nand the execution behind them; a builder subclasses that one and inherits both\nhalves, so the split is in this file rather than in their contracts.\n\n`RuleBuilder<T>` extends this too, as of plan 0069. It used not to, and the\nold docstring said so plainly: \"RuleBuilder does NOT extend this because it\npredates it.\" The cost was not the duplicated methods, it was that every\nsafety feature added to one root silently did not reach the builders on the\nother — which is what bug 0013 cost. Anything that must hold for all thirteen\nbuilders now has exactly one place to live.",
+   "methods": [
+    {
+     "name": "expectNonEmpty",
+     "doc": "Assert that the predicate chain matches at least one subject. If the\nfiltered subject set is empty, the rule FAILS with a config-level\nmeta-finding naming this declaration. Since plan 0074 an empty selection\nis already a finding on a positive rule, so the declaration matters on a\ncardinality rule, whose empty selection otherwise passes. Read on the\nempty-selection path since bug 0467; before that, the flag was set and\nnever read. The finding bypasses diff/baseline (plan 0067).\n\n**On a `.notExist()` rule this can never pass** (bug 0466): a selected\nsubject fails `.notExist()`, and an empty selection fails this\ndeclaration. To catch a glob typo that empties a `.notExist()` rule's\npopulation, add a positive rule beside it over that population.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Assert that this selector matches **nothing**, and fail the day it matches\nsomething.\n\nPlan 0074 (R3b). Since an empty selection is now a failure by default, a\nrule whose selection is legitimately empty needs a way to say so — and\n0069's appendix rejected `.allowEmpty()` for being \"one word, silent\nforever, typo or not, and nothing revisits it\". This is the shape that\nsurvived review, and the difference is that it is an **assertion**:\n\n```ts\nclasses(p).that().haveDecorator('Deprecated')\n  .expectEmpty()          // nothing is deprecated yet\n  .should().beExported()\n\n// the day someone deprecates a class:\n//   FAIL: .expectEmpty() asserted 0 subjects, found 1\n```\n\nAn agent that reaches for this to silence a real typo gets a different\nfailure the moment the typo is fixed, and until then the intent is stated\nin the rule where a reader sees it — rather than in a baseline, or nowhere.\n\nSymmetric with {@link expectNonEmpty} for the rule builders. A family may **refuse** the zero-arg form where a whole-rule notion of empty has no meaning — `CrossProjectBuilder` throws, because it declares per side — so a consumer walking `TerminalBuilder[]` must not call it unguarded. Exactly symmetric, and the two together mean\nthe empty/non-empty question is always answerable from the rule text.\nDeclaring both is a contradiction and throws here rather than silently\npicking one.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "declaresEmpty",
+     "doc": "True when this rule's emptiness is DECLARED — plan 0097, consumed by 0098.\n\nThe base answer is the whole-rule flag. It is `protected` and overridable\nbecause a family whose declaration is not whole-rule must be able to say so:\n`CrossProjectBuilder` declares per SIDE and refuses the zero-arg form\nentirely, so `_expectEmpty` is unreachable there and this default would\nanswer `false` for a rule whose every side the author declared — reporting a\nfinding that tells them to declare what they declared, which is ADR-008\nrule 2's loop.\n\nPUBLIC, and forced rather than chosen — the same reason `assertsSomething()`\nis: `DiagnosableRule` is a structural interface, and a protected member\ncannot satisfy it. Plan 0096's preview is the first reader, and a preview\nthat ignored the declaration would report a finding on a rule the gate will\naccept — over-reporting against the very thing it previews, which is the\nrule 5 violation inside the migration that plan warns about.\n\nIt exists now, ahead of the floor that reads it, for a reason worth stating:\na private version of this lived on `CrossProjectBuilder` and was deleted\nas dead code, correctly — but the deletion also removed the only expression\nof the concept, so the override 0098 needs would have gone missing SILENTLY\nrather than as the compile error a narrowed-visibility clash would have\nproduced. Declaring it here makes the coupling loud again.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "emptyDeclarationAdvice",
+     "doc": "How THIS family spells the declaration, for a remedy that names a real call.\n\nThe sibling of `assertionAdvice()`, and it exists for the same reason: a\nremedy is only verified to remediate if following it works, and the generic\n`.expectEmpty()` is a `TypeError` on `CrossProjectBuilder`, which declares\nper side. Advice that names the one form the reader cannot call is ADR-008\nrule 2's failure with extra confidence.\n\nOverriding `expectEmpty()` and not this leaves a remedy that throws, so the\nclassification census in `evidence-at-every-seam.test.ts` requires both\ntogether rather than trusting the next author to remember.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "expectAllExcluded",
+     "doc": "Declare that this rule's exclusions may suppress every violation it finds\n(bug 0233). Without it, a rule whose `.excluding()` leaves none of the violations it\nproduced fails with an unsuppressable configuration finding: a pass that\nshows nothing it found is also the shape a catch-all exclusion\n(`.excluding(/.+/)`) takes, and that one passes whatever the code does.\nDeclare it on an allow-list rule whose every current finding is an accepted\nexception; a finding no exclusion matches still fails the rule. `silent()`\ndoes not stand in for it.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "because",
+     "doc": "Attach a human-readable rationale to the rule.\nIncluded in violation messages when `.check()` throws.",
+     "params": [
+      {
+       "name": "reason",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "rule",
+     "doc": "Attach rich metadata to the rule.\nProvides educational context in violation output: why, how to fix, docs link.\n\nIf `metadata.because` is set, it also sets the reason (same as `.because()`).",
+     "params": [
+      {
+       "name": "metadata",
+       "type": {
+        "ts": "RuleMetadata"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "excluding",
+     "doc": "Exclude specific violations from reporting by matching against\nthe violation's `element`, `file`, or `message` fields.\n\nMatched violations are silently suppressed. Use for permanent,\nintentional exceptions — not for temporary violations (use baseline for those).\n\nPatterns are matched against all three fields. Prefer anchored regexes\nor full string matches over short substrings, especially for `message`\nmatching, to avoid accidentally suppressing unrelated violations whose\nmessages happen to contain the same text.\n\nEmits a warning if an exclusion matches zero violations — so renamed\nor deleted exceptions don't silently stay in the rule.\n\nA configuration meta-finding — one that reports the rule enforces\nnothing — is never excludable, and an exclusion that would have matched\none is reported as refused rather than as stale.\n\nFor narrowing a rule's scope at the predicate phase (so the rule never\nevaluates the excluded element), use `satisfy(not(<predicate>))` instead.\nSee the \"Excluding a file from a rule's scope\" recipe in docs/recipes.md.",
+     "params": [
+      {
+       "name": "patterns",
+       "type": {
+        "ts": "(string | RegExp | SilentExclusion)[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Return a structured description of this rule without executing it.\nUsed by the `explain` CLI subcommand.",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "asSeverity",
+     "doc": "Set the severity this rule reports at WITHOUT executing it (non-terminal).\nReturns `this` so the builder can be collected into a rule array and run by\nthe CLI pipeline; its `.violations()` stamp each result with this severity.\nDistinct from the terminal `.severity()` below, which executes immediately.\n\n`'warn'` alone is an ADVISORY warning — permanent, unchanged from every\nrelease before plan 0090, for a finding ADR-009 rule 1 says the reader must\njudge. `'warn'` with `accepted` is a DEFERRED warning — debt, with a\nceiling: any violation whose `subjectOf()` is not in `accepted` escalates to\n`error`. The overloads make `accepted` a compile error on a literal\n`'error'`, where it would mean nothing — every violation already fails\nthere. The third overload (no `options`) is for a caller dispatching on a\nruntime-computed `'error' | 'warn'` — several presets do — which cannot\nsatisfy either literal overload; it still cannot pair a dynamic level with\n`accepted` in the same call, which is not a real use case today.\nSet this rule's severity, returning a COPY — the held builder is never\nmutated.\n\n`options.accepted` applies only to `'warn'` and names the violations already\naccepted at that level; it is cleared when the level is `'error'`, so a rule\nescalated back to error cannot carry a stale allowlist that would silently\nexcuse the very findings the escalation was for.\n\nA configuration finding ignores this entirely (`severityFor`): its severity\nis not the author's to lower.",
+     "overloads": [
+      {
+       "params": [
+        {
+         "name": "level",
+         "type": {
+          "ts": "\"error\""
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       },
+       "doc": "Set the severity this rule reports at WITHOUT executing it (non-terminal).\nReturns `this` so the builder can be collected into a rule array and run by\nthe CLI pipeline; its `.violations()` stamp each result with this severity.\nDistinct from the terminal `.severity()` below, which executes immediately.\n\n`'warn'` alone is an ADVISORY warning — permanent, unchanged from every\nrelease before plan 0090, for a finding ADR-009 rule 1 says the reader must\njudge. `'warn'` with `accepted` is a DEFERRED warning — debt, with a\nceiling: any violation whose `subjectOf()` is not in `accepted` escalates to\n`error`. The overloads make `accepted` a compile error on a literal\n`'error'`, where it would mean nothing — every violation already fails\nthere. The third overload (no `options`) is for a caller dispatching on a\nruntime-computed `'error' | 'warn'` — several presets do — which cannot\nsatisfy either literal overload; it still cannot pair a dynamic level with\n`accepted` in the same call, which is not a real use case today."
+      },
+      {
+       "params": [
+        {
+         "name": "level",
+         "type": {
+          "ts": "\"warn\""
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "{ accepted?: readonly string[]; } | undefined"
+         },
+         "optional": true
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       }
+      },
+      {
+       "params": [
+        {
+         "name": "level",
+         "type": {
+          "ts": "\"error\" | \"warn\""
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       }
+      }
+     ]
+    },
+    {
+     "name": "assertsSomething",
+     "doc": "Whether this rule asserts anything about what it selects (plan 0070).\n\n`false` means the rule can never fail, and as of 0.23.0\n`collectWithAssertionGuard()` turns that into an unsuppressable\nconfiguration finding on every terminal; `diagnose()` / `doctor` report it\nwithout running the rule. 0.22.0 shipped this hook with nothing at runtime\nreading it, because the gate drafted for that release wrote through a\nbespoke stderr channel that bypassed the formatter, the JSON payload, the\nannotation path and the exit code — a review found a defect at each of those\nseams, so the channel was withdrawn and the hook shipped on its own. The\nfinding form reaches all four surfaces by construction, which is what the\nwithdrawal bought.\n\nConcrete with a `true` default rather than abstract: both roots are public\nexports, so an abstract member is a compile break for an external subclass\n(the `globs()` argument). The default makes a new builder EXEMPT by\ndefault — the opposite polarity from `globs()`'s empty default, which only\nmakes a builder invisible. The classification test in\n`tests/core/assertion-gate.test.ts` is what forces the decision for every\nexported builder.\n\nPublic, not protected — `diagnose()` duck-types it through\n`DiagnosableRule`, and a protected member cannot satisfy a structural\ninterface. Same forcing as `assertsSomething` on `RuleBuilder`, which was\nalready shipped public.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "assertionAdvice",
+     "doc": "The remedy for this builder's assertion-less state, as one string.\n\nThe \"one string, one place\" channel: `diagnose()`'s advice and the\nfinding's message and `suggestion` all read this method, so the diagnostic\na consumer runs before upgrading and the failure they get after cannot\ndisagree — plan 0070 round 2 measured an earlier design shipping two\ndiverging texts for one state.\n\nPublic for the same `DiagnosableRule` duck-typing reason as\n`assertsSomething` — plan 0070 drafted this `protected`, and a protected\nmember cannot satisfy the structural interface `diagnose()` consumes.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "Every glob declaration this rule makes, as independent trees.\n\nOne entry per independent declaration, because each one dies on its own:\na rule whose selector is satisfiable and whose discovery glob is not has\nexactly one fault, and reporting them as one tree would lose that.\n\nConcrete with an empty default rather than abstract. Making it abstract\nwould enumerate every builder at compile time — genuinely attractive, and\nhow the census refactor did it — but `RuleBuilder` and `TerminalBuilder`\nare both public exports, so an abstract member is a compile break for\nanyone who has subclassed them. R2a is the release people install in order\nto MEASURE before R3 flips anything; it cannot be the one that fails to\ncompile. The vacuity that `abstract` would have caught is caught instead\nby a test that reflects over both entry points and fails a `return []`\nstub, which the compiler could not have done anyway.",
+     "params": [],
+     "returns": {
+      "ts": "readonly GlobNode[]"
+     }
+    },
+    {
+     "name": "getProject",
+     "doc": "The project this rule was built against, when it has one.\n\nConcrete returning `undefined` rather than abstract, for the reason\n`globs()` above records: both roots are public exports, so an abstract\nmember is a compile break for an external subclass. `RuleBuilder`\noverrides it with the non-optional form.\n\nThe glob gate needs it, and a builder that cannot name its project simply\nhas its globs left unchecked — the same fallback `diagnose()` takes, and\nthe honest one: satisfiability is meaningless without a path universe to\ntake it against.",
+     "params": [],
+     "returns": {
+      "ts": "ArchProject | undefined"
+     }
+    },
+    {
+     "name": "assertsCardinality",
+     "doc": "Whether any condition on this rule declares emptiness as its passing state.\n\nConcrete `false` default for the reason `globs()` records — an abstract\nmember breaks external subclasses. `RuleBuilder` overrides it by reading\nits own conditions; the builders that take their condition as a\nconstructor argument have no cardinality condition to declare.\n\n**PUBLIC since plan 0098**, for the same structural reason as\n`assertsSomething()` and `declaresEmpty()`: `diagnose()` reads it through a\nstructural interface and a protected member cannot satisfy one. It became a\nreader the moment the rule-builder family started reporting evidence —\n`.should().notExist()` examines zero subjects *because that is what it\nasserts*, and previewing it as a fault tells the author their working rule\nis broken. Caught by this repo's own 53-rule suite, on the one rule in it\nthat ends in `.notExist()`.\n\nDeliberately NOT folded into `declaresEmpty()`, though both suppress the\nsame finding. They are different facts and plan 0099 needs them apart: its\nexpiry branch reads the declaration flag alone, because `.notExist()` over a\nselection that has grown is the condition doing its job, never a declaration\nthat has expired.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    }
+   ],
+   "privateMethods": 4
+  },
+  {
+   "name": "SchemaRuleBuilder",
+   "file": "packages/ts/src/graphql/schema-rule-builder.ts",
+   "extends": [
+    "GraphqlRuleBuilder"
+   ],
+   "doc": "Fluent rule builder for GraphQL schema architecture rules.\n\nOperates on SchemaElements extracted from .graphql files.\nFollows the same builder pattern as SliceRuleBuilder (standalone, not extending RuleBuilder).",
+   "methods": [
+    {
+     "name": "queries",
+     "doc": "Filter to only Query root type fields.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "mutations",
+     "doc": "Filter to only Mutation root type fields.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "typesNamed",
+     "doc": "Filter to object types matching the given name pattern.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "returnListOf",
+     "doc": "Filter to fields returning a list of the given type.",
+     "params": [
+      {
+       "name": "typeName",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveFields",
+     "doc": "Assert that types have all listed fields.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "acceptArgs",
+     "doc": "Assert that fields accept all listed arguments.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveMatchingResolver",
+     "doc": "Assert that schema fields have matching resolver implementations.",
+     "params": [
+      {
+       "name": "resolverFileTexts",
+       "type": {
+        "ts": "ReadonlyMap<string, string>"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 4
+  },
+  {
+   "name": "ScopedFunctionRuleBuilder",
+   "file": "packages/ts/src/builders/scoped-function-rule-builder.ts",
+   "extends": [
+    "FunctionRuleBuilder"
+   ],
+   "doc": "A FunctionRuleBuilder that only examines callback functions\ninside matched call expressions.\n\nCreated by `within(selection).functions()`. Inherits all predicates,\nconditions, and chain methods from FunctionRuleBuilder --- the only\ndifference is the element source.",
+   "methods": [
+    {
+     "name": "globs",
+     "doc": "This builder's own globs, plus the wrapped call selection's.\n\n`within(selection).functions()` draws its subjects from `selection`, so a\ndead glob in the selection empties this rule just as surely as a dead\nglob on the rule itself — and inheriting `RuleBuilder.globs()` unchanged\nwould report only half of that. The composition follows the element\nsource, which is what `getElements()` above already does for subjects.",
+     "params": [],
+     "returns": {
+      "ts": "readonly GlobNode[]"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "SliceRuleBuilder",
+   "file": "packages/ts/src/builders/slice-rule-builder.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "doc": "Rule builder for slice-level architecture rules.\n\nUnlike the builders that extend `RuleBuilder<T>`, this one has its own chain:\nthe grouping step (`matching` / `assignedFrom`) replaces the predicate phase\nentirely, because a slice is defined by how files are grouped rather than by a\npredicate over already-selected subjects.\n\n```ts\nslices(project).matching(glob).should().beFreeOfCycles().check()\nslices(project).assignedFrom(def).should().respectLayerOrder(...).check()\n```\n\nThis class carried a docblock on `main` and lost it when the file was split\nfor `eess/max-class-lines`; it is restored rather than rewritten.",
+   "methods": [
+    {
+     "name": "matching",
+     "doc": "Define slices by glob matching. Each directory matching the glob\nbecomes a slice named after that directory.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "assignedFrom",
+     "doc": "Define slices from an explicit name-to-glob mapping.",
+     "params": [
+      {
+       "name": "definition",
+       "type": {
+        "ts": "SliceDefinition"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "getProject",
+     "doc": "The project this rule was built against. See `RuleBuilder.getProject`.",
+     "params": [],
+     "returns": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The discovery globs this rule was scoped with.\n\n`assignedFrom` fans out into one slice per entry, so each entry is its own\ntree: one dead layer glob is one empty slice, and folding them into an\n`any` node would say \"no fault unless every slice is empty\" — a false\ngreen. This is the same reason a preset's option list is not an `any`\nnode.\n\n`matching()` needs no `base` special case, because it declares the glob\n`parseMatchingGlob` produces rather than the one the author wrote — and\nthat one is already anchored. Declaring the author's spelling and\nexempting it via `base` was the earlier design, and it reported every\nnested-layout rule as dead while looking correct on a flat fixture.",
+     "params": [],
+     "returns": {
+      "ts": "readonly GlobNode[]"
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Begin the condition phase. Returns `this` for chaining.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "andShould",
+     "doc": "Add another condition (AND).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beFreeOfCycles",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "ImportOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "respectLayerOrder",
+     "doc": "Assert that slices respect a layered dependency order.\nLayer N may depend on layers N+1, N+2, ... but NOT on layers with lower index.\nAsserts that imports between the named slices flow in the declared order —\noutermost first — so no inner layer depends on an outer one.\n\nVariadic, with an optional trailing `ImportOptions`.",
+     "overloads": [
+      {
+       "params": [
+        {
+         "name": "layers",
+         "type": {
+          "ts": "string[]"
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "ImportOptions"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       },
+       "doc": "Assert that slices respect a layered dependency order.\nLayer N may depend on layers N+1, N+2, ... but NOT on layers with lower index."
+      },
+      {
+       "params": [
+        {
+         "name": "layers",
+         "type": {
+          "ts": "string[]"
+         },
+         "rest": true
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       }
+      }
+     ]
+    },
+    {
+     "name": "notDependOn",
+     "doc": "Assert that no slice depends on any of the listed slices.\n\n**Type-only edges COUNT by default here**, unlike `beFreeOfCycles()`. It looks\ninconsistent and it is deliberate: a cycle is about runtime module-initialization\norder, so an erased edge cannot contribute to one — but isolation is about\n*coupling*, and a type-only dependency on `legacy` is still a dependency on\n`legacy` that breaks when `legacy` is deleted. This matches `dependOn` and\n`notImportFrom` as shipped. Pass `{ ignoreTypeImports: true }` to disagree.\n\nCounts every edge kind `notImportFrom()` counts, including `import('…')` and\n`type X = import('…').Y`. `require()` is not counted (ESM-only, ADR-004).\nAsserts that the selected slices import nothing from the named slices.\n\nVariadic, with an optional trailing `ImportOptions`.",
+     "overloads": [
+      {
+       "params": [
+        {
+         "name": "sliceNames",
+         "type": {
+          "ts": "string[]"
+         }
+        },
+        {
+         "name": "options",
+         "type": {
+          "ts": "ImportOptions"
+         }
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       },
+       "doc": "Assert that no slice depends on any of the listed slices.\n\n**Type-only edges COUNT by default here**, unlike `beFreeOfCycles()`. It looks\ninconsistent and it is deliberate: a cycle is about runtime module-initialization\norder, so an erased edge cannot contribute to one — but isolation is about\n*coupling*, and a type-only dependency on `legacy` is still a dependency on\n`legacy` that breaks when `legacy` is deleted. This matches `dependOn` and\n`notImportFrom` as shipped. Pass `{ ignoreTypeImports: true }` to disagree.\n\nCounts every edge kind `notImportFrom()` counts, including `import('…')` and\n`type X = import('…').Y`. `require()` is not counted (ESM-only, ADR-004)."
+      },
+      {
+       "params": [
+        {
+         "name": "sliceNames",
+         "type": {
+          "ts": "string[]"
+         },
+         "rest": true
+        }
+       ],
+       "returns": {
+        "ts": "this"
+       }
+      }
+     ]
+    },
+    {
+     "name": "assertsSomething",
+     "doc": "Whether this rule states an assertion at all — the assertion gate's question.\n\nTrue once a condition has been added; a slice selection with none can never fail.\n\nOverrides the `TerminalBuilder` default (`true`), whose JSDoc carries the\ncontract and the reason this is public rather than protected.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "assertionAdvice",
+     "doc": "The remedy for this builder's assertion-less state, as one string.\n\nOne channel, so `diagnose()`'s advice and the finding's own message cannot\ndisagree. Overrides `TerminalBuilder`'s generic text with wording specific to\nwhat this builder is missing.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Named by id when one is set, else by the rule description (plan 0070 §4).\nThe inherited root version says 'unnamed' for every id-less rule, which\nmade three of the assertion hooks unlocatable in a doctor report.",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "examinedUnits",
+     "doc": "Slices holding at least one file — plan 0098.\n\nCounting `_slices.length` would count the SHAPE of the discovery rather than\nwhat was examined: `assignedFrom()` returns one slice per key whether or not\nanything matched, so the empty case is \"every slice has no files\", never \"no\nslices\" (arch-014 I1) — which is the same condition this family already\nfails closed on.",
+     "params": [],
+     "returns": {
+      "ts": "number"
+     }
+    }
+   ],
+   "privateMethods": 4
+  },
+  {
+   "name": "SmellBuilder",
+   "file": "packages/ts/src/smells/smell-builder.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "methods": [
+    {
+     "name": "inFolder",
+     "doc": "Scope detection to files matching the glob pattern.\n\nNote the name: this matches the **whole file path**, not the directory\nportion (`passesFileFilters` applies the matcher to `sf.getFilePath()`).\nSo its declared kind is `file-path`, which is why plan 0069 derives `kind`\nfrom the string a matcher is applied to rather than from the method name.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "minLines",
+     "doc": "Ignore functions/files shorter than N lines. Default: 5.",
+     "params": [
+      {
+       "name": "n",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "ignoreTests",
+     "doc": "Exclude test files (*.test.ts, *.spec.ts, __tests__/**).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "ignorePaths",
+     "doc": "Exclude files matching the given glob patterns.",
+     "params": [
+      {
+       "name": "globs",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "getProject",
+     "doc": "The project this detector was built against. See `RuleBuilder.getProject`.",
+     "params": [],
+     "returns": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "The globs this detector was scoped with.\n\n`inFolder` is `discovery`: it defines the population to scan, so a glob\nmatching nothing means the detector scans nothing. `ignorePaths` is\n`exclusion` and is never a fault — an exclusion matching zero files is\nremedy-optional (proposal 006).\n\nRepeated `inFolder()` calls OR together (`folderMatchers.some`), so they\nform one `any` node rather than one node each.",
+     "params": [],
+     "returns": {
+      "ts": "readonly GlobNode[]"
+     }
+    },
+    {
+     "name": "groupByFolder",
+     "doc": "Group violation output by directory.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 4
+  },
+  {
+   "name": "TerminalBuilder",
+   "file": "packages/ts/src/core/terminal-builder.ts",
+   "extends": [
+    "RuleDeclaration"
+   ],
+   "doc": "The terminals — `check()`, `warn()`, `violations()` — and the execution behind\nthem.\n\nSplit from {@link RuleDeclaration} because a builder does two jobs: it collects\na declaration, and it runs it. Both halves were one class of 372 code lines,\nand the gate that measures class size was right about it.\n\nA subclass still extends `TerminalBuilder` and inherits both halves, so the ten\nbuilders that do are untouched — the split is in this file, not in their\ncontracts.",
+   "methods": [
+    {
+     "name": "severity",
+     "doc": "Execute the rule with the given severity.\n`.severity('error')` is equivalent to `.check()`.\n`.severity('warn')` is equivalent to `.warn()`.",
+     "params": [
+      {
+       "name": "level",
+       "type": {
+        "ts": "\"error\" | \"warn\""
+       }
+      }
+     ],
+     "returns": {
+      "ts": "void"
+     }
+    },
+    {
+     "name": "violations",
+     "doc": "Execute the rule and return violations after exclusion filtering.\nDoes not throw — use for programmatic access (presets, aggregation).",
+     "params": [],
+     "returns": {
+      "ts": "CollectResult"
+     }
+    },
+    {
+     "name": "check",
+     "doc": "Execute the rule and throw `ArchRuleError` if any violations are found.\nThis is the primary terminal method — use in test assertions.",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "CheckOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "void"
+     }
+    },
+    {
+     "name": "warn",
+     "doc": "Execute the rule and log violations to stderr. Does not throw.\nUse for rules that should warn but not fail CI.",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "CheckOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "void"
+     }
+    },
+    {
+     "name": "deferredWarningAdvice",
+     "doc": "The advice for a DEFERRED warning whose accepted list no longer covers\neverything it currently finds — plan 0090.\n\nPUBLIC and zero-arg, following `inertAdvice()`/`zeroSubjectsAdvice()`'s\nprecedent exactly: read structurally by `diagnose()`, so `doctor`'s preview\nand `checkAll()`/CLI `check`'s eventual failure carry the same evidence by\nconstruction. Returns `''` for an advisory warning (`_acceptedWarnings`\n`undefined`), for a rule at `'error'` severity, and for a deferred warning\nwhose current findings are all still within `accepted` — a working, healthy\ndeferral is not a problem `doctor` should report, only a breached one is.\n\nCalls `this.violations()` rather than re-deriving \"is this accepted\" a\nsecond time: that already applies the exact escalation this reports on, so\nthe two can never disagree about which violations breached the list.\n\nThe advice is the engine's (`deferred.rs`, finding 5961): which of its\ntexts (an identity collision, a subject that spells the portable syntax,\nthe plain advice), the repository its subjects are made portable against\nand the subjects it lists, from what is read here of the builder as eess-ts\nread it: `violations()`, then, where one of them was escalated,\n`describeRule()`, the findings as collected (its own\n`collectWithAssertionGuard()` pass) and the project's tsconfig.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "zeroSubjectsAdvice",
+     "doc": "The advice for a rule that examined zero units — plan 0099.\n\nPUBLIC and zero-arg, following `assertionAdvice()`'s precedent exactly: it is\nread structurally by `diagnose()` so `doctor` and the gate carry the same\nstring **by construction**. Plan 0070 added that seam after the two were\nmeasured diverging; review measured this pair diverging the same way, with\n`diagnose()` still closing \"A later release makes this state fail at check\ntime\" in the release that makes it fail.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    }
+   ],
+   "privateMethods": 4
+  },
+  {
+   "name": "TsconfigBuilder",
+   "file": "packages/ts/src/tsconfig/tsconfig-builder.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "doc": "Asserts that a project's resolved TypeScript compiler options match a\nuser-supplied spec. A non-iterating rule (one project → one options object),\nso it extends {@link TerminalBuilder} like the smell detectors rather than the\nelement-builder DSL. One violation is emitted per mismatched flag; the flag\nname is the violation `element`, so `.excluding('strictNullChecks')` filters\nby flag.",
+   "methods": [
+    {
+     "name": "requires",
+     "doc": "Merge a partial compiler-options spec into the requirements for this rule.\nEach present key must equal the project's resolved value (strict-family\nflags are resolved through `strict: true` the way tsc resolves them).\nMultiple `.requires()` calls merge additively; later keys win on conflict.\n\nCopy-on-write (bug 0016): a held `tsconfig(p)` is not edited by this call.\nNo `copy()` override is needed because the merge builds a fresh object\nrather than mutating the inherited reference.",
+     "params": [
+      {
+       "name": "spec",
+       "type": {
+        "ts": "Partial<CompilerOptions>"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "assertsSomething",
+     "doc": "Whether this rule states an assertion at all — the assertion gate's question.\n\nTrue once a requirement has been declared; `tsconfig()` with none asserts nothing.\n\nOverrides the `TerminalBuilder` default (`true`), whose JSDoc carries the\ncontract and the reason this is public rather than protected.",
+     "params": [],
+     "returns": {
+      "ts": "boolean"
+     }
+    },
+    {
+     "name": "assertionAdvice",
+     "doc": "The remedy for this builder's assertion-less state, as one string.\n\nOne channel, so `diagnose()`'s advice and the finding's own message cannot\ndisagree. Overrides `TerminalBuilder`'s generic text with wording specific to\nwhat this builder is missing.",
+     "params": [],
+     "returns": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Named by id or the fixed rule description, not 'unnamed' (plan 0070 §4).",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "examinedUnits",
+     "doc": "Requirements this rule declared — plan 0098.\n\nThis family examines a CONFIG, not a corpus, so its unit is not a subject\ncount. Zero means `.require({})`: a tsconfig rule that asserts nothing,\nwhich is this family's shape of the vacuity every other family expresses as\nan empty selection.",
+     "params": [],
+     "returns": {
+      "ts": "number"
+     }
+    }
+   ],
+   "privateMethods": 1
+  },
+  {
+   "name": "TypeRuleBuilder",
+   "file": "packages/ts/src/builders/type-rule-builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "doc": "Rule builder for interface and type alias declarations.\n\nReturned by the `types()` entry point. Provides type-specific\npredicates and conditions on top of the base RuleBuilder chain.",
+   "methods": [
+    {
+     "name": "areInterfaces",
+     "doc": "Narrows the selection to types that are interfaces.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areTypeAliases",
+     "doc": "Narrows the selection to types that are type aliases.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveProperty",
+     "doc": "Narrows the selection to types that have a property named `name`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "havePropertyOfType",
+     "doc": "Narrows the selection to types that have property `name` of a type matching `matcher`.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      },
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "TypeMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "extendType",
+     "doc": "Narrows the selection to types that extend the type `name` — for an interface, directly\nor through another interface (ADR-017).\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "havePropertyType",
+     "doc": "Asserts that the selected types have property `name` of a type matching `matcher`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "name",
+       "type": {
+        "ts": "string"
+       }
+      },
+      {
+       "name": "matcher",
+       "type": {
+        "ts": "TypeMatcher"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beExported",
+     "doc": "Asserts that the selected types are exported.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "Asserts that the selected types do not exist.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "havePropertyNamed",
+     "doc": "Asserts that the selected types have a property named by each of `names`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHavePropertyNamed",
+     "doc": "Asserts that the selected types do not have a property named by any of `names`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "names",
+       "type": {
+        "ts": "string[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "havePropertyMatching",
+     "doc": "Asserts that the selected types have a property matching `pattern`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHavePropertyMatching",
+     "doc": "Asserts that the selected types do not have a property matching `pattern`.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveOnlyReadonlyProperties",
+     "doc": "Asserts that the selected types have only readonly properties.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "maxProperties",
+     "doc": "Asserts that the selected types have at most `max` properties.\n\n**Condition only** — this is the assertion, so it belongs after `.should()`.",
+     "params": [
+      {
+       "name": "max",
+       "type": {
+        "ts": "number"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameMatching",
+     "doc": "After `.that()`: filter types whose name matches the pattern.\nAfter `.should()`: assert matched types have names matching the pattern.",
+     "params": [
+      {
+       "name": "pattern",
+       "type": {
+        "ts": "string | RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areExported",
+     "doc": "Narrows the selection to types that are exported.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areNotExported",
+     "doc": "Narrows the selection to types that are not exported.\n\n**Predicate only**, unlike the dual-use methods on this builder: it never\nbecomes an assertion. Written after `.should()` it still filters, and the\nassertion gate reports it as a misplaced predicate rather than letting the\nrule pass having asserted nothing.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFile",
+     "doc": "After `.that()`: filter types in a file matching the glob.\nAfter `.should()`: assert types reside in a file matching the glob.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFolder",
+     "doc": "After `.that()`: filter types in a folder matching the glob.\nAfter `.should()`: assert types reside in a folder matching the glob.",
+     "params": [
+      {
+       "name": "glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  }
+ ],
+ "entries": [
+  {
+   "name": "calls",
+   "doc": "Entry point for call-expression architecture rules.\n\nScans all source files in the project for CallExpression nodes\nand wraps them in ArchCall for predicate/condition evaluation.",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CallRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "classes",
+   "doc": "Entry point for class architecture rules.\n\nReturns a `ClassRuleBuilder` that operates on all `ClassDeclaration`\nnodes across the project's source files.",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ClassRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "crossLayer",
+   "doc": "Which to use: `crossProject()` for a pairing that is key equality —\n`key(a) === key(b)` with each key derived from its own side. That covers most\nrules, including `haveConsistentExports` (a key function may return an array, so\none file expands into one key per symbol).\n\n`crossLayer()` for the rest: a `.mapping(fn)` that is not key equality — prefix\nmatching, directory nesting, \"imports its schema\" — and `satisfyPairCondition`,\nwhose callback builds its own violation (including `measured`/`metricUnit` for the\nbaseline ratchet) and has no `crossProject` equivalent. It also pairs 3+ layers in\none rule, where `crossProject` takes N−1 separate rules.\n\nMoving a rule from one to the other is a rewrite, not a rename (the pairing moves\nbetween `.mapping(fn)` and the key):\nhttps://github.com/nielspeter/eess/blob/main/docs/cross-project.md#migrating-from-crosslayer",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CrossLayerBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "crossProject",
+   "doc": "Entry point: assert a correspondence between two independently-derived key\nsets. Call `.side(...)` twice, then an assertion terminal.",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CrossProjectBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "functions",
+   "doc": "Entry point for function-level architecture rules.\n\nScans all source files in the project for both FunctionDeclarations\nand const arrow functions (VariableDeclaration with ArrowFunction initializer).",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "FunctionCollectionOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "FunctionRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "jsxElements",
+   "doc": "Entry point for JSX element architecture rules.\n\nScans all .tsx/.jsx source files in the project for JsxElement and\nJsxSelfClosingElement nodes and wraps them in ArchJsxElement for\npredicate/condition evaluation.",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "JsxRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "modules",
+   "doc": "Entry point: create a module-level rule builder.",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ModuleRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "resolvers",
+   "doc": "Create a resolver rule builder scoped to TypeScript files matching the glob.\n\nResolver files are regular TypeScript — analyzed via ts-morph, not the graphql package.\nConditions like contain(call('loader.load')) reuse the body analysis engine.",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ResolverRuleBuilder"
+   },
+   "from": "./graphql",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "schema",
+   "doc": "Create a schema rule builder scoped to .graphql files matching the glob.",
+   "params": [
+    {
+     "name": "projectOrRoot",
+     "type": {
+      "ts": "string | ArchProject"
+     }
+    },
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "SchemaRuleBuilder"
+   },
+   "from": "./graphql",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "schemaFromSDL",
+   "doc": "Create a schema rule builder from a raw SDL string.",
+   "params": [
+    {
+     "name": "sdl",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "sourcePath",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "SchemaRuleBuilder"
+   },
+   "from": "./graphql",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "slices",
+   "doc": "Entry point: create a slice-level rule builder.",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "SliceRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "tsconfig",
+   "doc": "Assert facts about a project's resolved TypeScript compiler options.\n\nReturns a builder with the same `.because()` / `.rule()` / `.excluding()` /\n`.check()` / `.warn()` / `.asSeverity()` / `.violations()` surface as every\nother rule. A flat top-level entry point like `project` — deliberately NOT a\n`config` namespace, which would collide with the tool's own\n`defineConfig` / `CliConfig` (\"configure the tool\") surface.",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "TsconfigBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "types",
+   "doc": "Entry point for rules on interface and type alias declarations.\n\nReturns a TypeRuleBuilder that can filter and assert on all\nInterfaceDeclaration and TypeAliasDeclaration nodes in the project.",
+   "params": [
+    {
+     "name": "p",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "TypeRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  }
+ ],
+ "recorded": [
+  {
+   "name": "access",
+   "doc": "Match a PropertyAccessExpression by the dotted chain.\n\nMatches against `PropertyAccessExpression.getText()` after normalizing\noptional chaining. Useful for detecting direct property access patterns\nlike `process.env`, `this.db`, `window.location`.",
+   "params": [
+    {
+     "name": "_chain",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "buildFingerprint",
+   "doc": "The fingerprint of `body` (`body.getDescendants()`, as the engine walks it).",
+   "params": [
+    {
+     "name": "body",
+     "type": {
+      "ts": "Node<ts.Node>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Fingerprint"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "byArg",
+   "doc": "Key a call-like subject by its argument at `index`. String/template literal\narguments are unquoted so keys match plain sides (e.g. `Object.keys(map)`) —\n`app.get(\"/x\", …)` keys as `/x`, not `\"/x\"`. Non-literal args key by raw text.",
+   "params": [
+    {
+     "name": "index",
+     "type": {
+      "ts": "number"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "KeyFn<T>"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "byName",
+   "doc": "Key a subject by its name (`getName()`); anonymous subjects fall back to `<anonymous>`.",
+   "params": [],
+   "returns": {
+    "ts": "KeyFn<T>"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "byPropertyNames",
+   "doc": "Key a type-like subject by each of its property names (one subject → many keys).",
+   "params": [],
+   "returns": {
+    "ts": "KeyFn<T>"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "call",
+   "doc": "Match a CallExpression by function/method name.\n\nMatches against `CallExpression.getExpression().getText()` after\nnormalizing optional chaining.",
+   "params": [
+    {
+     "name": "_nameOrRegex",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "checkAll",
+   "doc": "Run an array of rules (e.g. a spread preset) and throw one aggregated\n`ArchRuleError` if any **error-severity** violation is found. Warn-severity\nviolations are reported but never throw — the same severity contract as the\nCLI `check`. This is the test-file terminal for the returning form:\n\n```ts\ncheckAll(layeredArchitecture(p, opts))\ncheckAll([...recommended(p), ...layeredArchitecture(p, opts)])\n```\n\nEach builder's `.violations()` already carries its stamped severity\n(via `.asSeverity()`), so aggregation and severity are preserved across the\nwhole array — one readable error listing every error-severity violation.",
+   "params": [
+    {
+     "name": "rules",
+     "type": {
+      "ts": "RuleBuilderLike[]"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "CheckOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "void"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "collectFunctions",
+   "doc": "Scan a source file for functions.\n\nReturns ArchFunction wrappers for these *named* shapes by default:\n1. FunctionDeclarations — `function foo() {}`\n2. VariableDeclarations whose initializer is a function — `const foo = () => {}`, also behind\n   parentheses, `as`, `<T>`, `satisfies` or `!`\n3. Class members, when includeMethods is true — methods (`Foo.bar`), the constructor\n   (`Foo.constructor`), accessors (`Foo.get x`, `Foo.set x`) and function-valued properties\n   (`Foo.handler`)\n\nPlus, when `includeObjectLiteralFunctions` is set (default off):\n4. Object-literal function property values (arrows / function expressions /\n   method shorthand), named by their qualified property-key path.",
+   "params": [
+    {
+     "name": "sourceFile",
+     "type": {
+      "ts": "SourceFile"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "FunctionCollectionOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "ArchFunction[]"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "collectJsxElements",
+   "doc": "Scan a source file for all JSX elements.\n\nShort-circuits on non-.tsx/.jsx files. Uses single-pass traversal.\nCollects both JsxElement (has children) and JsxSelfClosingElement (no children).\nJsxFragment nodes are intentionally excluded — they have no tag name or attributes.\nNested JSX elements ARE collected (consistent with collectCalls).\n\nWhich elements, their tags, whether each is HTML and their named attributes are the engine's\nreading of the file (finding 5320); each node is the caller's own, found by its span.",
+   "params": [
+    {
+     "name": "sourceFile",
+     "type": {
+      "ts": "SourceFile"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ArchJsxElement[]"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "collectViolations",
+   "doc": "Collect violations from rules WITHOUT throwing.\n\nUsed to generate a baseline: run all rules via their non-throwing\n`.violations()` terminal (severity-stamped), and write them to a baseline\nfile.\n\n**This bypasses the evidence gate, deliberately and knowingly.** ADR-014\nrequires every emitter to refuse a verdict it has no evidence for, and\n`eess-ts check` / `--fix` / `baseline` / `checkAll()` all do. This helper does\nnot: it is typed to accept a bare array and documented as not throwing, so\n`collectViolations(...) + generateBaseline(...)` still mints a baseline from\nbuilders that certified nothing. **Prefer `eess-ts baseline`**, which gates\nper rule file and refuses. Closing this is a public-API decision — see\nproposal 011 ask C — not a wiring one.",
+   "params": [
+    {
+     "name": "builders",
+     "type": {
+      "ts": "{ violations: () => ArchViolation[]; }[]"
+     },
+     "rest": true
+    }
+   ],
+   "returns": {
+    "ts": "ArchViolation[]"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "comment",
+   "doc": "Match comments attached to AST nodes.\n\nUnlike other matchers that test AST nodes, this matcher tests the\nleading and trailing comment ranges of each node. It uses\n`syntaxKinds: undefined` so the broad traversal path visits every node,\nand `matches(node)` checks that node's comment ranges.\n\nThe same comment is visible as trivia of several nested nodes, so the\ntraversal deduplicates by the comment's own position — this matcher holds no\nstate of its own (bug 0034).",
+   "params": [
+    {
+     "name": "_pattern",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "computeSimilarity",
+   "doc": "How alike two fingerprints are: the longest common run of kinds over the longer one, 0 to 1.",
+   "params": [
+    {
+     "name": "a",
+     "type": {
+      "ts": "Fingerprint"
+     }
+    },
+    {
+     "name": "b",
+     "type": {
+      "ts": "Fingerprint"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "number"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "createViolation",
+   "doc": "Create an ArchViolation from a ts-morph Node and context.\n\nConvenience function used by all condition implementations to produce\nconsistent violation objects.",
+   "params": [
+    {
+     "name": "node",
+     "type": {
+      "ts": "Node<ts.Node>"
+     }
+    },
+    {
+     "name": "message",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "context",
+     "type": {
+      "ts": "{ rule: string; because?: string; suggestion?: string; ruleId?: string; docs?: string; }"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ArchViolation"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "cyclomaticComplexity",
+   "doc": "Cyclomatic complexity of a node: 1, and one for each decision (`if`, `?:`, a loop, `catch`,\n`case`) and each `&&`, `||` or `??` below it. Measured by the engine on the caller's node\n(`eess_ts_native::called`, finding 5209).",
+   "params": [
+    {
+     "name": "body",
+     "type": {
+      "ts": "Node<ts.Node> | undefined"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "number"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "defineConfig",
+   "doc": "Define a CLI configuration with type safety.",
+   "params": [
+    {
+     "name": "config",
+     "type": {
+      "ts": "CliConfig"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CliConfig"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "definePattern",
+   "doc": "Define a reusable architectural pattern.",
+   "params": [
+    {
+     "name": "name",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "{ returnShape: Record<string, PropertyConstraint>; }"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ArchPattern"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "diagnose",
+   "doc": "Report what each rule cannot enforce, without evaluating their conditions.\n\nIt DOES materialize each rule's selection, as of plan 0096 — \"this rule\nexamined nothing\" is a fact about the selection. The docstring said \"without\nrunning any of them\" and that stopped being true; it is the IDE-hover contract\nfor an exported function, so it is corrected here and not only in `docs/`.\n\nAs of plan 0102, one family's `inertAdvice?()` goes further than selection:\n`inconsistentSiblings` walks every sibling body's AST to answer it (the same\nwork `check()` does), so for that one family this IS evaluating the\ncondition, not just counting what would be handed to it (review: architect).\nStill no `Condition.evaluate()` call — the boundary this docstring's\npredecessor drew — but \"without evaluating\" is no longer exactly right for\nevery family, and is corrected here rather than left for the next reader to\ndiscover by profiling `doctor`.\n\nThe in-process half of `doctor`. It exists because rules written inside\nvitest are a co-equal documented path (`docs/running-in-tests.md`), and a\nCLI-only diagnostic would leave half the users unable to measure before R3\nflips anything — which is the one job R2a has.\n\nReports **identities, never totals**: which glob, in which rule, at which\nposition. A count is a snapshot, and under ADR-009 rule 4 a snapshot is the\nthing that rots. Callers who want a number can take `.length`.",
+   "params": [
+    {
+     "name": "rules",
+     "type": {
+      "ts": "readonly DiagnosableRule[]"
+     }
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "DiagnosticFinding[]"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "diskSet",
+   "doc": "The disk set of a project, each answer once per glob.",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "DiskSet"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "expression",
+   "doc": "Escape hatch: match any node whose getText() contains or matches the given pattern.\n\nThis is intentionally broad and should be used sparingly. It walks ALL\ndescendant nodes and checks getText() against the pattern. A runtime\nconsole.warn is emitted the first time expression() is used, encouraging\nusers to prefer call/access/newExpr where possible.",
+   "params": [
+    {
+     "name": "_textOrRegex",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "extractCallbacks",
+   "doc": "The functions handed to a call as arguments, or held by an object literal handed to it, each\nwith its argument's index; those reached through a value wrapper after the others. Which they\nare is the engine's reading of the call (`eess_ts_native::called`, finding 5209); each is handed\nback as the caller's own node in an `ArchFunction`.",
+   "params": [
+    {
+     "name": "callExpr",
+     "type": {
+      "ts": "CallExpression<ts.CallExpression>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExtractedCallback[]"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "generateBaseline",
+   "doc": "Generate a baseline file from a list of violations.\n\nCall this to create/update the baseline:\n```typescript\nconst violations = collectAllViolations(rules)\ngenerateBaseline(violations, 'arch-baseline.json')\n```",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "ArchViolation[]"
+     }
+    },
+    {
+     "name": "outputPath",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "BaselineOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "BaselineDelta"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "getElementFile",
+   "doc": "The file of a node, as ts-morph names it.",
+   "params": [
+    {
+     "name": "node",
+     "type": {
+      "ts": "Node<ts.Node>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "string"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "getElementLine",
+   "doc": "The line a node starts on, as ts-morph counts it.",
+   "params": [
+    {
+     "name": "node",
+     "type": {
+      "ts": "Node<ts.Node>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "number"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "getElementName",
+   "doc": "The name a violation gives a node: its own, else the declarations around it, else its kind.",
+   "params": [
+    {
+     "name": "node",
+     "type": {
+      "ts": "Node<ts.Node>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "string"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "isExcludedByComment",
+   "params": [
+    {
+     "name": "violation",
+     "type": {
+      "ts": "ArchViolation"
+     }
+    },
+    {
+     "name": "comments",
+     "type": {
+      "ts": "ExclusionComment[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeRecorded"
+  },
+  {
+   "name": "isGraphQLAvailable",
+   "doc": "Check whether the graphql package is available.\nUsed by the runtime guard in the barrel export.",
+   "params": [],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": "./graphql",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "isStrictFamily",
+   "params": [
+    {
+     "name": "key",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "isTypeOnlyImport",
+   "doc": "Check whether an import declaration is purely type-only (no runtime dependency).\n\nReturns true for:\n- `import type { X } from '...'` (declaration-level type-only)\n- `import type Foo from '...'` (default type-only import)\n- `import { type X, type Y } from '...'` (all specifiers are type-only, no default/namespace)\n\nReturns false for:\n- `import { X } from '...'` (runtime import)\n- `import { type X, Y } from '...'` (mixed: Y is runtime)\n- `import defaultExport, { type X } from '...'` (default import is runtime)\n- `import * as Foo from '...'` (namespace import is runtime)",
+   "params": [
+    {
+     "name": "decl",
+     "type": {
+      "ts": "ImportDeclaration"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "jsxElement",
+   "doc": "Match a JSX element by tag name.\n\nTargets `JsxElement` (has children) and `JsxSelfClosingElement` (no children).\nThis is a **tag-only** matcher — it cannot check attributes. Use the\n`jsxElements()` entry point for attribute-level rules.",
+   "params": [
+    {
+     "name": "_tagOrRegex",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "jsxText",
+   "doc": "Match hardcoded JSX text content — the children of JSX elements.\n\nWhere {@link jsxElement} matches elements by tag and the `jsxElements()`\nentry point handles attribute values, this matcher covers the remaining\ngap: literal text rendered as element children. Composes with\n`notContain()` for i18n-style rules (\"no hardcoded user-facing text\").\n\nMatches:\n- `JsxText` nodes with non-whitespace content (`<button>Save</button>`).\n- `JsxExpression` wrapping a bare string literal (`<div>{\"Save\"}</div>`)\n  or a no-substitution template (`` <div>{`Save`}</div> ``) — these render\n  identically to plain text and would otherwise be a trivial bypass.\n\nDoes NOT match: inter-element whitespace, `{expr}` wrapping an identifier\nor call (`<div>{t(\"save\")}</div>`), templates with substitution\n(`` <div>{`Hi ${name}`}</div> ``), or attribute values whether braced or\nquoted (`title={\"Save\"}`, `title=\"Save\"`) — those belong to the\n`jsxElements()` entry point. No letter-presence filter is baked in —\n`<div>123</div>` matches; the matcher takes no options, so to narrow which\ntext is flagged, scope the rule with folder/file predicates or\n`.excluding(...)`. Note: text inside translation wrappers like `<Trans>`\nalso matches — scope those out the same way if your i18n setup uses them.",
+   "params": [],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "linesOfCode",
+   "doc": "How many lines of a node hold code: blank lines and comment-only lines left out.",
+   "params": [
+    {
+     "name": "node",
+     "type": {
+      "ts": "Node<ts.Node>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "number"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "loadSchemaFromGlob",
+   "doc": "Load and parse .graphql files matching a glob pattern relative to a root directory.",
+   "params": [
+    {
+     "name": "rootDir",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "LoadedSchema"
+   },
+   "from": "./graphql",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "loadSchemaFromSDL",
+   "doc": "Load a schema from a raw SDL string.",
+   "params": [
+    {
+     "name": "sdl",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "sourcePath",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "LoadedSchema"
+   },
+   "from": "./graphql",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "newExpr",
+   "doc": "Match a NewExpression by constructor name.\n\nMatches against `NewExpression.getExpression().getText()`.\nThe PoC confirmed this correctly distinguishes 'Error' from 'DomainError'.",
+   "params": [
+    {
+     "name": "_nameOrRegex",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "nonNullAssertion",
+   "doc": "Match `!` non-null assertion expressions.",
+   "params": [],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "orphanExclusions",
+   "doc": "Every exclusion comment in the project naming a rule id no rule declares.",
+   "params": [
+    {
+     "name": "rules",
+     "type": {
+      "ts": "readonly DiagnosableRule[]"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "OrphanExclusionOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "OrphanExclusion[]"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "parseExclusionComments",
+   "doc": "The `eess-exclude` directives of a TypeScript source file, read behind the TypeScript scanner's\nmask so a directive in a string or a template is not read (ADR-012): the engine's reading\n(`eess_ts_native::called`, finding 5209), the kernel's parser behind this dialect's mask.",
+   "params": [
+    {
+     "name": "sourceText",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "filePath",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ParseResult"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "pathUniverse",
+   "doc": "The project's path universe, computed once per project.\n\nMemoized on the project identity, so a rule file with fifty rules pays for\none traversal rather than fifty.",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "PathUniverse"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "project",
+   "doc": "Load a TypeScript project from a tsconfig.json path.\n\nReturns a cached instance if the same tsconfig has been loaded before.\nThe tsconfig path is resolved to an absolute path before caching,\nso relative and absolute paths pointing to the same file share one instance.",
+   "params": [
+    {
+     "name": "tsConfigPath",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ArchProject"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "property",
+   "params": [
+    {
+     "name": "_name",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    },
+    {
+     "name": "_value",
+     "type": {
+      "ts": "string | number | boolean | RegExp | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "relativeToRoot",
+   "doc": "`absolutePath` named from the file's project root; `undefined` above the root or with none.",
+   "params": [
+    {
+     "name": "sourceFile",
+     "type": {
+      "ts": "SourceFile"
+     }
+    },
+    {
+     "name": "absolutePath",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "fallbackTsConfigPath",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "string | undefined"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "resetProjectCache",
+   "doc": "Clear the project singleton cache.\n\nUsed by watch mode to force fresh ts-morph Project creation on re-runs,\nand by tests for isolation between test cases.\n\nClears both the `project()` and `workspace()` caches.",
+   "params": [],
+   "returns": {
+    "ts": "void"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "resolveFlag",
+   "doc": "Mirror of tsc's `getStrictOptionValue` for the strict family.\n\nThe effective value of a strict-family flag is:\n  1. its explicit value, if set (true or false); otherwise\n  2. the value of `strict`, if set; otherwise\n  3. `false` (the TypeScript default before `strict`).",
+   "params": [
+    {
+     "name": "opts",
+     "type": {
+      "ts": "CompilerOptions"
+     }
+    },
+    {
+     "name": "flag",
+     "type": {
+      "ts": "\"alwaysStrict\" | \"noImplicitAny\" | \"noImplicitThis\" | \"strictFunctionTypes\" | \"strictBindCallApply\" | \"strictNullChecks\" | \"strictPropertyInitialization\" | \"strictBuiltinIteratorReturn\" | \"useUnknownInCatchVariables\""
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "rootFromTsConfigPath",
+   "doc": "The folder of a tsconfig path, `/` for one at the top; `undefined` for an empty or bare name.",
+   "params": [
+    {
+     "name": "tsConfigPath",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "string | undefined"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "rootOf",
+   "doc": "The project root a source file lies under.",
+   "params": [
+    {
+     "name": "sourceFile",
+     "type": {
+      "ts": "SourceFile"
+     }
+    },
+    {
+     "name": "fallbackTsConfigPath",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "string | undefined"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "satisfyPairCondition",
+   "doc": "Custom pair assertion — shorthand for inline PairCondition.\n\nThe provided function is called for each pair. Return an `ArchViolation`\nto signal failure, or `null` if the pair is consistent.",
+   "params": [
+    {
+     "name": "description",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "fn",
+     "type": {
+      "ts": "(pair: LayerPair) => ArchViolation | null"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "PairCondition<SourceFile, SourceFile>"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "syntacticFault",
+   "doc": "The faults decidable from the glob string alone, with no project to compare\nagainst.\n\nSplit out because two callers need exactly this and nothing more: the\n`assignedFrom()` message, which groups entries by cause before any universe\nis available, and `diagnoseGlob` below. One source of truth for the syntax\nrules, so the two can never drift into disagreeing about what `./src/**` is.",
+   "params": [
+    {
+     "name": "glob",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "kind",
+     "type": {
+      "ts": "GlobKind"
+     }
+    },
+    {
+     "name": "base",
+     "type": {
+      "ts": "GlobBase | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "\"dot-segment\" | \"unanchored\" | undefined"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "typeAssertion",
+   "doc": "Match type assertion expressions — both `as Type` and the legacy\nangle-bracket `<Type>value` form.\n\nBy default, `as const` is excluded from matches (it narrows types rather\nthan widening them, so it's idiomatic for literal preservation). The\n`allowConst` option does not affect angle-bracket assertions — those\ncan't express `as const` and are always matched.\n\nDoes NOT match `satisfies` expressions — those are validation, not\nassertions, and should not be banned.",
+   "params": [
+    {
+     "name": "_options",
+     "type": {
+      "ts": "TypeAssertionOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "ExpressionMatcher"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "variationBetween",
+   "doc": "The texts that differ where `a`'s and `b`'s kinds align.",
+   "params": [
+    {
+     "name": "a",
+     "type": {
+      "ts": "Fingerprint"
+     }
+    },
+    {
+     "name": "b",
+     "type": {
+      "ts": "Fingerprint"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Variation"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "withBaseline",
+   "doc": "Load a baseline from a JSON file.",
+   "params": [
+    {
+     "name": "baselinePath",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "BaselineOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Baseline"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "within",
+   "doc": "Scope rules to a call selection context.\n\n`within(selection)` restricts the search space to callback arguments\nof the matched call expressions. Instead of scanning all source files,\nscoped entry points only examine functions that are inline arguments\nto the matched calls.",
+   "params": [
+    {
+     "name": "selection",
+     "type": {
+      "ts": "CallRuleBuilder"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ScopedContext"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "workspace",
+   "doc": "Load multiple TypeScript projects into a unified view.\n\nReturns a standard `ArchProject` backed by a single ts-morph `Project`\nthat contains source files from all tsconfigs. This makes cross-workspace\nimports visible to `beImported()`, `haveNoUnusedExports()`, and all other\nconditions that traverse the import graph.\n\nPaths are sorted alphabetically before loading. The alphabetically first\ntsconfig's compiler options are used for type checking — this makes\nbehavior deterministic regardless of the order paths are passed.\nSubsequent tsconfigs only contribute their source files.",
+   "params": [
+    {
+     "name": "tsConfigPaths",
+     "type": {
+      "ts": "string[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ArchProject"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  }
+ ],
+ "options": [
+  {
+   "name": "BaselineOptions",
+   "fields": [
+    {
+     "name": "root",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "The repository root identities are read from; by default discovered from the baseline's folder."
+    }
+   ]
+  },
+  {
+   "name": "CheckOptions",
+   "doc": "Options passed to .check() and .warn() to filter violations.",
+   "fields": [
+    {
+     "name": "baseline",
+     "type": {
+      "ts": "BaselineFilter | undefined"
+     },
+     "optional": true,
+     "doc": "Filter out known violations from a baseline file"
+    },
+    {
+     "name": "diff",
+     "type": {
+      "ts": "DiffFilterLike | undefined"
+     },
+     "optional": true,
+     "doc": "Filter to only violations in changed files"
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format for violations. Default: 'terminal'"
+    }
+   ]
+  },
+  {
+   "name": "CompilerOptions",
+   "fields": [
+    {
+     "name": "allowImportingTsExtensions",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "allowJs",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "allowArbitraryExtensions",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "allowSyntheticDefaultImports",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "allowUmdGlobalAccess",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "allowUnreachableCode",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "allowUnusedLabels",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "alwaysStrict",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "baseUrl",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "charset",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "checkJs",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "customConditions",
+     "type": {
+      "ts": "string[] | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "declaration",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "declarationMap",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "emitDeclarationOnly",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "declarationDir",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "disableSizeLimit",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "disableSourceOfProjectReferenceRedirect",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "disableSolutionSearching",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "disableReferencedProjectLoad",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "downlevelIteration",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "emitBOM",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "emitDecoratorMetadata",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "exactOptionalPropertyTypes",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "experimentalDecorators",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "forceConsistentCasingInFileNames",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "ignoreDeprecations",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "importHelpers",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "importsNotUsedAsValues",
+     "type": {
+      "ts": "ts.ImportsNotUsedAsValues | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "inlineSourceMap",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "inlineSources",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "isolatedModules",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "isolatedDeclarations",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "jsx",
+     "type": {
+      "ts": "ts.JsxEmit | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "keyofStringsOnly",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "lib",
+     "type": {
+      "ts": "string[] | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "libReplacement",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "locale",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "mapRoot",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "maxNodeModuleJsDepth",
+     "type": {
+      "ts": "number | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "module",
+     "type": {
+      "ts": "ts.ModuleKind | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "moduleResolution",
+     "type": {
+      "ts": "ts.ModuleResolutionKind | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "moduleSuffixes",
+     "type": {
+      "ts": "string[] | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "moduleDetection",
+     "type": {
+      "ts": "ts.ModuleDetectionKind | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "newLine",
+     "type": {
+      "ts": "ts.NewLineKind | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noEmit",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noCheck",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noEmitHelpers",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noEmitOnError",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noErrorTruncation",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noFallthroughCasesInSwitch",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noImplicitAny",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noImplicitReturns",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noImplicitThis",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noStrictGenericChecks",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noUnusedLocals",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noUnusedParameters",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noImplicitUseStrict",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noPropertyAccessFromIndexSignature",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "assumeChangesOnlyAffectDirectDependencies",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noLib",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noResolve",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noUncheckedIndexedAccess",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "out",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "outDir",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "outFile",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "paths",
+     "type": {
+      "ts": "ts.MapLike<string[]> | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "preserveConstEnums",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noImplicitOverride",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "preserveSymlinks",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "preserveValueImports",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "reactNamespace",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "jsxFactory",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "jsxFragmentFactory",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "jsxImportSource",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "composite",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "incremental",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "tsBuildInfoFile",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "removeComments",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "resolvePackageJsonExports",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "resolvePackageJsonImports",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "rewriteRelativeImportExtensions",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "rootDir",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "rootDirs",
+     "type": {
+      "ts": "string[] | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "skipLibCheck",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "skipDefaultLibCheck",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "sourceMap",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "sourceRoot",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "strict",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "strictFunctionTypes",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "strictBindCallApply",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "strictNullChecks",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "strictPropertyInitialization",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "strictBuiltinIteratorReturn",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "stripInternal",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "suppressExcessPropertyErrors",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "suppressImplicitAnyIndexErrors",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "target",
+     "type": {
+      "ts": "ts.ScriptTarget | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "traceResolution",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "useUnknownInCatchVariables",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "noUncheckedSideEffectImports",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "resolveJsonModule",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "types",
+     "type": {
+      "ts": "string[] | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "typeRoots",
+     "type": {
+      "ts": "string[] | undefined"
+     },
+     "optional": true,
+     "doc": "Paths used to compute primary types search locations"
+    },
+    {
+     "name": "verbatimModuleSyntax",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "erasableSyntaxOnly",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "esModuleInterop",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "useDefineForClassFields",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "FunctionCollectionOptions",
+   "doc": "Options for {@link collectFunctions} / the `functions()` entry point.\n\nA named declaration is collected by default — a function, a variable holding a function, and a class\nmember (bug 0315) — because each is a subject a rule is written about. An anonymous function value in\nan object literal is opt-in (proposal 016), because collecting every inline callback would flood every\nrule with subjects nobody named.",
+   "fields": [
+    {
+     "name": "includeMethods",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Include class members (pattern 3): methods, the constructor, accessors and function-valued\nproperties. Default: `true`."
+    },
+    {
+     "name": "includeObjectLiteralFunctions",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Include object-literal function property values — arrows, function\nexpressions, and method shorthand (`{ GET: () => {} }`, `{ GET(){} }`).\nDefault: `false`. Opt-in because it widens the \"named unit\" default set\n(proposal 016). Each is named by its qualified property-key path."
+    }
+   ]
+  },
+  {
+   "name": "OrphanExclusionOptions",
+   "doc": "How much of the project the caller actually looked at.\n\n`orphanExclusions` compares directives against the ids of the rules it is\nhanded. If that is a **subset** of the project's rules, a directive naming a\nrule declared elsewhere looks orphaned — so a caller that knows it saw only\npart of the project says so, and the advice carries the caveat.",
+   "fields": [
+    {
+     "name": "ruleFilesChecked",
+     "type": {
+      "ts": "number | undefined"
+     },
+     "optional": true,
+     "doc": "Rule files inspected, when the caller counted them."
+    },
+    {
+     "name": "ruleFilesTotal",
+     "type": {
+      "ts": "number | undefined"
+     },
+     "optional": true,
+     "doc": "Rule files the caller believes exist, when it knows."
+    },
+    {
+     "name": "onFileScanned",
+     "type": {
+      "ts": "((parsed: boolean) => void) | undefined"
+     },
+     "optional": true,
+     "doc": "Called once per source file, with whether that file was parsed.\n\nExists so a test can assert the cheap reject still applies. Deleting that\n`continue` changes **cost and not behaviour**, so every functional test stays\ngreen — which is how a 3.0x regression could ship unnoticed, and how two\nseparate attempts to measure it could both land on the wrong arm."
+    }
+   ]
+  },
+  {
+   "name": "TypeAssertionOptions",
+   "doc": "Options for the `typeAssertion()` matcher.",
+   "fields": [
+    {
+     "name": "allowConst",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Whether to allow `as const` in user code (default: true).\n\n| Option                 | Matcher matches `as const`? | With `notContain()` — is `as const` allowed in code? |\n| ---------------------- | --------------------------- | ---------------------------------------------------- |\n| default (`true`)       | no                          | yes — idiomatic literal preservation                 |\n| `{ allowConst: false }` | yes                         | no — bans ALL `as` expressions                      |\n\nDoes NOT affect angle-bracket assertions (`<Type>value`) — those can't\nexpress `as const` and are always matched."
+    }
+   ]
+  }
+ ]
+}

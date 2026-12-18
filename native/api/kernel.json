@@ -1,0 +1,1124 @@
+{
+ "format": "eess-api/1",
+ "dialect": "kernel",
+ "package": "@nielspeter/eess",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs; ADR-027 clause 3, phase 1)",
+ "classes": [
+  {
+   "name": "CorrespondenceBuilder",
+   "file": "packages/core/src/correspondence.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "doc": "Builder binding two element selections and asserting they correspond. A\n`TerminalBuilder` (it operates over two selections, like the pair builders),\nso `because`/`rule`/`warn`/`excluding`/baseline come for free. It does NOT\ncompose with the `not`/`and`/`or` combinators (those act on\n`Predicate`/`Condition`). Chain checks with `.andShould()`.",
+   "methods": [
+    {
+     "name": "should",
+     "doc": "Readability marker; the condition phase is implicit.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "andShould",
+     "doc": "Chain another correspondence check (AND).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "beComplete",
+     "doc": "Every element on the named side(s) has a counterpart on the other. An\nabsence assertion — \"no element lacks a counterpart\" — so it's marked\ncardinality-exempt (see `assertsCardinality()`).",
+     "params": [
+      {
+       "name": "opts",
+       "type": {
+        "ts": "{ direction?: Direction; }"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "preserveRelations",
+     "doc": "Related endpoints on one side have matching relations on the other. Also\nan absence assertion — \"no matched pair disagrees\" — cardinality-exempt\nfor the same reason `beComplete()` is.",
+     "params": [
+      {
+       "name": "spec",
+       "type": {
+        "ts": "RelationSpec<L, R>"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 2
+  },
+  {
+   "name": "RuleBuilder",
+   "file": "packages/core/src/rule-builder.ts",
+   "extends": [
+    "TerminalBuilder"
+   ],
+   "doc": "Abstract base class for eess's own element rule builders.\n\nA dialect's entry point extends this and:\n1. Implement `getElements()` to return the elements to check\n2. Add predicate methods that call `addPredicate()`\n3. Add condition methods that call `addCondition()`\n\nThe builder accumulates predicates and conditions. Nothing executes\nuntil a terminal method (`.check()`, `.warn()`, `.severity()`) is called —\ninherited from {@link TerminalBuilder}, which also supplies\n`because`/`rule`/`excluding`/`violations`/`expectEmpty`/`expectNonEmpty` and\nthe ADR-010 evidence gate. `P` is the dialect's project type, which\n`TerminalBuilder` has no notion of.\n\n**Not an extension contract (ADR-025 clause 9).** It is exported because\neess's dialects build on it. A builder written outside eess that subclasses\nit is not supported, and its protected members, abstract methods and\n`<T, P>` signature may change in any release without a breaking changeset.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Begin the predicate phase. Returns a COPY — a held selection is never\nedited by narrowing it (see `TerminalBuilder.copy()`).\nPurely a readability marker — `.that().haveNameMatching(...)` reads like English.\nExplicitly resets phase to 'predicate' — defensive against `.should().that()` misuse.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "and",
+     "doc": "Add another predicate (AND). Returns `this` for chaining.\n`.that().extend('Base').and().resideInFolder('src/repos/**')` means both must match.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "should",
+     "doc": "Begin the condition phase. Returns a forked builder for named selection safety.\nCreates a fresh builder with the same predicates but empty conditions.\nSets phase to 'condition' so dual-use methods dispatch correctly.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "andShould",
+     "doc": "Add another condition that must ALSO pass (AND).\n`.should().notContain(call('x')).andShould().notContain(call('y'))` means both must hold.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "satisfy",
+     "doc": "Plug in a custom predicate or condition.\n\nAfter `.that()` — pass a `Predicate<T>` to filter elements.\nAfter `.should()` — pass a `Condition<T>` to assert against filtered elements.\n\nDispatch is structural: if the object has a `test` method it is treated\nas a predicate; if it has `evaluate` it is treated as a condition.",
+     "params": [
+      {
+       "name": "custom",
+       "type": {
+        "ts": "Predicate<T> | Condition<T>"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "select",
+     "doc": "Return the predicate-filtered elements as a labelled `Selection<T>` for\ncross-validation (`correspondence()`). The set is exactly the elements this\nrule would evaluate — the same filtering `.check()` applies.",
+     "params": [
+      {
+       "name": "opts",
+       "type": {
+        "ts": "{ label: string; identify: (element: T) => ElementInfo; }"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "Selection<T>"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Return a structured description of this rule without executing it.\nUsed by the `explain` CLI subcommand.",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "globs",
+     "doc": "Declared globs, position derived from `_phase`. Pure — no `P` needed.",
+     "params": [],
+     "returns": {
+      "ts": "readonly GlobNode[]"
+     }
+    },
+    {
+     "name": "getProject",
+     "doc": "This rule's own project, for `diagnose()`/`doctor` outside `.check()`.",
+     "params": [],
+     "returns": {
+      "ts": "P"
+     }
+    }
+   ],
+   "privateMethods": 12
+  },
+  {
+   "name": "TerminalBuilder",
+   "file": "packages/core/src/terminal-builder.ts",
+   "doc": "Abstract base class for eess's own builders that share the terminal method\npattern (because, rule, excluding, check, warn, severity) but have different\nelement collection and evaluation models: the dialects' builders,\n`correspondence()` and `RuleBuilder`.\n\n**Not an extension contract (ADR-025 clause 9).** It is exported because the\ndialects build on it. A builder written outside eess that subclasses it is\nnot supported, and its protected members and abstract methods may change in\nany release without a breaking changeset.",
+   "methods": [
+    {
+     "name": "expectEmpty",
+     "doc": "Declare that this rule's examined set is expected to be empty. A pass is\nlegitimate only while the declaration stays true — the day a unit is\nexamined, this rule reddens (ADR-010 part 3's expiry property). The\ncomplement of `expectNonEmpty()`; declaring both is nonsensical and the\nlater call wins (last-write, matching `.rule()`'s own semantics).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declare that this rule's examined set must be non-empty — the opposite\nassertion, for a selection the author has positive knowledge should never\nlegitimately be empty. Over zero examined units it reddens, naming the\ndeclaration, and it **overrides `assertsCardinality()`'s exemption**.\n\n**On a `.notExist()` rule this can never pass** (bug 0466). The examined\nset is the selection after `.that()`: a selected element fails\n`.notExist()`, and an empty selection fails this declaration. It is not a\ntypo guard for a ratchet. To catch a glob typo that empties a\n`.notExist()` rule's population, add a positive rule beside it over that\npopulation: a positive rule over zero examined units is already a finding\n(ADR-010).\n\nIt is a meaningful claim on other cardinality-marked checks, such as\n`correspondence()`'s, where \"the join examined nothing\" is the failure the\nauthor wants named.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "expectAllExcluded",
+     "doc": "Declare that this rule's exclusions may suppress every violation it finds\n(bug 0233). Without it, a rule whose `.excluding()` leaves none of the violations it\nproduced fails with an unsuppressable configuration finding: a pass that\nshows nothing it found is also the shape a catch-all exclusion\n(`.excluding(/.+/)`) takes, and that one passes whatever the code does.\nDeclare it on an allow-list rule whose every current finding is an accepted\nexception; a finding no exclusion matches still fails the rule. `silent()`\ndoes not stand in for it.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "because",
+     "doc": "Attach a human-readable rationale to the rule.\nIncluded in violation messages when `.check()` throws.",
+     "params": [
+      {
+       "name": "reason",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "rule",
+     "doc": "Attach rich metadata to the rule.\nProvides educational context in violation output: why, how to fix, docs link.\n\nIf `metadata.because` is set, it also sets the reason (same as `.because()`).",
+     "params": [
+      {
+       "name": "metadata",
+       "type": {
+        "ts": "RuleMetadata"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "excluding",
+     "doc": "Exclude specific elements from violation reporting.\n\nMatched violations are silently suppressed. Use for permanent,\nintentional exceptions — not for temporary violations (use baseline for those).\n\nMatches against the violation's `element` field.\nSupports exact strings and regex patterns.\n\nEmits a warning if an exclusion matches zero violations (stale exclusion).",
+     "params": [
+      {
+       "name": "patterns",
+       "type": {
+        "ts": "(string | RegExp | SilentExclusion)[]"
+       },
+       "rest": true
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "describeRule",
+     "doc": "Return a structured description of this rule without executing it.\nUsed by the `explain` CLI subcommand.",
+     "params": [],
+     "returns": {
+      "ts": "RuleDescription"
+     }
+    },
+    {
+     "name": "violations",
+     "doc": "Execute the rule and return violations after exclusion filtering.\nDoes not throw — use for programmatic access (presets, aggregation).",
+     "params": [],
+     "returns": {
+      "ts": "CollectResult"
+     }
+    },
+    {
+     "name": "check",
+     "doc": "Execute the rule and throw `ArchRuleError` if any violations are found.\nThis is the primary terminal method — use in test assertions.",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "CheckOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "void"
+     }
+    },
+    {
+     "name": "warn",
+     "doc": "Execute the rule and log violations to stderr. Does not throw.\nUse for rules that should warn but not fail CI.",
+     "params": [
+      {
+       "name": "options",
+       "type": {
+        "ts": "CheckOptions | undefined"
+       },
+       "optional": true
+      }
+     ],
+     "returns": {
+      "ts": "void"
+     }
+    },
+    {
+     "name": "severity",
+     "doc": "Execute the rule with the given severity.\n`.severity('error')` is equivalent to `.check()`.\n`.severity('warn')` is equivalent to `.warn()`.",
+     "params": [
+      {
+       "name": "level",
+       "type": {
+        "ts": "\"error\" | \"warn\""
+       }
+      }
+     ],
+     "returns": {
+      "ts": "void"
+     }
+    }
+   ],
+   "privateMethods": 6
+  }
+ ],
+ "entries": [
+  {
+   "name": "correspondence",
+   "doc": "Bind two selections into a correspondence.",
+   "params": [
+    {
+     "name": "opts",
+     "type": {
+      "ts": "CorrespondenceOptions<L, R>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CorrespondenceBuilder<L, R>"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  }
+ ],
+ "recorded": [
+  {
+   "name": "assertsCardinality",
+   "doc": "Is this condition satisfied by an empty selection?",
+   "params": [
+    {
+     "name": "condition",
+     "type": {
+      "ts": "object"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "collectResult",
+   "doc": "The one constructor. Every terminal produces its receipt through this.\n\n**Stamps a FRESH array, deliberately.** `applyFilters` returns the *same\nreference* when no exclusion applies, so stamping `examined` onto what it\nhands back would mutate whatever a family memoized — a rule's evidence\nappearing on someone else's array, changing when it is re-read. The copy is\nthe cost of not having that bug.",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "readonly ArchViolation[]"
+     }
+    },
+    {
+     "name": "evidence",
+     "type": {
+      "ts": "Evidence"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "collectViolations",
+   "doc": "Collect the violations rules report, for a baseline. A rule's violations do not throw out of it;\nanything else its `check()` throws does (bug 0586).\n\nUsed to generate a baseline: run all rules, collect violations,\nwrite them to a baseline file.\n\n**This bypasses the evidence gate, deliberately and knowingly** — see ADR-014\nand proposal 011 ask C. Prefer a dialect's `baseline` command, which gates per\nrule file and refuses a builder that certified nothing.\n\nIt harvests only the violations a rule's `check()` throws as an\n`ArchRuleError`, recognised by its structure (`isArchRuleError`), so one a\nsecond kernel copy throws is harvested too. Anything else a `check()` throws, a configuration error\nor a bug in the rule, is rethrown: a rule that refused to run is not a rule\nwith no violations (bug 0586).\n\n**Not the same function as `eess-ts`'s `collectViolations`.** This one takes\nbuilders with a throwing `check()` and harvests the `ArchRuleError`; the\ndialect's takes builders with a non-throwing `violations()`. Same name, same\n`@example`, different contract.",
+   "params": [
+    {
+     "name": "builders",
+     "type": {
+      "ts": "{ check: () => void; }[]"
+     },
+     "rest": true
+    }
+   ],
+   "returns": {
+    "ts": "ArchViolation[]"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "defineCondition",
+   "doc": "Create a custom condition for use in `.should().satisfy()` chains.\n\nThe callback receives the filtered element array and rule context.\nReturn an `ArchViolation[]` for elements that fail the condition.",
+   "params": [
+    {
+     "name": "description",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "evaluate",
+     "type": {
+      "ts": "(elements: T[], context: ConditionContext) => ArchViolation[]"
+     }
+    },
+    {
+     "name": "globs",
+     "type": {
+      "ts": "DeclaredGlobs | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Condition<T>"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "definePredicate",
+   "doc": "Create a custom predicate for use in `.that().satisfy()` chains.\n\nThe predicate filters elements — return `true` to keep, `false` to exclude.",
+   "params": [
+    {
+     "name": "description",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "test",
+     "type": {
+      "ts": "(element: T) => boolean"
+     }
+    },
+    {
+     "name": "globs",
+     "type": {
+      "ts": "DeclaredGlobs | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "Predicate<T>"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "detectFormat",
+   "doc": "Detect the current CI environment and return the appropriate output format: the kernel's reading\nof the environment as it is now (finding 5956).\n\n- GitHub Actions: detected via GITHUB_ACTIONS env var\n- Other CI: detected via CI env var (falls back to terminal)\n- Local: terminal",
+   "params": [],
+   "returns": {
+    "ts": "OutputFormat"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "diffAware",
+   "doc": "Create a diff filter from git, comparing HEAD against a base branch: the native kernel runs\n`git diff --name-only <base>...HEAD` in the working directory and resolves each path (finding\n5209). Not a git repository, or no such branch: every violation is reported, and it says why.",
+   "params": [
+    {
+     "name": "baseBranch",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "DiffFilter"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "dispatchRule",
+   "doc": "Dispatch a single rule within a preset.\n\n- `'off'`: skip entirely\n- `'warn'`: log violations to stderr, do not collect for aggregated throw\n- `'error'`: collect violations for aggregated throw",
+   "params": [
+    {
+     "name": "builder",
+     "type": {
+      "ts": "Dispatchable"
+     }
+    },
+    {
+     "name": "rule",
+     "type": {
+      "ts": "string | (RuleMetadata & { id: string; })"
+     }
+    },
+    {
+     "name": "defaultSeverity",
+     "type": {
+      "ts": "RuleSeverity"
+     }
+    },
+    {
+     "name": "overrides",
+     "type": {
+      "ts": "Record<string, RuleSeverity> | undefined"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "finishPreset",
+   "doc": "Finish a preset: deliver its aggregated violations per the requested mode\n(plan 0070). `throw` (default) emits then throws; `return` hands the\nviolations back untouched (the caller owns emission and control flow);\n`warn` emits, and throws only the configuration findings (`bypassFilters`),\nas a builder's `.warn()` does. Always returns the violations, so a caller can\ninspect them regardless of mode.",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "CollectResult"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "PresetReportOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "formatViolations",
+   "doc": "Format violations into a rich, readable terminal string.\n\nGroups violations by rule, shows a counter (\"Architecture Violation [1 of 3]\"),\ndisplays code frames and suggestions, and uses ANSI colors for emphasis.",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "ArchViolation[]"
+     }
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "FormatOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "string"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "formatViolationsGitHub",
+   "doc": "Format violations as GitHub Actions annotation commands.\n\nEach violation becomes an `::error` or `::warning` command that GitHub\nrenders as an inline annotation on the PR diff.\n\nFile paths are converted to relative (GitHub needs relative paths from repo root).",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "ArchViolation[]"
+     }
+    },
+    {
+     "name": "severity",
+     "type": {
+      "ts": "\"error\" | \"warning\" | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "string"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "formatViolationsJson",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "ArchViolation[]"
+     }
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    },
+    {
+     "name": "untested",
+     "type": {
+      "ts": "readonly EdgeCoverage[] | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "string"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "formatViolationsPlain",
+   "doc": "Format violations into a plain-text string (no ANSI codes).\n\nPublic export, for callers that aggregate violations themselves and need\noutput free of ANSI codes — serialized, logged to a file, or embedded in\nanother tool's report. `ArchRuleError.message` is a one-line summary and does\nnot use this; the run's detail is written by `writeReport`.",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "ArchViolation[]"
+     }
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "string"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "generateBaseline",
+   "doc": "Generate a baseline file from a list of violations: the native kernel writes it (finding 5209).\n\nA configuration finding (`bypassFilters`) is never baselined: it reports that a rule's instrument\nis broken. The baseline is written for every other finding, then each configuration finding is\nprinted to stderr and the call throws an `ArchRuleError` carrying them (bug 0595), as\n`eess-ts baseline` prints them and exits 1. Over findings that are all configuration findings this\nstill overwrites `outputPath`, with `count: 0`: what it accepted before then reads as new, which\nfails the next `check`, not passes it.",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "ArchViolation[]"
+     }
+    },
+    {
+     "name": "outputPath",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "void"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "generateCodeFrame",
+   "doc": "Generate a code frame showing source context around a target line.",
+   "params": [
+    {
+     "name": "sourceText",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "targetLine",
+     "type": {
+      "ts": "number"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "CodeFrameOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "string"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "globAnyOf",
+   "doc": "A variadic declaration: any one of these globs matching is enough.\n\n`importFrom(...globs)` is `matchers.some`, so the set is dead only when\nevery glob in it is — which is exactly `any`. Getting this wrong in the\nother direction is what the 0.18.1 withdrawal was.",
+   "params": [
+    {
+     "name": "globs",
+     "type": {
+      "ts": "readonly string[]"
+     }
+    },
+    {
+     "name": "kind",
+     "type": {
+      "ts": "GlobKind"
+     }
+    },
+    {
+     "name": "base",
+     "type": {
+      "ts": "GlobBase | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "DeclaredGlobs"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "globNode",
+   "doc": "A single declaration as a one-element `any` tree.",
+   "params": [
+    {
+     "name": "leaf",
+     "type": {
+      "ts": "L"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "GlobTree<L>"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "hasEvidence",
+   "doc": "Does this value carry evidence at all, or is it a bare array?",
+   "params": [
+    {
+     "name": "value",
+     "type": {
+      "ts": "readonly ArchViolation[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "isArchConfigError",
+   "doc": "Is this an `ArchConfigError` — including one thrown by a DIFFERENT copy of\nthis module?\n\nStructural for the same reason {@link isArchRuleError} is: jiti and nested\n`node_modules` both put two copies of this class on disk, and `instanceof`\nis an identity check. Matches on `name` plus the `subject` accessor that is\nthis class's whole reason to exist.",
+   "params": [
+    {
+     "name": "error",
+     "type": {
+      "ts": "unknown"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "isArchRuleError",
+   "doc": "Is this an `ArchRuleError` — including one thrown by a DIFFERENT copy of this\nmodule?\n\n`instanceof` is an identity check, and a rule file does not necessarily load\nthrough the same module registry as the CLI that loads it. `load-rules.ts`\nuses jiti (bug 0074: a `.ts` rule file must load inside a `\"type\": \"commonjs\"`\nconsumer project), and jiti keeps its own registry — so the `ArchRuleError`\na self-executing rule file throws is a different class object from this one\nand `instanceof` is FALSE for an error that is, in every way that matters,\nan ArchRuleError.\n\nMeasured: that made `check.ts` skip `ruleFileTruncated()`, so a rule file\nwhose first rule threw reported the finding and said nothing about the rules\nafter it that never ran — a silent gap in a red run, which is bug 0029\nreopened by the loader. The same hazard exists for any consumer with two\ncopies of eess-ts on disk (a nested `node_modules`), where the loader is\nirrelevant.\n\nStructural, therefore: the `name` this class stamps in its constructor plus\nthe `violations` array that is its whole reason to exist. Both are part of the\ndocumented public shape (`ArchViolation[]` on a thrown error), so matching on\nthem is matching on the contract rather than on a coincidence.",
+   "params": [
+    {
+     "name": "error",
+     "type": {
+      "ts": "unknown"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "isCI",
+   "doc": "Check if running in any CI environment: the kernel's reading of the environment as it is now.",
+   "params": [],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "isExcludedByComment",
+   "params": [
+    {
+     "name": "violation",
+     "type": {
+      "ts": "ArchViolation"
+     }
+    },
+    {
+     "name": "comments",
+     "type": {
+      "ts": "ExclusionComment[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "boolean"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "mergeCollectResults",
+   "doc": "The one merge — ADR-014 §7. Fail-closed, and each rule below is a rule a\nhand-rolled sum got wrong somewhere (bug 0205's class: four emitters\nrestating one rule and disagreeing).\n\n- **`examined` sums.** Zero members sums to zero — an absent denominator is\n  not a large one.\n- **`declaredEmpty` requires EVERY zero-contributing member to declare.** A\n  `some()` here lets one declared part vouch for a hand-counted zero beside\n  it, which is the whole failure this merge exists to prevent. A `notRun`\n  member is absent and is not asked, as long as one member ran.\n- **`sourceEmpty` on any member outranks every declaration.** ADR-010 §3's\n  precedence: a declaration asserts a fact about a loaded corpus, and over\n  an empty source it asserts nothing.\n- **A member with no evidence poisons the merge**, rather than being counted\n  as zero. A dead member must not be able to hide inside a healthy sum, so\n  the result carries no evidence either and the emitter says so.",
+   "params": [
+    {
+     "name": "parts",
+     "type": {
+      "ts": "readonly (readonly ArchViolation[])[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "parseExclusionComments",
+   "params": [
+    {
+     "name": "sourceText",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "filePath",
+     "type": {
+      "ts": "string"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ParseExclusionOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "ParseResult"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "reportViolations",
+   "doc": "The single place that *emits* violations — text (stderr), JSON, or GitHub\nannotations (stdout), written by the native kernel, which gates them first. `executeCheck` (the `.check()` path) and `finishPreset` (the preset\npath) both delegate here, so the two reporting paths can no longer diverge\n(plan 0070). Emits nothing for an empty set.",
+   "params": [
+    {
+     "name": "violations",
+     "type": {
+      "ts": "CollectResult"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ReportOptions | undefined"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "setCorrespondence",
+   "doc": "Compare two key sets by identity.\n\n`missing` = A \\ B (every A-key must have a B match for coverage).\n`orphans` = B \\ A (every B-key must have an A source for no-orphans).\nBijection holds iff both are empty. Duplicate keys within a side collapse\n(set semantics); order of `missing`/`orphans` follows first appearance in\nthe respective input for stable, readable output.",
+   "params": [
+    {
+     "name": "aKeys",
+     "type": {
+      "ts": "Iterable<string>"
+     }
+    },
+    {
+     "name": "bKeys",
+     "type": {
+      "ts": "Iterable<string>"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CorrespondenceResult"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "silent",
+   "doc": "Wrap an exclusion pattern to suppress the \"unused exclusion\" warning.\n\nBy default, `.excluding()` warns when a pattern matches zero violations\n(stale-exclusion detection). Use `silent()` for patterns that are\nintentionally broad and may legitimately match nothing in some contexts.",
+   "params": [
+    {
+     "name": "pattern",
+     "type": {
+      "ts": "string | RegExp"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "SilentExclusion"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "validateOverrides",
+   "doc": "Validate override keys against known rule IDs. Warns for unrecognized keys\n(likely typos).",
+   "params": [
+    {
+     "name": "overrides",
+     "type": {
+      "ts": "Partial<Record<string, RuleSeverity>> | undefined"
+     }
+    },
+    {
+     "name": "knownIds",
+     "type": {
+      "ts": "readonly string[]"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "void"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  },
+  {
+   "name": "withBaseline",
+   "doc": "Load a baseline from a JSON file: the native kernel reads it (finding 5209), and the `Baseline`\nholds what it read.",
+   "params": [
+    {
+     "name": "baselinePath",
+     "type": {
+      "ts": "string"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "Baseline"
+   },
+   "from": ".",
+   "recordedBy": "nativeCalled"
+  }
+ ],
+ "options": [
+  {
+   "name": "CodeFrameOptions",
+   "doc": "Options for code frame generation.",
+   "fields": [
+    {
+     "name": "contextLines",
+     "type": {
+      "ts": "number | undefined"
+     },
+     "optional": true,
+     "doc": "Number of context lines before and after the target line. Default: 3"
+    }
+   ]
+  },
+  {
+   "name": "CorrespondenceOptions",
+   "fields": [
+    {
+     "name": "left",
+     "type": {
+      "ts": "Selection<L>"
+     }
+    },
+    {
+     "name": "right",
+     "type": {
+      "ts": "Selection<R>"
+     }
+    },
+    {
+     "name": "keyBy",
+     "type": {
+      "ts": "KeyBy<L, R> | undefined"
+     },
+     "optional": true,
+     "doc": "Fast path: extract a join key per element (O(n+m)). Defaults to `identify().name`."
+    },
+    {
+     "name": "matchBy",
+     "type": {
+      "ts": "((left: L, right: R) => boolean) | undefined"
+     },
+     "optional": true,
+     "doc": "General fallback: arbitrary predicate (O(n×m)). Use only when no key exists."
+    },
+    {
+     "name": "suggest",
+     "type": {
+      "ts": "{ readonly left?: ((info: ElementInfo, right: Selection<R>) => string) | undefined; readonly right?: ((info: ElementInfo, left: Selection<L>) => string) | undefined; } | undefined"
+     },
+     "optional": true,
+     "doc": "Optional per-side fix suggestions for the two-sided message."
+    }
+   ]
+  },
+  {
+   "name": "FormatOptions",
+   "doc": "Format options for violation output.",
+   "fields": [
+    {
+     "name": "cwd",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Working directory for relative path display. Default: process.cwd()"
+    },
+    {
+     "name": "codeFrames",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Whether to include code frames in output. Default: true"
+    }
+   ]
+  },
+  {
+   "name": "ParseExclusionOptions",
+   "fields": [
+    {
+     "name": "mask",
+     "type": {
+      "ts": "MaskNonComment | undefined"
+     },
+     "optional": true,
+     "doc": "A dialect's own masker, applied BEFORE the kernel's default.\n\nComposition, not replacement (ADR-012 clause 3). An injected masker can only\nblank MORE than the default, never less, so the worst a bad one can do is\nhide a directive (loud) rather than expose one written inside a string\nliteral (silent, and bug 0154)."
+    }
+   ]
+  },
+  {
+   "name": "PresetReportOptions",
+   "doc": "Reporting controls a preset accepts, on top of its own options.",
+   "fields": [
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "ReportOptions",
+   "doc": "Emission options shared by the reporter and the preset finisher.",
+   "fields": [
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  }
+ ]
+}

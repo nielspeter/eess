@@ -1,0 +1,78 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-gherkin",
+ "package": "@nielspeter/eess-gherkin",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs; ADR-027 clause 3, phase 1)",
+ "classes": [
+  {
+   "name": "ScenarioRuleBuilder",
+   "file": "packages/gherkin/src/builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "doc": "Rule builder over a feature set's scenarios.",
+   "methods": [
+    {
+     "name": "haveTag",
+     "doc": "Filter to scenarios carrying the tag (without `@`).",
+     "params": [
+      {
+       "name": "_tag",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "resideInFeatureFile",
+     "doc": "Filter to scenarios whose feature file path matches the glob.",
+     "params": [
+      {
+       "name": "_glob",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveUniqueTitles",
+     "doc": "Assert titles are unique within each feature file (citation-resolvable).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  }
+ ],
+ "entries": [
+  {
+   "name": "scenarios",
+   "doc": "Entry point: build rules over the set's scenarios.",
+   "params": [
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ScenarioRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "its builder"
+  }
+ ],
+ "recorded": [],
+ "options": []
+}

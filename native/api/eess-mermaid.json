@@ -1,0 +1,265 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-mermaid",
+ "package": "@nielspeter/eess-mermaid",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs; ADR-027 clause 3, phase 1)",
+ "classes": [
+  {
+   "name": "ClassRuleBuilder",
+   "file": "packages/mermaid/src/builders/class-rule-builder.ts",
+   "extends": [
+    "RuleBuilder"
+   ],
+   "methods": [
+    {
+     "name": "haveStereotype",
+     "doc": "After `.that()`: filter classes carrying the `<<name>>` stereotype.\nAfter `.should()`: assert matched classes carry the `<<name>>` stereotype.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameMatching",
+     "doc": "Filter to classes whose name matches the pattern.",
+     "params": [
+      {
+       "name": "_pattern",
+       "type": {
+        "ts": "RegExp"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameStartingWith",
+     "doc": "Filter to classes whose name starts with the given prefix.",
+     "params": [
+      {
+       "name": "_prefix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNameEndingWith",
+     "doc": "Filter to classes whose name ends with the given suffix.",
+     "params": [
+      {
+       "name": "_suffix",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveMemberNamed",
+     "doc": "Filter to classes declaring a member (field or method) with the given name.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveMethodNamed",
+     "doc": "Filter to classes declaring a method with the given name.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "areAbstract",
+     "doc": "Filter to classes marked `<<abstract>>`.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveAtLeastOneMethod",
+     "doc": "Filter to classes declaring at least one method.",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "haveNoMembers",
+     "doc": "Filter to classes with no members (empty body).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "extendName",
+     "doc": "Filter to classes that extend the named superclass at any depth, through inheritance or\nrealization edges (ADR-017).",
+     "params": [
+      {
+       "name": "_superName",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExtendStereotype",
+     "doc": "Assert matched classes have no ancestor, at any depth, carrying the `<<name>>` stereotype.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "extend",
+     "doc": "Assert matched classes extend the named superclass at any depth (ADR-017).",
+     "params": [
+      {
+       "name": "_superName",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notExist",
+     "doc": "Assert no class matched the preceding filters (the selection must be empty).",
+     "params": [],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notHaveStereotype",
+     "doc": "Assert matched classes do not carry the `<<name>>` stereotype.",
+     "params": [
+      {
+       "name": "_name",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "dependOn",
+     "doc": "Assert matched classes depend on the named target class.",
+     "params": [
+      {
+       "name": "_targetName",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notDependOn",
+     "doc": "Assert matched classes do not depend on the named target class.",
+     "params": [
+      {
+       "name": "_targetName",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    },
+    {
+     "name": "notDependOnStereotype",
+     "doc": "Assert matched classes do not depend on any class carrying the `<<stereotype>>`.",
+     "params": [
+      {
+       "name": "_stereotype",
+       "type": {
+        "ts": "string"
+       }
+      }
+     ],
+     "returns": {
+      "ts": "this"
+     }
+    }
+   ],
+   "privateMethods": 1
+  }
+ ],
+ "entries": [
+  {
+   "name": "classes",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "ClassRuleBuilder"
+   },
+   "from": ".",
+   "recordedBy": "its builder"
+  }
+ ],
+ "recorded": [],
+ "options": []
+}

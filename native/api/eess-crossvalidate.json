@@ -1,0 +1,681 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-crossvalidate",
+ "package": "@nielspeter/eess-crossvalidate",
+ "source": "extracted from the TypeScript builders by TypeScript's checker (scripts/api/extract.mjs; ADR-027 clause 3, phase 1)",
+ "classes": [],
+ "entries": [],
+ "recorded": [
+  {
+   "name": "adrCitationsResolve",
+   "doc": "Cross-validate that every `it('…')` cited in an ADR's enforcement table\nactually exists as a test in the project. It resolves titles against real test\ncall expressions (via eess-ts's public API; no ts-morph here, per ADR-007). Since\nbug 0111 it is the only title check in the family: `eess-md`'s `adrEnforcement`\nchecks cited paths and leaves titles here, because its text-level reading matched\na title as a prefix and could not tell a commented-out test from a live one.\n\nIt finishes as every preset does, through `finishPreset` (ADR-008, bug 0097): by default it\nprints the findings and throws `ArchRuleError`; `{ report: 'return' }` hands them back instead.",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "AdrCitationsResolveOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": "./md-ts",
+   "recordedBy": "nativeReceipt"
+  },
+  {
+   "name": "diagramMatchesCode",
+   "doc": "Cross-validate a Mermaid class diagram against TypeScript code: every class in\nthe diagram has a matching TS class and vice versa. Built on the kernel\n`correspondence()` primitive (class-level, both directions) — the correct\ngeneralization of the `fromDiagram()` bridge the native release removed.\n\n```ts\ndiagramMatchesCode(diagram('docs/architecture.mmd'), project('tsconfig.json'))\n```\n\nIt finishes as every preset does, through `finishPreset` (ADR-008, bug 0097): by default it\nprints the findings and throws `ArchRuleError`; `{ report: 'return' }` hands them back instead.",
+   "params": [
+    {
+     "name": "diagram",
+     "type": {
+      "ts": "MermaidDiagram"
+     }
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "DiagramMatchesCodeOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": "./mermaid-ts",
+   "recordedBy": "nativeReceipt"
+  },
+  {
+   "name": "embeddedDiagramsMatchCode",
+   "doc": "Cross-validate Mermaid **class diagrams** embedded as fenced ```mermaid blocks\nin the markdown corpus against TypeScript code, with violations pointing at the\nmarkdown file and the fence line. Composed from the kernel `correspondence()`.\n\n**Scope.** Only class diagrams are compared. A fence declaring another kind\n(`sequenceDiagram`, `flowchart`, `gantt`, …) is skipped as a different\nartifact — see {@link embeddedDiagramStats}'s `skipped` for how many. A fence\nwhose kind is unrecognised is still parsed, so an unknown diagram costs a loud\nfinding rather than silent coverage loss.\n\n**An empty selection.** A corpus with no class diagrams returns no\nviolations from the comparison; the kernel's evidence check still reports a\npass over nothing examined. Gate on {@link embeddedDiagramStats} if a\nnon-empty run is what you mean to assert.",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "EmbeddedDiagramsMatchCodeOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": "./md-mermaid",
+   "recordedBy": "nativeReceipt"
+  },
+  {
+   "name": "scenarioCitationsResolve",
+   "doc": "Cross-validate that every scenario citation in the markdown corpus resolves\nagainst the loaded feature set — the md↔gherkin pairing (plan 0069 Phase 2),\nthe exact analogue of `adrCitationsResolve`'s `it('…')` title resolution.\n\nA citation is a backticked feature path with an optional quoted scenario\ntitle on the same line. Three failure modes are gated: the cited feature\nfile doesn't exist in the set, the path is ambiguous (matches several\nfiles), or the cited scenario title doesn't exist in that file. A citation\ninside a fenced code block that closes never counts; one after a fence that\nnever closes is still read, since this preset does not report the fence.",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenarioCitationsResolveOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": "./md-gherkin",
+   "recordedBy": "nativeReceipt"
+  },
+  {
+   "name": "scenarioExemptionsCurrent",
+   "doc": "Cross-validate that no scenario currently exempted (via `isExempt`) already\nhas a real citing test — the complement of `scenariosCovered`: that gate\nproves a non-exempt scenario IS cited; this one proves an exempt scenario\nis NOT YET cited. An exemption that outlives its reason is a silent hole\nin the coverage gate it was meant to narrow (proposal 005).\n\nA citation from a `.skip`-modified test still counts as \"cites it,\" same\nas `scenariosCovered`'s own treatment (`itTitles` binds a citation; it\ndoes not require the test to run) — consistency across the three\ngherkin-ts gates is worth more than a bespoke carve-out here. A caller\nwho wants a skipped-placeholder citation to NOT trigger staleness narrows\n`isExempt` to exclude it (or tags it `@wip",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenarioExemptionsCurrentOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": "./gherkin-ts",
+   "recordedBy": "nativeReceipt"
+  },
+  {
+   "name": "scenariosCovered",
+   "doc": "Cross-validate that every in-scope scenario is cited by at least one test —\nthe coverage (right→left) direction, the complement of `scenarioTestsResolve`.\nA scenario shipped with no citing test fails; `include` narrows the scope so\n`@wip` / un-implemented flows do not force a red build.\n\nAssumes scenario titles are unique within a file — coverage keys on\n`relPath + title`, so two identically-titled scenarios share one key and\nciting one marks its twin covered. Pair with eess-gherkin's `haveUniqueTitles`\nto close that gap.\n\nCoverage means \"a test cites this scenario\", not \"a test exercises its steps\"\n(Tier 2, still open — plan 0079).",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenariosCoveredOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": "./gherkin-ts",
+   "recordedBy": "nativeReceipt"
+  },
+  {
+   "name": "scenarioTestsResolve",
+   "doc": "Cross-validate that every scenario citation in the *test* AST resolves against\nthe loaded feature set — the mirror image of `scenarioCitationsResolve`, whose\nleft side is the markdown corpus; here it is the project's `it('…')` titles.\nThis is the code↔spec half plan 0069 deferred (\"this one is spec↔spec only\").\n\nA citation is an `it()` whose title matches the convention `<path>.feature ›\n<Scenario title>` (overridable via `extract`). Three failure modes are gated:\nthe cited feature file doesn't exist in the set, the path is ambiguous\n(matches several files), or the cited scenario title doesn't exist in that\nfile. A test whose title is not a citation is ignored.\n\nResolves a citation; it does NOT claim the test exercises the scenario's\nsteps — that is Tier 2, still open (plan 0079).",
+   "params": [
+    {
+     "name": "project",
+     "type": {
+      "ts": "ArchProject"
+     }
+    },
+    {
+     "name": "set",
+     "type": {
+      "ts": "FeatureSet"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "ScenarioTestsResolveOptions"
+     },
+     "optional": true
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": "./gherkin-ts",
+   "recordedBy": "nativeReceipt"
+  },
+  {
+   "name": "tableErAgree",
+   "doc": "Cross-validate that a document's property table and its own `erDiagram`\ndescribe the same entity (plan 0069 Phase 3): the entity the document is\nabout must appear in the diagram, and every diagram attribute of that\nentity must be a row of the table (attributes ⊆ properties). Where the\nconsumer maps a type column, attribute types must match it too\n(case-insensitive).\n\nDocuments with no erDiagram block, or for which `entity()` returns\n`undefined`, are skipped — gate diagram *presence* separately with\n`docs()` conformance if the corpus requires one.",
+   "params": [
+    {
+     "name": "corpus",
+     "type": {
+      "ts": "Corpus"
+     }
+    },
+    {
+     "name": "options",
+     "type": {
+      "ts": "TableErAgreeOptions"
+     }
+    }
+   ],
+   "returns": {
+    "ts": "CollectResult"
+   },
+   "from": "./md-mermaid-er",
+   "recordedBy": "nativeReceipt"
+  }
+ ],
+ "options": [
+  {
+   "name": "AdrCitationsResolveOptions",
+   "fields": [
+    {
+     "name": "dir",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Glob selecting ADR files. Default `docs/adr/**`."
+    },
+    {
+     "name": "section",
+     "type": {
+      "ts": "string | RegExp | undefined"
+     },
+     "optional": true,
+     "doc": "Enforcement section heading. Default `/^enforcement$/i`."
+    },
+    {
+     "name": "mechanismColumn",
+     "type": {
+      "ts": "RegExp | undefined"
+     },
+     "optional": true,
+     "doc": "Header pattern locating the mechanism column. Default `/mechanism/i` — non-English corpora pass their own (e.g. `/umsetzung/i`)."
+    },
+    {
+     "name": "expectNonEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that the ADRs cite at least one test (ADR-010 §3): zero citations is then a finding,\nnot a pass. Without it, zero citations passes, since nothing cited is missing (bug 0400)."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "DiagramMatchesCodeOptions",
+   "fields": [
+    {
+     "name": "scope",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Glob (matched against a class's directory) restricting which TS classes\nparticipate. Defaults to a `src` folder anywhere in the repository."
+    },
+    {
+     "name": "completeness",
+     "type": {
+      "ts": "Direction | undefined"
+     },
+     "optional": true,
+     "doc": "Completeness direction. `both` (default) = every diagram class has a TS\nclass and vice versa — the walkthrough stage-7 property."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "EmbeddedDiagramsMatchCodeOptions",
+   "fields": [
+    {
+     "name": "scope",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Glob (matched against a class's directory) restricting which TS classes participate."
+    },
+    {
+     "name": "completeness",
+     "type": {
+      "ts": "Direction | undefined"
+     },
+     "optional": true,
+     "doc": "Completeness direction. Default `left-to-right` — every class named in an\nembedded diagram must exist in code (a diagram fragment in an ADR need not\nlist every code class)."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "ScenarioCitationsResolveOptions",
+   "fields": [
+    {
+     "name": "dir",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Glob selecting the markdown documents to scan. Default `**` (whole corpus)."
+    },
+    {
+     "name": "extract",
+     "type": {
+      "ts": "((line: string) => readonly ExtractedCitation[]) | undefined"
+     },
+     "optional": true,
+     "doc": "Custom citation extractor for transition periods — receives one\nfence-stripped line and returns the citations on it. Default: the eess\ncitation convention, a backticked feature path plus an optional quoted\nscenario title on the same line — `` `path/to/x.feature` `` · `'Title'`."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "ScenarioExemptionsCurrentOptions",
+   "fields": [
+    {
+     "name": "isExempt",
+     "type": {
+      "ts": "(scenario: GherkinScenario) => boolean"
+     },
+     "doc": "Which scenarios are currently exempt from the coverage requirement.\nRequired — no default, unlike `scenariosCovered`'s `include`: the two\noptions must never be able to silently disagree about the same tag.\nFound in proposal 005's third review round — if both defaulted to\n`@wip`, a `@wip` scenario would be simultaneously required to be cited\n(`scenariosCovered`, default `include`) and required to be uncited\n(this export, a hypothetical default `isExempt`), unconditionally.\nThere is no default under which the pair is not self-contradictory, so\nthere is no default at all — the caller states the tag explicitly,\ne.g. `(s) => s.tags.includes('wip')`, paired with the matching\n`scenariosCovered({ include: (s) => !s.tags.includes('wip') })`."
+    },
+    {
+     "name": "extract",
+     "type": {
+      "ts": "TestCitationExtractor | undefined"
+     },
+     "optional": true,
+     "doc": "Custom citation extractor — same contract as the siblings' `extract`."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "ScenariosCoveredOptions",
+   "fields": [
+    {
+     "name": "extract",
+     "type": {
+      "ts": "TestCitationExtractor | undefined"
+     },
+     "optional": true,
+     "doc": "Custom citation extractor — same contract as {@link ScenarioTestsResolveOptions.extract}."
+    },
+    {
+     "name": "include",
+     "type": {
+      "ts": "((scenario: GherkinScenario) => boolean) | undefined"
+     },
+     "optional": true,
+     "doc": "Require coverage only for scenarios matching this predicate — the opt-in\nscope. Default: every scenario. Use it to exclude un-implemented flows,\ne.g. `(s) => !s.tags.includes('wip')`."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "ScenarioTestsResolveOptions",
+   "fields": [
+    {
+     "name": "extract",
+     "type": {
+      "ts": "TestCitationExtractor | undefined"
+     },
+     "optional": true,
+     "doc": "Custom citation extractor for transition periods. Default: the frozen\nconvention adapted to a single string — `` it('<path>.feature › <Scenario\ntitle>') `` (plan 0080)."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  },
+  {
+   "name": "TableErAgreeOptions",
+   "fields": [
+    {
+     "name": "docs",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Glob selecting the documents to check. Default `**`."
+    },
+    {
+     "name": "table",
+     "type": {
+      "ts": "{ readonly section: RegExp; readonly name: RegExp; readonly type?: RegExp; }"
+     },
+     "doc": "The consumer's table shape (never baked in): which section holds the\nproperty table, and which headers carry the property name and —\noptionally — its type."
+    },
+    {
+     "name": "entity",
+     "type": {
+      "ts": "(doc: MdDocument) => string | undefined"
+     },
+     "doc": "Which diagram entity a document describes — e.g. derive `JobSchedule`\nfrom an `# Entity: Job Schedule` heading. Return `undefined` to skip\nthe document."
+    },
+    {
+     "name": "report",
+     "type": {
+      "ts": "ReportMode | undefined"
+     },
+     "optional": true,
+     "doc": "Delivery mode. Default `throw`."
+    },
+    {
+     "name": "expectEmpty",
+     "type": {
+      "ts": "boolean | undefined"
+     },
+     "optional": true,
+     "doc": "Declare that this preset's subject legitimately does not exist here —\n[ADR-010](../../../adr/010-a-pass-is-constructed-from-evidence.md) §3.\n\n**On the shared options type, not on six preset interfaces**, because\nADR-010 §3's second clause is about presets as a class: \"A preset user does\nnot hold the builder; if a preset option cannot carry the user's\nempty-declaration to the mint, their only reachable remedy is disabling the\noption — deleting coverage permanently (ADR-009 rule 1's trained-suppression\ndynamic, reproduced by this ADR's own gate if unaddressed).\" A preset that\nexamines nothing and cannot be told so leaves its user exactly one exit, and\nit is the wrong one.\n\n**It expires**, which is the only reason it is admissible at all: declare\nthis and then examine something, and the emitter reports\n`emitter/expired-declaration`. A claim nothing can contradict is not an\nassertion — the property ADR-014 §3's 2026-09-05 amendment turns on when it\nrefuses to infer a declaration from `overrides: 'off'`.\n\nUse it for a corpus with no ER diagrams, a suite with no exemptions, a\nproject that genuinely has none of this preset's subject. Do not use it to\nquiet a preset whose glob is wrong: the day the glob is fixed, this reddens."
+    },
+    {
+     "name": "format",
+     "type": {
+      "ts": "OutputFormat | undefined"
+     },
+     "optional": true,
+     "doc": "Output format. Default `terminal` (rich text to stderr)."
+    },
+    {
+     "name": "reason",
+     "type": {
+      "ts": "string | undefined"
+     },
+     "optional": true,
+     "doc": "Rationale threaded into the emitted output."
+    }
+   ]
+  }
+ ]
+}
