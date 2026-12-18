@@ -94,13 +94,23 @@ fn command(
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
+    command_of("eess-ts", request, session, host)
+}
+
+/// A dialect's `check` command over the rule files as it found them, its summary said as `tool`.
+fn command_of(
+    tool: &str,
+    request: &Map<String, Value>,
+    session: &mut Session,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<Value, String> {
     let elapsed_ms = elapsed_since(request);
     let format = format_of(request)?;
     let mut given = Vec::new();
     let found = rule_files(request, &mut given, Command::Check)?;
-    let collected = collect(session, "eess-ts", found);
+    let collected = collect(session, tool, found);
     let summary = Summary {
-        tool: "eess-ts",
+        tool,
         rules: collected.rules,
         files: collected.files,
         failed_rules: collected.failed_rules,
@@ -127,7 +137,6 @@ fn eess(
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
-    let elapsed_ms = elapsed_since(request);
     let format = format_of(request)?;
     let mut notes: Vec<String> = Vec::new();
     for file in request
@@ -145,25 +154,7 @@ fn eess(
             }
         }
     }
-    let mut given = Vec::new();
-    let found = rule_files(request, &mut given, Command::Check)?;
-    let collected = collect(session, "eess", found);
-    let summary = Summary {
-        tool: "eess",
-        rules: collected.rules,
-        files: collected.files,
-        failed_rules: collected.failed_rules,
-        elapsed_ms,
-    };
-    let mut line = finished(
-        request,
-        session,
-        host,
-        &given,
-        collected.violations,
-        format,
-        &Ending::Command(summary),
-    )?;
+    let mut line = command_of("eess", request, session, host)?;
     if let (OutputFormat::Terminal, Some(writes)) = (format, line["writes"].as_array_mut()) {
         writes.extend(
             notes
