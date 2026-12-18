@@ -10,7 +10,7 @@ The terminals (`.check()`, `.warn()`, `.violations()`) are on the rules alone (`
 `*Rule` class of the builder is), so a chain with no condition has none, as its type says. They mean
 what eess-ts's mean, for they are the kernel's: the engine judges the rule and hands its receipt to the
 kernel's terminal, whose report, and whose verdict, eess-py writes and raises as they are. A project
-keeps one engine handle for its rules, which reads the project once (`Project.clear()` forgets it), its
+keeps one engine handle for its rules, which reads the project once while its files are unchanged, its
 roots, and each environment it read. Standard library and `eess_binding` only."""
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ class Project:
     """The project a rule judges: its folder, the folders scripts run from, the files it leaves out,
     and how a workspace of several members runs its tests (`runs`, which the roots read and the plan
     does not carry). Its rules share one engine handle, which reads the project once, and the roots
-    and environments it derived; `clear()` forgets them, for files changed since."""
+    and environments it derived; a file changed since is read again, and `clear()` forgets them all."""
 
     def __init__(
         self,

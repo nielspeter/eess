@@ -1,6 +1,6 @@
-//! Plan 0686, task 56: one handle per project, shared by its rules, reads the project once. Counted by
-//! the engine's own count of projects read, so this target runs alone in its process: no other test
-//! reads a project meanwhile.
+//! Plan 0686, task 56: one handle per project, shared by its rules, reads the project once, and reads
+//! it again once a file of it changed (plan 0795, bug 0796). Counted by the engine's own count of
+//! projects read, so this target runs alone in its process: no other test reads a project meanwhile.
 #![expect(
     clippy::unwrap_used,
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
@@ -19,6 +19,12 @@ fn project() -> PathBuf {
         std::fs::write(dir.join(file), text).unwrap();
     }
     dir
+}
+
+/// Waits until what the test wrote is settled: a read of a path changed less than two seconds before it
+/// began is never kept (the kernel's racily-clean rule, `eess_kernel::stamp::RACY`).
+fn settle() {
+    std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
 }
 
 /// A rule over `dir`: its modules, then `steps`, with `roots`.
@@ -50,6 +56,7 @@ fn said(answer: &str) -> Value {
 #[test]
 fn a_handle_reads_a_project_once_for_its_rules_and_again_once_cleared() {
     let dir = project();
+    settle();
     let stdlib =
         json!({ "name": "notImport", "args": [{ "chain": [{ "name": "stdlib", "args": [] }] }] });
     let cycles = json!({ "name": "beFreeOfCycles", "args": [] });
@@ -87,16 +94,25 @@ fn a_handle_reads_a_project_once_for_its_rules_and_again_once_cleared() {
     assert_eq!(read() - before, 2);
     said(&Engine::new().judge(&one));
     assert_eq!(read() - before, 3);
-    // Cleared, the handle forgets it; a file changed since is read as it is now.
+    // A file changed since is read as it is now, on the same handle (bug 0796): no `clear()` needed.
     std::fs::write(dir.join("app/a.py"), "import json\nimport os\n").unwrap();
-    assert_eq!(said(&engine.judge(&one)), first, "kept until cleared");
-    engine.clear().unwrap();
-    let cleared = said(&engine.judge(&one));
+    settle();
+    let changed = said(&engine.judge(&one));
+    assert_eq!(
+        read() - before,
+        4,
+        "a file changed since the read is read again"
+    );
+    assert_eq!(changed["findings"][0]["line"], 2, "{changed}");
+    assert_eq!(said(&engine.judge(&one)), changed, "and kept again");
     assert_eq!(read() - before, 4);
-    assert_eq!(cleared["findings"][0]["line"], 2, "{cleared}");
+    // Cleared, the handle forgets it.
+    engine.clear().unwrap();
+    assert_eq!(said(&engine.judge(&one)), changed);
+    assert_eq!(read() - before, 5);
     // A rule on a fresh engine of its own (`eess_seam::judge`) keeps nothing.
     said(&eess_seam::judge(&one));
     said(&eess_seam::judge(&one));
-    assert_eq!(read() - before, 6);
+    assert_eq!(read() - before, 7);
     let _ = std::fs::remove_dir_all(&dir);
 }
