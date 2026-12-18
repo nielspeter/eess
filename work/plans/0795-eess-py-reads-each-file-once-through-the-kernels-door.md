@@ -6,7 +6,7 @@
   decided 2026-12-18 ("build its four pieces", in the record's order, each piece its own commit,
   green before the next).
 - **Priority:** High — a held handle hands out a stale project today
-  ([bug 0796](../bugs/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)): a file edited
+  ([bug 0796](../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)): a file edited
   between two checks of one handle is not read again, and its finding is not given.
 - **Effort:** Medium — four pieces of about an hour to two each.
 - **Created:** 2026-12-18
@@ -31,7 +31,7 @@ eess-py reads the disk with no door: `std::fs` in six modules, and a new `Resolv
 empty caches for each run of each rule. The kernel's marked walk reads round any door too.
 
 `judge::Held` keeps four projects by what they were read with and hands one out with no check that a
-file changed ([bug 0796](../bugs/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)).
+file changed ([bug 0796](../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)).
 That repeats [bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
 which eess-ts closed with a recorded read and its fingerprint. The family's mechanism for both is
 eess-ts's door, its recorder and fingerprint, the kernel's stamp and its `BoundedMap`.
@@ -88,14 +88,21 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
 
 ## Piece 4 — the held read, checked and bounded
 
-- `judge::Held` becomes a kernel `BoundedMap` of held reads, keyed by what a project is read with,
-  weighted by its texts' and facts' bytes and its fingerprint's. Each rule request asks
-  `read.fingerprint().holds()` once; a read that fails it is replaced by a new read of the project.
-  Running over the bound evicts; an evicted read is read again, never answered stale.
-- `eess-seam`'s `judge` example gains a mode that keeps one handle and asks each project's rules
-  twice; the random comparison uses it.
-- [Bug 0796](../bugs/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md) is closed
-  by this piece.
+- `judge::Held` is a kernel `BoundedMap` of held reads (a project and its read), keyed by what a
+  project is read with, weighted by `Reading::weight` (the bytes it holds, twice over for their facts,
+  and the paths it asked), at most `HELD_AT_MOST` (256 MB) between requests. Each rule request asks
+  `reading.fingerprint().holds()` once, taken at the check, for the read goes on as rules resolve; a
+  read that fails it is replaced by a new read of the project. After each request the map is trimmed:
+  over the bound, the earliest reads go, never the one the request read, and one let go is read again
+  when asked, never answered stale. `Held::reads` counts the handle's reads of a project.
+- `eess-seam`'s `judge` example takes `--kept`: one handle per working directory for the whole
+  input. The random comparison asks every request twice more on it and fails where an answer differs
+  from the fresh handle's.
+- [Bug 0796](../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md) is
+  closed by this piece. Its tests, through `rule.check()` against a fresh `Project`, are red on
+  today's engine for the edit, the rename and the edit within two seconds. The three others (a file
+  made, removed, a link retargeted) are seen today, because today's resolvers read the disk afresh
+  for each rule; with the check skipped in the new code, all six are red.
 
 ## Files changed
 

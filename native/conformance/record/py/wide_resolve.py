@@ -308,10 +308,12 @@ def executing(python: str, roots: list[str], environment: dict, module: str, nam
                                  SETTINGS.get(project), PRELUDE.get(project))
 
 
-def native(requests: list[dict]) -> list[dict]:
+def native(requests: list[dict], kept: bool = False) -> list[dict]:
+    """Each request's answer, each on a fresh handle; or, `kept`, on one handle per project folder that every
+    request of that folder is asked on, as `eess check` and pytest ask a project's rules (plan 0795)."""
     result = subprocess.run(
         ["cargo", "run", "-q", "--profile", "quick", "--offline", "--locked", "-p", "eess-seam",
-         "--no-default-features", "--features", "py", "--example", "judge"],
+         "--no-default-features", "--features", "py", "--example", "judge", *(["--", "--kept"] if kept else [])],
         cwd=NATIVE, input="".join(json.dumps(r) + "\n" for r in requests), capture_output=True, text=True,
     )
     if result.returncode != 0:

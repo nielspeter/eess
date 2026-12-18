@@ -90,8 +90,10 @@ fn one_handle_reads_each_file_once_and_lists_each_folder_once() {
     let environment = doc["answers"]["3.12"]["environment"].clone();
     let dir = std::env::temp_dir().join(format!("eess-py-reads-once-{}", std::process::id()));
     workspace(&dir);
+    // Settled, so the read is kept: one changed less than two seconds before it began never is.
+    std::thread::sleep(std::time::Duration::from_millis(2200));
     let cwd = dir.canonicalize().unwrap().to_string_lossy().into_owned();
-    let (answers, asked) = std::thread::Builder::new()
+    let (answers, asked, reads) = std::thread::Builder::new()
         .stack_size(STACK)
         .spawn(move || {
             let mut held = judge::Held::default();
@@ -108,7 +110,7 @@ fn one_handle_reads_each_file_once_and_lists_each_folder_once() {
                     answer.unwrap().said
                 })
                 .collect();
-            (answers, held.asked())
+            (answers, held.asked(), held.reads())
         })
         .unwrap()
         .join()
@@ -117,6 +119,7 @@ fn one_handle_reads_each_file_once_and_lists_each_folder_once() {
     for answer in &answers {
         assert_eq!(answer["judged"], true, "{answer}");
     }
+    assert_eq!(reads, 1, "the project read once for its three rules");
     // beta's and gamma's `core.py` import alpha: two findings, so the rules read what they judge.
     let found: usize = answers
         .iter()
@@ -134,4 +137,54 @@ fn one_handle_reads_each_file_once_and_lists_each_folder_once() {
         twice.is_empty(),
         "asked of the disk more than once: {twice:#?}"
     );
+}
+
+/// The answer of `rule(member)` in `cwd` on `held`, and on a fresh handle.
+fn both(held: &mut judge::Held, cwd: &str, member: &str, environment: &Value) -> (Value, Value) {
+    let asked = request(rule(member), environment);
+    let kept = judge::rule_request_held(asked.as_object().unwrap(), false, cwd, held);
+    let fresh = judge::rule_request(asked.as_object().unwrap(), false, cwd);
+    (kept.unwrap().said, fresh.unwrap().said)
+}
+
+/// A handle bounded to less than one project's read lets the earlier read go after each request, never
+/// the one the request read: a project asked again is read again, and answers as a fresh handle does. A
+/// handle within its bound keeps both (plan 0795, piece 4; bug 0718's bound, never a stale answer).
+#[test]
+fn a_read_let_go_over_the_bound_is_read_again_never_answered_stale() {
+    let doc = json_file(&RULES.set("imports").join("cases.json"));
+    let environment = doc["answers"]["3.12"]["environment"].clone();
+    let base = std::env::temp_dir().join(format!("eess-py-bound-{}", std::process::id()));
+    let (one, two) = (base.join("one"), base.join("two"));
+    workspace(&one);
+    workspace(&two);
+    let at = |dir: &std::path::Path| dir.canonicalize().unwrap().to_string_lossy().into_owned();
+    let (one, two) = (at(&one), at(&two));
+    let kept_projects = move |bound: usize| {
+        let (one, two, environment) = (one.clone(), two.clone(), environment.clone());
+        std::thread::Builder::new()
+            .stack_size(STACK)
+            .spawn(move || {
+                let mut held = judge::Held::bounded(bound);
+                for (cwd, member) in [(&one, "beta"), (&two, "gamma"), (&one, "alpha")] {
+                    let (kept, fresh) = both(&mut held, cwd, member, &environment);
+                    assert_eq!(kept, fresh, "{cwd} {member}");
+                }
+                let asked = held.asked();
+                let of = |cwd: &str| asked.iter().any(|(path, _, _)| path.starts_with(cwd));
+                (of(&one), of(&two))
+            })
+            .unwrap()
+            .join()
+            .unwrap()
+    };
+    let bounded = kept_projects(1);
+    let within = kept_projects(judge::HELD_AT_MOST);
+    let _ = std::fs::remove_dir_all(&base);
+    assert_eq!(
+        bounded,
+        (true, false),
+        "over the bound: only the last read is kept"
+    );
+    assert_eq!(within, (true, true), "within the bound: both are kept");
 }
