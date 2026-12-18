@@ -87,8 +87,13 @@ What else to know:
   (a file changed less than two seconds before the read is never kept), and reads again what changed.
   A file changed while a rule is being judged may be seen as it was for part of that rule and as it is
   for the rest; the next rule reads it again. The project's roots and the interpreter's environment, which
-  eess-py derives from `pyproject.toml`, the pytest configuration and the `.pth` files, are kept until
-  `project.clear()` ([bug 0797](../../work/bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)): call it, for a test that changes those between two rules.
+  eess-py derives from `pyproject.toml`, the pytest configuration and the `.pth` files, are kept by the
+  `Project` until `project.clear()`
+  ([bug 0797](../../work/bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
+  `eess check` and an ordinary pytest run start a fresh process and derive them afresh; a process that
+  lives across a change and keeps the same `Project` (a notebook, a persistent test process) still
+  judges with the old ones: after a `.pth` file is removed, or a workspace member's `module-root` is
+  changed, it can pass where a fresh `Project` fails. Call `project.clear()` there after such a change.
 - `.excluding("…")` waives the findings whose element, file or message it names; one that waives
   nothing is a finding itself, which no `.warn()` passes, so a stale waiver never rots in silence.
 - A line eess-py cannot judge fails the rule; most often an import by a computed name

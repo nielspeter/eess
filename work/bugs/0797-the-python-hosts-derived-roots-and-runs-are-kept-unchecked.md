@@ -8,13 +8,16 @@
   [plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md) (its F5),
   and reproduced as two false greens by its enforcement review (its B2). Not fixed by [plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md), which
   reads the engine's side only; how to fix it is a decision (below).
-- **Severity:** High — a false green, measured. The engine's read of a project is now checked against
-  the disk for each rule ([bug 0796](./fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)),
-  but the roots, the runs and the interpreter's environment the host derived are kept until
-  `Project.clear()`. A long-lived process (pytest's loop modes, an IDE, a watch) judges with the old ones
-  after a `.pth` file is removed or a member's source root is changed, and answers green where a fresh
-  `Project` answers red. Beside it, a cost: the host lists each folder once for each run that collects
-  it.
+- **Severity:** High — a false green, measured, in a long-lived process only. The engine's read of a
+  project is now checked against the disk for each rule
+  ([bug 0796](./fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)), but the
+  roots, the runs and the interpreter's environment the host derived are kept by the `Project` until
+  `clear()`. `eess check` and an ordinary pytest run each start a fresh process, so each derives them
+  afresh; only a process that lives across a change and keeps the same `Project` (a notebook, a
+  persistent test process, an IDE's runner that stays up) meets the stale case. There it answers green
+  where a fresh `Project` answers red after a `.pth` file is removed from `site-packages`, or after a
+  workspace member's source root (`[tool.uv.build-backend] module-root`) is changed. Beside it, a cost:
+  the host lists each folder once for each run that collects it.
 - **Origin:** self-found · [spike 0786](../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md),
   the architecture review of [plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)'s pull request
 - **Reported:** 2026-12-18
@@ -53,9 +56,13 @@ of what it read, so nothing can say it no longer holds; and each run's collectio
 
 ## Fix
 
-Not decided; the choice is the owner's, measured: deriving the roots took 47 ms and the environment
-19 ms on the twenty-member trial (load 9 on 12 cores), so deriving both again for every rule would add
-about 0.86 s to its 13-rule `eess check`, against the 1.0 s it takes. One change closes both: either the host asks the engine's door for its listings and file
+Decided 2026-12-18: the family's way, as a piece of its own after plan 0795's pull request merges. The
+host reads what it derives the roots and the environment from (the manifests, the pytest
+configuration, the folders it walks, the `.pth` files' folders) through the engine's door, over the
+seam, so the derivation is part of the engine's read and checked with it; no cache of the host's own.
+Rejected: deriving both again for every rule, which was measured at 47 ms for the roots and 19 ms for
+the environment on the twenty-member trial (load 9 on 12 cores), about 0.86 s more for its 13-rule
+`eess check`, against the 1.0 s it takes, to cover a case only a long-lived process meets. One change closes both: either the host asks the engine's door for its listings and file
 reads through the seam, so the derivation is part of the engine's read and checked with it (one owner,
 the family's mechanism), or the host derives the roots again for each check. Not a fingerprint of the
 host's own: that would be a parallel cache beside the kernel's
