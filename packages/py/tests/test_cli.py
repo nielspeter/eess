@@ -6,15 +6,18 @@ is a finding of the file's; the console script is installed as `eess`."""
 from __future__ import annotations
 
 import importlib.metadata
+import json
 import pathlib
 import subprocess
 import sys
 import textwrap
+from collections.abc import Callable
+from typing import Any
 
 import eess_binding
 import pytest
 
-HEAD = "from eess_py import files, modules, project, stdlib\n\np = project()\n"
+HEAD = "from eess_py import files, modules, modules_named, project, stdlib\n\np = project()\n"
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -90,7 +93,7 @@ def test_a_rule_file_that_raises_is_a_finding_naming_the_error_and_its_line(app:
     ("X = 1\n", "defines no RULES"),
     ("RULES = [modules(p).that().reside_in('app/**')]\n", "RULES[0] is not a rule (got ModulesFilters)"),
     ("RULES = modules(p).should().not_import(stdlib())\n", "RULES is ModulesRule, not a list of rules"),
-    ("RULES = []\n", "contributed no rules"),
+    ("RULES = []\n", "RULES holds no rule, so it enforces nothing"),
 ])
 def test_a_rule_file_without_rules_is_a_finding_of_the_files(app: pathlib.Path, body: str, says: str) -> None:
     ran = eess(app, "check", rules(app, body))
@@ -123,3 +126,121 @@ def test_the_command_is_installed_as_eess() -> None:
     installed = pathlib.Path(sys.executable).parent / "eess"
     ran = subprocess.run([str(installed), "--help"], capture_output=True, text=True)
     assert ran.returncode == 0 and "eess check" in ran.stdout, ran.stdout + ran.stderr
+
+
+# ---- after the reviews of tasks 97, 56 and 57 --------------------------------------------------------------------
+
+
+def pytest_run(folder: pathlib.Path, test: str) -> subprocess.CompletedProcess[str]:
+    (folder / "tools" / "test_rules.py").write_text(textwrap.dedent(test), encoding="utf-8")
+    return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tools/test_rules.py"],
+                          cwd=folder, capture_output=True, text=True)
+
+
+def test_no_way_of_collecting_rules_passes_when_it_collected_none(app: pathlib.Path) -> None:
+    # The enforcement review's B2: pytest passes a parametrize over an empty list (one skipped test, exit 0).
+    rules(app, "RULES = []\n")
+    bare = pytest_run(app, '''
+        import pytest
+        from arch_rules import RULES
+
+        @pytest.mark.parametrize("rule", RULES)
+        def test_architecture(rule):
+            rule.check()
+    ''')
+    assert bare.returncode == 0, "pytest itself passes an empty parametrize: the reason for rules_of"
+    taken = pytest_run(app, '''
+        import pytest
+        from arch_rules import RULES
+        from eess_py import rules_of
+
+        @pytest.mark.parametrize("rule", rules_of(RULES), ids=repr)
+        def test_architecture(rule):
+            rule.check()
+    ''')
+    assert taken.returncode != 0 and "RULES holds no rule" in taken.stdout + taken.stderr, taken.stdout
+    for body in ("RULES = []\n", "def RULES():\n    return []\n", "RULES = ()\n"):
+        ran = eess(app, "check", rules(app, body))
+        assert ran.returncode == 1 and "RULES holds no rule" in ran.stdout + ran.stderr, (body, ran.stderr)
+
+
+def test_a_stale_exclusion_is_a_finding_in_eess_check_and_its_notice_is_written(app: pathlib.Path) -> None:
+    file = rules(app, '''
+        RULES = [modules(p).that().reside_in("lib/**").should().not_import(stdlib()).excluding("lib/gone.py").rule(id="excl")]
+    ''')
+    ran = eess(app, "check", "--format", "terminal", file)
+    out = ran.stdout + ran.stderr
+    assert ran.returncode == 1, out
+    assert ".excluding('lib/gone.py') matches no finding" in out and "[eess] Unused exclusion 'lib/gone.py'" in out, out
+
+
+def test_a_helper_of_another_rule_folders_name_is_never_taken_for_its_own(app: pathlib.Path) -> None:
+    # The customer review's F9: `b/common.py` must not be `a/common.py`, which loaded first.
+    for folder, glob in (("a", "app/**"), ("b", "lib/**")):
+        (app / folder).mkdir()
+        (app / folder / "common.py").write_text(f"GLOB = {glob!r}\n", encoding="utf-8")
+        (app / folder / "rules.py").write_text(HEAD + textwrap.dedent(f'''
+            from common import GLOB
+            assert GLOB == {glob!r}, "{folder}'s rule file got another folder's common"
+            RULES = [modules(p).that().reside_in(GLOB).should().not_import(files("nothing/**")).expect_missing("x")]
+        '''), encoding="utf-8")
+    ran = eess(app, "check", "a/rules.py", "b/rules.py")
+    assert "got another folder's common" not in ran.stdout + ran.stderr, ran.stdout + ran.stderr
+
+
+@pytest.mark.parametrize("raised", ["import sys\nsys.exit(0)\n", "import pytest\npytest.skip('later', allow_module_level=True)\n"])
+def test_a_rule_file_that_exits_or_skips_is_a_finding_with_no_stack(app: pathlib.Path, raised: str) -> None:
+    ran = eess(app, "check", rules(app, raised))
+    out = ran.stdout + ran.stderr
+    assert ran.returncode == 1 and "could not be evaluated" in out and "Traceback" not in out, out
+
+
+def test_a_finding_names_steps_as_python_does(app: pathlib.Path) -> None:
+    # A misspelt name's advice is the builder's own spelling, never the plan's (`expectMissing(`).
+    file = rules(app, '''
+        RULES = [modules(p).that().reside_in("app/**").should().not_import(modules_named("psycopgg"))]
+    ''')
+    out = eess(app, "check", file).stderr
+    assert ".expect_missing('psycopgg')" in out and "expectMissing" not in out and "asSeverity" not in out, out
+
+
+class Answering:
+    """An engine handle that answers as the real one, but for the requests `instead` answers."""
+
+    real = eess_binding.Engine
+
+    def __init__(self, instead: Callable[[dict[str, Any]], str | None]) -> None:
+        self.instead = instead
+        self.inner = Answering.real()
+
+    def judge(self, request: str) -> str:
+        return self.instead(json.loads(request)) or self.inner.judge(request)
+
+    def clear(self) -> None:
+        self.inner.clear()
+
+
+@pytest.mark.parametrize(("what", "instead", "says"), [
+    ("a declined run", lambda r: json.dumps({"declined": "operation-not-read", "detail": "no run"}) if r.get("op") == "run" else None,
+     "the run could not be ended (operation-not-read)"),
+    ("a run that raised", lambda r: json.dumps({"stdout": json.dumps({"writes": [], "raise": {"name": "Error", "message": "a member threw"}}),
+                                                "stderr": "", "exit": 0}) if r.get("op") == "run" else None, "eess: a member threw"),
+    ("a rule the engine faulted on", lambda r: json.dumps({"fault": "panic", "detail": "planted", "at": "x.rs"})
+     if r.get("op") == "rule" and "fault/one" in json.dumps(r.get("plan")) else None, "was not judged: eess's engine faulted on it"),
+])
+def test_what_ends_the_run_otherwise_fails_it(app: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+                                              what: str, instead: Callable[[dict[str, Any]], str | None], says: str) -> None:
+    # The enforcement review's F4: each fail-closed branch of the command, pinned.
+    from eess_py import _cli
+
+    file = rules(app, '''
+        RULES = [
+            modules(p).that().reside_in("lib/**").should().not_import(stdlib()).rule(id="fault/one"),
+            modules(p).that().reside_in("lib/**").should().not_import(stdlib()).rule(id="green/two"),
+        ]
+    ''')
+    monkeypatch.chdir(app)
+    monkeypatch.setattr(eess_binding, "Engine", lambda *a, **k: Answering(instead))
+    code = _cli.main(["check", "--format", "terminal", file])
+    out = capsys.readouterr()
+    assert code == 1 and says in out.out + out.err, (what, out)

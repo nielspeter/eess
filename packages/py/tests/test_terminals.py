@@ -216,3 +216,38 @@ def test_each_member_is_judged_in_its_own_run_in_one_receipt_and_a_green_says_wh
     together = modules(project(str(folder), runs="together")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))
     with pytest.raises(ArchRuleError, match="zz_common"):
         together.check()
+
+
+# ---- after the reviews of tasks 97, 56 and 57 --------------------------------------------------------------------
+
+
+def test_the_contradiction_is_said_in_every_format_and_warned_at_the_callers_line(tmp_path: pathlib.Path) -> None:
+    folder = configured(tmp_path)
+    (folder / "rules.py").write_text(textwrap.dedent('''
+        from eess_py import files, modules, project
+        RULES = [modules(project(".", runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))]
+    '''), encoding="utf-8")
+    said = {f: subprocess.run([sys.executable, "-m", "eess_py", "check", "--format", f, "rules.py"], cwd=folder,
+                              capture_output=True, text=True) for f in ("terminal", "json", "github")}
+    note = "judged as the caller declared its tests run (runs=\"members\")"
+    assert all(ran.returncode == 0 for ran in said.values()), said
+    assert note in said["terminal"].stderr
+    assert note in json.loads(said["json"].stdout)["notes"][0]
+    assert said["github"].stdout.startswith("::warning title=eess::" + note), said["github"].stdout
+    rule = modules(project(str(folder), runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        rule.check()
+    assert [pathlib.Path(w.filename).name for w in caught] == ["test_terminals.py"], [w.filename for w in caught]
+
+
+def test_a_stale_exclusion_fails_check_and_is_handed_back(app: pathlib.Path) -> None:
+    rule = modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).excluding("app/gone.py")
+    with pytest.raises(ArchRuleError, match=r"\.excluding\('app/gone.py'\) matches no finding"):
+        rule.check()
+    assert any("matches no finding" in f.message for f in rule.violations())
+
+
+def test_a_rule_reads_short_where_pytest_shows_it(app: pathlib.Path) -> None:
+    rule = modules(project()).should().not_import(stdlib())
+    assert repr(rule.rule(id="r")) == "ModulesRule(id='r')" and repr(rule) == "ModulesRule(3 steps)"

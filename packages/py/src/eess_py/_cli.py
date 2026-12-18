@@ -30,7 +30,7 @@ from typing import Any
 import eess_binding
 
 from eess_py._refusals import ArchConfigError, EngineFault
-from eess_py._runtime import DeclarationContradicted, Terminals
+from eess_py._runtime import DeclarationContradicted, Terminals, rules_of
 
 __all__ = ["main"]
 
@@ -120,27 +120,32 @@ def _rule_file(file: str) -> dict[str, Any]:
     """One rule file as the command found it: what loading it raised, or each rule's receipt, or what
     judging it raised, as the kernel's run reads them."""
     try:
-        rules = _rules(_load(Path(file)), file)
+        rules = _loaded(Path(file), file)
     except ArchConfigError as error:
         return {"file": file, "threw": _config(error.subject or "RULES", error)}
-    except Exception as error:  # noqa: BLE001 - whatever a rule file raises is a finding of the file's
+    except KeyboardInterrupt:
+        raise
+    except BaseException as error:  # noqa: BLE001 - whatever a rule file raises, `sys.exit()` and pytest's `skip()` among it, is a finding of the file's
         return {"file": file, "threw": {"error": _said(error, file)}}
     builders: list[dict[str, Any]] = []
     for rule in rules:
+        subject = rule.id or "(no id)"
         try:
             # What a green rests on the kernel says beside the run's summary, not as a warning of each rule's.
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", DeclarationContradicted)
                 said = rule._terminal("violations", None)
         except ArchConfigError as error:
-            builders.append({"threw": _config(error.subject or rule.id or "(no id)", error)})
+            builders.append({"threw": _config(error.subject or subject, error)})
             continue
         except EngineFault as error:
-            builders.append({"threw": {"error": str(error)}})
+            builders.append({"threw": {"fault": {"subject": subject, "message": str(error)}}})
             continue
         except Exception as error:  # noqa: BLE001 - what judging a rule raised is a finding of the file's, never a stack
             builders.append({"threw": {"error": _said(error, file)}})
             continue
+        # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
+        _written(said)
         result = said.get("result") or {}
         builder: dict[str, Any] = {"receipt": {"violations": result.get("violations", []), "evidence": result.get("evidence")}}
         if "declared" in said:
@@ -149,25 +154,38 @@ def _rule_file(file: str) -> dict[str, Any]:
     return {"file": file, "builders": builders}
 
 
-def _load(path: Path) -> ModuleType:
-    """The rule file `path`, run as a module of its own, its folder first on the path while it runs."""
+def _written(said: dict[str, Any]) -> None:
+    for stream, text in said.get("writes", []):
+        if isinstance(text, str):
+            (sys.stdout if stream == "stdout" else sys.stderr).write(text)
+
+
+def _loaded(path: Path, file: str) -> list[Terminals]:
+    """The rules of the rule file `path`, run as a module of its own, its folder first on the path while it
+    runs and gives its rules. The modules it imported from its own folder are forgotten after, so another
+    rule file's helper of the same name is never taken for its own: a rule's scope never changes silently
+    (the customer review of tasks 97, 56 and 57, its F9)."""
     spec = importlib.util.spec_from_file_location(f"eess_rules_{abs(hash(str(path.resolve())))}", path)
     if spec is None or spec.loader is None:
         raise ArchConfigError(f"{path} is no Python file eess can load", reason="rule-file-not-loaded", subject=str(path))
     module = importlib.util.module_from_spec(spec)
-    folder = str(path.resolve().parent)
-    sys.path.insert(0, folder)
+    folder = path.resolve().parent
+    before = set(sys.modules)
+    sys.path.insert(0, str(folder))
     try:
         spec.loader.exec_module(module)
+        return _rules(module, file)
     finally:
-        if sys.path and sys.path[0] == folder:
+        if sys.path and sys.path[0] == str(folder):
             del sys.path[0]
-    return module
+        for name in set(sys.modules) - before:
+            held = getattr(sys.modules.get(name), "__file__", None)
+            if isinstance(held, str) and Path(held).resolve().is_relative_to(folder):
+                del sys.modules[name]
 
 
 def _rules(module: ModuleType, file: str) -> list[Terminals]:
-    """The rules a rule file holds in `RULES`: a list or tuple of rules, or a function that returns one.
-    Anything else is the file's configuration finding, never a rule passed over."""
+    """The rules a rule file holds in `RULES`, as `rules_of` reads them."""
     if not hasattr(module, "RULES"):
         raise ArchConfigError(
             f'Rule file "{file}" defines no RULES: hold its rules in a module-level list, '
@@ -175,26 +193,7 @@ def _rules(module: ModuleType, file: str) -> list[Terminals]:
             reason="rule-file-has-no-rules",
             subject="RULES",
         )
-    held = module.RULES
-    if callable(held):
-        held = held()
-    if not isinstance(held, (list, tuple)):
-        raise ArchConfigError(
-            f'Rule file "{file}": RULES is {type(held).__name__}, not a list of rules.',
-            reason="rule-file-has-no-rules",
-            subject="RULES",
-        )
-    rules: list[Terminals] = []
-    for index, item in enumerate(held):
-        if not isinstance(item, Terminals):
-            raise ArchConfigError(
-                f'Rule file "{file}": RULES[{index}] is not a rule (got {type(item).__name__}). Every entry must be a '
-                "rule with a condition, `modules(p).that()…should()…`; a chain with no condition is none.",
-                reason="rule-file-has-no-rules",
-                subject="RULES",
-            )
-        rules.append(item)
-    return rules
+    return rules_of(module.RULES, f'Rule file "{file}": ')
 
 
 def _config(subject: str, error: ArchConfigError) -> dict[str, Any]:

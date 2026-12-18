@@ -26,9 +26,9 @@ from typing import Any, Literal, Self
 import eess_binding
 
 from eess_py import _environment, _roots
-from eess_py._refusals import ArchRuleError, EngineFault, Finding, Receipt, Refused
+from eess_py._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused
 
-__all__ = ["Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals"]
+__all__ = ["Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "rules_of"]
 
 #: A step of a plan: its name, as the plan writes it, and its arguments, as the runtime encodes them.
 Step = tuple[str, tuple[Any, ...]]
@@ -222,6 +222,7 @@ class Terminals(Chain):
     def check(self, *, format: Format | None = None) -> None:
         """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
         a pass returns. `format` is the report's (`terminal` where it is left out)."""
+        __tracebackhide__ = True  # pytest shows the report, not eess's frames
         said = self._terminal("check", format)
         threw = said.get("threw")
         if threw is not None:
@@ -231,6 +232,7 @@ class Terminals(Chain):
     def warn(self, *, format: Format | None = None) -> None:
         """Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no
         warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`."""
+        __tracebackhide__ = True
         said = self._terminal("warn", format)
         threw = said.get("threw")
         if threw is not None:
@@ -241,6 +243,8 @@ class Terminals(Chain):
         """Judges the rule and returns its findings, the filters applied, with what it examined beside
         them (ADR-014): a rule that examined nothing returns the kernel's finding that says so."""
         said = self._terminal("violations", None)
+        # What the kernel's terminal wrote (an exclusion's notice, for one) is written, as `check()` writes it.
+        _write(said)
         result = said.get("result") or {}
         found = [Finding.of(v) for v in result.get("violations", [])]
         return Receipt(found, result.get("evidence"), said.get("leftOut", []), said.get("declared"))
@@ -256,7 +260,8 @@ class Terminals(Chain):
         # What a verdict rests on is said beside it; `violations()` hands the declaration back instead.
         if terminal != "violations":
             for note in said.get("notes", []):
-                warnings.warn(note, DeclarationContradicted, stacklevel=4)
+                # Attributed to the line that called the terminal: `_terminal`, the terminal, its caller.
+                warnings.warn(note, DeclarationContradicted, stacklevel=3)
         return said
 
     def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
@@ -286,6 +291,12 @@ class Terminals(Chain):
             return "(no id)"
         return described if isinstance(described, str) else "(no id)"
 
+    def __repr__(self) -> str:
+        """Short, as pytest shows a failing test's parameter: the rule's id, or its first step."""
+        if self.id is not None:
+            return f"{type(self).__name__}(id={self.id!r})"
+        return f"{type(self).__name__}({len(self._steps)} steps)"
+
     def _failed(self, said: Mapping[str, Any], threw: Mapping[str, Any]) -> ArchRuleError:
         """What a terminal threw, raised: the kernel's report its message, which it then does not write."""
         report = "".join(text for _, text in said.get("writes", []) if isinstance(text, str)).rstrip("\n")
@@ -300,3 +311,35 @@ def _write(said: Mapping[str, Any]) -> None:
     for stream, text in said.get("writes", []):
         if isinstance(text, str):
             (sys.stdout if stream == "stdout" else sys.stderr).write(text)
+
+
+def rules_of(held: object, where: str = "") -> list[Terminals]:
+    """The rules a rule file holds (its `RULES`: a list or tuple of rules, or a function that returns one),
+    as `eess check` reads them and as a pytest test is to take them:
+
+        @pytest.mark.parametrize("rule", rules_of(RULES), ids=repr)
+        def test_architecture(rule):
+            rule.check()
+
+    Raises `ArchConfigError` where they are no rules, or none: an empty list would make no test, which
+    pytest passes, and a check that collected no rule certifies nothing (ADR-009; the enforcement review
+    of tasks 97, 56 and 57, its B2)."""
+    if callable(held):
+        held = held()
+    if not isinstance(held, (list, tuple)):
+        raise ArchConfigError(f"{where}RULES is {type(held).__name__}, not a list of rules.",
+                              reason="rule-file-has-no-rules", subject="RULES")
+    if not held:
+        raise ArchConfigError(
+            f"{where}RULES holds no rule, so it enforces nothing: a green would mean every rule passed where there "
+            "were none. Give it its rules, or delete the rule file.",
+            reason="rule-file-has-no-rules", subject="RULES")
+    rules: list[Terminals] = []
+    for index, item in enumerate(held):
+        if not isinstance(item, Terminals):
+            raise ArchConfigError(
+                f"{where}RULES[{index}] is not a rule (got {type(item).__name__}). Every entry must be a rule with a "
+                "condition, `modules(p).that()…should()…`; a chain with no condition is none.",
+                reason="rule-file-has-no-rules", subject="RULES")
+        rules.append(item)
+    return rules
