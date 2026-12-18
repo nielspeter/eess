@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-18, on the branch `eess-py-flakes`: the law asked too much; it allows among all, at a file's link that leads back to the file whichever way it is read, the cause of another module's question.
+- **State:** Fixed — 2026-12-18, on the branch `eess-py-flakes`: the law asked too much; of `beFreeOfCycles` it asks now that what all modules say of a file is what the file says alone and what every other module says of it.
 - **Severity:** Low. The random step of CI goes red on it: twice in 107 runs of the branch that fixed
   [bug 0762](./0762-the-random-projects-of-names-make-one-python-cannot-run.md). The engine's answers are right; the law of the random comparison asked a file
   alone for what only another module's question says.
@@ -64,9 +64,17 @@ Not [bug 0765](./0765-eess-py-takes-a-module-whose-own-import-fails-for-one-a-st
 
 ## Fix
 
-`alike_alone` allows among all, at a file, one thing more than the file alone says: for `beFreeOfCycles`, a cause at a line where the
-file alone says its violation, a link that leads back to the file whichever way it is read. Anything else the two say otherwise is
-still red, and so is anything the file alone says that is not said among all. The engine is unchanged.
+`alike_alone` asks the crate's law exactly, in two requests rather than one for each module: of `beFreeOfCycles`, each file asked alone
+is asked a second time with every other module (`doNotResideIn` the file), and what all modules say of the file must be what those two
+say of it, by its words too. One more request for each file asked alone under a cycles condition; the engine is unchanged.
+
+A first form of the fix allowed among all, at a line where the file alone says its violation, any cause more. The review of the pull
+request showed it wider than the case: a fault planted in `Cycles::judge` (from its second call on a graph, a cause beside each
+violation) went red under the law as it was and passed that form. Under this one it is red, 6 lines on project 73. By places alone (file,
+line, kind) the planted cause and the true one are one, so the law compares what each finding says.
+
+Seed 777, project 41, red on an older base as well, is this record's case: among all, a violation and the cause "`lib` may bind that
+name to something else" at line 4 of `tests/b/lib/db.py`; the file alone, the violation; every other module, the cause.
 
 The engine's answer for this shape is recorded already in the set `cycles`: "a name the package may bind, each way leading back"
 (the violation at `both/run.py`) and "a module that leads to a name the package may bind" (the cause that `db.py`'s question says at
@@ -75,7 +83,9 @@ The engine's answer for this shape is recorded already in the set `cycles`: "a n
 ## Verification
 
 - [x] Red test written first: both projects broke the law as it was, as the record says.
-- [x] The projects above break no law (`--number 73` of seed 412329404, `--number 5` of seed 705409621: 0 of 6 rules differ).
+- [x] The projects above break no law (`--number 73` of seed 412329404, `--number 5` of seed 705409621, and `--number 41` of seed 777:
+      0 of 6 rules differ); the crate's laws hold; 80 projects of seed 590020369, 0 differ.
+- [x] The planted extra cause above is red under the law.
 
 Deferred: [bug 0793](../0793-a-relative-import-of-the-package-running-a-file-is-read-as-perhaps-another.md), the imprecision
 beside it.
