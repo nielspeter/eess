@@ -118,8 +118,10 @@ any script that syncs) and `uv run` keep eess installed:
 1. **Get the wheels.** A pull request into eess's `eess-py` branch builds them in CI: the workflow run's
    artifacts `native-linux-x64-gnu`, `native-linux-arm64-gnu` and `native-darwin-arm64` each hold the
    platform's `eess_binding` wheel (`out/wheel/`) and `eess_py`'s (`out/py/`), built as a release builds
-   them (glibc 2.28, macOS 11). `gh run download <run id> -n native-linux-x64-gnu -n native-darwin-arm64`
-   fetches them. Or build this machine's from a checkout; it needs the Rust toolchain
+   them (glibc 2.28, macOS 11). `gh run download <run id> --repo nielspeter/eess -n native-darwin-arm64 -D eess-wheels` fetches
+   one platform's (`-n` again for each other); the `-D` folder is needed, for `gh` refuses to unpack an artifact
+   that holds two folders into the current one ("would result in path traversal"). The wheels are then under
+   `eess-wheels/out/wheel/` and `eess-wheels/out/py/`. Or build this machine's from a checkout; it needs the Rust toolchain
    `native/rust-toolchain.toml` pins and maturin, and took from 34 s (Rust's build cache warm) to 211 s
    (cold, on a loaded machine):
 
