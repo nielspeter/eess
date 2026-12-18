@@ -11,6 +11,11 @@
 //! module that reads the disk, called from the read, and a resolver made by `Default::default`,
 //! whose file system is the disk outside any read.
 //!
+//! The recorder, the fingerprint and the door's own calls are the kernel's (`eess_kernel::door`, moved
+//! there by spike 0786, so eess-py reads through the same door); what is here is TypeScript's: the
+//! file system oxc's resolver reads through ([`Disk`]), whether a file is a module, and the
+//! types-only resolver.
+//!
 //! No disk cache outlives one read (spike 0714 finding 3): the resolver that reads a package's
 //! `exports` for its types alone and whether a file is a module are kept per [`Reading`]. A
 //! resolution outside any project's read (a rule's judgement, a project the host holds) goes
@@ -22,224 +27,22 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::SystemTime;
 
+use eess_kernel::door as kernel;
+use eess_kernel::door::Recorder;
 use eess_kernel::stamp::Stamp;
 use oxc_resolver::{FileMetadata, FileSystem, ResolveError};
 
 use crate::project::{self, Resolver};
 
-/// How a read asked of a path.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-enum How {
-    /// About what it names, links followed: its kind, or its text.
-    Follow,
-    /// About the path itself, a link not followed.
-    Unfollowed,
-    /// For a folder's entries.
-    Listed,
-}
+/// What one project's read depended on: the kernel's ([`eess_kernel::door::Fingerprint`], moved
+/// there from here by spike 0786).
+pub use eess_kernel::door::Fingerprint;
 
-/// What a read asked of a path.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-struct Asked {
-    path: PathBuf,
-    how: How,
-}
-
-impl Asked {
-    /// The path's stamp as the disk has it now, asked as the read asked it; `None` where nothing is
-    /// there.
-    fn stamp(&self) -> Option<Stamp> {
-        let stamp = if self.how == How::Unfollowed {
-            Stamp::read_unfollowed(&self.path)
-        } else {
-            Stamp::read(&self.path)
-        };
-        stamp.map(|stamp| self.seen(stamp))
-    }
-
-    /// What of `stamp` the read depended on. A folder asked of anything but its entries is asked
-    /// what it is: its kind, inode and device; its times move with every entry added or removed in
-    /// it, which such an answer does not read (each file the read probed in it has a stamp, or an
-    /// absence, of its own). A folder such as `/tmp` or a home folder above a project changes all the
-    /// time, and its times would let no read of the project be kept.
-    fn seen(&self, stamp: Stamp) -> Stamp {
-        if self.how == How::Listed || stamp.kind != eess_kernel::stamp::Kind::Folder {
-            return stamp;
-        }
-        Stamp {
-            len: 0,
-            modified: None,
-            changed: (0, 0),
-            ..stamp
-        }
-    }
-
-    /// Whether the stamp's times are part of what the read depended on.
-    fn timed(&self, stamp: &Stamp) -> bool {
-        self.how == How::Listed || stamp.kind != eess_kernel::stamp::Kind::Folder
-    }
-}
-
-/// Every path one project's read touched, as it asked it, with its stamp when it was first asked,
-/// or its absence (bug 0716). A path is stamped before it is read, so a change while it is read
-/// leaves the stamp older than the text, never the other way round; a path two parts of the read
-/// stamped differently leaves the read never kept.
-pub struct Recorder {
-    /// When the read began: a stamp that changed less than [`eess_kernel::stamp::RACY`] before is not
-    /// trusted ([`Fingerprint`]).
-    started: SystemTime,
-    asked: Mutex<HashMap<Asked, Option<Stamp>>>,
-    /// Whether two parts of the read stamped one path differently (it changed while it was read):
-    /// the read is then never kept.
-    torn: std::sync::atomic::AtomicBool,
-}
-
-impl Default for Recorder {
-    fn default() -> Recorder {
-        Recorder {
-            started: SystemTime::now(),
-            asked: Mutex::default(),
-            torn: std::sync::atomic::AtomicBool::new(false),
-        }
-    }
-}
-
-impl Recorder {
-    /// `path`, asked as `how` says, was `stamp`: kept the first time it is asked. The stamp is
-    /// taken only when the path was not asked before, and outside the lock, so the read's parallel
-    /// parts do not wait on each other's `stat`.
-    fn note(&self, path: &Path, how: How, stamp: impl FnOnce(&Asked) -> Option<Stamp>) {
-        let asked = Asked {
-            path: path.to_path_buf(),
-            how,
-        };
-        if self
-            .asked
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .contains_key(&asked)
-        {
-            return;
-        }
-        let stamp = stamp(&asked).map(|stamp| asked.seen(stamp));
-        let mut kept = self.asked.lock().unwrap_or_else(PoisonError::into_inner);
-        let first = kept.entry(asked).or_insert_with(|| stamp.clone());
-        if *first != stamp {
-            self.torn.store(true, std::sync::atomic::Ordering::Relaxed);
-        }
-    }
-}
-
-/// How a call reaches the disk: recorded for a project's read, or not.
-#[derive(Clone, Copy)]
-enum Through<'a> {
-    Recorded(&'a Recorder),
-    Plain,
-}
-
-impl Through<'_> {
-    /// `path` is about to be read as `how` says: stamped now.
-    fn stamp(self, path: &Path, how: How) {
-        if let Through::Recorded(recorder) = self {
-            recorder.note(path, how, Asked::stamp);
-        }
-    }
-
-    /// `path`'s `meta`, as one `stat` answered it: the stamp is the answer's.
-    fn answered(
-        self,
-        path: &Path,
-        how: How,
-        meta: io::Result<std::fs::Metadata>,
-    ) -> io::Result<std::fs::Metadata> {
-        if let Through::Recorded(recorder) = self {
-            recorder.note(path, how, |_| meta.as_ref().ok().map(Stamp::of));
-        }
-        meta
-    }
-
-    fn metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.answered(path, How::Follow, std::fs::metadata(path))
-    }
-
-    fn symlink_metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.answered(path, How::Unfollowed, std::fs::symlink_metadata(path))
-    }
-
-    fn read(self, path: &Path) -> io::Result<Vec<u8>> {
-        self.stamp(path, How::Follow);
-        std::fs::read(path)
-    }
-
-    fn read_link(self, path: &Path) -> io::Result<PathBuf> {
-        self.stamp(path, How::Unfollowed);
-        std::fs::read_link(path)
-    }
-
-    /// `realpath`: the stamp of what the path names, links followed. A link along it retargeted
-    /// names another file, so another inode.
-    fn canonicalize(self, path: &Path) -> io::Result<PathBuf> {
-        self.stamp(path, How::Follow);
-        std::fs::canonicalize(path)
-    }
-
-    /// The entries of the folder at `path`, each by its path, those that cannot be read left out
-    /// (as `read_dir(…).flatten()` leaves them). The folder's stamp is its list's: an entry added,
-    /// removed or renamed moves its times.
-    fn read_dir(self, path: &Path) -> io::Result<Vec<PathBuf>> {
-        self.stamp(path, How::Listed);
-        Ok(std::fs::read_dir(path)?
-            .flatten()
-            .map(|entry| entry.path())
-            .collect())
-    }
-}
-
-/// What one project's read depended on (bug 0716): every path it touched, each with its stamp then
-/// or its absence, every folder it listed among them. The read holds while each is as it was.
-#[derive(Debug)]
-pub struct Fingerprint {
-    asked: Vec<(Asked, Option<Stamp>)>,
-    /// Whether every stamp changed at least [`eess_kernel::stamp::RACY`] before the read began: a read
-    /// of a path changed within a coarse clock's grain is never trusted, and the next one reads
-    /// again (git's "racily clean" entries, bug 0712's rule).
-    settled: bool,
-}
-
-impl Fingerprint {
-    /// Whether the read still holds: it was settled, and every path it touched has the stamp it had,
-    /// or is still absent.
-    pub fn holds(&self) -> bool {
-        self.settled && self.asked.iter().all(|(asked, was)| asked.stamp() == *was)
-    }
-
-    /// How many paths the read touched.
-    pub fn len(&self) -> usize {
-        self.asked.len()
-    }
-
-    /// Whether the read touched no path.
-    pub fn is_empty(&self) -> bool {
-        self.asked.is_empty()
-    }
-
-    /// About what the fingerprint keeps, in bytes: each path's text and its stamp.
-    pub fn bytes(&self) -> usize {
-        self.asked
-            .iter()
-            .map(|(asked, _)| {
-                asked.path.as_os_str().len() + std::mem::size_of::<(Asked, Option<Stamp>)>()
-            })
-            .sum::<usize>()
-            + std::mem::size_of::<Fingerprint>()
-    }
-}
-
-/// One project's read: its [`Recorder`], and what the read keeps for itself alone. Made only by
-/// [`Reading::new`], which the modules of a project's read may call only where they say why (a read
-/// whose fingerprint is dropped is a read round the door).
+/// One project's read: the kernel's [`kernel::Reading`] (its recorder), and what the read keeps for
+/// itself alone. Made only by [`Reading::new`], which the modules of a project's read may call only
+/// where they say why (a read whose fingerprint is dropped is a read round the door).
 pub struct Reading {
-    recorder: Arc<Recorder>,
+    core: kernel::Reading,
     types_only: OnceLock<Resolver>,
     modules: Mutex<HashMap<String, bool>>,
 }
@@ -251,7 +54,7 @@ impl Reading {
     )]
     pub fn new() -> Reading {
         Reading {
-            recorder: Arc::default(),
+            core: kernel::Reading::new(),
             types_only: OnceLock::new(),
             modules: Mutex::default(),
         }
@@ -264,27 +67,7 @@ impl Reading {
 
     /// What the read depended on, as the disk was when it was read.
     pub fn fingerprint(&self) -> Fingerprint {
-        let kept = self
-            .recorder
-            .asked
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        let started = self.recorder.started;
-        Fingerprint {
-            settled: !self
-                .recorder
-                .torn
-                .load(std::sync::atomic::Ordering::Relaxed)
-                && kept.iter().all(|(asked, stamp)| {
-                    stamp
-                        .as_ref()
-                        .is_none_or(|stamp| !asked.timed(stamp) || stamp.settled(started))
-                }),
-            asked: kept
-                .iter()
-                .map(|(asked, stamp)| (asked.clone(), stamp.clone()))
-                .collect(),
-        }
+        self.core.fingerprint()
     }
 }
 
@@ -306,24 +89,25 @@ enum Inner<'a> {
 }
 
 impl<'a> Door<'a> {
-    fn through(self) -> Through<'a> {
+    /// The kernel's door this one asks through.
+    fn kernel(self) -> kernel::Door<'a> {
         match self.0 {
-            Inner::Read(reading) => Through::Recorded(&reading.recorder),
-            Inner::Plain => Through::Plain,
+            Inner::Read(reading) => reading.core.door(),
+            Inner::Plain => kernel::plain(),
         }
     }
 
     /// The file system a resolver of this door reads through.
     pub fn disk(self) -> Disk {
         match self.0 {
-            Inner::Read(reading) => Disk(Some(Arc::clone(&reading.recorder))),
+            Inner::Read(reading) => Disk(Some(reading.core.recorder())),
             Inner::Plain => Disk(None),
         }
     }
 
     /// `std::fs::metadata`: links followed.
     pub fn metadata(self, path: &Path) -> io::Result<std::fs::Metadata> {
-        self.through().metadata(path)
+        self.kernel().metadata(path)
     }
 
     /// `Path::is_file`.
@@ -343,17 +127,12 @@ impl<'a> Door<'a> {
 
     /// `std::fs::read_to_string`: text that is not UTF-8 is an error.
     pub fn read_to_string(self, path: &Path) -> io::Result<String> {
-        String::from_utf8(self.through().read(path)?).map_err(|_| {
-            io::Error::new(
-                io::ErrorKind::InvalidData,
-                "stream did not contain valid UTF-8",
-            )
-        })
+        self.kernel().read_to_string(path)
     }
 
     /// A source file's text as ts-morph reads it ([`crate::reader::source_text`]).
     pub fn source_text(self, path: &Path) -> io::Result<String> {
-        Ok(crate::reader::lossy(self.through().read(path)?))
+        Ok(crate::reader::lossy(self.kernel().read(path)?))
     }
 
     /// A text file's text, `None` where it cannot be read ([`project::Texts`] of the disk).
@@ -363,12 +142,12 @@ impl<'a> Door<'a> {
 
     /// `std::fs::canonicalize`.
     pub fn canonicalize(self, path: &Path) -> io::Result<PathBuf> {
-        self.through().canonicalize(path)
+        self.kernel().canonicalize(path)
     }
 
     /// The entries of the folder at `path`, each by its path.
     pub fn read_dir(self, path: &Path) -> io::Result<Vec<PathBuf>> {
-        self.through().read_dir(path)
+        self.kernel().read_dir(path)
     }
 
     /// Whether the file at `path` is a module, as TypeScript reads it ([`project::is_module_text`]);
@@ -471,10 +250,11 @@ fn plain_modules() -> &'static Known {
 pub struct Disk(Option<Arc<Recorder>>);
 
 impl Disk {
-    fn through(&self) -> Through<'_> {
+    /// The kernel's door this file system asks through.
+    fn kernel(&self) -> kernel::Door<'_> {
         match &self.0 {
-            Some(recorder) => Through::Recorded(recorder),
-            None => Through::Plain,
+            Some(recorder) => kernel::Door::recorded(recorder),
+            None => kernel::plain(),
         }
     }
 }
@@ -486,7 +266,7 @@ impl FileSystem for Disk {
         Disk(None)
     }
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
-        let bytes = self.through().read(path)?;
+        let bytes = self.kernel().read(path)?;
         if !project::is_package_json(path) {
             return Ok(bytes);
         }
@@ -496,25 +276,23 @@ impl FileSystem for Disk {
             .map_or(bytes, String::into_bytes))
     }
     fn read_to_string(&self, path: &Path) -> io::Result<String> {
-        let text = oxc_resolver::FileSystemOs::validate_string(self.through().read(path)?)?;
+        let text = oxc_resolver::FileSystemOs::validate_string(self.kernel().read(path)?)?;
         if !project::is_package_json(path) {
             return Ok(text);
         }
         Ok(project::package_json_as_typescript(&text).unwrap_or(text))
     }
     fn metadata(&self, path: &Path) -> io::Result<FileMetadata> {
-        self.through().metadata(path).map(FileMetadata::from)
+        self.kernel().metadata(path).map(FileMetadata::from)
     }
     fn symlink_metadata(&self, path: &Path) -> io::Result<FileMetadata> {
-        self.through()
-            .symlink_metadata(path)
-            .map(FileMetadata::from)
+        self.kernel().symlink_metadata(path).map(FileMetadata::from)
     }
     fn read_link(&self, path: &Path) -> Result<PathBuf, ResolveError> {
-        Ok(self.through().read_link(path)?)
+        Ok(self.kernel().read_link(path)?)
     }
     fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
-        self.through().canonicalize(path)
+        self.kernel().canonicalize(path)
     }
 }
 
@@ -639,6 +417,8 @@ mod tests {
             "eess_ts_native::disk::disk_text",
             "oxc_resolver::FileSystemOs",
             "eess_ts_native::disk::Reading::new",
+            "eess_kernel::door::plain",
+            "eess_kernel::door::Reading::new",
             "eess_ts_native::tsconfig::read",
             "eess_ts_native::tsconfig::options",
             "eess_ts_native::project::load",
