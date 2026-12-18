@@ -141,8 +141,153 @@ pub fn diff_aware(session: &mut Session, base_branch: &str) -> DiffFilter {
 
 #[cfg(test)]
 mod tests {
-    use super::DiffFilter;
+    use super::{DiffFilter, diff_aware};
+    use crate::session::Session;
     use serde_json::json;
+    use std::path::{Path, PathBuf};
+
+    /// `git <args>` in `dir`, with a committer of its own; the test stops where git fails.
+    fn git(dir: &Path, args: &[&str]) {
+        let ran = std::process::Command::new("git")
+            .args([
+                "-c",
+                "user.name=eess",
+                "-c",
+                "user.email=eess@example.invalid",
+            ])
+            .args([
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+            ])
+            .args(args)
+            .current_dir(dir)
+            .output()
+            .unwrap();
+        assert!(ran.status.success(), "git {args:?}: {ran:?}");
+    }
+
+    /// A workspace repository in a folder of its own: `main` holds `packages/app/src/a.ts`, and
+    /// `feature`, checked out, adds `packages/app/src/b.ts`.
+    fn a_workspace(name: &str) -> PathBuf {
+        let top = std::fs::canonicalize(std::env::temp_dir())
+            .unwrap()
+            .join(format!("eess-diff-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&top);
+        std::fs::create_dir_all(top.join("packages/app/src")).unwrap();
+        git(&top, &["init", "-q", "-b", "main"]);
+        std::fs::write(top.join("packages/app/src/a.ts"), "export {}\n").unwrap();
+        git(&top, &["add", "-A"]);
+        git(&top, &["commit", "-q", "-m", "main"]);
+        git(&top, &["checkout", "-q", "-b", "feature"]);
+        std::fs::write(top.join("packages/app/src/b.ts"), "export {}\n").unwrap();
+        git(&top, &["add", "-A"]);
+        git(&top, &["commit", "-q", "-m", "feature"]);
+        top
+    }
+
+    /// The changed files `diffAware('main')` names from `cwd`, and what it wrote.
+    fn changed_from(cwd: &Path) -> (serde_json::Value, Vec<String>) {
+        let mut session = Session::new(cwd.to_string_lossy().into_owned());
+        let filter = diff_aware(&mut session, "main");
+        (
+            filter.to_host()["changed"].clone(),
+            session.stderr_writes().to_vec(),
+        )
+    }
+
+    /// git names a changed file from the repository's top level wherever it runs (bug 0811): from
+    /// a folder below it, as from the top, the filter holds the file's own path.
+    #[test]
+    fn a_changed_file_is_named_from_the_top_level_wherever_git_runs() {
+        let top = a_workspace("below");
+        let b = top
+            .join("packages/app/src/b.ts")
+            .to_string_lossy()
+            .into_owned();
+        for cwd in [
+            top.clone(),
+            top.join("packages/app"),
+            top.join("packages/app/src"),
+        ] {
+            assert_eq!(
+                changed_from(&cwd),
+                (json!([b]), vec![]),
+                "from {}",
+                cwd.display()
+            );
+        }
+        std::fs::remove_dir_all(&top).unwrap();
+    }
+
+    /// A linked worktree and a submodule are each their own top level.
+    #[test]
+    fn a_worktree_and_a_submodule_are_each_their_own_top_level() {
+        let top = a_workspace("trees");
+        let tree = top.with_extension("tree");
+        let _ = std::fs::remove_dir_all(&tree);
+        git(&top, &["branch", "-q", "other", "feature"]);
+        git(
+            &top,
+            &["worktree", "add", "-q", &tree.to_string_lossy(), "other"],
+        );
+        let b = tree
+            .join("packages/app/src/b.ts")
+            .to_string_lossy()
+            .into_owned();
+        assert_eq!(
+            changed_from(&tree.join("packages/app")),
+            (json!([b]), vec![])
+        );
+
+        let outer = top.with_extension("outer");
+        let _ = std::fs::remove_dir_all(&outer);
+        std::fs::create_dir_all(&outer).unwrap();
+        git(&outer, &["init", "-q", "-b", "main"]);
+        git(&outer, &["commit", "-q", "--allow-empty", "-m", "outer"]);
+        let from = top.to_string_lossy().into_owned();
+        git(
+            &outer,
+            &[
+                "-c",
+                "protocol.file.allow=always",
+                "submodule",
+                "add",
+                "-q",
+                &from,
+                "sm",
+            ],
+        );
+        let sm = outer.join("sm");
+        git(&sm, &["branch", "-q", "main", "origin/main"]);
+        git(&sm, &["checkout", "-q", "origin/feature"]);
+        let b = sm
+            .join("packages/app/src/b.ts")
+            .to_string_lossy()
+            .into_owned();
+        assert_eq!(changed_from(&sm.join("packages/app")), (json!([b]), vec![]));
+
+        for dir in [&outer, &tree, &top] {
+            std::fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    /// Where git diffs but no work tree holds the working directory (inside `.git`), git's names
+    /// have no place to be read from: the filter filters nothing and says why, as where git fails.
+    #[test]
+    fn a_folder_no_work_tree_holds_filters_nothing_and_says_why() {
+        let top = a_workspace("gitdir");
+        let (changed, said) = changed_from(&top.join(".git"));
+        assert_eq!(changed, json!(null));
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(
+            said[0].contains("All violations will be reported"),
+            "{said:?}"
+        );
+        assert!(said[0].contains("not inside a work tree"), "{said:?}");
+        std::fs::remove_dir_all(&top).unwrap();
+    }
 
     /// A filter a host hands over: no changed list (git could not say), a list, or neither of
     /// those, refused.
