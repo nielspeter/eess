@@ -2,7 +2,7 @@
 
 ## Status
 
-- **State:** Fixed — 2026-12-18, by [plan 0795](../../plans/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)'s
+- **State:** Fixed — 2026-12-18, by [plan 0795](../../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)'s
   piece 4, on `eess-py-reads`; reproduced by
   [spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md).
 - **Severity:** High — a false green. A long-lived process (pytest's loop modes, an IDE's test runner,
@@ -44,7 +44,7 @@ handed out only while each is as it was.
 
 ## Fix
 
-[Plan 0795](../../plans/0795-eess-py-reads-each-file-once-through-the-kernels-door.md): eess-py reads
+[Plan 0795](../../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md): eess-py reads
 through the kernel's door, moved from eess-ts (piece 1). Its held reads are a kernel `BoundedMap`,
 each handed out only while `fingerprint().holds()`, checked once per rule request (piece 4).
 

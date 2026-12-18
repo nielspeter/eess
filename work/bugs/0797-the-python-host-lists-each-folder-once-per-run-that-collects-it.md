@@ -3,7 +3,7 @@
 ## Status
 
 - **State:** Draft — measured by [spike 0786](../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md);
-  not fixed by [plan 0795](../plans/0795-eess-py-reads-each-file-once-through-the-kernels-door.md),
+  not fixed by [plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md),
   which reads the engine's side only.
 - **Severity:** Low — a cost, not a wrong answer: the host's walk is made once per handle, not per
   rule.

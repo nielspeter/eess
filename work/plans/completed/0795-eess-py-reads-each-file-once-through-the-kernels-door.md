@@ -2,21 +2,22 @@
 
 ## Status
 
-- **State:** Ready — the design of [spike 0786](../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md),
+- **State:** Done — built 2026-12-18 on `eess-py-reads`, each piece its own commit, green before the
+  next; closed in the same group. Before that: Ready — the design of [spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md),
   decided 2026-12-18 ("build its four pieces", in the record's order, each piece its own commit,
   green before the next).
 - **Priority:** High — a held handle hands out a stale project today
-  ([bug 0796](../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)): a file edited
+  ([bug 0796](../../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)): a file edited
   between two checks of one handle is not read again, and its finding is not given.
 - **Effort:** Medium — four pieces of about an hour to two each.
 - **Created:** 2026-12-18
-- **Context:** [spike 0786](../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md),
-  its lessons from [bug 0716](../bugs/fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md),
-  [bug 0717](../bugs/fixed/0717-eess-tss-project-reuse-stamps-a-file-by-its-length-and-time-alone.md),
-  [bug 0718](../bugs/fixed/0718-the-kernels-trim-grown-leaves-its-invariant-to-each-caller.md),
-  [bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md) and
-  [bug 0721](../bugs/fixed/0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md),
-  and [plan 0686](./0686-eess-py-the-python-dialect-on-the-native-engine.md), whose branch it is built on.
+- **Context:** [spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md),
+  its lessons from [bug 0716](../../bugs/fixed/0716-eess-tss-shared-project-read-stays-stale-after-a-change-only-resolution-sees.md),
+  [bug 0717](../../bugs/fixed/0717-eess-tss-project-reuse-stamps-a-file-by-its-length-and-time-alone.md),
+  [bug 0718](../../bugs/fixed/0718-the-kernels-trim-grown-leaves-its-invariant-to-each-caller.md),
+  [bug 0720](../../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md) and
+  [bug 0721](../../bugs/fixed/0721-eess-tss-judgement-time-resolution-keeps-disk-caches-for-the-process.md),
+  and [plan 0686](../0686-eess-py-the-python-dialect-on-the-native-engine.md), whose branch it is built on.
 - **This moves eess-ts code on the eess-py branch.** Piece 1 moves eess-ts's door (`disk.rs`) into the
   kernel and puts eess-ts on it. It is code `main` ships, so the merge of `eess-py` into `main`
   carries it. Nothing in eess-ts's behaviour changes: its suite, its recorded cases and its runs on
@@ -26,13 +27,13 @@
 
 One `eess check` of 13 import rules on a uv workspace of twenty members, 21 runs of pytest, opens
 the project's 97 Python files 403 times. It lists 1,212 folders 6,130 times, makes 95,882 `stat` calls
-and 605,424 `readlink`s ([spike 0786](../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md)).
+and 605,424 `readlink`s ([spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md)).
 eess-py reads the disk with no door: `std::fs` in six modules, and a new `Resolver` and `Modules` with
 empty caches for each run of each rule. The kernel's marked walk reads round any door too.
 
 `judge::Held` keeps four projects by what they were read with and hands one out with no check that a
-file changed ([bug 0796](../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)).
-That repeats [bug 0720](../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
+file changed ([bug 0796](../../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)).
+That repeats [bug 0720](../../bugs/fixed/0720-a-links-kept-project-read-is-handed-to-every-later-rule-unchecked.md),
 which eess-ts closed with a recorded read and its fingerprint. The family's mechanism for both is
 eess-ts's door, its recorder and fingerprint, the kernel's stamp and its `BoundedMap`.
 
@@ -98,7 +99,7 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
 - `eess-seam`'s `judge` example takes `--kept`: one handle per working directory for the whole
   input. The random comparison asks every request twice more on it and fails where an answer differs
   from the fresh handle's.
-- [Bug 0796](../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md) is
+- [Bug 0796](../../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md) is
   closed by this piece. Its tests, through `rule.check()` against a fresh `Project`, are red on
   today's engine for the edit, the rename and the edit within two seconds. The three others (a file
   made, removed, a link retargeted) are seen today, because today's resolvers read the disk afresh
@@ -127,14 +128,14 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
 - The judging time per run (spike 0786, finding 4): the four `modules_named` rules of the trial,
   about 5 ms per run each. A spike of its own.
 - The host's collection walk, which lists each folder of the project once for each run that collects
-  it ([bug 0797](../bugs/0797-the-python-host-lists-each-folder-once-per-run-that-collects-it.md)).
-- `python_files_in`'s budget ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)), and
-  [bug 0739](../bugs/0739-the-marked-walk-passes-over-an-entry-it-cannot-read.md): the walk through
+  it ([bug 0797](../../bugs/0797-the-python-host-lists-each-folder-once-per-run-that-collects-it.md)).
+- `python_files_in`'s budget ([ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)), and
+  [bug 0739](../../bugs/0739-the-marked-walk-passes-over-an-entry-it-cannot-read.md): the walk through
   the door passes over what it passed over before.
 
 ## Progress
 
-- [ ] Piece 1 — the kernel's door, moved from eess-ts
-- [ ] Piece 2 — a listing with kinds, and the marked walk through a door
-- [ ] Piece 3 — eess-py's read through the door, one read per request
-- [ ] Piece 4 — the held read, checked and bounded
+- [x] Piece 1 — the kernel's door, moved from eess-ts (a14b5257)
+- [x] Piece 2 — a listing with kinds, and the marked walk through a door (9e009954)
+- [x] Piece 3 — eess-py's read through the door, one read per held project (eee896d8)
+- [x] Piece 4 — the held read, checked and bounded (658cc46c); closes [bug 0796](../../bugs/fixed/0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)
