@@ -1,5 +1,8 @@
 {
   "name": "eess-py",
   "version": "1.0.0",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@nielspeter/eess-binding": "1.0.3"
+  }
 }

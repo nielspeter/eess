@@ -36,6 +36,30 @@ test("every Python manifest says its npm package's version, and pins the binding
   }
 })
 
+test("a pin is a dependency changesets knows, so a binding release moves eess-py's version", () => {
+  // Without the edge, `changeset version` moves the binding and write-python-versions moves the pin, and
+  // eess-py keeps its version: a wheel of the same version pinning another binding, which PyPI's
+  // skip-existing never ships (the devops review of tasks 46 to 49).
+  const packages = readdirSync(join(root, 'packages'))
+    .map((d) => join(root, 'packages', d, 'package.json'))
+    .filter((f) => existsSync(f))
+    .map((f) => JSON.parse(readFileSync(f, 'utf8')))
+  const byName = new Map(packages.map((p) => [p.name, p]))
+  let pins = 0
+  for (const m of PYTHON_MANIFESTS) {
+    for (const npm of Object.values(m.pins)) {
+      pins += 1
+      const deps = byName.get(m.version)?.dependencies ?? {}
+      assert.equal(
+        deps[npm],
+        byName.get(npm)?.version,
+        `${m.version} declares no dependency on ${npm}`,
+      )
+    }
+  }
+  assert.equal(pins, 1)
+})
+
 test('a release writes the version and the pin, and nothing else', () => {
   const r = writeVersions(manifest, '1.1.0', { 'eess-binding': '1.1.0' })
   assert.deepEqual(r.refused, [])
