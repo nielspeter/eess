@@ -475,7 +475,14 @@ def runs_broken(answers: list) -> tuple:
     # A finding about the rule itself names the rule by its sentence, which the restriction changes.
     own = lambda findings: {(f["file"], f["line"], f["element"] if f["file"] else "", as_alone(f["message"]), bool(f.get("bypassFilters")))  # noqa: E731
                             for f in wide_rules.not_the_kernels(findings)}
-    by_hand = set().union(*(own(answer["findings"]) for answer in restricted))
+    # Combined as the kernel combines causes (`undecided_violations`): one finding per cause by file, line and message, the
+    # first run's, whatever module of the file the next run reads it as (a file two roots hold is two modules).
+    by_hand, told = set(), set()
+    for answer in restricted:
+        # Each run alone says a cause once already, so only a later run's may repeat one.
+        said_here = own(answer["findings"])
+        by_hand |= {f for f in said_here if not (f[4] and (f[0], f[1], f[3]) in told)}
+        told |= {(f[0], f[1], f[3]) for f in said_here if f[4]}
     out = []
     if own(whole["findings"]) != by_hand:
         out.append(f"the runs' findings are not the runs' own alone: {sorted(own(whole['findings']) ^ by_hand)[:3]}")
