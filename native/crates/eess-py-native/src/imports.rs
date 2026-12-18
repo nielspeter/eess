@@ -846,7 +846,9 @@ pub(crate) fn faults<'t>(
                         )));
                         continue;
                     }
-                    if let Some(why) = globs::names_nothing(glob, modules.project)? {
+                    if let Some(why) =
+                        globs::names_nothing(modules.resolver.reading(), glob, modules.project)?
+                    {
                         faults.push(Fault::Dead {
                             message: format!("files('{glob}') names no file: {why}"),
                             fix: "Correct the glob.".to_owned(),

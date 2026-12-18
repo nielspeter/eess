@@ -186,9 +186,9 @@ pub(crate) struct Modules<'p> {
     seen: BTreeSet<String>,
     places: RefCell<BTreeMap<(PathBuf, bool), Rc<Place>>>,
     /// The facts of each module whose own names were asked of.
-    read: RefCell<BTreeMap<PathBuf, Option<Rc<Facts>>>>,
+    read: RefCell<BTreeMap<PathBuf, Option<std::sync::Arc<Facts>>>>,
     /// Those of the modules that are not the project's, which only a rule's own names are asked of.
-    others_read: RefCell<BTreeMap<PathBuf, Option<Rc<Facts>>>>,
+    others_read: RefCell<BTreeMap<PathBuf, Option<std::sync::Arc<Facts>>>>,
     /// What its names are, whatever a rule asks for.
     pub names: names::Kept<'p>,
     /// The names something in the project's folder could be imported by, and whether all of it was read.
@@ -227,9 +227,10 @@ fn folders_of(path: &str) -> impl Iterator<Item = &str> {
 impl<'p> Modules<'p> {
     pub(crate) fn new(project: &'p Project, resolver: &'p Resolver, version: PyVersion) -> Self {
         let root = normal(&project.root_path);
+        let reading = resolver.reading();
         let real = |path: &str| {
             let path = root.join(path);
-            std::fs::canonicalize(&path).unwrap_or(path)
+            reading.real_path(&path).unwrap_or(path)
         };
         let mut kept: BTreeMap<PathBuf, Vec<String>> = BTreeMap::new();
         let files = || project.files.iter().map(|file| file.path.as_str());
@@ -250,7 +251,7 @@ impl<'p> Modules<'p> {
             .map(str::to_owned)
             .collect();
         Modules {
-            real_root: std::fs::canonicalize(&root).unwrap_or_else(|_| root.clone()),
+            real_root: reading.real_path(&root).unwrap_or_else(|| root.clone()),
             project,
             resolver,
             version,
@@ -288,7 +289,7 @@ impl<'p> Modules<'p> {
 
     fn placed(&self, path: &Path, folder: bool) -> Place {
         let written = normal(path);
-        let real = std::fs::canonicalize(path).unwrap_or_else(|_| written.clone());
+        let real = (self.resolver.reading().real_path(path)).unwrap_or_else(|| written.clone());
         // As it is reached, and as the file it is.
         let (at, is_at) = (
             from_root(&written, &self.root),
@@ -389,7 +390,9 @@ impl<'p> Modules<'p> {
 
     /// Whether `path`, in the project, lies in a venv: what is there is installed.
     fn in_a_venv(&self, path: &str) -> bool {
-        folders_of(path).any(|folder| project::is_an_environment(&self.real_root.join(folder)))
+        let reading = self.resolver.reading();
+        folders_of(path)
+            .any(|folder| project::is_an_environment(reading, &self.real_root.join(folder)))
     }
 
     /// Each path in the project that the file or folder `real` has through the links to folders the walk saw,
@@ -497,7 +500,10 @@ impl<'p> Modules<'p> {
                         bearers.entry(name).or_default().push(Bearer {
                             path: path.clone(),
                             root: root.to_owned(),
-                            in_a_package: self.root.join(root).join("__init__.py").is_file(),
+                            in_a_package: self
+                                .resolver
+                                .reading()
+                                .is_file(&self.root.join(root).join("__init__.py")),
                         });
                     }
                 }
@@ -582,7 +588,7 @@ impl<'p> Modules<'p> {
     /// [`Project::python_files_not_kept`], asked once.
     fn files_not_kept(&self) -> &[String] {
         self.unread
-            .get_or_init(|| self.project.python_files_not_kept())
+            .get_or_init(|| self.project.python_files_not_kept(self.resolver.reading()))
     }
 
     /// The Python files of the project's that the walk did not keep, by its `ignore` or in a folder it leaves
@@ -596,7 +602,7 @@ impl<'p> Modules<'p> {
             let root = module.strip_suffix(&tail);
             root.is_some_and(|root| {
                 (root.is_empty() || root.ends_with('/'))
-                    && !self.root.join(root).join("__init__.py").is_file()
+                    && !(self.resolver.reading()).is_file(&self.root.join(root).join("__init__.py"))
             })
         };
         let named = unread.iter().filter(bears);
@@ -617,8 +623,10 @@ impl<'p> Modules<'p> {
         let first = first_name(name);
         let copied = |root: &str| {
             let at = importing.strip_prefix(self.real_root.join(root)).ok();
-            at.filter(|at| at.starts_with(&first))
-                .is_some_and(|at| entries.iter().any(|entry| entry.join(at).is_file()))
+            at.filter(|at| at.starts_with(&first)).is_some_and(|at| {
+                let reading = self.resolver.reading();
+                entries.iter().any(|entry| reading.is_file(&entry.join(at)))
+            })
         };
         let named = self.bearers().get(name).into_iter().flatten();
         named
@@ -639,7 +647,8 @@ impl<'p> Modules<'p> {
     /// Whether a file, or some file under a folder, is one Python loads a module from.
     pub(crate) fn holds_python(&self, at: &Path) -> bool {
         let suffixes: Vec<&str> = self.resolver.suffixes().collect();
-        at.is_file() || project::holds_python(at, &suffixes)
+        let reading = self.resolver.reading();
+        reading.is_file(at) || project::holds_python(reading, at, &suffixes)
     }
 
     /// A module no folder holds: the names it would have, and why it is not known.
@@ -1033,7 +1042,8 @@ impl<'p> Modules<'p> {
                 Binds::No | Binds::Itself => Takes::Submodule,
                 Binds::Served { .. } => Takes::Served,
                 Binds::Yes
-                    if always_binds(path, module, name, self.version) && !is_inside(&full) =>
+                    if always_binds(self.resolver.reading(), path, module, name, self.version)
+                        && !is_inside(&full) =>
                 {
                     Takes::Bound
                 }
@@ -1044,7 +1054,9 @@ impl<'p> Modules<'p> {
         }
         if self.resolver.path_use(module, path, order) != PathUse::Reads {
             // What the package binds whenever it runs is what is imported, whatever its path holds.
-            if binds().bound() == Binds::Yes && always_binds(path, module, name, self.version) {
+            if binds().bound() == Binds::Yes
+                && always_binds(self.resolver.reading(), path, module, name, self.version)
+            {
                 return Vec::new();
             }
             let why = match self.resolver.find_in(&full, order) {
@@ -1172,14 +1184,15 @@ impl<'p> Modules<'p> {
             return *always;
         }
         let source = self.resolver.source_beside(path);
-        let always = always_binds(source.as_deref().unwrap_or(path), "", name, self.version);
+        let at = source.as_deref().unwrap_or(path);
+        let always = always_binds(self.resolver.reading(), at, "", name, self.version);
         self.always.borrow_mut().insert(key, always);
         always
     }
 
     /// The facts of the module whose source is at `path`; `None` for one that is not the project's, or has
     /// none.
-    pub(crate) fn facts_at(&self, path: &Path) -> Option<Rc<Facts>> {
+    pub(crate) fn facts_at(&self, path: &Path) -> Option<std::sync::Arc<Facts>> {
         let place = self.place(path, false);
         if place.owner != Some(ModuleOrigin::Project) && place.paths.is_empty() {
             return None;
@@ -1191,20 +1204,28 @@ impl<'p> Modules<'p> {
         let path = source.as_deref().unwrap_or(path);
         // What is compiled is never read as source.
         let is_source = path.extension().is_some_and(|suffix| suffix == "py");
-        let read = is_source.then(|| project::read_file(path, self.version));
-        let read = match read {
-            Some(Read::Facts(facts)) => Some(Rc::new(*facts)),
-            _ => None,
-        };
+        let read = if is_source { self.facts_of(path) } else { None };
         self.read
             .borrow_mut()
             .insert(place.file.clone(), read.clone());
         read
     }
 
+    /// The facts of the source at `path`, read once for the project's read: every run and rule judged on it
+    /// shares them (plan 0795).
+    fn facts_of(&self, path: &Path) -> Option<std::sync::Arc<Facts>> {
+        let reading = self.resolver.reading();
+        reading.facts(path, self.version, || {
+            match project::read_file(reading, path, self.version) {
+                Read::Facts(facts) => Some(*facts),
+                _ => None,
+            }
+        })
+    }
+
     /// The facts of the module whose source is at `path`, whoever's it is: asked only what a name that a rule writes may be,
     /// never for what the code imports.
-    pub(crate) fn any_facts_at(&self, path: &Path) -> Option<Rc<Facts>> {
+    pub(crate) fn any_facts_at(&self, path: &Path) -> Option<std::sync::Arc<Facts>> {
         if let Some(facts) = self.facts_at(path) {
             return Some(facts);
         }
@@ -1214,10 +1235,7 @@ impl<'p> Modules<'p> {
             return read.clone();
         }
         let is_source = path.extension().is_some_and(|suffix| suffix == "py");
-        let read = match is_source.then(|| project::read_file(path, self.version)) {
-            Some(Read::Facts(facts)) => Some(Rc::new(*facts)),
-            _ => None,
-        };
+        let read = if is_source { self.facts_of(path) } else { None };
         self.others_read
             .borrow_mut()
             .insert(path.to_path_buf(), read.clone());
@@ -1303,18 +1321,24 @@ impl<'p> Modules<'p> {
                 let folders = locations(found).unwrap_or_default();
                 installed
                     && !folders.iter().any(|folder| {
-                        project::importable_stems(folder, folder, &suffixes)
-                            .0
-                            .contains(first)
+                        project::importable_stems(
+                            self.resolver.reading(),
+                            folder,
+                            folder,
+                            &suffixes,
+                        )
+                        .0
+                        .contains(first)
                     })
             })
         };
         if !names.iter().all(elsewhere) {
             return false;
         }
-        let (stems, whole) = self
-            .stems
-            .get_or_init(|| self.project.importable_stems(&suffixes));
+        let (stems, whole) = self.stems.get_or_init(|| {
+            self.project
+                .importable_stems(self.resolver.reading(), &suffixes)
+        });
         *whole && !stems.contains(first)
     }
 }

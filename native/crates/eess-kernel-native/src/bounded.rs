@@ -155,9 +155,11 @@ pub struct BoundedMap<V> {
 
 impl<V> BoundedMap<V> {
     /// An empty map whose entries weigh what `weight` says. An entry must weigh the same for as long
-    /// as it is kept: a trim after keeps alone trusts the weight its last walk measured, so an entry
-    /// that grew inside the map (a reading made lazily) would keep the map over its bound. Weigh what
-    /// an entry holds once complete, as eess-ts's `HeldFile::weight` does.
+    /// as it is kept, unless its owner says it grew ([`BoundedMap::grew`]): a trim after keeps alone
+    /// trusts the weight its last walk measured, so an entry that grew inside the map unannounced (a
+    /// reading made lazily) would keep the map over its bound. Weigh what an entry holds once
+    /// complete, as eess-ts's `HeldFile::weight` does, or announce each growth, as eess-py's held
+    /// reads do (plan 0795).
     pub fn new(weight: fn(&V) -> usize) -> Self {
         Self {
             map: HashMap::new(),
@@ -188,8 +190,18 @@ impl<V> BoundedMap<V> {
         self.map.insert(key, value);
     }
 
+    /// The entry kept under `key` may weigh more than when it was kept (a read that goes on after it is
+    /// kept): it arrives again at the next trim, as a replaced entry does, so that trim walks the
+    /// whole map and weighs it anew, and keeps it as the request that grew it brought it in. A key the
+    /// map does not hold is no error.
+    pub fn grew(&mut self, key: &str) {
+        if self.map.contains_key(key) {
+            self.replaced.insert(key.to_owned());
+        }
+    }
+
     /// Trims the map to `cap` of weight, the entries that arrived first going first and never one
-    /// that arrived, or was replaced, since the last trim. Answers how many it removed.
+    /// that arrived, or was replaced or grew, since the last trim. Answers how many it removed.
     pub fn trim(&mut self, cap: usize) -> usize {
         let replaced = std::mem::take(&mut self.replaced);
         self.arrivals.forget(&replaced);
@@ -214,6 +226,34 @@ impl<V> BoundedMap<V> {
 
 #[cfg(test)]
 mod tests {
+    /// Plan 0795 (bug 0718's rule, the architecture review of #396): an entry that grows inside the
+    /// map is weighed anew only once its owner says so. Unannounced, a trim after keeps alone trusts
+    /// the last walk's weight and leaves the map over its bound; announced, the trim walks, lets the
+    /// earlier entry go, and keeps the grown one, as the request that grew it brought it in.
+    #[test]
+    fn an_entry_that_grew_is_weighed_anew_once_announced() {
+        use std::cell::Cell;
+        let mut m: BoundedMap<Cell<usize>> = BoundedMap::new(Cell::get);
+        m.keep("a".to_string(), || Cell::new(1));
+        m.keep("b".to_string(), || Cell::new(1));
+        assert_eq!(m.trim(3), 0);
+        if let Some(a) = m.get("a") {
+            a.set(5);
+        }
+        let walks = m.walks();
+        assert_eq!(
+            m.trim(3),
+            0,
+            "unannounced: nothing walked, the map stays over its bound"
+        );
+        assert_eq!(m.walks(), walks);
+        m.grew("a");
+        m.grew("absent");
+        assert_eq!(m.trim(3), 1, "announced: walked, the earlier entry let go");
+        assert!(m.get("a").is_some() && m.get("b").is_none());
+        assert_eq!(m.walks(), walks + 1);
+    }
+
     use super::*;
 
     fn map(keys: &[&str]) -> HashMap<String, usize> {

@@ -248,7 +248,13 @@ mod tests {
             }
         });
         let roots = roots.collect();
-        let resolver = Resolver::new(Environment::default(), roots, crate::PyVersion::Py312);
+        let reading = std::sync::Arc::new(crate::disk::Reading::new());
+        let resolver = Resolver::new(
+            reading,
+            Environment::default(),
+            roots,
+            crate::PyVersion::Py312,
+        );
         (dir, resolver)
     }
 

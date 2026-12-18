@@ -432,7 +432,7 @@ impl Modules<'_> {
 /// A module whose `*` imports are being asked for a name.
 struct Starring {
     module: String,
-    facts: Rc<Facts>,
+    facts: std::sync::Arc<Facts>,
     above: Option<usize>,
     /// Whether only imports of the submodule of that name bind it.
     itself: bool,
@@ -549,8 +549,14 @@ fn set_in_a_function(scope: &crate::scopes::Scope, name: &str) -> bool {
 /// Whether the `__init__` at `path`, of the package `package`, binds `name` by a statement that runs whenever it
 /// does, one of the module's own body, under no `if`, `try` or other block; and nothing in it may unbind it again.
 /// An import of the package's own submodule of that name is no other binding: it is the module itself.
-pub(crate) fn always_binds(path: &Path, package: &str, name: &str, version: PyVersion) -> bool {
-    let source = std::fs::read_to_string(path).unwrap_or_default();
+pub(crate) fn always_binds(
+    reading: &crate::disk::Reading,
+    path: &Path,
+    package: &str,
+    name: &str,
+    version: PyVersion,
+) -> bool {
+    let source = reading.text(path).unwrap_or_default();
     let Ok(parsed) = crate::module(&source, version) else {
         return false;
     };

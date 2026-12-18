@@ -35,6 +35,7 @@ fn resolver(tree: &Path, sys_path: Vec<PathBuf>) -> Resolver {
 
 fn resolver_in(tree: &Path, environment: Environment) -> Resolver {
     Resolver::new(
+        std::sync::Arc::new(eess_py_native::disk::Reading::new()),
         Environment {
             stdlib_module_names: ["os".to_owned()].into(),
             ..environment

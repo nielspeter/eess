@@ -6,13 +6,14 @@ allow-panic-in-tests = true
 # `[workspace.lints]`, so the gate's `-D warnings` is unchanged; these set what they count.
 too-many-lines-threshold = 100
 cognitive-complexity-threshold = 25
-# The modules of eess-ts's project read (`tsconfig`, `project` and its parts, `loading`) reach the
-# disk only through the read's door, `eess_ts_native::disk`, which records every path the read
-# touched (bug 0716): these are denied there (`#![cfg_attr(not(test), deny(…))]` in each), and allowed
-# everywhere else (`[workspace.lints.clippy]` in Cargo.toml). `disk::plain()` is the door outside any
-# read, so each use of it there says why it is outside one (`#[expect(…, reason = …)]`). The list is
-# eess-ts's: a second crate that denies these lints for another purpose must keep the eess-ts entries
-# harmless to it, or the configuration is split.
+# The modules of a dialect's read reach the disk only through the read's door, the kernel's
+# `eess_kernel::door` (bug 0716, spike 0786), which records every path the read touched: eess-ts's
+# (`tsconfig`, `project` and its parts, `loading`, through `eess_ts_native::disk`) and eess-py's.
+# These are denied there (`#![cfg_attr(not(test), deny(…))]` in each), and allowed everywhere else
+# (`[workspace.lints.clippy]` in Cargo.toml). A door outside any read (`disk::plain()`,
+# `eess_kernel::door::plain()`) records nothing, so each use of one there says why it is outside one
+# (`#[expect(…, reason = …)]`). The list is shared by both dialects: an entry one needs must be
+# harmless to the other (each names its own crate's helpers), or the configuration is split.
 disallowed-methods = [
   { path = "std::fs::read", reason = "read through the project read's door (`crate::disk`, bug 0716)" },
   { path = "std::fs::read_to_string", reason = "read through the project read's door (`crate::disk`, bug 0716)" },
@@ -45,6 +46,10 @@ disallowed-methods = [
   { path = "eess_ts_native::disk::plain", reason = "the door outside any read records nothing: say why this is outside one (bug 0716)" },
   { path = "eess_ts_native::disk::disk_text", reason = "the door outside any read records nothing: `Door::text` (bug 0716)" },
   { path = "eess_ts_native::disk::Reading::new", reason = "a read whose fingerprint is dropped reads round the door: say why it is kept by none (bug 0716)" },
+  { path = "eess_kernel::door::plain", reason = "the kernel's door outside any read records nothing: a dialect's own door, or say why (bug 0716, spike 0786)" },
+  { path = "eess_kernel::door::Reading::new", reason = "a read whose fingerprint is dropped reads round the door: a dialect's own read, or say why (bug 0716, spike 0786)" },
+  { path = "eess_py_native::disk::Reading::new", reason = "a read whose fingerprint is dropped reads round the door: say why it is kept by none (plan 0795)" },
+  { path = "eess_kernel::file_walk::walk_files", reason = "the kernel's walk that lists round any door: `walk_marked` through a `Lister` (plan 0795; bug 0798)" },
   { path = "eess_ts_native::tsconfig::read", reason = "a read kept by none: `tsconfig::read_through` the read's door, or say why (bug 0716)" },
   { path = "eess_ts_native::tsconfig::options", reason = "a read kept by none: say why (bug 0716)" },
   { path = "eess_ts_native::project::load", reason = "a read kept by none: `project::load_through` the read's door, or say why (bug 0716)" },
@@ -56,4 +61,5 @@ disallowed-methods = [
 ]
 disallowed-types = [
   { path = "oxc_resolver::FileSystemOs", reason = "the disk round the project read's door: `crate::disk::Disk` (bug 0716)" },
+  { path = "eess_kernel::filters::DiskWaivers", reason = "waivers read off the disk round the read's door: say why (plan 0795)" },
 ]
