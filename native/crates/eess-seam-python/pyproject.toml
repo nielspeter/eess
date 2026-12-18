@@ -41,3 +41,6 @@ module-name = "eess_binding._native"
 # `binding-quick` for a pull request's.
 profile = "binding"
 strip = true
+# maturin takes every file of `python/`, Python's bytecode cache among them where an import of the
+# source wrote one; `wheels.py` refuses a wheel that carries it.
+exclude = ["**/__pycache__/**"]

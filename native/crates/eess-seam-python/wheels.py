@@ -4,7 +4,9 @@ version, as the Node library does: their `pyproject.toml`s must say it (`npm run
 writes them; `check:release` holds them equal), and the library is built with
 `EESS_BINDING_VERSION` set to it, so its `version()` says it too. A wheel of this platform is then
 loaded from its file and refused, as `build:native` refuses a library, where it reports another
-version, does not unwind or does not load.
+version, does not unwind or does not load: wherever the wheel was built for the machine building it,
+`--target` given or not, as `build:native` checks wherever the platform is the host's. No wheel may
+carry Python's bytecode cache.
 
     python wheels.py [--profile binding|binding-quick] [--target <rust target>]
                      [--compatibility <tag>] [--out <folder>] [--only platform|fallback]
@@ -28,13 +30,14 @@ import tempfile
 import time
 import tomllib
 import zipfile
+from typing import NoReturn
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 MANIFESTS = (HERE / "pyproject.toml", HERE / "fallback" / "pyproject.toml")
 
 
-def die(message: str) -> None:
+def die(message: str) -> NoReturn:
     print(f"wheels: {message}", file=sys.stderr)
     raise SystemExit(1)
 
@@ -71,9 +74,54 @@ def platform_wheel(version: str, args: argparse.Namespace, out: pathlib.Path) ->
     wheel = made[0]
     if not wheel.name.startswith(f"eess_binding-{version}-"):
         die(f"{wheel.name} is not version {version}")
-    if not args.target:
+    holds_only(wheel, "platform")
+    host = host_target()
+    if loaded_here(args.target, host):
         loads(wheel, version)
+    else:
+        print(f"wheels: {wheel.name} is built for {args.target}, not this {host}: not loaded here")
     return wheel
+
+
+def host_target() -> str:
+    """The Rust target of this machine, as the pinned toolchain's `rustc -vV` names it."""
+    ran = subprocess.run(["rustc", "-vV"], cwd=HERE, capture_output=True, text=True)
+    host = next((line[len("host: "):] for line in ran.stdout.splitlines() if line.startswith("host: ")), None)
+    if ran.returncode != 0 or host is None:
+        die(f"rustc -vV names no host: {ran.stderr.strip()}")
+    return host
+
+
+def loaded_here(target: str | None, host: str) -> bool:
+    """Whether a wheel built for `target` (this machine's where none is given) runs here."""
+    return target is None or target == host
+
+
+#: What each wheel's package holds, and nothing else: no bytecode cache that maturin takes from a
+#: `python/` an import of the source wrote one into.
+HOLDS = {
+    "platform": {"eess_binding/__init__.py", "eess_binding/_native.pyi", "eess_binding/py.typed", "eess_binding/_native"},
+    "fallback": {"eess_binding/__init__.py", "eess_binding/py.typed"},
+}
+
+
+def held(name: str) -> str:
+    """A wheel's file as `HOLDS` names it: the extension by its stem, whatever its suffix."""
+    native = name.startswith("eess_binding/_native.") and not name.endswith(".pyi")
+    return "eess_binding/_native" if native else name
+
+
+def unexpected(wheel: pathlib.Path, kind: str) -> list[str]:
+    """What a wheel holds outside its `.dist-info` that its kind does not, and what it lacks."""
+    with zipfile.ZipFile(wheel) as opened:
+        names = {held(n) for n in opened.namelist() if ".dist-info/" not in n}
+    return sorted(names - HOLDS[kind]) + sorted(f"no {m}" for m in HOLDS[kind] - names)
+
+
+def holds_only(wheel: pathlib.Path, kind: str) -> None:
+    found = unexpected(wheel, kind)
+    if found:
+        die(f"{wheel.name} does not hold what a {kind} wheel holds: {found}")
 
 
 def loads(wheel: pathlib.Path, version: str) -> None:
@@ -94,6 +142,7 @@ def loads(wheel: pathlib.Path, version: str) -> None:
             die(f"{wheel.name}'s library reports version {said['version']['binding']}, not {version}")
         if said["version"]["unwinds"] is not True:
             die(f"{wheel.name}'s library aborts on a panic: build a binding profile")
+        print(f"wheels: {wheel.name} loaded here: its library reports {version} and unwinds")
 
 
 def fallback_wheel(version: str, out: pathlib.Path) -> pathlib.Path:
@@ -108,10 +157,7 @@ def fallback_wheel(version: str, out: pathlib.Path) -> pathlib.Path:
     wheel = out / f"eess_binding-{version}-py3-none-any.whl"
     if not wheel.exists():
         die(f"no {wheel.name} in {out}")
-    with zipfile.ZipFile(wheel) as opened:
-        native = [n for n in opened.namelist() if n.startswith("eess_binding/_native")]
-    if native:
-        die(f"{wheel.name} holds {native}: the fallback holds the loader alone")
+    holds_only(wheel, "fallback")
     return wheel
 
 
