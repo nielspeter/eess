@@ -324,6 +324,36 @@ mod tests {
         )
     }
 
+    /// A linked worktree of `top`'s `feature`, on a branch of its own, beside `top`.
+    fn a_linked_worktree(top: &Path) -> PathBuf {
+        let tree = top.with_extension("tree");
+        let _ = std::fs::remove_dir_all(&tree);
+        git(top, &["branch", "-q", "other", "feature"]);
+        git(
+            top,
+            &["worktree", "add", "-q", &tree.to_string_lossy(), "other"],
+        );
+        tree
+    }
+
+    /// The path of the file `feature` changed, in the work tree at `top`.
+    fn changed_file(top: &Path) -> String {
+        top.join("packages/app/src/b.ts")
+            .to_string_lossy()
+            .into_owned()
+    }
+
+    /// The filter filtered nothing and said why, once: `cause`, and that every finding is reported.
+    fn assert_refused((changed, said): (serde_json::Value, Vec<String>), cause: &str) {
+        assert_eq!(changed, json!(null));
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(
+            said[0].contains("All violations will be reported"),
+            "{said:?}"
+        );
+        assert!(said[0].contains(cause), "{said:?}");
+    }
+
     /// [`changed_from`], git told where the repository is as `located` says.
     fn changed_located(cwd: &Path, located: &Located) -> (serde_json::Value, Vec<String>) {
         let mut session = Session::new(cwd.to_string_lossy().into_owned());
@@ -382,21 +412,12 @@ mod tests {
     #[test]
     fn a_hook_s_git_dir_does_not_make_the_working_directory_the_top_level() {
         let top = a_workspace("hook");
-        let tree = top.with_extension("tree");
-        let _ = std::fs::remove_dir_all(&tree);
-        git(&top, &["branch", "-q", "other", "feature"]);
-        git(
-            &top,
-            &["worktree", "add", "-q", &tree.to_string_lossy(), "other"],
-        );
+        let tree = a_linked_worktree(&top);
         let hook = Located {
             git_dir: Some(git_says(&tree, &["rev-parse", "--absolute-git-dir"]).into()),
             work_tree: None,
         };
-        let b = tree
-            .join("packages/app/src/b.ts")
-            .to_string_lossy()
-            .into_owned();
+        let b = changed_file(&tree);
         for cwd in [tree.clone(), tree.join("packages/app")] {
             assert_eq!(
                 changed_located(&cwd, &hook),
@@ -409,14 +430,7 @@ mod tests {
         let elsewhere = top.with_extension("elsewhere");
         let _ = std::fs::remove_dir_all(&elsewhere);
         std::fs::create_dir_all(&elsewhere).unwrap();
-        let (changed, said) = changed_located(&elsewhere, &hook);
-        assert_eq!(changed, json!(null));
-        assert_eq!(said.len(), 1, "{said:?}");
-        assert!(
-            said[0].contains("All violations will be reported"),
-            "{said:?}"
-        );
-        assert!(said[0].contains("GIT_DIR"), "{said:?}");
+        assert_refused(changed_located(&elsewhere, &hook), "GIT_DIR");
 
         for dir in [&elsewhere, &tree, &top] {
             std::fs::remove_dir_all(dir).unwrap();
@@ -428,10 +442,7 @@ mod tests {
     #[test]
     fn a_changed_file_is_named_from_the_top_level_wherever_git_runs() {
         let top = a_workspace("below");
-        let b = top
-            .join("packages/app/src/b.ts")
-            .to_string_lossy()
-            .into_owned();
+        let b = changed_file(&top);
         for cwd in [
             top.clone(),
             top.join("packages/app"),
@@ -451,17 +462,8 @@ mod tests {
     #[test]
     fn a_worktree_and_a_submodule_are_each_their_own_top_level() {
         let top = a_workspace("trees");
-        let tree = top.with_extension("tree");
-        let _ = std::fs::remove_dir_all(&tree);
-        git(&top, &["branch", "-q", "other", "feature"]);
-        git(
-            &top,
-            &["worktree", "add", "-q", &tree.to_string_lossy(), "other"],
-        );
-        let b = tree
-            .join("packages/app/src/b.ts")
-            .to_string_lossy()
-            .into_owned();
+        let tree = a_linked_worktree(&top);
+        let b = changed_file(&tree);
         assert_eq!(
             changed_from(&tree.join("packages/app")),
             (json!([b]), vec![])
@@ -488,10 +490,7 @@ mod tests {
         let sm = outer.join("sm");
         git(&sm, &["branch", "-q", "main", "origin/main"]);
         git(&sm, &["checkout", "-q", "origin/feature"]);
-        let b = sm
-            .join("packages/app/src/b.ts")
-            .to_string_lossy()
-            .into_owned();
+        let b = changed_file(&sm);
         assert_eq!(changed_from(&sm.join("packages/app")), (json!([b]), vec![]));
 
         for dir in [&outer, &tree, &top] {
@@ -504,14 +503,7 @@ mod tests {
     #[test]
     fn a_folder_no_work_tree_holds_filters_nothing_and_says_why() {
         let top = a_workspace("gitdir");
-        let (changed, said) = changed_from(&top.join(".git"));
-        assert_eq!(changed, json!(null));
-        assert_eq!(said.len(), 1, "{said:?}");
-        assert!(
-            said[0].contains("All violations will be reported"),
-            "{said:?}"
-        );
-        assert!(said[0].contains("not inside a work tree"), "{said:?}");
+        assert_refused(changed_from(&top.join(".git")), "not inside a work tree");
         std::fs::remove_dir_all(&top).unwrap();
     }
 
