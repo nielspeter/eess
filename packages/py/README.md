@@ -70,7 +70,8 @@ def test_architecture(rule):
     rule.check()
 ```
 
-`project(".")` is the folder the rules are run from: run them from the project's root. A uv workspace
+`project(".")` is the folder the rules are run from, and `project("src")` its `src`, as in eess-ts: run them from
+the project's root. A uv workspace
 of more than one member says how its tests run (`runs="members"`, each member's tests in a run of
 pytest of their own, or `runs="together"`): each file is then judged with the roots of each run that
 collects it, in one receipt. Where the project's configuration says otherwise than `runs=`, the run

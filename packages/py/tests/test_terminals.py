@@ -8,6 +8,7 @@ declaration and says beside a green what of the configuration contradicts it."""
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -137,10 +138,10 @@ def test_a_refusal_is_typed_and_named(app: pathlib.Path, monkeypatch: pytest.Mon
         old.check()
     assert isinstance(refused.value, ArchConfigError) and refused.value.reason == "rule-kind-not-ported"
     assert refused.value.subject == "r/old" and "Python 3.11, which eess-py does not read" in refused.value.detail
-    # A project folder that is not there names no working directory: the seam declines it by name.
+    # A project folder that is not there is refused by the engine, which reads it from the working directory (bug 0787).
     with pytest.raises(Refused) as gone:
         modules(project("nothere")).should().not_import(stdlib()).check()
-    assert gone.value.reason == "no-working-directory"
+    assert 'project({ root: "nothere" }) is no folder in ' in gone.value.detail
     # Where no library is used, every request is declined by name, and each terminal raises it.
     rule = modules(project()).should().not_import(stdlib())
 
@@ -187,16 +188,20 @@ def test_the_request_carries_the_shared_roots_each_run_and_the_declaration(tmp_p
     p = project(str(folder), runs="members")
     request: dict[str, Any] = modules(p).should().not_import(stdlib()).request()
     derived = p.roots()
-    assert [r["path"] for r in request["roots"]] == [r.path for r in derived.shared]
-    assert [r["folder"] for r in request["runs"]] == [run.folder for run in derived.runs] == [".", "apps/a", "apps/b", "apps/c"]
+    # Each path from the project's folder, written from the working directory, as the project's root is (bug 0787).
+    assert [r["path"] for r in request["roots"]] == [p.written(r.path) for r in derived.shared]
+    assert [run.folder for run in derived.runs] == [".", "apps/a", "apps/b", "apps/c"]
+    assert [r["folder"] for r in request["runs"]] == [p.written(run.folder) for run in derived.runs]
+    assert request["runs"][1]["folder"] == f"{folder}/apps/a" and request["cwd"] == os.getcwd()
     for sent, run in zip(request["runs"], derived.runs, strict=True):
-        assert [r["path"] for r in sent["roots"]] == [r.path for r in run.roots if r.path not in {s.path for s in derived.shared}]
+        assert [r["path"] for r in sent["roots"]] == [p.written(r.path) for r in run.roots
+                                                     if r.path not in {s.path for s in derived.shared}]
     assert request["declared"] == {
         "runs": "members",
         "contradicts": "the root's `testpaths` would collect apps/a/tests, apps/b/tests together, which the caller says is not how they run",
     }
     together = modules(project(str(folder), runs="together")).should().not_import(stdlib()).request()
-    assert together["declared"] == {"runs": "together"} and [r["folder"] for r in together["runs"]] == ["."]
+    assert together["declared"] == {"runs": "together"} and [r["folder"] for r in together["runs"]] == [str(folder)]
 
 
 def test_each_member_is_judged_in_its_own_run_in_one_receipt_and_a_green_says_what_it_rests_on(tmp_path: pathlib.Path) -> None:
@@ -239,6 +244,30 @@ def test_the_contradiction_is_said_in_every_format_and_warned_at_the_callers_lin
         warnings.simplefilter("always")
         rule.check()
     assert [pathlib.Path(w.filename).name for w in caught] == ["test_terminals.py"], [w.filename for w in caught]
+
+
+def nested(folder: pathlib.Path) -> None:
+    """Python's usual layout: the project `pkg` holds its package `pkg`, and its tests beside it."""
+    for name, text in {"pkg/pkg/__init__.py": "", "pkg/pkg/a.py": "import os\n", "pkg/tests/test_a.py": "import os\n"}.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+
+
+#: Where the rules run from, the glob that selects one file under `project("pkg")`, and that file from there: from
+#: above the project, `pkg` is the project; from the project's folder, it is the package (bug 0787).
+NESTED = [(".", "tests/**", "pkg/tests/test_a.py"), ("pkg", "a.py", "pkg/a.py")]
+
+
+@pytest.mark.parametrize(("where", "glob", "found"), NESTED)
+def test_a_projects_root_is_read_from_the_folder_the_rules_run_in(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch,
+                                                                   where: str, glob: str, found: str) -> None:
+    nested(tmp_path)
+    monkeypatch.chdir(tmp_path / where)
+    rule = modules(project("pkg")).that().reside_in(glob).should().not_import(stdlib()).rule(id="pkg/no-stdlib")
+    with pytest.raises(ArchRuleError) as failed:
+        rule.check()
+    assert f"{found}:1" in str(failed.value) and "examined zero" not in str(failed.value), str(failed.value)
+    assert [os.path.realpath(f.file) for f in failed.value.violations] == [os.path.realpath(tmp_path / where / found)]
 
 
 def test_a_stale_exclusion_fails_check_and_is_handed_back(app: pathlib.Path) -> None:

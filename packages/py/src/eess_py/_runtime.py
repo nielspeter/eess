@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
 import sys
 import warnings
 from collections.abc import Mapping, Sequence
@@ -91,6 +92,12 @@ class Project:
     def folder(self) -> Path:
         """The project's folder, from the folder the rules run in."""
         return Path(self.root if self.root is not None else ".").resolve()
+
+    def written(self, path: str) -> str:
+        """A path from the project's folder (a root's, a run's), written from the folder the rules run in, as the plan
+        writes the project's root: a request is read from the process's working directory, as every host of the family
+        sends it, so the root is applied once (bug 0787)."""
+        return posixpath.normpath(posixpath.join(self.root if self.root is not None else ".", path))
 
     def roots(self) -> _roots.Roots:
         """Its roots, each with its reason (ADR-026 clause 2), derived once."""
@@ -189,15 +196,17 @@ class Terminals(Chain):
     def request(self, environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """The request the engine judges this rule by (`eess-py-rule`): its plan, the environment of the
         interpreter running this (or the one given), the roots every run of pytest shares, each run with
-        the roots it adds, and what the caller declared of the runs (plan 0686, task 97)."""
+        the roots it adds, and what the caller declared of the runs (plan 0686, task 97); read, as every
+        host of the family's request is, from the process's working directory."""
         plan = self.plan()
         roots = self._project.roots()
-        shared = [root.request() for root in roots.shared]
+        written = self._project.written
+        shared = [{**root.request(), "path": written(root.path)} for root in roots.shared]
         request: dict[str, Any] = {
             "version": "eess-plan/1",
             "dialect": "eess-py",
             "op": "rule",
-            "cwd": os.fspath(self._project.folder()),
+            "cwd": os.getcwd(),
             "plan": plan,
             "environment": dict(environment) if environment is not None else self._project.environment(plan),
             "roots": shared,
@@ -206,9 +215,9 @@ class Terminals(Chain):
             paths = {root.path for root in roots.shared}
             request["runs"] = [
                 {
-                    "folder": run.folder,
+                    "folder": written(run.folder),
                     "reason": run.reason,
-                    "roots": [root.request() for root in run.roots if root.path not in paths],
+                    "roots": [{**root.request(), "path": written(root.path)} for root in run.roots if root.path not in paths],
                 }
                 for run in roots.runs
             ]
