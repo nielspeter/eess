@@ -23,7 +23,7 @@ const SHARED: [&str; 10] = [
 ];
 
 /// What an unsuppressable finding says of what does not suppress it, in Python.
-pub const UNSUPPRESSABLE_IN_PYTHON: &str = "This finding cannot be suppressed: not by .warn(), and not by .excluding(). Removing the rule from RULES removes it, which is not a suppression but a decision that never expires.";
+pub const UNSUPPRESSABLE_IN_PYTHON: &str = "This finding cannot be suppressed: not by .warn(), not by .excluding(), and not by a `# eess-exclude` comment. Removing the rule from RULES removes it, which is not a suppression but a decision that never expires.";
 
 /// `name` as Python spells it: `snake_case`.
 fn snake(name: &str) -> String {

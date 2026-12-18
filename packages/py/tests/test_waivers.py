@@ -197,3 +197,20 @@ def test_eess_check_honours_a_waiver_and_reports_one_with_no_reason(app: pathlib
     ran = eess(app, "check", "--format", "terminal", "arch_rules.py")
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1 and "This exclusion states no reason" in out and f"# eess-exclude {ID}: <why>" in out, out
+
+
+def test_a_waiver_answers_no_cause_which_says_so(app: pathlib.Path) -> None:
+    """What a rule cannot judge is a finding nothing suppresses (ADR-021), a waiver no more than `.warn()`."""
+    module(app, f"""
+        import importlib
+
+
+        def load(name):
+            # eess-exclude {ID}: the name is one of the app's own, given by its caller
+            return importlib.import_module(name)
+    """)
+    with pytest.raises(ArchRuleError) as failed:
+        no_stdlib().check()
+    assert [f.line for f in failed.value.violations] == [1, 6], failed.value.violations
+    cause = failed.value.violations[1]
+    assert cause.suggestion is not None and "not by a `# eess-exclude` comment" in cause.suggestion, cause.suggestion
