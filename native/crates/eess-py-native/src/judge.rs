@@ -947,6 +947,8 @@ pub(crate) struct Owners {
     files: std::collections::BTreeMap<std::path::PathBuf, (usize, usize)>,
     /// Each run's own roots.
     own: Vec<Vec<std::path::PathBuf>>,
+    /// Each run's folder (`None` for a request with no `runs`).
+    folders: Vec<Option<std::path::PathBuf>>,
 }
 
 /// One run, as the files it holds are asked of.
@@ -966,13 +968,22 @@ impl Ran<'_> {
             .is_some_and(|&(run, _)| run == self.at)
     }
 
-    /// Whether the run judges the file at `path` that another run owns: one of its own roots holds it.
+    /// Whether the run judges the file at `path` that another run owns: one of its own roots lies in that
+    /// run's folder and holds the file. That is how the host says a run collects a member nested in its
+    /// folder: pytest run there puts the member's test folder on its path. A root that merely holds the
+    /// member's folder, as the project's folder does, collects none of it: pytest leaves it to its own run.
     fn collects(&self, path: &std::path::Path) -> bool {
         let path = project::normal(path);
-        !self.owns(&path)
+        let Some(&(owner, _)) = self.owners.files.get(&path) else {
+            return false;
+        };
+        let Some(Some(folder)) = self.owners.folders.get(owner) else {
+            return false;
+        };
+        owner != self.at
             && self.owners.own[self.at]
                 .iter()
-                .any(|root| path.starts_with(root))
+                .any(|root| root.starts_with(folder) && path.starts_with(root))
     }
 }
 
@@ -993,7 +1004,11 @@ impl Owners {
             files.insert(path, (run, place));
         }
         let own = runs.iter().map(|run| run.own.clone()).collect();
-        Ok(Owners { files, own })
+        Ok(Owners {
+            files,
+            own,
+            folders,
+        })
     }
 
     /// The run whose folder is the longest that holds `path`.
@@ -2343,5 +2358,40 @@ mod tests {
             "no run of the request's `runs` holds `apps/ab/x.py`, so none would judge it: give a run of a folder that holds it, such as the project's",
             "{prefix}"
         );
+    }
+
+    #[test]
+    fn a_run_collects_no_members_file_that_only_its_root_holds() {
+        // The project's run whose root is the project's folder (its `tests/` a package) holds every member's
+        // files, and collects none of them: pytest leaves the members to their own runs, and the host puts
+        // no folder of theirs among its roots (the enforcement re-check of tasks 97, 56 and 57: N1).
+        let dir = std::env::temp_dir().join(format!("eess-py-runs-root-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for (file, text) in [
+            ("tests/__init__.py", ""),
+            ("tests/test_root.py", ""),
+            ("apps/a/tests/conftest.py", "A = 1\n"),
+            ("apps/b/tests/conftest.py", "B = 1\n"),
+            ("apps/b/tests/test_b.py", "from conftest import *\n"),
+        ] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let files = json!({ "chain": [step("files", json!(["apps/a/**"]))] });
+        let plan = json!({ "chain": chain("modules", json!([
+            step("that", json!([])), step("resideIn", json!(["apps/b/**"])),
+            step("should", json!([])), step("notImport", json!([files])),
+        ])) });
+        let root = |path: &str| json!({ "path": path, "reason": "pytest's prepend rule" });
+        let run = |folder: &str, roots: Value| json!({ "folder": folder, "reason": "the test's", "roots": roots });
+        let request = json!({ "plan": plan, "environment": bare_environment(), "roots": [], "runs": [
+            run(".", json!([root(".")])),
+            run("apps/a", json!([root("apps/a/tests")])),
+            run("apps/b", json!([root("apps/b/tests")])),
+        ] });
+        let answer = said_in(&dir, &request);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(answer["examined"], 2, "{answer}");
+        assert_eq!(answer["findings"], json!([]), "{answer}");
     }
 }

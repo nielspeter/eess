@@ -212,6 +212,96 @@ fn runs_of(case: &Value, fixture: &Path) -> Option<(String, Vec<String>, Vec<Run
     (runs.len() > 1).then_some((project, shared, runs))
 }
 
+/// A workspace made for the law: its name, its files, the glob of what the rule judges, and its runs.
+type Made = (
+    &'static str,
+    Vec<(&'static str, &'static str)>,
+    &'static str,
+    Vec<Run>,
+);
+
+/// Two workspaces made for the law, where a run that collects another's files answers otherwise than the
+/// run that owns them, so that judging a file in its own run alone is red here (the enforcement re-check
+/// of tasks 97, 56 and 57): a member nested in another, whose test helper the outer run's path finds
+/// first (B1), and a project whose root `tests/` is a package, so its run has the project's folder on its
+/// path, and collects no member's file (N1).
+fn made_workspaces() -> Vec<Made> {
+    let run = |folder: &str, roots: &[&str]| Run {
+        folder: folder.to_owned(),
+        roots: roots.iter().map(|r| (*r).to_owned()).collect(),
+    };
+    vec![
+        (
+            "a member nested in another",
+            vec![
+                ("apps/a/tests/helpers_x.py", "Y = 'a'\n"),
+                ("apps/a/tests/test_a.py", "from helpers_x import Y\n"),
+                ("apps/a/zplugins/p/tests/helpers_x.py", "Y = 'p'\n"),
+                (
+                    "apps/a/zplugins/p/tests/test_p.py",
+                    "from helpers_x import Y\n",
+                ),
+            ],
+            "apps/a/zplugins/**",
+            vec![
+                run(".", &[]),
+                run("apps/a", &["apps/a/tests", "apps/a/zplugins/p/tests"]),
+                run("apps/a/zplugins/p", &["apps/a/zplugins/p/tests"]),
+            ],
+        ),
+        (
+            "the project's folder on its run's path",
+            vec![
+                ("tests/__init__.py", ""),
+                ("tests/test_root.py", ""),
+                ("apps/a/tests/conftest.py", "A = 1\n"),
+                ("apps/b/tests/conftest.py", "B = 1\n"),
+                ("apps/b/tests/test_b.py", "from conftest import *\n"),
+            ],
+            "apps/b/**",
+            vec![
+                run(".", &["."]),
+                run("apps/a", &["apps/a/tests"]),
+                run("apps/b", &["apps/b/tests"]),
+            ],
+        ),
+    ]
+}
+
+#[test]
+fn the_law_holds_where_a_run_that_collects_answers_otherwise() {
+    let doc = json_file(&RULES.set("imports").join("cases.json"));
+    let environment = &doc["answers"][PYTHON]["environment"];
+    for (name, files, judged, runs) in made_workspaces() {
+        let dir =
+            std::env::temp_dir().join(format!("eess-py-law-{}-{}", std::process::id(), name.len()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for (file, text) in &files {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let fixture = dir.canonicalize().unwrap();
+        // What the outer run's path finds first, the host's helpers: a finding where that run judges the file.
+        let target = json!({ "chain": [{ "name": "files", "args": ["apps/a/tests/**"] }] });
+        let case = json!({ "name": name, "plan": { "chain": [
+            { "name": "modules", "args": [{ "chain": [{ "name": "project", "args": [{ "root": "." }] }] }] },
+            { "name": "that", "args": [] }, { "name": "resideIn", "args": [judged] },
+            { "name": "should", "args": [] }, { "name": "notImport", "args": [target] },
+        ] } });
+        let (mut elsewhere, mut collecting) = (0, 0);
+        let differ = differs(
+            &case,
+            environment,
+            &fixture,
+            (".", &[], &runs),
+            &mut elsewhere,
+            &mut collecting,
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(differ.is_empty(), "{name}: {}", differ.join("\n"));
+    }
+}
+
 /// A member nested in another, made of a case's root two folders or more below the project's: the inner
 /// member is that root's folder, its run puts the root on the path; the outer member is the first folder
 /// on the way, its run puts its own folder and the root on the path, so it collects what the inner run owns (the enforcement review of task 97, its B1). `None`
@@ -323,14 +413,10 @@ fn pieces(project: &str, runs: &[Run], at: usize) -> Vec<(Vec<(&'static str, Str
                     other != owner && inside(&run.folder, &e.folder) && under(base, &e.folder)
                 })
             };
-            let found = if under(&run.folder, &root) {
-                Some(piece(&run.folder, owner))
-            } else if under(&root, &run.folder) && !deeper(&root) {
-                // The root lies in the other run's folder: its files there, less those a run deeper still owns.
-                Some(piece(&root, owner))
-            } else {
-                None
-            };
+            // A run collects another's files only through a root that lies in that run's folder: its files
+            // there, less those a run deeper still owns. A root that holds the other run's folder, as the
+            // project's folder does, collects none of them (the enforcement re-check of task 97, its N1).
+            let found = (under(&root, &run.folder) && !deeper(&root)).then(|| piece(&root, owner));
             // Two roots that hold the same files collect them once.
             if let Some(filters) =
                 found.filter(|filters| !out.iter().any(|(had, _)| had == filters))
