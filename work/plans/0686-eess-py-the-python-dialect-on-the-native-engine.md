@@ -2039,6 +2039,10 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         build B in its place, `uv sync` keeps A (the lock names it, and `--version` says so), `uv lock --upgrade-package` takes B, and a fresh machine's `uv sync --locked` installs B (with the
         lock still naming A, it fails naming the missing file); the README says so. The README's `[tool.uv]` step names the key alone, its build time is as measured, and it says that pytest
         shares a helper of one name between two rule folders.
+        The gates found two more: the random comparison asks through the seam, which now words eess-py's answers, so it words the evaluator's receipts from the builder's description (the
+        two wordings compared); and, on a new seed, its runs law combined the runs alone by plain union where the kernel says a cause once by file, line and message (a file two roots hold is
+        two modules), red since task 97 was first built (779fde86) and now combined as the kernel does. A memory bound of eess-ts's that fails under coverage instrumentation alone is bug
+        [0785](../bugs/0785-a-selections-memory-bound-fails-under-coverage-instrumentation.md).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
   - [ ] Task 75, built once and **not done** (the architecture review of tasks 75 and 81, 2026-12-18); kept on the branch `eess-py-api-extract`, not merged, and **redone as a group of its own, with the format defined in a schema file under `native/api/` first**. eess-py's preview does not depend on it.
