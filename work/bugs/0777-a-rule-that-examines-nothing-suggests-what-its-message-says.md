@@ -8,6 +8,7 @@
 - **Origin:** review · the product review of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s
   tasks 75 and 81 (its record R6), reproduced with the generated builder
 - **Reported:** 2026-12-18
+- **Scope:** rooted in the kernel (the kernel's suggestion for a rule that examines nothing), so it is to be fixed there, for every host, not in eess-py alone: the audit of eess-py against the family (2026-12-18), recorded in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section I.
 
 ## Symptom
 

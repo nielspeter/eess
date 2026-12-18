@@ -6,6 +6,7 @@
 - **Severity:** Low. Routing: an agent that reads `kind` sends a fix of the code to the rule's author.
 - **Origin:** review · the customer review of tasks 97, 56 and 57 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md), its F6
 - **Reported:** 2026-12-18
+- **Scope:** rooted in the kernel (`format_json.rs`, which makes every finding that bypasses the filters a `configuration`), so it is to be fixed there, for every host, not in eess-py alone: the audit of eess-py against the family (2026-12-18), recorded in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section I.
 
 ## Symptom
 

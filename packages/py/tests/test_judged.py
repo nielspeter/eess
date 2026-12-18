@@ -59,7 +59,7 @@ def findings(answer: dict[str, Any]) -> list[dict[str, Any]]:
 def test_a_forbidden_call_is_found_with_the_environment_read() -> None:
     rule = plan("os.getenv")
     found = findings(said(rule, _environment.for_rule(rule)))
-    assert [(f["file"], f["line"], f["element"]) for f in found] == [("app.py", 5, "os.getenv")], found
+    assert [(f["file"], f["line"], f["element"]) for f in found] == [(str(FIXTURE / "app.py"), 5, "os.getenv")], found
 
 
 def test_a_misspelt_name_is_a_finding_not_a_pass() -> None:
