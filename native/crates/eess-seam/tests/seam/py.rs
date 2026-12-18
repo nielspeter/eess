@@ -637,7 +637,7 @@ fn a_dead_glob_is_a_finding_carried_with_its_diagnosis() {
         ))
     };
     let dead = hinted(json!({}), "app");
-    let why = "resideIn('app') matches no file: it names a folder, and a glob matches files: write 'app/**'";
+    let why = "reside_in('app') matches no file: it names a folder, and a glob matches files: write 'app/**'";
     assert_eq!(dead["deadGlob"], why, "{dead}");
     assert_eq!(
         dead["findings"][0]["message"],
@@ -905,6 +905,7 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
     };
     let terminal = run("terminal");
     let json_run = run("json");
+    let github = run("github");
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(terminal["count"], 0, "{terminal}");
     let writes: Vec<&str> = terminal["writes"]
@@ -924,10 +925,175 @@ fn a_declaration_the_configuration_contradicts_is_said_beside_a_green() {
         1,
         "{writes:?}"
     );
+    // In JSON, a `notes` list the document opens with; on GitHub, a warning annotation.
+    let document = json_run["writes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|w| w[0] == "stdout")
+        .and_then(|w| w[1].as_str())
+        .unwrap();
+    let document: Value = serde_json::from_str(document).unwrap();
+    assert_eq!(document["notes"], json!([note]), "{json_run}");
+    assert!(document["summary"].is_object(), "{json_run}");
+    let annotation = format!("::warning title=eess::{note}\n");
     assert!(
-        !json_run["writes"]
-            .to_string()
-            .contains("judged as the caller declared"),
-        "{json_run}"
+        github["writes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|w| w[1] == annotation.as_str()),
+        "{github}"
     );
+}
+
+/// What a host's author reads is in their language (plan 0686, task 43's part that this group's reviews ask
+/// for): every finding, refusal and report eess-py answers over the recorded rule cases, through each
+/// terminal, names no step by its TypeScript spelling (`expectMissing(`, `resideIn(`) and offers no remedy
+/// only TypeScript has (`.asSeverity(`, a `// eess-exclude` comment, a preset's `overrides`).
+#[test]
+fn what_eess_py_says_names_no_typescript_spelling() {
+    let cases = conformance().join("cases/py-rules");
+    let camel = |text: &str| -> Option<String> {
+        // A camelCase name called or quoted as a step: `resideIn(`, `.expectMissing(`.
+        text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '('))
+            .find(|word| {
+                let name = word.split('(').next().unwrap_or_default();
+                word.contains('(')
+                    && name.chars().next().is_some_and(|c| c.is_ascii_lowercase())
+                    && name.chars().any(|c| c.is_ascii_uppercase())
+            })
+            .map(str::to_owned)
+    };
+    let typescript = [
+        ".asSeverity(",
+        "eess-exclude",
+        "overrides:",
+        "export default",
+        "crossProject(",
+        "report: 'builders'",
+    ];
+    let mut sets: Vec<PathBuf> = std::fs::read_dir(&cases)
+        .unwrap()
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .collect();
+    sets.sort();
+    let (mut asked, mut found) = (0, Vec::new());
+    for set in sets {
+        let rules: Value =
+            serde_json::from_str(&std::fs::read_to_string(set.join("rules.json")).unwrap())
+                .unwrap();
+        let doc: Value =
+            serde_json::from_str(&std::fs::read_to_string(set.join("cases.json")).unwrap())
+                .unwrap();
+        let fixture = set.join("fixture").canonicalize().unwrap();
+        for case in rules["rules"].as_array().unwrap() {
+            if case["pending"].is_string() || case["select"] == true {
+                continue;
+            }
+            let mut environment = doc["answers"]["3.12"]["environment"].clone();
+            for (key, value) in case["environment"].as_object().into_iter().flatten() {
+                environment[key] = value.clone();
+            }
+            let roots: Vec<Value> = case["roots"]
+                .as_array()
+                .cloned()
+                .unwrap_or_else(|| vec![json!(".")])
+                .into_iter()
+                .map(|path| json!({ "path": path, "reason": "the case's" }))
+                .collect();
+            for terminal in [None, Some("check"), Some("violations")] {
+                let mut r = request(
+                    "eess-py",
+                    "rule",
+                    Some(&fixture),
+                    json!({ "plan": case["plan"], "environment": environment, "roots": roots }),
+                );
+                if let Some(terminal) = terminal {
+                    r["terminal"] = json!(terminal);
+                }
+                asked += 1;
+                let answer = judged(&r);
+                let said: Value = answer["stdout"]
+                    .as_str()
+                    .map_or(Value::Null, |out| serde_json::from_str(out).unwrap());
+                let words = what_it_says(&said);
+                let bad = camel(&words).or_else(|| {
+                    typescript
+                        .iter()
+                        .find(|t| words.contains(*t))
+                        .map(|t| (*t).to_owned())
+                });
+                if let Some(bad) = bad {
+                    found.push(format!(
+                        "{} · {} ({terminal:?}): {bad}",
+                        set.file_name().unwrap().to_string_lossy(),
+                        case["name"]
+                    ));
+                }
+            }
+        }
+    }
+    eprintln!(
+        "eess-py's words: {asked} answers read, {} with a TypeScript spelling",
+        found.len()
+    );
+    assert!(asked > 3000, "too few answers read: {asked}");
+    assert!(
+        found.is_empty(),
+        "{} answers name a TypeScript spelling:\n{}",
+        found.len(),
+        found
+            .iter()
+            .take(40)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+}
+
+/// What an answer says to its reader: each finding's message and suggestion, a refusal's reason, and the
+/// report written, less what quotes the project's own code (an element, a span in backticks).
+fn what_it_says(said: &Value) -> String {
+    let mut findings: Vec<&Value> = Vec::new();
+    for list in [
+        &said["findings"],
+        &said["result"]["violations"],
+        &said["threw"]["violations"],
+    ] {
+        findings.extend(list.as_array().into_iter().flatten());
+    }
+    let mut text: Vec<String> = Vec::new();
+    for finding in &findings {
+        for key in ["message", "suggestion"] {
+            text.extend(finding[key].as_str().map(str::to_owned));
+        }
+    }
+    text.extend(said["reason"].as_str().map(str::to_owned));
+    for write in said["writes"].as_array().into_iter().flatten() {
+        // A report's place line (`file:line — element`) quotes the code.
+        let mut written: String = write[1]
+            .as_str()
+            .unwrap_or_default()
+            .lines()
+            .filter(|line| !line.contains(" — ") || !line.contains(".py:"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        for finding in &findings {
+            if let Some(element) = finding["element"].as_str().filter(|e| !e.is_empty()) {
+                written = written.replace(element, "");
+            }
+        }
+        text.push(written);
+    }
+    let joined = text.join(" ");
+    // A span in backticks quotes the code.
+    joined
+        .split('`')
+        .enumerate()
+        .filter(|(at, _)| at % 2 == 0)
+        .map(|(_, part)| part)
+        .collect::<Vec<_>>()
+        .join(" ")
 }

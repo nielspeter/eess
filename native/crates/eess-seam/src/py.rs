@@ -68,7 +68,11 @@ pub fn answer(
         if planted {
             crate::planted::on_this_thread("eess-py's thread");
         }
-        judge(&op, &request, &run, &held)
+        // What the author reads is in Python's spelling (plan 0686, task 43's part).
+        judge(&op, &request, &run, &held).map(|mut answer| {
+            eess_py_native::words::answer_in_python(&mut answer);
+            answer
+        })
     })
     .map_err(|error| Refused::from(format!("eess-py could not start its thread: {error}")))
     .and_then(|judged| judged);
