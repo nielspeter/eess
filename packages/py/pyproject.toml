@@ -38,6 +38,9 @@ packages = ["src/eess_py"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-p", "no:cacheprovider"]
+# The fixtures are projects the tests run pytest in, not tests of this package's own.
+norecursedirs = ["*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}", "fixtures"]
 
 [tool.mypy]
 strict = true
+exclude = ["tests/fixtures/"]
