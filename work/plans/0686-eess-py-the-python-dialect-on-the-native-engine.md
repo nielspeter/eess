@@ -2029,7 +2029,10 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         half replaced by `eess check` (in the copy only), whose step is red on the 3 lines eess-py cannot judge where the workspace's own check passes them. The whole `npm run check:code` does not finish on this
         machine (its tools' tests need gitleaks, which it lacks: 227 s to that red). One handle saves what a project read per rule cost: 1.11 s for the 13 rules, 1.59 s with a fresh handle for each.
         Task 42 holds the project read once per rule (done here once per handle) and the graph and names built once per project; what the runs look up again, shared across them, is in neither: **left for task 42**, a performance
-        design to take as a spike first, which would bring the 13 rules near the 0.44 s they take as one run.
+        design to take as a spike first, which would bring the 13 rules near the 0.44 s they take as one run. Taken as
+        [spike 0800](../spikes/0800-how-eess-py-judges-a-workspaces-runs-without-repeating-work.md) (2026-12-18, after [plan 0795](./completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)): each run's resolver and modules kept in the held read,
+        keyed by the environment and the whole set of runs, take the 13 rules from 0.72–0.82 s of CPU to 0.38–0.45 s on the trial
+        with the same findings; sharing answers between runs is not recommended. The design is for a decision.
   - [x] Tasks 97, 56 and 57 after their reviews (enforcement and customer, 2026-12-18): two blocks of the enforcement review, two of the customer's, and the findings ranked after them, each red first.
         **E-B1, a member nested in another:** pytest run from `apps/a` collects the tests of `apps/a/zplugins/p` too and puts their folder on its path (its own `sys.path`, recorded, is the oracle:
         `tests/test_roots.py`), so the plugin's `from helpers_x import Y` may be the host's helper; judged in its innermost run alone it was green. A file is now judged in the run that owns it and in every run
