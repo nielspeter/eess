@@ -1866,6 +1866,11 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **Left, each with its task:** upload the platform wheels before the fallback (68); py-tests installs eess-py with `--no-deps`, its binding from files, and builds through `wheels.py`, the plan's YAML
         above being stale (64); `wheels.py` run by the image's `/opt/python/cp312-cp312/bin/python` in the manylinux container, with `test_wheel.py` in the smoke (66, 67); RELEASING.md says that
         `version-packages` writes the manifests (69); the licence expression of a wheel that bundles others' code (69 or 72); the library's build paths, `~/.cargo/registry` in its panic locations, a bug to record.
+  - [x] Tasks 46 to 49 after CI on their pull request (2026-12-18): `check:mermaid-parses`, which reads every Markdown file git holds, stopped on the notices that task 46 linked beside the
+        mixed project (`corpus root … matches no file`: a link is no file to it), and the nonvacuity shard with it; the builder had run `check:corpus`, not it. No link is left: `wheels.py` copies
+        `packages/binding`'s licence and notices beside each `pyproject.toml` for the build and takes them out after (git ignores the copies), and refuses a wheel whose `.dist-info/licenses/` lacks them or holds
+        others (`tests/test_wheels_script.py`); `test_wheel.py` and `test_fallback.py` read them in the installed wheel, byte for byte the binding package's. maturin alone builds a wheel with none, which
+        `wheels.py` refuses; CI's build by maturin alone (until 66) ships the wheel without them, as before task 46.
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
 - [ ] H. Python writes every dialect (tasks 81 to 91).
