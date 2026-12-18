@@ -120,6 +120,19 @@ impl Target {
         }
     }
 
+    /// The target of each of its names or globs alone; none for one that takes none.
+    pub(crate) fn each(&self) -> Vec<Target> {
+        let of = |texts: &[String], one: fn(Vec<String>) -> Target| {
+            let each = texts.iter().map(|text| one(vec![text.clone()]));
+            each.collect()
+        };
+        match self {
+            Target::Files(globs) => of(globs, Target::Files),
+            Target::ModulesNamed(names) => of(names, Target::ModulesNamed),
+            Target::Stdlib | Target::ThirdParty => Vec::new(),
+        }
+    }
+
     /// The target as a rule's sentence and a finding name it.
     pub fn describe(&self) -> String {
         let quoted = |texts: &[String]| {

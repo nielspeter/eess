@@ -9,7 +9,8 @@ two imports of one file, by importlib's answers). The rule cases hold the shapes
 
 A project is a few packages and modules of few names under several folders, so that names collide: with and
 without an `__init__`, which binds what the package's modules are named, or lists them; links of files and
-of folders, into what is installed and from it; folders the walk leaves out; one to four roots in any order;
+of folders, into what is installed and from it; folders the walk leaves out; what is installed in the tree, or kept there by
+a version control; some test folders with a `conftest.py` each, not all of them roots; one to four roots in any order;
 a path that may hold folders of the project; an `ignore`. The seed is printed, and where something
 differs, the project it was and how to run it again: `--seed` makes the same projects, `--keep` leaves them.
 `cargo` must be on the PATH.
@@ -109,15 +110,51 @@ class Made:
         importers |= {os.path.dirname(path) + "/uses.py" for path in rnd.sample([p for p in self.files if p.startswith("proj/")] * 2, 2)}
         for path in sorted(importers):
             self.files[os.path.normpath(path)] = "".join(self.statement() for _ in range(5))
+        # The tests of some packages, each with its `conftest.py`, which pytest has no other name for: a name it binds, one it may
+        # (what a `*` gives is not read, nor what a condition holds back), and one it takes of a neighbour. Three folders of them
+        # and two or three roots, so that one test is under no root of its own.
+        tests, given = [folder for folder in folders if folder.startswith("tests/")], []
+        if rnd.random() < 0.3:
+            tests = given = ["tests/a", "tests/b"]
+            folders += [folder for folder in tests if folder not in folders]
+        elif tests and rnd.random() < 0.5:
+            tests += [folder for folder in ("tests/c", "tests/d") if rnd.random() < 0.7]
+            folders += [folder for folder in tests if folder not in folders and rnd.random() < 0.5]
+        for folder in tests:
+            self.add(f"proj/{folder}/conftest.py", rnd.choice(("ONE = 1\n", "ONE = 1\n", "ONE = 1\n", "TWO = 2\n", "TWO = 2\n", "ONE = TWO = 1\n", "from yaml import *\n",
+                                                               "if not __name__:\n    ONE = 1\nTWO = 2\n", "from near import X\nONE = X\n", f"import test_{folder[-1]}\nONE = 1\n",
+                                                               "from near import *\nONE = 1\n")))
+            self.add(f"proj/{folder}/near.py", rnd.choice(("X = 1\n", "X = 1\n", "Y = 1\n")))
+            self.add(f"proj/{folder}/test_{folder[-1]}.py", rnd.choice(("from conftest import ONE\n", "from conftest import ONE\n", "from conftest import TWO\n",
+                                                              "from conftest import ONE, TWO\n", "from conftest import ONE\nfrom conftest import TWO\n", "import conftest.ONE\n")))
         for _ in range(rnd.choice((0, 1, 2, 3))):
             self.link(folders)
+        self.theirs(rnd)
         self.root_link = rnd.random() < 0.15
         self.write()
         self.roots = [os.path.normpath(f"{self.project}/{f}") for f in rnd.sample(folders, min(len(folders), rnd.choices((1, 2, 3, 4), (20, 55, 21, 4))[0]))]
+        if given:
+            self.roots = [f"{self.project}/{folder}" for folder in rnd.sample(given, 2)] + self.roots[:rnd.choice((0, 0, 1))]
+            self.roots = list(dict.fromkeys(self.roots))
         self.sys_path = ["site"] + [os.path.normpath(f"proj/{f}") for f in rnd.sample(folders, 1) if rnd.random() < 0.35]
         rnd.shuffle(self.sys_path)
         self.ignore = [rnd.choice(self.globs())] if rnd.random() < 0.25 else []
         self.rules = [self.rule() for _ in range(count)]
+
+    def theirs(self, rnd) -> None:
+        """What is in the project's folder and is none of the project's: what is installed there, what a version control keeps,
+        and folders with no Python in them; each called as something the project may import."""
+        for folder, inside in (("proj/.venv/lib", ".py"), ("proj/.venv/lib", "/__init__.py"), ("proj/node_modules/x", ".py"),
+                               ("proj/.git/refs/heads", ".py"), ("proj/docs", "/index.md"), ("proj/.notes", "/index.json")):
+            if rnd.random() < 0.25:
+                self.add(f"{folder}/{rnd.choice((*TOPS, 'gone', 'util'))}{inside}", "")
+        if any(path.startswith("proj/.venv/") for path in self.files):
+            self.add("proj/.venv/pyvenv.cfg", "home = /usr/bin\n")
+
+    def kept(self) -> list:
+        """The Python files that may be the project's own."""
+        not_theirs = lambda path: not path.startswith(("proj/.venv/", "proj/node_modules/", "proj/.git/"))  # noqa: E731
+        return [path.removeprefix("proj/") for path in self.files if path.startswith("proj/") and path.endswith(".py") and not_theirs(path)]
 
     def add(self, path: str, text: str) -> None:
         self.files.setdefault(os.path.normpath(path), text)
@@ -143,7 +180,7 @@ class Made:
         rnd = self.rnd
         if rnd.random() < 0.06:
             return rnd.choice(("from os import path\n", "import os.path\n", "from os import *\n"))
-        top, parts = rnd.choice((*TOPS, *TOPS, "tests", "src", "util")), [rnd.choice(MODULES) for _ in range(rnd.choice((0, 1, 1, 2)))]
+        top, parts = rnd.choice((*TOPS, *TOPS, "tests", "src", "util", "gone")), [rnd.choice(MODULES) for _ in range(rnd.choice((0, 1, 1, 2)))]
         module = ".".join([top, *parts])
         name = rnd.choice((*MODULES, "X", "missing", "*"))
         written = rnd.choice((f"import {module}", f"from {module} import {name}", f"from {module} import {name}",
@@ -188,7 +225,7 @@ class Made:
 
     def globs(self) -> list:
         """A glob for each folder of the project that holds Python, and for some of its files."""
-        kept = [path.removeprefix("proj/") for path in self.files if path.startswith("proj/") and path.endswith(".py")]
+        kept = self.kept()
         folders = {os.path.dirname(path) for path in kept} - {""}
         return sorted({f"{folder}/**" for folder in folders} | set(kept)) + ["**"]
 
@@ -210,7 +247,7 @@ class Made:
                       if rnd.random() < 0.6 else ("beFreeOfCycles", rnd.choice(([], [{"ignoring": "deferred-imports"}])))
                       for _ in range(rnd.choice((1, 2)))]
         named = sorted(names_of(conditions))
-        kept = [path.removeprefix("proj/") for path in sorted(self.files) if path.startswith("proj/") and path.endswith(".py")]
+        kept = sorted(self.kept())
         return conditions, [name for name in named if rnd.random() < 0.4], rnd.choice(("**", *[rnd.choice(kept) for _ in range(3)]))
 
     def plan(self, conditions: list, missing: list, reside: str) -> dict:

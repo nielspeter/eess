@@ -71,8 +71,7 @@
       "line": 1,
       "says": [
        "`from co import db`",
-       "no root and no folder of the environment",
-       "`co.db`"
+       "with no module `db` in it"
       ]
      }
     ]
@@ -211,8 +210,7 @@
       "line": 1,
       "says": [
        "`from . import db`",
-       "no root and no folder of the environment",
-       "`co.db`"
+       "with no module `db` in it"
       ]
      }
     ]
@@ -289,8 +287,7 @@
       "line": 1,
       "says": [
        "`from co import db`",
-       "no root and no folder of the environment",
-       "`co.db`"
+       "with no module `db` in it"
       ]
      }
     ]
@@ -779,8 +776,7 @@
       "line": 1,
       "says": [
        "`from myapp import infrastructur`",
-       "no root and no folder of the environment",
-       "`myapp.infrastructur`"
+       "which binds no `infrastructur` that can be read"
       ]
      }
     ]
@@ -857,8 +853,7 @@
       "line": 1,
       "says": [
        "`from myapp import later`",
-       "no root and no folder of the environment",
-       "`myapp.later`"
+       "which binds no `later` that can be read"
       ]
      }
     ]
@@ -935,8 +930,7 @@
       "line": 1,
       "says": [
        "`from myapp import stub`",
-       "no root and no folder of the environment",
-       "`myapp.stub`"
+       "which binds no `stub` that can be read"
       ]
      }
     ]
@@ -1013,8 +1007,7 @@
       "line": 1,
       "says": [
        "`from cracked import gone`",
-       "no root and no folder of the environment",
-       "`cracked.gone`"
+       "which binds no `gone` that can be read"
       ]
      }
     ]
@@ -1422,8 +1415,7 @@
       "line": 2,
       "says": [
        "`from . import gone`",
-       "no root and no folder of the environment",
-       "`guarded.gone`"
+       "which binds no `gone` that can be read"
       ]
      }
     ]
@@ -1708,7 +1700,7 @@
       "line": 2,
       "says": [
        "`from stars import LOST`",
-       "no root and no folder of the environment"
+       "which binds no `LOST` that can be read"
       ]
      },
      {
@@ -1716,7 +1708,7 @@
       "line": 3,
       "says": [
        "`from stars import HIDDEN`",
-       "no root and no folder of the environment"
+       "which binds no `HIDDEN` that can be read"
       ]
      }
     ]
@@ -3012,8 +3004,7 @@
       "line": 1,
       "says": [
        "`from broken import *`",
-       "no root and no folder of the environment",
-       "`broken.gone`"
+       "which binds no `gone` that can be read"
       ]
      }
     ]
@@ -16270,7 +16261,7 @@
       "line": 1,
       "says": [
        "`from built.db import gone`",
-       "no root and no folder of the environment"
+       "which binds no `gone` that can be read"
       ]
      }
     ]
@@ -16497,7 +16488,7 @@
       "line": 1,
       "says": [
        "`from helpers import db`",
-       "no root and no folder of the environment"
+       "which binds no `db` that can be read"
       ]
      }
     ]
@@ -23421,7 +23412,7 @@
       "line": 2,
       "says": [
        "`from star_one import other`",
-       "turns on which root comes first"
+       "which root comes first"
       ]
      }
     ]

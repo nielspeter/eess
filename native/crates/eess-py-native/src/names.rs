@@ -476,7 +476,7 @@ fn under_the_orders(
         candidates.readings.push(held.names);
         may_be(&mut candidates.perhaps, held.perhaps);
         candidates.unnamed.extend(held.unnamed);
-        candidates.open = candidates.open.or(held.open);
+        candidates.open = first_said(candidates.open, held.open);
         candidates.cut = candidates.cut.or(held.cut);
         candidates.value |= held.value;
         candidates.long.extend(held.long);
@@ -492,6 +492,11 @@ fn under_the_orders(
         candidates.cut = Some(format!("{why}, for `{written}`"));
     }
     candidates
+}
+
+/// Of two reasons why a name is not known, the first by its words, whichever is met first.
+fn first_said(one: Option<String>, other: Option<String>) -> Option<String> {
+    one.into_iter().chain(other).min()
 }
 
 /// Adds names that a read may have, each with why that is not known: of several reasons for one, the first by its words.
@@ -584,7 +589,7 @@ impl Held {
         may_be(&mut self.perhaps, other.perhaps);
         self.unnamed.extend(other.unnamed);
         self.gone.extend(other.gone);
-        self.open = self.open.take().or(other.open);
+        self.open = first_said(self.open.take(), other.open);
         self.cut = self.cut.take().or(other.cut);
         self.value |= other.value;
         self.long.extend(other.long);

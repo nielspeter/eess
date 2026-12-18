@@ -18,6 +18,10 @@ is dropped too. eess-py's count of the `.py` files in a folder left out (`python
 `native/crates/eess-py-native/src/project.rs`) counts through a marked walk and ignores what it could not read, so a
 disclosed count can be too low.
 
+Since the fixes of the trial on a workspace ([plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)), the names that something of the project's could be
+imported by come from that walk too, where they came from a reading of their own that stopped at such an entry: an
+import nothing holds is settled though the entry passed over may bear its name.
+
 `listed_sorted` is also `walk_files`' listing, where passing over is stock's behaviour (a directory
 that cannot be read is passed over), so the fix must not change `walk_files`.
 
