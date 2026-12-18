@@ -164,10 +164,32 @@ pub struct LeftOut {
     pub reason: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub files: Option<usize>,
-    /// Whether its files can be read to say what a dead glob matches there: a folder left out by its
-    /// marker, under the project's root. Never serialised.
+    /// What it is, for what else is asked of it. Never serialised.
     #[serde(skip)]
-    pub folder: bool,
+    pub what: Left,
+}
+
+/// What a path the walk did not walk is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Left {
+    /// A folder under the project's root, left out by this marker: its files can be read.
+    Folder(Marker),
+    /// A link to a folder, or to nothing.
+    Link,
+    /// A folder that cannot be read.
+    Unreadable,
+    /// One of the caller's `ignore` globs.
+    Ignored,
+}
+
+impl LeftOut {
+    /// The marker that leaves a folder out; none for what is no folder that can be read.
+    pub(crate) fn marker(&self) -> Option<Marker> {
+        match self.what {
+            Left::Folder(marker) => Some(marker),
+            Left::Link | Left::Unreadable | Left::Ignored => None,
+        }
+    }
 }
 
 /// A project read: its Python files, what the walk left out (disclosed), and the folders it could
@@ -194,18 +216,25 @@ impl Project {
     /// What the walk did not walk, each path with why, and the count of its Python files where they are
     /// the project's; a folder that cannot be read is also a cause of the rules that may select what it
     /// holds.
-    fn disclose(&mut self, not_walked: &[(String, NotWalked)]) {
+    fn disclose(&mut self, not_walked: &[(String, NotWalked)], named: &Named) {
         for (path, why) in not_walked {
-            let of = |reason: String, files: Option<usize>, folder: bool| LeftOut {
+            let of = |reason: String, files: Option<usize>, what: Left| LeftOut {
                 path: path.clone(),
                 reason,
                 files,
-                folder,
+                what,
             };
             let left = match why {
                 NotWalked::LeftOut(reason) => {
-                    let files = python_files_in(&self.root_path.join(path));
-                    of(reason.clone(), Some(files), true)
+                    let folder = self.root_path.join(path);
+                    let files = python_files_in(&folder);
+                    let marker = leave_out(&folder, path).or_else(|| {
+                        let (_, marker) = named.beside_the_way(&self.root_path, path)?;
+                        Some(marker)
+                    });
+                    // Nothing but a marker leaves a folder out.
+                    let marker = marker.unwrap_or(Marker::Hidden);
+                    of(reason.clone(), Some(files), Left::Folder(marker))
                 }
                 NotWalked::FolderLink => {
                     let leads = std::fs::canonicalize(self.root_path.join(path)).ok();
@@ -213,7 +242,9 @@ impl Project {
                         .extend(leads.clone().map(|leads| (path.clone(), leads)));
                     folder_link(&self.root_path, path, leads, not_walked)
                 }
-                NotWalked::BrokenLink => of("a symbolic link to nothing".to_owned(), None, false),
+                NotWalked::BrokenLink => {
+                    of("a symbolic link to nothing".to_owned(), None, Left::Link)
+                }
                 NotWalked::Unreadable(error) => {
                     self.unreadable.push(Unreadable {
                         path: path.clone(),
@@ -223,7 +254,7 @@ impl Project {
                     of(
                         format!("a folder that cannot be read ({error})"),
                         None,
-                        false,
+                        Left::Unreadable,
                     )
                 }
             };
@@ -235,25 +266,125 @@ impl Project {
     pub fn source_empty(&self) -> bool {
         self.files.is_empty()
     }
+
+    /// The names something of the project's could be imported by ([`stems_of`]), and whether every folder of it was
+    /// read: of what the walk read, of what `ignore` leaves out, and of each folder it left out but those that hold
+    /// somebody else's ([`Marker::is_not_the_projects`]).
+    pub(crate) fn importable_stems(&self, suffixes: &[&str]) -> (BTreeSet<String>, bool) {
+        let kept = self.files.iter().map(|file| &file.path);
+        let files = kept.chain(&self.ignored).chain(&self.others);
+        let links = self.left_out.iter().filter(|left| left.what == Left::Link);
+        let mut stems = stems_of(files, links.map(|left| &left.path), suffixes);
+        let mut whole = self.unreadable.is_empty();
+        for folder in self.folders_not_walked() {
+            let (inside, read) = importable_stems(&folder, &self.root_path, suffixes);
+            stems.extend(inside);
+            whole &= read;
+        }
+        (stems, whole)
+    }
+
+    /// The folders the walk left out that may hold what is the project's.
+    fn folders_not_walked(&self) -> impl Iterator<Item = std::path::PathBuf> {
+        let may_hold = |left: &&LeftOut| {
+            let marker = left.marker();
+            marker.is_some_and(|marker| !marker.is_not_the_projects())
+        };
+        let folders = self.left_out.iter().filter(may_hold);
+        folders.map(|left| self.root_path.join(&left.path))
+    }
+
+    /// The Python files of the project's that the walk did not keep, by its `ignore` or in a folder it left out, each by
+    /// its path from the root.
+    pub(crate) fn python_files_not_kept(&self) -> Vec<String> {
+        let inside = |folder: std::path::PathBuf| {
+            let walked = walk_marked(
+                "",
+                &folder.to_string_lossy(),
+                &self.root_path.to_string_lossy(),
+                &not_the_projects,
+            );
+            walked.files.into_iter()
+        };
+        let under = self.folders_not_walked().flat_map(inside);
+        under
+            .filter(|path| path.ends_with(".py"))
+            .chain(self.ignored.iter().cloned())
+            .collect()
+    }
 }
+
+/// Why a folder is not walked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Marker {
+    Venv,
+    Conda,
+    /// The folder a version control keeps its own files in.
+    VersionControl,
+    Hidden,
+    NodeModules,
+    PyCache,
+}
+
+impl Marker {
+    /// The marker as `leftOut` says it.
+    fn said(self) -> &'static str {
+        match self {
+            Marker::Venv => "a venv: it holds pyvenv.cfg",
+            Marker::Conda => "a conda environment: it holds conda-meta",
+            Marker::VersionControl | Marker::Hidden => "a hidden folder",
+            Marker::NodeModules => "node_modules, which is not the project's source",
+            Marker::PyCache => "__pycache__, which is not the project's source",
+        }
+    }
+
+    /// Whether what lies there is somebody else's: what is installed, and a version control's own files. What is hidden
+    /// for another reason may be the project's, and what Python compiled is of a module it has, or had.
+    fn is_not_the_projects(self) -> bool {
+        matches!(
+            self,
+            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules
+        )
+    }
+}
+
+/// The folders the version controls keep their own files in. None can be a package's, for none is a name of Python's.
+const VERSION_CONTROL: &[&str] = &[".git", ".hg", ".jj", ".svn"];
 
 /// Why a folder is not walked, by what it holds, never by a name a package can have (spike 0695,
 /// point 3): a folder holding `__init__.py` or `__init__.pyi` is always walked; a venv (`pyvenv.cfg`,
-/// Python's own marker), a hidden folder, `node_modules` and `__pycache__` are not.
-pub fn leave_out(folder: &Path, relative: &str) -> Option<String> {
+/// Python's own marker), a conda environment (`conda-meta/`), a hidden folder, `node_modules` and `__pycache__` are not.
+pub fn leave_out(folder: &Path, relative: &str) -> Option<Marker> {
     if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {
         return None;
     }
     let name = relative.rsplit('/').next().unwrap_or(relative);
     if folder.join("pyvenv.cfg").is_file() {
-        Some("a venv: it holds pyvenv.cfg".to_owned())
+        Some(Marker::Venv)
+    } else if folder.join("conda-meta").is_dir() {
+        Some(Marker::Conda)
+    } else if VERSION_CONTROL.contains(&name) {
+        Some(Marker::VersionControl)
     } else if name.starts_with('.') {
-        Some("a hidden folder".to_owned())
-    } else if name == "node_modules" || name == "__pycache__" {
-        Some(format!("{name}, which is not the project's source"))
+        Some(Marker::Hidden)
+    } else if name == "node_modules" {
+        Some(Marker::NodeModules)
+    } else if name == "__pycache__" {
+        Some(Marker::PyCache)
     } else {
         None
     }
+}
+
+/// Whether `folder` is an environment, by its marker: what is there is installed.
+pub(crate) fn is_an_environment(folder: &Path) -> bool {
+    folder.join("pyvenv.cfg").is_file() || folder.join("conda-meta").is_dir()
+}
+
+/// How a walk of a folder of the project's that was left out passes over what is somebody else's.
+fn not_the_projects(folder: &Path, relative: &str) -> Option<String> {
+    let marker = leave_out(folder, relative).filter(|marker| marker.is_not_the_projects())?;
+    Some(marker.said().to_owned())
 }
 
 /// The Python files a folder not walked holds, each path from `root`: each `.py` file under it, a
@@ -266,9 +397,24 @@ pub(crate) fn python_files_under(folder: &Path, root: &Path) -> Vec<String> {
     files
 }
 
-/// How many Python files a folder not walked holds, as the run's explanation names it.
+/// How many Python files a folder not walked holds, as the run's explanation names it: as many as
+/// [`python_files_under`] lists, and without their paths, for a venv holds thousands of files and every rule says this.
 fn python_files_in(folder: &Path) -> usize {
-    python_files_under(folder, folder).len()
+    let (mut count, mut inside) = (0, vec![folder.to_path_buf()]);
+    while let Some(folder) = inside.pop() {
+        for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            let is_python = || entry.file_name().as_encoded_bytes().ends_with(b".py");
+            if kind.is_dir() {
+                inside.push(entry.path());
+            } else if is_python() && (kind.is_file() || entry.path().is_file()) {
+                count += 1;
+            }
+        }
+    }
+    count
 }
 
 /// `path` from `root`, with `/`; `None` where the root does not hold it.
@@ -311,35 +457,44 @@ pub(crate) fn holds_python(folder: &Path, suffixes: &[&str]) -> bool {
     false
 }
 
-/// The names a module under `folder` could be imported by: each folder's, and each file's and link's up
-/// to its first dot, links not entered; and whether every folder could be read.
-pub(crate) fn importable_stems(folder: &Path, suffixes: &[&str]) -> (BTreeSet<String>, bool) {
-    let (mut stems, mut whole) = (BTreeSet::new(), true);
-    let mut inside = vec![folder.to_path_buf()];
-    while let Some(folder) = inside.pop() {
-        let Ok(entries) = std::fs::read_dir(&folder) else {
-            whole = false;
-            continue;
-        };
-        for entry in entries {
-            let Ok((name, at, kind)) = entry.and_then(|entry| {
-                let name = entry.file_name().to_string_lossy().into_owned();
-                Ok((name, entry.path(), entry.file_type()?))
-            }) else {
-                whole = false;
-                continue;
-            };
-            if kind.is_dir() {
-                inside.push(at);
-            } else if kind.is_symlink() || suffixes.iter().any(|suffix| name.ends_with(suffix)) {
-                stems.extend(name.split('.').next().map(str::to_owned));
-            } else {
-                continue;
+/// The names that what lies under `folder` could be imported by ([`stems_of`]), by its path from `root`, and whether every
+/// folder there could be read.
+pub(crate) fn importable_stems(
+    folder: &Path,
+    root: &Path,
+    suffixes: &[&str],
+) -> (BTreeSet<String>, bool) {
+    let (dir, root) = (folder.to_string_lossy(), root.to_string_lossy());
+    let walked = walk_marked("", &dir, &root, &not_the_projects);
+    let is_link = |why: &NotWalked| matches!(why, NotWalked::FolderLink | NotWalked::BrokenLink);
+    let not_walked = walked.not_walked.iter();
+    let links = not_walked.clone().filter(|(_, why)| is_link(why));
+    let stems = stems_of(&walked.files, links.map(|(path, _)| path), suffixes);
+    let mut why = not_walked.map(|(_, why)| why);
+    (
+        stems,
+        !why.any(|why| matches!(why, NotWalked::Unreadable(_))),
+    )
+}
+
+/// The names a module could be imported by that is one of `files`, by its suffix, or lies behind one of `links`: each part of
+/// its path, up to the first dot. A folder with neither in it holds nothing an import could mean (`docs/redis/`).
+fn stems_of<'p>(
+    files: impl IntoIterator<Item = &'p String>,
+    links: impl Iterator<Item = &'p String>,
+    suffixes: &[&str],
+) -> BTreeSet<String> {
+    let is_one = |path: &&String| suffixes.iter().any(|suffix| path.ends_with(suffix));
+    let mut stems = BTreeSet::new();
+    for path in files.into_iter().filter(is_one).chain(links) {
+        for part in path.split('/') {
+            let stem = part.split('.').next().unwrap_or_default();
+            if !stems.contains(stem) {
+                stems.insert(stem.to_owned());
             }
-            stems.insert(name);
         }
     }
-    (stems, whole)
+    stems
 }
 
 /// How a symbolic link to a folder is disclosed (spike 0695, point 3: not followed): a link whose
@@ -368,7 +523,7 @@ fn folder_link(
             path: path.to_owned(),
             reason: format!("a symbolic link to {what} outside the project, not followed"),
             files: None,
-            folder: false,
+            what: Left::Link,
         };
     };
     let left_out = not_walked
@@ -379,7 +534,7 @@ fn folder_link(
             path: path.to_owned(),
             reason: format!("a symbolic link to {what}, not followed"),
             files: Some(python_files_in(&link)),
-            folder: false,
+            what: Left::Link,
         }
     } else {
         let target = if target.is_empty() {
@@ -391,7 +546,7 @@ fn folder_link(
             path: path.to_owned(),
             reason: format!("a symbolic link to `{target}`, which the walk enters there"),
             files: None,
-            folder: false,
+            what: Left::Link,
         }
     }
 }
@@ -503,7 +658,7 @@ impl Named {
     /// Whether what lies at `relative` is beside the way through a marked folder the walk enters only
     /// toward a named folder: the nearest such ancestor and its marker. The ancestors are read from
     /// the nearest up, stopping at a named one, below which the markers apply as anywhere.
-    fn beside_the_way(&self, root: &Path, relative: &str) -> Option<(String, String)> {
+    fn beside_the_way(&self, root: &Path, relative: &str) -> Option<(String, Marker)> {
         let mut at = relative;
         while let Some((ancestor, _)) = at.rsplit_once('/') {
             if self.is_named(ancestor) {
@@ -547,13 +702,13 @@ impl Named {
         if self.is_named(relative) || self.on_the_way(relative) {
             return None;
         }
-        let own = leave_out(folder, relative);
-        if own.is_some() {
-            return own;
+        if let Some(own) = leave_out(folder, relative) {
+            return Some(own.said().to_owned());
         }
         let (ancestor, marker) = self.beside_the_way(root, relative)?;
         Some(format!(
-            "in `{ancestor}`, {marker}, which the walk enters only toward a folder the rule names"
+            "in `{ancestor}`, {}, which the walk enters only toward a folder the rule names",
+            marker.said()
         ))
     }
 }
@@ -593,7 +748,7 @@ pub fn load(
         root_path: root_path.clone(),
         ..Project::default()
     };
-    project.disclose(&walked.not_walked);
+    project.disclose(&walked.not_walked, &named);
     let mut passed: Vec<LeftOut> = Vec::new();
     let mut ignored: Vec<(String, usize)> = Vec::new();
     for path in walked.files {
@@ -603,19 +758,20 @@ pub fn load(
         }
         let parent = path.rsplit_once('/').map_or("", |(parent, _)| parent);
         if let Some((ancestor, marker)) = named.beside_the_way(&root_path, &path) {
+            let said = marker.said();
             match passed.iter_mut().find(|l| l.path == parent) {
                 Some(LeftOut { files: Some(n), .. }) => *n += 1,
                 _ => passed.push(LeftOut {
                     path: parent.to_owned(),
                     reason: if ancestor == parent {
-                        format!("{marker}; the walk enters it only toward a folder the rule names")
+                        format!("{said}; the walk enters it only toward a folder the rule names")
                     } else {
                         format!(
-                            "in `{ancestor}`, {marker}, which the walk enters only toward a folder the rule names"
+                            "in `{ancestor}`, {said}, which the walk enters only toward a folder the rule names"
                         )
                     },
                     files: Some(1),
-                    folder: true,
+                    what: Left::Folder(marker),
                 }),
             }
             continue;
@@ -644,7 +800,7 @@ pub fn load(
             path: glob,
             reason: "the project's ignore".to_owned(),
             files: Some(files),
-            folder: false,
+            what: Left::Ignored,
         }));
     Ok(project)
 }
@@ -957,6 +1113,37 @@ mod tests {
         );
     }
 
+    /// A folder that cannot be read may hold a file of any name, in a folder that the walk left out as anywhere; but what a
+    /// venv holds is none of the project's, read or not.
+    #[cfg(unix)]
+    #[test]
+    fn a_name_is_not_known_to_be_nobodys_where_a_folder_left_out_cannot_be_read() {
+        use std::os::unix::fs::PermissionsExt;
+        for (folder, whole) in [(".gen", false), (".venv", true)] {
+            let dir =
+                std::env::temp_dir().join(format!("eess-py-unread-{}{folder}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            let locked = dir.join(folder).join("locked");
+            std::fs::create_dir_all(&locked).unwrap();
+            std::fs::write(dir.join("a.py"), "").unwrap();
+            if whole {
+                std::fs::write(dir.join(folder).join("pyvenv.cfg"), "").unwrap();
+            }
+            let mode = |mode| {
+                std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(mode)).unwrap();
+            };
+            mode(0o000);
+            let readable_anyway = std::fs::read_dir(&locked).is_ok();
+            let asked = call(json!({})).unwrap();
+            let project = load(&dir.to_string_lossy(), &asked, &[], PyVersion::Py312).unwrap();
+            let (stems, read) = project.importable_stems(&[".py"]);
+            mode(0o755);
+            let _ = std::fs::remove_dir_all(&dir);
+            assert!(!readable_anyway, "run as root? this test cannot see it");
+            assert_eq!((stems.contains("a"), read), (true, whole), "{folder}");
+        }
+    }
+
     /// A folder is left out by what it holds: a package is always walked, whatever else marks it; a
     /// venv, a hidden folder, `node_modules` and `__pycache__` are not. Each package here carries a
     /// marker that would leave it out were it not a package, so the package rule is what keeps it
@@ -981,7 +1168,7 @@ mod tests {
             }
         }
         let decided = |f: &str| leave_out(&dir.join(f), f);
-        let answers: Vec<Option<String>> = [
+        let answers: Vec<Option<&str>> = [
             "build",
             "venv",
             "env",
@@ -992,7 +1179,7 @@ mod tests {
             "dist",
         ]
         .into_iter()
-        .map(decided)
+        .map(|folder| decided(folder).map(Marker::said))
         .collect();
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(
@@ -1003,11 +1190,11 @@ mod tests {
             answers[1], None,
             "a stub package named venv that holds pyvenv.cfg"
         );
-        assert!(answers[2].as_deref().unwrap().contains("pyvenv.cfg"));
-        assert!(answers[3].as_deref().unwrap().contains("hidden"));
+        assert!(answers[2].unwrap().contains("pyvenv.cfg"));
+        assert!(answers[3].unwrap().contains("hidden"));
         assert_eq!(answers[4], None, "a hidden folder that is a package");
         assert_eq!(answers[5], None, "a hidden folder that is a stub package");
-        assert!(answers[6].as_deref().unwrap().contains("node_modules"));
+        assert!(answers[6].unwrap().contains("node_modules"));
         assert_eq!(answers[7], None, "a folder named dist");
     }
 }

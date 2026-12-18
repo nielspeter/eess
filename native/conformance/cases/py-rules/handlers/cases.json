@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "07e7130cf3f3e439a89c60fe2aa098e1d1d22d4892938bf2f136ade7dbdaaa0f",
+  "rules.json": "e9360d0362e0ca849c89f5e0843137f14090cf1045472fac45aca2ac5730c7af",
   "fixture": "b58f41cf090fd06205ad7cb67b0a6d51a6aaf61c40f53c2ca5bd8e6fc2fe88a7"
  },
  "rules": [
@@ -1406,7 +1406,7 @@
        "file": "runs/app/perhaps.py",
        "element": "a_class_there_or_the_builtin",
        "line": 88,
-       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Clash` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `app.second` takes `Clash` from `Exception` and `app.second.Clash`; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4187,7 +4187,7 @@
        "file": "runs/app/perhaps.py",
        "element": "a_class_there_or_the_builtin",
        "line": 88,
-       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Clash` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `app.second` takes `Clash` from `Exception` and `app.second.Clash`; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -6978,7 +6978,7 @@
        "file": "runs/app/perhaps.py",
        "element": "a_class_there_or_the_builtin",
        "line": 88,
-       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Clash` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `app.second` takes `Clash` from `Exception` and `app.second.Clash`; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -9777,7 +9777,7 @@
        "file": "runs/app/perhaps.py",
        "element": "a_class_there_or_the_builtin",
        "line": 88,
-       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `Clash` is given more than one value, and one of them catches broadly; name the exceptions in the handler itself",
+       "message": "whether `except Clash` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: `app.second` takes `Clash` from `Exception` and `app.second.Clash`; name the exceptions in the handler itself",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

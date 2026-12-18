@@ -588,6 +588,12 @@ impl Reading<'_, '_, '_> {
             let read = self.facts.references.get(alias.reference);
             names.extend(read.map(|read| read.name.clone()));
         }
+        // A class or a function of the module's own beside what else binds the name is one of them too.
+        if ways.defined && !ways.ways.is_empty() {
+            let own = format!("{}.{first}", module.0);
+            ways.add(To::Itself(vec![own.clone()]), Stand::SURE, None);
+            names.insert(own);
+        }
         if !past.is_empty() {
             let why = format!(
                 "`{}` imports `{first}` past the top-level package",

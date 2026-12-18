@@ -80,6 +80,24 @@ struct Compared<'r> {
     target: &'r Target,
 }
 
+impl<'r> Compared<'r> {
+    fn read(target: &'r Target, modules: &Modules<'_>) -> Result<Self, String> {
+        let asks = match target {
+            Target::Files(globs) => {
+                let read = globs.iter().map(|glob| Glob::new(glob, false));
+                Asks::Files(read.collect::<Result<_, _>>()?)
+            }
+            Target::ModulesNamed(names) => Asks::Modules(modules.asked(names)),
+            Target::Stdlib => Asks::Owner(ModuleOrigin::Stdlib),
+            Target::ThirdParty => Asks::Owner(ModuleOrigin::ThirdParty),
+        };
+        Ok(Compared { asks, target })
+    }
+}
+
+/// The most names of a target that a finding lists: of more, it says the one that the import is.
+const FEW: usize = 3;
+
 enum Asks {
     Files(Vec<Glob>),
     Modules(Asked),
@@ -292,21 +310,10 @@ impl<'r, 'p> Condition<'r, 'p> {
         missing: &'r BTreeSet<&'r String>,
         modules: &'r Modules<'p>,
     ) -> Result<Self, String> {
-        let compared = |target: &'r Target| -> Result<Compared<'r>, String> {
-            let asks = match target {
-                Target::Files(globs) => {
-                    let read = globs.iter().map(|glob| Glob::new(glob, false));
-                    Asks::Files(read.collect::<Result<_, _>>()?)
-                }
-                Target::ModulesNamed(names) => Asks::Modules(modules.asked(names)),
-                Target::Stdlib => Asks::Owner(ModuleOrigin::Stdlib),
-                Target::ThirdParty => Asks::Owner(ModuleOrigin::ThirdParty),
-            };
-            Ok(Compared { asks, target })
-        };
+        let compared = targets.iter().map(|target| Compared::read(target, modules));
         Ok(Condition {
             only,
-            targets: targets.iter().map(compared).collect::<Result<_, _>>()?,
+            targets: compared.collect::<Result<_, _>>()?,
             missing,
             modules,
         })
@@ -377,8 +384,8 @@ impl<'r, 'p> Condition<'r, 'p> {
     /// `notImport`: an import that names a module some target names, the submodule before the module
     /// it is imported from; or why that is not known.
     fn forbidden(&self, written: &str, named: &Named) -> Option<(String, bool)> {
-        let named = named.depends_on();
-        let (module, others) = named.split_first()?;
+        let depends = named.depends_on();
+        let (module, others) = depends.split_first()?;
         let holds_one = others
             .iter()
             .any(|other| matches!(other.thing, Thing::Module(_)));
@@ -400,7 +407,7 @@ impl<'r, 'p> Condition<'r, 'p> {
                         let message = format!(
                             "`{written}` imports {}, which the rule forbids: {}",
                             self.shown(thing, &is_it),
-                            target.target.describe()
+                            self.matched(target.target, thing)
                         );
                         return Some((message, false));
                     }
@@ -443,6 +450,20 @@ impl<'r, 'p> Condition<'r, 'p> {
             }
         }
         open.map(|thing| (cause(self.modules, written, thing), true))
+    }
+
+    /// A target that names `thing`, as the finding says it: whole where it has a few names, and else the first that does.
+    fn matched(&self, target: &Target, thing: &Thing) -> String {
+        let each = target.each();
+        let names_it = |one: &&Target| {
+            let one = Compared::read(one, self.modules);
+            one.is_ok_and(|one| self.forbids(&one, thing) == Answer::Yes)
+        };
+        let one = each.iter().filter(|_| each.len() > FEW).find(names_it);
+        one.map_or_else(
+            || target.describe(),
+            |one| format!("{}, one of {}", one.describe(), each.len()),
+        )
     }
 
     /// Whether a target names any of what `thing` is.
@@ -618,7 +639,7 @@ pub(crate) fn turns_on_the_roots(modules: &Modules<'_>, readings: &[Named]) -> S
         all => format!("it is {}, by which root comes first", all.join(" or ")),
     };
     format!(
-        "{which}; give the modules names of their own, or set project(root=…) to a folder that holds one"
+        "{which}; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one"
     )
 }
 
@@ -627,15 +648,47 @@ fn shown_path(modules: &Modules<'_>, path: &str) -> String {
     project::from_cwd(&modules.project.root, path)
 }
 
-/// Which file an import is under one order of the roots.
+/// Which file an import is under one order of the roots; and where Python finds nothing, the one it ran last, and what that
+/// lacks.
 fn lies(modules: &Modules<'_>, named: &Named) -> String {
     let thing = named
         .others
         .first()
         .map_or(&named.module, |other| &other.thing);
-    let Thing::Module(module) = thing else {
+    if let Thing::Module(module) = thing {
+        return lying(modules, module);
+    }
+    let last = |name: &String| name.rsplit('.').next().unwrap_or_default().to_owned();
+    if let Thing::Module(module) = &named.module {
+        let what = match thing {
+            Thing::Perhaps { name, .. } => format!(" (which may give `{}`)", last(name)),
+            Thing::Unplaced { names, .. } => format!(
+                " (which {} no `{}`)",
+                if module.namespace { "holds" } else { "binds" },
+                names.first().map(last).unwrap_or_default()
+            ),
+            Thing::Module(_) | Thing::May { .. } => String::new(),
+        };
+        return lying(modules, module) + &what;
+    }
+    let (Thing::Unplaced { names, .. }, Some(Thing::Module(ran))) = (thing, named.runs().last())
+    else {
         return "no module".to_owned();
     };
+    let inside = names.first().and_then(|name| {
+        let inside = name.strip_prefix(&ran.name)?.strip_prefix('.')?;
+        inside.split('.').next()
+    });
+    match inside {
+        Some(lacked) if ran.package => {
+            format!("{} (which holds no `{lacked}`)", lying(modules, ran))
+        }
+        _ => format!("{} (which is no package)", lying(modules, ran)),
+    }
+}
+
+/// A module as a finding names it: its file in the project, else its name.
+fn lying(modules: &Modules<'_>, module: &Module) -> String {
     let path = module.places.first().and_then(|place| {
         place
             .paths

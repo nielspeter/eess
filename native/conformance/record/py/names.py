@@ -217,6 +217,11 @@ class Meaning:
             if alias["name"] == first:
                 ways.append(Way(("read", (path, project.name_of(path), alias["reference"])), False, True, None))
                 names.add(facts["references"][alias["reference"]]["name"])
+        defined = any(each["qualname"] == first for each in facts["defs"])
+        if defined and ways:
+            # A class or a function of the module's own beside what else binds the name is one of them too.
+            ways.append(Way(("itself", (f"{module}.{first}",)), False, True, None))
+            names.add(f"{module}.{first}")
         rest, parted = False, None
         if past:
             rest, parted = True, f"`{module}` imports `{first}` past the top-level package"

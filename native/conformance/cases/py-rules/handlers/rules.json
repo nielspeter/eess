@@ -983,7 +983,7 @@
       "line": 88,
       "says": [
        "whether `except Clash` catches broadly is not known",
-       "is given more than one value, and one of them catches broadly",
+       "`app.second` takes `Clash` from `Exception` and `app.second.Clash`",
        "and it does not matter once the handler logs the exception or raises it again",
        "name the exceptions in the handler itself"
       ]

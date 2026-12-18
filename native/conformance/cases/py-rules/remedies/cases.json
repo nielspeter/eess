@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "5be46236b3339541a408a8e2d3d432ebed4902ac72653b62dda0ce6fcb40f9df",
-  "fixture": "e05831259aca1356e7bce4c2bbd725e9292bdfd83aa8f8b515656062757b57ea"
+  "rules.json": "d35d502d88650e6a05ee6cbefe61f1e25bb1eaaf89362ac19f9cf3c2b1c18094",
+  "fixture": "9d15341bae57959a0c26d350df1b74c45787da615a498098c2a293e394990657"
  },
  "rules": [
   "a silent broad handler",
@@ -25,6 +25,8 @@
   "an import that is not allowed",
   "an import of a computed name",
   "an import that nothing holds",
+  "a name that the module found does not have",
+  "a module that the folder found does not hold",
   "a target that names nothing",
   "a glob that names nothing",
   "a declaration that has expired",
@@ -1426,6 +1428,50 @@
      "red": true,
      "leftOut": []
     },
+    "a name that the module found does not have": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'takes.py' should not import files 'other.py'",
+       "ruleId": null,
+       "file": "lacks/takes.py",
+       "element": "takes",
+       "line": 1,
+       "message": "what `from lib import gone` imports is not known: `lib` is `lacks/lib.py`, which binds no `gone` that can be read; correct the name, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that the folder found does not hold": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'opens.py' should not import files 'other.py'",
+       "ruleId": null,
+       "file": "lacks/opens.py",
+       "element": "opens",
+       "line": 1,
+       "message": "what `from room import gone` imports is not known: `room` is `lacks/room`, with no module `gone` in it; correct the name, generate or install the package that holds it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a target that names nothing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -1589,10 +1635,10 @@
        "file": "names/uses.py",
        "element": "os.environ",
        "line": 8,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -1742,7 +1788,7 @@
        "file": "twice/b/start.py",
        "element": "start",
        "line": 1,
-       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3185,6 +3231,50 @@
      "red": true,
      "leftOut": []
     },
+    "a name that the module found does not have": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'takes.py' should not import files 'other.py'",
+       "ruleId": null,
+       "file": "lacks/takes.py",
+       "element": "takes",
+       "line": 1,
+       "message": "what `from lib import gone` imports is not known: `lib` is `lacks/lib.py`, which binds no `gone` that can be read; correct the name, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that the folder found does not hold": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'opens.py' should not import files 'other.py'",
+       "ruleId": null,
+       "file": "lacks/opens.py",
+       "element": "opens",
+       "line": 1,
+       "message": "what `from room import gone` imports is not known: `room` is `lacks/room`, with no module `gone` in it; correct the name, generate or install the package that holds it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a target that names nothing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -3348,10 +3438,10 @@
        "file": "names/uses.py",
        "element": "os.environ",
        "line": 8,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -3501,7 +3591,7 @@
        "file": "twice/b/start.py",
        "element": "start",
        "line": 1,
-       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4961,6 +5051,50 @@
      "red": true,
      "leftOut": []
     },
+    "a name that the module found does not have": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'takes.py' should not import files 'other.py'",
+       "ruleId": null,
+       "file": "lacks/takes.py",
+       "element": "takes",
+       "line": 1,
+       "message": "what `from lib import gone` imports is not known: `lib` is `lacks/lib.py`, which binds no `gone` that can be read; correct the name, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that the folder found does not hold": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'opens.py' should not import files 'other.py'",
+       "ruleId": null,
+       "file": "lacks/opens.py",
+       "element": "opens",
+       "line": 1,
+       "message": "what `from room import gone` imports is not known: `room` is `lacks/room`, with no module `gone` in it; correct the name, generate or install the package that holds it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a target that names nothing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -5124,10 +5258,10 @@
        "file": "names/uses.py",
        "element": "os.environ",
        "line": 8,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -5277,7 +5411,7 @@
        "file": "twice/b/start.py",
        "element": "start",
        "line": 1,
-       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -6748,6 +6882,50 @@
      "red": true,
      "leftOut": []
     },
+    "a name that the module found does not have": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'takes.py' should not import files 'other.py'",
+       "ruleId": null,
+       "file": "lacks/takes.py",
+       "element": "takes",
+       "line": 1,
+       "message": "what `from lib import gone` imports is not known: `lib` is `lacks/lib.py`, which binds no `gone` that can be read; correct the name, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module that the folder found does not hold": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'opens.py' should not import files 'other.py'",
+       "ruleId": null,
+       "file": "lacks/opens.py",
+       "element": "opens",
+       "line": 1,
+       "message": "what `from room import gone` imports is not known: `room` is `lacks/room`, with no module `gone` in it; correct the name, generate or install the package that holds it where the rules run, or give the root that holds it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a target that names nothing": {
      "examined": 1,
      "sourceEmpty": false,
@@ -6911,10 +7089,10 @@
        "file": "names/uses.py",
        "element": "os.environ",
        "line": 8,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -7064,7 +7242,7 @@
        "file": "twice/b/start.py",
        "element": "start",
        "line": 1,
-       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or set project(root=…) to a folder that holds one",
+       "message": "what `import app.db` imports is not known: it is `twice/a/app/db.py` or `twice/b/app/db.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

@@ -170,7 +170,7 @@ pub(crate) fn diagnosis(glob: &str, project: &Project) -> Result<String, String>
     }
     for left in &project.left_out {
         // What lies behind a link is another folder's, or outside the project: never listed here.
-        if !left.folder {
+        if left.marker().is_none() {
             if glob == left.path || glob.starts_with(&format!("{}/", left.path)) {
                 return Ok(format!("it names `{}`, {}", left.path, left.reason));
             }

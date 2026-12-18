@@ -157,7 +157,7 @@
       "file": "runs/plain.py",
       "line": 15,
       "says": [
-       "`os.environ.get` reads `os.environ`",
+       "`os.environ.get` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -165,7 +165,7 @@
       "file": "runs/plain.py",
       "line": 15,
       "says": [
-       "`environ.get` reads `os.environ`",
+       "`environ.get` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -173,7 +173,7 @@
       "file": "runs/plain.py",
       "line": 16,
       "says": [
-       "`os.environ.setdefault` reads `os.environ`",
+       "`os.environ.setdefault` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -181,7 +181,7 @@
       "file": "runs/plain.py",
       "line": 17,
       "says": [
-       "`environ` reads `os.environ`",
+       "`environ` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -189,7 +189,7 @@
       "file": "runs/plain.py",
       "line": 17,
       "says": [
-       "`os.environ` reads `os.environ`",
+       "`os.environ` is used here",
        "the rule forbids"
       ]
      },
@@ -197,7 +197,7 @@
       "file": "runs/plain.py",
       "line": 18,
       "says": [
-       "`system.environ.items` reads `os.environ`",
+       "`system.environ.items` uses `os.environ`",
        "the rule forbids"
       ]
      }
@@ -827,7 +827,7 @@
       "file": "runs/uses_compat.py",
       "line": 10,
       "says": [
-       "`env` reads `os.environ`",
+       "`env` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -835,7 +835,7 @@
       "file": "runs/uses_compat.py",
       "line": 10,
       "says": [
-       "`compat.env.get` reads `os.environ`",
+       "`compat.env.get` uses `os.environ`",
        "the rule forbids"
       ]
      },
@@ -843,7 +843,7 @@
       "file": "runs/uses_compat.py",
       "line": 10,
       "says": [
-       "`compat.environ` reads `os.environ`",
+       "`compat.environ` uses `os.environ`",
        "the rule forbids"
       ]
      }
@@ -1201,7 +1201,7 @@
       "file": "runs/handed/__init__.py",
       "line": 8,
       "says": [
-       "`surroundings.get` reads `os.environ`",
+       "`surroundings.get` uses `os.environ`",
        "the rule forbids"
       ]
      }
@@ -1897,7 +1897,7 @@
       "file": "runs/limits.py",
       "line": 7,
       "says": [
-       "`os.environ` reads `os.environ`",
+       "`os.environ` is used here",
        "the rule forbids"
       ]
      },
@@ -1905,7 +1905,7 @@
       "file": "runs/limits.py",
       "line": 31,
       "says": [
-       "`os.environ` reads `os.environ`",
+       "`os.environ` is used here",
        "the rule forbids"
       ]
      }
@@ -1967,7 +1967,7 @@
       "file": "runs/plain.py",
       "line": 20,
       "says": [
-       "`os.path.join` reads `os.path`",
+       "`os.path.join` uses `os.path`",
        "the rule forbids"
       ]
      }
@@ -2703,7 +2703,7 @@
       "file": "open/star_over.py",
       "line": 5,
       "says": [
-       "`os.environ` reads `os.environ`",
+       "`os.environ` is used here",
        "the rule forbids"
       ]
      },
@@ -2711,7 +2711,7 @@
       "file": "open/star_over.py",
       "line": 6,
       "says": [
-       "what `pick.get` reads is not known",
+       "what `pick.get` uses is not known",
        "`pick` is bound here, and a `*` import binds it too"
       ]
      }
@@ -2912,7 +2912,7 @@
       "file": "open/gated_user.py",
       "line": 3,
       "says": [
-       "`gate` reads `gated.gate`",
+       "`gate` uses `gated.gate`",
        "the rule forbids"
       ]
      }
@@ -4066,6 +4066,140 @@
    }
   },
   {
+   "name": "a name that is open for two reasons",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "picked.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "of its reasons, the first by its words, whichever is met first (bug 0761)",
+    "because": [
+     {
+      "file": "open/picked.py",
+      "line": 14,
+      "says": [
+       "what `two()` calls is not known",
+       "`one` is imported, and a `*` import binds it too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that is open for two reasons, the other way round",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "picked_other.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "by the `two` that the `*` gives, which is `pick.getenv`: of its reasons the first by its words",
+    "because": [
+     {
+      "file": "open/picked_other.py",
+      "line": 14,
+      "says": [
+       "what `two()` calls is not known",
+       "`pick` is imported as `os` and `os.getenv`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that is one for certain, and may be the same",
    "plan": {
     "chain": [
@@ -4326,7 +4460,7 @@
       "file": "open/star_here.py",
       "line": 4,
       "says": [
-       "`pick` reads `os.environ`",
+       "`pick` uses `os.environ`",
        "the rule forbids"
       ]
      }
@@ -5198,7 +5332,7 @@
       "file": "open/gone_part.py",
       "line": 3,
       "says": [
-       "what `run.cache` reads is not known",
+       "what `run.cache` uses is not known",
        "`lib_gone.format`, which it comes from, is no module eess-py finds"
       ]
      }
@@ -6185,6 +6319,73 @@
       "says": [
        "`input()` calls `input`",
        "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "taken from a module that defines it beside an import that may fail",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "def_beside_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.path.samefile"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module's own function where the import fails",
+    "because": [
+     {
+      "file": "open/def_beside_user.py",
+      "line": 3,
+      "says": [
+       "what `samefile()` calls is not known",
+       "`def_beside` takes `samefile` from `def_beside.samefile` and `os.path.samefile`"
       ]
      }
     ]
@@ -9843,7 +10044,7 @@
       "file": "open/climb.py",
       "line": 4,
       "says": [
-       "`z.b.c.d.e.f` reads `tree.b`",
+       "`z.b.c.d.e.f` uses `tree.b`",
        "the rule forbids"
       ]
      },
@@ -9851,7 +10052,7 @@
       "file": "open/climb.py",
       "line": 5,
       "says": [
-       "`z.b.c.d.e.f.g` reads `tree.b`",
+       "`z.b.c.d.e.f.g` uses `tree.b`",
        "the rule forbids"
       ]
      }

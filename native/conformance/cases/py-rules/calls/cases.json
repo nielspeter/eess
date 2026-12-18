@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "3b3af9c7441d409ff62cfa802bc7f51af17bc648534d532bb1fc5e95af03a0c7",
-  "fixture": "5ae56f348e41403a6e094704b8e57cadaa3587afad0eb6aa4521eb02543404c7"
+  "rules.json": "58aa4a8101d175512befea5e2607799fb614963c89cec73ddc5ff8e8f4fb8e86",
+  "fixture": "1e8af609968fdff5de6f8793c4fd54666fa5791795e02ec253da753cbd2fdb77"
  },
  "rules": [
   "calls by each import",
@@ -71,6 +71,8 @@
   "a function's own name, and the module's",
   "a name assigned what another is in the same breath",
   "a name that may be another for two reasons",
+  "a name that is open for two reasons",
+  "a name that is open for two reasons, the other way round",
   "a name that is one for certain, and may be the same",
   "a name of a module that takes two of the name",
   "a name imported beside a star import of the name",
@@ -103,6 +105,7 @@
   "names that give each other, asked for by the module's own",
   "a builtin's name that an import under a condition gives",
   "a builtin's name in an __init__ whose package has a module of that name",
+  "taken from a module that defines it beside an import that may fail",
   "one of three, two of them asked for",
   "one of three, each asked for",
   "a module of a namespace package",
@@ -2132,10 +2135,10 @@
        "file": "runs/plain.py",
        "element": "os.environ.get",
        "line": 15,
-       "message": "`os.environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -2143,10 +2146,10 @@
        "file": "runs/plain.py",
        "element": "environ.get",
        "line": 15,
-       "message": "`environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -2154,10 +2157,10 @@
        "file": "runs/plain.py",
        "element": "os.environ.setdefault",
        "line": 16,
-       "message": "`os.environ.setdefault` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ.setdefault` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -2165,10 +2168,10 @@
        "file": "runs/plain.py",
        "element": "environ",
        "line": 17,
-       "message": "`environ` reads `os.environ`, which the rule forbids",
+       "message": "`environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -2176,10 +2179,10 @@
        "file": "runs/plain.py",
        "element": "os.environ",
        "line": 17,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -2187,10 +2190,10 @@
        "file": "runs/plain.py",
        "element": "system.environ.items",
        "line": 18,
-       "message": "`system.environ.items` reads `os.environ`, which the rule forbids",
+       "message": "`system.environ.items` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -2403,10 +2406,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 8,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -2414,10 +2417,10 @@
        "file": "runs/names.py",
        "element": "builtins.sorted",
        "line": 12,
-       "message": "`builtins.sorted` reads `sorted`, which the rule forbids",
+       "message": "`builtins.sorted` uses `sorted`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -2425,10 +2428,10 @@
        "file": "runs/names.py",
        "element": "base.sorted",
        "line": 13,
-       "message": "`base.sorted` reads `sorted`, which the rule forbids",
+       "message": "`base.sorted` uses `sorted`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -2436,10 +2439,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 15,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -2447,10 +2450,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 16,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -2624,10 +2627,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 6,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -2635,10 +2638,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 7,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -2646,10 +2649,10 @@
        "file": "runs/aliases.py",
        "element": "module.environ.get",
        "line": 20,
-       "message": "`module.environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`module.environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -2657,10 +2660,10 @@
        "file": "runs/aliases.py",
        "element": "first",
        "line": 21,
-       "message": "`first` reads `os.environ`, which the rule forbids",
+       "message": "`first` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -2668,10 +2671,10 @@
        "file": "runs/aliases.py",
        "element": "second.get",
        "line": 21,
-       "message": "`second.get` reads `os.environ`, which the rule forbids",
+       "message": "`second.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -2679,10 +2682,10 @@
        "file": "runs/aliases.py",
        "element": "three",
        "line": 22,
-       "message": "`three` reads `os.environ`, which the rule forbids",
+       "message": "`three` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -2690,10 +2693,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 45,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -2701,10 +2704,10 @@
        "file": "runs/aliases.py",
        "element": "names",
        "line": 46,
-       "message": "`names` reads `os.environ`, which the rule forbids",
+       "message": "`names` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -2809,10 +2812,10 @@
        "file": "runs/uses_compat.py",
        "element": "env",
        "line": 10,
-       "message": "`env` reads `os.environ`, which the rule forbids",
+       "message": "`env` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'uses_compat.py' should not read 'os.environ'",
@@ -2820,10 +2823,10 @@
        "file": "runs/uses_compat.py",
        "element": "compat.env.get",
        "line": 10,
-       "message": "`compat.env.get` reads `os.environ`, which the rule forbids",
+       "message": "`compat.env.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'uses_compat.py' should not read 'os.environ'",
@@ -2831,10 +2834,10 @@
        "file": "runs/uses_compat.py",
        "element": "compat.environ",
        "line": 10,
-       "message": "`compat.environ` reads `os.environ`, which the rule forbids",
+       "message": "`compat.environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -3002,10 +3005,10 @@
        "file": "runs/handed/__init__.py",
        "element": "surroundings.get",
        "line": 8,
-       "message": "`surroundings.get` reads `os.environ`, which the rule forbids",
+       "message": "`surroundings.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -3253,10 +3256,10 @@
        "file": "runs/limits.py",
        "element": "os.environ",
        "line": 7,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'limits.py' should not read 'os.environ'",
@@ -3264,10 +3267,10 @@
        "file": "runs/limits.py",
        "element": "os.environ",
        "line": 31,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -3285,10 +3288,10 @@
        "file": "runs/plain.py",
        "element": "os.path.join",
        "line": 20,
-       "message": "`os.path.join` reads `os.path`, which the rule forbids",
+       "message": "`os.path.join` uses `os.path`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -3521,10 +3524,10 @@
        "file": "open/star_over.py",
        "element": "os.environ",
        "line": 5,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
@@ -3532,7 +3535,7 @@
        "file": "open/star_over.py",
        "element": "pick.get",
        "line": 6,
-       "message": "what `pick.get` reads is not known: `pick` is bound here, and a `*` import binds it too",
+       "message": "what `pick.get` uses is not known: `pick` is bound here, and a `*` import binds it too",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -3598,10 +3601,10 @@
        "file": "open/gated_user.py",
        "element": "gate",
        "line": 3,
-       "message": "`gate` reads `gated.gate`, which the rule forbids",
+       "message": "`gate` uses `gated.gate`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -3979,6 +3982,50 @@
      "red": true,
      "leftOut": []
     },
+    "a name that is open for two reasons": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'picked.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/picked.py",
+       "element": "two",
+       "line": 14,
+       "message": "what `two()` calls is not known: `one` is imported, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that is open for two reasons, the other way round": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'picked_other.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/picked_other.py",
+       "element": "two",
+       "line": 14,
+       "message": "what `two()` calls is not known: `pick` is imported as `os` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a name that is one for certain, and may be the same": {
      "examined": 1,
      "sourceEmpty": false,
@@ -4056,10 +4103,10 @@
        "file": "open/star_here.py",
        "element": "pick",
        "line": 4,
-       "message": "`pick` reads `os.environ`, which the rule forbids",
+       "message": "`pick` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -4325,7 +4372,7 @@
        "file": "open/gone_part.py",
        "element": "run.cache",
        "line": 3,
-       "message": "what `run.cache` reads is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "message": "what `run.cache` uses is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -4626,6 +4673,28 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken from a module that defines it beside an import that may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'def_beside_user.py' should not call 'os.path.samefile'",
+       "ruleId": null,
+       "file": "open/def_beside_user.py",
+       "element": "samefile",
+       "line": 3,
+       "message": "what `samefile()` calls is not known: `def_beside` takes `samefile` from `def_beside.samefile` and `os.path.samefile`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -5613,10 +5682,10 @@
        "file": "open/climb.py",
        "element": "z.b.c.d.e.f",
        "line": 4,
-       "message": "`z.b.c.d.e.f` reads `tree.b`, which the rule forbids",
+       "message": "`z.b.c.d.e.f` uses `tree.b`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'climb.py' should not read 'tree.b'",
@@ -5624,10 +5693,10 @@
        "file": "open/climb.py",
        "element": "z.b.c.d.e.f.g",
        "line": 5,
-       "message": "`z.b.c.d.e.f.g` reads `tree.b`, which the rule forbids",
+       "message": "`z.b.c.d.e.f.g` uses `tree.b`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -8775,10 +8844,10 @@
        "file": "runs/plain.py",
        "element": "os.environ.get",
        "line": 15,
-       "message": "`os.environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -8786,10 +8855,10 @@
        "file": "runs/plain.py",
        "element": "environ.get",
        "line": 15,
-       "message": "`environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -8797,10 +8866,10 @@
        "file": "runs/plain.py",
        "element": "os.environ.setdefault",
        "line": 16,
-       "message": "`os.environ.setdefault` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ.setdefault` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -8808,10 +8877,10 @@
        "file": "runs/plain.py",
        "element": "environ",
        "line": 17,
-       "message": "`environ` reads `os.environ`, which the rule forbids",
+       "message": "`environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -8819,10 +8888,10 @@
        "file": "runs/plain.py",
        "element": "os.environ",
        "line": 17,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -8830,10 +8899,10 @@
        "file": "runs/plain.py",
        "element": "system.environ.items",
        "line": 18,
-       "message": "`system.environ.items` reads `os.environ`, which the rule forbids",
+       "message": "`system.environ.items` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -9046,10 +9115,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 8,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -9057,10 +9126,10 @@
        "file": "runs/names.py",
        "element": "builtins.sorted",
        "line": 12,
-       "message": "`builtins.sorted` reads `sorted`, which the rule forbids",
+       "message": "`builtins.sorted` uses `sorted`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -9068,10 +9137,10 @@
        "file": "runs/names.py",
        "element": "base.sorted",
        "line": 13,
-       "message": "`base.sorted` reads `sorted`, which the rule forbids",
+       "message": "`base.sorted` uses `sorted`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -9079,10 +9148,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 15,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -9090,10 +9159,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 16,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -9267,10 +9336,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 6,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -9278,10 +9347,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 7,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -9289,10 +9358,10 @@
        "file": "runs/aliases.py",
        "element": "module.environ.get",
        "line": 20,
-       "message": "`module.environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`module.environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -9300,10 +9369,10 @@
        "file": "runs/aliases.py",
        "element": "first",
        "line": 21,
-       "message": "`first` reads `os.environ`, which the rule forbids",
+       "message": "`first` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -9311,10 +9380,10 @@
        "file": "runs/aliases.py",
        "element": "second.get",
        "line": 21,
-       "message": "`second.get` reads `os.environ`, which the rule forbids",
+       "message": "`second.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -9322,10 +9391,10 @@
        "file": "runs/aliases.py",
        "element": "three",
        "line": 22,
-       "message": "`three` reads `os.environ`, which the rule forbids",
+       "message": "`three` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -9333,10 +9402,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 45,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -9344,10 +9413,10 @@
        "file": "runs/aliases.py",
        "element": "names",
        "line": 46,
-       "message": "`names` reads `os.environ`, which the rule forbids",
+       "message": "`names` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -9452,10 +9521,10 @@
        "file": "runs/uses_compat.py",
        "element": "env",
        "line": 10,
-       "message": "`env` reads `os.environ`, which the rule forbids",
+       "message": "`env` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'uses_compat.py' should not read 'os.environ'",
@@ -9463,10 +9532,10 @@
        "file": "runs/uses_compat.py",
        "element": "compat.env.get",
        "line": 10,
-       "message": "`compat.env.get` reads `os.environ`, which the rule forbids",
+       "message": "`compat.env.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'uses_compat.py' should not read 'os.environ'",
@@ -9474,10 +9543,10 @@
        "file": "runs/uses_compat.py",
        "element": "compat.environ",
        "line": 10,
-       "message": "`compat.environ` reads `os.environ`, which the rule forbids",
+       "message": "`compat.environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -9645,10 +9714,10 @@
        "file": "runs/handed/__init__.py",
        "element": "surroundings.get",
        "line": 8,
-       "message": "`surroundings.get` reads `os.environ`, which the rule forbids",
+       "message": "`surroundings.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -9896,10 +9965,10 @@
        "file": "runs/limits.py",
        "element": "os.environ",
        "line": 7,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'limits.py' should not read 'os.environ'",
@@ -9907,10 +9976,10 @@
        "file": "runs/limits.py",
        "element": "os.environ",
        "line": 31,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -9928,10 +9997,10 @@
        "file": "runs/plain.py",
        "element": "os.path.join",
        "line": 20,
-       "message": "`os.path.join` reads `os.path`, which the rule forbids",
+       "message": "`os.path.join` uses `os.path`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -10164,10 +10233,10 @@
        "file": "open/star_over.py",
        "element": "os.environ",
        "line": 5,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
@@ -10175,7 +10244,7 @@
        "file": "open/star_over.py",
        "element": "pick.get",
        "line": 6,
-       "message": "what `pick.get` reads is not known: `pick` is bound here, and a `*` import binds it too",
+       "message": "what `pick.get` uses is not known: `pick` is bound here, and a `*` import binds it too",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10241,10 +10310,10 @@
        "file": "open/gated_user.py",
        "element": "gate",
        "line": 3,
-       "message": "`gate` reads `gated.gate`, which the rule forbids",
+       "message": "`gate` uses `gated.gate`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -10622,6 +10691,50 @@
      "red": true,
      "leftOut": []
     },
+    "a name that is open for two reasons": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'picked.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/picked.py",
+       "element": "two",
+       "line": 14,
+       "message": "what `two()` calls is not known: `one` is imported, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that is open for two reasons, the other way round": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'picked_other.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/picked_other.py",
+       "element": "two",
+       "line": 14,
+       "message": "what `two()` calls is not known: `pick` is imported as `os` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a name that is one for certain, and may be the same": {
      "examined": 1,
      "sourceEmpty": false,
@@ -10699,10 +10812,10 @@
        "file": "open/star_here.py",
        "element": "pick",
        "line": 4,
-       "message": "`pick` reads `os.environ`, which the rule forbids",
+       "message": "`pick` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -10968,7 +11081,7 @@
        "file": "open/gone_part.py",
        "element": "run.cache",
        "line": 3,
-       "message": "what `run.cache` reads is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "message": "what `run.cache` uses is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -11269,6 +11382,28 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken from a module that defines it beside an import that may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'def_beside_user.py' should not call 'os.path.samefile'",
+       "ruleId": null,
+       "file": "open/def_beside_user.py",
+       "element": "samefile",
+       "line": 3,
+       "message": "what `samefile()` calls is not known: `def_beside` takes `samefile` from `def_beside.samefile` and `os.path.samefile`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -12256,10 +12391,10 @@
        "file": "open/climb.py",
        "element": "z.b.c.d.e.f",
        "line": 4,
-       "message": "`z.b.c.d.e.f` reads `tree.b`, which the rule forbids",
+       "message": "`z.b.c.d.e.f` uses `tree.b`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'climb.py' should not read 'tree.b'",
@@ -12267,10 +12402,10 @@
        "file": "open/climb.py",
        "element": "z.b.c.d.e.f.g",
        "line": 5,
-       "message": "`z.b.c.d.e.f.g` reads `tree.b`, which the rule forbids",
+       "message": "`z.b.c.d.e.f.g` uses `tree.b`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -15443,10 +15578,10 @@
        "file": "runs/plain.py",
        "element": "os.environ.get",
        "line": 15,
-       "message": "`os.environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -15454,10 +15589,10 @@
        "file": "runs/plain.py",
        "element": "environ.get",
        "line": 15,
-       "message": "`environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -15465,10 +15600,10 @@
        "file": "runs/plain.py",
        "element": "os.environ.setdefault",
        "line": 16,
-       "message": "`os.environ.setdefault` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ.setdefault` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -15476,10 +15611,10 @@
        "file": "runs/plain.py",
        "element": "environ",
        "line": 17,
-       "message": "`environ` reads `os.environ`, which the rule forbids",
+       "message": "`environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -15487,10 +15622,10 @@
        "file": "runs/plain.py",
        "element": "os.environ",
        "line": 17,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -15498,10 +15633,10 @@
        "file": "runs/plain.py",
        "element": "system.environ.items",
        "line": 18,
-       "message": "`system.environ.items` reads `os.environ`, which the rule forbids",
+       "message": "`system.environ.items` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -15714,10 +15849,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 8,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -15725,10 +15860,10 @@
        "file": "runs/names.py",
        "element": "builtins.sorted",
        "line": 12,
-       "message": "`builtins.sorted` reads `sorted`, which the rule forbids",
+       "message": "`builtins.sorted` uses `sorted`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -15736,10 +15871,10 @@
        "file": "runs/names.py",
        "element": "base.sorted",
        "line": 13,
-       "message": "`base.sorted` reads `sorted`, which the rule forbids",
+       "message": "`base.sorted` uses `sorted`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -15747,10 +15882,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 15,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -15758,10 +15893,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 16,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -15935,10 +16070,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 6,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -15946,10 +16081,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 7,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -15957,10 +16092,10 @@
        "file": "runs/aliases.py",
        "element": "module.environ.get",
        "line": 20,
-       "message": "`module.environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`module.environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -15968,10 +16103,10 @@
        "file": "runs/aliases.py",
        "element": "first",
        "line": 21,
-       "message": "`first` reads `os.environ`, which the rule forbids",
+       "message": "`first` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -15979,10 +16114,10 @@
        "file": "runs/aliases.py",
        "element": "second.get",
        "line": 21,
-       "message": "`second.get` reads `os.environ`, which the rule forbids",
+       "message": "`second.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -15990,10 +16125,10 @@
        "file": "runs/aliases.py",
        "element": "three",
        "line": 22,
-       "message": "`three` reads `os.environ`, which the rule forbids",
+       "message": "`three` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -16001,10 +16136,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 45,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -16012,10 +16147,10 @@
        "file": "runs/aliases.py",
        "element": "names",
        "line": 46,
-       "message": "`names` reads `os.environ`, which the rule forbids",
+       "message": "`names` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -16120,10 +16255,10 @@
        "file": "runs/uses_compat.py",
        "element": "env",
        "line": 10,
-       "message": "`env` reads `os.environ`, which the rule forbids",
+       "message": "`env` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'uses_compat.py' should not read 'os.environ'",
@@ -16131,10 +16266,10 @@
        "file": "runs/uses_compat.py",
        "element": "compat.env.get",
        "line": 10,
-       "message": "`compat.env.get` reads `os.environ`, which the rule forbids",
+       "message": "`compat.env.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'uses_compat.py' should not read 'os.environ'",
@@ -16142,10 +16277,10 @@
        "file": "runs/uses_compat.py",
        "element": "compat.environ",
        "line": 10,
-       "message": "`compat.environ` reads `os.environ`, which the rule forbids",
+       "message": "`compat.environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -16313,10 +16448,10 @@
        "file": "runs/handed/__init__.py",
        "element": "surroundings.get",
        "line": 8,
-       "message": "`surroundings.get` reads `os.environ`, which the rule forbids",
+       "message": "`surroundings.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -16564,10 +16699,10 @@
        "file": "runs/limits.py",
        "element": "os.environ",
        "line": 7,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'limits.py' should not read 'os.environ'",
@@ -16575,10 +16710,10 @@
        "file": "runs/limits.py",
        "element": "os.environ",
        "line": 31,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -16596,10 +16731,10 @@
        "file": "runs/plain.py",
        "element": "os.path.join",
        "line": 20,
-       "message": "`os.path.join` reads `os.path`, which the rule forbids",
+       "message": "`os.path.join` uses `os.path`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -16832,10 +16967,10 @@
        "file": "open/star_over.py",
        "element": "os.environ",
        "line": 5,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
@@ -16843,7 +16978,7 @@
        "file": "open/star_over.py",
        "element": "pick.get",
        "line": 6,
-       "message": "what `pick.get` reads is not known: `pick` is bound here, and a `*` import binds it too",
+       "message": "what `pick.get` uses is not known: `pick` is bound here, and a `*` import binds it too",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16909,10 +17044,10 @@
        "file": "open/gated_user.py",
        "element": "gate",
        "line": 3,
-       "message": "`gate` reads `gated.gate`, which the rule forbids",
+       "message": "`gate` uses `gated.gate`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -17290,6 +17425,50 @@
      "red": true,
      "leftOut": []
     },
+    "a name that is open for two reasons": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'picked.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/picked.py",
+       "element": "two",
+       "line": 14,
+       "message": "what `two()` calls is not known: `one` is imported, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that is open for two reasons, the other way round": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'picked_other.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/picked_other.py",
+       "element": "two",
+       "line": 14,
+       "message": "what `two()` calls is not known: `pick` is imported as `os` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a name that is one for certain, and may be the same": {
      "examined": 1,
      "sourceEmpty": false,
@@ -17367,10 +17546,10 @@
        "file": "open/star_here.py",
        "element": "pick",
        "line": 4,
-       "message": "`pick` reads `os.environ`, which the rule forbids",
+       "message": "`pick` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -17636,7 +17815,7 @@
        "file": "open/gone_part.py",
        "element": "run.cache",
        "line": 3,
-       "message": "what `run.cache` reads is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "message": "what `run.cache` uses is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -17937,6 +18116,28 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken from a module that defines it beside an import that may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'def_beside_user.py' should not call 'os.path.samefile'",
+       "ruleId": null,
+       "file": "open/def_beside_user.py",
+       "element": "samefile",
+       "line": 3,
+       "message": "what `samefile()` calls is not known: `def_beside` takes `samefile` from `def_beside.samefile` and `os.path.samefile`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -18924,10 +19125,10 @@
        "file": "open/climb.py",
        "element": "z.b.c.d.e.f",
        "line": 4,
-       "message": "`z.b.c.d.e.f` reads `tree.b`, which the rule forbids",
+       "message": "`z.b.c.d.e.f` uses `tree.b`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'climb.py' should not read 'tree.b'",
@@ -18935,10 +19136,10 @@
        "file": "open/climb.py",
        "element": "z.b.c.d.e.f.g",
        "line": 5,
-       "message": "`z.b.c.d.e.f.g` reads `tree.b`, which the rule forbids",
+       "message": "`z.b.c.d.e.f.g` uses `tree.b`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -22123,10 +22324,10 @@
        "file": "runs/plain.py",
        "element": "os.environ.get",
        "line": 15,
-       "message": "`os.environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -22134,10 +22335,10 @@
        "file": "runs/plain.py",
        "element": "environ.get",
        "line": 15,
-       "message": "`environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -22145,10 +22346,10 @@
        "file": "runs/plain.py",
        "element": "os.environ.setdefault",
        "line": 16,
-       "message": "`os.environ.setdefault` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ.setdefault` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -22156,10 +22357,10 @@
        "file": "runs/plain.py",
        "element": "environ",
        "line": 17,
-       "message": "`environ` reads `os.environ`, which the rule forbids",
+       "message": "`environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -22167,10 +22368,10 @@
        "file": "runs/plain.py",
        "element": "os.environ",
        "line": 17,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'plain.py' should not read 'os.environ'",
@@ -22178,10 +22379,10 @@
        "file": "runs/plain.py",
        "element": "system.environ.items",
        "line": 18,
-       "message": "`system.environ.items` reads `os.environ`, which the rule forbids",
+       "message": "`system.environ.items` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -22394,10 +22595,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 8,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -22405,10 +22606,10 @@
        "file": "runs/names.py",
        "element": "builtins.sorted",
        "line": 12,
-       "message": "`builtins.sorted` reads `sorted`, which the rule forbids",
+       "message": "`builtins.sorted` uses `sorted`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -22416,10 +22617,10 @@
        "file": "runs/names.py",
        "element": "base.sorted",
        "line": 13,
-       "message": "`base.sorted` reads `sorted`, which the rule forbids",
+       "message": "`base.sorted` uses `sorted`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -22427,10 +22628,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 15,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'names.py' should not read 'sorted'",
@@ -22438,10 +22639,10 @@
        "file": "runs/names.py",
        "element": "sorted",
        "line": 16,
-       "message": "`sorted` reads `sorted`, which the rule forbids",
+       "message": "`sorted` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -22615,10 +22816,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 6,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -22626,10 +22827,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 7,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -22637,10 +22838,10 @@
        "file": "runs/aliases.py",
        "element": "module.environ.get",
        "line": 20,
-       "message": "`module.environ.get` reads `os.environ`, which the rule forbids",
+       "message": "`module.environ.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -22648,10 +22849,10 @@
        "file": "runs/aliases.py",
        "element": "first",
        "line": 21,
-       "message": "`first` reads `os.environ`, which the rule forbids",
+       "message": "`first` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -22659,10 +22860,10 @@
        "file": "runs/aliases.py",
        "element": "second.get",
        "line": 21,
-       "message": "`second.get` reads `os.environ`, which the rule forbids",
+       "message": "`second.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -22670,10 +22871,10 @@
        "file": "runs/aliases.py",
        "element": "three",
        "line": 22,
-       "message": "`three` reads `os.environ`, which the rule forbids",
+       "message": "`three` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -22681,10 +22882,10 @@
        "file": "runs/aliases.py",
        "element": "os.environ",
        "line": 45,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'aliases.py' should not read 'os.environ'",
@@ -22692,10 +22893,10 @@
        "file": "runs/aliases.py",
        "element": "names",
        "line": 46,
-       "message": "`names` reads `os.environ`, which the rule forbids",
+       "message": "`names` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -22800,10 +23001,10 @@
        "file": "runs/uses_compat.py",
        "element": "env",
        "line": 10,
-       "message": "`env` reads `os.environ`, which the rule forbids",
+       "message": "`env` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'uses_compat.py' should not read 'os.environ'",
@@ -22811,10 +23012,10 @@
        "file": "runs/uses_compat.py",
        "element": "compat.env.get",
        "line": 10,
-       "message": "`compat.env.get` reads `os.environ`, which the rule forbids",
+       "message": "`compat.env.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'uses_compat.py' should not read 'os.environ'",
@@ -22822,10 +23023,10 @@
        "file": "runs/uses_compat.py",
        "element": "compat.environ",
        "line": 10,
-       "message": "`compat.environ` reads `os.environ`, which the rule forbids",
+       "message": "`compat.environ` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -22993,10 +23194,10 @@
        "file": "runs/handed/__init__.py",
        "element": "surroundings.get",
        "line": 8,
-       "message": "`surroundings.get` reads `os.environ`, which the rule forbids",
+       "message": "`surroundings.get` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -23244,10 +23445,10 @@
        "file": "runs/limits.py",
        "element": "os.environ",
        "line": 7,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'limits.py' should not read 'os.environ'",
@@ -23255,10 +23456,10 @@
        "file": "runs/limits.py",
        "element": "os.environ",
        "line": 31,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -23276,10 +23477,10 @@
        "file": "runs/plain.py",
        "element": "os.path.join",
        "line": 20,
-       "message": "`os.path.join` reads `os.path`, which the rule forbids",
+       "message": "`os.path.join` uses `os.path`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -23512,10 +23713,10 @@
        "file": "open/star_over.py",
        "element": "os.environ",
        "line": 5,
-       "message": "`os.environ` reads `os.environ`, which the rule forbids",
+       "message": "`os.environ` is used here, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'star_over.py' should not read 'os.environ'",
@@ -23523,7 +23724,7 @@
        "file": "open/star_over.py",
        "element": "pick.get",
        "line": 6,
-       "message": "what `pick.get` reads is not known: `pick` is bound here, and a `*` import binds it too",
+       "message": "what `pick.get` uses is not known: `pick` is bound here, and a `*` import binds it too",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -23589,10 +23790,10 @@
        "file": "open/gated_user.py",
        "element": "gate",
        "line": 3,
-       "message": "`gate` reads `gated.gate`, which the rule forbids",
+       "message": "`gate` uses `gated.gate`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -23970,6 +24171,50 @@
      "red": true,
      "leftOut": []
     },
+    "a name that is open for two reasons": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'picked.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/picked.py",
+       "element": "two",
+       "line": 14,
+       "message": "what `two()` calls is not known: `one` is imported, and a `*` import binds it too",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name that is open for two reasons, the other way round": {
+     "examined": 2,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'picked_other.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/picked_other.py",
+       "element": "two",
+       "line": 14,
+       "message": "what `two()` calls is not known: `pick` is imported as `os` and `os.getenv`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
     "a name that is one for certain, and may be the same": {
      "examined": 1,
      "sourceEmpty": false,
@@ -24047,10 +24292,10 @@
        "file": "open/star_here.py",
        "element": "pick",
        "line": 4,
-       "message": "`pick` reads `os.environ`, which the rule forbids",
+       "message": "`pick` uses `os.environ`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -24316,7 +24561,7 @@
        "file": "open/gone_part.py",
        "element": "run.cache",
        "line": 3,
-       "message": "what `run.cache` reads is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
+       "message": "what `run.cache` uses is not known: `lib_gone.format`, which it comes from, is no module eess-py finds",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -24617,6 +24862,28 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "taken from a module that defines it beside an import that may fail": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'def_beside_user.py' should not call 'os.path.samefile'",
+       "ruleId": null,
+       "file": "open/def_beside_user.py",
+       "element": "samefile",
+       "line": 3,
+       "message": "what `samefile()` calls is not known: `def_beside` takes `samefile` from `def_beside.samefile` and `os.path.samefile`",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -25604,10 +25871,10 @@
        "file": "open/climb.py",
        "element": "z.b.c.d.e.f",
        "line": 4,
-       "message": "`z.b.c.d.e.f` reads `tree.b`, which the rule forbids",
+       "message": "`z.b.c.d.e.f` uses `tree.b`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       },
       {
        "rule": "references that reside in 'climb.py' should not read 'tree.b'",
@@ -25615,10 +25882,10 @@
        "file": "open/climb.py",
        "element": "z.b.c.d.e.f.g",
        "line": 5,
-       "message": "`z.b.c.d.e.f.g` reads `tree.b`, which the rule forbids",
+       "message": "`z.b.c.d.e.f.g` uses `tree.b`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Remove the read, or move what needs it to a module the rule does not select."
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
