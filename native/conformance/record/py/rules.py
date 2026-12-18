@@ -2139,7 +2139,7 @@ class Cycles:
     def depends(self, row: dict, file: str, own) -> dict:
         """The files an import depends on, in each way it can be read; whether it may be any; and why that is not known."""
         every, written = self.project.every_thing(row, file, own), as_written(row)
-        ways, any_, whys = [], False, []
+        ways, any_, whys, known = [], False, [], False
         for named in every:
             each, may_be_any, doubt = self.one(named, row["name"] == "*", file, written)
             for way in each:
@@ -2147,7 +2147,9 @@ class Cycles:
                 ways += [way] if way not in ways else []
             any_ = any_ or may_be_any
             whys += [doubt] if doubt else []
-        why = min(whys) if whys else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
+            known = known or not doubt
+        # Where one order reads it as known and another does not, which root comes first decides (bug 0790).
+        why = min(whys) if whys and not known else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
         return {"ways": ways, "any": any_, "why": why if any_ or len(ways) > 1 else None}
 
     def one(self, named: dict, star: bool, file: str, written: str) -> tuple:

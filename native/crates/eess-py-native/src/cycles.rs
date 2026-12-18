@@ -253,13 +253,22 @@ impl<'r, 'p> Cycles<'r, 'p> {
     fn depend(&mut self, link: &mut Link, import: &Import) {
         let at = link.at.clone();
         let (readings, every) = self.modules.readings(&at.absolute, import);
-        // Of several reasons, under several orders, the first by its words: which order is tried first says nothing.
-        let mut doubt: Option<String> = None;
+        // Of several reasons, under several orders, the first by its words: which order is tried first says nothing. Where one order
+        // reads it as known and another does not, which root comes first decides, as the import rules say it (bug 0790).
+        let (mut doubt, mut known): (Option<String>, bool) = (None, false);
         for named in &readings {
             let (ways, any, why) = self.ways(named, &link.written, &at.absolute);
             link.ways.extend(ways);
             link.any |= any;
+            known |= why.is_none();
             doubt = [doubt, why].into_iter().flatten().min();
+        }
+        if known && doubt.is_some() {
+            doubt = Some(format!(
+                "what `{}` imports is not known: {}",
+                link.written,
+                imports::turns_on_the_roots(self.modules, &readings)
+            ));
         }
         link.ways.sort();
         link.ways.dedup();

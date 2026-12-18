@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "1a22f752f937dc8e796fabc7930757b118ca8c3356435f38080352cc4464f639",
-  "fixture": "ed5d80f34ad431666405b822715314290ffecb3f7cfdd27ee2f11b9981136d73"
+  "rules.json": "ab44222f64c55591fd4ad211c908527e9b6b810b8ece9f7397ff7ff0584392aa",
+  "fixture": "5d1a6774903afca9d62b94dfeb37842bf4e6a223f5170274ed46429c956bffc2"
  },
  "rules": [
   "two modules",
@@ -59,6 +59,7 @@
   "a module inside the one whose name the package binds",
   "all of a package that may bind a module it lists",
   "all of a package whose own import of its module may fail, that module forbidden",
+  "a module found by one order of the roots and not by the other, leading back",
   "a name that is the package's or a folder's",
   "modules compiled beside their source",
   "a file that is a module only by the interpreter's path",
@@ -2130,6 +2131,28 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "a module found by one order of the roots and not by the other, leading back": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'one/user.py' should be free of cycles",
+       "ruleId": null,
+       "file": "ordered/one/user.py",
+       "element": "user",
+       "line": 1,
+       "message": "what `import lib.core` imports is not known: it is `ordered/one/lib/__init__.py` (which holds no `core`) or `ordered/two/lib/core.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a name that is the package's or a folder's": {
      "examined": 1,
@@ -6453,6 +6476,28 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "a module found by one order of the roots and not by the other, leading back": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'one/user.py' should be free of cycles",
+       "ruleId": null,
+       "file": "ordered/one/user.py",
+       "element": "user",
+       "line": 1,
+       "message": "what `import lib.core` imports is not known: it is `ordered/one/lib/__init__.py` (which holds no `core`) or `ordered/two/lib/core.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a name that is the package's or a folder's": {
      "examined": 1,
@@ -10786,6 +10831,28 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "a module found by one order of the roots and not by the other, leading back": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'one/user.py' should be free of cycles",
+       "ruleId": null,
+       "file": "ordered/one/user.py",
+       "element": "user",
+       "line": 1,
+       "message": "what `import lib.core` imports is not known: it is `ordered/one/lib/__init__.py` (which holds no `core`) or `ordered/two/lib/core.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a name that is the package's or a folder's": {
      "examined": 1,
@@ -15127,6 +15194,28 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "a module found by one order of the roots and not by the other, leading back": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'one/user.py' should be free of cycles",
+       "ruleId": null,
+       "file": "ordered/one/user.py",
+       "element": "user",
+       "line": 1,
+       "message": "what `import lib.core` imports is not known: it is `ordered/one/lib/__init__.py` (which holds no `core`) or `ordered/two/lib/core.py`, by which root comes first; give the modules names of their own, or judge the files of one root at a time: leave the other folders that hold one out of the roots, or set project(root=…) to a folder that holds one",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
     },
     "a name that is the package's or a folder's": {
      "examined": 1,

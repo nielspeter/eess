@@ -3042,6 +3042,67 @@
    }
   },
   {
+   "name": "a module found by one order of the roots and not by the other, leading back",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ordered"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "one/user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "ordered/one",
+    "ordered/two"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `lib.core` with `two` first, and leads back; with `one` first it finds none: which root comes first decides, not that no root holds it (bug 0790)",
+    "because": [
+     {
+      "file": "ordered/one/user.py",
+      "line": 1,
+      "says": [
+       "what `import lib.core` imports is not known",
+       "by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that is the package's or a folder's",
    "plan": {
     "chain": [
