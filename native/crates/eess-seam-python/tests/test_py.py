@@ -10,8 +10,7 @@ import json
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-import load  # noqa: E402
+import eess_binding as load
 
 TREE = pathlib.Path(__file__).resolve().parents[3] / "conformance/cases/py-resolve/fixture/tree"
 

@@ -1,0 +1,32 @@
+# eess-binding's `py3-none-any` wheel (plan 0686, task 47): the loader of `../python/eess_binding`
+# alone, with no library. pip and uv choose it only where the release ships no wheel for the
+# platform (musl, Windows, macOS on Intel, a glibc older than 2.28), so a project installs there,
+# and every request is refused by "no-binary-for-this-platform", naming the platform found and the
+# ones the release ships: never a silent fallback (ADR-025 clauses 5 and 11). Built by `../wheels.py`
+# at `../pyproject.toml`'s version, which is `packages/binding/package.json`'s, as this one is.
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eess-binding"
+version = "1.0.3"
+description = "eess's native engines for Python: on a platform the release ships no library for, the loader alone, which refuses every request by name."
+requires-python = ">=3.12"
+license = "MIT"
+# `packages/binding`'s, copied here by `../wheels.py` for the build.
+license-files = ["LICENSE"]
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/nielspeter/eess"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"../python/eess_binding/__init__.py" = "eess_binding/__init__.py"
+"../python/eess_binding/py.typed" = "eess_binding/py.typed"

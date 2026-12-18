@@ -1,4 +1,6 @@
-//! eess's native engines for Python. The whole surface is the seam's: `judge(request) -> answer`,
+//! eess's native engines for Python, as the extension `eess_binding._native` of the `eess-binding`
+//! distribution: the loader, `python/eess_binding/__init__.py`, imports it and is what a caller
+//! imports (plan 0686, task 46). The whole surface is the seam's: `judge(request) -> answer`,
 //! `version()`, and an `Engine` handle that keeps loaded projects and corpora between requests.
 //! Strings cross the boundary; nothing here reads them (finding 4150). Beside them, `Predicates`:
 //! a caller's combinations, compiled by the kernel and run here with the caller's Python functions
@@ -29,7 +31,7 @@ fn version() -> String {
 
 /// A handle: projects and corpora stay loaded between its requests until `clear()` or collection.
 /// Any Python thread may use it, and other Python threads run while it judges (finding 4154); a
-/// call made while another judges waits for it. The loader subclasses it to add `judge_async`.
+/// call made while another judges waits for it. The loader wraps it to add `judge_async`.
 ///
 /// `Engine(threads=n)` gives the handle a pool of its own of `n` threads (1 to the machine's cores;
 /// any other number raises `ValueError`); left out, it judges in the library's pool of at most two
@@ -271,7 +273,9 @@ impl<'py> Host for PyHost<'py> {
     }
 }
 
+/// The extension module, `eess_binding._native`: the loader is the package around it.
 #[pymodule]
+#[pyo3(name = "_native")]
 fn eess_binding(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(judge, m)?)?;
     m.add_function(wrap_pyfunction!(version, m)?)?;
