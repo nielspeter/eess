@@ -1183,6 +1183,9 @@ class Project:
             elif row["name"] == name and answer["module"] == package["module"]:
                 # `from . import x`, where there is no `x`: it binds nothing.
                 annotated = True
+            elif answer["found"] == "not-found":
+                # An import of what no finder finds raises as well, and binds nothing (bug 0791).
+                annotated = True
             else:
                 others = True
         # An annotation alone (`x: int`) binds nothing.

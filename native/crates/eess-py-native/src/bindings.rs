@@ -333,10 +333,12 @@ impl Modules<'_> {
             };
             if names.as_deref() == Some(&submodule) {
                 itself = true;
-            } else if import.name.as_deref() == Some(name)
-                && resolution.module.as_deref() == Some(module)
+            } else if (import.name.as_deref() == Some(name)
+                && resolution.module.as_deref() == Some(module))
+                || matches!(resolution.found, Found::NotFound)
             {
-                // `from . import x`, where there is no `x`: it raises, and binds nothing.
+                // `from . import x`, where there is no `x`: it raises, and binds nothing; and so does an import of what no
+                // finder finds (bug 0791).
                 broken = true;
             } else {
                 said = Some(Binds::Yes);

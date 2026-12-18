@@ -329,6 +329,7 @@ ROWS = [
     ('binds: a namespace package gives any name', MODULES, '                return vec![match placed {', '                if placed.is_none() {\n                    return Vec::new();\n                }\n                return vec![match placed {'),
     ('binds: a package gives any name', MODULES, '                let lacks = self.lacks((module, package), name, order);\n                vec![Other::either(lacks)]', '                Vec::new()'),
     ('binds: an annotation alone binds', BINDINGS, '    let annotated = variables.peek().is_some();', '    let annotated = variables.peek().is_some_and(|_| false);'),
+    ('binds: an import of what no finder finds binds', BINDINGS, '                || matches!(resolution.found, Found::NotFound)\n', ''),
     ('binds: an import of nothing binds', BINDINGS, '                broken = true;', '                return Binds::Yes;'),
     ("binds: a `for` binds nothing", BINDINGS, "            None if !itself && !broken => said = Some(Binds::Yes),\n", ""),
     ("binds: a function's `global` binds nothing", BINDINGS, 'above.is_none() && is_set_elsewhere(facts, name)', 'above.is_some() && is_set_elsewhere(facts, name)'),
