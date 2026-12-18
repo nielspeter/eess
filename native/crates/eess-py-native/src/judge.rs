@@ -23,7 +23,7 @@ use crate::handlers::{self, Broad};
 use crate::hints;
 use crate::imports::{self, Condition, Fault};
 use crate::modules::Modules;
-use crate::names::{self, Asked, Asks, Names, OfItsOwn, Read as NameRead};
+use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Read as NameRead};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::resolve::{Environment, Resolver, Root};
@@ -45,8 +45,8 @@ enum What<'p> {
     Module(&'p Facts),
     Function(&'p Def, &'p Facts),
     Variable(&'p Variable, &'p Facts),
-    Call(&'p Call, &'p Facts),
-    Reference(&'p Reference, &'p Facts),
+    Call(&'p Call),
+    Reference(&'p Reference),
     Handler(&'p Handler, &'p Facts),
     Comment(&'p Comment),
 }
@@ -192,8 +192,8 @@ impl Decorated<'_, '_> {
             let answer = match read {
                 Some(read) => {
                     let own = OfItsOwn::AsWritten;
-                    let named = self.modules.candidates(read.into(), facts, path, own);
-                    names::names_one_of(&self.asked, &named, self.modules)
+                    let meant = Meant::of(read.into(), path, own, self.modules);
+                    meant.map_or(Names::No, |meant| meant.is_one_of(&self.asked))
                 }
                 None => Names::Open(format!("`@{written}` is no name")),
             };
@@ -203,7 +203,8 @@ impl Decorated<'_, '_> {
                 Names::Open(why) => open = open.or(Some(why)),
             }
         }
-        open.map_or(Names::No, Names::Open)
+        // What was not asked all of what is asked for is not known (ADR-016).
+        self.asked.ran_out().or(open).map_or(Names::No, Names::Open)
     }
 }
 
@@ -259,8 +260,8 @@ fn named(element: &Element<'_>, modules: &Modules<'_>) -> (String, usize) {
     match element.what {
         What::Function(def, _) => (def.qualname.clone(), def.first_line),
         What::Variable(variable, _) => (variable.qualname.clone(), variable.line),
-        What::Call(call, _) => (call.callee.clone(), call.line),
-        What::Reference(read, _) => (read.name.clone(), read.line),
+        What::Call(call) => (call.callee.clone(), call.line),
+        What::Reference(read) => (read.name.clone(), read.line),
         What::Comment(comment) => (comment.text.clone(), comment.line),
         What::Handler(handler, _) => {
             let within = handler.within.as_ref();
@@ -349,14 +350,11 @@ impl PyRule {
                 }
                 (Read::Facts(facts), "modules") => add(What::Module(facts)),
                 (Read::Facts(facts), "calls") => {
-                    facts
-                        .calls
-                        .iter()
-                        .for_each(|call| add(What::Call(call, facts)));
+                    facts.calls.iter().for_each(|call| add(What::Call(call)));
                 }
                 (Read::Facts(facts), "references") => {
                     let reads = facts.references.iter();
-                    reads.for_each(|read| add(What::Reference(read, facts)));
+                    reads.for_each(|read| add(What::Reference(read)));
                 }
                 (Read::Facts(facts), "exceptHandlers") => {
                     let handlers = facts.handlers.iter();
@@ -435,6 +433,9 @@ impl PyRule {
             for element in selected {
                 self.evaluate_names(asked, element, modules, &mut judged);
             }
+            // Running out is one cause for the rule, never a pass (ADR-016).
+            self.ran_out(asked.ran_out().into_iter(), &mut judged);
+            self.ran_out(modules.imports_by_name_ran_out(), &mut judged);
             return Ok(judged);
         }
         let imports = match (&condition.args, only) {
@@ -484,7 +485,29 @@ impl PyRule {
                 }
             }
         }
+        let hinted = hinted.iter().flat_map(Hinted::ran_out);
+        self.ran_out(hinted.chain(modules.imports_by_name_ran_out()), &mut judged);
         Ok(judged)
+    }
+
+    /// Running out of what to look for is one cause for the rule, each way it ran out once, never a pass (ADR-016).
+    fn ran_out(&self, why: impl Iterator<Item = String>, judged: &mut Judged) {
+        let rule = self.terminal();
+        for why in why {
+            if judged
+                .causes
+                .iter()
+                .any(|cause| cause.line == 0 && cause.message == why)
+            {
+                continue;
+            }
+            judged.causes.push(Undecided {
+                file: String::new(),
+                line: 0,
+                element: rule.id.clone().unwrap_or_else(|| rule.description.clone()),
+                message: why,
+            });
+        }
     }
 
     /// What `notCall` or `notRead` says of one call or one read: found where it names one of `asked`, and a cause where it
@@ -497,22 +520,16 @@ impl PyRule {
         modules: &Modules<'_>,
         judged: &mut Judged,
     ) {
-        let (read, facts, written, line, verb) = match element.what {
-            What::Call(call, facts) => {
+        let (read, written, line, verb) = match element.what {
+            What::Call(call) => {
                 let written = if call.decorator {
                     format!("@{}", call.callee)
                 } else {
                     format!("{}()", call.callee)
                 };
-                (NameRead::of_call(call), facts, written, call.line, "calls")
+                (NameRead::of_call(call), written, call.line, "calls")
             }
-            What::Reference(read, facts) => (
-                Some(read.into()),
-                facts,
-                read.name.clone(),
-                read.line,
-                "uses",
-            ),
+            What::Reference(read) => (Some(read.into()), read.name.clone(), read.line, "uses"),
             _ => return,
         };
         let Some(read) = read else {
@@ -523,8 +540,10 @@ impl PyRule {
             written.trim_end_matches("()").trim_start_matches('@'),
         );
         let own = OfItsOwn::ByItsModule;
-        let named = modules.candidates(read, facts, &file.absolute, own);
-        match names::names_one_of(asked, &named, modules) {
+        let Some(meant) = Meant::of(read, &file.absolute, own, modules) else {
+            return;
+        };
+        match meant.is_one_of(asked) {
             Names::No => {}
             Names::Yes(what) => {
                 let message = if written == what {
@@ -841,7 +860,7 @@ fn script_dirs_in_roots(call: &ProjectCall, roots: &[Root], cwd: &str) -> Result
 
 /// The rule a plan writes, and the project it reads in `cwd` as Python `version` reads it, the
 /// request's `roots` and `environment` beside it; or why the rule is refused.
-fn loaded(
+pub(crate) fn loaded(
     plan: &Value,
     cwd: &str,
     version: PyVersion,
@@ -940,6 +959,32 @@ fn answered(
 mod tests {
     use super::*;
     use crate::plan::tests::{chain, step};
+
+    /// Python's `os`, a module of the standard library built in, with its `getenv` named.
+    fn with_os() -> Environment {
+        Environment {
+            stdlib_module_names: ["os".to_owned()].into(),
+            builtin_module_names: ["os".to_owned()].into(),
+            named_stdlib_modules: [("os".to_owned(), Some(["getenv".to_owned()].into()))].into(),
+            ..Environment::default()
+        }
+    }
+
+    /// The findings of `plan` over `roots` in the folder `dir`, as Python 3.12 reads it in `environment`.
+    fn findings(
+        plan: &Value,
+        dir: &std::path::Path,
+        roots: &[Root],
+        environment: &Environment,
+    ) -> Value {
+        let cwd = dir.to_string_lossy();
+        answered(plan, false, &cwd, PyVersion::Py312, environment, roots).said
+    }
+
+    /// Whether `finding`'s message has `words` in it.
+    fn says(finding: &Value, words: &str) -> bool {
+        finding["message"].as_str().unwrap().contains(words)
+    }
 
     /// A rule over a project of `files` in a folder of its own, `locked` unreadable while it is judged.
     /// Run as root, a folder of mode 000 can be read, so this fails rather than pass unseen.
@@ -1121,25 +1166,172 @@ mod tests {
                 step(condition, args)
             ]);
             let plan = json!({ "chain": chain(subject, steps) });
-            let environment = Environment {
-                stdlib_module_names: ["os".to_owned()].into(),
-                builtin_module_names: ["os".to_owned()].into(),
-                named_stdlib_modules: [("os".to_owned(), Some(["getenv".to_owned()].into()))]
-                    .into(),
-                ..Environment::default()
-            };
-            let cwd = dir.to_string_lossy();
-            let answer = answered(&plan, false, &cwd, PyVersion::Py312, &environment, &roots).said;
+            let answer = findings(&plan, &dir, &roots, &with_os());
             let found = answer["findings"].as_array().unwrap();
-            let says = |finding: &Value| {
-                let message = finding["message"].as_str().unwrap();
-                message.contains("too many roots hold modules of one name")
-            };
-            assert!(found.first().is_some_and(says), "{condition}: {answer}");
+            let cut = |finding: &Value| says(finding, "too many roots hold modules of one name");
+            assert!(found.first().is_some_and(cut), "{condition}: {answer}");
             // A name cut short may be `import_module` too: of the read of it, and of no more.
             let most = if subject == "modules" { 2 } else { 1 };
             assert!(found.len() <= most, "{condition}: {answer}");
         }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A module whose name a loop of its own takes apart two ways, each step: what is left of a name asked for there doubles at
+    /// each step (`s1 = s2.a`, `s1 = s2.b`, …).
+    fn subsets(module: &str, first: &str) -> String {
+        let n = 14;
+        let mut lines = vec![
+            "class Q:\n    pass".to_owned(),
+            format!("{first} = s0"),
+            "s0 = Q".to_owned(),
+            "s0 = s0.a".to_owned(),
+            "s0 = s0.b".to_owned(),
+            "s0 = s1.a".to_owned(),
+        ];
+        lines.extend(
+            (1..n).flat_map(|i| ["a", "b"].map(|part| format!("s{i} = s{}.{part}", i + 1))),
+        );
+        lines.push(format!("s{n} = Q"));
+        let _ = module;
+        lines.join("\n") + "\n"
+    }
+
+    /// Running out of what to look for is a cause wherever a name is asked, never a pass (ADR-016; the architect's re-check of
+    /// task 93, N2): of `notCall` and `notRead`, of `haveDecorator`, of the enumerations that `haveTypeHints` asks for, and of
+    /// the functions that import by name. `catchBroadly` asks for the builtins' `Exception`, which no project shadows, so
+    /// it cannot run out (`handlers.rs`).
+    #[test]
+    fn running_out_of_what_to_look_for_is_a_cause_wherever_a_name_is_asked() {
+        let dir = std::env::temp_dir().join(format!("eess-py-ran-out-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let walk = "r = {module}.s3\nwhile r:\n    r = r.a\n    r = r.b\n";
+        let files = [
+            ("app.py", subsets("app", "run")),
+            ("enum.py", subsets("enum", "Enum")),
+            ("importlib.py", subsets("importlib", "import_module")),
+            ("calls.py", format!("import app\n{}r()\n", walk.replace("{module}", "app"))),
+            (
+                "decorated.py",
+                format!("import app\n{}@r\ndef f(): ...\n", walk.replace("{module}", "app")),
+            ),
+            (
+                "enumerated.py",
+                format!("import enum\n{}class C(r):\n    A = 1\n", walk.replace("{module}", "enum")),
+            ),
+            (
+                "imported.py",
+                "import importlib\nimport_module = importlib.s3\nwhile import_module:\n    import_module = import_module.a\n    import_module = import_module.b\nimport_module('x')\n"
+                    .to_owned(),
+            ),
+        ];
+        for (file, text) in &files {
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let roots = [Root {
+            path: dir.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let environment = Environment {
+            stdlib_module_names: ["os".to_owned()].into(),
+            builtin_module_names: ["os".to_owned()].into(),
+            ..Environment::default()
+        };
+        let nothing = json!([{ "chain": [step("modulesNamed", json!(["os"]))] }]);
+        for (subject, file, filters, condition, args) in [
+            (
+                "calls",
+                "calls.py",
+                json!([]),
+                "notCall",
+                json!(["app.run"]),
+            ),
+            (
+                "references",
+                "calls.py",
+                json!([]),
+                "notRead",
+                json!(["app.run"]),
+            ),
+            (
+                "functions",
+                "decorated.py",
+                json!([step("haveDecorator", json!(["app.run"]))]),
+                "haveTypeHints",
+                json!([]),
+            ),
+            (
+                "variables",
+                "enumerated.py",
+                json!([]),
+                "haveTypeHints",
+                json!([]),
+            ),
+            (
+                "modules",
+                "imported.py",
+                json!([]),
+                "notImport",
+                nothing.clone(),
+            ),
+            (
+                "modules",
+                "imported.py",
+                json!([]),
+                "beFreeOfCycles",
+                json!([]),
+            ),
+        ] {
+            let mut steps = vec![step("resideIn", json!([file]))];
+            steps.extend(filters.as_array().unwrap().iter().cloned());
+            steps.extend([step("should", json!([])), step(condition, args)]);
+            let plan = json!({ "chain": chain(subject, json!(steps)) });
+            let answer = findings(&plan, &dir, &roots, &environment);
+            let found = answer["findings"].as_array().unwrap();
+            let ran_out = |finding: &Value| says(finding, "4096 sets of names to look for");
+            assert!(found.iter().any(ran_out), "{subject} {condition}: {answer}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A name that one order of six roots alone takes to `os.getenv`, through three modules each held by two roots: too
+    /// many orders to try, and the last-part filter trusts no order that was not tried (the enforcement review, F3).
+    #[test]
+    fn a_name_that_only_an_order_not_tried_reaches_is_a_cause() {
+        let dir = std::env::temp_dir().join(format!("eess-py-six-roots-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let texts = [
+            "def f(x): ...\n",
+            "from m1 import f\n",
+            "def f(x): ...\n",
+            "from m2 import f\n",
+            "def f(x): ...\n",
+            "from os import getenv as f\n",
+        ];
+        let mut roots = Vec::new();
+        for (at, text) in texts.iter().enumerate() {
+            let root = dir.join(format!("r{at}"));
+            std::fs::create_dir_all(&root).unwrap();
+            std::fs::write(root.join(format!("m{}.py", at / 2)), text).unwrap();
+            roots.push(Root {
+                path: root,
+                reason: "the test's".to_owned(),
+            });
+        }
+        std::fs::write(dir.join("r0/u.py"), "from m0 import f\n\nf('A')\n").unwrap();
+        let steps = json!([
+            step("resideIn", json!(["r0/u.py"])),
+            step("should", json!([])),
+            step("notCall", json!(["os.getenv"]))
+        ]);
+        let plan = json!({ "chain": chain("calls", steps) });
+        let answer = findings(&plan, &dir, &roots, &with_os());
+        let found = answer["findings"].as_array().unwrap();
+        let cut = |finding: &Value| {
+            says(finding, "too many roots hold modules of one name") && finding["line"] == 3
+        };
+        assert!(found.iter().any(cut), "{answer}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

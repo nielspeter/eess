@@ -1,0 +1,743 @@
+//! What the names of a project are, followed from module to module, and whether one is what a rule asks for (plan 0686,
+//! task 93; spike 0759).
+//!
+//! A name is a node, told by what it is read from, and what gives it what it is ([`super::ways`]) leads to others. Two
+//! questions are asked of one, each over nodes that the source has, so a loop (`node = node.next`) has an end and nothing
+//! says how far to look. What it is whatever a rule asks for ([`Ground`]): the modules it may be, for what is taken of a module
+//! is looked up there. And whether it is one of the names asked for ([`Said`]), their parts matched from the last: what is left
+//! of them is asked of the node before. The names asked for are nodes too ([`Goal`]), for the project may take one from
+//! elsewhere, as `app.old` from `app.legacy`.
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use super::nodes::{FileId, Id, Kept, Node};
+use super::sought::{Goal, Goals, Sought};
+use super::ways::{Gap, Reading, Stand, To, Way, Ways, Word, defines};
+use super::{Asks, OfItsOwn, last_part, plain, prefixes, spelled};
+use crate::modules::Modules;
+use crate::resolve::{Found, Order};
+use crate::settle::{Questions, settle};
+
+pub(super) type GoalId = usize;
+
+/// What a node leads to.
+#[derive(Debug, Default)]
+pub(super) struct Leads {
+    pub ways: Vec<(Id, Way)>,
+    pub gaps: Vec<Gap>,
+    pub rest: bool,
+    pub parted: Option<Word>,
+    pub value: bool,
+    pub defined: bool,
+}
+
+/// Where a dotted name lies.
+#[derive(Clone, Debug)]
+pub(super) enum Lies {
+    /// It is a module that is found.
+    Module(Option<Bound>),
+    /// It is what another node is: a name of a module of the project, or what is taken of one.
+    In(Id),
+    /// In no module of the project, where nothing is read.
+    Elsewhere,
+}
+
+/// What a package binds by the name of a module of its own, which is found.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Bound {
+    pub name: Id,
+    /// Whether that is something else than the module: the package's binding is what the name is then.
+    pub besides: bool,
+    /// Whether the package binds it to the module too (`from . import x`), so that it is either.
+    pub itself: bool,
+}
+
+/// A dotted name: each name it has, and where it lies.
+#[derive(Debug)]
+pub(super) struct Placed {
+    pub spelled: BTreeSet<String>,
+    pub lies: Lies,
+}
+
+/// What is kept of an answer beside it: the questions on the order of the roots that it turned on.
+type Tops = BTreeSet<String>;
+pub(super) type ByOrder<T> = RefCell<HashMap<(Id, Order), (Rc<T>, Tops)>>;
+
+/// How many words of a name are worth keeping. No answer turns on it.
+const MANY: usize = 64;
+
+/// Some words, or that there are more than are worth keeping: they only spare a question whose answer is no, so where there are
+/// many it is asked.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct Few {
+    words: BTreeSet<Word>,
+    many: bool,
+}
+
+impl Few {
+    #[cfg(debug_assertions)]
+    fn grows_into(&self, new: &Few) -> bool {
+        new.many || !self.many && self.words.is_subset(&new.words)
+    }
+
+    fn add(&mut self, words: impl IntoIterator<Item = Word>) {
+        if !self.many {
+            self.words.extend(words);
+            self.many = self.words.len() > MANY;
+        }
+        if self.many {
+            self.words.clear();
+        }
+    }
+
+    fn join(&mut self, other: &Few) {
+        self.many |= other.many;
+        self.add(other.words.iter().cloned());
+    }
+
+    fn may_hold(&self, some: &HashSet<Word>) -> bool {
+        self.many || self.words.iter().any(|word| some.contains(word))
+    }
+}
+
+/// What a name is, whatever a rule asks for, under one order of the roots.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(super) struct Ground {
+    /// The modules it may be.
+    pub modules: BTreeMap<Word, Stand>,
+    /// Whether it may be anything but a module that is found.
+    pub other: bool,
+    /// Shared between the names that have the same, for one may reach thousands of names (`a1 = a0`, `a2 = a1`, …).
+    pub gaps: Rc<BTreeSet<Gap>>,
+    pub value: bool,
+    /// The classes and the functions of the project that it may be, each by its file and its qualname.
+    pub defined: BTreeSet<(FileId, Word)>,
+    /// The last part of each name it may have, and every part of each.
+    pub ends: Few,
+    pub parts: Few,
+    pub tops: Tops,
+}
+
+impl Ground {
+    /// Whether `new` holds all that this does (the solver's claim).
+    #[cfg(debug_assertions)]
+    fn grows_into(&self, new: &Ground) -> bool {
+        let modules = self.modules.iter().all(|(module, stand)| {
+            new.modules
+                .get(module)
+                .is_some_and(|grown| stand.grows_into(*grown))
+        });
+        modules
+            && (!self.other || new.other)
+            && self.gaps.is_subset(&new.gaps)
+            && (!self.value || new.value)
+            && self.defined.is_subset(&new.defined)
+            && self.ends.grows_into(&new.ends)
+            && self.parts.grows_into(&new.parts)
+            && self.tops.is_subset(&new.tops)
+    }
+
+    /// Takes in what another is, which it may be.
+    fn take(&mut self, other: &Ground, stand: Stand) {
+        for (module, held) in &other.modules {
+            let held = stand.then(*held);
+            let known = self.modules.entry(module.clone()).or_insert(held);
+            *known = known.or(held);
+        }
+        self.other |= other.other && stand.counts;
+        self.take_gaps(&other.gaps);
+        self.value |= other.value;
+        self.defined.extend(other.defined.iter().cloned());
+        self.ends.join(&other.ends);
+        self.parts.join(&other.parts);
+        self.tops.extend(other.tops.iter().cloned());
+    }
+
+    /// Takes in the gaps of another: the same set, where this one has none.
+    fn take_gaps(&mut self, other: &Rc<BTreeSet<Gap>>) {
+        if self.gaps.is_empty() {
+            self.gaps = other.clone();
+        } else if !Rc::ptr_eq(&self.gaps, other) && !other.is_subset(&self.gaps) {
+            Rc::make_mut(&mut self.gaps).extend(other.iter().cloned());
+        }
+    }
+
+    fn is_called(&mut self, name: &str) {
+        self.ends.add([last_part(name).into()]);
+        self.parts.add(name.split('.').map(Word::from));
+    }
+}
+
+/// Whether a name is one of those asked for, under one order of the roots.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct Said {
+    /// The first of them that it is for certain, as far as is asked of it alone.
+    pub asked: Option<usize>,
+    /// Whether it may be one.
+    pub doubted: bool,
+    /// Whether it may be another thing: a module that is found, or something else.
+    pub module: bool,
+    pub other: bool,
+    tops: Tops,
+}
+
+impl Said {
+    /// Whether `new` holds all that this does (the solver's claim): the first name asked for only comes earlier.
+    #[cfg(debug_assertions)]
+    fn grows_into(&self, new: &Said) -> bool {
+        let asked = self
+            .asked
+            .is_none_or(|asked| new.asked.is_some_and(|grown| grown <= asked));
+        asked
+            && (!self.doubted || new.doubted)
+            && (!self.module || new.module)
+            && (!self.other || new.other)
+            && self.tops.is_subset(&new.tops)
+    }
+
+    /// Takes in what is said of another, which it may be.
+    fn take(&mut self, other: &Said, stand: Stand) {
+        if stand.doubted {
+            self.doubted |= other.asked.is_some();
+        } else {
+            self.asked = self.asked.into_iter().chain(other.asked).min();
+        }
+        self.doubted |= other.doubted;
+        self.module |= other.module && stand.counts;
+        self.other |= other.other && stand.counts;
+        self.tops.extend(other.tops.iter().cloned());
+    }
+
+    pub(super) fn may_be(&self) -> bool {
+        self.asked.is_some() || self.doubted
+    }
+
+    /// Whether it is one of them, whichever of the things it may be it is.
+    pub(super) fn is_certain(&self) -> bool {
+        self.asked.is_some() && !self.module && !self.other
+    }
+}
+
+/// What a name is under each order of the roots that can decide it.
+pub(super) struct Everywhere {
+    pub gaps: Vec<Rc<BTreeSet<Gap>>>,
+    pub value: bool,
+    pub defined: BTreeSet<(PathBuf, Word)>,
+    /// The last parts and the parts of its names, where every order was tried.
+    ends: Option<(Few, Few)>,
+}
+
+/// The whole of what is asked for.
+pub(super) const ALL: GoalId = 0;
+
+/// The walk of one project's names, under one order of the roots.
+#[derive(Clone, Copy)]
+pub(super) struct Walk<'m, 'p> {
+    pub modules: &'m Modules<'p>,
+    pub order: Order,
+}
+
+/// What the node `id`, read in the file at `file`, is under each order of the roots, asked once.
+pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Rc<Everywhere> {
+    if let Some(known) = modules.names.everywhere.borrow().get(&id) {
+        return known.clone();
+    }
+    let ground = |order| Walk { modules, order }.ground(id);
+    let (all, every) = modules
+        .under_orders(file, false, ground)
+        .unwrap_or_default();
+    let mut ends = (Few::default(), Few::default());
+    let mut defined = BTreeSet::new();
+    for ground in &all {
+        ends.0.join(&ground.ends);
+        ends.1.join(&ground.parts);
+        let each = ground.defined.iter().filter_map(|(file, name)| {
+            let file = modules.names.file(*file)?;
+            Some((file.path.clone(), name.clone()))
+        });
+        defined.extend(each);
+    }
+    let found = Rc::new(Everywhere {
+        gaps: all.iter().map(|ground| ground.gaps.clone()).collect(),
+        value: all.iter().any(|ground| ground.value),
+        defined,
+        ends: every.then_some(ends),
+    });
+    let mut known = modules.names.everywhere.borrow_mut();
+    known.insert(id, found.clone());
+    found
+}
+
+impl<'m, 'p> Walk<'m, 'p> {
+    fn kept(&self) -> &'m Kept<'p> {
+        &self.modules.names
+    }
+
+    /// What `ask` says of a node under this order, asked once; whoever is told it again turns on the roots that it did.
+    fn once<T>(&self, known: &ByOrder<T>, id: Id, ask: impl FnOnce() -> T) -> Rc<T> {
+        let resolver = self.modules.resolver;
+        let kept = known.borrow().get(&(id, self.order)).cloned();
+        let (found, tops) = kept.unwrap_or_else(|| {
+            let (found, tops) = resolver.turning_on(ask);
+            let found = (Rc::new(found), tops);
+            known.borrow_mut().insert((id, self.order), found.clone());
+            found
+        });
+        resolver.turn_on(tops);
+        found
+    }
+
+    /// What the name `id`, of a file or of a module, leads to; one that is not read may be anything.
+    pub(super) fn leads(&self, id: Id, node: &Node) -> Rc<Leads> {
+        self.once(&self.kept().leads, id, || {
+            let read = match node {
+                Node::OfAModule {
+                    file,
+                    module,
+                    package,
+                    first,
+                } => self.read(*file, |it| it.of_the_module((module, *package), first)),
+                Node::Read { file, first, told } => {
+                    self.read(*file, |it| it.of_a_read(first, told))
+                }
+                _ => None,
+            };
+            read.unwrap_or(Leads {
+                rest: true,
+                ..Leads::default()
+            })
+        })
+    }
+
+    /// What `ask` says of a name of the file `at`, as nodes.
+    fn read(&self, at: FileId, ask: impl FnOnce(Reading<'_, 'm, 'p>) -> Ways) -> Option<Leads> {
+        let file = self.kept().file(at)?;
+        let facts = file.facts.as_ref()?;
+        let ways = ask(Reading {
+            facts,
+            file: &file.path,
+            modules: self.modules,
+            order: self.order,
+        });
+        let to = |way: Way| {
+            let to = match &way.to {
+                To::Dotted(name) => self.kept().dotted(name),
+                To::Itself(names) => self.kept().id(Node::Itself(names.clone())),
+                To::Read(read) => {
+                    let read = facts.references.get(*read)?;
+                    let own = OfItsOwn::ByItsModule;
+                    self.kept().read(at, read.into(), own)?
+                }
+            };
+            Some((to, way))
+        };
+        Some(Leads {
+            ways: ways.ways.into_iter().filter_map(to).collect(),
+            gaps: ways.gaps,
+            rest: ways.rest,
+            parted: ways.parted,
+            value: ways.value,
+            defined: ways.defined,
+        })
+    }
+
+    pub(super) fn placed(&self, id: Id, name: &str) -> Rc<Placed> {
+        self.once(&self.kept().placed, id, || Placed {
+            spelled: spelled(name, self.order, self.modules),
+            lies: self.lies(name),
+        })
+    }
+
+    fn lies(&self, name: &str) -> Lies {
+        let find = |name: &str| self.modules.resolver.find_in(name, self.order);
+        if matches!(find(name), Found::File { .. } | Found::Namespace { .. }) {
+            let package = name.rsplit_once('.');
+            let bound = package.and_then(|(package, last)| match find(package) {
+                Found::File { path, .. } => self.of_a_module(&path, (package, true), last),
+                _ => None,
+            });
+            return Lies::Module(bound.and_then(|bound| self.bound(bound, name)));
+        }
+        let over = prefixes(name)
+            .skip(1)
+            .find_map(|module| match find(module) {
+                Found::File { path, package, .. } => Some((module, path, package)),
+                _ => None,
+            });
+        let Some((module, path, package)) = over else {
+            return Lies::Elsewhere;
+        };
+        let inside = &name[module.len() + 1..];
+        let Some(first) = self.of_a_module(&path, (module, package), first_of(inside)) else {
+            return Lies::Elsewhere;
+        };
+        let taken = inside.split('.').skip(1);
+        Lies::In(taken.fold(first, |of, part| {
+            self.kept().id(Node::Part(of, part.into()))
+        }))
+    }
+
+    /// The name `first` of the module at `path`, where the module is the project's.
+    fn of_a_module(&self, path: &Path, module: (&str, bool), first: &str) -> Option<Id> {
+        let file = self.kept().file_at(path, self.modules);
+        self.kept().file(file)?.facts.as_ref()?;
+        Some(self.kept().id(Node::OfAModule {
+            file,
+            module: module.0.into(),
+            package: module.1,
+            first: first.into(),
+        }))
+    }
+
+    /// What a package binds by `name`, that of its module `module`; `None` where it is the module and no other.
+    fn bound(&self, name: Id, module: &str) -> Option<Bound> {
+        let leads = self.leads(name, &*self.kept().node(name)?);
+        let itself = To::Dotted(module.to_owned());
+        let besides = leads.ways.iter().any(|(_, way)| way.to != itself);
+        let bound = Bound {
+            name,
+            besides,
+            itself: leads.ways.iter().any(|(_, way)| way.to == itself),
+        };
+        (besides || !leads.gaps.is_empty()).then_some(bound)
+    }
+
+    pub(super) fn ground(&self, id: Id) -> Rc<Ground> {
+        let ground = settle(&Grounds(*self), &id);
+        self.modules.resolver.turn_on(ground.tops.clone());
+        ground
+    }
+}
+
+/// The first part of a dotted name.
+fn first_of(name: &str) -> &str {
+    name.split('.').next().unwrap_or(name)
+}
+
+/// What each name is whatever is asked for.
+struct Grounds<'m, 'p>(Walk<'m, 'p>);
+
+impl Questions for Grounds<'_, '_> {
+    type Question = Id;
+    type Answer = Rc<Ground>;
+
+    fn kept(&self, id: &Id) -> Option<Rc<Ground>> {
+        let grounds = self.0.kept().grounds.borrow();
+        grounds.get(&(*id, self.0.order)).cloned()
+    }
+
+    fn answer(&self, id: &Id, known: &mut dyn FnMut(&Id) -> Rc<Ground>) -> Rc<Ground> {
+        let resolver = self.0.modules.resolver;
+        let (mut ground, tops) = resolver.turning_on(|| self.of(*id, known));
+        ground.tops.extend(tops);
+        Rc::new(ground)
+    }
+
+    fn keep(&self, id: Id, ground: Rc<Ground>) {
+        let mut grounds = self.0.kept().grounds.borrow_mut();
+        grounds.insert((id, self.0.order), ground);
+    }
+
+    #[cfg(debug_assertions)]
+    fn grows(old: &Rc<Ground>, new: &Rc<Ground>) -> bool {
+        old.grows_into(new)
+    }
+}
+
+impl Grounds<'_, '_> {
+    fn of(&self, id: Id, known: &mut dyn FnMut(&Id) -> Rc<Ground>) -> Ground {
+        let (kept, mut ground) = (self.0.kept(), Ground::default());
+        let Some(node) = kept.node(id) else {
+            return ground;
+        };
+        match &*node {
+            Node::Itself(names) => {
+                ground.other = true;
+                names.iter().for_each(|name| ground.is_called(name));
+            }
+            Node::Dotted(name) => {
+                let placed = self.0.placed(id, name);
+                for name in &placed.spelled {
+                    ground.is_called(name);
+                }
+                match &placed.lies {
+                    Lies::Elsewhere => ground.other = true,
+                    Lies::In(of) => ground.take(&known(of), Stand::SURE),
+                    Lies::Module(None) => {
+                        ground.modules.insert(name.clone(), Stand::SURE);
+                    }
+                    Lies::Module(Some(bound)) => {
+                        let held = known(&bound.name);
+                        let stand = if bound.besides {
+                            ground.take(&held, Stand::SURE);
+                            // The module counts against what else it is bound to where the package binds it to the module too.
+                            if bound.itself {
+                                Stand::SURE
+                            } else {
+                                Stand::ASIDE
+                            }
+                        } else {
+                            ground.tops.extend(held.tops.iter().cloned());
+                            Stand::SURE
+                        };
+                        let gaps = held.gaps.iter().map(|gap| Gap {
+                            of_a_module: true,
+                            ..gap.clone()
+                        });
+                        ground.gaps = Rc::new(gaps.collect());
+                        ground.modules.insert(name.clone(), stand);
+                    }
+                }
+            }
+            Node::Part(of, part) => {
+                let held = known(of);
+                ground.other = held.other;
+                ground.parts = held.parts.clone();
+                ground.is_called(part);
+                ground.tops.extend(held.tops.iter().cloned());
+                for gap in held.gaps.iter().filter(|gap| !gap.of_a_module) {
+                    let before = Gap {
+                        last: false,
+                        ..gap.clone()
+                    };
+                    let taken = Gap {
+                        part: Some(part.clone()),
+                        last: true,
+                        ..gap.clone()
+                    };
+                    Rc::make_mut(&mut ground.gaps).extend([before, taken]);
+                }
+                for (file, name) in &held.defined {
+                    let within = format!("{name}.{part}");
+                    let file_read = kept.file(*file);
+                    let facts = file_read.as_ref().and_then(|file| file.facts.as_ref());
+                    if facts.is_some_and(|facts| defines(facts, &within)) {
+                        ground.defined.insert((*file, within.into()));
+                    }
+                }
+                for (module, stand) in &held.modules {
+                    let taken = kept.dotted(&format!("{module}.{part}"));
+                    ground.take(&known(&taken), *stand);
+                }
+            }
+            Node::Read { file, first, .. } | Node::OfAModule { file, first, .. } => {
+                let leads = self.0.leads(id, &node);
+                for (to, way) in &leads.ways {
+                    ground.take(&known(to), way.stand);
+                }
+                ground.other |= leads.rest;
+                ground.value |= leads.value;
+                for gap in &leads.gaps {
+                    if let Some(part) = &gap.part {
+                        ground.is_called(part);
+                    }
+                    Rc::make_mut(&mut ground.gaps).insert(gap.clone());
+                }
+                if leads.defined {
+                    ground.defined.insert((*file, first.clone()));
+                }
+            }
+        }
+        ground
+    }
+}
+
+/// What a rule asks for, as one walk asks it of the names it meets.
+pub(super) struct Seeking<'r, 'm, 'p> {
+    pub walk: Walk<'m, 'p>,
+    pub asks: Asks,
+    pub goals: &'r RefCell<Goals>,
+}
+
+impl Questions for Seeking<'_, '_, '_> {
+    type Question = (Id, GoalId);
+    type Answer = Said;
+
+    fn kept(&self, (id, goal): &(Id, GoalId)) -> Option<Said> {
+        let goals = self.goals.borrow();
+        goals.said.get(&(*id, *goal, self.walk.order)).cloned()
+    }
+
+    fn answer(
+        &self,
+        (id, goal): &(Id, GoalId),
+        known: &mut dyn FnMut(&(Id, GoalId)) -> Said,
+    ) -> Said {
+        let resolver = self.walk.modules.resolver;
+        let (mut said, tops) = resolver.turning_on(|| self.of(*id, *goal, known));
+        said.tops.extend(tops);
+        said
+    }
+
+    fn keep(&self, (id, goal): (Id, GoalId), said: Said) {
+        let mut goals = self.goals.borrow_mut();
+        goals.said.insert((id, goal, self.walk.order), said);
+    }
+
+    #[cfg(debug_assertions)]
+    fn grows(old: &Said, new: &Said) -> bool {
+        old.grows_into(new)
+    }
+}
+
+impl Seeking<'_, '_, '_> {
+    /// What is said of the node `id`, of `goal`.
+    pub(super) fn said(&self, id: Id, goal: GoalId) -> Said {
+        let said = settle(self, &(id, goal));
+        self.walk.modules.resolver.turn_on(said.tops.clone());
+        said
+    }
+
+    /// Whether one of the names asked for may be a name of `id`, by the last part of each.
+    pub(super) fn may_be_named(&self, names: &Everywhere) -> bool {
+        let lasts = &self.goals.borrow().lasts;
+        names.ends.as_ref().is_none_or(|(ends, parts)| {
+            let parts = match self.asks {
+                Asks::It => ends,
+                Asks::WhatItHolds => parts,
+            };
+            parts.may_hold(lasts)
+        })
+    }
+
+    fn goal(&self, goal: GoalId) -> Rc<Goal> {
+        let goals = self.goals.borrow();
+        goals.goals.get(goal).cloned().unwrap_or_default()
+    }
+
+    /// Which of the names asked for `name` is, and why it may be another.
+    pub(super) fn named(&self, goal: GoalId, name: &str) -> Option<(usize, Option<Word>)> {
+        let name = plain(name);
+        let alone = self.goal(goal).names.get(name).cloned();
+        if alone.is_some() || self.asks == Asks::It {
+            return alone;
+        }
+        let all = self.goal(ALL);
+        prefixes(name).find_map(|name| all.names.get(name).cloned())
+    }
+
+    fn name(&self, goal: GoalId, name: &str, said: &mut Said) {
+        match self.named(goal, name) {
+            Some((of, None)) => said.asked = Some(said.asked.map_or(of, |known| known.min(of))),
+            Some((_, Some(_))) => said.doubted = true,
+            None => {}
+        }
+    }
+
+    fn of(&self, id: Id, goal: GoalId, known: &mut dyn FnMut(&(Id, GoalId)) -> Said) -> Said {
+        let (kept, mut said) = (self.walk.kept(), Said::default());
+        let Some(node) = kept.node(id) else {
+            return said;
+        };
+        match &*node {
+            Node::Itself(names) => {
+                for name in names {
+                    self.name(goal, name, &mut said);
+                }
+                said.other = !said.may_be();
+            }
+            Node::Dotted(name) => {
+                let placed = self.walk.placed(id, name);
+                for name in &placed.spelled {
+                    self.name(goal, name, &mut said);
+                }
+                if said.asked.is_some() {
+                    return said;
+                }
+                match &placed.lies {
+                    Lies::Elsewhere => said.other = !said.doubted,
+                    Lies::In(of) => said.take(&known(&(*of, goal)), Stand::SURE),
+                    Lies::Module(Some(Bound {
+                        name: of,
+                        besides: true,
+                        itself,
+                    })) => {
+                        let module = *itself && !said.doubted;
+                        said.take(&known(&(*of, goal)), Stand::SURE);
+                        said.module |= module;
+                    }
+                    Lies::Module(_) => said.module = !said.doubted,
+                }
+            }
+            Node::Part(of, part) => {
+                let held = self.walk.ground(*of);
+                for (module, stand) in &held.modules {
+                    let taken = kept.dotted(&format!("{module}.{part}"));
+                    said.take(&known(&(taken, goal)), *stand);
+                }
+                match self.left(goal, part) {
+                    Some(left) => {
+                        let before = known(&(*of, left));
+                        // What a module holds is asked of above.
+                        let before = Said {
+                            module: false,
+                            ..before
+                        };
+                        said.take(&before, Stand::SURE);
+                    }
+                    None => said.other |= held.other,
+                }
+            }
+            Node::Read { .. } | Node::OfAModule { .. } => {
+                let leads = self.walk.leads(id, &node);
+                // One that is asked for by its own name is it, whatever else it is given. Read before any other way is asked, so
+                // that the answer turns on nothing that is not settled yet.
+                for (_, way) in leads.ways.iter().filter(|(_, way)| !way.stand.doubted) {
+                    if let To::Itself(names) = &way.to {
+                        let mut own = Said::default();
+                        names
+                            .iter()
+                            .for_each(|name| self.name(goal, name, &mut own));
+                        if own.asked.is_some() {
+                            return own;
+                        }
+                    }
+                }
+                for (to, way) in &leads.ways {
+                    said.take(&known(&(*to, goal)), way.stand);
+                }
+                said.other |= leads.rest;
+            }
+        }
+        said
+    }
+
+    /// What is left of what is asked for once `part` is taken off the end of each that ends so; where what is under a name is
+    /// asked for too, the whole is asked on.
+    pub(super) fn left(&self, goal: GoalId, part: &Word) -> Option<GoalId> {
+        let key = (goal, part.clone());
+        if let Some(known) = self.goals.borrow().left.get(&key) {
+            return *known;
+        }
+        let holds = self.asks == Asks::WhatItHolds;
+        let whole = (holds && goal != ALL).then(|| self.goal(ALL));
+        let ended = self.goal(goal);
+        let sought = ended
+            .sought
+            .iter()
+            .chain(whole.iter().flat_map(|all| &all.sought));
+        let left: Vec<Sought> = sought
+            .flat_map(|sought| {
+                let walk = Walk {
+                    order: sought.order,
+                    ..self.walk
+                };
+                // Which order of the roots decides what is asked for is none of what the read turns on.
+                let (before, _) = walk
+                    .modules
+                    .resolver
+                    .turning_on(|| walk.before(sought.node, part));
+                before.into_iter().map(|node| Sought {
+                    node,
+                    ..sought.clone()
+                })
+            })
+            .collect();
+        let mut goals = self.goals.borrow_mut();
+        let left = (holds || !left.is_empty()).then(|| goals.add(self.walk, left, &[]));
+        goals.left.insert(key, left);
+        left
+    }
+}

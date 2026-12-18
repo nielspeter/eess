@@ -34,7 +34,7 @@ use crate::facts::{bound_names, is_loaded_name};
 mod names;
 pub use names::Resolution;
 use names::Resolver;
-pub(crate) use names::{Bindings, resolution};
+pub(crate) use names::{Binder, Bindings, resolution};
 
 /// What an import binds a name to: the dotted name (`None` for a relative import) and where its
 /// alias is written.

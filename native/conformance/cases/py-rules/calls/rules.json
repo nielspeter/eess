@@ -1077,6 +1077,262 @@
    }
   },
   {
+   "name": "calls in a package that takes a name from its own module",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "handed/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "followed from `handed` to `handed.compat`, though that is under `handed`",
+    "because": [
+     {
+      "file": "runs/handed/__init__.py",
+      "line": 7,
+      "says": [
+       "`ge()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "runs/handed/__init__.py",
+      "line": 9,
+      "says": [
+       "`named.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "reads in a package that takes a name from its own module",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "handed/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "and what is taken of it",
+    "because": [
+     {
+      "file": "runs/handed/__init__.py",
+      "line": 8,
+      "says": [
+       "`surroundings.get` uses `os.environ`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "calls of what a package gives the name of its own module",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "uses_handed.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "Python gives what the package binds, and not its module",
+    "because": [
+     {
+      "file": "runs/uses_handed.py",
+      "line": 5,
+      "says": [
+       "`named.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name by a thousand others",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "chained.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "however long the way is",
+    "because": [
+     {
+      "file": "runs/chained.py",
+      "line": 1006,
+      "says": [
+       "`a999()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "calls a star import gives",
    "plan": {
     "chain": [
@@ -2312,6 +2568,492 @@
    }
   },
   {
+   "name": "assigned either of two names, both asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "both.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv",
+       "os.environ.get"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "whichever it is, it is one of them",
+    "because": [
+     {
+      "file": "open/both.py",
+      "line": 5,
+      "says": [
+       "`get()` calls `os.environ.get`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "open/both.py",
+      "line": 8,
+      "says": [
+       "`read()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "assigned here, and given by a star import too",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_over.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which of the two comes last is not read",
+    "because": [
+     {
+      "file": "open/star_over.py",
+      "line": 5,
+      "says": [
+       "`os.environ` is used here",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "open/star_over.py",
+      "line": 6,
+      "says": [
+       "what `pick.get` uses is not known",
+       "`pick` is bound here, and a `*` import binds it too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what a package gives the name of its module, of one of two",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "doubled_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no more certain than in the module",
+    "because": [
+     {
+      "file": "open/doubled_user.py",
+      "line": 3,
+      "says": [
+       "what `held()` calls is not known",
+       "`doubled.held` takes `held` from `Held` and `os.getenv`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that its package may bind to another, by a star import",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "laden_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "what the package takes of a module that is not there may be `os.getenv`",
+    "because": [
+     {
+      "file": "open/laden_user.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "whether `laden` binds `getenv` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package's name for what it takes of its module, asked of another that takes it there",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "gated_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "gated.gate"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it is what the package binds, and not the module",
+    "because": [
+     {
+      "file": "open/gated_user.py",
+      "line": 3,
+      "says": [
+       "`gate` uses `gated.gate`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what is taken of a module that its package binds to something else",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "gated_module.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "where something loads the module after the package, it is the module",
+    "because": [
+     {
+      "file": "open/gated_module.py",
+      "line": 3,
+      "says": [
+       "what `gate.pick()` calls is not known",
+       "`gated` binds `gate` to something else than its module `gated.gate`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that a loop gives a module's, and another module's of the same word",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "{stepped,stepped_apart}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "stepped.ran"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`step` of each module is its own",
+    "because": [
+     {
+      "file": "open/stepped.py",
+      "line": 3,
+      "says": [
+       "`ran()` calls `stepped.ran`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "what a condition gives, beside a name",
    "plan": {
     "chain": [
@@ -2440,14 +3182,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the import is what it is read as",
+    "note": "either, as the import succeeds or not",
     "because": [
      {
       "file": "open/imported.py",
       "line": 7,
       "says": [
        "what `get()` calls is not known",
-       "`get` is imported, and assigned too"
+       "`get` is imported where the import may fail, and bound otherwise too"
       ]
      }
     ]
@@ -2506,15 +3248,15 @@
    },
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "read as the import",
+    "kind": "cause",
+    "note": "either, as the import succeeds or not",
     "because": [
      {
       "file": "open/imported.py",
       "line": 7,
       "says": [
-       "`get()` calls `os.getenv`",
-       "the rule forbids"
+       "what `get()` calls is not known",
+       "`get` is imported where the import may fail, and bound otherwise too"
       ]
      }
     ]
@@ -3377,14 +4119,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "of two reasons, the first by its words, whichever is met first (bug 0761)",
+    "note": "of its reasons, the first by its words, whichever is met first (bug 0761)",
     "because": [
      {
       "file": "open/picked.py",
       "line": 14,
       "says": [
        "what `two()` calls is not known",
-       "`pick.environ` is imported as"
+       "`one` is imported, and a `*` import binds it too"
       ]
      }
     ]
@@ -3444,14 +4186,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the same, the reasons met the other way round",
+    "note": "by the `two` that the `*` gives, which is `pick.getenv`: of its reasons the first by its words",
     "because": [
      {
       "file": "open/picked_other.py",
       "line": 14,
       "says": [
        "what `two()` calls is not known",
-       "`pick.environ` is imported as"
+       "`pick` is imported as `os` and `os.getenv`"
       ]
      }
     ]
@@ -3659,6 +4401,1244 @@
    }
   },
   {
+   "name": "a name that an import gives beside a star import of the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_here.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an import is what the name is, whatever else binds it",
+    "because": [
+     {
+      "file": "open/star_here.py",
+      "line": 4,
+      "says": [
+       "`pick` uses `os.environ`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin's name that an import gives, where the import may fail",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "gives_input.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "where the import fails, it is the builtin",
+    "because": [
+     {
+      "file": "open/gives_input.py",
+      "line": 6,
+      "says": [
+       "what `input()` calls is not known",
+       "`input` is bound only where a condition holds, and is the builtin where it does not"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin a star import may bind, and what the module may give",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_adds.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "print",
+       "adds.print"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the module gives one is not read",
+    "because": [
+     {
+      "file": "open/star_adds.py",
+      "line": 3,
+      "says": [
+       "what `print()` calls is not known",
+       "a `*` import may bind `print`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module beside a star import of the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_held.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an import is what the name is, whatever else binds it",
+    "because": [
+     {
+      "file": "open/star_held.py",
+      "line": 4,
+      "says": [
+       "`held.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module that an import and a star import give alike",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_same.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "it is `star_a`, whichever binds it",
+    "because": [
+     {
+      "file": "open/star_same.py",
+      "line": 4,
+      "says": [
+       "`held.pick()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module by a builtin's name that two star imports may bind",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "inputs.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "input.other",
+       "made_here.other",
+       "star_local.other"
+      ]
+     },
+     {
+      "name": "expectMissing",
+      "args": [
+       "input.other"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which of the two comes last is not read",
+    "because": [
+     {
+      "file": "open/inputs.py",
+      "line": 4,
+      "says": [
+       "what `input.other()` calls is not known",
+       "a `*` import may bind `input`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "given by a star import, and assigned in a function",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_loaded.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "whether the function ran is not read",
+    "because": [
+     {
+      "file": "open/star_loaded.py",
+      "line": 10,
+      "says": [
+       "what `pick()` calls is not known",
+       "`pick` is given by a `*` import, and assigned `os.environ`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "taken of a module that is one past the top-level package or another",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "past_part.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "nobody knows what that one holds",
+    "because": [
+     {
+      "file": "open/past_part.py",
+      "line": 6,
+      "says": [
+       "what `held.pick()` calls is not known",
+       "`held` is imported past the top-level package"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "taken of a module that gives the name one of two",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pick_two_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the words are the module's",
+    "because": [
+     {
+      "file": "open/pick_two_user.py",
+      "line": 3,
+      "says": [
+       "what `pick_two.chosen()` calls is not known",
+       "`pick_two` takes `chosen` from `os.environ` and `os.getenv`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "assigned what is one of two names, both asked for, or another",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pick_or.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv",
+       "os.environ"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which of the two the module gives does not matter, and is not said",
+    "because": [
+     {
+      "file": "open/pick_or.py",
+      "line": 8,
+      "says": [
+       "what `taken()` calls is not known",
+       "`taken` is assigned `pick_two.chosen` and `print`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "taken of one of two modules",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "module_or.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`star_a` gives `os.getenv` by that name",
+    "because": [
+     {
+      "file": "open/module_or.py",
+      "line": 9,
+      "says": [
+       "what `held.pick()` calls is not known",
+       "`held` is assigned `made_here` and `star_a`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name asked for by what is taken of a class",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "boxed_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "boxed_mid.mid"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`mid = Box.run`",
+    "because": [
+     {
+      "file": "open/boxed_user.py",
+      "line": 3,
+      "says": [
+       "`Box.run()` calls `boxed_mid.mid`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what is taken of a name from a module that is not there",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "gone_part.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "format.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`run.cache` is in what the module gives, and is not `run`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a name from a module that is not there, read with what is taken of it",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "gone_part.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "format.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "a read is of the name that something is taken of, too",
+    "because": [
+     {
+      "file": "open/gone_part.py",
+      "line": 3,
+      "says": [
+       "what `run.cache` uses is not known",
+       "`lib_gone.format`, which it comes from, is no module eess-py finds"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name of a module that is not there, or one of the project's",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "gone_or.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "format.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`lib_gone.format.other` ends in no name asked for, and the other is `gated.gate.run`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "what is taken of a name from a module that is not there, or one of the project's of that word",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "gone_either.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "format.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`run.cache` is not `run`, and the other is `gated.gate.run`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a name that a module serves, or one of the project's",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "serving_or.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "format.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what is served is `other`, no name asked for, and the other is `gated.gate.run`",
+    "leftOut": []
+   }
+  },
+  {
+   "name": "a module that its package may serve in its place",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "serving_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python asks the package's `__getattr__` before it looks for the module",
+    "because": [
+     {
+      "file": "open/serving_user.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "whether `serving` binds `getenv` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "what is taken of a module that its package may bind to another",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "laden_run.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "unset.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "what is taken of a module that is found is the module's",
+    "leftOut": []
+   }
+  },
+  {
    "name": "a name defined beside a star import of the name",
    "plan": {
     "chain": [
@@ -3720,6 +5700,1173 @@
       "says": [
        "what `pick()` calls is not known",
        "`pick` is bound here, and a `*` import binds it too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a package that binds its module's name to the module or another",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "fallback_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "iced.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "either, as the import succeeds or not",
+    "because": [
+     {
+      "file": "open/fallback_user.py",
+      "line": 3,
+      "says": [
+       "what `json.run()` calls is not known",
+       "`fallback_pkg` takes `json` from `fallback_pkg.json` and `iced`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an __init__ that uses its own module by the name an import gave it",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "legacy_pkg/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "legacy_pkg.legacy.old"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "importing a submodule binds its name in the package",
+    "because": [
+     {
+      "file": "open/legacy_pkg/__init__.py",
+      "line": 3,
+      "says": [
+       "`legacy.old()` calls `legacy_pkg.legacy.old`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "defined beside a star import that is not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_def.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the `*` comes last, and its `__all__` is computed",
+    "because": [
+     {
+      "file": "open/star_def.py",
+      "line": 6,
+      "says": [
+       "what `getenv()` calls is not known",
+       "`getenv` is bound here, and a `*` import binds it too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "taken from a module that defines it beside a star import that is not read",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_def_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "as in the module",
+    "because": [
+     {
+      "file": "open/star_def_user.py",
+      "line": 3,
+      "says": [
+       "what `getenv()` calls is not known",
+       "a `*` import may bind `getenv`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "defined beside a star import of the standard library",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_os.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the `__all__` of `os` is computed",
+    "because": [
+     {
+      "file": "open/star_os.py",
+      "line": 6,
+      "says": [
+       "what `getenv()` calls is not known",
+       "`getenv` is bound here, and a `*` import binds it too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "defined, then imported where the import may fail",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "accel.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "json.loads"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "where the import fails, the definition is what is called",
+    "because": [
+     {
+      "file": "open/accel.py",
+      "line": 9,
+      "says": [
+       "what `loads()` calls is not known",
+       "`loads` is imported where the import may fail, and bound otherwise too"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "names that give each other, asked for by the module's own",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "order.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "order.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "each is `order.getenv` by its own name or by another's; the call of `os.getenv` above changes nothing",
+    "because": [
+     {
+      "file": "open/order.py",
+      "line": 15,
+      "says": [
+       "`getenv()` calls `order.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "open/order.py",
+      "line": 16,
+      "says": [
+       "`c()` calls `order.getenv`",
+       "the rule forbids"
+      ]
+     },
+     {
+      "file": "open/order.py",
+      "line": 17,
+      "says": [
+       "`a()` calls `order.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin's name that an import under a condition gives",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "gives_input_if.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "an import is what the name is, whatever else binds it, where it cannot fail",
+    "because": [
+     {
+      "file": "open/gives_input_if.py",
+      "line": 6,
+      "says": [
+       "`input()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a builtin's name in an __init__ whose package has a module of that name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "pkg_input/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "input"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the builtin, until something imports the module",
+    "because": [
+     {
+      "file": "open/pkg_input/__init__.py",
+      "line": 1,
+      "says": [
+       "`input()` calls `input`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "taken from a module that defines it beside an import that may fail",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "def_beside_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.path.samefile"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the module's own function where the import fails",
+    "because": [
+     {
+      "file": "open/def_beside_user.py",
+      "line": 3,
+      "says": [
+       "what `samefile()` calls is not known",
+       "`def_beside` takes `samefile` from `def_beside.samefile` and `os.path.samefile`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "an __init__ that takes all of its own module and reads it by its name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "star_init_pkg/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the `*` gives nothing, and importing the module binds its name in the package",
+    "because": [
+     {
+      "file": "open/star_init_pkg/__init__.py",
+      "line": 3,
+      "says": [
+       "`legacy.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a cycle of star imports, asked alone or among all",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "cycp/getenv.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "what a `*` chain gives is kept only where nothing turned on the order of asking (the enforcement re-check, B1)",
+    "because": [
+     {
+      "file": "open/cycp/getenv.py",
+      "line": 11,
+      "says": [
+       "`b` uses `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a star cycle that another module asks of first",
+   "plan": {
+    "chain": [
+     {
+      "name": "references",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "cyc3?.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notRead",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the same whether `cyc3m.py` was asked before it or not (the enforcement re-check, B1)",
+    "because": [
+     {
+      "file": "open/cyc3m.py",
+      "line": 6,
+      "says": [
+       "what `a` uses is not known",
+       "`cyc3u.getenv`, which it comes from, is no module eess-py finds"
+      ]
+     },
+     {
+      "file": "open/cyc3u.py",
+      "line": 2,
+      "says": [
+       "what `getenv` uses is not known",
+       "`cyc3u.getenv`, which it comes from, is no module eess-py finds"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "one of three, two of them asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "three.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv",
+       "os.putenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "it may be `mine`",
+    "because": [
+     {
+      "file": "open/three.py",
+      "line": 13,
+      "says": [
+       "what `held()` calls is not known",
+       "`held` is assigned `mine` and `os.getenv` and `os.putenv`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "one of three, each asked for",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "three.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv",
+       "os.putenv",
+       "three.mine"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "whichever it is, it is one of them",
+    "because": [
+     {
+      "file": "open/three.py",
+      "line": 13,
+      "says": [
+       "`held()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module of a namespace package",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "ns_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a folder with no `__init__` holds modules too",
+    "because": [
+     {
+      "file": "open/ns_user.py",
+      "line": 3,
+      "says": [
+       "`nsx.a.getenv()` calls `os.getenv`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name asked for that one order of the roots re-exports",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "twice"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "r1/u.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "app.old"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "twice/r1",
+    "twice/r2"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a limit: under r1 first it is r1's `app.legacy.old`, which is not `app.old`; what is asked for keeps no order of the roots",
+    "because": [
+     {
+      "file": "twice/r1/u.py",
+      "line": 3,
+      "says": [
+       "`old()` calls `app.old`",
+       "the rule forbids"
       ]
      }
     ]
@@ -3794,7 +6941,7 @@
       "line": 3,
       "says": [
        "what `step()` calls is not known",
-       "`step` is assigned"
+       "`again` takes `step` from `os` and `step.getenv`"
       ]
      }
     ]
@@ -3935,7 +7082,7 @@
    }
   },
   {
-   "name": "more names than are followed",
+   "name": "ten modules that each give a name two ways",
    "plan": {
     "chain": [
      {
@@ -3986,23 +7133,14 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "of two names each is taken of the next",
-    "because": [
-     {
-      "file": "open/forks.py",
-      "line": 3,
-      "says": [
-       "what `x()` calls is not known",
-       "it may be more names than are followed"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "a thousand ways, and `os` is on none",
+    "leftOut": []
    }
   },
   {
-   "name": "what is read of a name that more modules hand on than are followed",
+   "name": "what is read of a name that sixty-four names of ten modules hand on",
    "plan": {
     "chain": [
      {
@@ -4053,31 +7191,14 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "running out is a finding: any part of what is read of it may be the name's",
-    "because": [
-     {
-      "file": "open/whole.py",
-      "line": 5,
-      "says": [
-       "what `n0.os.environ.get` uses is not known",
-       "it may be more names than are followed"
-      ]
-     },
-     {
-      "file": "open/whole.py",
-      "line": 6,
-      "says": [
-       "what `n0` uses is not known",
-       "it may be more names than are followed"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "what they hand on is an object of the project's",
+    "leftOut": []
    }
   },
   {
-   "name": "a name that more modules hand on than are followed",
+   "name": "a name that sixty-four names of ten modules hand on",
    "plan": {
     "chain": [
      {
@@ -4128,19 +7249,10 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "what is left is given whole, so it may be any name",
-    "because": [
-     {
-      "file": "open/whole.py",
-      "line": 6,
-      "says": [
-       "what `n0()` calls is not known",
-       "it may be more names than are followed"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "followed to the last, which is an object of the project's",
+    "leftOut": []
    }
   },
   {
@@ -4196,15 +7308,15 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "each is followed once, and one is `os.getenv`",
+    "kind": "violation",
+    "note": "each is given another or `os.getenv`, so whichever it is, it is that",
     "because": [
      {
       "file": "open/maze.py",
       "line": 76,
       "says": [
-       "what `n0()` calls is not known",
-       "`n8` is assigned `maze.n0`, `maze.n1` and 8 others"
+       "`n0()` calls `os.getenv`",
+       "the rule forbids"
       ]
      }
     ]
@@ -7157,7 +10269,7 @@
    }
   },
   {
-   "name": "a name assigned what is taken of itself, further than it is followed",
+   "name": "a name assigned what is taken of itself, six times",
    "plan": {
     "chain": [
      {
@@ -7210,21 +10322,21 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "running out is a finding",
+    "note": "`tree.next` as often as the loop runs",
     "because": [
      {
       "file": "open/loop.py",
       "line": 5,
       "says": [
        "what `node()` calls is not known",
-       "it may be more names than are followed"
+       "`node` is assigned `node.next` and `tree`"
       ]
      }
     ]
    }
   },
   {
-   "name": "a name assigned what is taken of itself, as far as it is followed",
+   "name": "a name assigned what is taken of itself, four times",
    "plan": {
     "chain": [
      {
@@ -7284,7 +10396,7 @@
       "line": 5,
       "says": [
        "what `node()` calls is not known",
-       "`node` is assigned"
+       "`node` is assigned `node.next` and `tree`"
       ]
      }
     ]
@@ -7351,7 +10463,7 @@
       "line": 5,
       "says": [
        "what `node.run()` calls is not known",
-       "it may be more names than are followed"
+       "`node` is assigned `node.next` and `tree`"
       ]
      }
     ]
@@ -7995,6 +11107,73 @@
    }
   },
   {
+   "name": "a name taken of a module of the project that takes it from what is not there",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "lost_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "format.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "as where it is taken from there itself",
+    "because": [
+     {
+      "file": "open/lost_user.py",
+      "line": 3,
+      "says": [
+       "what `run()` calls is not known",
+       "`lib_gone.format`, which it comes from, is no module eess-py finds"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that a module named as a builtin lacks",
    "plan": {
     "chain": [
@@ -8132,7 +11311,7 @@
    }
   },
   {
-   "name": "a name that the project takes from more than are followed",
+   "name": "a name that the project takes from ten modules, each two ways",
    "plan": {
     "chain": [
      {
@@ -8183,19 +11362,10 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "running out is a finding",
-    "because": [
-     {
-      "file": "",
-      "line": 0,
-      "says": [
-       "whether the target notCall('fork0.x') names anything is not known",
-       "the project's modules take it from more others than are followed"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "each is followed, and the name is there",
+    "leftOut": []
    }
   },
   {
@@ -8308,19 +11478,10 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "one of the ways left out ends in a `getenv`",
-    "because": [
-     {
-      "file": "open/spiral.py",
-      "line": 9,
-      "says": [
-       "what `n()` calls is not known",
-       "it may be more names than are followed"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "the loop takes a `getenv` of the module `tree`, and none of `os`",
+    "leftOut": []
    }
   },
   {
@@ -8375,19 +11536,10 @@
     ]
    },
    "verdict": {
-    "red": true,
-    "kind": "cause",
-    "note": "each way left out is followed by a `getenv`",
-    "because": [
-     {
-      "file": "open/spiral_end.py",
-      "line": 12,
-      "says": [
-       "what `n()` calls is not known",
-       "it may be more names than are followed"
-      ]
-     }
-    ]
+    "red": false,
+    "kind": "none",
+    "note": "a `getenv` of the module `tree`",
+    "leftOut": []
    }
   },
   {
@@ -9490,7 +12642,7 @@
    }
   },
   {
-   "name": "a module that a loop takes apart in more ways than are followed",
+   "name": "a module that a loop takes apart in six ways",
    "plan": {
     "chain": [
      {
@@ -9543,14 +12695,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "running out is a finding",
+    "note": "`os`, or what is taken of it",
     "because": [
      {
       "file": "open/dig.py",
       "line": 11,
       "says": [
        "what `node()` calls is not known",
-       "it may be more names than are followed"
+       "`node` is assigned `node.a`, `node.b` and 5 others"
       ]
      }
     ]
@@ -9868,6 +13020,207 @@
       "says": [
        "`old()` calls `kept.old`",
        "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name asked for by a module that takes it of another",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "old_user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "kept_mid.mid"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`mid = held.old`, and `held` is the package `kept`",
+    "because": [
+     {
+      "file": "open/old_user.py",
+      "line": 3,
+      "says": [
+       "`old()` calls `kept_mid.mid`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name that a module is given by a call, asked for by the module's",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "{made_alone,made_apart}.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "made_alone.ran"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "a name of another module that a call gives too is another's",
+    "because": [
+     {
+      "file": "open/made_alone.py",
+      "line": 4,
+      "says": [
+       "`ran()` calls `made_alone.ran`",
+       "the rule forbids"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name asked for that is taken of one of two modules",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "made_alone.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "forked.run"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "which of the two it is, nothing says",
+    "because": [
+     {
+      "file": "open/made_alone.py",
+      "line": 4,
+      "says": [
+       "what `ran()` calls is not known",
+       "the rule asks for `forked.run`, and `held` is imported as `made_alone` and `made_here`"
       ]
      }
     ]
@@ -11416,6 +14769,142 @@
       "line": 3,
       "says": [
        "what `getenv()` calls is not known",
+       "which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "taken by way of a module of two roots",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "roots"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/use_mid.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "roots/a",
+    "roots/b"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`hub` is another under each order of them",
+    "because": [
+     {
+      "file": "roots/a/use_mid.py",
+      "line": 3,
+      "says": [
+       "what `held.ran()` calls is not known",
+       "which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name by way of a module of two roots",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "roots"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "a/use_ran.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "os.getenv"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "roots/a",
+    "roots/b"
+   ],
+   "environment": {
+    "sys_path": [
+     "site"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`hub.ran` is `os.getenv` in one of them",
+    "because": [
+     {
+      "file": "roots/a/use_ran.py",
+      "line": 3,
+      "says": [
+       "what `ran()` calls is not known",
        "which root comes first"
       ]
      }

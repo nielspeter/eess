@@ -26,6 +26,7 @@ pub mod project;
 pub mod request;
 pub mod resolve;
 pub mod scopes;
+mod settle;
 pub mod targets;
 mod variables;
 

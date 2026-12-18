@@ -1,0 +1,194 @@
+//! The walk of names over small projects: what it says turns on nothing but the source, and takes no more of the stack for a
+//! longer chain.
+
+use serde_json::json;
+
+use super::{Asked, Asks, Meant, Names, OfItsOwn, Read};
+use crate::PyVersion;
+use crate::facts::Facts;
+use crate::judge::loaded;
+use crate::modules::Modules;
+use crate::plan::tests::{chain, step};
+use crate::project;
+use crate::resolve::{Environment, Root};
+
+/// What `ask` answers of the facts of `m.py` in a project of `files`, in a folder of its own.
+fn over<T>(
+    name: &str,
+    files: &[(&str, &str)],
+    mut ask: impl FnMut(&Facts, &std::path::Path, &Modules<'_>) -> T,
+) -> T {
+    let dir = std::env::temp_dir().join(format!("eess-py-names-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    for (file, text) in files {
+        std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+        std::fs::write(dir.join(file), text).unwrap();
+    }
+    let plan = json!({ "chain": chain("calls", json!([step("should", json!([])), step("notCall", json!(["os.getenv"]))])) });
+    let environment = Environment {
+        stdlib_module_names: ["os".to_owned()].into(),
+        builtin_module_names: ["os".to_owned()].into(),
+        builtin_names: ["open".to_owned()].into(),
+        ..Environment::default()
+    };
+    let roots = [Root {
+        path: dir.clone(),
+        reason: "the test's".to_owned(),
+    }];
+    let version = PyVersion::Py312;
+    let cwd = dir.to_string_lossy();
+    let (_, project, resolver) = loaded(&plan, &cwd, version, &environment, &roots).unwrap();
+    let modules = Modules::new(&project, &resolver, version);
+    let file = project
+        .files
+        .iter()
+        .find(|file| file.path == "m.py")
+        .unwrap();
+    let project::Read::Facts(facts) = &file.read else {
+        panic!("{name}: no facts")
+    };
+    let answer = ask(facts, &file.absolute, &modules);
+    let _ = std::fs::remove_dir_all(&dir);
+    answer
+}
+
+/// What each read of `m.py` is, asked of `names`, in the order that `order` gives.
+fn answers(
+    facts: &Facts,
+    file: &std::path::Path,
+    modules: &Modules<'_>,
+    names: &[&str],
+    order: &[usize],
+) -> Vec<(usize, Names)> {
+    let names: Vec<String> = names.iter().map(|name| (*name).to_owned()).collect();
+    let asked = Asked::of(&names, std::iter::empty(), Asks::It, modules);
+    let each = order.iter().map(|at| {
+        let read: Read<'_> = facts.references.get(*at).unwrap().into();
+        let meant = Meant::of(read, file, OfItsOwn::ByItsModule, modules).unwrap();
+        (*at, meant.is_one_of(&asked))
+    });
+    each.collect()
+}
+
+/// Names that are given each other, taken apart on the way, here and in another module.
+const MAZE: &[(&str, &str)] = &[
+    (
+        "m.py",
+        "import os\nfrom n import back\nwhile back:\n    a = b\n    b = c.getenv\n    c = a\n    c = os\n    d = b\n    d = back\n    back = d\n    e = a.path\n    f = e\na\nb\nc\nd\ne\nf\n",
+    ),
+    (
+        "n.py",
+        "import m\nimport os\nback = m.d\nback = os.getenv\n",
+    ),
+];
+
+#[test]
+fn a_read_is_answered_alike_whichever_is_asked_first() {
+    over("maze", MAZE, |facts, file, modules| {
+        let all: Vec<usize> = (0..facts.references.len()).collect();
+        let asked = ["os.getenv", "os.path"];
+        let together = answers(facts, file, modules, &asked, &all);
+        assert!(together.iter().any(|(_, names)| *names != Names::No));
+        for (at, answer) in &together {
+            // In a project that nothing was asked of before.
+            let alone = over(&format!("maze-{at}"), MAZE, |facts, file, modules| {
+                answers(facts, file, modules, &asked, &[*at])
+            });
+            assert_eq!(alone, [(*at, answer.clone())], "asked alone");
+        }
+        let last_first: Vec<usize> = all.iter().rev().copied().collect();
+        over("maze-back", MAZE, |facts, file, modules| {
+            let mut back = answers(facts, file, modules, &asked, &last_first);
+            back.reverse();
+            assert_eq!(back, together, "asked the last first");
+        });
+    });
+}
+
+/// One of two things, through a package that binds the name of its own module: what else it may be is never dropped.
+#[test]
+fn what_a_package_gives_the_name_of_its_module_is_no_more_certain_than_there() {
+    let files = [
+        ("p/__init__.py", "from .held import held\n"),
+        (
+            "p/held.py",
+            "import os\nif os:\n    held = os.getenv\nelse:\n    class Held:\n        pass\n    held = Held\n",
+        ),
+        ("m.py", "from p import held\nheld\n"),
+    ];
+    let said = over("package", &files, |facts, file, modules| {
+        answers(facts, file, modules, &["os.getenv"], &[0])
+    });
+    let why = "`p.held` takes `held` from `Held` and `os.getenv`";
+    assert_eq!(said, [(0, Names::Open(why.to_owned()))]);
+}
+
+/// A chain of assignments, and one of modules, of any length: what waits is on the heap.
+#[test]
+fn a_chain_of_a_hundred_thousand_names_is_followed_on_a_512_kib_thread() {
+    let mut chained = "from os import getenv as a0\n".to_owned();
+    for at in 1..100_000 {
+        chained.push_str(&format!("a{at} = a{}\n", at - 1));
+    }
+    let mut files: Vec<(String, String)> = (0..2_000)
+        .map(|at| (format!("m{at}.py"), format!("from m{} import a\n", at + 1)))
+        .collect();
+    files.push((
+        "m2000.py".to_owned(),
+        "from m import a99999 as a\n".to_owned(),
+    ));
+    files.push((
+        "m.py".to_owned(),
+        format!("{chained}from m0 import a as b\nb\n"),
+    ));
+    let judge = move || {
+        let files: Vec<(&str, &str)> = files
+            .iter()
+            .map(|(file, text)| (&**file, &**text))
+            .collect();
+        over("chain", &files, |facts, file, modules| {
+            let last = facts.references.len() - 1;
+            let mut said = answers(facts, file, modules, &["os.getenv"], &[last]);
+            // What is asked for is followed as far: `m5.a` is `a99999`, which is `a8`.
+            said.extend(answers(facts, file, modules, &["m5.a"], &[8]));
+            said
+        })
+    };
+    let judged = std::thread::Builder::new()
+        .stack_size(512 << 10)
+        .spawn(judge)
+        .unwrap()
+        .join()
+        .unwrap();
+    let said: Vec<Names> = judged.into_iter().map(|(_, names)| names).collect();
+    let names = ["os.getenv", "m5.a"];
+    assert_eq!(said, names.map(|name| Names::Yes(name.to_owned())));
+}
+
+/// A read that the scopes say nothing of what binds it is not known: a cause, never a pass.
+#[test]
+fn a_binding_in_a_word_not_read_is_a_cause() {
+    let files = [("m.py", "import os\ngetenv = os.getenv\ngetenv('A')\n")];
+    let said = over("unknown-word", &files, |facts, file, modules| {
+        let at = facts
+            .references
+            .iter()
+            .rposition(|read| read.name == "getenv")
+            .unwrap();
+        let read = facts.references.get(at).unwrap();
+        let mut resolved = read.resolved.clone();
+        resolved.binder = crate::facts::Binder::NoName;
+        let read = Read {
+            parts: &read.parts,
+            resolved: &resolved,
+        };
+        let names = ["m.getenv".to_owned()];
+        let asked = Asked::of(&names, std::iter::empty(), Asks::It, modules);
+        let meant = Meant::of(read, file, OfItsOwn::ByItsModule, modules).unwrap();
+        meant.is_one_of(&asked)
+    });
+    assert!(
+        matches!(&said, Names::Open(why) if why.contains("the scopes say nothing of it")),
+        "{said:?}"
+    );
+}

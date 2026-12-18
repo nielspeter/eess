@@ -199,28 +199,113 @@ impl Modules<'_> {
         path: &Path,
         name: &str,
     ) -> Binds {
-        let mut starred = vec![path.to_path_buf()];
-        self.binds_past(written, module, path, name, &mut starred)
+        let mut starred = BTreeSet::from([path.to_path_buf()]);
+        self.binds_past(written, module, path, name, &mut starred, false)
     }
 
+    /// What `binds` says, or, with `as_star`, what `from module import *` gives. The `*` imports are followed one module after
+    /// the other, the first that gives the name deciding, with what waits on the heap: a chain of them can be of any length.
     fn binds_past(
         &self,
         written: Written<'_>,
         module: &str,
         path: &Path,
         name: &str,
-        starred: &mut Vec<PathBuf>,
+        starred: &mut BTreeSet<PathBuf>,
+        as_star: bool,
     ) -> Binds {
-        let order = written.order;
-        let running = !written.import.context.function
-            && self.place(path, false).file == self.place(written.file, false).file;
-        let above = running.then_some(written.import.line);
-        if OF_EVERY_MODULE.contains(&name) {
-            return Binds::Yes;
+        let mut waiting: Vec<Box<Starring>> = Vec::new();
+        let mut given = match self.start(written, module, path, name, as_star) {
+            Started::Said(binds) => return binds,
+            Started::Stars(starring) => {
+                waiting.push(starring);
+                None
+            }
+        };
+        while let Some(top) = waiting.last_mut() {
+            let held = match given.take() {
+                // What the last `*` import gave decides, but where it gives nothing.
+                Some(Binds::No) | None => match top.stars.get(top.next).cloned() {
+                    None => Some(Self::unstarred(top, name)),
+                    Some((Some(module), Found::File { path, .. })) => {
+                        top.next += 1;
+                        // A module met before is read as giving nothing: what it gives was asked of it there.
+                        if starred.insert(path.clone()) {
+                            match self.start(written, &module, &path, name, true) {
+                                Started::Said(binds) => given = Some(binds),
+                                Started::Stars(starring) => waiting.push(starring),
+                            }
+                        }
+                        None
+                    }
+                    Some((Some(module), Found::Namespace { .. })) => {
+                        top.next += 1;
+                        self.may_be_loaded(&module, name, written.order)
+                            .then_some(Binds::Unknown)
+                    }
+                    Some(_) => Some(Binds::Unknown),
+                },
+                held => held,
+            };
+            if let Some(held) = held
+                && let Some(done) = waiting.pop()
+            {
+                given = Some(self.as_starred(&done, held, name, written.order));
+            }
+        }
+        given.unwrap_or(Binds::Unknown)
+    }
+
+    /// What a module says of `name` before its `*` imports are asked, or the `*` imports to ask.
+    fn start(
+        &self,
+        written: Written<'_>,
+        module: &str,
+        path: &Path,
+        name: &str,
+        as_star: bool,
+    ) -> Started {
+        if !as_star && OF_EVERY_MODULE.contains(&name) {
+            return Started::Said(Binds::Yes);
         }
         let Some(facts) = self.facts_at(path) else {
-            return Binds::Unknown;
+            return Started::Said(Binds::Unknown);
         };
+        if as_star {
+            if binds_all_unread(&facts) {
+                return Started::Said(Binds::Unknown);
+            }
+            if !facts.all.is_empty() {
+                let listed = facts.all.iter().any(|change| lists(change, name));
+                return Started::Said(
+                    match facts.all.iter().all(|change| change.names.is_some()) {
+                        _ if listed => Binds::Yes,
+                        true => Binds::No,
+                        false => Binds::Unknown,
+                    },
+                );
+            }
+            if name.starts_with('_') {
+                return Started::Said(Binds::No);
+            }
+        }
+        let order = written.order;
+        let running = self.runs(written, path);
+        let above = running.then_some(written.import.line);
+        let starring = |stars: Vec<(Option<String>, Found)>, itself: bool| {
+            Box::new(Starring {
+                module: module.to_owned(),
+                facts: facts.clone(),
+                above,
+                itself,
+                stars,
+                next: 0,
+                as_star,
+            })
+        };
+        if OF_EVERY_MODULE.contains(&name) {
+            return Started::Said(Binds::Yes);
+        }
         let submodule = format!("{module}.{name}");
         let is_init = path
             .file_name()
@@ -232,6 +317,7 @@ impl Modules<'_> {
             facts.imports.iter().filter(runs)
         };
         let (mut itself, mut broken) = (false, false);
+        let mut said = None;
         for import in imports() {
             if bound_by(import) != Some(name) {
                 continue;
@@ -253,42 +339,48 @@ impl Modules<'_> {
                 // `from . import x`, where there is no `x`: it raises, and binds nothing.
                 broken = true;
             } else {
-                return Binds::Yes;
+                said = Some(Binds::Yes);
+                break;
             }
         }
         match binds_otherwise(&facts, name, above) {
-            Some(true) => return Binds::Yes,
+            _ if said.is_some() => {}
+            Some(true) => said = Some(Binds::Yes),
             // Bound by what the facts do not list (a `for`, a `with`), but not by an annotation alone.
-            None if !itself && !broken => return Binds::Yes,
+            None if !itself && !broken => said = Some(Binds::Yes),
             _ => {}
         }
-        for star in imports().filter(|import| import.name.as_deref() == Some("*")) {
-            let resolution = self.resolve_in_it(itself_is, star, order);
-            match (&resolution.module, &resolution.found) {
-                (Some(module), Found::File { path, .. }) => {
-                    if starred.contains(path) {
-                        continue;
-                    }
-                    starred.push(path.clone());
-                    match self.star_binds(written, module, path, name, starred) {
-                        Binds::No => {}
-                        held => return held,
-                    }
-                }
-                (Some(module), Found::Namespace { .. }) => {
-                    if self.may_be_loaded(module, name, order) {
-                        return Binds::Unknown;
-                    }
-                }
-                _ => return Binds::Unknown,
-            }
+        if let Some(said) = said {
+            return Started::Said(self.as_starred(
+                &starring(Vec::new(), itself),
+                said,
+                name,
+                order,
+            ));
         }
+        let stars = imports().filter(|import| import.name.as_deref() == Some("*"));
+        let stars = stars.map(|star| {
+            let resolution = self.resolve_in_it(itself_is, star, order);
+            (resolution.module, resolution.found)
+        });
+        Started::Stars(starring(stars.collect(), itself))
+    }
+
+    /// Whether the module at `path` is the one whose import asks, and is running as it asks: it has then only what is above.
+    fn runs(&self, written: Written<'_>, path: &Path) -> bool {
+        !written.import.context.function
+            && self.place(path, false).file == self.place(written.file, false).file
+    }
+
+    /// What a module whose `*` imports give `name` nothing says of it.
+    fn unstarred(starring: &Starring, name: &str) -> Binds {
+        let facts = &starring.facts;
         // What runs in the module itself has it only once it is defined.
-        let serves = match above {
-            None => is_symbol(&facts, "__getattr__"),
-            Some(_) => binds_otherwise(&facts, "__getattr__", above) == Some(true),
+        let serves = match starring.above {
+            None => is_symbol(facts, "__getattr__"),
+            Some(_) => binds_otherwise(facts, "__getattr__", starring.above) == Some(true),
         };
-        if itself {
+        if starring.itself {
             // Bound by now, so nothing is asked of a `__getattr__`.
             Binds::Itself
         } else if serves {
@@ -301,6 +393,18 @@ impl Modules<'_> {
         }
     }
 
+    /// What a module said of `name`, as a `*` import of it gives that where it was asked as one.
+    fn as_starred(&self, starring: &Starring, held: Binds, name: &str, order: Order) -> Binds {
+        if !starring.as_star {
+            return held;
+        }
+        match held.bound() {
+            Binds::Itself => Binds::Yes,
+            Binds::No if self.may_be_loaded(&starring.module, name, order) => Binds::Unknown,
+            held => held,
+        }
+    }
+
     /// Whether the package `module` holds a module `name`: Python binds it in the package once anything loads
     /// it, so a `*` import may take it, and whether it does is not known.
     fn may_be_loaded(&self, module: &str, name: &str, order: Order) -> bool {
@@ -308,41 +412,41 @@ impl Modules<'_> {
         matches!(found, Found::File { .. } | Found::Namespace { .. })
     }
 
-    /// Whether `from module import *` binds `name`.
+    /// Whether `from module import *` binds `name`, the module's source at `path`.
     pub(crate) fn star_binds(
         &self,
         written: Written<'_>,
-        module: &str,
-        path: &Path,
-        name: &str,
-        starred: &mut Vec<PathBuf>,
+        (module, path, name): (&str, &Path, &str),
     ) -> Binds {
-        let Some(facts) = self.facts_at(path) else {
-            return Binds::Unknown;
-        };
-        if binds_all_unread(&facts) {
-            return Binds::Unknown;
-        }
-        if !facts.all.is_empty() {
-            let listed = facts.all.iter().any(|change| lists(change, name));
-            return match facts.all.iter().all(|change| change.names.is_some()) {
-                _ if listed => Binds::Yes,
-                true => Binds::No,
-                false => Binds::Unknown,
-            };
-        }
-        if name.starts_with('_') {
-            return Binds::No;
-        }
-        match self
-            .binds_past(written, module, path, name, starred)
-            .bound()
-        {
-            Binds::Itself => Binds::Yes,
-            Binds::No if self.may_be_loaded(module, name, written.order) => Binds::Unknown,
-            held => held,
-        }
+        self.binds_past(
+            written,
+            module,
+            path,
+            name,
+            &mut BTreeSet::from([path.to_path_buf()]),
+            true,
+        )
     }
+}
+
+/// A module whose `*` imports are being asked for a name.
+struct Starring {
+    module: String,
+    facts: Rc<Facts>,
+    above: Option<usize>,
+    /// Whether only imports of the submodule of that name bind it.
+    itself: bool,
+    stars: Vec<(Option<String>, Found)>,
+    /// The next of them to ask.
+    next: usize,
+    /// Whether it is asked as a `*` import of it.
+    as_star: bool,
+}
+
+/// What a module says before its `*` imports are asked.
+enum Started {
+    Said(Binds),
+    Stars(Box<Starring>),
 }
 
 /// The name an import binds where it is written.

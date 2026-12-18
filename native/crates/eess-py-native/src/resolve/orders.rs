@@ -10,7 +10,7 @@ use crate::project::normal;
 use super::{Found, Resolver};
 
 /// An order of the roots: these first, each by its index, then the others as they are given.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct Order([Option<usize>; 3]);
 
 impl Order {

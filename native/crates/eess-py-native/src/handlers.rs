@@ -8,7 +8,7 @@ use std::path::Path;
 use crate::facts::{Facts, Handler, Reference};
 use crate::hints::reference_at;
 use crate::modules::Modules;
-use crate::names::{self, Asked, Asks, Candidates, Names, OfItsOwn};
+use crate::names::{Asked, Asks, Meant, Names, OfItsOwn};
 
 /// The classes that every ordinary exception is one of.
 const BROAD: [&str; 2] = ["Exception", "BaseException"];
@@ -42,14 +42,16 @@ impl<'r, 'p> Broad<'r, 'p> {
         let mut open = None;
         for caught in &handler.catches {
             let read = caught.as_ref().and_then(|name| reference_at(facts, name));
-            let Some(read) = read else {
+            let own = OfItsOwn::ByItsModule;
+            let meant = |read: &Reference| Meant::of(read.into(), file, own, self.modules);
+            let Some((read, meant)) = read.and_then(|read| Some((read, meant(read)?))) else {
                 open.get_or_insert(format!("what it catches is an expression; {NAME_THEM}"));
                 continue;
             };
-            let own = OfItsOwn::ByItsModule;
-            let candidates = self.modules.candidates(read.into(), facts, file, own);
-            match names::names_one_of(&self.asked, &candidates, self.modules) {
-                Names::Yes(_) if self.may_be_its_own(read, facts, &candidates) => {
+            match meant.is_one_of(&self.asked) {
+                // Where a module of the project defines a class or a function by that name too, which of the two it has is not
+                // known.
+                Names::Yes(_) if !meant.definitions().is_empty() => {
                     open.get_or_insert(format!(
                         "`{}` is given more than one value, and one of them catches broadly; {NAME_THEM}",
                         read.name
@@ -61,25 +63,17 @@ impl<'r, 'p> Broad<'r, 'p> {
                     open.get_or_insert(why);
                 }
                 Names::Open(why) => drop(open.get_or_insert(format!("{why}; {NAME_THEM}"))),
-                Names::No if candidates.may_be_a_value() => {
+                Names::No if meant.may_be_a_value() => {
                     let why = format!("what `{}` holds is not read; {NAME_THEM}", read.name);
                     open.get_or_insert(why);
                 }
                 Names::No => {}
             }
         }
-        open.map_or(Names::No, Names::Open)
-    }
-
-    /// Whether a module of the project defines a class or a function by the name of `read` too, here or where it is taken from:
-    /// which of the two it has is not known.
-    fn may_be_its_own(&self, read: &Reference, facts: &Facts, candidates: &Candidates) -> bool {
-        let is_its_own = matches!(read.resolved.lookup, Some("global" | "name"));
-        is_its_own && names::defines(facts, &read.name)
-            || candidates
-                .every()
-                .into_iter()
-                .any(|name| names::is_defined_there(name, self.modules))
+        // What was not asked all of what is asked for is not known (ADR-016). No project can make it so today: what is asked for is
+        // the builtins' `Exception` and `BaseException`, which no module of a project shadows, so what is left of them is never more
+        // than their parts. Said all the same, so that running out is never silence.
+        self.asked.ran_out().or(open).map_or(Names::No, Names::Open)
     }
 }
 

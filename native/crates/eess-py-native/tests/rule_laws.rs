@@ -835,13 +835,7 @@ fn projects_with_names() -> Vec<(Context, Vec<String>)> {
             let key = json!([context.set, context.project["root"], context.roots]);
             met.insert(key.to_string())
         })
-        .map(|(mut context, conditions)| {
-            // What is written to run out of ways takes as long as all the rest, for every name asked; its own cases ask it.
-            let bounds =
-                "{dig,rooted_late,walk,spiral,spiral_end,peel,asked_apart,maze,forks,whole}.py";
-            if context.project["root"] == "open" {
-                context.selection = vec![json!({ "name": "doNotResideIn", "args": [bounds] })];
-            }
+        .map(|(context, conditions)| {
             let names = conditions.iter().flat_map(Condition::targets);
             let names: BTreeSet<String> = names
                 .map(|name| name.as_str().unwrap().to_owned())
@@ -852,7 +846,9 @@ fn projects_with_names() -> Vec<(Context, Vec<String>)> {
 }
 
 /// A rule that forbids several names finds where a rule of each does, in either order of them and of the roots, and of one
-/// file as of all: a violation where one of them is named, else a cause where one may be. A name of `builtins` is the name alone.
+/// file as of all: a violation where a rule of one finds one. Where each alone is a cause it is a cause, or a violation where two
+/// of them are causes there: of a read that is one of two names nobody knows which, but that it is forbidden. A name of
+/// `builtins` is the name alone.
 #[test]
 fn several_names_are_found_where_each_is_whatever_their_order() {
     let (mut asked, mut broken) = (0, Vec::new());
@@ -861,6 +857,7 @@ fn several_names_are_found_where_each_is_whatever_their_order() {
             let all = forbids(step, &names);
             let together = context.findings(std::slice::from_ref(&all));
             let mut apart = BTreeMap::new();
+            let mut causes_at: BTreeMap<(String, i64), Vec<&String>> = BTreeMap::new();
             for name in &names {
                 let one = context.findings(&[forbids(step, std::slice::from_ref(name))]);
                 asked += 1;
@@ -871,9 +868,18 @@ fn several_names_are_found_where_each_is_whatever_their_order() {
                         broken.push(format!("{step} {name} and as a builtin's: {context:?}"));
                     }
                 }
-                for (file, line, _, cause) in one {
-                    let only_a_cause = apart.entry((file, line)).or_insert(true);
-                    *only_a_cause &= cause;
+                // Whether one name alone is found at each place, and how many may be.
+                let places: BTreeSet<_> = one
+                    .into_iter()
+                    .map(|(file, line, _, cause)| ((file, line), cause))
+                    .collect();
+                for (place, cause) in places {
+                    if cause {
+                        causes_at.entry(place.clone()).or_default().push(name);
+                    }
+                    let (found, may_be) = apart.entry(place).or_insert((false, 0));
+                    *found |= !cause;
+                    *may_be += usize::from(cause);
                 }
             }
             let mut of_all = BTreeMap::new();
@@ -881,8 +887,53 @@ fn several_names_are_found_where_each_is_whatever_their_order() {
                 let only_a_cause = of_all.entry((file.clone(), *line)).or_insert(true);
                 *only_a_cause &= cause;
             }
-            if of_all != apart {
+            let same = of_all.keys().eq(apart.keys());
+            let as_sure = of_all.iter().all(|(place, only_a_cause)| {
+                let (found, may_be) = apart.get(place).copied().unwrap_or_default();
+                if found {
+                    !only_a_cause
+                } else {
+                    *only_a_cause || may_be > 1
+                }
+            });
+            if !same || !as_sure {
                 broken.push(format!("{step} {names:?}, each alone: {context:?}"));
+            }
+            // Where several names, each alone a cause, are found for certain together, the read is one of them: without any one
+            // of them it may be that one, so the others are no longer certain there. A third value the read may have is then seen
+            // where the rule asks for it too (the enforcement review, R4).
+            let promoted = of_all.iter().filter(|(place, only_a_cause)| {
+                !**only_a_cause && !apart.get(*place).is_some_and(|(found, _)| *found)
+            });
+            for (place, _) in promoted {
+                for left_out in causes_at.get(place).into_iter().flatten() {
+                    let covered = names.iter().any(|other| {
+                        other != *left_out
+                            && (left_out.starts_with(&format!("{other}."))
+                                || (step == "notRead"
+                                    && other.starts_with(&format!("{left_out}.")))
+                                || *left_out == &format!("builtins.{other}")
+                                || *other == format!("builtins.{left_out}"))
+                    });
+                    let rest: Vec<String> = names
+                        .iter()
+                        .filter(|name| name != left_out)
+                        .cloned()
+                        .collect();
+                    if covered || rest.is_empty() {
+                        continue;
+                    }
+                    asked += 1;
+                    let without = context.findings(&[forbids(step, &rest)]);
+                    let certain = without.iter().any(|(file, line, _, cause)| {
+                        (file, line) == (&place.0, &place.1) && !cause
+                    });
+                    if certain {
+                        broken.push(format!(
+                            "{step} {names:?} without {left_out}, at {place:?}: {context:?}"
+                        ));
+                    }
+                }
             }
             let reversed: Vec<String> = names.iter().rev().cloned().collect();
             let mut roots = context.clone();
@@ -911,7 +962,8 @@ fn several_names_are_found_where_each_is_whatever_their_order() {
     report("several names", asked, &broken);
 }
 
-/// A call of a name reads it: where `notCall` finds a name, `notRead` finds it too, as surely.
+/// A call of a name reads it: where `notCall` finds a name, `notRead` finds it too, as surely or more so, for it finds what is
+/// under the name as well: of `node = os.getenv` and `node = node.f` a call may be of another, and a read is of `os.getenv`.
 #[test]
 fn what_is_called_is_read() {
     let (mut asked, mut broken) = (0, Vec::new());
@@ -921,6 +973,9 @@ fn what_is_called_is_read() {
             let (called, read) = (of("notCall"), of("notRead"));
             asked += called.len();
             for (file, line, cause) in called.difference(&read) {
+                if *cause && read.contains(&(file.clone(), *line, false)) {
+                    continue;
+                }
                 broken.push(format!("{name} {file}:{line} cause {cause}: {context:?}"));
             }
         }

@@ -165,6 +165,7 @@ pub struct Call {
     pub resolved: Resolution,
 }
 
+pub(crate) use crate::scopes::Binder;
 pub use crate::scopes::Resolution;
 
 /// A type parameter (PEP 695; plan 0686, task 16).

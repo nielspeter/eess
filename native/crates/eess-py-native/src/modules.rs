@@ -169,15 +169,6 @@ impl Asked {
     }
 }
 
-/// What tells one name a file reads from another: the file, its parts, and what binds it there.
-type ReadKey = (
-    PathBuf,
-    Vec<String>,
-    (Vec<usize>, Vec<usize>),
-    (Option<&'static str>, Option<&'static str>, bool, bool),
-    names::OfItsOwn,
-);
-
 /// What [`Modules::settles`] is asked: the names, those of them declared missing, and the first part of the other.
 type Settling = (Vec<String>, Vec<String>, String);
 
@@ -198,8 +189,8 @@ pub(crate) struct Modules<'p> {
     read: RefCell<BTreeMap<PathBuf, Option<Rc<Facts>>>>,
     /// Those of the modules that are not the project's, which only a rule's own names are asked of.
     others_read: RefCell<BTreeMap<PathBuf, Option<Rc<Facts>>>>,
-    /// What [`Modules::candidates`] answered.
-    named: RefCell<BTreeMap<ReadKey, Rc<names::Candidates>>>,
+    /// What its names are, whatever a rule asks for.
+    pub names: names::Kept<'p>,
     /// The names something in the project's folder could be imported by, and whether all of it was read.
     stems: OnceCell<(BTreeSet<String>, bool)>,
     /// The project's files by each name they would have under a root nobody gave.
@@ -265,7 +256,7 @@ impl<'p> Modules<'p> {
             places: RefCell::new(BTreeMap::new()),
             read: RefCell::new(BTreeMap::new()),
             others_read: RefCell::new(BTreeMap::new()),
-            named: RefCell::new(BTreeMap::new()),
+            names: names::Kept::default(),
             stems: OnceCell::new(),
             bearers: OnceCell::new(),
             unread: OnceCell::new(),
@@ -1094,37 +1085,16 @@ impl<'p> Modules<'p> {
             .resolve_in(order, file, import.level, module, name)
     }
 
-    /// [`names::candidates`] of a read of the file at `file`, asked once of each name the file reads one way.
-    pub(crate) fn candidates(
-        &self,
-        read: names::Read<'_>,
-        facts: &Facts,
-        file: &Path,
-        own: names::OfItsOwn,
-    ) -> Rc<names::Candidates> {
-        let resolved = read.resolved;
-        let key = (
-            file.to_path_buf(),
-            read.parts.to_vec(),
-            (resolved.imports.clone(), resolved.aliases.clone()),
-            (
-                resolved.bound,
-                resolved.lookup,
-                resolved.opaque,
-                resolved.value,
-            ),
-            own,
-        );
-        if let Some(known) = self.named.borrow().get(&key) {
-            return known.clone();
-        }
-        let named = Rc::new(names::candidates(read, facts, file, self, own));
-        self.named.borrow_mut().insert(key, named.clone());
-        named
-    }
-
     /// The functions that import a module by name when they run, as a rule would ask for them: those that import the one
     /// module they are given the name of, and the one that takes what is in it too.
+    /// Why some reads were not asked all of the functions that import by name, where they were asked of (ADR-016).
+    pub(crate) fn imports_by_name_ran_out(&self) -> impl Iterator<Item = String> {
+        let asked = self.by_name.get().into_iter();
+        asked.flat_map(|(as_import, by_name)| {
+            as_import.ran_out().into_iter().chain(by_name.ran_out())
+        })
+    }
+
     pub(crate) fn imports_by_name(&self) -> &(names::Asked, names::Asked) {
         self.by_name.get_or_init(|| {
             let asked = |names: &[&str]| {
