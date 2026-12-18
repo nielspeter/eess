@@ -76,7 +76,7 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
   (`lib.rs`), so every module of it reaches the disk through the read alone; the read's own module
   says why it makes a kernel read (`#[expect]`). A test keeps the `deny` and the list's entries.
 - `Resolver` loses its disk caches to the read and keeps what depends on its roots. It is still made
-  per run per rule (spike 0786, finding 5).
+  per run per rule ([spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md), finding 5).
 - `Modules` takes a file's facts from the read, which parses each source once for every run and rule.
   (The project's own files are parsed once more there than in the `Project`: once per read, not per
   rule and run.)
@@ -125,7 +125,7 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
 
 ## Out of scope
 
-- The judging time per run (spike 0786, finding 4): the four `modules_named` rules of the trial,
+- The judging time per run ([spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md), finding 4): the four `modules_named` rules of the trial,
   about 5 ms per run each. A spike of its own.
 - The host's collection walk, which lists each folder of the project once for each run that collects
   it ([bug 0797](../../bugs/0797-the-python-host-lists-each-folder-once-per-run-that-collects-it.md)).

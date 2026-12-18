@@ -23,7 +23,7 @@ so `Project.clear()` is the only way to see a change.
 
 ## Reproduction
 
-Spike 0786's `test_reads_once.py`, on `eess-py` at ab9407d1:
+[Spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md)'s `test_reads_once.py`, on `eess-py` at ab9407d1:
 
 1. Make a workspace of three members (`alpha`, `beta`, `gamma`), `runs="members"`, and three rules
    that each member imports no other.

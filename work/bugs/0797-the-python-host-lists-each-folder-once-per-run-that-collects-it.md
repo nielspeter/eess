@@ -21,7 +21,7 @@ engine's once.
 
 ## Reproduction
 
-Spike 0786's `test_reads_once.py`: inotify counts 41 listings of 14 folders on the prototype, where
+[Spike 0786](../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md)'s `test_reads_once.py`: inotify counts 41 listings of 14 folders on the prototype, where
 the engine's thread listed 14.
 
 ## Root cause
