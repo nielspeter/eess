@@ -696,7 +696,15 @@ def main() -> int:
         each = [[alone(request, made.base, made.project, some_files(made)) for rule in of for request in rule["wide"]] for made, of in zip(projects, asked)]
         flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"], *rule["cycles"], *rule["runs"])]
         flat += [request for of in each for one in of for requests, _ in one for request in requests]
-        answers = iter(wide_resolve.native(flat))
+        fresh = wide_resolve.native(flat)
+        # Each request asked twice more on a handle that keeps its project's read, as `eess check` and pytest ask a
+        # project's rules (plan 0795): every answer is the fresh handle's.
+        held = wide_resolve.native(flat + flat, kept=True)
+        for at, (request, first, again) in enumerate(zip(flat, held[:len(flat)], held[len(flat):])):
+            counted["kept"] += 1
+            if first != fresh[at] or again != fresh[at]:
+                failures.append(f"a kept handle answers otherwise than a fresh one: {json.dumps(request['plan']['chain'][3:])[:200]} in {request.get('cwd')}")
+        answers = iter(fresh)
         seen_wide = []
         for number, made, want, of in zip(args.number or range(args.projects), projects, theirs, asked):
             widened = []
@@ -766,7 +774,7 @@ def main() -> int:
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
           f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone; {counted['runs']} rules asked of their runs of pytest in one request, "
-          f"{counted['elsewhere']} findings of a module only another run holds · {len(failures)} differ ({time.time() - started:.0f} s)")
+          f"{counted['elsewhere']} findings of a module only another run holds; {counted['kept']} requests asked twice on a kept handle · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
         print("  " + failure)
     if failures:

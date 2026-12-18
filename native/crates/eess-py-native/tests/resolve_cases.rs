@@ -43,6 +43,7 @@ fn resolver(tree: &Path, environment: &Value, version: PyVersion) -> Resolver {
             .collect()
     };
     Resolver::new(
+        std::sync::Arc::new(eess_py_native::disk::Reading::new()),
         Environment {
             sys_path: vec![
                 tree.join("site"),

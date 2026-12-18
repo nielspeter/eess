@@ -68,7 +68,7 @@ impl Resolver {
             return PathUse::Reads;
         }
         let at = self.source_beside(&path).unwrap_or(path);
-        let Ok(source) = std::fs::read_to_string(at) else {
+        let Some(source) = self.reading.text(&at) else {
             return PathUse::Adds;
         };
         let Ok(parsed) = crate::module(&source, self.version) else {

@@ -114,7 +114,8 @@ fn judge(
         return Ok(json!({ "judged": true, "files": read }));
     }
     let roots = roots(request.get("roots"), cwd)?;
-    let resolver = Resolver::new(environment, roots, version);
+    let reading = std::sync::Arc::new(eess_py_native::disk::Reading::new());
+    let resolver = Resolver::new(reading, environment, roots, version);
     let read: Vec<Value> = files
         .iter()
         .map(|file| resolved(file, &cwd.join(file), version, &resolver))

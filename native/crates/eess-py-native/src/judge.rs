@@ -17,6 +17,7 @@ use crate::PyVersion;
 use crate::comments;
 use crate::cycles::Cycles;
 use crate::defined::{self, Wanted};
+use crate::disk::Reading;
 use crate::facts::{Call, Comment, CommentKind, Def, DefKind, Facts, Handler, Reference, Variable};
 use crate::globs::{self, DeadGlob};
 use crate::handlers::{self, Broad};
@@ -29,6 +30,7 @@ use crate::project::{self, Project, ProjectCall, PyFile, Read};
 use crate::request::Run;
 use crate::resolve::{Environment, Resolver, Root};
 use crate::variables::{self, Hinted};
+use eess_kernel::bounded::BoundedMap;
 
 /// One thing a rule's filters and conditions read: an element of its subject, or a file with no
 /// facts, which holds an unknown number of them.
@@ -798,7 +800,13 @@ impl PyRule {
         runs: &[Modules<'_>],
         owners: &Owners,
     ) -> Result<CollectResult, String> {
-        let dead = globs::dead(self.of_kind(Kind::Filter), &self.project.ignore, project)?;
+        let reading = reading_of(runs)?;
+        let dead = globs::dead(
+            reading,
+            self.of_kind(Kind::Filter),
+            &self.project.ignore,
+            project,
+        )?;
         // A glob that leaves nothing out is said whatever the rule examined; one that selects nothing
         // is why a rule examined nothing, which the kernel's terminal says (spike 0695, point 7).
         let rule = self.terminal();
@@ -884,7 +892,13 @@ impl PyRule {
         }
         refuse_undecided(&undecided, Door::named("select()")).map_err(|error| error.message)?;
         let declared = self.steps.expect_empty == Some(true);
-        let dead = globs::dead(self.of_kind(Kind::Filter), &self.project.ignore, project)?;
+        let reading = reading_of(runs)?;
+        let dead = globs::dead(
+            reading,
+            self.of_kind(Kind::Filter),
+            &self.project.ignore,
+            project,
+        )?;
         if let Some(glob) = dead.iter().find(|glob| !(glob.selects && declared)) {
             return Err(format!(
                 "select() cannot answer: a glob of the rule matches no file, and select() hands back no findings to report it. {}. Correct the glob, or use the rule's check(), warn() or violations(), which report it.",
@@ -924,6 +938,12 @@ fn script_dirs_in_roots(call: &ProjectCall, roots: &[Root], cwd: &str) -> Result
         }
     }
     Ok(())
+}
+
+/// The project's read, which every run's resolver shares (plan 0795).
+fn reading_of<'r>(runs: &[Modules<'r>]) -> Result<&'r Reading, String> {
+    let first = runs.first().ok_or("a rule judged in no run")?;
+    Ok(first.resolver.reading())
 }
 
 /// One run of pytest as a rule is judged in it (plan 0686, task 97): its folder, and the resolver of
@@ -1038,12 +1058,72 @@ impl Owners {
     }
 }
 
-/// The projects a handle has read, each by what it was read with, so that the rules of one project read
-/// it once (plan 0686, task 56): a handle is a run's, over files that do not change meanwhile, and
-/// `clear()` forgets them. A few are kept, the last read first.
-#[derive(Default)]
+/// The projects a handle has read, each with its read, by what it was read with, so that the rules of one
+/// project read it once (plan 0686, task 56; plan 0795): every rule and run judged on it shares the read.
+/// A read is handed out again only while it holds, checked once for each rule (bug 0796, as eess-ts's
+/// kept reads are since bug 0720): a file changed, made or removed since is read again. They are kept
+/// in the kernel's [`BoundedMap`], by weight (bug 0718): over the bound, the earliest-read go first, and
+/// one let go is read again when asked, never answered stale. `clear()` forgets them all.
 pub struct Held {
-    kept: Vec<(HeldKey, std::sync::Arc<Project>)>,
+    kept: BoundedMap<HeldRead>,
+    /// Each key that has been kept, to find what the map still holds ([`Held::asked`]).
+    keys: std::collections::BTreeSet<String>,
+    /// What the reads may weigh between requests.
+    bound: usize,
+    /// How many times this handle read a project.
+    reads: u64,
+}
+
+/// A project as one read found it, and the read.
+struct HeldRead {
+    project: std::sync::Arc<Project>,
+    reading: std::sync::Arc<Reading>,
+}
+
+/// What the reads a handle keeps may weigh between requests ([`Reading::weight`]): 256 MB, about 16 MB of
+/// source (a large workspace's, with what it imports of what is installed) held with its facts.
+pub const HELD_AT_MOST: usize = 256 << 20;
+
+impl Default for Held {
+    fn default() -> Held {
+        Held::bounded(HELD_AT_MOST)
+    }
+}
+
+impl Held {
+    /// A handle's reads, kept while they weigh at most `bound` between requests.
+    pub fn bounded(bound: usize) -> Held {
+        Held {
+            kept: BoundedMap::new(|held: &HeldRead| held.reading.weight()),
+            keys: std::collections::BTreeSet::new(),
+            bound,
+            reads: 0,
+        }
+    }
+
+    /// How many times this handle read a project: once for each rule while its files are unchanged.
+    pub fn reads(&self) -> u64 {
+        self.reads
+    }
+
+    /// Every path the reads this handle keeps asked of the disk, what was asked of it, and how many
+    /// times (plan 0795): each once, however many rules and runs judged on the read.
+    pub fn asked(&self) -> Vec<(std::path::PathBuf, crate::disk::Asked, u32)> {
+        self.keys
+            .iter()
+            .filter_map(|key| self.kept.get(key))
+            .flat_map(|held| held.reading.asked())
+            .collect()
+    }
+
+    /// Lets the earliest reads go while they weigh more than the bound, never one the last request
+    /// read: what it asked of the disk is read again the next time a rule asks for it.
+    pub fn trim(&mut self) -> usize {
+        let removed = self.kept.trim(self.bound);
+        let kept = &self.kept;
+        self.keys.retain(|key| kept.get(key).is_some());
+        removed
+    }
 }
 
 /// What a project is read with: the working directory, the `project()` call, every root, and the
@@ -1058,18 +1138,16 @@ struct HeldKey {
     version: PyVersion,
 }
 
-/// How many projects a handle keeps.
-const HELD: usize = 4;
-
 impl Held {
-    /// The project `call` names, as [`project::load`] reads it, read once for what it is read with.
+    /// The project `call` names, as [`project::load`] reads it, and its read: the one kept for what it
+    /// is read with while every path it touched is as it was, else read again.
     fn project(
         &mut self,
         cwd: &str,
         call: &ProjectCall,
         roots: &[Root],
         version: PyVersion,
-    ) -> Result<std::sync::Arc<Project>, String> {
+    ) -> Result<(std::sync::Arc<Project>, std::sync::Arc<Reading>), String> {
         let mut paths: Vec<std::path::PathBuf> = roots
             .iter()
             .map(|root| project::normal(&root.path))
@@ -1084,16 +1162,32 @@ impl Held {
             roots: paths,
             version,
         };
-        if let Some(at) = self.kept.iter().position(|(held, _)| *held == key) {
-            let kept = self.kept.remove(at);
-            let project = std::sync::Arc::clone(&kept.1);
-            self.kept.insert(0, kept);
-            return Ok(project);
+        let key = format!("{key:?}");
+        if let Some(held) = self.kept.get(&key)
+            && held.reading.holds()
+        {
+            let read = (
+                std::sync::Arc::clone(&held.project),
+                std::sync::Arc::clone(&held.reading),
+            );
+            // The read goes on as this rule asks of it: weighed anew at the next trim (bug 0718's rule).
+            self.kept.grew(&key);
+            return Ok(read);
         }
-        let project = std::sync::Arc::new(project::load(cwd, call, roots, version)?);
-        self.kept.insert(0, (key, std::sync::Arc::clone(&project)));
-        self.kept.truncate(HELD);
-        Ok(project)
+        #[expect(
+            clippy::disallowed_methods,
+            reason = "the handle's own read: kept by its fingerprint in this map (plan 0795)"
+        )]
+        let reading = std::sync::Arc::new(Reading::new());
+        self.reads += 1;
+        let project = std::sync::Arc::new(project::load(&reading, cwd, call, roots, version)?);
+        let held = HeldRead {
+            project: std::sync::Arc::clone(&project),
+            reading: std::sync::Arc::clone(&reading),
+        };
+        self.kept.replace(key.clone(), held);
+        self.keys.insert(key);
+        Ok((project, reading))
     }
 }
 
@@ -1133,21 +1227,18 @@ pub(crate) fn loaded(
         .chain(runs.into_iter().flatten().flat_map(|run| &run.roots))
         .cloned()
         .collect();
-    let project = held.project(cwd, &rule.project, &every, version)?;
+    let (project, reading) = held.project(cwd, &rule.project, &every, version)?;
     let root = project::normal(&project.root_path);
     // A run's folder is read as the files' paths are, so it is spelled as the working directory spells them.
-    let real_root = match std::fs::canonicalize(&root) {
-        Ok(real) => real,
-        Err(_) => root.clone(),
-    };
+    let real_root = reading.real_path(&root).unwrap_or_else(|| root.clone());
     for run in runs.into_iter().flatten() {
         // Through a link, or from outside the root to a folder under it: the files the walk keeps lie elsewhere.
-        let real = std::fs::canonicalize(&run.folder).ok();
+        let real = reading.real_path(&run.folder);
         let by_another_path = match run.folder.strip_prefix(&root) {
             Ok(under) => real.is_some_and(|real| real != real_root.join(under)),
             Err(_) => real.is_some_and(|real| real.starts_with(&real_root)),
         };
-        if !run.folder.is_dir() {
+        if !reading.is_dir(&run.folder) {
             return Err(format!(
                 "the request's run of `{}` ({}) is no folder: the host derives the runs from folders that are there",
                 run.shown, run.reason
@@ -1162,14 +1253,15 @@ pub(crate) fn loaded(
     }
     let real = |path: &String| {
         let path = root.join(path);
-        std::fs::canonicalize(&path).unwrap_or(path)
+        reading.real_path(&path).unwrap_or(path)
     };
     let files = project.files.iter().map(|file| &file.path);
     let walked = files.chain(&project.ignored).chain(&project.others);
     let walked: std::collections::BTreeSet<_> = walked.map(real).collect();
     // Compared with the files' paths, so `.` and `..` are applied to both.
     let resolver = |roots: Vec<Root>| {
-        Resolver::new(environment.clone(), roots, version).of_the_project(walked.clone())
+        let reading = std::sync::Arc::clone(&reading);
+        Resolver::new(reading, environment.clone(), roots, version).of_the_project(walked.clone())
     };
     let judging = match runs {
         None => vec![Judging {
@@ -1242,13 +1334,17 @@ pub fn rule_request_held(
         runs: runs.as_deref(),
         declared: declared.as_ref(),
     };
-    Ok(match crate::request::version(request.get("environment"))? {
+    let answer = match crate::request::version(request.get("environment"))? {
         Ok(version) => answered(plan, select, cwd, version, &environment, &given, held),
         Err(refused) => RuleAnswer {
             said: stopped_answer(Stopped::Refused(refused)),
             judged: None,
         },
-    })
+    };
+    // Between requests, the reads kept weigh at most the bound: the earliest go first, never one this
+    // request read or asked of (it arrived again, `BoundedMap::grew`).
+    held.trim();
+    Ok(answer)
 }
 
 /// The answer to a plan judged in `cwd` as Python `version` reads it, the request's `roots` beside
@@ -1315,6 +1411,10 @@ fn answered(
 /// evidence) or threw (`check` and `warn`: the findings and the reason, and the evidence where what it
 /// throws is the receipt itself). A host raises what is thrown and writes nothing of its own: the
 /// report is the kernel's. `Err`: a terminal that is none of the three.
+#[expect(
+    clippy::disallowed_types,
+    reason = "the waivers are read off the disk by the kernel's DiskWaivers, fresh for each terminal, outside any held read: reading them off the held text is task 44 (the audit's item 4)"
+)]
 pub fn terminal_answer(
     rule: &PyRule,
     collected: CollectResult,
@@ -1386,6 +1486,63 @@ pub fn terminal_answer(
 mod tests {
     use super::*;
     use crate::plan::tests::{chain, step};
+
+    /// Plan 0795 (the architecture review of #396, its F1): a held read grows after it is kept, as
+    /// rules ask more of it; each hit announces it to the bounded map, so the next trim weighs it anew
+    /// and lets the earlier read go, never the one the request asked of. Unannounced, the map would
+    /// stay over its bound until another project arrived (bug 0718's rule).
+    #[test]
+    fn a_held_read_that_grew_is_weighed_anew_and_the_earlier_let_go() {
+        let dir = std::env::temp_dir().join(format!("eess-py-held-grew-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for file in ["one/a.py", "two/b.py"] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), "import os\n").unwrap();
+        }
+        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
+        let cwd = dir.to_string_lossy().into_owned();
+        let call = |root: &str| ProjectCall {
+            root: root.to_owned(),
+            script_dirs: Vec::new(),
+            ignore: Vec::new(),
+        };
+        let (one, two) = (call("one"), call("two"));
+        let weigh = |c: &ProjectCall| {
+            let mut held = Held::default();
+            held.project(&cwd, c, &[], PyVersion::Py312)
+                .unwrap()
+                .1
+                .weight()
+        };
+        let mut held = Held::bounded(weigh(&one) + weigh(&two) + 1_000);
+        let kept = |held: &Held, root: &str| {
+            let under = dir.join(root);
+            held.asked()
+                .iter()
+                .any(|(path, _, _)| path.starts_with(&under))
+        };
+        held.project(&cwd, &one, &[], PyVersion::Py312).unwrap();
+        held.trim();
+        held.project(&cwd, &two, &[], PyVersion::Py312).unwrap();
+        held.trim();
+        assert!(
+            kept(&held, "one") && kept(&held, "two"),
+            "both within the bound"
+        );
+        // A rule asks more of the first project's read: it grows past the bound.
+        let (_, reading) = held.project(&cwd, &one, &[], PyVersion::Py312).unwrap();
+        for at in 0..200 {
+            // Under a folder the read never listed, so each is asked of the door and recorded.
+            let _ = reading.kind(&dir.join("unlisted").join(format!("asked_{at}.py")));
+        }
+        assert_eq!(
+            held.trim(),
+            1,
+            "the map is walked, and the earlier read let go"
+        );
+        assert!(kept(&held, "one") && !kept(&held, "two"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// A request's roots, and no runs: one run of every file.
     fn given(roots: &[Root]) -> Given<'_> {

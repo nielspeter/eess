@@ -43,7 +43,7 @@ pub(super) enum Node {
 /// The facts of a file: one that the project holds, or one that is read for what others take of it.
 pub(super) enum Source<'p> {
     Held(&'p Facts),
-    Read(Rc<Facts>),
+    Read(std::sync::Arc<Facts>),
 }
 
 impl Deref for Source<'_> {

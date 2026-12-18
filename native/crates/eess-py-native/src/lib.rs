@@ -6,12 +6,17 @@
 //! nested too deeply to judge (patch 3), and refuses the forms Ruff's parser accepts and CPython
 //! does not (`checks`). Which grammar, the `\N{…}` names of the host's Unicode, and which encodings
 //! are read come in the tasks after (plan 0686, phase A).
+//!
+//! The crate reaches the disk only through a read's door ([`disk::Reading`], plan 0795): it denies
+//! `std::fs` and `Path`'s disk calls, and the kernel's ways round a read (`native/clippy.toml`).
+#![cfg_attr(not(test), deny(clippy::disallowed_methods, clippy::disallowed_types))]
 
 mod bindings;
 mod checks;
 mod comments;
 mod cycles;
 mod defined;
+pub mod disk;
 pub mod facts;
 mod globs;
 mod handlers;
@@ -40,7 +45,7 @@ use ruff_python_parser::{
 /// The CPython a source is read as: the versions eess-py claims (plan 0686). So far the version
 /// chooses only the words of a message that changed between them; the grammar of each comes with
 /// task 7.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum PyVersion {
     Py312,
     Py313,

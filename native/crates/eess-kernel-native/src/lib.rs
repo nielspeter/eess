@@ -18,6 +18,7 @@ pub mod collect_result;
 pub mod config_error;
 pub mod dedupe;
 pub mod diff_aware;
+pub mod door;
 pub mod emitter;
 pub mod exclusion_comments;
 pub mod fail;
