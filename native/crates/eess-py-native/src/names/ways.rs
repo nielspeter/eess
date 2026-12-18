@@ -49,6 +49,7 @@ impl Stand {
     };
 
     /// Whether `new` is this or what one more way beside it makes (the solver's claim).
+    #[cfg(debug_assertions)]
     pub(super) fn grows_into(self, new: Stand) -> bool {
         (self.doubted || !new.doubted) && (!self.counts || new.counts)
     }

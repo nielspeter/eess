@@ -27,7 +27,9 @@ pub(crate) trait Questions {
     fn keep(&self, question: Self::Question, answer: Self::Answer);
 
     /// Whether `new` holds all that `old` does: an answer may only grow, or which question is asked first could change what
-    /// is kept. Asked of every change in a build with debug assertions, so that each test holds the claim.
+    /// is kept. Asked of every change in a build with debug assertions, so that each test holds the claim; a build without them
+    /// has no such check, and so none of this code.
+    #[cfg(debug_assertions)]
     fn grows(old: &Self::Answer, new: &Self::Answer) -> bool;
 }
 
@@ -81,6 +83,7 @@ pub(crate) fn settle<Q: Questions + ?Sized>(questions: &Q, question: &Q::Questio
         let mut again = BTreeSet::new();
         if let Some(asked) = open.get_mut(at) {
             if asked.answer != answer {
+                #[cfg(debug_assertions)]
                 debug_assert!(Q::grows(&asked.answer, &answer), "an answer that shrank");
                 asked.answer = answer;
                 again.clone_from(&asked.asked_by);
@@ -151,6 +154,7 @@ mod tests {
             self.kept.borrow_mut().insert(at, answer);
         }
 
+        #[cfg(debug_assertions)]
         fn grows(old: &BTreeSet<u32>, new: &BTreeSet<u32>) -> bool {
             old.is_subset(new)
         }

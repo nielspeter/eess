@@ -77,6 +77,7 @@ pub(super) struct Few {
 }
 
 impl Few {
+    #[cfg(debug_assertions)]
     fn grows_into(&self, new: &Few) -> bool {
         new.many || !self.many && self.words.is_subset(&new.words)
     }
@@ -121,6 +122,7 @@ pub(super) struct Ground {
 
 impl Ground {
     /// Whether `new` holds all that this does (the solver's claim).
+    #[cfg(debug_assertions)]
     fn grows_into(&self, new: &Ground) -> bool {
         let modules = self.modules.iter().all(|(module, stand)| {
             new.modules
@@ -183,6 +185,7 @@ pub(super) struct Said {
 
 impl Said {
     /// Whether `new` holds all that this does (the solver's claim): the first name asked for only comes earlier.
+    #[cfg(debug_assertions)]
     fn grows_into(&self, new: &Said) -> bool {
         let asked = self
             .asked
@@ -437,6 +440,7 @@ impl Questions for Grounds<'_, '_> {
         grounds.insert((id, self.0.order), ground);
     }
 
+    #[cfg(debug_assertions)]
     fn grows(old: &Rc<Ground>, new: &Rc<Ground>) -> bool {
         old.grows_into(new)
     }
@@ -572,6 +576,7 @@ impl Questions for Seeking<'_, '_, '_> {
         goals.said.insert((id, goal, self.walk.order), said);
     }
 
+    #[cfg(debug_assertions)]
     fn grows(old: &Said, new: &Said) -> bool {
         old.grows_into(new)
     }
