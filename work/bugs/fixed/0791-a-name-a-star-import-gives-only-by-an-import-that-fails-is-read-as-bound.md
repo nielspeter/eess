@@ -47,11 +47,33 @@ module found that lacks the name (`from os import nothere`) is not this record's
 `onlyImport(files("src/gives/__init__.py"))` asked of `from gives import util` was green: the import was read as taking what `gives`
 binds. It is a cause now, "`gives` is `…/gives/__init__.py`, which binds no `util` that can be read and holds no module of that name".
 
+### Found after: a module a finder may find (CI's random step, seed 725911517, project 49)
+
+The evaluator's half of the fix read every import its oracle calls `not-found` as binding nothing; the engine's, only one whose
+resolution is `Found::NotFound`. Where a package over the module sets its own path (`site/yaml/__init__.py` calls `extend_path`), the
+engine declines the module (`Decline::AssignsPath`) and read the import as binding for certain, as before the fix, and the evaluator read
+it as binding nothing. In project 49 `rooted/libs/space/core.py` binds `util` only by `from yaml.util.util import util`, and
+`from space.core import util` (line 11 of `rooted/libs/lib/uses.py`) was a cause by the evaluator and nothing by the engine.
+
+Python: a package of the form, `declining/__init__.py` binding `util` only by `from widened.nothere import util` under `try`, where
+`widened` extends its path, raises `ImportError` on `from declining import util`, and the engine took it for `declining`'s binding:
+`onlyImport` of `declining/__init__.py` was green. That is this record's false green, of a module a finder may find. Neither "binds"
+nor "binds nothing" is known there: the import binds the name, or raises.
+
+Both now read it so: a binding by an import of a module the resolver declines is not known (`Binds::Unknown`, the evaluator's
+`UNKNOWN`, by `why_declined`), unless the module binds the name otherwise for certain. A package's name is then a cause, "whether
+`declining` binds `util` is not read"; a plain module's, as before for a name it may not bind, only where another file bears the name, so
+project 49's line 11 is nothing on both sides, as no verdict there turns on it. The case "a name a package binds only by an import that a
+package's own path may serve, its init alone allowed" (the set `cycles`, `known/src/widened`, `declining` and `takes_declining.py`), red
+on the engine as it was and recorded on 3.12 to 3.15 with no other answer changed; the sabotage row "binds: an import of what a finder
+may find binds for certain".
+
 ## Verification
 
 - [x] Red test written first, by Python: the files now in the set `identity` (`fixture/star/src/gives`, `failing` and their importers),
       recorded alone in a set of their own, stop the evaluator as it was on both imports ("Python raises ImportError, and it is read as" the
       package); the engine said `onlyImport` green. Two rules added to `identity`, each a cause by hand.
 - [x] The project above differs in nothing.
+- [x] Project 49 of seed 725911517 differs in nothing, and the case above is red on the engine as it was.
 
 Deferred: none

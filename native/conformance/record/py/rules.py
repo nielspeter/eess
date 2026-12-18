@@ -1172,7 +1172,7 @@ class Project:
         # A `:=` in a comprehension at the module's top binds the module's name, which its table says is declared global
         # where nothing in the module declares so.
         others = others or before is None and walrus_at_top(top, name)
-        itself = annotated = False
+        itself = annotated = may = False
         for row in above(read["imports"]):
             if row["function"] or row["name"] == "*" or (row["asname"] or row["name"] or row["module"].partition(".")[0]) != name:
                 continue
@@ -1183,15 +1183,20 @@ class Project:
             elif row["name"] == name and answer["module"] == package["module"]:
                 # `from . import x`, where there is no `x`: it binds nothing.
                 annotated = True
-            elif answer["found"] == "not-found":
+            elif answer["found"] == "not-found" and not self.why_declined(answer["module"], reading.finds):
                 # An import of what no finder finds raises as well, and binds nothing (bug 0791).
                 annotated = True
+            elif answer["found"] == "not-found":
+                # One of what a finder may or may not find binds the name, or raises: which is not known.
+                may = True
             else:
                 others = True
         # An annotation alone (`x: int`) binds nothing.
         annotated = annotated or bool(own) and not others and not itself
-        if others or is_bound and not itself and not annotated:
+        if others or is_bound and not itself and not annotated and not may:
             return YES
+        if may:
+            return UNKNOWN
         stars = [row for row in above(read["imports"]) if row["name"] == "*" and not row["function"]]
         for row in stars:
             answer = self.written_in(package, row, reading)

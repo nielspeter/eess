@@ -316,7 +316,7 @@ impl Modules<'_> {
             let runs = |import: &&Import| !import.context.function && is_above(import.line);
             facts.imports.iter().filter(runs)
         };
-        let (mut itself, mut broken) = (false, false);
+        let (mut itself, mut broken, mut may) = (false, false, false);
         let mut said = None;
         for import in imports() {
             if bound_by(import) != Some(name) {
@@ -340,6 +340,9 @@ impl Modules<'_> {
                 // `from . import x`, where there is no `x`: it raises, and binds nothing; and so does an import of what no
                 // finder finds (bug 0791).
                 broken = true;
+            } else if matches!(resolution.found, Found::Declined { .. }) {
+                // One of what a finder may or may not find binds the name, or raises: which is not known.
+                may = true;
             } else {
                 said = Some(Binds::Yes);
                 break;
@@ -348,6 +351,7 @@ impl Modules<'_> {
         match binds_otherwise(&facts, name, above) {
             _ if said.is_some() => {}
             Some(true) => said = Some(Binds::Yes),
+            _ if may => said = Some(Binds::Unknown),
             // Bound by what the facts do not list (a `for`, a `with`), but not by an annotation alone.
             None if !itself && !broken => said = Some(Binds::Yes),
             _ => {}
