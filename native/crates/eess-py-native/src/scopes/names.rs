@@ -52,7 +52,44 @@ pub(crate) enum Origin {
     /// Bound otherwise than by an import: assigned, a parameter, a definition.
     Local,
     /// Not resolved, for this reason: `star-import`, `relative-import`, `imported-twice`.
-    Declined(&'static str),
+    Declined(Declined),
+}
+
+/// What binds a name where it is read, as the scopes say it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) enum Binder {
+    /// It is no dotted name.
+    #[default]
+    NoName,
+    /// An import: one the scopes resolve, a relative one, or one written twice.
+    Import,
+    /// An assignment, a parameter, a definition.
+    Local,
+    /// No scope: a builtin, or a name that nothing defines.
+    Unbound,
+    /// No scope, and the module has a `*` import that may.
+    StarImport,
+}
+
+/// Why a name is not resolved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Declined {
+    /// No scope binds it, and the module has a `*` import.
+    StarImport,
+    /// Relative, resolved to a file by task 24.
+    RelativeImport,
+    /// From different places.
+    ImportedTwice,
+}
+
+impl Declined {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Declined::StarImport => "star-import",
+            Declined::RelativeImport => "relative-import",
+            Declined::ImportedTwice => "imported-twice",
+        }
+    }
 }
 
 /// A name where it is written: the path of the scope it is in (`top/outer/inner`), how CPython
@@ -91,6 +128,12 @@ pub struct Resolution {
     /// `relative-import` (resolved to a file by task 24), or `imported-twice` (from different
     /// places).
     pub declined: Option<&'static str>,
+    /// What binds it, as `bound` and `declined` write it, for the walk of names to match exhaustively.
+    #[serde(skip)]
+    pub(crate) binder: Binder,
+    /// Whether it is looked up as a function's own (`fast`, `cell`, `free`, `class_or_free`).
+    #[serde(skip)]
+    pub(crate) in_a_function: bool,
     /// The imports that bind it, by their index in the module's imports (a relative one's, and
     /// each of a name imported twice, among them).
     pub imports: Vec<usize>,
@@ -130,6 +173,8 @@ pub(crate) fn resolution(
             bound: None,
             qualified: None,
             declined: None,
+            binder: Binder::NoName,
+            in_a_function: false,
             imports: Vec::new(),
             aliases: Vec::new(),
             opaque: false,
@@ -152,8 +197,23 @@ pub(crate) fn resolution(
         Origin::Import(from) => ("import", Some(joined(from)), None),
         Origin::Unbound => ("none", Some(parts.join(".")), None),
         Origin::Local => ("local", None, None),
-        Origin::Declined(reason @ "star-import") => ("none", None, Some(*reason)),
-        Origin::Declined(reason) => ("import", None, Some(*reason)),
+        Origin::Declined(Declined::StarImport) => ("none", None, Some("star-import")),
+        Origin::Declined(reason @ (Declined::RelativeImport | Declined::ImportedTwice)) => {
+            ("import", None, Some(reason.as_str()))
+        }
+    };
+    // What binds it and how it is looked up, said by one exhaustive match each, so that the walk of names is told of a new
+    // kind by the compiler (the architect's re-check of task 93, N1).
+    let binder = match &place.origin {
+        Origin::Import(_)
+        | Origin::Declined(Declined::RelativeImport | Declined::ImportedTwice) => Binder::Import,
+        Origin::Unbound => Binder::Unbound,
+        Origin::Local => Binder::Local,
+        Origin::Declined(Declined::StarImport) => Binder::StarImport,
+    };
+    let in_a_function = match place.lookup {
+        Some(Lookup::Fast | Lookup::Cell | Lookup::Free | Lookup::ClassOrFree) => true,
+        Some(Lookup::Global | Lookup::Name | Lookup::ClassOrGlobal) | None => false,
     };
     Resolution {
         scope: place.scope.clone(),
@@ -161,6 +221,8 @@ pub(crate) fn resolution(
         bound: Some(bound),
         qualified,
         declined,
+        binder,
+        in_a_function,
         imports: Vec::new(),
         aliases: Vec::new(),
         opaque: place.assigned.contains(&Assigned::Other),
@@ -420,12 +482,12 @@ impl Resolver<'_> {
         let origin = match origins.into_iter().collect::<Vec<_>>().as_slice() {
             [Some(origin)] => Origin::Import(origin.clone()),
             [] if node.uses.get(name).is_some_and(|used| used.binds()) => Origin::Local,
-            [] if module.star => Origin::Declined("star-import"),
+            [] if module.star => Origin::Declined(Declined::StarImport),
             [] => Origin::Unbound,
             origins if origins.iter().any(|origin| origin.is_none()) => {
-                Origin::Declined("relative-import")
+                Origin::Declined(Declined::RelativeImport)
             }
-            _ => Origin::Declined("imported-twice"),
+            _ => Origin::Declined(Declined::ImportedTwice),
         };
         (origin, places)
     }

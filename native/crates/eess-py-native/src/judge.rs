@@ -204,8 +204,7 @@ impl Decorated<'_, '_> {
             }
         }
         // What was not asked all of what is asked for is not known (ADR-016).
-        open.or_else(|| self.asked.ran_out())
-            .map_or(Names::No, Names::Open)
+        self.asked.ran_out().or(open).map_or(Names::No, Names::Open)
     }
 }
 
@@ -435,15 +434,8 @@ impl PyRule {
                 self.evaluate_names(asked, element, modules, &mut judged);
             }
             // Running out is one cause for the rule, never a pass (ADR-016).
-            if let Some(why) = asked.ran_out() {
-                let rule = self.terminal();
-                judged.causes.push(Undecided {
-                    file: String::new(),
-                    line: 0,
-                    element: rule.id.clone().unwrap_or_else(|| rule.description.clone()),
-                    message: why,
-                });
-            }
+            self.ran_out(asked.ran_out().into_iter(), &mut judged);
+            self.ran_out(modules.imports_by_name_ran_out(), &mut judged);
             return Ok(judged);
         }
         let imports = match (&condition.args, only) {
@@ -493,7 +485,29 @@ impl PyRule {
                 }
             }
         }
+        let hinted = hinted.iter().flat_map(Hinted::ran_out);
+        self.ran_out(hinted.chain(modules.imports_by_name_ran_out()), &mut judged);
         Ok(judged)
+    }
+
+    /// Running out of what to look for is one cause for the rule, each way it ran out once, never a pass (ADR-016).
+    fn ran_out(&self, why: impl Iterator<Item = String>, judged: &mut Judged) {
+        let rule = self.terminal();
+        for why in why {
+            if judged
+                .causes
+                .iter()
+                .any(|cause| cause.line == 0 && cause.message == why)
+            {
+                continue;
+            }
+            judged.causes.push(Undecided {
+                file: String::new(),
+                line: 0,
+                element: rule.id.clone().unwrap_or_else(|| rule.description.clone()),
+                message: why,
+            });
+        }
     }
 
     /// What `notCall` or `notRead` says of one call or one read: found where it names one of `asked`, and a cause where it
@@ -1144,6 +1158,128 @@ mod tests {
             // A name cut short may be `import_module` too: of the read of it, and of no more.
             let most = if subject == "modules" { 2 } else { 1 };
             assert!(found.len() <= most, "{condition}: {answer}");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A module whose name a loop of its own takes apart two ways, each step: what is left of a name asked for there doubles at
+    /// each step (`s1 = s2.a`, `s1 = s2.b`, …).
+    fn subsets(module: &str, first: &str) -> String {
+        let n = 14;
+        let mut lines = vec![
+            "class Q:\n    pass".to_owned(),
+            format!("{first} = s0"),
+            "s0 = Q".to_owned(),
+            "s0 = s0.a".to_owned(),
+            "s0 = s0.b".to_owned(),
+            "s0 = s1.a".to_owned(),
+        ];
+        lines.extend(
+            (1..n).flat_map(|i| ["a", "b"].map(|part| format!("s{i} = s{}.{part}", i + 1))),
+        );
+        lines.push(format!("s{n} = Q"));
+        let _ = module;
+        lines.join("\n") + "\n"
+    }
+
+    /// Running out of what to look for is a cause wherever a name is asked, never a pass (ADR-016; the architect's re-check of
+    /// task 93, N2): of `notCall` and `notRead`, of `haveDecorator`, of the enumerations that `haveTypeHints` asks for, and of
+    /// the functions that import by name. `catchBroadly` asks for the builtins' `Exception`, which no project shadows, so
+    /// it cannot run out (`handlers.rs`).
+    #[test]
+    fn running_out_of_what_to_look_for_is_a_cause_wherever_a_name_is_asked() {
+        let dir = std::env::temp_dir().join(format!("eess-py-ran-out-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let walk = "r = {module}.s3\nwhile r:\n    r = r.a\n    r = r.b\n";
+        let files = [
+            ("app.py", subsets("app", "run")),
+            ("enum.py", subsets("enum", "Enum")),
+            ("importlib.py", subsets("importlib", "import_module")),
+            ("calls.py", format!("import app\n{}r()\n", walk.replace("{module}", "app"))),
+            (
+                "decorated.py",
+                format!("import app\n{}@r\ndef f(): ...\n", walk.replace("{module}", "app")),
+            ),
+            (
+                "enumerated.py",
+                format!("import enum\n{}class C(r):\n    A = 1\n", walk.replace("{module}", "enum")),
+            ),
+            (
+                "imported.py",
+                "import importlib\nimport_module = importlib.s3\nwhile import_module:\n    import_module = import_module.a\n    import_module = import_module.b\nimport_module('x')\n"
+                    .to_owned(),
+            ),
+        ];
+        for (file, text) in &files {
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let roots = [Root {
+            path: dir.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let environment = Environment {
+            stdlib_module_names: ["os".to_owned()].into(),
+            builtin_module_names: ["os".to_owned()].into(),
+            ..Environment::default()
+        };
+        let nothing = json!([{ "chain": [step("modulesNamed", json!(["os"]))] }]);
+        for (subject, file, filters, condition, args) in [
+            (
+                "calls",
+                "calls.py",
+                json!([]),
+                "notCall",
+                json!(["app.run"]),
+            ),
+            (
+                "references",
+                "calls.py",
+                json!([]),
+                "notRead",
+                json!(["app.run"]),
+            ),
+            (
+                "functions",
+                "decorated.py",
+                json!([step("haveDecorator", json!(["app.run"]))]),
+                "haveTypeHints",
+                json!([]),
+            ),
+            (
+                "variables",
+                "enumerated.py",
+                json!([]),
+                "haveTypeHints",
+                json!([]),
+            ),
+            (
+                "modules",
+                "imported.py",
+                json!([]),
+                "notImport",
+                nothing.clone(),
+            ),
+            (
+                "modules",
+                "imported.py",
+                json!([]),
+                "beFreeOfCycles",
+                json!([]),
+            ),
+        ] {
+            let mut steps = vec![step("resideIn", json!([file]))];
+            steps.extend(filters.as_array().unwrap().iter().cloned());
+            steps.extend([step("should", json!([])), step(condition, args)]);
+            let plan = json!({ "chain": chain(subject, json!(steps)) });
+            let cwd = dir.to_string_lossy();
+            let answer = answered(&plan, false, &cwd, PyVersion::Py312, &environment, &roots).said;
+            let found = answer["findings"].as_array().unwrap();
+            let says = |finding: &Value| {
+                let message = finding["message"].as_str().unwrap();
+                message.contains("4096 sets of names to look for")
+            };
+            assert!(found.iter().any(says), "{subject} {condition}: {answer}");
         }
         let _ = std::fs::remove_dir_all(&dir);
     }

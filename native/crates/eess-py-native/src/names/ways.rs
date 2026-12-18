@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use super::{OfItsOwn, listed};
 use crate::bindings::{Binds, is_set_elsewhere, is_symbol};
-use crate::facts::{Facts, Import, ImportKind, Resolution};
+use crate::facts::{Binder, Facts, Import, ImportKind, Resolution};
 use crate::imports::import_of;
 use crate::modules::{Modules, Named, Thing, Written, not_read};
 use crate::resolve::{Found, ModuleOrigin, Order, first_name};
@@ -188,10 +188,7 @@ impl Told {
             binding: Binding::of(resolved),
             declined: resolved.declined.is_some(),
             // A function's own, and none of the module's, whatever the module calls by it.
-            is_a_functions: matches!(
-                resolved.lookup,
-                Some("fast" | "cell" | "free" | "class_or_free")
-            ),
+            is_a_functions: resolved.in_a_function,
             opaque: resolved.opaque,
             value: resolved.value,
             own,
@@ -199,7 +196,7 @@ impl Told {
     }
 }
 
-/// What binds a name where it is read, as the scopes say (`scopes/names.rs`), each word they write.
+/// What binds a name where it is read, as the scopes say it (`Binder` in `scopes/names.rs`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(super) enum Binding {
     /// An import, one that the scopes resolve or one written relative or twice.
@@ -210,25 +207,20 @@ pub(super) enum Binding {
     Unbound,
     /// No scope, and the module has a `*` import that may.
     Star,
-    /// A word that eess-py does not read, so that what the name is is not known: never a pass.
+    /// What no kind says, so that what the name is is not known: never a pass.
     Unknown,
 }
 
 impl Binding {
+    /// What the scopes say binds it, matched with every kind they have: a new one stops the build here.
     pub(super) fn of(resolved: &Resolution) -> Binding {
-        let lookup = matches!(
-            resolved.lookup,
-            None | Some(
-                "fast" | "cell" | "free" | "global" | "name" | "class_or_global" | "class_or_free"
-            )
-        );
-        match (resolved.bound, resolved.declined) {
-            _ if !lookup => Binding::Unknown,
-            (Some("import"), None | Some("relative-import" | "imported-twice")) => Binding::Import,
-            (Some("local"), None) => Binding::Local,
-            (Some("none"), None) => Binding::Unbound,
-            (Some("none"), Some("star-import")) => Binding::Star,
-            _ => Binding::Unknown,
+        match resolved.binder {
+            Binder::Import => Binding::Import,
+            Binder::Local => Binding::Local,
+            Binder::Unbound => Binding::Unbound,
+            Binder::StarImport => Binding::Star,
+            // A read of no dotted name, which no node is made of (`Kept::read`): never a pass all the same.
+            Binder::NoName => Binding::Unknown,
         }
     }
 }
@@ -287,9 +279,7 @@ impl Reading<'_, '_, '_> {
         // An import is what the name is, whatever else binds it (spike 0693), but where the import may fail.
         let mut assigned = (Stand::SURE, None);
         if told.binding == Binding::Unknown {
-            let why = format!(
-                "what binds `{first}` is not read: the scopes say it in words eess-py does not know"
-            );
+            let why = format!("what binds `{first}` is not read: the scopes say nothing of it");
             ways.add_past(why.into(), [Some(first)]);
             return ways;
         }

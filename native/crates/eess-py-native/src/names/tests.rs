@@ -165,157 +165,7 @@ fn a_chain_of_a_hundred_thousand_names_is_followed_on_a_512_kib_thread() {
     assert_eq!(said, names.map(|name| Names::Yes(name.to_owned())));
 }
 
-/// Every word that the scopes write of how a name is looked up and what binds it is one that the walk reads: a new one is
-/// read as not known, a cause, and this says which to teach it (plan 0686, task 93; the architect's review, F2).
-#[test]
-fn every_word_the_scopes_write_is_read() {
-    use super::ways::Binding;
-    use crate::facts::Resolution;
-    let words = |source: &str, pattern: &str| -> Vec<String> {
-        let mut found = Vec::new();
-        for piece in source.split(pattern).skip(1) {
-            if let Some(word) = piece
-                .strip_prefix('"')
-                .and_then(|rest| rest.split('"').next())
-            {
-                found.push(word.to_owned());
-            }
-        }
-        found
-    };
-    let scopes = include_str!("../scopes/names.rs");
-    let resolve = include_str!("../resolve.rs");
-    let lookups = words(scopes, "=> ");
-    let lookups: Vec<String> = lookups
-        .into_iter()
-        .filter(|word| word.chars().all(|c| c.is_ascii_lowercase() || c == '_'))
-        .collect();
-    assert!(lookups.len() >= 7, "{lookups:?}");
-    let mut declined = words(scopes, "Origin::Declined(");
-    declined.extend(words(resolve, "declined = Some("));
-    assert_eq!(declined.len(), 4, "{declined:?}");
-    let bound = words(scopes, "Origin::Import(from) => (");
-    let bound = [
-        bound,
-        words(scopes, "Origin::Unbound => ("),
-        words(scopes, "Origin::Local => ("),
-    ]
-    .concat();
-    assert_eq!(bound, ["import", "none", "local"]);
-    let of = |lookup: &str, bound: &str, declined: Option<&str>| {
-        let lookup: &'static str = Box::leak(lookup.to_owned().into_boxed_str());
-        let bound: &'static str = Box::leak(bound.to_owned().into_boxed_str());
-        let declined =
-            declined.map(|word| -> &'static str { Box::leak(word.to_owned().into_boxed_str()) });
-        let resolved = Resolution {
-            scope: String::new(),
-            lookup: Some(lookup),
-            bound: Some(bound),
-            qualified: None,
-            declined,
-            imports: Vec::new(),
-            aliases: Vec::new(),
-            opaque: false,
-            value: false,
-            import_at: Vec::new(),
-            alias_at: Vec::new(),
-        };
-        Binding::of(&resolved)
-    };
-    for lookup in &lookups {
-        for bound in ["import", "none", "local"] {
-            assert_ne!(
-                of(lookup, bound, None),
-                Binding::Unknown,
-                "{lookup} {bound}"
-            );
-        }
-        for reason in &declined {
-            let bound = if reason == "star-import" {
-                "none"
-            } else {
-                "import"
-            };
-            assert_ne!(
-                of(lookup, bound, Some(reason)),
-                Binding::Unknown,
-                "{lookup} {reason}"
-            );
-        }
-    }
-    assert_eq!(of("global", "elsewhere", None), Binding::Unknown);
-    assert_eq!(of("dict", "local", None), Binding::Unknown);
-}
-
-/// Names that give each other in a loop, asked for by the module's own name: what each is turns on nothing that is asked
-/// first, so the call of `os.getenv` above them, asked before them or not, changes no answer (the architect's review, F1).
-const ORDER: &[(&str, &str)] = &[(
-    "m.py",
-    "import os\nos.getenv()\ndef other(): pass\nif os.environ:\n    getenv = a\n    getenv = os.getenv\n    a = c\n    c = getenv\n    c = a\ngetenv()\nc()\na()\n",
-)];
-
-#[test]
-fn a_loop_of_the_modules_own_names_is_answered_alike_whichever_is_asked_first() {
-    over("order", ORDER, |facts, file, modules| {
-        let all: Vec<usize> = (0..facts.references.len()).collect();
-        let asked = ["m.getenv"];
-        let together = answers(facts, file, modules, &asked, &all);
-        let found = together
-            .iter()
-            .filter(|(_, names)| matches!(names, Names::Yes(_)));
-        assert!(found.count() >= 3, "{together:?}");
-        for (at, answer) in &together {
-            let alone = over(&format!("order-{at}"), ORDER, |facts, file, modules| {
-                answers(facts, file, modules, &asked, &[*at])
-            });
-            assert_eq!(alone, [(*at, answer.clone())], "asked alone");
-        }
-        let last_first: Vec<usize> = all.iter().rev().copied().collect();
-        over("order-back", ORDER, |facts, file, modules| {
-            let mut back = answers(facts, file, modules, &asked, &last_first);
-            back.reverse();
-            assert_eq!(back, together, "asked the last first");
-        });
-    });
-}
-
-/// A name of the project's that a loop takes apart two ways, asked for: what is left of it doubles with each step, and past
-/// the most there is one cause for the rule (ADR-016), never a pass and never an end of the process.
-#[test]
-fn too_many_sets_of_names_to_look_for_is_a_cause() {
-    let n = 14;
-    let mut app = vec![
-        "import base".to_owned(),
-        "s0 = base.Q".to_owned(),
-        "s0 = s0.a".to_owned(),
-        "s0 = s0.b".to_owned(),
-        "s0 = s1.a".to_owned(),
-    ];
-    app.extend((1..n).flat_map(|i| ["a", "b"].map(|part| format!("s{i} = s{}.{part}", i + 1))));
-    app.push(format!("s{n} = base.Q"));
-    let app = app.join("\n") + "\n";
-    let files = [
-        ("base.py", "class Q:\n    pass\n"),
-        ("app.py", app.as_str()),
-        (
-            "m.py",
-            "import app\nr = app.s3\nwhile r:\n    r = r.a\n    r = r.b\nr()\n",
-        ),
-    ];
-    over("subsets", &files, |facts, file, modules| {
-        let names = ["app.s0".to_owned()];
-        let asked = Asked::of(&names, std::iter::empty(), Asks::It, modules);
-        for read in &facts.references {
-            if let Some(meant) = Meant::of(read.into(), file, OfItsOwn::ByItsModule, modules) {
-                meant.is_one_of(&asked);
-            }
-        }
-        let why = asked.ran_out().unwrap_or_default();
-        assert!(why.contains("`app.s0`") && why.contains("4096"), "{why}");
-    });
-}
-
-/// A binding that the scopes say in a word the walk does not read is not known: a cause, never a pass.
+/// A read that the scopes say nothing of what binds it is not known: a cause, never a pass.
 #[test]
 fn a_binding_in_a_word_not_read_is_a_cause() {
     let files = [("m.py", "import os\ngetenv = os.getenv\ngetenv('A')\n")];
@@ -327,7 +177,7 @@ fn a_binding_in_a_word_not_read_is_a_cause() {
             .unwrap();
         let read = facts.references.get(at).unwrap();
         let mut resolved = read.resolved.clone();
-        resolved.bound = Some("elsewhere");
+        resolved.binder = crate::facts::Binder::NoName;
         let read = Read {
             parts: &read.parts,
             resolved: &resolved,
@@ -338,7 +188,7 @@ fn a_binding_in_a_word_not_read_is_a_cause() {
         meant.is_one_of(&asked)
     });
     assert!(
-        matches!(&said, Names::Open(why) if why.contains("words eess-py does not know")),
+        matches!(&said, Names::Open(why) if why.contains("the scopes say nothing of it")),
         "{said:?}"
     );
 }

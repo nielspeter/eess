@@ -1090,6 +1090,14 @@ impl<'p> Modules<'p> {
 
     /// The functions that import a module by name when they run, as a rule would ask for them: those that import the one
     /// module they are given the name of, and the one that takes what is in it too.
+    /// Why some reads were not asked all of the functions that import by name, where they were asked of (ADR-016).
+    pub(crate) fn imports_by_name_ran_out(&self) -> impl Iterator<Item = String> {
+        let asked = self.by_name.get().into_iter();
+        asked.flat_map(|(as_import, by_name)| {
+            as_import.ran_out().into_iter().chain(by_name.ran_out())
+        })
+    }
+
     pub(crate) fn imports_by_name(&self) -> &(names::Asked, names::Asked) {
         self.by_name.get_or_init(|| {
             let asked = |names: &[&str]| {

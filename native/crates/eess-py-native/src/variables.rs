@@ -66,6 +66,12 @@ impl<'r, 'p> Hinted<'r, 'p> {
         }
     }
 
+    /// Why some reads were not asked all of the enumerations' and the declarations' names (ADR-016).
+    pub(crate) fn ran_out(&self) -> impl Iterator<Item = String> {
+        let enumerations = self.enumerations.ran_out();
+        enumerations.into_iter().chain(self.declares.ran_out())
+    }
+
     /// Whether the name at `at`, in the file at `file`, is one of `asked`: where it may be another, it is not, so that its
     /// variables are asked for their hints.
     fn is(&self, asked: &Asked, at: &NameAt, facts: &Facts, file: &Path) -> bool {

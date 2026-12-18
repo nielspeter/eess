@@ -70,7 +70,10 @@ impl<'r, 'p> Broad<'r, 'p> {
                 Names::No => {}
             }
         }
-        open.map_or(Names::No, Names::Open)
+        // What was not asked all of what is asked for is not known (ADR-016). No project can make it so today: what is asked for is
+        // the builtins' `Exception` and `BaseException`, which no module of a project shadows, so what is left of them is never more
+        // than their parts. Said all the same, so that running out is never silence.
+        self.asked.ran_out().or(open).map_or(Names::No, Names::Open)
     }
 }
 
