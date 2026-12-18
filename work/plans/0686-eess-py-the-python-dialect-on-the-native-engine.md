@@ -1852,6 +1852,20 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         plan, with the environment `eess_py._environment` reads: tried in fresh venvs outside the repository, the first import 0.08 to 0.11 s.
         **Left, each with its task:** CI builds the wheel with maturin alone, so its library's `version()` is not stamped there, and builds no fallback (66); the Python jobs (63, 64); `privatePackages` written out and
         RELEASING.md's Python section (69; `check:release` passes without them); the PyPI READMEs, whose links are the repository's (72); eess-py's version at its first release (69).
+  - [x] Tasks 46 to 49 after their review (devops; 2026-12-18), its five findings fixed, each red first where it could be.
+        **The pin is a dependency changesets knows:** `packages/py/package.json` depends on `@nielspeter/eess-binding` at its version, for without the edge a binding release moved the pin and left eess-py's
+        version, a wheel of one version pinning two bindings. `version-packages` in a copy, with a binding patch: eess-py 1.0.0 to 1.0.1, its CHANGELOG "Updated dependencies", its version and pin written;
+        `python-versions.test.mjs` holds the dependency equal to the pin (red before). **Lint** is `eslint 'packages/*/src/**' 'packages/*/tests/**'`, ESLint's own globs and no flag: the same 788 files as before,
+        and a mistyped pattern exits 2 again. **`wheels.py` loads the wheel wherever it was built for this machine**, `--target` given or not (CI always gives one), by `rustc -vV`'s host, and refuses a wheel
+        that holds anything but its files: built cold from a tree an import had written a bytecode cache into, the wheel held `__pycache__/__init__.cpython-314.pyc` and was refused (10 min 6 s at a load of 25);
+        with `exclude` in `[tool.maturin]`, built again under `--target`, it was loaded and holds none (`tests/test_wheels_script.py`). **The refusal names an interpreter no library is shipped for**: abi3
+        wheels install only on CPython with the GIL, so on a free-threaded CPython or PyPy pip and uv choose the fallback on every platform. On free-threaded 3.14.8 the platform wheel is "not a supported wheel",
+        and reinstalling, by pip or uv, gives the fallback again: so the words say the interpreter is not supported, and name the one that is. Where the fallback was installed first on a platform the release
+        ships, a plain install of the platform's is "already satisfied"; the words now give the command that works, tried with pip (`--force-reinstall`) and uv (`--reinstall`).
+        **Limits**, for `docs/python.md` (71): a free-threaded CPython and PyPy are refused by name (the plan's Out of scope); the fallback, once installed, stays until it is reinstalled.
+        **Left, each with its task:** upload the platform wheels before the fallback (68); py-tests installs eess-py with `--no-deps`, its binding from files, and builds through `wheels.py`, the plan's YAML
+        above being stale (64); `wheels.py` run by the image's `/opt/python/cp312-cp312/bin/python` in the manylinux container, with `test_wheel.py` in the smoke (66, 67); RELEASING.md says that
+        `version-packages` writes the manifests (69); the licence expression of a wheel that bundles others' code (69 or 72); the library's build paths, `~/.cargo/registry` in its panic locations, a bug to record.
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
 - [ ] H. Python writes every dialect (tasks 81 to 91).
