@@ -112,17 +112,17 @@ impl<'a> Door<'a> {
 
     /// `Path::is_file`.
     pub fn is_file(self, path: &Path) -> bool {
-        self.metadata(path).is_ok_and(|m| m.is_file())
+        self.kernel().is_file(path)
     }
 
     /// `Path::is_dir`.
     pub fn is_dir(self, path: &Path) -> bool {
-        self.metadata(path).is_ok_and(|m| m.is_dir())
+        self.kernel().is_dir(path)
     }
 
     /// `Path::exists`.
     pub fn exists(self, path: &Path) -> bool {
-        self.metadata(path).is_ok()
+        self.kernel().exists(path)
     }
 
     /// `std::fs::read_to_string`: text that is not UTF-8 is an error.

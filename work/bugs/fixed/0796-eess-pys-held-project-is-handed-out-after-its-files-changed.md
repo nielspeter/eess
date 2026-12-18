@@ -71,3 +71,8 @@ afresh for each rule; they guard the read the plan now keeps. With the check ski
 of two projects in turn, answers as a fresh handle each time and keeps only the last read; within the
 bound, both. The same file's read count settles its fixture first and counts the handle's reads: one
 for three rules, and three (red) with the check made always to fail.
+
+`native/crates/eess-seam/tests/py_held.rs` had pinned the defect: it held that a file changed between
+two judgements of one handle was "kept until cleared". It now settles its fixture, so the read is kept,
+and holds that the changed file is read again on the same handle and kept again; `clear()` still
+forgets the read.
