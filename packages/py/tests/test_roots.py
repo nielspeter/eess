@@ -323,3 +323,20 @@ def test_members_configured_to_run_together_are_never_split_by_a_guess(copy: pat
     # Said to run apart, the split is the caller's statement, and every run's reason says so beside the evidence.
     apart = _roots.roots(project, runs="members")
     assert all("the caller said" in run.reason and "would collect apps/a/tests, apps/b/tests together" in run.reason for run in apart.runs)
+
+
+def test_a_rules_request_carries_for_each_run_what_pytest_and_uv_put_on_the_path(workspace: tuple[pathlib.Path, str]) -> None:
+    # Task 97: the roots every run shares and each run's own, as a rule's request carries them, are what the synced
+    # interpreter has on its path and what pytest itself puts there collecting from the run's folder.
+    from eess_py import modules, project, stdlib
+
+    folder, python = workspace
+    request = modules(project(str(folder), runs="members")).should().not_import(stdlib()).request()
+    shared = {root["path"] for root in request["roots"]}
+    assert shared == set(on_path(python, folder))
+    for run in request["runs"]:
+        own = {root["path"] for root in run["roots"]}
+        assert not own & shared, run
+        if run["folder"] != ".":
+            assert sorted(own) == sorted(set(gained(folder / run["folder"], python, folder)) - shared), run
+    assert request["declared"] == {"runs": "members"}

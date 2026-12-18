@@ -1,25 +1,47 @@
-"""eess-py's runtime (ADR-027 clause 2; plan 0686, task 81): what the generated builder
+"""eess-py's runtime (ADR-027 clause 2; plan 0686, tasks 81, 97 and 56): what the generated builder
 (`eess_py._builder`) stands on, written by hand once. It holds a rule as the steps of its plan,
 encodes each value as the plan writes it (a project and a made value as the chain that made them, an
 option as its key in TypeScript's spelling, an option left out as absent, never `null`), and turns a
 rule into the request the engine judges: its plan, the environment of the interpreter that runs it
-(`eess_py._environment`) and the roots derived from its project (`eess_py._roots`). It judges nothing:
-`.check()` and `eess check` are tasks 56 and 57. Standard library only."""
+(`eess_py._environment`), the roots every run of pytest shares and each run's own
+(`eess_py._roots`), and what the caller declared of those runs.
+
+The terminals (`.check()`, `.warn()`, `.violations()`) are on the rules alone (`Terminals`, which every
+`*Rule` class of the builder is), so a chain with no condition has none, as its type says. They mean
+what eess-ts's mean, for they are the kernel's: the engine judges the rule and hands its receipt to the
+kernel's terminal, whose report, and whose verdict, eess-py writes and raises as they are. A project
+keeps one engine handle for its rules, which reads the project once (`Project.clear()` forgets it), its
+roots, and each environment it read. Standard library and `eess_binding` only."""
 
 from __future__ import annotations
 
 import json
 import os
+import sys
+import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal, Self
 
-from eess_py import _environment, _roots
+import eess_binding
 
-__all__ = ["Chain", "Made", "Project", "Step"]
+from eess_py import _environment, _roots
+from eess_py._refusals import ArchRuleError, EngineFault, Finding, Receipt, Refused
+
+__all__ = ["Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals"]
 
 #: A step of a plan: its name, as the plan writes it, and its arguments, as the runtime encodes them.
 Step = tuple[str, tuple[Any, ...]]
+
+#: The formats a terminal's report is written in: `auto` is GitHub's annotations in a GitHub Actions
+#: run, as the kernel tells it, and `terminal` anywhere else.
+Format = Literal["terminal", "json", "github", "auto"]
+
+
+class DeclarationContradicted(UserWarning):
+    """A rule judged as the caller declared its project's tests run (`project(runs=…)`), which the
+    project's configuration contradicts: said beside a green, in the kernel's words, so a pass says
+    what it rests on (plan 0686, task 97). pytest shows it among a run's warnings."""
 
 
 def _value(value: object) -> Any:
@@ -44,7 +66,8 @@ def _steps(steps: Sequence[Step]) -> list[dict[str, Any]]:
 class Project:
     """The project a rule judges: its folder, the folders scripts run from, the files it leaves out,
     and how a workspace of several members runs its tests (`runs`, which the roots read and the plan
-    does not carry)."""
+    does not carry). Its rules share one engine handle, which reads the project once, and the roots
+    and environments it derived; `clear()` forgets them, for files changed since."""
 
     def __init__(
         self,
@@ -57,6 +80,9 @@ class Project:
         self.script_dirs = list(script_dirs) if script_dirs is not None else None
         self.ignore = list(ignore) if ignore is not None else None
         self.runs = runs
+        self._roots: _roots.Roots | None = None
+        self._engine: eess_binding.Engine | None = None
+        self._environments: dict[tuple[str, ...], _environment.Environment] = {}
 
     def chain(self) -> list[dict[str, Any]]:
         options = {"root": self.root, "scriptDirs": self.script_dirs, "ignore": self.ignore}
@@ -67,8 +93,32 @@ class Project:
         return Path(self.root if self.root is not None else ".").resolve()
 
     def roots(self) -> _roots.Roots:
-        """Its roots, each with its reason (ADR-026 clause 2), derived each time they are asked for."""
-        return _roots.roots(self.folder(), script_dirs=self.script_dirs or (), runs=self.runs)
+        """Its roots, each with its reason (ADR-026 clause 2), derived once."""
+        if self._roots is None:
+            self._roots = _roots.roots(self.folder(), script_dirs=self.script_dirs or (), runs=self.runs)
+        return self._roots
+
+    def environment(self, plan: Mapping[str, Any]) -> _environment.Environment:
+        """The environment of the interpreter running this, for the names `plan` asks for (ADR-026
+        clause 1), read once for each set of names."""
+        names = tuple(sorted(set(_environment.names_asked(plan))))
+        if names not in self._environments:
+            self._environments[names] = _environment.read(names)
+        return self._environments[names]
+
+    @property
+    def engine(self) -> eess_binding.Engine:
+        """The engine handle its rules are judged on: it reads the project once for all of them."""
+        if self._engine is None:
+            self._engine = eess_binding.Engine()
+        return self._engine
+
+    def clear(self) -> None:
+        """Forgets what was read: the project the handle keeps, the roots and the environments."""
+        if self._engine is not None:
+            self._engine.clear()
+        self._roots = None
+        self._environments.clear()
 
     def __repr__(self) -> str:
         return f"project({json.dumps(self.chain()[0]['args'][0])})"
@@ -90,7 +140,7 @@ class Made:
 
 class Chain:
     """A rule as it is written, step by step: each step makes a new chain, so a chain written once can
-    start several rules."""
+    start several rules. Only a rule (`Terminals`) is judged."""
 
     def __init__(self, project: Project, steps: tuple[Step, ...]) -> None:
         self._project = project
@@ -106,32 +156,147 @@ class Chain:
     def _to[C: Chain](self, kind: type[C], name: str, *args: Any) -> C:
         return kind(self._project, (*self._steps, (name, args)))
 
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}({json.dumps({'chain': _steps(self._steps)})})"
+
+
+class Terminals(Chain):
+    """A rule: a chain with a condition, or a declaration of what it selects. It is judged by its
+    terminals, which mean what eess-ts's mean, for the kernel's terminal decides: `.check()` raises
+    `ArchRuleError` (an `AssertionError`) with the kernel's report where the rule fails, `.warn()`
+    writes the report and raises only for what no warning may pass, and `.violations()` returns the
+    findings with the evidence beside them. A rule that examines nothing, an undecided subject and a
+    declaration the selection breaks are findings of the kernel's; a rule the engine does not judge is
+    refused (`Refused`), never passed."""
+
     @property
     def project(self) -> Project:
         return self._project
+
+    @property
+    def id(self) -> str | None:
+        """The id `rule(id=…)` gave it, where it has one."""
+        found: str | None = None
+        for name, args in self._steps:
+            if name == "rule" and args and isinstance(args[0], Mapping) and isinstance(args[0].get("id"), str):
+                found = args[0]["id"]
+        return found
 
     def plan(self) -> dict[str, Any]:
         """The rule's plan (`eess-plan/1`'s `plan`), as TypeScript's builder would write it."""
         return {"chain": _steps(self._steps)}
 
-    def request(
-        self, run: _roots.Run | None = None, environment: Mapping[str, Any] | None = None
-    ) -> dict[str, Any]:
+    def request(self, environment: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """The request the engine judges this rule by (`eess-py-rule`): its plan, the environment of the
-        interpreter running this (or the one given), and the project's roots, for `run` where it is given,
-        else every root in one list (`Roots.together()`). Several runs in one receipt are task 97's."""
+        interpreter running this (or the one given), the roots every run of pytest shares, each run with
+        the roots it adds, and what the caller declared of the runs (plan 0686, task 97)."""
         plan = self.plan()
         roots = self._project.roots()
-        chosen = roots.of(run) if run is not None else roots.together()
-        return {
+        shared = [root.request() for root in roots.shared]
+        request: dict[str, Any] = {
             "version": "eess-plan/1",
             "dialect": "eess-py",
             "op": "rule",
             "cwd": os.fspath(self._project.folder()),
             "plan": plan,
-            "environment": dict(environment) if environment is not None else _environment.for_rule(plan),
-            "roots": [root.request() for root in chosen],
+            "environment": dict(environment) if environment is not None else self._project.environment(plan),
+            "roots": shared,
         }
+        if roots.runs:
+            paths = {root.path for root in roots.shared}
+            request["runs"] = [
+                {
+                    "folder": run.folder,
+                    "reason": run.reason,
+                    "roots": [root.request() for root in run.roots if root.path not in paths],
+                }
+                for run in roots.runs
+            ]
+        if roots.said is not None:
+            declared: dict[str, str] = {"runs": roots.said}
+            if roots.contradicts is not None:
+                declared["contradicts"] = roots.contradicts
+            request["declared"] = declared
+        return request
 
-    def __repr__(self) -> str:
-        return f"{type(self).__name__}({json.dumps(self.plan())})"
+    def check(self, *, format: Format | None = None) -> None:
+        """Judges the rule and raises `ArchRuleError`, the kernel's report its message, where it fails;
+        a pass returns. `format` is the report's (`terminal` where it is left out)."""
+        said = self._terminal("check", format)
+        threw = said.get("threw")
+        if threw is not None:
+            raise self._failed(said, threw)
+        _write(said)
+
+    def warn(self, *, format: Format | None = None) -> None:
+        """Judges the rule and writes its findings as warnings; raises `ArchRuleError` only for what no
+        warning may pass (a configuration finding, an undecided subject), as eess-ts's `warn()`."""
+        said = self._terminal("warn", format)
+        threw = said.get("threw")
+        if threw is not None:
+            raise self._failed(said, threw)
+        _write(said)
+
+    def violations(self) -> Receipt:
+        """Judges the rule and returns its findings, the filters applied, with what it examined beside
+        them (ADR-014): a rule that examined nothing returns the kernel's finding that says so."""
+        said = self._terminal("violations", None)
+        result = said.get("result") or {}
+        found = [Finding.of(v) for v in result.get("violations", [])]
+        return Receipt(found, result.get("evidence"), said.get("leftOut", []), said.get("declared"))
+
+    def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
+        """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised."""
+        request = self.request()
+        request["terminal"] = terminal
+        request["env"] = eess_binding.environment()
+        if format is not None:
+            request["format"] = format
+        said = self._judged(request)
+        # What a verdict rests on is said beside it; `violations()` hands the declaration back instead.
+        if terminal != "violations":
+            for note in said.get("notes", []):
+                warnings.warn(note, DeclarationContradicted, stacklevel=4)
+        return said
+
+    def _judged(self, request: Mapping[str, Any]) -> dict[str, Any]:
+        """What the engine said of `request`; a refusal and a fault raised by name."""
+        answer = eess_binding.answered(self._project.engine.judge(json.dumps(request)))
+        if "declined" in answer:
+            raise Refused(self._subject(), str(answer["declined"]), str(answer.get("detail", "")))
+        if "fault" in answer:
+            at = answer.get("at")
+            raise EngineFault(str(answer["fault"]), str(answer.get("detail", "")), at if isinstance(at, str) else None)
+        said: dict[str, Any] = json.loads(answer["stdout"])
+        if said.get("judged") is not True:
+            detail = said.get("reason", said.get("threw", "the engine judged nothing"))
+            raise Refused(self._subject(), "rule-kind-not-ported", str(detail))
+        return said
+
+    def _subject(self) -> str:
+        """What a refusal names the rule by: its id, else its sentence (`describeRule().rule`)."""
+        if self.id is not None:
+            return self.id
+        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": os.getcwd(),
+                   "plan": self.plan(), "describe": True}
+        try:
+            said = json.loads(eess_binding.parse(eess_binding.judge(json.dumps(request)))["stdout"])
+            described = said["described"]["rule"]
+        except (KeyError, TypeError, ValueError):
+            return "(no id)"
+        return described if isinstance(described, str) else "(no id)"
+
+    def _failed(self, said: Mapping[str, Any], threw: Mapping[str, Any]) -> ArchRuleError:
+        """What a terminal threw, raised: the kernel's report its message, which it then does not write."""
+        report = "".join(text for _, text in said.get("writes", []) if isinstance(text, str)).rstrip("\n")
+        reason = threw.get("reason")
+        found = [Finding.of(v) for v in threw.get("violations", [])]
+        return ArchRuleError(report or (reason if isinstance(reason, str) else ""), found,
+                             reason if isinstance(reason, str) else None)
+
+
+def _write(said: Mapping[str, Any]) -> None:
+    """Each write the kernel's terminal made, on its stream, in order."""
+    for stream, text in said.get("writes", []):
+        if isinstance(text, str):
+            (sys.stdout if stream == "stdout" else sys.stderr).write(text)

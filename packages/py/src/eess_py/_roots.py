@@ -43,14 +43,18 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Final, Literal
 
+from eess_py._refusals import ArchConfigError
+
 __all__ = ["BACKENDS", "Root", "Roots", "RootsNotRead", "Run", "roots"]
 
 
-class RootsNotRead(ValueError):
+class RootsNotRead(ArchConfigError, ValueError):
     """The project's configuration does not say where its sources lie, or the caller has not said how its
     tests run: a build backend whose layout eess-py does not read, a `setup.py`, a file that does not
     read or parse, a configuration of pytest above the project, or a workspace's `runs` not given, or
-    given as pytest cannot run. Never a guess in the roots' place."""
+    given as pytest cannot run. Never a guess in the roots' place: a refusal by name, `roots-not-read`."""
+
+    reason = "roots-not-read"
 
 
 @dataclass(frozen=True)
@@ -80,11 +84,16 @@ class Run:
 @dataclass(frozen=True)
 class Roots:
     """What every run shares (what is installed, and the folders the caller names), and each run of
-    pytest. `of(run)` is what one run's request carries; `together()` every root in one list, as one run
-    of everything would put them."""
+    pytest; a rule's request carries both, and the engine judges each file with the roots of its own
+    run (plan 0686, task 97). `of(run)` is one run's roots; `together()` every root in one list, as one
+    run of everything would put them. `said` is how the caller said a workspace's tests run (`runs=`),
+    where it had to, and `contradicts` what of the project's configuration says otherwise, which the
+    receipt carries beside a green."""
 
     shared: tuple[Root, ...]
     runs: tuple[Run, ...] = field(default_factory=tuple)
+    said: Literal["members", "together"] | None = None
+    contradicts: str | None = None
 
     def of(self, run: Run) -> list[Root]:
         return _unique([*self.shared, *run.roots])
@@ -135,10 +144,13 @@ def roots(
     if _workspace(folder) is None and not _builds(folder):
         shared.insert(0, Root(".", "the project folder: nothing installs the project, so it runs from here (`python -m`)"))
     others = [m for m in members if m != "."]
+    said: Literal["members", "together"] | None = None
+    contradicts: str | None = None
     if len(others) <= 1:
         made = [_run(folder, ".", [], "the project's tests: one run of pytest from its folder")]
     else:
-        mode, why = _decide(folder, others, runs)
+        mode, why, contradicts = _decide(folder, others, runs)
+        said = "together" if mode == "together" else "members"
         if mode == "together":
             made = [_run(folder, ".", [], why)]
         else:
@@ -146,7 +158,7 @@ def roots(
                 _run(folder, ".", others, f"what no member holds, run from the project folder; {why}", keep=True),
                 *(_run(folder, m, [], f"`{m}`'s tests, a run of their own: {why}") for m in others),
             ]
-    return Roots(tuple(_unique(shared)), tuple(r for r in made if r is not None))
+    return Roots(tuple(_unique(shared)), tuple(r for r in made if r is not None), said, contradicts)
 
 
 # ---- reading files -------------------------------------------------------------------------------------------------
@@ -592,10 +604,11 @@ def _reached(project: Path, members: Sequence[str]) -> list[str]:
     return [_rel(project, p) for p in _starts(project, config) if p != project and any(p.is_relative_to(project / m) for m in members)]
 
 
-def _decide(project: Path, members: Sequence[str], given: str | None) -> tuple[str, str]:
+def _decide(project: Path, members: Sequence[str], given: str | None) -> tuple[str, str, str | None]:
     """How the workspace's tests run, which the caller says (ADR-026 clause 2: what no file can show is
     the caller's, as a script folder is): its files may suggest it, and a refusal says what they
-    suggest, but nothing is inferred. Refused, too, where the files prove pytest cannot run as said."""
+    suggest, but nothing is inferred. Refused, too, where the files prove pytest cannot run as said. The
+    mode, why, and what of the configuration says otherwise than the caller, where something does."""
     if given not in ("members", "together"):
         apart, together = _evidence(project, members)
         advice = "; ".join(a for a in (apart, together) if a) or "they suggest neither"
@@ -615,10 +628,11 @@ def _decide(project: Path, members: Sequence[str], given: str | None) -> tuple[s
                     f"`runs=\"together\"`, and pytest cannot run them together: `{_rel(project, one)}` and `{_rel(project, two)}` "
                     f"both import as `{name}` (\"import file mismatch\"); pass `runs=\"members\"`"
                 )
-        return "together", "the caller said the workspace's tests run together (`runs=\"together\"`)"
+        return "together", "the caller said the workspace's tests run together (`runs=\"together\"`)", None
     reached = _reached(project, members)
-    note = f"; the root's `testpaths` would collect {', '.join(reached)} together, which the caller says is not how they run" if reached else ""
-    return "members", f"the caller said each member's tests run on their own (`runs=\"members\"`){note}"
+    contradicts = f"the root's `testpaths` would collect {', '.join(reached)} together, which the caller says is not how they run" if reached else None
+    note = f"; {contradicts}" if contradicts else ""
+    return "members", f"the caller said each member's tests run on their own (`runs=\"members\"`){note}", contradicts
 
 
 def _run(project: Path, folder: str, members: Sequence[str], why: str, keep: bool = False) -> Run | None:

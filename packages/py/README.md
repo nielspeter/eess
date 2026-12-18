@@ -10,15 +10,63 @@ dialect of [eess](../../README.md), built by
   `except_handlers`, `variables`, `comments`), `that()`, the filters, `should()`, the conditions,
   `because()`, `rule(id=…)`, `excluding()`, and what a target is made of (`files`, `modules_named`,
   `stdlib`, `third_party`). It is generated from eess-py's description
-  (`native/api/eess-py.json`), typed, and each rule makes its request (`rule.request()`):
+  (`native/api/eess-py.json`) and typed: a chain with no condition is no rule, and has no terminal.
+- The terminals, on a rule: `.check()` raises `ArchRuleError`, an `AssertionError` whose message is
+  the kernel's report, where the rule fails, so a failing rule reads as a failed pytest test;
+  `.warn()` writes the report and raises only for what no warning may pass; `.violations()` returns
+  the findings with what was examined beside them (`.examined`). They mean what eess-ts's mean: a
+  rule that examines nothing, a subject eess-py cannot judge and `expect_empty()` are the kernel's
+  findings. A rule eess-py cannot judge is refused by name (`ArchConfigError`, its `reason`:
+  `Refused` for the engine's, `RootsNotRead`, `EnvironmentNotRead`), never passed.
+- The command: `eess check <rules.py>…`, which judges the rules each file holds in `RULES` and
+  exits 1 where a finding is left (the report and the summary line are the kernel's, as
+  `eess-ts check` writes them). Until eess's own Python distribution ships it (plan 0686, task 89),
+  the command comes with this package, as the console script `eess` (`python -m eess_py` runs it
+  too).
 
-  ```python
-  from eess_py import modules, modules_named, project
+## A rule file, and the two ways to run it
 
-  p = project(".", runs="members")
-  rule = (modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
-          .should().not_import(modules_named("psycopg")).rule(id="db/one-driver"))
-  ```
+A rule file holds its rules in `RULES`, a list (or a function that returns one), as an eess-ts rule
+file's default export holds its builders. Only `RULES` is read: a chain a helper names on the way is
+never judged by being named, and a file with no `RULES`, or an entry that is no rule, is a finding of
+the file's.
+
+```python
+# tools/arch_rules.py
+from eess_py import modules, modules_named, project
+
+p = project(".", runs="members")  # a uv workspace whose members' tests run apart
+RULES = [
+    modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
+    .should().not_import(modules_named("psycopg")).rule(id="db/one-driver"),
+]
+```
+
+From the project's folder, in its environment (the rules read what its interpreter has installed):
+
+```sh
+eess check tools/arch_rules.py
+```
+
+or in its tests, one pytest test per rule:
+
+```python
+# tests/test_architecture.py
+import pytest
+
+from tools.arch_rules import RULES
+
+
+@pytest.mark.parametrize("rule", RULES, ids=lambda rule: rule.id or "")
+def test_architecture(rule):
+    rule.check()
+```
+
+`project(".")` is the folder the rules are run from. A uv workspace of more than one member says how
+its tests run (`runs="members"`, each member's tests in a run of pytest of their own, or
+`runs="together"`): each file is then judged with the roots of its own run, in one receipt. Where the
+project's configuration says otherwise than `runs=`, the run says so beside a green (a
+`DeclarationContradicted` warning in pytest, a line beside the summary in `eess check`).
 
 - `eess_py._environment`: what only the interpreter knows (its path as `python -I` gives it, its
   standard library's and builtins' names, the finders and `.pth` lines that run code, and what the
@@ -29,35 +77,10 @@ dialect of [eess](../../README.md), built by
   ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 2): what its
   build backend's editable install puts on the path, for the project and each member of a uv
   workspace; what pytest puts there in each run of it (`pythonpath`, and the prepend rule); and the
-  folders scripts are run from, which you name. How a workspace of several members runs its tests you
-  say too (`runs="members"` or `runs="together"`): no file shows it, and a refusal says what the
-  files suggest. Not public API either.
-- Its pin on `eess-binding`, eess's native engines for Python, which judges the request.
+  folders scripts are run from, which you name. Not public API either.
+- Its pin on `eess-binding`, eess's native engines for Python, which judges the request. A project's
+  rules share one engine handle, which reads the project once; `project.clear()` forgets it.
 
-`.check()` and `eess check` follow (tasks 56 and 57). Until then, a stand-in: save this as
-`check.py` and run `python check.py tools/arch_rules.py` from the project's folder, in its
-environment. It judges each rule a file's `RULES` holds, prints each finding, and exits 1 on any
-finding, a rule that examined nothing, or one the engine refused:
-
-```python
-import json, runpy, sys
-
-import eess_binding
-
-red = False
-for rule in runpy.run_path(sys.argv[1])["RULES"]:
-    answer = eess_binding.parse(eess_binding.judge(json.dumps(rule.request())))
-    named = [s["args"][0].get("id") for s in rule.plan()["chain"] if s["name"] == "rule" and s["args"]]
-    said = json.loads(answer["stdout"]) if "stdout" in answer else {"examined": 0, "findings": [{"file": "", "line": 0, "message": str(answer)}]}
-    print(f"{(named or ['?'])[0]}: examined {said['examined']}, {len(said['findings'])} finding(s)")
-    for f in said["findings"]:
-        print(f"  {f['file']}:{f['line']} {f['message']}")
-    red = red or bool(said["findings"]) or said["examined"] == 0
-sys.exit(1 if red else 0)
-```
-
-A rule over the test folders of several members is judged here with every member's test roots at
-once (several runs in one receipt are task 97's).
 The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
 library for CPython with the GIL, on Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64,
 and refuses every request by name anywhere else, a free-threaded CPython and PyPy among them.
