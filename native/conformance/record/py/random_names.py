@@ -167,8 +167,10 @@ def shapes(rnd: random.Random) -> dict:
         made["sau"] = "from sa import mod\n\n\ndef main() -> None:\n    mod.getenv('A')\n"
     elif shape == "own":
         # An `__init__` that reads its own module by the name the import of it gave.
-        made["sb.__init__"] = "from .legacy import x\n\n\ndef main() -> None:\n    legacy.getenv('A')\n"
-        made["sb.legacy"] = rnd.choice(("from os import getenv\n", "def getenv(name: str) -> str:\n    return name\n")) + "x = 1\n"
+        # By an import of a name of it, or by a `*` import that gives nothing (asyncio's own `__init__` does so).
+        taken = rnd.choice(("from .legacy import x", "from .legacy import *"))
+        made["sb.__init__"] = f"{taken}\n\n\ndef main() -> None:\n    legacy.getenv('A')\n"
+        made["sb.legacy"] = rnd.choice(("from os import getenv\n", "def getenv(name: str) -> str:\n    return name\n")) + "x = 1\n__all__ = ['x']\n"
         made["sbu"] = "import sb\n\n\ndef main() -> None:\n    sb.main()\n"
     elif shape == "star":
         # A `*` import that is not read, before or after the module's own binding.

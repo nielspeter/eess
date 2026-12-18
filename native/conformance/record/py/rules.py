@@ -1773,7 +1773,8 @@ class Project:
             elif thing.get("replaced") or "places" in thing and thing["rivals"]:
                 out.append((thing["module"], False, f"`{thing['module']}`, which it comes from, may be another module than the one found"))
             elif "perhaps" in thing and thing["owner"] == "project":
-                out.append((thing["perhaps"], False, thing["why"]))
+                # As the engine says it: a package whose path may be another's says no reason where nothing declines it.
+                out.append((thing["perhaps"], False, thing["why"] or ""))
         return out
 
     # What `names.py` asks of the project's files.

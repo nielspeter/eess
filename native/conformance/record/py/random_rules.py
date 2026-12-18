@@ -19,6 +19,7 @@ differs, the project it was and how to run it again: `--seed` makes the same pro
 import argparse
 import collections
 import concurrent.futures
+import fnmatch
 import importlib.util
 import json
 import os
@@ -390,6 +391,32 @@ def broken(asked: dict, answers: dict) -> list:
     return out
 
 
+def alone(request: dict, base: pathlib.Path, root: str, files: list) -> list:
+    """A request of all the files, asked of each of `files` alone (`resideIn` the file): what each is, with the file its findings
+    are of. One file asked alone answers as among all, whatever was asked before it: no answer an engine keeps turns on
+    the order it was asked in."""
+    out = []
+    for file in files:
+        plan = json.loads(json.dumps(request["plan"]))
+        plan["chain"][2]["args"] = [file]
+        out.append(({**request, "plan": plan}, os.path.relpath(base / root / file, request["cwd"])))
+    return out
+
+
+def alike_alone(whole: dict, each: list, answers) -> list:
+    """Where a file asked alone is answered otherwise than among all."""
+    out = []
+    for request, file in each:
+        answer = next(answers)
+        if not whole["judged"] or not answer["judged"]:
+            continue
+        among = {place for place in places(whole["findings"]) if place[0] == file}
+        alone_ = {place for place in places(answer["findings"]) if place[0] == file}
+        if alone_ != among:
+            out.append(f"`{file}` asked alone is answered otherwise than among all: {sorted(alone_ ^ among)}")
+    return out
+
+
 def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle: str, driver: str) -> tuple:
     """One project of `random_names.py`, run by Python, which the evaluator must read as it ran; the rules asked of it,
     and the evaluator's receipt of each."""
@@ -454,16 +481,29 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
         made = list(pool.map(make, range(count)))
     failures = [f"{what} {number}: {each}" for number, each in enumerate(made) if isinstance(each, SystemExit)]
     good = [(number, each) for number, each in enumerate(made) if not isinstance(each, SystemExit)]
-    answers, counted = iter(wide_resolve.native([request for _, each in good for request in each[0]])), collections.Counter()
+    # Each file of a project asked alone, for the rules of every name asked for.
+    def files_of(number: int) -> list:
+        root = base / f"{what}-{number}"
+        return sorted(str(path.relative_to(root / "runs")) for path in (root / "runs").rglob("*.py")) if (root / "runs").is_dir() else []
+    each = {number: [alone(request, base / f"{what}-{number}", "runs" if what == "names" else ".", files_of(number) if what == "names" else [])
+                     for request in made[0][:2]] for number, made in good}
+    flat = [request for _, made in good for request in made[0]] + [one for number, _ in good for of in each[number] for one, _ in of]
+    answers, counted = iter(wide_resolve.native(flat)), collections.Counter()
+    wholes = {}
     for number, (asked, receipts, ran) in good:
         counted += ran
-        for request, receipt in zip(asked, receipts):
+        for index, (request, receipt) in enumerate(zip(asked, receipts)):
             said = next(answers)
+            wholes[number, index] = said
             counted["rules"] += 1
             mine, theirs = wide_rules.view(wide_rules.not_the_kernels(said.get("findings", []))), wide_rules.view(receipt["findings"])
             if not said["judged"] or mine != theirs or said["examined"] != receipt["examined"]:
                 failures.append(f"{what} {number}: {json.dumps(request['plan']['chain'][-1])}:\n    the engine's alone: {list(mine - theirs)[:3]}"
                                 f"\n    the evaluator's alone: {list(theirs - mine)[:3]}")
+    for number, _ in good:
+        for index, of in enumerate(each[number]):
+            counted["alone"] += len(of)
+            failures += [f"{what} {number}: {law}" for law in alike_alone(wholes[number, index], of, answers)]
     return failures, counted
 
 
@@ -497,9 +537,25 @@ def main() -> int:
         with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
             theirs = list(pool.map(evaluate, projects))
         asked = [laws(made, environment) for made in projects]
+        # Each condition asked of each of some files alone, against all of them.
+        def some_files(made: Made) -> list:
+            root = made.base / made.project
+            # Of the files the walk of the whole keeps: none in a hidden folder, a venv or a package store, or that `ignore` leaves out.
+            def kept(path: pathlib.Path) -> bool:
+                over = path.relative_to(root).parents
+                hidden = any(part.startswith(".") or part in ("node_modules", "__pycache__") for part in path.relative_to(root).parts)
+                return not hidden and not any((root / folder / "pyvenv.cfg").is_file() for folder in over) and not any(
+                    fnmatch.fnmatch(str(path.relative_to(root)), glob) for glob in made.ignore or [])
+            files = sorted(str(path.relative_to(root)) for path in root.rglob("*.py") if kept(path)) if root.is_dir() else []
+            return random.Random(made.seed).sample(files, min(4, len(files)))
+        each = [[alone(request, made.base, made.project, some_files(made)) for rule in of for request in rule["wide"]] for made, of in zip(projects, asked)]
         flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"], *rule["cycles"])]
+        flat += [request for of in each for one in of for request, _ in one]
         answers = iter(wide_resolve.native(flat))
+        seen_wide = []
         for number, made, want, of in zip(args.number or range(args.projects), projects, theirs, asked):
+            widened = []
+            seen_wide.append(widened)
             at = f"project {number} (roots {made.roots}, path {made.sys_path}, ignore {made.ignore})"
             if isinstance(want, SystemExit):
                 failures.append(f"{at}: {want}")
@@ -509,6 +565,7 @@ def main() -> int:
                 mine = {key: next(answers) for key in ("whole", "reversed", "targets", "roots")}
                 mine["apart"] = [next(answers) for _ in rule["apart"]]
                 mine["wide"] = [next(answers) for _ in rule["wide"]]
+                widened.extend(mine["wide"])
                 mine["cycles"] = [next(answers) for _ in rule["cycles"]]
                 counted["rules"] += 1
                 counted["cycles"] += any(not place[2] for answer in mine["cycles"] if answer["judged"] for place in places(answer["findings"]))
@@ -531,13 +588,18 @@ def main() -> int:
                 evaluator = wide_rules.view(receipt["findings"])
                 if engine != evaluator or whole["examined"] != receipt["examined"]:
                     failures.append(f"{name}:\n    the engine's alone: {list((engine - evaluator))[:3]}\n    the evaluator's alone: {list((evaluator - engine))[:3]}")
+        for number, made, of, wide in zip(args.number or range(args.projects), projects, asked, each):
+            wholes = [answer for answer in seen_wide.pop(0)] if seen_wide else []
+            for whole, one in zip(wholes, wide):
+                counted["alone"] += len(one)
+                failures += [f"project {number}: {law}" for law in alike_alone(whole, one, answers)]
         if args.number:
             print("\n".join(failures) or f"0 of {counted['rules']} rules differ")
             return 1 if failures else 0
         names, ran = names_compared(base, seed, 0 if args.only_elements else args.projects, args.python, environment, oracle, driver)
         others, held = names_compared(base, seed, 0 if args.only_names else args.projects, args.python, environment, oracle, driver, elements, "elements")
     print(f"{'✗' if names else '✓'} random names — {ran['rules']} rules of calls and reads over {args.projects} projects that run; "
-          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them · {len(names)} differ")
+          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['alone']} files asked alone · {len(names)} differ")
     print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables and comments over {args.projects} projects that run; "
           f"{held['broad']} handlers broad and {held['narrow']} not, {held['silent']} silent, {held['not known']} not known; {held['hinted']} names hinted and {held['bare']} not, "
           f"{held['enumerations']} enumerations, {held['declared']} types declared by a call, as Python ran them · {len(others)} differ")
@@ -553,7 +615,7 @@ def main() -> int:
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
-          f"{counted['alike']} groups of one file asked · {len(failures)} differ ({time.time() - started:.0f} s)")
+          f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
         print("  " + failure)
     if failures:

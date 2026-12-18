@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "58aa4a8101d175512befea5e2607799fb614963c89cec73ddc5ff8e8f4fb8e86",
-  "fixture": "1e8af609968fdff5de6f8793c4fd54666fa5791795e02ec253da753cbd2fdb77"
+  "rules.json": "c218e4065d2a1fa26458fdbc800858d0a36487f97788ccff956f7305b54c6634",
+  "fixture": "eff3b030512991e877a2b6f7a8c98ba26bab0533ede1848bd68231377f9caa6a"
  },
  "rules": [
   "calls by each import",
@@ -106,6 +106,8 @@
   "a builtin's name that an import under a condition gives",
   "a builtin's name in an __init__ whose package has a module of that name",
   "taken from a module that defines it beside an import that may fail",
+  "an __init__ that takes all of its own module and reads it by its name",
+  "a module of a cycle of star imports, asked alone or among all",
   "one of three, two of them asked for",
   "one of three, each asked for",
   "a module of a namespace package",
@@ -4695,6 +4697,48 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an __init__ that takes all of its own module and reads it by its name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_init_pkg/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_init_pkg/__init__.py",
+       "element": "legacy.getenv",
+       "line": 3,
+       "message": "`legacy.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a cycle of star imports, asked alone or among all": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'cycp/getenv.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cycp/getenv.py",
+       "element": "b",
+       "line": 11,
+       "message": "`b` uses `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -11404,6 +11448,48 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an __init__ that takes all of its own module and reads it by its name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_init_pkg/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_init_pkg/__init__.py",
+       "element": "legacy.getenv",
+       "line": 3,
+       "message": "`legacy.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a cycle of star imports, asked alone or among all": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'cycp/getenv.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cycp/getenv.py",
+       "element": "b",
+       "line": 11,
+       "message": "`b` uses `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -18138,6 +18224,48 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an __init__ that takes all of its own module and reads it by its name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_init_pkg/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_init_pkg/__init__.py",
+       "element": "legacy.getenv",
+       "line": 3,
+       "message": "`legacy.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a cycle of star imports, asked alone or among all": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'cycp/getenv.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cycp/getenv.py",
+       "element": "b",
+       "line": 11,
+       "message": "`b` uses `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -24884,6 +25012,48 @@
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
        "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "an __init__ that takes all of its own module and reads it by its name": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'star_init_pkg/__init__.py' should not call 'os.getenv'",
+       "ruleId": null,
+       "file": "open/star_init_pkg/__init__.py",
+       "element": "legacy.getenv",
+       "line": 3,
+       "message": "`legacy.getenv()` calls `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a module of a cycle of star imports, asked alone or among all": {
+     "examined": 5,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "references that reside in 'cycp/getenv.py' should not read 'os.getenv'",
+       "ruleId": null,
+       "file": "open/cycp/getenv.py",
+       "element": "b",
+       "line": 11,
+       "message": "`b` uses `os.getenv`, which the rule forbids",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the use, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,

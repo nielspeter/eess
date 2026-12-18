@@ -353,7 +353,12 @@ impl Reading<'_, '_, '_> {
     fn own_module(&self, first: &str, told: &Told) -> Option<String> {
         let is_init = self.file.file_stem().is_some_and(|stem| stem == "__init__");
         let builtins = &self.modules.resolver.environment().builtin_names;
-        if told.binding != Binding::Unbound || !is_init || builtins.contains(first) {
+        // A name that nothing binds, or that a `*` import may: where none gives it, its submodule is it (`from .a import *`, then
+        // `a.x`).
+        if !matches!(told.binding, Binding::Unbound | Binding::Star)
+            || !is_init
+            || builtins.contains(first)
+        {
             return None;
         }
         let place = self.modules.place(self.file, false);
