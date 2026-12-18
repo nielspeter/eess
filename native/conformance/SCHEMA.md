@@ -914,8 +914,8 @@ pool's order, finding 6129).
   "cases": {
     "<key>": {
       "record": "finding 6086",   // the record that decided the change: `finding NNNN`, a record of the lab,
-                                  // or, in the JavaScript replays (replay/decided.mjs) only, `bug NNNN`,
-                                  // a bug record of this repository (work/bugs, work/bugs/fixed)
+                                  // or `bug NNNN`, a bug record of this repository (work/bugs,
+                                  // work/bugs/fixed)
       "cause": "…",               // the known entry's cause, as it was
       "answer": <native's answer, as the runner compares it>
       // or "answers": [ … ] when the runner compares the key more than once, in its order
@@ -944,8 +944,7 @@ pinned one as JSON text does: the same values, each object's keys in the same or
 serde_json's `==` ignores key order, so `replay/decided.rs` compares in order, as
 `replay/decided.mjs` compares `JSON.stringify`). The runner fails a decided entry that:
 
-- has no record (`record` missing, not `finding NNNN` (or, in the JavaScript replays, `bug NNNN`), or
-  naming no record);
+- has no record (`record` missing, not `finding NNNN` or `bug NNNN`, or naming no record);
 - equals stock's answer (native answers as stock did: the pin is no change);
 - no longer matches native's answer (`DECIDED ANSWER CHANGED`, naming the record and the first
   difference);
@@ -960,9 +959,9 @@ pin that names a file of the clone holds wherever the clone is; a run case's tex
 same way (`runs.rs`; its hashed and JSON answers stay as recorded). A record is read from the lab's
 `work/findings` above the cases, or, where the cases were moved out of the lab (into eess's
 `native/conformance`), from `lab-records.json` beside them: each lab record's number and state at
-the commit they were moved from (finding 6131). The JavaScript replays (`replay/decided.mjs`) also
-read a `bug NNNN` from this repository's `work/bugs` or `work/bugs/fixed` above the cases; the Rust
-runners (`replay/decided.rs`) read `finding NNNN` only.
+the commit they were moved from (finding 6131). Every runner also reads a `bug NNNN` from this
+repository's `work/bugs` or `work/bugs/fixed` above the cases: the JavaScript replays
+(`replay/decided.mjs`) since bug 0725, the Rust runners (`replay/decided.rs`) since bug 0811.
 
 ## Changing a decided answer
 
