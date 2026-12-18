@@ -207,7 +207,7 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
                 or any(str(k).startswith("asserts-nothing") for k in answer.get("kernel", []))), name
     for name in WRITTEN_OTHERWISE:
         assert "refusedFor" not in answers[name] and "notJudged" not in answers[name], name
-    assert written == 1116
+    assert written == 1172
     print(f"{written} recorded plans written again, equal; {len(REFUSED)} refused by the engine, {len(WRITTEN_OTHERWISE)} written otherwise")
 
 
