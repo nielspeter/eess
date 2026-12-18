@@ -95,7 +95,9 @@ impl DiffFilter {
 
 /// `diffAware(baseBranch)`: `git diff --name-only <base>...HEAD` in the working directory. git
 /// names each file from the top level of the work tree wherever it runs, so the names are read from
-/// there ([`top_level`], bug 0811); stock read them from the working directory.
+/// there ([`top_level`], bug 0811); stock read them from the working directory. The diff is asked
+/// with `diff.relative` off: set in the user's configuration it names files from the working
+/// directory and leaves out the rest.
 pub fn diff_aware(session: &mut Session, base_branch: &str) -> DiffFilter {
     diff_aware_located(session, base_branch, &Located::of_process())
 }
@@ -145,7 +147,10 @@ pub fn diff_aware_located(
 ) -> DiffFilter {
     let range = format!("{base_branch}...HEAD");
     let ran = located
-        .git(&session.cwd, &["diff", "--name-only", &range])
+        .git(
+            &session.cwd,
+            &["-c", "diff.relative=false", "diff", "--name-only", &range],
+        )
         .output();
     let ran = match ran {
         Err(error) => Err(could_not_start(&error)),
@@ -165,7 +170,10 @@ pub fn diff_aware_located(
     }
     let top = match top_level(&session.cwd, located) {
         Ok(top) => top,
-        Err(failure) => return could_not_say(session, base_branch, &failure),
+        Err(failure) => {
+            session.write_stderr(&format!("[eess] Could not read git's changed names against '{base_branch}' ({failure}). All violations will be reported."));
+            return DiffFilter::new(None, base_branch);
+        }
     };
     DiffFilter::new(
         Some(
@@ -198,20 +206,64 @@ fn could_not_start(error: &std::io::Error) -> String {
 /// it (`--show-cdup`), so a folder reached through a link keeps its spelling, as the project's paths
 /// do (`--show-toplevel` answers with links resolved). `Err` where git cannot say, and where no work
 /// tree holds `cwd` (inside `.git`, where git still diffs and `--show-cdup` answers nothing).
+///
+/// Told the repository (`GIT_DIR`) and not its work tree, git reads `cwd` as the top level: so does
+/// every hook of a linked worktree, which git gives `GIT_DIR` alone, once it leaves the worktree's
+/// top. There the way up is found again from `cwd` without them, and taken only where it finds the
+/// same repository; elsewhere the top cannot be told (bug 0811).
 fn top_level(cwd: &str, located: &Located) -> Result<String, String> {
+    let (repository, mut way_up) = way_up(cwd, located)?;
+    if located.git_dir.is_some() && located.work_tree.is_none() {
+        let found = way_up_found(cwd)
+            .ok()
+            .filter(|(found, _)| same_folder(found, &repository));
+        let Some((_, found_way_up)) = found else {
+            return Err(
+                "GIT_DIR is set without GIT_WORK_TREE, so git reads the working directory as the top level, and the repository found from it is not GIT_DIR's"
+                    .to_string(),
+            );
+        };
+        way_up = found_way_up;
+    }
+    Ok(paths::resolve(cwd, &way_up))
+}
+
+/// The repository git reads from `cwd` (its absolute git folder) and the way up from `cwd` to the
+/// top level of its work tree, told where the repository is as `located` says.
+fn way_up(cwd: &str, located: &Located) -> Result<(String, String), String> {
+    let args = [
+        "rev-parse",
+        "--absolute-git-dir",
+        "--is-inside-work-tree",
+        "--show-cdup",
+    ];
     let ran = located
-        .git(cwd, &["rev-parse", "--is-inside-work-tree", "--show-cdup"])
+        .git(cwd, &args)
         .output()
         .map_err(|error| could_not_start(&error))?;
     if !ran.status.success() {
-        return Err("Command failed: git rev-parse --is-inside-work-tree --show-cdup".to_string());
+        return Err(format!("Command failed: git {}", args.join(" ")));
     }
     let answer = String::from_utf8_lossy(&ran.stdout);
     let mut lines = answer.lines();
+    let repository = lines.next().unwrap_or_default().to_string();
     if lines.next() != Some("true") {
         return Err("the working directory is not inside a work tree".to_string());
     }
-    Ok(paths::resolve(cwd, lines.next().unwrap_or_default()))
+    Ok((repository, lines.next().unwrap_or_default().to_string()))
+}
+
+/// [`way_up`] as git finds the repository from `cwd` itself, told nothing of where it is.
+fn way_up_found(cwd: &str) -> Result<(String, String), String> {
+    way_up(cwd, &Located::default())
+}
+
+/// Whether two folders git named are one: the same path, or the same once links are resolved.
+fn same_folder(a: &str, b: &str) -> bool {
+    a == b
+        || std::fs::canonicalize(a)
+            .ok()
+            .is_some_and(|a| std::fs::canonicalize(b).is_ok_and(|b| a == b))
 }
 
 #[cfg(test)]
