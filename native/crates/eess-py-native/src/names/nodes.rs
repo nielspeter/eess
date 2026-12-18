@@ -78,9 +78,12 @@ pub(crate) struct Kept {
 }
 
 impl Kept {
-    /// How many nodes and files it holds.
+    /// How many answers it holds: its nodes and files, and what each node is and leads to, under each order.
     pub(crate) fn len(&self) -> usize {
-        self.nodes.borrow().len() + self.files.borrow().len()
+        let nodes = self.nodes.borrow().len() + self.files.borrow().len();
+        let walked = self.leads.borrow().len() + self.placed.borrow().len();
+        let known = self.grounds.borrow().len() + self.everywhere.borrow().len();
+        nodes + walked + known
     }
 
     pub(super) fn node(&self, id: Id) -> Option<Arc<Node>> {

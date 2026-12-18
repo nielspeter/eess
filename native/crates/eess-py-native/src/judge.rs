@@ -1111,8 +1111,9 @@ const _: fn() = || {
 struct HeldRead {
     project: std::sync::Arc<Project>,
     reading: std::sync::Arc<Reading>,
-    /// Taken out for a request and put back after it, so a request that stops on the way leaves none,
-    /// and the next makes them again.
+    /// Taken out for a request and put back after it, whether it answered or stopped: every answer they keep is
+    /// made whole, so a request that stops leaves none half made. Only a panic leaves none, and the next request
+    /// makes them again.
     runs: std::cell::RefCell<Option<KeptRuns>>,
 }
 
@@ -1219,8 +1220,10 @@ impl Held {
         (kept.key == runs).then_some(kept)
     }
 
-    /// Puts the runs a request judged back with the read `key`, for the next rule.
-    fn keep_runs(&self, key: &str, runs: KeptRuns) {
+    /// Puts the runs a request judged back with the read `key`, for the next rule, without what that rule asked for
+    /// itself.
+    fn keep_runs(&self, key: &str, mut runs: KeptRuns) {
+        runs.memos.iter_mut().for_each(Memo::forget_the_rule);
         if let Some(held) = self.kept.get(key) {
             *held.runs.borrow_mut() = Some(runs);
         }
@@ -2013,31 +2016,7 @@ mod tests {
     #[test]
     fn running_out_of_what_to_look_for_is_a_cause_wherever_a_name_is_asked() {
         let dir = std::env::temp_dir().join(format!("eess-py-ran-out-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let walk = "r = {module}.s3\nwhile r:\n    r = r.a\n    r = r.b\n";
-        let files = [
-            ("app.py", subsets("app", "run")),
-            ("enum.py", subsets("enum", "Enum")),
-            ("importlib.py", subsets("importlib", "import_module")),
-            ("calls.py", format!("import app\n{}r()\n", walk.replace("{module}", "app"))),
-            (
-                "decorated.py",
-                format!("import app\n{}@r\ndef f(): ...\n", walk.replace("{module}", "app")),
-            ),
-            (
-                "enumerated.py",
-                format!("import enum\n{}class C(r):\n    A = 1\n", walk.replace("{module}", "enum")),
-            ),
-            (
-                "imported.py",
-                "import importlib\nimport_module = importlib.s3\nwhile import_module:\n    import_module = import_module.a\n    import_module = import_module.b\nimport_module('x')\n"
-                    .to_owned(),
-            ),
-        ];
-        for (file, text) in &files {
-            std::fs::write(dir.join(file), text).unwrap();
-        }
+        ran_out_files(&dir);
         let roots = [Root {
             path: dir.clone(),
             reason: "the test's".to_owned(),
@@ -2102,6 +2081,239 @@ mod tests {
             assert!(found.iter().any(ran_out), "{subject} {condition}: {answer}");
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A rule asked on a handle after others, and the answer a fresh handle gives it: each in `dir`, with `roots`, on one
+    /// handle that keeps the project's read and runs (spike 0800). Asked after the files have settled, so the read is kept.
+    fn kept_and_fresh(
+        dir: &std::path::Path,
+        roots: &[Root],
+        asks: &[(Value, bool, Environment)],
+    ) -> (Vec<(Value, Value)>, u64) {
+        std::thread::sleep(std::time::Duration::from_millis(2200));
+        let cwd = dir.to_string_lossy();
+        let mut held = Held::default();
+        let mut answers = Vec::new();
+        for (plan, select, environment) in asks {
+            let ask = |held: &mut Held| {
+                answered(
+                    plan,
+                    *select,
+                    &cwd,
+                    PyVersion::Py312,
+                    environment,
+                    &given(roots),
+                    held,
+                )
+                .said
+            };
+            let kept = ask(&mut held);
+            answers.push((kept, ask(&mut Held::default())));
+        }
+        (answers, held.runs_made())
+    }
+
+    /// What a rule asks for itself is never kept for the rules after it (the enforcement review of spike 0800's build,
+    /// B1): the functions that import by name are asked of with a budget of names to look for, and a rule that ran it out
+    /// leaves the next rule, which asks nothing of them or of fewer files, nothing of that. Each answers as on a fresh handle.
+    #[test]
+    fn a_rule_after_one_that_ran_out_answers_as_on_a_fresh_handle() {
+        let dir = std::env::temp_dir().join(format!("eess-py-kept-ran-out-{}", std::process::id()));
+        ran_out_files(&dir);
+        std::fs::write(dir.join("plain.py"), "import os\n").unwrap();
+        let roots = [Root {
+            path: dir.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let environment = Environment {
+            stdlib_module_names: ["os".to_owned()].into(),
+            builtin_module_names: ["os".to_owned()].into(),
+            ..Environment::default()
+        };
+        let os = json!([{ "chain": [step("modulesNamed", json!(["os"]))] }]);
+        let rule = |subject: &str, file: &str, condition: &str, args: Value| {
+            let steps = [
+                step("resideIn", json!([file])),
+                step("should", json!([])),
+                step(condition, args),
+            ];
+            (
+                json!({ "chain": chain(subject, json!(steps)) }),
+                false,
+                environment.clone(),
+            )
+        };
+        let asks = [
+            rule("modules", "imported.py", "beFreeOfCycles", json!([])),
+            rule("calls", "calls.py", "notCall", json!(["x.y"])),
+            rule("modules", "plain.py", "notImport", os),
+        ];
+        let (answers, made) = kept_and_fresh(&dir, &roots, &asks);
+        let _ = std::fs::remove_dir_all(&dir);
+        let ran_out = |answer: &Value| {
+            answer["findings"]
+                .to_string()
+                .contains("4096 sets of names")
+        };
+        assert!(
+            ran_out(&answers[0].1),
+            "the first rule runs the budget out: {}",
+            answers[0].1
+        );
+        for (at, (kept, fresh)) in answers.iter().enumerate() {
+            assert_eq!(kept, fresh, "rule {at} on the kept handle");
+        }
+        assert_eq!(made, 1, "the three rules judged on one set of runs");
+    }
+
+    /// The environment is part of what the runs are kept by (spike 0800): the same rule asked in another, with the
+    /// interpreter's path or its builtins' names changed, answers as on a fresh handle (the enforcement review, F1), and
+    /// the two environments answer otherwise, so the kept runs of the first would be wrong for the second.
+    #[test]
+    fn a_rule_asked_in_another_environment_answers_as_on_a_fresh_handle() {
+        let dir =
+            std::env::temp_dir().join(format!("eess-py-kept-environment-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let project = dir.join("project");
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::create_dir_all(dir.join("site")).unwrap();
+        std::fs::write(project.join("use.py"), "import ext\next.f()\nlen([])\n").unwrap();
+        std::fs::write(dir.join("site/ext.py"), "def f(): ...\n").unwrap();
+        let roots = [Root {
+            path: project.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let with = Environment {
+            sys_path: vec![dir.join("site")],
+            builtin_names: ["len".to_owned()].into(),
+            ..Environment::default()
+        };
+        let rule = |name: &str, environment: &Environment| {
+            let steps = [
+                step("resideIn", json!(["use.py"])),
+                step("should", json!([])),
+                step("notCall", json!([name])),
+            ];
+            (
+                json!({ "chain": chain("calls", json!(steps)) }),
+                false,
+                environment.clone(),
+            )
+        };
+        let no_site = Environment {
+            sys_path: Vec::new(),
+            ..with.clone()
+        };
+        let no_len = Environment {
+            builtin_names: std::collections::BTreeSet::new(),
+            ..with.clone()
+        };
+        let asks = [
+            rule("ext.f", &with),
+            rule("ext.f", &no_site),
+            rule("len", &with),
+            rule("len", &no_len),
+        ];
+        let (answers, made) = std::thread::scope(|scope| {
+            std::thread::Builder::new()
+                .stack_size(2 << 20)
+                .spawn_scoped(scope, || kept_and_fresh(&project, &roots, &asks))
+                .unwrap()
+                .join()
+                .unwrap()
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+        for (at, (kept, fresh)) in answers.iter().enumerate() {
+            assert_eq!(kept, fresh, "ask {at} on the kept handle");
+        }
+        assert_ne!(
+            answers[0].1, answers[1].1,
+            "the interpreter's path changes nothing here"
+        );
+        assert_ne!(
+            answers[2].1, answers[3].1,
+            "the builtins' names change nothing here"
+        );
+        assert_eq!(made, 4, "each environment made its own runs");
+    }
+
+    /// A request that stops on the way, after the runs were taken out, hands them back: the next rule is judged on them and
+    /// answers as on a fresh handle (the enforcement review of spike 0800's build, R1). `select()` over a glob that matches no
+    /// file stops after the runs are taken.
+    #[test]
+    fn a_stopped_request_hands_its_runs_back_for_the_next_rule() {
+        let dir = std::env::temp_dir().join(format!("eess-py-kept-stopped-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("app")).unwrap();
+        std::fs::write(dir.join("app/a.py"), "import os\nimport app.b\n").unwrap();
+        std::fs::write(dir.join("app/b.py"), "").unwrap();
+        let roots = [Root {
+            path: dir.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let environment = Environment {
+            stdlib_module_names: ["os".to_owned()].into(),
+            ..Environment::default()
+        };
+        let rule = |glob: &str, select: bool| {
+            let files = json!([{ "chain": [step("files", json!(["app/b.py"]))] }]);
+            let steps = [
+                step("resideIn", json!([glob])),
+                step("should", json!([])),
+                step("notImport", files),
+            ];
+            (
+                json!({ "chain": chain("modules", json!(steps)) }),
+                select,
+                environment.clone(),
+            )
+        };
+        let asks = [
+            rule("app/**", false),
+            rule("nothing/**", true),
+            rule("app/a.py", false),
+        ];
+        let (answers, made) = kept_and_fresh(&dir, &roots, &asks);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(
+            answers[1].0["judged"], false,
+            "the select() stops: {}",
+            answers[1].0
+        );
+        for (at, (kept, fresh)) in answers.iter().enumerate() {
+            assert_eq!(kept, fresh, "ask {at} on the kept handle");
+        }
+        assert_eq!(made, 1, "the runs handed back after the stop");
+    }
+
+    /// The files of the ran-out cases: modules whose loops take apart a name asked for, more ways than there are names to
+    /// look for (`subsets`).
+    fn ran_out_files(dir: &std::path::Path) {
+        let _ = std::fs::remove_dir_all(dir);
+        std::fs::create_dir_all(dir).unwrap();
+        let walk = "r = {module}.s3\nwhile r:\n    r = r.a\n    r = r.b\n";
+        let files = [
+            ("app.py", subsets("app", "run")),
+            ("enum.py", subsets("enum", "Enum")),
+            ("importlib.py", subsets("importlib", "import_module")),
+            ("calls.py", format!("import app\n{}r()\n", walk.replace("{module}", "app"))),
+            (
+                "decorated.py",
+                format!("import app\n{}@r\ndef f(): ...\n", walk.replace("{module}", "app")),
+            ),
+            (
+                "enumerated.py",
+                format!("import enum\n{}class C(r):\n    A = 1\n", walk.replace("{module}", "enum")),
+            ),
+            (
+                "imported.py",
+                "import importlib\nimport_module = importlib.s3\nwhile import_module:\n    import_module = import_module.a\n    import_module = import_module.b\nimport_module('x')\n"
+                    .to_owned(),
+            ),
+        ];
+        for (file, text) in &files {
+            std::fs::write(dir.join(file), text).unwrap();
+        }
     }
 
     /// A name that one order of six roots alone takes to `os.getenv`, through three modules each held by two roots: too

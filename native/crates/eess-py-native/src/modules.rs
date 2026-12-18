@@ -198,7 +198,20 @@ impl std::ops::Deref for Modules<'_> {
 
 /// What one run keeps of a project's modules, whatever a rule asks for: made once for the run's resolver over
 /// the project, and asked by every rule judged in that run on the handle while the project's read holds (spike 0800).
-/// What a rule asks for itself is kept in its own [`names::Asked`], never here.
+/// What a rule asks for itself is kept in its own [`names::Asked`], never here between two rules.
+///
+/// Why no field can depend on the rule that filled it (the enforcement review of spike 0800's build):
+/// - `root`, `real_root`, `kept`, `seen`, `stems`, `bearers`, `unread`, `called`, `anchors` and `called_by` are
+///   made from the project's files and the read alone, whichever rule asks first.
+/// - `places`, `read`, `others_read`, `always` and `ours` are kept by everything their answer reads (a path, a path
+///   and a name, a first name), each made whole by a function of the project, the read and the run's resolver.
+/// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
+///   rule's question is its key, so another rule's is another entry.
+/// - `names` holds the nodes of the project's names and what each is under each order, whatever a rule asks for;
+///   what a rule's names are said to be is in its `Asked` (`Goals`), with the budget of names to look for.
+/// - `by_name` is such an `Asked`, of the functions that import by name, so it is a rule's: it is let go before
+///   the runs are kept for the next rule ([`Memo::forget_the_rule`]), and each rule makes it again, with a
+///   budget of its own, as before the runs were kept.
 pub(crate) struct Memo {
     /// The project's root, as the request spells it and with its links followed.
     root: PathBuf,
@@ -228,7 +241,7 @@ pub(crate) struct Memo {
     settled: RefCell<BTreeMap<Settling, bool>>,
     /// Whether the module at each file always binds a name, asked once.
     always: RefCell<BTreeMap<(PathBuf, String), bool>>,
-    /// What [`Modules::imports_by_name`] answered.
+    /// What [`Modules::imports_by_name`] answered for the rule being judged: never kept for the next.
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
     called_by: OnceCell<(BTreeSet<String>, bool)>,
@@ -244,6 +257,11 @@ fn folders_of(path: &str) -> impl Iterator<Item = &str> {
 }
 
 impl Memo {
+    /// Lets go of what the rule just judged asked for itself, before the runs are kept for the next rule.
+    pub(crate) fn forget_the_rule(&mut self) {
+        self.by_name = OnceCell::new();
+    }
+
     /// About what it has kept weighs, in bytes: the facts it holds are the read's, weighed there.
     pub(crate) fn weight(&self) -> usize {
         let places = self.places.borrow().len() + self.read.borrow().len();

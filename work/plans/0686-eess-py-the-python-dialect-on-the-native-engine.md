@@ -2038,7 +2038,15 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **Proven:** `tests/reads_once.rs` (runs made once for three rules, red at 3 with the keep off; other runs over the same roots made
         again, red as a false green with the runs left out of the key); the kept law of `random_rules.py` widened to every request of
         names, elements and imports, shuffled and twice over on one kept handle, red on a kept answer keyed without the rule's names and
-        on a key without the shared roots.
+        on a key without the shared roots. **After its enforcement review:** the functions that import by name are a rule's own `Asked`
+        (their budget of names to look for and whether it ran out), so `Memo::forget_the_rule` lets it go before the runs are kept: a rule
+        after one that ran it out had that cause, which a fresh handle does not give (`judge.rs`, red first). A rule asked in another
+        environment answers as on a fresh handle (red with the environment out of the key, which no test saw before), and a stopped request
+        hands its runs back. The keep's rows are in `tests/sabotage.py` (`keep:`), with `tests/reads_once.rs` in the matrix; the shared
+        roots' order is held by the random law alone (eess-py answers alike in either order wherever a crate case tried it). **Left:** the
+        runs' share of the held read's weight, tested once the branch takes #396's weighing of what grows; the weight is an unmeasured
+        estimate (about 256 bytes an answer); a read keeps the runs of its last rule only, so rule files of other runs that interleave
+        make them again each time.
   - [x] Tasks 97, 56 and 57 after their reviews (enforcement and customer, 2026-12-18): two blocks of the enforcement review, two of the customer's, and the findings ranked after them, each red first.
         **E-B1, a member nested in another:** pytest run from `apps/a` collects the tests of `apps/a/zplugins/p` too and puts their folder on its path (its own `sys.path`, recorded, is the oracle:
         `tests/test_roots.py`), so the plugin's `from helpers_x import Y` may be the host's helper; judged in its innermost run alone it was green. A file is now judged in the run that owns it and in every run
