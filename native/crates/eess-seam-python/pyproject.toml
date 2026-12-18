@@ -1,18 +1,43 @@
+# eess-binding, the Python distribution of eess's native engines (plan 0686, task 46): a maturin
+# mixed project, the loader `python/eess_binding/__init__.py` around the extension
+# `eess_binding._native` (`src/lib.rs`). One abi3 wheel per platform the release ships; on any other
+# platform, pip and uv choose the `py3-none-any` wheel `fallback/pyproject.toml` builds from the same
+# loader, which refuses every request by name (task 47).
+#
+# Build both with `python wheels.py`: it stamps the library's `version()` with this version, which is
+# `packages/binding/package.json`'s, written here by `npm run version-packages` and held equal to it
+# by `check:release`.
 [build-system]
 requires = ["maturin>=1.16,<2"]
 build-backend = "maturin"
 
 [project]
 name = "eess-binding"
-version = "0.1.0"
-description = "eess's native engines for Python (finding 4150): judge(request) -> answer, one abi3 wheel per platform."
+version = "1.0.3"
+description = "eess's native engines for Python: one abi3 wheel per platform the release ships, judge(request) -> answer."
 requires-python = ">=3.12"
 license = "MIT"
-classifiers = ["Programming Language :: Rust", "Programming Language :: Python :: 3 :: Only"]
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
+classifiers = [
+  "Programming Language :: Rust",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/nielspeter/eess"
 
 [tool.maturin]
 manifest-path = "Cargo.toml"
-module-name = "eess_binding"
-# The release a host loads unwinds on a panic (ADR-025 clause 15): `maturin build --profile binding`.
+python-source = "python"
+module-name = "eess_binding._native"
+# The release a host loads unwinds on a panic (ADR-025 clause 15): `--profile binding`, or
+# `binding-quick` for a pull request's.
 profile = "binding"
 strip = true

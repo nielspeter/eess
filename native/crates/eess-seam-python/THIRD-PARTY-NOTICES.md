@@ -1,0 +1,1 @@
+../../../packages/binding/THIRD-PARTY-NOTICES.md
