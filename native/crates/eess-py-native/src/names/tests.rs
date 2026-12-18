@@ -37,8 +37,17 @@ fn over<T>(
     }];
     let version = PyVersion::Py312;
     let cwd = dir.to_string_lossy();
-    let (_, project, resolver) = loaded(&plan, &cwd, version, &environment, &roots).unwrap();
-    let modules = Modules::new(&project, &resolver, version);
+    let (_, project, runs) = loaded(
+        &plan,
+        &cwd,
+        version,
+        &environment,
+        &roots,
+        None,
+        &mut crate::judge::Held::default(),
+    )
+    .unwrap();
+    let modules = Modules::new(&project, &runs[0].resolver, version);
     let file = project
         .files
         .iter()

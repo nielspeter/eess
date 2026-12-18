@@ -10,6 +10,9 @@
 //!   and the rule file located on a finding about the rule itself, deduped, filtered, reported
 //!   once, and the summary line said: `{"writes", "count", "written"}`, `count` what `runCheck`
 //!   returns (the errors left).
+//! - `"eess"`, the `eess check` command of eess's Python packages (plan 0686, task 57): as
+//!   `"eess-ts"`, its summary said as `eess`, and each declaration a builder carries beside its
+//!   receipt (`"declared"`) that the project's configuration contradicts said beside the summary.
 //! - `"checkAll"`: `{"receipt", "format"?, "baseline"?, "diff"?, "aggregating"}`, the merged receipt
 //!   of `checkAll(rules, options)`: gated, deduped, filtered and reported as `checkAll` reports it:
 //!   `{"writes", "threw": {"violations": [<ref>…]} | null, "written"}`, the errors it throws.
@@ -46,6 +49,8 @@ pub(super) fn run(
 ) -> Result<Value, String> {
     match request.get("run").and_then(Value::as_str) {
         Some("eess-ts") => command(request, session, host),
+        #[cfg(feature = "py")]
+        Some("eess") => eess(request, session, host),
         #[cfg(feature = "ts")]
         Some("eess-ts-baseline") => baseline(request, session),
         #[cfg(feature = "ts")]
@@ -110,6 +115,63 @@ fn command(
         format,
         &Ending::Command(summary),
     )
+}
+
+/// The `eess check` command of eess's Python packages (plan 0686, task 57): eess-ts's `check` over the
+/// rule files as the Python command found them, the same `ruleFiles`, its summary said as `eess`; and
+/// on the terminal, beside it, each declaration a rule's receipt carries (a builder's `declared`) that
+/// the project's configuration contradicts (task 97), so a green says what it rests on.
+#[cfg(feature = "py")]
+fn eess(
+    request: &Map<String, Value>,
+    session: &mut Session,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<Value, String> {
+    let elapsed_ms = elapsed_since(request);
+    let format = format_of(request)?;
+    let mut notes: Vec<String> = Vec::new();
+    for file in request
+        .get("ruleFiles")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        for builder in file["builders"].as_array().into_iter().flatten() {
+            let note = builder
+                .get("declared")
+                .and_then(eess_py_native::request::contradicted);
+            if let Some(note) = note.filter(|note| !notes.contains(note)) {
+                notes.push(note);
+            }
+        }
+    }
+    let mut given = Vec::new();
+    let found = rule_files(request, &mut given, Command::Check)?;
+    let collected = collect(session, "eess", found);
+    let summary = Summary {
+        tool: "eess",
+        rules: collected.rules,
+        files: collected.files,
+        failed_rules: collected.failed_rules,
+        elapsed_ms,
+    };
+    let mut line = finished(
+        request,
+        session,
+        host,
+        &given,
+        collected.violations,
+        format,
+        &Ending::Command(summary),
+    )?;
+    if let (OutputFormat::Terminal, Some(writes)) = (format, line["writes"].as_array_mut()) {
+        writes.extend(
+            notes
+                .iter()
+                .map(|note| json!(["stderr", format!("  {note}\n")])),
+        );
+    }
+    Ok(line)
 }
 
 /// Which of eess-ts's commands reads the rule files: what each makes of a rule file whose load

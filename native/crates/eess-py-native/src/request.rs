@@ -10,6 +10,19 @@ use serde_json::Value;
 use crate::PyVersion;
 use crate::resolve::{Environment, Root};
 
+/// One run of pytest the host derived (plan 0686, task 97): the folder it is run from, why it is a
+/// run of its own, and the roots it puts on the path beside those every run shares. A file is
+/// judged with the roots of the run whose folder is the longest that holds it.
+#[derive(Clone, Debug)]
+pub struct Run {
+    /// Its folder, read from `cwd`.
+    pub folder: std::path::PathBuf,
+    /// Its folder as the request spells it, which a finding names it by.
+    pub shown: String,
+    pub reason: String,
+    pub roots: Vec<Root>,
+}
+
 /// A list of texts, or why not.
 pub fn texts(value: Option<&Value>, key: &str) -> Result<Vec<String>, String> {
     value
@@ -129,4 +142,77 @@ pub fn roots(roots: Option<&Value>, cwd: &Path) -> Result<Vec<Root>, String> {
             }
         })
         .collect()
+}
+
+/// The runs of pytest the host derived (plan 0686, task 97), each read from `cwd`: `None` where the
+/// request names none, and every file is then judged with `roots` alone, as one run of everything. A
+/// list that names no run, two runs of one folder, or a run that is not `{"folder", "reason", "roots"}`
+/// is no request.
+pub fn runs(runs: Option<&Value>, cwd: &Path) -> Result<Option<Vec<Run>>, String> {
+    let Some(runs) = runs else {
+        return Ok(None);
+    };
+    let runs = runs.as_array().ok_or("`runs` that is not a list of runs")?;
+    if runs.is_empty() {
+        return Err(
+            "`runs` that names no run: leave it out to judge every file with `roots`".to_owned(),
+        );
+    }
+    let mut read: Vec<Run> = Vec::new();
+    for run in runs {
+        let folder = run.get("folder").and_then(Value::as_str);
+        let reason = run.get("reason").and_then(Value::as_str);
+        let (Some(folder), Some(reason)) = (folder, reason) else {
+            return Err("a run that is not `{\"folder\", \"reason\", \"roots\"}`".to_owned());
+        };
+        let path = crate::project::normal(&cwd.join(folder));
+        if read.iter().any(|other| other.folder == path) {
+            return Err(format!("two runs of the folder `{folder}`"));
+        }
+        read.push(Run {
+            folder: path,
+            shown: folder.to_owned(),
+            reason: reason.to_owned(),
+            roots: roots(run.get("roots"), cwd)?,
+        });
+    }
+    Ok(Some(read))
+}
+
+/// What the caller declared of how the project is run (plan 0686, task 97): `{"runs", "contradicts"?}`,
+/// carried as it is into the receipt, so that a green says what it rests on. `None` where the request
+/// declares nothing.
+pub fn declared(declared: Option<&Value>) -> Result<Option<Value>, String> {
+    let Some(declared) = declared else {
+        return Ok(None);
+    };
+    let fields = declared
+        .as_object()
+        .ok_or("`declared` that is not an object")?;
+    for (key, value) in fields {
+        match (key.as_str(), value) {
+            ("runs", Value::String(runs)) if runs == "members" || runs == "together" => {}
+            ("contradicts", Value::String(_)) => {}
+            _ => {
+                return Err(format!(
+                    "`declared` holds `{key}`: {value}, which is not `runs` (\"members\" or \"together\") or `contradicts` (a text)"
+                ));
+            }
+        }
+    }
+    if !fields.contains_key("runs") {
+        return Err("`declared` with no `runs`".to_owned());
+    }
+    Ok(Some(declared.clone()))
+}
+
+/// What a green says of a declaration the project's configuration contradicts (plan 0686, task 97;
+/// the second re-check of tasks 50 and 51): the rules were judged as the caller declared its tests
+/// run, which a file of the project says otherwise. `None` for a declaration nothing contradicts.
+pub fn contradicted(declared: &Value) -> Option<String> {
+    let runs = declared.get("runs").and_then(Value::as_str)?;
+    let contradicts = declared.get("contradicts").and_then(Value::as_str)?;
+    Some(format!(
+        "judged as the caller declared its tests run (runs=\"{runs}\"), which the project's configuration contradicts: {contradicts}"
+    ))
 }

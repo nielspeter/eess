@@ -713,6 +713,15 @@ impl Named {
     }
 }
 
+/// How many projects this process has read ([`load`]): the measure of a handle that keeps the project
+/// it read for each rule after (plan 0686, task 56).
+static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// How many projects this process has read.
+pub fn loads() -> u64 {
+    LOADS.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The project `call` names, read in `cwd` as Python `version` reads it, the request's `roots`
 /// beside it: the walk, then each kept `.py` file read to its facts or to why it has none. Refused
 /// when its root is no folder, one of its `ignore` globs is not one, or a folder the rule names
@@ -723,6 +732,7 @@ pub fn load(
     roots: &[Root],
     version: PyVersion,
 ) -> Result<Project, String> {
+    LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let root_path = Path::new(cwd).join(&call.root);
     if !root_path.is_dir() {
         return Err(format!(
