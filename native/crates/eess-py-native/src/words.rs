@@ -197,4 +197,85 @@ mod tests {
             serde_json::json!({ "file": "notImport(.py", "message": "modules_named('x')", "list": ["third_party()"] })
         );
     }
+
+    #[test]
+    fn what_a_rule_file_threw_is_a_finding_of_the_file_in_python() {
+        let one = |thrown: serde_json::Value, total: f64| {
+            rule_file_findings("tools/eess/arch_rules.py", &thrown, total)
+        };
+        let error = one(serde_json::json!({ "error": "RULES holds no rule" }), 1.0).unwrap();
+        assert_eq!(error.len(), 1);
+        assert_eq!(error[0].rule, "eess: rule file");
+        assert_eq!(error[0].element, "arch_rules.py");
+        assert_eq!(error[0].file, "tools/eess/arch_rules.py");
+        assert!(error[0].bypass_filters);
+        assert_eq!(
+            error[0].message,
+            "This rule file could not be evaluated, so its rules enforced nothing in this run: RULES holds no rule."
+        );
+        // Of several files, the others are said to be checked; a sentence that ends is not ended twice.
+        let error = one(serde_json::json!({ "error": "it raised!" }), 2.0).unwrap();
+        assert!(
+            error[0]
+                .message
+                .ends_with("it raised! The other rule files in this run were still checked."),
+            "{}",
+            error[0].message
+        );
+        let refused = one(
+            serde_json::json!({ "config": { "subject": "db/one-driver", "message": "use expectMissing('x')" } }),
+            1.0,
+        )
+        .unwrap();
+        assert_eq!(refused[0].element, "db/one-driver");
+        assert_eq!(
+            refused[0].message,
+            "db/one-driver is refused in this rule file, so it enforced nothing in this run: use expect_missing('x')."
+        );
+        assert!(
+            refused[0]
+                .suggestion
+                .as_deref()
+                .unwrap()
+                .starts_with("Correct what the refusal names")
+        );
+        let fault = one(
+            serde_json::json!({ "fault": { "subject": "db/one-driver", "message": "boom" } }),
+            1.0,
+        )
+        .unwrap();
+        assert!(
+            fault[0].message.contains("eess's engine faulted on it"),
+            "{}",
+            fault[0].message
+        );
+        assert!(
+            fault[0]
+                .suggestion
+                .as_deref()
+                .unwrap()
+                .starts_with("This is a fault of eess's engine")
+        );
+        // What is not text, and a throw that is none of the three, are no finding.
+        assert!(one(serde_json::json!({ "error": 3 }), 1.0).is_err());
+        assert!(
+            one(
+                serde_json::json!({ "config": { "subject": 3, "message": "m" } }),
+                1.0
+            )
+            .is_err()
+        );
+        assert!(
+            one(
+                serde_json::json!({ "fault": { "subject": "s", "message": null } }),
+                1.0
+            )
+            .is_err()
+        );
+        assert!(one(serde_json::json!({ "other": "x" }), 1.0).is_err());
+        // A file named by a folder's path ending in `/` is named by its last part.
+        let folder =
+            rule_file_findings("tools/", &serde_json::json!({ "error": "e" }), 1.0).unwrap();
+        assert_eq!(folder[0].element, "tools");
+    }
 }

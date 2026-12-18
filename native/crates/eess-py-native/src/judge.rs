@@ -974,16 +974,15 @@ impl Ran<'_> {
     /// member's folder, as the project's folder does, collects none of it: pytest leaves it to its own run.
     fn collects(&self, path: &std::path::Path) -> bool {
         let path = project::normal(path);
-        let Some(&(owner, _)) = self.owners.files.get(&path) else {
-            return false;
-        };
-        let Some(Some(folder)) = self.owners.folders.get(owner) else {
-            return false;
-        };
-        owner != self.at
-            && self.owners.own[self.at]
+        let owner = self.owners.files.get(&path).map(|&(owner, _)| owner);
+        let folder = owner
+            .filter(|&owner| owner != self.at)
+            .and_then(|owner| self.owners.folders.get(owner).cloned().flatten());
+        folder.is_some_and(|folder| {
+            self.owners.own[self.at]
                 .iter()
-                .any(|root| root.starts_with(folder) && path.starts_with(root))
+                .any(|root| root.starts_with(&folder) && path.starts_with(root))
+        })
     }
 }
 
