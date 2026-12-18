@@ -1580,7 +1580,7 @@ class Project:
         for read, row in self.by_name(file, facts, own):
             said = (self.said(only, targets, row, file, own, missing) if row else
                     (read["line"], f"what `{read['name']}` imports is not known: it imports a module by name when it runs; "
-                                   "write an import statement, or leave this module out of the rule", True))
+                                   "write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports", True))
             if said:
                 yield said
 

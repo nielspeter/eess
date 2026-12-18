@@ -148,7 +148,7 @@ impl Importing<'_> {
     /// Why what it imports is not known, where no name says it.
     pub(crate) fn not_known(&self) -> String {
         format!(
-            "what `{}` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule",
+            "what `{}` imports is not known: it imports a module by name when it runs; write an import statement, or leave this module out of the rule: better, move the call into a module of its own and leave that one out, so the rule still judges this module's other imports",
             self.written
         )
     }
