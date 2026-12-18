@@ -11,6 +11,13 @@ dialect of [eess](../../README.md), built by
   standard library's modules that a rule names hold), read from the interpreter that runs the rules
   and sent with a rule's request ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
   clause 1). It is not public API.
+- `eess_py._roots`: the project's source roots, each with its reason
+  ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 2): what its
+  build backend's editable install puts on the path, for the project and each member of a uv
+  workspace; what pytest puts there in each run of it (`pythonpath`, and the prepend rule); and the
+  folders scripts are run from, which you name. How a workspace of several members runs its tests you
+  say too (`runs="members"` or `runs="together"`): no file shows it, and a refusal says what the
+  files suggest. Not public API either.
 - Its pin on `eess-binding`, eess's native engines for Python, which judges the request.
 
 The builder (`project()`, the subjects, `that()`, `should()`) is generated from eess-py's
