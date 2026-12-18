@@ -56,7 +56,7 @@ of what it read, so nothing can say it no longer holds; and each run's collectio
 
 ## Fix
 
-Decided 2026-12-18: the family's way, as a piece of its own after plan 0795's pull request merges. The
+Decided 2026-12-18: the family's way, as a piece of its own after [plan 0795](../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)'s pull request merges. The
 host reads what it derives the roots and the environment from (the manifests, the pytest
 configuration, the folders it walks, the `.pth` files' folders) through the engine's door, over the
 seam, so the derivation is part of the engine's read and checked with it; no cache of the host's own.
