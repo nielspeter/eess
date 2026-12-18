@@ -1,0 +1,307 @@
+"""eess-py's generated builder (plan 0686, task 81; ADR-027 clauses 2 to 4): its description is the
+engine's step list, it writes every plan the recorded rule cases hold, and the nine rules of the plan's
+"Done" validate against the schema and are judged by the engine."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+from collections.abc import Callable
+from typing import Any
+
+import eess_binding
+import jsonschema
+import pytest
+
+import eess_py
+from eess_py import (
+    calls,
+    comments,
+    except_handlers,
+    files,
+    functions,
+    modules,
+    modules_named,
+    project,
+    references,
+    variables,
+)
+from eess_py._runtime import Chain, Made, Project
+
+REPO = pathlib.Path(__file__).resolve().parents[3]
+API = json.loads((REPO / "native/api/eess-py.json").read_text(encoding="utf-8"))
+STEPS = json.loads((REPO / "native/crates/eess-py-native/steps.json").read_text(encoding="utf-8"))
+SCHEMA = json.loads((REPO / "native/conformance/eess-plan-1.schema.json").read_text(encoding="utf-8"))
+
+
+def canonical(value: Any) -> str:
+    """ADR-027 clause 4: plans are equal by canonical JSON, key order aside."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
+def snake(name: str) -> str:
+    out = "".join("_" + c.lower() if c.isupper() else c for c in name)
+    return out + "_" if out in ("and",) else out
+
+
+# ---- the description is the engine's step list ----------------------------------------------------------------------
+
+
+def test_the_description_is_plan_rs_step_list() -> None:
+    # `steps.json` is `plan.rs`'s `STEPS` as data, held equal by the crate's own test; this holds the description to it.
+    described: dict[str, dict[str, Any]] = {}
+    for cls in API["classes"]:
+        for method in cls["methods"]:
+            if "kind" not in method:
+                continue
+            seen = described.setdefault(method["name"], {"kind": method["kind"], "args": method["args"], "subjects": []})
+            assert (seen["kind"], canonical(seen["args"])) == (method["kind"], canonical(method["args"])), method["name"]
+            if cls["subject"] not in seen["subjects"]:
+                seen["subjects"].append(cls["subject"])
+    engine = {s["name"]: {"kind": s["kind"], "args": s["args"], "subjects": sorted(s["subjects"])} for s in STEPS["steps"]}
+    assert {k: {**v, "subjects": sorted(v["subjects"])} for k, v in described.items()} == engine
+    assert API["subjects"] == STEPS["subjects"]
+    takes = {"globs": "glob", "moduleNames": "moduleName"}
+    values = [{"name": r["name"], "args": takes_of(r, takes)} for r in API["recorded"]]
+    assert values == STEPS["values"]
+    (entry,) = [e for e in API["entries"] if e["name"] == "project"]
+    assert [p["name"] for p in entry["params"] if p.get("inPlan", True)] == [o["name"] for o in STEPS["project"]["args"]["options"]]
+
+
+def takes_of(recorded: dict[str, Any], takes: dict[str, str]) -> str:
+    if not recorded["params"]:
+        return "none"
+    (param,) = recorded["params"]
+    return next(k for k, v in takes.items() if v == param["type"])
+
+
+def test_every_step_has_its_method_on_each_subject_it_applies_to() -> None:
+    for step in STEPS["steps"]:
+        for subject in step["subjects"]:
+            kind = {"filter": "Filters", "condition": "Conditions", "declaration": "Rule"}[step["kind"]]
+            cls = getattr(eess_py, subject[0].upper() + subject[1:] + kind)
+            assert callable(getattr(cls, snake(step["name"]), None)), (subject, step["name"])
+
+
+# ---- the builder writes every recorded plan ------------------------------------------------------------------------
+
+
+MADE: dict[str, Callable[..., Made]] = {
+    "files": eess_py.files, "modulesNamed": eess_py.modules_named, "stdlib": eess_py.stdlib, "thirdParty": eess_py.third_party,
+}
+
+
+def rebuilt(plan: dict[str, Any]) -> Chain:
+    """A recorded plan written again with the builder, step by step, as an author would write it."""
+    if "null" in json.dumps(plan):
+        raise ValueError("a plan with a value given as null: the builder leaves an absent value out (ADR-027 clause 4)")
+    head, *rest = plan["chain"]
+    (given,) = head["args"]
+    (project_step,) = given["chain"]
+    options = project_step["args"][0] if project_step["args"] else {}
+    p = project(options.get("root"), script_dirs=options.get("scriptDirs"), ignore=options.get("ignore"))
+    chain: Any = getattr(eess_py, snake(head["name"]))(p)
+    for step in rest:
+        args: list[Any] = []
+        kwargs: dict[str, Any] = {}
+        for arg in step["args"]:
+            if isinstance(arg, dict) and "chain" in arg:
+                (made,) = arg["chain"]
+                if made["name"] not in MADE:
+                    raise ValueError(f"no function of the builder makes `{made['name']}()`")
+                args.append(MADE[made["name"]](*made["args"]))
+            elif isinstance(arg, dict):
+                kwargs.update({snake(k): v for k, v in arg.items()})
+            else:
+                args.append(arg)
+        chain = getattr(chain, snake(step["name"]))(*args, **kwargs)
+    assert isinstance(chain, Chain)
+    return chain
+
+
+def recorded_plans() -> list[tuple[str, dict[str, Any]]]:
+    out = []
+    for file in sorted((REPO / "native/conformance/cases/py-rules").glob("*/rules.json")):
+        for rule in json.loads(file.read_text(encoding="utf-8"))["rules"]:
+            if isinstance(rule.get("plan"), dict):
+                out.append((f"{file.parent.name}: {rule['name']}", rule["plan"]))
+    return out
+
+
+#: The recorded plans the builder cannot write, each pinned by name: the exception the builder raises (a step
+#: its class does not offer, a signature it does not have, a value it never writes), a word of its message, and
+#: why. Anything else a plan raises is a failure of this test, never an excuse.
+NOT_OFFERED, NO_SIGNATURE, NEVER_WRITTEN = AttributeError, TypeError, ValueError
+#: What the engine refuses, does not judge, or reads as asserting nothing: the builder's types keep an author out.
+REFUSED: dict[str, tuple[type[Exception], str, str]] = {
+    "calls: a condition of another subject": (NOT_OFFERED, "not_read", "a condition of references(), on calls()"),
+    "comments: a reason asked of what is no comment": (NOT_OFFERED, "have_a_reason", "a condition of comments(), on modules()"),
+    "cycles: an option it does not read": (NO_SIGNATURE, "only", "an option be_free_of_cycles() does not take"),
+    "filters: a filter after should, by name": (NOT_OFFERED, "are_async", "a filter after should(): asserts nothing"),
+    "filters: methods of variables": (NOT_OFFERED, "are_methods", "a filter of functions(), on variables()"),
+    "filters: a selection beside a dead exclusion, declared empty": (NOT_OFFERED, "expect_empty", "a selection the engine refuses"),
+    "handlers: silent or not, asked of what is no handler": (NOT_OFFERED, "not_be_silent", "a condition of except_handlers(), on functions()"),
+    "handlers: broad, asked of what is no handler": (NOT_OFFERED, "catch_broadly", "a filter of except_handlers(), on calls()"),
+    "hints: a filter after should": (NOT_OFFERED, "reside_in", "a filter after should(): asserts nothing"),
+    "hints: a condition before should": (NOT_OFFERED, "have_type_hints", "a condition before should()"),
+    "hints: a condition before should, and one after": (NOT_OFFERED, "have_type_hints", "a condition before should()"),
+    "hints: a condition after a second that": (NOT_OFFERED, "that", "that() after a condition"),
+    "hints: an option the step does not read": (NO_SIGNATURE, "public", "an option have_type_hints() does not take"),
+    "hints: an option given as null": (NEVER_WRITTEN, "null", "a value given as null: the builder leaves it out"),
+    "imports: a target made by another factory": (NEVER_WRITTEN, "folders", "a target no function of eess-py makes"),
+    "imports: the standard library given a name": (NO_SIGNATURE, "stdlib", "stdlib() takes nothing"),
+    "imports: not imports, before should": (NOT_OFFERED, "not_import", "a condition before should()"),
+    "shape: a filter after should": (NOT_OFFERED, "reside_in", "a filter after should(): asserts nothing"),
+    "shape: a filter after should, then that": (NOT_OFFERED, "that", "that() after should(): asserts nothing"),
+    "shape: a condition not judged yet": (NOT_OFFERED, "satisfy", "satisfy(): a caller's condition, a capability to come (tasks 84 and 85)"),
+    "variables: an option of functions": (NO_SIGNATURE, "ignore_star_args", "an option of functions(), on variables()"),
+    "variables: another option of functions": (NO_SIGNATURE, "ignore_init_return", "an option of functions(), on variables()"),
+}
+#: What the engine judges, and the builder writes another way: the same rule, in the builder's order or form.
+WRITTEN_OTHERWISE: dict[str, tuple[type[Exception], str, str]] = {
+    "cycles: two conditions": (NOT_OFFERED, "not_import", "two conditions with no andShould() between: the builder writes and_should()"),
+    "identity: a package that takes all of what two roots hold, asked of twice": (NOT_OFFERED, "not_import", "two conditions with no andShould() between: the builder writes and_should()"),
+    "imports: a declaration before should": (NOT_OFFERED, "expect_missing", "expectMissing() before the filters: the builder writes it after the condition"),
+    "filters: a selection of a dead glob, declared empty": (NOT_OFFERED, "expect_empty", "a selection (select: true) declared empty: no selection terminal yet (task 56)"),
+    "filters: a dead selector after should": (NOT_OFFERED, "reside_in", "a filter after should(): the builder writes it before"),
+    "hints: a filter after should, declared non-empty": (NOT_OFFERED, "reside_in", "a filter after should(): the builder writes it before"),
+    "variables: an option of functions, not given": (NO_SIGNATURE, "ignore_star_args", "an option variables() does not read, given as false: left out"),
+}
+#: The recorded plans the builder writes, but not as recorded, each with why.
+WRITTEN_ANOTHER_WAY = {
+    "hints: no option given": "an empty options object, `{}`: the builder writes no argument where no option is given",
+}
+
+
+def recorded_answers() -> dict[str, dict[str, Any]]:
+    out = {}
+    for file in sorted((REPO / "native/conformance/cases/py-rules").glob("*/cases.json")):
+        for name, answer in json.loads(file.read_text(encoding="utf-8"))["answers"]["3.12"]["rules"].items():
+            out[f"{file.parent.name}: {name}"] = answer
+    return out
+
+
+def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
+    answers = recorded_answers()
+    pinned = {**REFUSED, **WRITTEN_OTHERWISE}
+    written, differ, unwritten = 0, [], []
+    for name, plan in recorded_plans():
+        try:
+            chain = rebuilt(plan)
+        except (AttributeError, TypeError, ValueError) as error:
+            expected = pinned.get(name)
+            if expected is None or not isinstance(error, expected[0]) or expected[1] not in str(error):
+                raise AssertionError(f"{name}: {type(error).__name__}: {error}") from error
+            unwritten.append(name)
+            continue
+        if canonical(chain.plan()) != canonical(plan):
+            differ.append(name)
+            continue
+        written += 1
+    assert sorted(unwritten) == sorted(pinned), "a pinned plan the builder writes now, or one more it cannot"
+    assert differ == sorted(WRITTEN_ANOTHER_WAY), differ[:10]
+    # What the engine says of each: REFUSED's it refuses, does not judge, or reads as asserting nothing; WRITTEN_OTHERWISE's it judges.
+    for name in REFUSED:
+        answer = answers[name]
+        assert ("refusedFor" in answer or "notJudged" in answer
+                or any(str(k).startswith("asserts-nothing") for k in answer.get("kernel", []))), name
+    for name in WRITTEN_OTHERWISE:
+        assert "refusedFor" not in answers[name] and "notJudged" not in answers[name], name
+    assert written == 1172
+    print(f"{written} recorded plans written again, equal; {len(REFUSED)} refused by the engine, {len(WRITTEN_OTHERWISE)} written otherwise")
+
+
+# ---- the steps every builder shares: the kernel's (eess-kernel-native's recorded_rule.rs) ------------------------
+
+
+def kernel_steps() -> tuple[set[str], set[str]]:
+    """The step names the kernel reads for every dialect (`read_rule_steps`), and the keys `rule()` takes."""
+    import re
+
+    source = (REPO / "native/crates/eess-kernel-native/src/recorded_rule.rs").read_text(encoding="utf-8")
+    body = source[source.index("pub fn read_rule_steps"):]
+    body = body[body.index("match name {"):body.index("other => rule.steps.push")]
+    steps = {n for arm in re.findall(r'^\s*("[A-Za-z]+"(?:\s*\|\s*"[A-Za-z]+")*)\s*=>', body, re.M) for n in re.findall(r'"([A-Za-z]+)"', arm)}
+    meta = source[source.index("fn rule_metadata"):]
+    meta = meta[:meta.index("other => return Err")]
+    keys = set(re.findall(r'"([A-Za-z]+)" =>', meta))
+    return steps, keys
+
+
+def test_the_steps_every_builder_shares_are_the_kernels() -> None:
+    steps, keys = kernel_steps()
+    assert steps == {"that", "and", "andShould", "should", "because", "rule", "excluding", "expectEmpty", "expectNonEmpty", "expectAllExcluded"}
+    shared = {m["name"]: m for c in API["classes"] for m in c["methods"] if "kind" not in m}
+    assert set(shared) == steps, "a step of the description's own that the kernel does not read, or one it does not offer"
+    arity = {name: [(p.get("rest", False), p.get("keyword", False)) for p in m.get("params", [])] for name, m in shared.items()}
+    assert arity["because"] == [(False, False)] and arity["excluding"] == [(True, False)]
+    assert all(arity[n] == [] for n in ("that", "and", "andShould", "should", "expectEmpty", "expectNonEmpty", "expectAllExcluded"))
+    (rule,) = [m for c in API["classes"] for m in c["methods"] if m["name"] == "rule"]
+    assert {p["name"] for p in rule["params"]} == keys and all(p.get("keyword") for p in rule["params"])
+
+
+# ---- rules 1 to 9 of the plan's "Done" ----------------------------------------------------------------------------
+
+
+def the_nine(p: Project) -> list[Chain]:
+    """Plan 0686's "Done" rule set, as its Python reads."""
+    app = "app/**"
+    return [
+        functions(p).that().reside_in(app).and_().are_public().should().have_type_hints(),
+        functions(p).that().reside_in("tests/**").should().not_have_type_hints(),
+        modules(p).that().reside_in(app).should().not_import(files("scripts/**", "tests/**")),
+        modules(p).that().reside_in(app).and_().do_not_reside_in("app/db.py")
+        .should().not_import(modules_named("psycopg", "psycopg_pool")),
+        calls(p).that().reside_in(app).and_().do_not_reside_in("app/settings.py")
+        .should().not_call("os.getenv", "os.environ.get", "os.environ.setdefault", "os.putenv"),
+        references(p).that().reside_in(app).and_().do_not_reside_in("app/settings.py").should().not_read("os.environ"),
+        modules(p).that().reside_in(app).should().be_free_of_cycles(ignoring="deferred-imports"),
+        except_handlers(p).that().reside_in(app).and_().catch_broadly().should().not_be_silent(),
+        modules(p).that().reside_in(app).and_().do_not_reside_in("app/api.py").should().not_import(modules_named("app.schemas")),
+        modules(p).that().reside_in(app).and_().do_not_reside_in("app/schemas.py").should().not_import(modules_named("pydantic")),
+        variables(p).that().reside_in("app/settings.py").and_().are_class_fields().should().have_type_hints()
+        .excluding("Settings.model_config"),
+        comments(p).that().are_type_ignores().should().have_a_reason().expect_empty(),
+    ]
+
+
+@pytest.fixture
+def adopter(tmp_path: pathlib.Path) -> pathlib.Path:
+    """A project of the shape the nine rules are about."""
+    for name, text in {
+        "app/__init__.py": "", "app/api.py": "from app import schemas\n", "app/schemas.py": "import pydantic\n",
+        "app/settings.py": "import os\n\n\nclass Settings:\n    model_config = {}\n    url: str = os.getenv('URL', '')\n",
+        "app/db.py": "import psycopg\n", "app/main.py": "def run(x: int) -> int:\n    try:\n        return x\n    except Exception:\n        raise\n",
+        "tests/test_main.py": "def test_run():\n    pass\n", "scripts/load.py": "print(1)\n",
+    }.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    return tmp_path
+
+
+def test_rules_1_to_9_validate_against_the_schema_and_are_judged(adopter: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(adopter)
+    schema = {**SCHEMA, "$ref": "#/$defs/eess-py-rule"}
+    for rule in the_nine(project(script_dirs=["scripts"])):
+        request = rule.request()
+        jsonschema.validate(request, schema)
+        described = eess_binding.parse(eess_binding.judge(json.dumps({**request, "describe": True})))
+        assert "stdout" in described, (rule, described)
+        said = json.loads(eess_binding.parse(eess_binding.judge(json.dumps(request)))["stdout"])
+        assert said["judged"] is True, (rule, said)
+
+
+def test_a_project_carries_runs_to_its_roots_and_not_to_its_plan(tmp_path: pathlib.Path) -> None:
+    (tmp_path / "scripts").mkdir()
+    p = project(str(tmp_path), script_dirs=["scripts"], runs="members")
+    assert p.chain() == [{"name": "project", "args": [{"root": str(tmp_path), "scriptDirs": ["scripts"]}]}]
+    assert [r.path for r in p.roots().shared] == [".", "scripts"]
+    with pytest.raises(ValueError, match="never as null"):
+        Made("files", (None,)).chain()
+
+
+def test_a_chain_written_once_starts_several_rules() -> None:
+    base = modules(project()).that().reside_in("app/**")
+    one, two = base.should().not_import(eess_py.stdlib()), base.should().not_import(eess_py.third_party())
+    assert [s["name"] for s in one.plan()["chain"]] == [s["name"] for s in two.plan()["chain"]]
+    assert one.plan() != two.plan() and len(base.plan()["chain"]) == 3

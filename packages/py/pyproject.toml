@@ -27,7 +27,7 @@ classifiers = [
 
 [project.optional-dependencies]
 # What eess-py's own tests run with (py-tests, plan 0686's CI): never a dependency of the package.
-test = ["pytest>=9", "mypy>=2"]
+test = ["pytest>=9", "mypy>=2", "jsonschema>=4", "types-jsonschema"]
 
 [project.urls]
 Homepage = "https://github.com/nielspeter/eess"

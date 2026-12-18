@@ -1,8 +1,19 @@
 """eess-py: rules about Python code, written in Python and judged by eess's native engine
-(plan 0686). In the making: this package holds what only the interpreter knows, read for a rule's
-request (`eess_py._environment`, ADR-026 clause 1), and the project's source roots, each with its
-reason, run by run of pytest (`eess_py._roots`, clause 2); the builder (`project()`, the subjects, `that()`,
-`should()`, …) is generated from eess-py's description (task 81) and the terminals and the command
-line follow (tasks 56 and 57). Nothing of it is public API yet."""
+(plan 0686). A rule reads as it is meant:
 
-__all__: list[str] = []
+    from eess_py import project, functions
+
+    p = project(".")
+    functions(p).that().reside_in("app/**").and_().are_public().should().have_type_hints()
+
+The builder is generated from eess-py's description (`native/api/eess-py.json`, ADR-027 clause 2;
+`eess_py._builder`), on a runtime written once (`eess_py._runtime`), which makes a rule's request with
+the environment the interpreter gives (`eess_py._environment`, ADR-026 clause 1) and the roots the
+project's files give (`eess_py._roots`, clause 2). `.check()` and `eess check` follow (tasks 56 and
+57)."""
+
+from eess_py._builder import *  # noqa: F403
+from eess_py._builder import __all__ as _built
+from eess_py._roots import RootsNotRead as RootsNotRead
+
+__all__ = [*_built, "RootsNotRead"]

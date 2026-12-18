@@ -27,6 +27,11 @@ def test_it_pins_the_binding_of_this_release_exactly() -> None:
     assert [r for r in requires if "extra ==" not in r] == [f"eess-binding=={version_of('binding')}"]
 
 
-def test_the_package_is_typed_and_exports_nothing_yet() -> None:
+def test_the_package_is_typed_and_exports_its_generated_builder() -> None:
+    from eess_py import _builder, _roots
+
     assert (pathlib.Path(eess_py.__file__).parent / "py.typed").is_file()
-    assert eess_py.__all__ == []
+    assert eess_py.__all__ == [*_builder.__all__, "RootsNotRead"]
+    assert {"project", "functions", "modules", "files", "modules_named", "stdlib", "third_party"} <= set(eess_py.__all__)
+    assert all(getattr(eess_py, name) is getattr(_builder, name) for name in _builder.__all__)
+    assert eess_py.RootsNotRead is _roots.RootsNotRead

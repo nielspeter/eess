@@ -29,12 +29,13 @@ import sys
 from collections.abc import Iterable, Mapping
 from typing import Any, Final, TypedDict
 
+from eess_py import _steps
+
 __all__ = ["DEFINITION_STEPS", "Environment", "EnvironmentNotRead", "for_rule", "names_asked", "read"]
 
-#: The steps whose arguments name what a module defines (`"names": "definition"` in the engine's step
-#: list, `native/crates/eess-py-native/steps.json`): what `named_stdlib_modules` is read for. The
-#: description of eess-py (task 81) takes its place; until then a test holds the two equal.
-DEFINITION_STEPS: Final = frozenset({"haveDecorator", "notCall", "notRead"})
+#: The steps whose arguments name what a module defines (`"names": "definition"`): what
+#: `named_stdlib_modules` is read for. Generated from eess-py's description (`eess_py._steps`).
+DEFINITION_STEPS: Final = _steps.DEFINITION_STEPS
 
 
 class Environment(TypedDict):
