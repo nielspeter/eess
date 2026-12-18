@@ -695,7 +695,7 @@ FIXES = {
     "notHaveTypeHints": "Remove the annotations named.",
     "haveTypeHints, variables": "Annotate the name where it is bound (`name: str = …`), or on a line of its own above a statement that binds several (`name: str`). In a dataclass an annotated name becomes a field: write `ClassVar[…]` for one that is not. An alias of a type is `Name: TypeAlias = …`.",
     "notHaveTypeHints, variables": "Remove the annotation.",
-    "notBeSilent": "Log the exception or raise it again, or catch only the exceptions the code has an answer to.",
+    "notBeSilent": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`.",
     "haveAReason": "Say why in the comment itself, after a second `#` (`# type: ignore[code]  # why`), or correct what it silences and remove it.",
     "notImport": "Remove the import, or move what needs it to a module the rule does not select.",
     "onlyImport": "Remove the import, or allow what it names.",

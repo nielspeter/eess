@@ -4,11 +4,11 @@
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
-`src/comments.rs` or `src/targets.rs`, or of the kernel's walk, rule reader, terminal and filters where eess-py is the first to use them, by one text
+`src/comments.rs`, `src/waivers.rs` or `src/targets.rs`, or of the kernel's walk, rule reader, terminal, filters and exclusion parser where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule` and `terminal` tests must go red under it: a row that
+or the kernel's `file_walk`, `recorded_rule`, `terminal` and `exclusion_comments` tests must go red under it: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -64,9 +64,11 @@ HANDLERS = f"{CRATE}/src/handlers.rs"
 VARIABLES = f"{CRATE}/src/variables.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
 REQUEST = f"{CRATE}/src/request.rs"
+WAIVERS = f"{CRATE}/src/waivers.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
+EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 
 # (what the row breaks, file, the text, its replacement)
@@ -940,6 +942,19 @@ ROWS = [
     ("runs: a run of no folder read", JUDGE, "        if !run.folder.is_dir() {", "        if false {"),
     ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
     ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),
+    # Waivers: `# eess-exclude` read by the kernel's one parser from the comments the project's read holds (task 44).
+    ("waivers: none read in a file with facts", WAIVERS, "Read::Facts(facts) => Waivers::Read(Arc::new(parsed(&facts.comments, file))),", "Read::Facts(_) => Waivers::Absent,"),
+    ("waivers: a comment read a line early", WAIVERS, "u32::try_from(comment.line).unwrap_or(u32::MAX)", "u32::try_from(comment.line - 1).unwrap_or(u32::MAX)"),
+    ("waivers: a file found by its path from the working directory", WAIVERS, ".map(|(at, py)| (py.named(), at))", ".map(|(at, py)| (py.file.clone(), at))"),
+    ("waivers: a directive read after `//`", WAIVERS, 'const HASH: &str = "#";', 'const HASH: &str = "//";'),
+    ("waivers: a waiver's comment not kept by the facts", COMMENTS, '} else if comment.contains("eess-exclude") {', '} else if false {'),
+    ("waivers: a lexed comment read after `//`", EXCLUSION, ".find(introducer)\n            .map(|at| &line[at + introducer.len()..]);", ".find(SLASHES)\n            .map(|at| &line[at + SLASHES.len()..]);"),
+    ("waivers: the HTML forms read in a lexed comment", EXCLUSION, "scan_lines(comments.into_iter(), file_path, introducer, false)", "scan_lines(comments.into_iter(), file_path, introducer, true)"),
+    ("waivers: a lexed waiver with no reason said with `//`", EXCLUSION, "— {introducer} {directive} {id}\\n  Fix: Add a reason — {introducer} {directive} {id}: <why>", "— // {directive} {id}\\n  Fix: Add a reason — // {directive} {id}: <why>"),
+    ("waivers: a lexed region with no id said with `//`", EXCLUSION, "Fix: write {introducer} eess-exclude-start", "Fix: write // eess-exclude-start"),
+    ("waivers: the finding of one with no reason says `//`", FILTERS, "Add a reason: {introducer} eess-exclude", "Add a reason: // eess-exclude"),
+    ("waivers: what a literal holds read as a comment", FACTS, "if token.kind() != TokenKind::Comment {", "if !matches!(token.kind(), TokenKind::Comment | TokenKind::String | TokenKind::FStringMiddle) {"),
+    ("waivers: a silent handler's fix says nothing of a waiver", JUDGE, ", or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`.", "."),
 ]
 
 
@@ -980,7 +995,8 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     if laws.returncode != 0:
         return laws
     return subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal"],
+        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
+         "exclusion_comments"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
     )
 

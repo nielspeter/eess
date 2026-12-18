@@ -1,0 +1,117 @@
+//! A project's waivers (plan 0686, task 44): `# eess-exclude` read by the kernel's one parser (ADR-012) from the
+//! comments the project's read holds, as eess-ts's `ProjectWaivers` answers from the waivers its read parsed and
+//! eess-md's `CorpusWaivers` from the corpus's own text. Never a second read of the file: what a finding is judged on
+//! and what waives it are one read (the door, plan 0795).
+//!
+//! The kernel cannot lex Python, so it reads no directive in a `.py` file by its path (bug 0419). What is a comment is
+//! the tokens' answer, kept as the facts' `comments` ([`crate::facts::Comment`]): every comment that names
+//! `eess-exclude` is one of them ([`crate::comments::kind`]), and a string, a docstring, an f-string's text or a
+//! `bytes` literal holds none. The kernel reads its directives after Python's `#` ([`parse_lexed_comments`], the
+//! amendment of ADR-012 of 2026-12-19).
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use eess_kernel::exclusion_comments::{ParseResult, parse_lexed_comments};
+use eess_kernel::filters::{WaiverSource, Waivers};
+
+use crate::project::{Project, Read};
+
+/// What opens a comment in Python.
+const HASH: &str = "#";
+
+/// The waivers of the files of `project`, each found by the path a finding names it by ([`crate::project::PyFile::named`]).
+pub struct HeldWaivers<'p> {
+    project: &'p Project,
+    /// Each file's place among the project's files, by the path a finding names: made at the first finding's file.
+    index: Option<HashMap<String, usize>>,
+}
+
+impl<'p> HeldWaivers<'p> {
+    pub fn of(project: &'p Project) -> Self {
+        Self {
+            project,
+            index: None,
+        }
+    }
+}
+
+/// The directives of `facts`' comments, as the kernel's parser reads them, naming `file`.
+fn parsed(comments: &[crate::facts::Comment], file: &str) -> ParseResult {
+    let lexed = comments.iter().map(|comment| {
+        (
+            u32::try_from(comment.line).unwrap_or(u32::MAX),
+            comment.text.as_str(),
+        )
+    });
+    parse_lexed_comments(lexed, file, HASH)
+}
+
+impl WaiverSource for HeldWaivers<'_> {
+    /// A file of the project with facts: its directives. One without (a syntax error, a file declined) was judged by
+    /// no condition, so only its cause, which no waiver suppresses, can name it, and nothing is waived there; a file
+    /// that is none of the project's (no finding of eess-py's names one) has nothing read for it, and the disk is
+    /// never asked.
+    fn waivers(&mut self, file: &str) -> Waivers {
+        let project = self.project;
+        let index = self.index.get_or_insert_with(|| {
+            project
+                .files
+                .iter()
+                .enumerate()
+                .map(|(at, py)| (py.named(), at))
+                .collect()
+        });
+        let Some(py) = index.get(file).and_then(|&at| project.files.get(at)) else {
+            return Waivers::Absent;
+        };
+        match &py.read {
+            Read::Facts(facts) => Waivers::Read(Arc::new(parsed(&facts.comments, file))),
+            Read::Syntax { .. } | Read::Declined(_) => Waivers::Absent,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::PyVersion;
+
+    fn comments(source: &str) -> Vec<crate::facts::Comment> {
+        crate::facts(source, PyVersion::Py312).unwrap().comments
+    }
+
+    /// Every comment that names a directive is among the facts' comments, whatever else it holds, and nothing a
+    /// literal holds is: the waivers are read from them alone.
+    #[test]
+    fn the_comments_the_waivers_are_read_from_are_the_tokens_comments() {
+        let source = "\"\"\"# eess-exclude r: a docstring\"\"\"\n\
+                      x = '# eess-exclude r: a string'  # eess-exclude r: a comment\n\
+                      y = f\"{x} # eess-exclude r: an f-string\"\n\
+                      z = b'# eess-exclude r: bytes'\n\
+                      # type: ignore  # eess-exclude r: beside a type ignore\n\
+                      # eess-exclude-end\n";
+        let held = comments(source);
+        let read: Vec<(usize, &str)> = held.iter().map(|c| (c.line, c.text.as_str())).collect();
+        assert_eq!(
+            read,
+            [
+                (2, "# eess-exclude r: a comment"),
+                (5, "# type: ignore  # eess-exclude r: beside a type ignore"),
+                (6, "# eess-exclude-end"),
+            ]
+        );
+        let parsed = parsed(&held, "/p/a.py");
+        let waived: Vec<(u32, &str)> = parsed
+            .exclusions
+            .iter()
+            .map(|c| (c.line, c.reason.as_str()))
+            .collect();
+        assert_eq!(waived, [(2, "a comment")]);
+        assert_eq!(parsed.warnings.len(), 1, "{:?}", parsed.warnings);
+        assert!(
+            parsed.warnings[0]
+                .message
+                .contains("eess-exclude-end without matching start")
+        );
+    }
+}

@@ -10,8 +10,9 @@ use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
 use crate::exclusion_comments::{
-    Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, WarningKind,
-    comment_covers, is_code_like, is_markdown_like, parse_classified, parse_exclusion_comments,
+    Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, SLASHES,
+    WarningKind, comment_covers, is_code_like, is_markdown_like, parse_classified,
+    parse_exclusion_comments,
 };
 use crate::js;
 use crate::jsre::JsRegex;
@@ -1054,9 +1055,9 @@ pub(crate) fn undocumented_findings(
                 break;
             }
         };
-        let mut v = undocumented_violation(
+        let mut v = undocumented_violation_in(
             rule_id,
-            &file,
+            (&file, warning.introducer),
             warning.line,
             flavor.undocumented_is_stamped_error,
         );
@@ -1147,6 +1148,17 @@ pub fn undocumented_violation(
     line: u32,
     stamped_error: bool,
 ) -> Violation {
+    undocumented_violation_in(rule_id, (file, SLASHES), line, stamped_error)
+}
+
+/// [`undocumented_violation`] of a waiver in a file whose comments open with `introducer`, which its
+/// remedy writes (`#` in Python, `parse_lexed_comments`).
+pub fn undocumented_violation_in(
+    rule_id: &str,
+    (file, introducer): (&str, &str),
+    line: u32,
+    stamped_error: bool,
+) -> Violation {
     Violation {
         rule: rule_id.to_string(),
         rule_id: Some(rule_id.to_string()),
@@ -1154,7 +1166,7 @@ pub fn undocumented_violation(
         file: file.to_string(),
         line,
         message: "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.".to_string(),
-        suggestion: Some(format!("Add a reason: // eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {UNSUPPRESSABLE}")),
+        suggestion: Some(format!("Add a reason: {introducer} eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {UNSUPPRESSABLE}")),
         severity: stamped_error.then_some(Severity::Error),
         bypass_filters: true,
         // The kernel's literal writes `severity: 'error'`; eess-ts's writes none.
