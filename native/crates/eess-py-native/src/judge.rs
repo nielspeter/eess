@@ -1897,6 +1897,14 @@ mod tests {
         })
     }
 
+    /// What the engine answers a rule request judged in `dir`.
+    fn said_in(dir: &std::path::Path, request: &Value) -> Value {
+        let cwd = dir.to_string_lossy().into_owned();
+        rule_request(request.as_object().unwrap(), false, &cwd)
+            .unwrap()
+            .said
+    }
+
     /// The runs of [`two_members`]: the project's, and one for each member with its tests.
     fn members() -> Value {
         let run = |folder: &str, roots: &[&str]| {
@@ -2064,10 +2072,7 @@ mod tests {
                 { "folder": ".checks", "reason": "a run of its own", "roots": [root(".checks")] },
             ],
         });
-        let cwd = dir.to_string_lossy().into_owned();
-        let said = rule_request(request.as_object().unwrap(), false, &cwd)
-            .unwrap()
-            .said;
+        let said = said_in(&dir, &request);
         let _ = std::fs::remove_dir_all(&dir);
         // The hidden folder is walked for the run whose root lies in it, and its file judged there.
         assert_eq!(said["examined"], 1, "{said}");
@@ -2109,10 +2114,7 @@ mod tests {
                 { "folder": "a_link", "reason": "a link", "roots": [] },
             ],
         });
-        let cwd = dir.to_string_lossy().into_owned();
-        let said = rule_request(request.as_object().unwrap(), false, &cwd)
-            .unwrap()
-            .said;
+        let said = said_in(&dir, &request);
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(
             said["reason"],
