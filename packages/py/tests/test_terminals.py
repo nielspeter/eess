@@ -273,14 +273,15 @@ def test_a_projects_root_is_read_from_the_folder_the_rules_run_in(tmp_path: path
     with pytest.raises(ArchRuleError) as failed:
         rule.check()
     assert f"{found}:1" in str(failed.value) and "examined zero" not in str(failed.value), str(failed.value)
-    assert [os.path.realpath(f.file) for f in failed.value.violations] == [os.path.realpath(tmp_path / where / found)]
+    assert [f.file for f in failed.value.violations] == [here(found)]
 
 
-def test_a_stale_exclusion_fails_check_and_is_handed_back(app: pathlib.Path) -> None:
+def test_an_unused_exclusion_is_the_kernels_notice_and_no_finding(app: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # As in every dialect (`filters.rs`): the same rule, the same verdict. Whether it should fail is ADR-018's question.
     rule = modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).excluding("app/gone.py")
-    with pytest.raises(ArchRuleError, match=r"\.excluding\('app/gone.py'\) matches no finding"):
-        rule.check()
-    assert any("matches no finding" in f.message for f in rule.violations())
+    rule.check()
+    assert list(rule.violations()) == []
+    assert capsys.readouterr().err.count("[eess] Unused exclusion 'app/gone.py' in rule 'unnamed'") == 2
 
 
 def test_a_rule_reads_short_where_pytest_shows_it(app: pathlib.Path) -> None:

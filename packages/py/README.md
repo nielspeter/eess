@@ -85,8 +85,11 @@ What else to know:
   name. Give each folder's helpers a name of its own. `eess check` keeps each rule file's helpers apart.
 - A project's rules share one engine handle, which reads the project's files once and keeps them:
   `project.clear()` forgets them, for a test that writes sources between two rules.
-- `.excluding("…")` waives the findings whose element, file or message it names; one that waives
-  nothing is a finding itself, which no `.warn()` passes, so a stale waiver never rots in silence.
+- `.excluding("…")` waives the findings whose element, file or message is that text, as eess-ts's does: a
+  finding names its file by its absolute path, so waive a module by its name (`app.db`), or a cause of a
+  file by the path its message gives. One that waives nothing is noted on stderr (`[eess] Unused
+exclusion …`) and the rule's verdict stands, as in every dialect; whether it should fail is a question
+  for the whole family.
 - A line eess-py cannot judge fails the rule; most often an import by a computed name
   (`importlib.import_module(name)`). Write an import statement where you can; where you cannot, move
   the call into a module of its own and leave that module out of the rule (`.and_().do_not_reside_in(

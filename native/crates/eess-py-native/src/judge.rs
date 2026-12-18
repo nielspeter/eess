@@ -1332,32 +1332,9 @@ pub fn terminal_answer(
         .map(|text| (Exclusion::Text(text.clone()), false))
         .collect();
     let ctx = terminal::filter_context(&facts, exclusions);
-    let mut receipt = terminal::evidenced(&facts, collected);
-    // An exclusion that waives nothing is a finding of the rule's, which nothing suppresses, as its
-    // builder's docstring says (the customer review of tasks 97, 56 and 57, its F3): a stale waiver
-    // rots silently otherwise. The kernel writes its own notice of it too.
-    let stale: Vec<Violation> = rule
-        .steps
-        .exclusions
-        .iter()
-        .filter(|text| {
-            !receipt.violations.iter().any(|v| {
-                !v.bypass_filters && [&v.element, &v.file, &v.message].contains(text)
-            })
-        })
-        .map(|text| {
-            configuration_finding(
-                &facts.facts(),
-                format!(
-                    "this rule's .excluding('{text}') matches no finding, so it waives nothing: it may be stale after a rename or a fix"
-                ),
-                Some(format!(
-                    "Remove '{text}' from .excluding(), or correct it to the element, file or message of the finding it means. {UNSUPPRESSABLE}"
-                )),
-            )
-        })
-        .collect();
-    receipt.violations.extend(stale);
+    // An exclusion that waives nothing is the kernel's notice, as in every dialect (`filters.rs`), and no finding of
+    // eess-py's own: the same rule gives the same verdict in each. Whether it should fail is ADR-018's question.
+    let receipt = terminal::evidenced(&facts, collected);
     let options = terminal::CheckOptions::format(format);
     let mut session = Session::new(cwd.to_owned());
     session.writes_only();
@@ -2301,28 +2278,19 @@ mod tests {
         let excluding = step("excluding", json!(["tools/check.py"]));
         let (all_waived, _, _) = asked(json!([excluding.clone()]));
         let (waived, left, _) = asked(json!([excluding, step("expectAllExcluded", json!([]))]));
-        // An exclusion that waives nothing is a finding, which no `.warn()` passes (the customer review's F3).
-        let (stale, stale_left, _) = asked(json!([step("excluding", json!(["tools/gone.py"]))]));
-        let said_stale = |v: &Value| {
-            v["message"]
-                .as_str()
-                .unwrap_or_default()
-                .contains("matches no finding")
-        };
-        assert!(
-            stale["threw"]["violations"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(said_stale),
-            "{stale}"
-        );
-        assert!(
-            stale_left["result"]["violations"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(said_stale),
+        // An exclusion that waives nothing is the kernel's notice and no finding, so the rule passes, as it does in
+        // every dialect (`filters.rs`); whether it should fail is ADR-018's question, for all of them.
+        let unused = step("excluding", json!(["tools/check.py", "tools/gone.py"]));
+        let (stale, stale_left, _) = asked(json!([unused, step("expectAllExcluded", json!([]))]));
+        let notice = "[eess] Unused exclusion 'tools/gone.py' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n";
+        for said in [&stale, &stale_left] {
+            let wrote = said["writes"].as_array().unwrap();
+            assert!(wrote.contains(&json!(["stderr", notice])), "{said}");
+        }
+        assert!(stale["threw"].is_null(), "{stale}");
+        assert_eq!(
+            stale_left["result"]["violations"],
+            json!([]),
             "{stale_left}"
         );
         // Every finding waived is itself a finding unless declared (eess bug 0233), as eess-ts's terminal says.
