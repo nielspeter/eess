@@ -30,6 +30,7 @@ from collections.abc import Iterable, Mapping
 from typing import Any, Final, TypedDict
 
 from eess_py import _steps
+from eess_py._refusals import ArchConfigError
 
 __all__ = ["DEFINITION_STEPS", "Environment", "EnvironmentNotRead", "for_rule", "names_asked", "read"]
 
@@ -56,9 +57,11 @@ class Environment(TypedDict):
     named_stdlib_modules: dict[str, list[str] | None]
 
 
-class EnvironmentNotRead(RuntimeError):
+class EnvironmentNotRead(ArchConfigError, RuntimeError):
     """The interpreter could not be asked: it is not there, or its reading failed. A rule is never
-    judged on an environment guessed in its place."""
+    judged on an environment guessed in its place: a refusal by name, `environment-not-read`."""
+
+    reason = "environment-not-read"
 
 
 # Runs in the interpreter read, `-I -B`, the names asked on stdin. The names are imported first, with

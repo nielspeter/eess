@@ -4,6 +4,11 @@
 //! - `{"op":"facts","cwd","environment","files"}`: each file's facts, read as the environment's
 //!   Python reads it (`eess_py_native::facts`): `{"judged":true,"files":[{"file","facts"}|{"file",
 //!   "syntax":{"message","offset"}}|{"file","declined":<why>}…]}`.
+//! - `{"op":"rule","cwd","plan","environment","roots","runs"?,"declared"?,"select"?,"terminal"?,
+//!   "format"?}`: the rule judged ([`eess_py_native::judge`]), each file with the roots of the run of
+//!   pytest that holds it (plan 0686, task 97); with `terminal` (`check`, `warn` or `violations`),
+//!   what the kernel's terminal says of its receipt, its writes and what it returned or threw (task
+//!   56). A handle keeps the projects its rules read ([`State`]): the rules of one project read it once.
 //! - `{"op":"resolve","cwd","environment","roots","files"}`: each file's module, by the longest
 //!   root that holds it, and what each of its imports names, found as importlib's finders would over
 //!   the environment's path and the roots, running nothing (`eess_py_native::resolve`), each
@@ -25,6 +30,12 @@ use serde_json::{Map, Value, json};
 
 use crate::{Refused, Said, needed};
 
+/// What a handle keeps of eess-py's: the projects its rules read, until `clear()` (plan 0686, task 56).
+#[derive(Default)]
+pub struct State {
+    held: std::sync::Arc<std::sync::Mutex<eess_py_native::judge::Held>>,
+}
+
 /// The stack each request is judged on: the seam pool's threads' default, above the 291 KiB the
 /// deepest input took in the release profile (spike 0687).
 const STACK: usize = 2 << 20;
@@ -33,6 +44,7 @@ pub fn answer(
     op: &str,
     request: &Map<String, Value>,
     run: Option<&Invocation>,
+    state: &mut State,
 ) -> Option<Result<Said, Refused>> {
     #[cfg(feature = "planted-panic")]
     let planted = op == "panic";
@@ -47,6 +59,7 @@ pub fn answer(
     };
     let request = request.clone();
     let op = op.to_owned();
+    let held = std::sync::Arc::clone(&state.held);
     let thread = std::thread::Builder::new()
         .name("eess-py".to_owned())
         .stack_size(STACK);
@@ -55,21 +68,33 @@ pub fn answer(
         if planted {
             crate::planted::on_this_thread("eess-py's thread");
         }
-        judge(&op, &request, &run)
+        // What the author reads is in Python's spelling (plan 0686, task 43's part).
+        judge(&op, &request, &run, &held).map(|mut answer| {
+            eess_py_native::words::answer_in_python(&mut answer);
+            answer
+        })
     })
     .map_err(|error| Refused::from(format!("eess-py could not start its thread: {error}")))
     .and_then(|judged| judged);
     Some(judged.map(|answer| Said::out(format!("{answer}\n"))))
 }
 
-fn judge(op: &str, request: &Map<String, Value>, run: &Invocation) -> Result<Value, Refused> {
+fn judge(
+    op: &str,
+    request: &Map<String, Value>,
+    run: &Invocation,
+    held: &std::sync::Mutex<eess_py_native::judge::Held>,
+) -> Result<Value, Refused> {
     if op == "rule" {
         // A hand-written function is refused by name until task 58, so no host is asked yet.
+        let mut held = held
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         return crate::recorded_rule_with(
             request,
             Some(run),
             None,
-            |request, select, cwd, _host| rule(request, select, cwd),
+            |request, select, cwd, _host| rule(request, select, cwd, run, &mut held),
             eess_py_native::plan::describe_answer,
         );
     }
@@ -176,10 +201,61 @@ fn resolved(file: &str, path: &Path, version: PyVersion, resolver: &Resolver) ->
 /// `{"op": "rule"}` (spike 0695): the plan judged with the environment and the roots beside it,
 /// read as `eess_py_native::judge::rule_request` reads them; a Python eess-py does not read refuses
 /// the rule by name.
-fn rule(request: &Map<String, Value>, select: bool, cwd: &str) -> Result<Value, Refused> {
-    eess_py_native::judge::rule_request(request, select, cwd)
-        .map(|answered| answered.said)
-        .map_err(Refused::from)
+fn rule(
+    request: &Map<String, Value>,
+    select: bool,
+    cwd: &str,
+    run: &Invocation,
+    held: &mut eess_py_native::judge::Held,
+) -> Result<Value, Refused> {
+    let terminal = match request.get("terminal") {
+        None => None,
+        Some(Value::String(terminal)) if !select => Some(terminal.as_str()),
+        Some(_) if select => {
+            return Err(Refused::from(
+                "a rule request with both `select` and `terminal`: a selection has no terminal"
+                    .to_owned(),
+            ));
+        }
+        Some(other) => {
+            return Err(Refused::from(format!(
+                "a `terminal` that is not a text: {other}"
+            )));
+        }
+    };
+    let format = match request.get("format") {
+        None => eess_kernel::report::OutputFormat::Terminal,
+        Some(format) => format
+            .as_str()
+            .and_then(|format| eess_kernel::report::OutputFormat::parse(format, run))
+            .ok_or_else(|| {
+                Refused::from(format!(
+                    "a `format` that is not \"terminal\", \"json\", \"github\" or \"auto\": {format}"
+                ))
+            })?,
+    };
+    let answered = eess_py_native::judge::rule_request_held(request, select, cwd, held)
+        .map_err(Refused::from)?;
+    let (Some(terminal), Some((rule, collected))) = (terminal, answered.judged) else {
+        return Ok(answered.said);
+    };
+    let mut said = eess_py_native::judge::terminal_answer(&rule, collected, terminal, format, cwd)
+        .map_err(Refused::from)?;
+    // What the walk did not walk and what the caller declared, as the receipt carries them, and what a
+    // green says of a declaration the project's configuration contradicts (task 97).
+    for key in ["leftOut", "declared"] {
+        if let Some(value) = answered.said.get(key) {
+            said[key] = value.clone();
+        }
+    }
+    let notes: Vec<String> = answered
+        .said
+        .get("declared")
+        .and_then(request::contradicted)
+        .into_iter()
+        .collect();
+    said["notes"] = json!(notes);
+    Ok(said)
 }
 
 /// The environment the host read (ADR-026 clause 1), its paths read from `cwd`.

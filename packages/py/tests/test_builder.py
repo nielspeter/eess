@@ -26,7 +26,8 @@ from eess_py import (
     references,
     variables,
 )
-from eess_py._runtime import Chain, Made, Project
+from eess_py import _runtime
+from eess_py._runtime import Chain, Made, Project, Terminals
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 API = json.loads((REPO / "native/api/eess-py.json").read_text(encoding="utf-8"))
@@ -173,6 +174,14 @@ WRITTEN_ANOTHER_WAY = {
 }
 
 
+def recorded_selections() -> dict[str, bool]:
+    out = {}
+    for file in sorted((REPO / "native/conformance/cases/py-rules").glob("*/rules.json")):
+        for rule in json.loads(file.read_text(encoding="utf-8"))["rules"]:
+            out[f"{file.parent.name}: {rule['name']}"] = rule.get("select") is True
+    return out
+
+
 def recorded_answers() -> dict[str, dict[str, Any]]:
     out = {}
     for file in sorted((REPO / "native/conformance/cases/py-rules").glob("*/cases.json")):
@@ -184,7 +193,7 @@ def recorded_answers() -> dict[str, dict[str, Any]]:
 def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
     answers = recorded_answers()
     pinned = {**REFUSED, **WRITTEN_OTHERWISE}
-    written, differ, unwritten = 0, [], []
+    written, differ, unwritten, no_terminal = 0, [], [], []
     for name, plan in recorded_plans():
         try:
             chain = rebuilt(plan)
@@ -194,7 +203,10 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
                 raise AssertionError(f"{name}: {type(error).__name__}: {error}") from error
             unwritten.append(name)
             continue
-        if canonical(chain.plan()) != canonical(plan):
+        if not isinstance(chain, Terminals):
+            # A chain with no condition has no terminal (plan 0686, task 56): its steps are still the plan's.
+            no_terminal.append(name)
+        if canonical({"chain": _runtime._steps(chain._steps)}) != canonical(plan):
             differ.append(name)
             continue
         written += 1
@@ -208,6 +220,18 @@ def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
     for name in WRITTEN_OTHERWISE:
         assert "refusedFor" not in answers[name] and "notJudged" not in answers[name], name
     assert written == 1172
+    # The chains the builder gives no terminal are exactly the written plans with no condition and no declaration
+    # of what they select: the selections (`select: true`, whose door is to come) and the rules that assert nothing,
+    # which the kernel would report. A chain with no condition is a type error at its terminal (plan 0686, task 56).
+    steps = json.loads((REPO / "native/crates/eess-py-native/steps.json").read_text(encoding="utf-8"))["steps"]
+    conditions = {step["name"] for step in steps if step["kind"] == "condition"}
+    asserting = conditions | {"expectEmpty", "expectNonEmpty"}
+    plans = dict(recorded_plans())
+    written_plans = [name for name in plans if name not in unwritten and name not in WRITTEN_ANOTHER_WAY]
+    no_condition = sorted(n for n in written_plans if not any(s["name"] in asserting for s in plans[n]["chain"]))
+    assert sorted(no_terminal) == no_condition
+    selections = recorded_selections()
+    assert len([n for n in no_terminal if selections[n]]) == 17 and len(no_terminal) == 53, len(no_terminal)
     print(f"{written} recorded plans written again, equal; {len(REFUSED)} refused by the engine, {len(WRITTEN_OTHERWISE)} written otherwise")
 
 
@@ -243,7 +267,7 @@ def test_the_steps_every_builder_shares_are_the_kernels() -> None:
 # ---- rules 1 to 9 of the plan's "Done" ----------------------------------------------------------------------------
 
 
-def the_nine(p: Project) -> list[Chain]:
+def the_nine(p: Project) -> list[Terminals]:
     """Plan 0686's "Done" rule set, as its Python reads."""
     app = "app/**"
     return [
@@ -304,4 +328,6 @@ def test_a_chain_written_once_starts_several_rules() -> None:
     base = modules(project()).that().reside_in("app/**")
     one, two = base.should().not_import(eess_py.stdlib()), base.should().not_import(eess_py.third_party())
     assert [s["name"] for s in one.plan()["chain"]] == [s["name"] for s in two.plan()["chain"]]
-    assert one.plan() != two.plan() and len(base.plan()["chain"]) == 3
+    assert one.plan() != two.plan() and len(base._steps) == 3
+    # A chain with no condition is no rule: it has no plan of its own and no terminal (plan 0686, task 56).
+    assert not hasattr(base, "plan") and not hasattr(base, "check") and not hasattr(base.should(), "check")

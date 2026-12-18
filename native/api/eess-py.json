@@ -168,7 +168,8 @@
  "classes": [
   {
    "name": "Rule",
-   "doc": "What every rule of eess-py writes after its first condition: the kernel's steps.",
+   "doc": "What every rule of eess-py writes after its first condition: the kernel's steps; and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none.",
+   "runtime": "Terminals",
    "methods": [
     {
      "name": "because",

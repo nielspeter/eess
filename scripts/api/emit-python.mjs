@@ -145,7 +145,8 @@ function shapeOf(method, subject) {
 }
 
 function emitClass(c, names) {
-  const base = c.extends?.length ? c.extends.join(', ') : 'Chain'
+  // A class of the description's, or the runtime's (`runtime`): the rules' terminals are the runtime's.
+  const base = c.extends?.length ? c.extends.join(', ') : (c.runtime ?? 'Chain')
   let out = `class ${c.name}(${base}):\n${docstring(c.doc, '    ')}`
   for (const m of c.methods) {
     const { sig, call } = shapeOf(m, c.subject)
@@ -239,7 +240,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, Self
 
-from eess_py._runtime import Chain, Made, Project
+from eess_py._runtime import ${['Chain', 'Made', 'Project', ...new Set(api.classes.map((c) => c.runtime).filter(Boolean))].sort().join(', ')}
 
 __all__ = [
 ${[...exported]

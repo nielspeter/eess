@@ -211,6 +211,10 @@ pub(crate) struct Modules<'p> {
     called_by: OnceCell<(BTreeSet<String>, bool)>,
     /// Whether each first name of an import is a module of the project's.
     ours: RefCell<BTreeMap<String, bool>>,
+    /// The other runs of pytest of the request, each by its folder as the request spells it, and their
+    /// resolvers: a name no root of this run holds and one of theirs does is said to be theirs, and
+    /// no root is asked for (plan 0686, task 97).
+    pub(crate) elsewhere: Vec<(String, &'p Resolver)>,
 }
 
 /// Each folder on the way to `path`, the nearest first.
@@ -267,6 +271,7 @@ impl<'p> Modules<'p> {
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
+            elsewhere: Vec::new(),
         }
     }
 
@@ -644,15 +649,30 @@ impl<'p> Modules<'p> {
             Found::Declined { reason, by } => Some(reason.why(&name, &by)),
             _ => None,
         };
+        let missing = level == 0 && declined.is_none();
+        let why = declined.unwrap_or_else(|| match self.held_elsewhere(&name).as_slice() {
+            [] => format!(
+                "no root and no folder of the environment's path holds `{name}`; correct the name, install it where the rules run, or give the root that holds it"
+            ),
+            runs => format!(
+                "only another run of pytest finds `{name}` (the run from {}), whose folders this file's run does not have on its path: pytest run as the project runs it finds no `{name}` here; import it from a module this run finds, or move it to a package every run has",
+                runs.iter().map(|run| format!("`{run}`")).collect::<Vec<_>>().join(", ")
+            ),
+        });
         Thing::Unplaced {
-            missing: level == 0 && declined.is_none(),
-            why: declined.unwrap_or_else(|| {
-                format!(
-                    "no root and no folder of the environment's path holds `{name}`; correct the name, install it where the rules run, or give the root that holds it"
-                )
-            }),
+            missing,
+            why,
             names,
         }
+    }
+
+    /// The other runs of pytest whose roots hold a module named `name`, each by its folder.
+    fn held_elsewhere(&self, name: &str) -> Vec<&str> {
+        self.elsewhere
+            .iter()
+            .filter(|(_, resolver)| !resolver.found_in_any(name).is_empty())
+            .map(|(run, _)| run.as_str())
+            .collect()
     }
 
     /// What `from module import name` takes of a `module` that is found and has no `name`: nothing, and why that is, which

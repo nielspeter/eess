@@ -323,3 +323,53 @@ def test_members_configured_to_run_together_are_never_split_by_a_guess(copy: pat
     # Said to run apart, the split is the caller's statement, and every run's reason says so beside the evidence.
     apart = _roots.roots(project, runs="members")
     assert all("the caller said" in run.reason and "would collect apps/a/tests, apps/b/tests together" in run.reason for run in apart.runs)
+
+
+def test_a_rules_request_carries_for_each_run_what_pytest_and_uv_put_on_the_path(workspace: tuple[pathlib.Path, str]) -> None:
+    # Task 97: the roots every run shares and each run's own, as a rule's request carries them, are what the synced
+    # interpreter has on its path and what pytest itself puts there collecting from the run's folder.
+    from eess_py import modules, project, stdlib
+
+    folder, python = workspace
+    request = modules(project(str(folder), runs="members")).should().not_import(stdlib()).request()
+    shared = {root["path"] for root in request["roots"]}
+    assert shared == set(on_path(python, folder))
+    for run in request["runs"]:
+        own = {root["path"] for root in run["roots"]}
+        assert not own & shared, run
+        if run["folder"] != ".":
+            assert sorted(own) == sorted(set(gained(folder / run["folder"], python, folder)) - shared), run
+    assert request["declared"] == {"runs": "members"}
+
+
+def test_a_member_nested_in_another_is_collected_by_both_runs_and_judged_in_both(tmp_path: pathlib.Path) -> None:
+    # The enforcement review's B1. pytest run from `apps/a` collects the nested member's tests too, and puts their
+    # folder on the path beside `apps/a/tests` (pytest's own `sys.path`, recorded, is the oracle): the plugin's
+    # `from helpers_x import Y` may be the host's helper there, so the rule is red, where its own run alone was green.
+    from eess_py import ArchRuleError, files, modules, project
+
+    folder = tmp_path / "nested"
+    texts = {
+        "pyproject.toml": '[project]\nname = "nested"\nversion = "0"\n[tool.uv]\npackage = false\n'
+                          '[tool.uv.workspace]\nmembers = ["apps/*", "apps/a/zplugins/*"]\n',
+        "apps/a/pyproject.toml": '[project]\nname = "a"\nversion = "0"\n[build-system]\nrequires = ["uv_build"]\nbuild-backend = "uv_build"\n',
+        "apps/a/src/a/__init__.py": "",
+        "apps/a/tests/helpers_x.py": "Y = 'a'\n",
+        "apps/a/tests/test_a.py": "from helpers_x import Y\n\n\ndef test_a() -> None:\n    assert Y\n",
+        "apps/a/zplugins/p/pyproject.toml": '[project]\nname = "p"\nversion = "0"\n[build-system]\nrequires = ["uv_build"]\nbuild-backend = "uv_build"\n',
+        "apps/a/zplugins/p/src/p/__init__.py": "",
+        "apps/a/zplugins/p/tests/helpers_x.py": "Y = 'p'\n",
+        "apps/a/zplugins/p/tests/test_p.py": "from helpers_x import Y\n\n\ndef test_p() -> None:\n    assert Y\n",
+    }
+    for name, text in texts.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+    derived = _roots.roots(folder, runs="members")
+    (outer,) = [run for run in derived.runs if run.folder == "apps/a"]
+    assert gained(folder / "apps" / "a", sys.executable, folder) == sorted(paths(outer.roots)) == [
+        "apps/a/tests", "apps/a/zplugins/p/tests"]
+    rule = (modules(project(str(folder), runs="members")).that().reside_in("apps/a/zplugins/**")
+            .should().not_import(files("apps/a/tests/**")))
+    with pytest.raises(ArchRuleError, match="apps/a/tests/helpers_x.py"):
+        rule.check()
+    assert rule.violations().examined == 3

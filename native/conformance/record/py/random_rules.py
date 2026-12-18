@@ -3,7 +3,8 @@ each rule judged by the engine, through the seam's own `judge`, and by the refer
 (`rules.py`), their findings compared whole; each import of each project run by Python itself, which the
 evaluator must read as Python ran it; and four of the laws of `crates/eess-py-native/tests/rule_laws.rs`
 asked of the engine on the same rules (conditions apart, the order of the targets, the order of the roots, and
-two imports of one file, by importlib's answers). The rule cases hold the shapes somebody thought of; this looks for the others.
+two imports of one file, by importlib's answers); and the law of a project's runs of pytest (plan 0686, task 97): one
+request of the runs answers as the runs asked one by one, each alone with its roots and its own files, combined by hand. The rule cases hold the shapes somebody thought of; this looks for the others.
 
     python3 -I random_rules.py <python> [--projects 80] [--rules 6] [--seed <n>] [--keep <folder>]
 
@@ -25,6 +26,7 @@ import json
 import os
 import pathlib
 import random
+import re
 import sys
 import tempfile
 import time
@@ -42,6 +44,53 @@ def load(name: str):
 
 
 rules, wide_rules, wide_resolve, random_names, random_elements = (load(name) for name in ("rules", "wide_rules", "wide_resolve", "random_names", "random_elements"))
+
+def described_names() -> list[str]:
+    """Each name of eess-py's builder that the plan spells in camelCase, from its description (`native/api/eess-py.json`)."""
+    names: set[str] = set()
+
+    def walk(value) -> None:
+        if isinstance(value, dict):
+            for key, item in value.items():
+                if key in ("name", "step", "plan") and isinstance(item, str):
+                    names.add(item)
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(json.loads((HERE.parents[2] / "api/eess-py.json").read_text(encoding="utf-8")))
+    return sorted(n for n in names if any(c.isupper() for c in n) and n.isalpha())
+
+
+CALLED = described_names()
+# What a Python author reads where an unsuppressable finding says what does not suppress it.
+UNSUPPRESSABLE_IN_PYTHON = ("This finding cannot be suppressed: not by .warn(), and not by .excluding(). Removing the rule from RULES "
+                            "removes it, which is not a suppression but a decision that never expires.")
+
+
+def in_python(receipt: dict) -> dict:
+    """The evaluator's receipt as eess-py's door answers it (plan 0686, task 43's part): each of the builder's names called
+    (`name(`, starting a word) as the Python builder spells it, and the unsuppressable footer in Python's terms; a finding's
+    file, element and keys as they are. Made from the description, not from the engine's tables, so the two are compared."""
+    def worded(text: str) -> str:
+        text = text.replace(rules.UNSUPPRESSABLE, UNSUPPRESSABLE_IN_PYTHON)
+        for name in CALLED:
+            snake = "".join(f"_{c.lower()}" if c.isupper() else c for c in name)
+            text = re.sub(rf"(?<![A-Za-z0-9_]){name}\(", f"{snake}(", text)
+        return text
+
+    def walk(value):
+        if isinstance(value, str):
+            return worded(value)
+        if isinstance(value, list):
+            return [walk(item) for item in value]
+        if isinstance(value, dict):
+            return {k: v if k in ("file", "path", "element", "keys") else walk(v) for k, v in value.items()}
+        return value
+
+    return walk(receipt)
+
 
 TOPS, SUBS, MODULES = ("app", "lib", "space", "yaml"), ("core", "db"), ("db", "util", "core")
 # The folders of a project that hold packages: the first three are ordinary, the others a marker leaves out
@@ -283,7 +332,7 @@ def evaluated(made: Made, python: str, environment: dict, oracle: str, driver: s
     receipts, judged = [], set()
     for asked in made.rules:
         rule, refused = rules.read_rule(made.plan(*asked))
-        receipts.append(refused or rules.judge(rule, base, made.roots, reads, facts, resolved))
+        receipts.append(refused or in_python(rules.judge(rule, base, made.roots, reads, facts, resolved)))
         if not refused:
             root = base / made.project
             named, refused = rules.named_folders(root, base, rule["project"], made.roots)
@@ -367,8 +416,81 @@ def laws(made: Made, environment: dict) -> list:
                        for options in ([], [{"ignoring": "deferred-imports"}])],
             "targets": ask([(name, targets[::-1]) for name, targets in conditions]), "roots": ask(conditions, made.roots[::-1]),
             "conditions": conditions,
+            # The rule asked of the project's runs of pytest in one request, and each run alone (task 97).
+            "runs": runs_of(made, made.plan(conditions, missing, reside), environment),
         })
     return asked
+
+
+def runs_of(made: Made, plan: dict, environment: dict) -> list:
+    """The law of a project's runs (plan 0686, task 97): its rule asked once with a run of pytest for each test folder
+    that is a root (its folder that root), the project's run holding the rest; then each run asked alone, with its own
+    roots and restricted by path to its own files; then each asked whole, alone. None where no root is a test folder."""
+    tests = [root for root in made.roots if root.split("/", 1)[-1] in ("tests/a", "tests/b")]
+    if not tests:
+        return []
+    shared = [root for root in made.roots if root not in tests]
+    runs = [{"folder": made.project, "reason": "random", "roots": []}] + [
+        {"folder": root, "reason": "random", "roots": [{"path": root, "reason": "random"}]} for root in tests]
+    whole = {**made.request(plan, environment, shared), "runs": runs}
+    restricted, alone = [], []
+    for at, run in enumerate(runs):
+        steps = [{"name": "that", "args": []}]
+        if at:
+            steps.append({"name": "resideIn", "args": [run["folder"].split("/", 1)[1] + "/**"]})
+        else:
+            steps += [{"name": "doNotResideIn", "args": [root.split("/", 1)[1] + "/**"]} for root in tests]
+        cut = json.loads(json.dumps(plan))
+        cut["chain"][1:1] = steps
+        roots = shared + [r["path"] for r in run["roots"]]
+        restricted.append(made.request(cut, environment, roots))
+        alone.append(made.request(plan, environment, roots))
+    return [whole, *restricted, *alone]
+
+
+def as_alone(message: str) -> str:
+    """The words a cause has alone, in its run, where another run's roots answer it with the runs."""
+    opening, closing = "only another run of pytest finds `", "or move it to a package every run has"
+    start = message.find(opening)
+    if start < 0:
+        return message
+    name = message[start + len(opening):].split("`", 1)[0]
+    end = message.index(closing, start) + len(closing)
+    return (message[:start] + f"no root and no folder of the environment's path holds `{name}`; correct the name, install it where the "
+            "rules run, or give the root that holds it" + message[end:])
+
+
+def runs_broken(answers: list) -> tuple:
+    """Where one request of the runs is answered otherwise than its runs asked alone and combined by hand; and how many
+    findings name a module only another run holds."""
+    if not answers:
+        return [], 0
+    count = (len(answers) - 1) // 2
+    whole, restricted, alone = answers[0], answers[1:1 + count], answers[1 + count:]
+    refused = next((answer for answer in alone if not answer["judged"]), None)
+    if refused is not None:
+        return ([] if whole == refused else [f"a run refuses ({json.dumps(refused)[:300]}), the runs answer {json.dumps(whole)[:300]}"]), 0
+    if not whole["judged"] or not all(answer["judged"] for answer in restricted):
+        return [f"no run refuses, and the runs answer {json.dumps(whole)[:300]}"], 0
+    # A finding about the rule itself names the rule by its sentence, which the restriction changes.
+    own = lambda findings: {(f["file"], f["line"], f["element"] if f["file"] else "", as_alone(f["message"]), bool(f.get("bypassFilters")))  # noqa: E731
+                            for f in wide_rules.not_the_kernels(findings)}
+    # Combined as the kernel combines causes (`undecided_violations`): one finding per cause by file, line and message, the
+    # first run's, whatever module of the file the next run reads it as (a file two roots hold is two modules).
+    by_hand, told = set(), set()
+    for answer in restricted:
+        # Each run alone says a cause once already, so only a later run's may repeat one.
+        said_here = own(answer["findings"])
+        by_hand |= {f for f in said_here if not (f[4] and (f[0], f[1], f[3]) in told)}
+        told |= {(f[0], f[1], f[3]) for f in said_here if f[4]}
+    out = []
+    if own(whole["findings"]) != by_hand:
+        out.append(f"the runs' findings are not the runs' own alone: {sorted(own(whole['findings']) ^ by_hand)[:3]}")
+    examined, undecided = (sum(answer.get(key, 0) for answer in restricted) for key in ("examined", "undecided"))
+    if (whole["examined"], whole.get("undecided", 0)) != (examined, undecided):
+        out.append(f"examined {whole['examined']}, undecided {whole.get('undecided', 0)}; the runs alone {examined}, {undecided}")
+    elsewhere = sum("only another run of pytest finds" in f["message"] for f in whole["findings"])
+    return out, elsewhere
 
 
 def broken(asked: dict, answers: dict) -> list:
@@ -434,7 +556,7 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), ("should",), (condition, *names))
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]
         rule, _ = rules.read_rule(plan)
-        receipts.append(rules.judge(rule, base, ["runs"], reads, facts, resolved))
+        receipts.append(in_python(rules.judge(rule, base, ["runs"], reads, facts, resolved)))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
                       "roots": [{"path": "runs", "reason": "random"}]})
     return asked, receipts, ran
@@ -458,7 +580,7 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), *steps)
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "."})]
         rule, _ = rules.read_rule(plan)
-        receipts.append(rules.judge(rule, base, runs["roots"], reads, facts, resolved))
+        receipts.append(in_python(rules.judge(rule, base, runs["roots"], reads, facts, resolved)))
         asked.append({"version": "eess-plan/1", "dialect": "eess-py", "op": "rule", "cwd": str(base), "plan": plan, "environment": environment,
                       "roots": [{"path": root, "reason": "random"} for root in runs["roots"]]})
     # A comment is made with a reason or without one.
@@ -551,7 +673,7 @@ def main() -> int:
             files = sorted(str(path.relative_to(root)) for path in root.rglob("*.py") if kept(path)) if root.is_dir() else []
             return random.Random(made.seed).sample(files, min(4, len(files)))
         each = [[alone(request, made.base, made.project, some_files(made)) for rule in of for request in rule["wide"]] for made, of in zip(projects, asked)]
-        flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"], *rule["cycles"])]
+        flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"], *rule["cycles"], *rule["runs"])]
         flat += [request for of in each for one in of for request, _ in one]
         answers = iter(wide_resolve.native(flat))
         seen_wide = []
@@ -569,6 +691,10 @@ def main() -> int:
                 mine["wide"] = [next(answers) for _ in rule["wide"]]
                 widened.extend(mine["wide"])
                 mine["cycles"] = [next(answers) for _ in rule["cycles"]]
+                runs, elsewhere = runs_broken([next(answers) for _ in rule["runs"]])
+                counted["runs"] += bool(rule["runs"])
+                counted["elsewhere"] += elsewhere
+                failures += [f"project {number} (roots {made.roots}): runs: {law}" for law in runs]
                 counted["rules"] += 1
                 counted["cycles"] += any(not place[2] for answer in mine["cycles"] if answer["judged"] for place in places(answer["findings"]))
                 name = f"{at}: {json.dumps(made.plan(*made.rules[index])['chain'][3:])}"
@@ -618,13 +744,17 @@ def main() -> int:
         return 1
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
-          f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone · {len(failures)} differ ({time.time() - started:.0f} s)")
+          f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone; {counted['runs']} rules asked of their runs of pytest in one request, "
+          f"{counted['elsewhere']} findings of a module only another run holds · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
         print("  " + failure)
     if failures:
         print(f"  again: random_rules.py {args.python} --projects {args.projects} --rules {args.rules} --seed {seed} --keep <folder>")
     if counted["red"] * 4 < counted["rules"]:
         print("  fewer than one rule in four is red: the projects say too little")
+        return 1
+    if counted["runs"] * 10 < counted["rules"]:
+        print("  fewer than one rule in ten is asked of its runs: the projects say too little")
         return 1
     if counted["cycles"] * 50 < counted["rules"]:
         print("  fewer than one rule in fifty is over a project with a cycle: the projects say too little")

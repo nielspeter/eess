@@ -66,7 +66,7 @@ def test_a_misspelt_name_is_a_finding_not_a_pass() -> None:
     rule = plan("os.getenvv")
     found = findings(said(rule, _environment.for_rule(rule)))
     assert [f["message"] for f in found] == [
-        "this rule's target notCall('os.getenvv') names nothing: `os` binds no `getenvv`"
+        "this rule's target not_call('os.getenvv') names nothing: `os` binds no `getenvv`"
     ], found
 
 

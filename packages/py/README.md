@@ -10,15 +10,88 @@ dialect of [eess](../../README.md), built by
   `except_handlers`, `variables`, `comments`), `that()`, the filters, `should()`, the conditions,
   `because()`, `rule(id=…)`, `excluding()`, and what a target is made of (`files`, `modules_named`,
   `stdlib`, `third_party`). It is generated from eess-py's description
-  (`native/api/eess-py.json`), typed, and each rule makes its request (`rule.request()`):
+  (`native/api/eess-py.json`) and typed: a chain with no condition is no rule, and has no terminal.
+- The terminals, on a rule: `.check()` raises `ArchRuleError`, an `AssertionError` whose message is
+  the kernel's report, where the rule fails, so a failing rule reads as a failed pytest test;
+  `.warn()` writes the report and raises only for what no warning may pass; `.violations()` returns
+  the findings with what was examined beside them (`.examined`). They mean what eess-ts's mean: a
+  rule that examines nothing, a subject eess-py cannot judge and `expect_empty()` are the kernel's
+  findings. A rule eess-py cannot judge is refused by name (`ArchConfigError`, its `reason`:
+  `Refused` for the engine's, `RootsNotRead`, `EnvironmentNotRead`), never passed.
+- The command: `eess check <rules.py>…`, which judges the rules each file holds in `RULES` and
+  exits 1 where a finding is left (the report and the summary line are the kernel's, as
+  `eess-ts check` writes them). Until eess's own Python distribution ships it (plan 0686, task 89),
+  the command comes with this package, as the console script `eess` (`python -m eess_py` runs it
+  too).
 
-  ```python
-  from eess_py import modules, modules_named, project
+## A rule file, and the two ways to run it
 
-  p = project(".", runs="members")
-  rule = (modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
-          .should().not_import(modules_named("psycopg")).rule(id="db/one-driver"))
-  ```
+A rule file holds its rules in `RULES`, a list (or a function that returns one), as an eess-ts rule
+file's default export holds its builders. Only `RULES` is read: a chain a helper names on the way is
+never judged by being named. A file with no `RULES`, an entry that is no rule, and an empty `RULES`
+are each a finding of the file's: **no way of collecting rules passes when it collected none**, for a
+green would then mean every rule passed where there were none.
+
+```python
+# tools/eess/arch_rules.py
+from eess_py import modules, modules_named, project
+
+p = project(".", runs="members")  # a uv workspace whose members' tests run apart
+RULES = [
+    # Write your own folders and names: a glob that matches no file, and a name nothing installs, are
+    # each a finding. A name the project means never to install is declared: `.expect_missing("psycopg")`.
+    modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
+    .should().not_import(modules_named("psycopg")).rule(id="db/one-driver"),
+]
+```
+
+From the project's root, in its own environment (the rules read what its interpreter has installed:
+in an environment that lacks the project's packages, every import of one is a line eess-py cannot
+judge):
+
+```sh
+eess check tools/eess/arch_rules.py
+```
+
+or in its tests, one pytest test per rule, beside the rule file so that `pytest tools/eess` finds both.
+Take the rules through `rules_of`: pytest passes a `parametrize` over an empty list, and `rules_of`
+refuses one, so an empty `RULES` fails the run here too:
+
+```python
+# tools/eess/test_arch_rules.py
+import pytest
+from arch_rules import RULES
+
+from eess_py import rules_of
+
+
+@pytest.mark.parametrize("rule", rules_of(RULES), ids=repr)
+def test_architecture(rule):
+    rule.check()
+```
+
+`project(".")` is the folder the rules are run from: run them from the project's root. A uv workspace
+of more than one member says how its tests run (`runs="members"`, each member's tests in a run of
+pytest of their own, or `runs="together"`): each file is then judged with the roots of each run that
+collects it, in one receipt. Where the project's configuration says otherwise than `runs=`, the run
+says so beside a green: a `DeclarationContradicted` warning in pytest; in `eess check` a line beside
+the summary, a `notes` list in `--format json` and a warning annotation in `--format github`.
+
+What else to know:
+
+- Two rule folders that each have a helper of one name (`common.py`), run in one pytest process, share
+  the one pytest imports first: pytest puts each test folder on the path and imports a module once by its
+  name. Give each folder's helpers a name of its own. `eess check` keeps each rule file's helpers apart.
+- A project's rules share one engine handle, which reads the project's files once and keeps them:
+  `project.clear()` forgets them, for a test that writes sources between two rules.
+- `.excluding("…")` waives the findings whose element, file or message it names; one that waives
+  nothing is a finding itself, which no `.warn()` passes, so a stale waiver never rots in silence.
+- A line eess-py cannot judge fails the rule; most often an import by a computed name
+  (`importlib.import_module(name)`). Write an import statement where you can; where you cannot, move
+  the call into a module of its own and leave that module out of the rule (`.and_().do_not_reside_in(
+"…/that_module.py")`), so the rule still judges every other import. A narrower waiver, of one line,
+  is task 96 of [plan 0686](../../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+- Not read, and so not judged: code run by `exec()` or `eval()` with a text.
 
 - `eess_py._environment`: what only the interpreter knows (its path as `python -I` gives it, its
   standard library's and builtins' names, the finders and `.pth` lines that run code, and what the
@@ -29,54 +102,63 @@ dialect of [eess](../../README.md), built by
   ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 2): what its
   build backend's editable install puts on the path, for the project and each member of a uv
   workspace; what pytest puts there in each run of it (`pythonpath`, and the prepend rule); and the
-  folders scripts are run from, which you name. How a workspace of several members runs its tests you
-  say too (`runs="members"` or `runs="together"`): no file shows it, and a refusal says what the
-  files suggest. Not public API either.
-- Its pin on `eess-binding`, eess's native engines for Python, which judges the request.
+  folders scripts are run from, which you name. Not public API either.
+- Its pin on `eess-binding`, eess's native engines for Python, which judges the request. A project's
+  rules share one engine handle, which reads the project once; `project.clear()` forgets it.
 
-`.check()` and `eess check` follow (tasks 56 and 57). Until then, a stand-in: save this as
-`check.py` and run `python check.py tools/arch_rules.py` from the project's folder, in its
-environment. It judges each rule a file's `RULES` holds, prints each finding, and exits 1 on any
-finding, a rule that examined nothing, or one the engine refused:
-
-```python
-import json, runpy, sys
-
-import eess_binding
-
-red = False
-for rule in runpy.run_path(sys.argv[1])["RULES"]:
-    answer = eess_binding.parse(eess_binding.judge(json.dumps(rule.request())))
-    named = [s["args"][0].get("id") for s in rule.plan()["chain"] if s["name"] == "rule" and s["args"]]
-    said = json.loads(answer["stdout"]) if "stdout" in answer else {"examined": 0, "findings": [{"file": "", "line": 0, "message": str(answer)}]}
-    print(f"{(named or ['?'])[0]}: examined {said['examined']}, {len(said['findings'])} finding(s)")
-    for f in said["findings"]:
-        print(f"  {f['file']}:{f['line']} {f['message']}")
-    red = red or bool(said["findings"]) or said["examined"] == 0
-sys.exit(1 if red else 0)
-```
-
-A rule over the test folders of several members is judged here with every member's test roots at
-once (several runs in one receipt are task 97's).
 The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
 library for CPython with the GIL, on Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64,
 and refuses every request by name anywhere else, a free-threaded CPython and PyPy among them.
 
-## Trying it from the branch
+## Installing it in a uv workspace, until it is on PyPI
 
-Build the wheels from the repository, then install them from their files. Building needs the Rust
-toolchain `native/rust-toolchain.toml` pins, maturin (or `MATURIN` naming it), Python 3.11 or later to
-run `wheels.py`, uv or pip, and the network for hatchling.
+Keep the wheels in the repository and let uv find them there, so `uv sync`, `uv sync --locked` (CI, and
+any script that syncs) and `uv run` keep eess installed:
+
+1. **Get the wheels.** A pull request into eess's `eess-py` branch builds them in CI: the workflow run's
+   artifacts `native-linux-x64-gnu`, `native-linux-arm64-gnu` and `native-darwin-arm64` each hold the
+   platform's `eess_binding` wheel (`out/wheel/`) and `eess_py`'s (`out/py/`), built as a release builds
+   them (glibc 2.28, macOS 11). `gh run download <run id> -n native-linux-x64-gnu -n native-darwin-arm64`
+   fetches them. Or build this machine's from a checkout; it needs the Rust toolchain
+   `native/rust-toolchain.toml` pins and maturin, and took from 34 s (Rust's build cache warm) to 211 s
+   (cold, on a loaded machine):
+
+   ```sh
+   python3 native/crates/eess-seam-python/wheels.py --profile binding-quick --only platform --only py --preview --out dist/py
+   ```
+
+   A wheel built so is for this machine's glibc only. Either way the build is a preview: both wheels'
+   versions end in `+<commit time>.g<commit>` (`eess_py-1.0.0+1797595091.g06dbded7-py3-none-any.whl`), so
+   a newer build is a newer version, and `uv run eess --version` says which build runs.
+
+2. **Put them in a folder of the repository**, every platform's together: `vendor/eess/`.
+3. **Name the folder to uv:** add this key to the `[tool.uv]` table of the workspace's `pyproject.toml`
+   (and the table, `[tool.uv]`, if it has none):
+
+   ```toml
+   find-links = ["vendor/eess"]
+   ```
+
+4. **Add eess-py as a development dependency:** `uv add --dev eess-py`. The lock records the wheels of
+   every platform in the folder, so a Mac and a Linux machine install from the same lock.
+
+Then, from the workspace's root: `uv sync --all-packages` (the rules need every member installed), and
+`uv run eess check tools/eess/arch_rules.py` or `uv run pytest tools/eess`. Commit `vendor/eess/` and
+`uv.lock`: a teammate's `uv sync --locked` installs the same build.
+
+**Taking a newer build.** Put its wheels in the folder in place of the old ones, then
 
 ```sh
-python native/crates/eess-seam-python/wheels.py --out dist/py
-uv build --wheel --out-dir dist/py packages/py
-python -m venv .venv
-.venv/bin/pip install --no-index --find-links dist/py eess-py
+uv lock --upgrade-package eess-py --upgrade-package eess-binding
+uv sync --all-packages
+uv run eess --version   # eess-py 1.0.0+<the new build>, eess-binding 1.0.3+<the new build>
 ```
 
-`uv add ./dist/py/eess_binding-<version>-cp312-abi3-<platform>.whl ./dist/py/eess_py-<version>-py3-none-any.whl`
-does the same in a uv project.
+Without the first line every `uv sync` keeps the build the lock names, even with its wheels gone from
+the folder, and a teammate's `uv sync --locked` then fails, naming the missing file. A wheel built
+without `--preview` has the same version as the one before it, and uv takes that version from its cache
+whatever the folder holds: after replacing such wheels, run
+`uv sync --all-packages --reinstall-package eess-py --reinstall-package eess-binding`.
 
 ## License
 

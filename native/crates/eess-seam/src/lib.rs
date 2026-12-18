@@ -360,6 +360,9 @@ struct Kept {
     ts: ts::State,
     #[cfg(feature = "md")]
     md: md::State,
+    /// eess-py's: the projects its rules read (plan 0686, task 56).
+    #[cfg(feature = "py")]
+    py: py::State,
     #[cfg(feature = "crossvalidate")]
     crossvalidate: crossvalidate::State,
     /// The run's reporting state (the kernel's module state in JavaScript): not a cache, so
@@ -953,7 +956,7 @@ impl Kept {
                 crossvalidate::answer(op, &envelope, &mut self.crossvalidate, run, host)
             }
             #[cfg(feature = "py")]
-            "eess-py" => py::answer(op, &envelope, run),
+            "eess-py" => py::answer(op, &envelope, run, &mut self.py),
             #[cfg(feature = "planted-panic")]
             "eess-seam" => planted::answer(op),
             _ => {

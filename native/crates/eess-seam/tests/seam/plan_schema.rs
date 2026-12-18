@@ -348,13 +348,40 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
     let no_stdlib =
         json!({ "name": "notImport", "args": [{ "chain": [{ "name": "stdlib", "args": [] }] }] });
     requests.push(py_rule(
-        json!([{ "name": "should", "args": [] }, no_stdlib]),
+        json!([{ "name": "should", "args": [] }, no_stdlib.clone()]),
         false,
     ));
     for glob in ["app/**", "app/a.py"] {
         let mut selected = py_rule(json!([{ "name": "resideIn", "args": [glob] }]), false);
         selected["select"] = json!(true);
         requests.push(selected);
+    }
+    // A project's runs of pytest in one request, and what the caller declared of them (plan 0686,
+    // task 97); and the kernel's terminals over the receipt (task 56).
+    let mut runs = py_rule(
+        json!([{ "name": "should", "args": [] }, no_stdlib.clone()]),
+        false,
+    );
+    runs["roots"] = json!([]);
+    runs["runs"] = json!([
+        { "folder": ".", "reason": "the project's", "roots": [{ "path": ".", "reason": "the project folder" }] },
+        { "folder": "app", "reason": "app's tests", "roots": [] },
+    ]);
+    runs["declared"] = json!({ "runs": "members", "contradicts": "the root's testpaths" });
+    let runs_at = requests.len();
+    requests.push(runs);
+    for (terminal, format) in [
+        ("check", "terminal"),
+        ("warn", "json"),
+        ("violations", "github"),
+    ] {
+        let mut asked = py_rule(
+            json!([{ "name": "should", "args": [] }, no_stdlib.clone()]),
+            false,
+        );
+        asked["terminal"] = json!(terminal);
+        asked["format"] = json!(format);
+        requests.push(asked);
     }
     // A rule judged needs the environment and the roots, which the schema requires as the engine
     // does (the architecture review of tasks 30 to 32); described, it needs neither.
@@ -437,6 +464,41 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         py(3)["refused"].as_str().unwrap().contains("3.11"),
         "{}",
         py(3)
+    );
+    // The runs' receipt carries the declaration; each terminal answers its writes and what it threw.
+    let stdout =
+        |i: usize| -> Value { serde_json::from_str(said(i)["stdout"].as_str().unwrap()).unwrap() };
+    let apart = stdout(runs_at);
+    assert_eq!(apart["declared"]["runs"], "members", "{apart}");
+    assert_eq!(apart["examined"], 1, "{apart}");
+    let (check, warn, violations) = (
+        stdout(runs_at + 1),
+        stdout(runs_at + 2),
+        stdout(runs_at + 3),
+    );
+    assert!(
+        check["threw"]["violations"]
+            .as_array()
+            .is_some_and(|v| !v.is_empty()),
+        "{check}"
+    );
+    assert!(
+        check["writes"].as_array().is_some_and(|w| !w.is_empty()),
+        "{check}"
+    );
+    // `warn()` writes both, and throws the one cause no `.warn()` suppresses (ADR-021), as eess-ts's does.
+    let escalated = warn["threw"]["violations"].as_array().unwrap();
+    assert!(
+        escalated.len() == 1 && escalated[0]["bypassFilters"] == true,
+        "{warn}"
+    );
+    assert!(
+        warn["writes"].as_array().is_some_and(|w| !w.is_empty()),
+        "{warn}"
+    );
+    assert_eq!(
+        violations["result"]["evidence"]["examined"], 1,
+        "{violations}"
     );
     let strict_check = &said(15);
     assert_eq!(strict_check["exit"], 0, "{strict_check}");
@@ -530,7 +592,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (30, 22, 4),
+        (34, 22, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();

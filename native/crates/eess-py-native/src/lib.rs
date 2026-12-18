@@ -29,6 +29,7 @@ pub mod scopes;
 mod settle;
 pub mod targets;
 mod variables;
+pub mod words;
 
 use ruff_python_ast::{ModModule, PySourceType};
 use ruff_python_parser::{

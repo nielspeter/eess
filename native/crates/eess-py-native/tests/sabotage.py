@@ -7,7 +7,7 @@ Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve
 `src/comments.rs` or `src/targets.rs`, or of the kernel's walk, rule reader and terminal where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`), the
-laws of its rules (`tests/rule_laws.rs`)
+laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
 or the kernel's `file_walk`, `recorded_rule` and `terminal` tests must go red under it: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
@@ -63,6 +63,7 @@ DEFINED = f"{CRATE}/src/defined.rs"
 HANDLERS = f"{CRATE}/src/handlers.rs"
 VARIABLES = f"{CRATE}/src/variables.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
+REQUEST = f"{CRATE}/src/request.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
@@ -912,6 +913,27 @@ ROWS = [
     ("comments: a linter's codes are a reason", COMMENTS, "return Some(past_linter_codes(rest));", "return Some(rest);"),
     ("comments: the first part alone holds a reason", COMMENTS, "parts(comment).any(says_something)", "parts(comment).take(1).any(says_something)"),
     ("comments: one instruction alone taken off", COMMENTS, "            Some(rest) => part = rest,\n", "            Some(rest) => return rest.contains(char::is_alphanumeric),\n"),
+    # A project's runs of pytest in one request (plan 0686, task 97).
+    ("runs: a file is its shortest run's", JUDGE, ".max_by_key(|&(depth, at)| (depth, std::cmp::Reverse(at)))", ".min_by_key(|&(depth, at)| (depth, std::cmp::Reverse(at)))"),
+    ("runs: every run judges every file", JUDGE, "        elements.retain(|element| run.holds(&element.file.absolute));\n", ""),
+    ("runs: what a run says of the rule is said again", JUDGE, "                if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {", "                if true {"),
+    ("runs: a run judged with the shared roots alone", JUDGE, "resolver: resolver(each_once(shared.iter().chain(&run.roots))),", "resolver: resolver(each_once(shared.iter())),"),
+    ("runs: a run judged with every run's roots", JUDGE, "resolver: resolver(each_once(shared.iter().chain(&run.roots))),", "resolver: resolver(each_once(every.iter())),"),
+    ("runs: the walk reads the shared roots alone", JUDGE, "    let project = held.project(cwd, &rule.project, &every, version)?;", "    let project = held.project(cwd, &rule.project, shared, version)?;"),
+    ("runs: a file no run holds is passed over", JUDGE, "            let Some(run) = Self::owner(&folders, &path) else {\n                return Err(", "            let Some(run) = Self::owner(&folders, &path).or(Some(0)) else {\n                return Err("),
+    ("runs: what another run holds asks for a root", MODULES, "            .filter(|(_, resolver)| !resolver.found_in_any(name).is_empty())", "            .filter(|_| false)"),
+    ("runs: the selection in run order", JUDGE, "        selected.sort_by_key(|(element, _)| owners.position(&element.file.absolute));\n", ""),
+    ("runs: the declaration not carried", JUDGE, "            said[\"declared\"] = declared.clone();", "            let _ = declared;"),
+    ("runs: a request's runs not read", REQUEST, "    Ok(Some(read))\n}", "    let _ = read;\n    Ok(None)\n}"),
+    ("runs: a file judged in its own run alone", JUDGE, "run.owns(&element.file.absolute) || run.collects(&element.file.absolute)", "run.owns(&element.file.absolute)"),
+    ("runs: a collected subject examined twice", JUDGE, "examined += picked.owned.len();", "examined += selected.len();"),
+    ("runs: a finding two runs give said twice", JUDGE, "if !violations[..said_before].contains(&violation) {", "if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {"),
+    ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
+    ("runs: a root that holds a member collects it", JUDGE, ".any(|root| root.starts_with(&folder) && path.starts_with(root))", ".any(|root| path.starts_with(root))"),
+    ("runs: terminal: a stale exclusion passed", JUDGE, "    receipt.violations.extend(stale);", "    let _ = stale;"),
+    ("runs: a run of no folder read", JUDGE, "        if !run.folder.is_dir() {", "        if false {"),
+    ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
+    ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),
 ]
 
 
@@ -946,7 +968,7 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
         return crate
     # The laws take longest, so they are asked only of a row the cases pass.
     laws = subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--test", "rule_laws"],
+        ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--test", "rule_laws", "--test", "rule_runs"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
     )
     if laws.returncode != 0:

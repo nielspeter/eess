@@ -10,6 +10,9 @@
 //!   and the rule file located on a finding about the rule itself, deduped, filtered, reported
 //!   once, and the summary line said: `{"writes", "count", "written"}`, `count` what `runCheck`
 //!   returns (the errors left).
+//! - `"eess"`, the `eess check` command of eess's Python packages (plan 0686, task 57): as
+//!   `"eess-ts"`, its summary said as `eess`, and each declaration a builder carries beside its
+//!   receipt (`"declared"`) that the project's configuration contradicts said beside the summary.
 //! - `"checkAll"`: `{"receipt", "format"?, "baseline"?, "diff"?, "aggregating"}`, the merged receipt
 //!   of `checkAll(rules, options)`: gated, deduped, filtered and reported as `checkAll` reports it:
 //!   `{"writes", "threw": {"violations": [<ref>…]} | null, "written"}`, the errors it throws.
@@ -46,6 +49,8 @@ pub(super) fn run(
 ) -> Result<Value, String> {
     match request.get("run").and_then(Value::as_str) {
         Some("eess-ts") => command(request, session, host),
+        #[cfg(feature = "py")]
+        Some("eess") => eess(request, session, host),
         #[cfg(feature = "ts")]
         Some("eess-ts-baseline") => baseline(request, session),
         #[cfg(feature = "ts")]
@@ -89,13 +94,24 @@ fn command(
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
+    command_of("eess-ts", Command::Check, request, session, host)
+}
+
+/// A dialect's `check` command over the rule files as it found them, its summary said as `tool`.
+fn command_of(
+    tool: &str,
+    command: Command,
+    request: &Map<String, Value>,
+    session: &mut Session,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<Value, String> {
     let elapsed_ms = elapsed_since(request);
     let format = format_of(request)?;
     let mut given = Vec::new();
-    let found = rule_files(request, &mut given, Command::Check)?;
-    let collected = collect(session, "eess-ts", found);
+    let found = rule_files(request, &mut given, command)?;
+    let collected = collect(session, tool, found);
     let summary = Summary {
-        tool: "eess-ts",
+        tool,
         rules: collected.rules,
         files: collected.files,
         failed_rules: collected.failed_rules,
@@ -112,6 +128,79 @@ fn command(
     )
 }
 
+/// The `eess check` command of eess's Python packages (plan 0686, task 57): eess-ts's `check` over the
+/// rule files as the Python command found them, the same `ruleFiles`, its summary said as `eess`; and
+/// on the terminal, beside it, each declaration a rule's receipt carries (a builder's `declared`) that
+/// the project's configuration contradicts (task 97), so a green says what it rests on.
+#[cfg(feature = "py")]
+fn eess(
+    request: &Map<String, Value>,
+    session: &mut Session,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<Value, String> {
+    let format = format_of(request)?;
+    let mut notes: Vec<String> = Vec::new();
+    for file in request
+        .get("ruleFiles")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        for builder in file["builders"].as_array().into_iter().flatten() {
+            let note = builder
+                .get("declared")
+                .and_then(eess_py_native::request::contradicted);
+            if let Some(note) = note.filter(|note| !notes.contains(note)) {
+                notes.push(note);
+            }
+        }
+    }
+    let mut line = command_of("eess", Command::Python, request, session, host)?;
+    if let (false, Some(writes)) = (notes.is_empty(), line["writes"].as_array_mut()) {
+        said_beside(format, &notes, writes);
+    }
+    Ok(line)
+}
+
+/// What a green rests on, said in each format a run writes (the enforcement review of tasks 97, 56 and 57,
+/// its F1): on the terminal a line beside the summary; in JSON a `notes` list, the document's first member;
+/// on GitHub a warning annotation each, which a workflow's log and its summary show.
+#[cfg(feature = "py")]
+fn said_beside(format: OutputFormat, notes: &[String], writes: &mut Vec<Value>) {
+    match format {
+        OutputFormat::Terminal => {
+            writes.extend(
+                notes
+                    .iter()
+                    .map(|note| json!(["stderr", format!("  {note}\n")])),
+            );
+        }
+        OutputFormat::Json => {
+            let listed = serde_json::to_string(notes).unwrap_or_default();
+            for write in writes.iter_mut() {
+                let opened = write[1].as_str().and_then(|text| text.strip_prefix("{\n"));
+                if let (Some("stdout"), Some(rest)) = (write[0].as_str(), opened) {
+                    *write = json!(["stdout", format!("{{\n  \"notes\": {listed},\n{rest}")]);
+                    return;
+                }
+            }
+        }
+        OutputFormat::Github => {
+            let escaped = |note: &str| {
+                note.replace('%', "%25")
+                    .replace('\r', "%0D")
+                    .replace('\n', "%0A")
+            };
+            writes.extend(notes.iter().map(|note| {
+                json!([
+                    "stdout",
+                    format!("::warning title=eess::{}\n", escaped(note))
+                ])
+            }));
+        }
+    }
+}
+
 /// Which of eess-ts's commands reads the rule files: what each makes of a rule file whose load
 /// threw differs (`check` says the file stopped there, and that its own printing escaped the
 /// filters; `--fix` and `baseline` say neither).
@@ -119,6 +208,10 @@ fn command(
 enum Command {
     Check,
     Other,
+    /// `eess check` of eess's Python packages: what a rule file threw is worded in Python
+    /// (`eess_py_native::words::rule_file_findings`).
+    #[cfg(feature = "py")]
+    Python,
 }
 
 /// The rule files as the command found them (`"ruleFiles"`), each `{"file", "threw": <thrown>,
@@ -159,7 +252,7 @@ fn rule_files(
                 total,
                 leaked: (command == Command::Check).then_some((leaked, &filters)),
             };
-            RuleFile::Failed(thrown_findings(thrown, given, &at)?)
+            RuleFile::Failed(thrown_of(command, thrown, given, &at)?)
         } else {
             let mut builders = Vec::new();
             for b in entry["builders"]
@@ -172,7 +265,7 @@ fn rule_files(
                         total,
                         leaked: None,
                     };
-                    Err(thrown_findings(thrown, given, &at)?)
+                    Err(thrown_of(command, thrown, given, &at)?)
                 } else {
                     let mut r = receipt(&b["receipt"])?;
                     for (v, data) in r.violations.iter_mut().zip(
@@ -229,6 +322,26 @@ pub(super) fn fix_of(f: &Value) -> Result<eess_kernel::apply_fixes::Fix, String>
         replacement: field("replacement")?,
         describe: field("describe")?,
     })
+}
+
+/// The findings a command makes of what a rule file threw: eess-ts's, or, for `eess check`, Python's.
+fn thrown_of(
+    command: Command,
+    thrown: &Value,
+    given: &mut Vec<Violation>,
+    at: &Loaded,
+) -> Result<Vec<Violation>, String> {
+    #[cfg(feature = "py")]
+    if command == Command::Python {
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "a count of rule files, far below 2^52"
+        )]
+        let total = at.total as f64;
+        return eess_py_native::words::rule_file_findings(at.file, thrown, total);
+    }
+    let _ = command;
+    thrown_findings(thrown, given, at)
 }
 
 /// The findings eess-ts's command makes of what a rule file threw (`failureOrViolations`), and in

@@ -1,0 +1,253 @@
+"""A rule's terminals (plan 0686, task 56) and a project's runs in one request (task 97), judged by the
+installed `eess-binding`: `.check()` raises an `AssertionError` whose message is the kernel's report, so a
+failing rule reads as a failed pytest test; `.warn()` and `.violations()` mean what eess-ts's mean (a rule
+that examines nothing, an undecided subject, `expect_empty`); a refusal is typed and named; a project's rules
+share one engine handle; and a workspace's runs are judged in one receipt, which carries the caller's
+declaration and says beside a green what of the configuration contradicts it."""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import textwrap
+import warnings
+from typing import Any
+
+import eess_binding
+import pytest
+
+import eess_py
+from eess_py import (
+    ArchConfigError,
+    ArchRuleError,
+    DeclarationContradicted,
+    Refused,
+    RootsNotRead,
+    files,
+    modules,
+    project,
+    stdlib,
+)
+
+FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures" / "roots"
+
+
+@pytest.fixture(scope="module", autouse=True)
+def library() -> None:
+    assert eess_binding.available, eess_binding.why
+
+
+@pytest.fixture
+def app(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib.Path:
+    """A project of three modules, one importing the standard library, run from its folder."""
+    for name, text in {"app/a.py": "import os\n", "app/b.py": "X = 1\n", "app/c.py": "from app import b\n"}.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+def writes(rule: eess_py.Terminals, terminal: str) -> str:
+    """What the kernel's terminal wrote for `rule`, whole, as the engine answered it."""
+    said = rule._terminal(terminal, None)
+    return "".join(text for _, text in said["writes"])
+
+
+def test_check_raises_an_assertion_error_whose_message_is_the_kernels_report(app: pathlib.Path) -> None:
+    rule = modules(project()).that().reside_in("app/**").should().not_import(stdlib()).rule(id="app/no-stdlib")
+    with pytest.raises(ArchRuleError) as failed:
+        rule.check()
+    assert isinstance(failed.value, AssertionError)
+    report = writes(rule, "check")
+    assert str(failed.value) == report.rstrip("\n") and "app/a.py:1" in report and "app/no-stdlib" in report
+    assert [(f.file, f.line, f.rule_id) for f in failed.value.violations] == [("app/a.py", 1, "app/no-stdlib")]
+    # A pass returns, and writes nothing.
+    modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).check()
+
+
+def test_a_failing_check_reads_as_a_failed_pytest_test_with_the_report(app: pathlib.Path) -> None:
+    (app / "test_arch.py").write_text(textwrap.dedent('''
+        from eess_py import modules, project, stdlib
+
+        def test_no_stdlib():
+            modules(project()).that().reside_in("app/**").should().not_import(stdlib()).rule(id="app/no-stdlib").check()
+    '''), encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_arch.py"],
+                         cwd=app, capture_output=True, text=True)
+    assert ran.returncode == 1, ran.stdout + ran.stderr
+    assert "FAILED test_arch.py::test_no_stdlib - eess_py._refusals.ArchRuleError" in ran.stdout, ran.stdout
+    assert "app/a.py:1" in ran.stdout and "`import os` imports `os`, which the rule forbids" in ran.stdout, ran.stdout
+
+
+def test_violations_hands_back_the_findings_with_what_was_examined(app: pathlib.Path) -> None:
+    found = modules(project()).that().reside_in("app/**").should().not_import(stdlib()).violations()
+    assert found.examined == 3 and [f.file for f in found] == ["app/a.py"]
+    assert found.evidence["examined"] == 3 and found.left_out == [] and found.declared is None
+
+
+def test_a_rule_that_examines_nothing_is_a_finding_of_every_terminal(app: pathlib.Path) -> None:
+    rule = modules(project()).that().reside_in("lib/**").should().not_import(stdlib())
+    found = rule.violations()
+    assert found.examined == 0 and len(found) == 1 and "examined zero units" in found[0].message, found
+    with pytest.raises(ArchRuleError, match="examined zero units"):
+        rule.check()
+    with pytest.raises(ArchRuleError, match="examined zero units"):
+        rule.warn()
+
+
+def test_warn_writes_and_raises_only_for_what_no_warning_passes(app: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+    rule = modules(project()).that().reside_in("app/**").should().not_import(stdlib())
+    rule.warn()
+    assert "app/a.py:1" in capsys.readouterr().err
+    # An undecided subject is no warning: no `.warn()` suppresses it (ADR-021), as eess-ts's.
+    (app / "app" / "d.py").write_text("def f(:\n", encoding="utf-8")
+    rule.project.clear()
+    with pytest.raises(ArchRuleError) as failed:
+        rule.warn()
+    assert [f.file for f in failed.value.violations] == ["app/d.py"] and "has no facts" in str(failed.value)
+
+
+def test_an_undecided_subject_fails_check_and_is_handed_back_by_violations(app: pathlib.Path) -> None:
+    (app / "app" / "d.py").write_text("def f(:\n", encoding="utf-8")
+    rule = modules(project()).that().reside_in("app/{b,d}.py").should().not_import(stdlib())
+    with pytest.raises(ArchRuleError, match="`app/d.py` has no facts"):
+        rule.check()
+    found = rule.violations()
+    assert found.examined == 1 and found.evidence["undecided"] == 1 and [f.file for f in found] == ["app/d.py"]
+
+
+def test_expect_empty_is_the_kernels_declaration(app: pathlib.Path) -> None:
+    empty = modules(project()).that().reside_in("app/*.pyi").should().expect_empty()
+    empty.check()
+    assert empty.violations().examined == 0
+    selected = modules(project()).that().reside_in("app/b.py").should().expect_empty()
+    with pytest.raises(ArchRuleError):
+        selected.check()
+
+
+def test_a_refusal_is_typed_and_named(app: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The engine judges no rule of a Python it does not read: refused by name, never passed.
+    old = modules(project()).should().not_import(stdlib()).rule(id="r/old")
+    environment = dict(old.project.environment(old.plan()))
+    monkeypatch.setattr(old.project, "environment", lambda plan: {**environment, "version_info": [3, 11, 9]})
+    with pytest.raises(Refused) as refused:
+        old.check()
+    assert isinstance(refused.value, ArchConfigError) and refused.value.reason == "rule-kind-not-ported"
+    assert refused.value.subject == "r/old" and "Python 3.11, which eess-py does not read" in refused.value.detail
+    # A project folder that is not there names no working directory: the seam declines it by name.
+    with pytest.raises(Refused) as gone:
+        modules(project("nothere")).should().not_import(stdlib()).check()
+    assert gone.value.reason == "no-working-directory"
+    # Where no library is used, every request is declined by name, and each terminal raises it.
+    rule = modules(project()).should().not_import(stdlib())
+
+    class Declining:
+        def judge(self, request: str) -> str:
+            return json.dumps({"declined": "no-binary-for-this-platform", "detail": "none here"})
+
+    monkeypatch.setattr(rule.project, "_engine", Declining())
+    for terminal in (rule.check, rule.warn, rule.violations):
+        with pytest.raises(Refused, match=r"\(no-binary-for-this-platform\): none here") as declined:
+            terminal()
+        assert declined.value.reason == "no-binary-for-this-platform"
+
+
+def test_roots_not_read_is_a_typed_refusal(tmp_path: pathlib.Path) -> None:
+    shutil.copytree(FIXTURES / "configured", tmp_path / "configured")
+    rule = modules(project(str(tmp_path / "configured"))).should().not_import(stdlib())
+    with pytest.raises(RootsNotRead) as refused:
+        rule.check()
+    assert isinstance(refused.value, ArchConfigError) and isinstance(refused.value, ValueError)
+    assert refused.value.reason == "roots-not-read"
+
+
+def test_a_projects_rules_share_one_handle(app: pathlib.Path) -> None:
+    p = project()
+    one = modules(p).should().not_import(stdlib())
+    two = modules(p).should().be_free_of_cycles()
+    one.violations()
+    two.violations()
+    assert one.project.engine is two.project.engine and p._engine is not None
+    assert modules(project()).should().be_free_of_cycles().project.engine is not p.engine
+
+
+# ---- task 97: a workspace's runs in one request ---------------------------------------------------------------------
+
+
+def configured(tmp_path: pathlib.Path) -> pathlib.Path:
+    shutil.copytree(FIXTURES / "configured", tmp_path / "configured")
+    return tmp_path / "configured"
+
+
+def test_the_request_carries_the_shared_roots_each_run_and_the_declaration(tmp_path: pathlib.Path) -> None:
+    folder = configured(tmp_path)
+    p = project(str(folder), runs="members")
+    request: dict[str, Any] = modules(p).should().not_import(stdlib()).request()
+    derived = p.roots()
+    assert [r["path"] for r in request["roots"]] == [r.path for r in derived.shared]
+    assert [r["folder"] for r in request["runs"]] == [run.folder for run in derived.runs] == [".", "apps/a", "apps/b", "apps/c"]
+    for sent, run in zip(request["runs"], derived.runs, strict=True):
+        assert [r["path"] for r in sent["roots"]] == [r.path for r in run.roots if r.path not in {s.path for s in derived.shared}]
+    assert request["declared"] == {
+        "runs": "members",
+        "contradicts": "the root's `testpaths` would collect apps/a/tests, apps/b/tests together, which the caller says is not how they run",
+    }
+    together = modules(project(str(folder), runs="together")).should().not_import(stdlib()).request()
+    assert together["declared"] == {"runs": "together"} and [r["folder"] for r in together["runs"]] == ["."]
+
+
+def test_each_member_is_judged_in_its_own_run_in_one_receipt_and_a_green_says_what_it_rests_on(tmp_path: pathlib.Path) -> None:
+    folder = configured(tmp_path)
+    # `apps/b`'s `import zz_common`: its own, run apart; `apps/a`'s or its own, run together, which is red.
+    apart = modules(project(str(folder), runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))
+    with warnings.catch_warnings(record=True) as said:
+        warnings.simplefilter("always")
+        apart.check()
+    notes = [str(w.message) for w in said if issubclass(w.category, DeclarationContradicted)]
+    assert notes == [
+        'judged as the caller declared its tests run (runs="members"), which the project\'s configuration contradicts: '
+        "the root's `testpaths` would collect apps/a/tests, apps/b/tests together, which the caller says is not how they run"
+    ]
+    found = apart.violations()
+    assert found.examined == 3 and list(found) == [] and found.declared is not None
+    together = modules(project(str(folder), runs="together")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))
+    with pytest.raises(ArchRuleError, match="zz_common"):
+        together.check()
+
+
+# ---- after the reviews of tasks 97, 56 and 57 --------------------------------------------------------------------
+
+
+def test_the_contradiction_is_said_in_every_format_and_warned_at_the_callers_line(tmp_path: pathlib.Path) -> None:
+    folder = configured(tmp_path)
+    (folder / "rules.py").write_text(textwrap.dedent('''
+        from eess_py import files, modules, project
+        RULES = [modules(project(".", runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))]
+    '''), encoding="utf-8")
+    said = {f: subprocess.run([sys.executable, "-m", "eess_py", "check", "--format", f, "rules.py"], cwd=folder,
+                              capture_output=True, text=True) for f in ("terminal", "json", "github")}
+    note = "judged as the caller declared its tests run (runs=\"members\")"
+    assert all(ran.returncode == 0 for ran in said.values()), said
+    assert note in said["terminal"].stderr
+    assert note in json.loads(said["json"].stdout)["notes"][0]
+    assert said["github"].stdout.startswith("::warning title=eess::" + note), said["github"].stdout
+    rule = modules(project(str(folder), runs="members")).that().reside_in("apps/b/**").should().not_import(files("apps/a/**"))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        rule.check()
+    assert [pathlib.Path(w.filename).name for w in caught] == ["test_terminals.py"], [w.filename for w in caught]
+
+
+def test_a_stale_exclusion_fails_check_and_is_handed_back(app: pathlib.Path) -> None:
+    rule = modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).excluding("app/gone.py")
+    with pytest.raises(ArchRuleError, match=r"\.excluding\('app/gone.py'\) matches no finding"):
+        rule.check()
+    assert any("matches no finding" in f.message for f in rule.violations())
+
+
+def test_a_rule_reads_short_where_pytest_shows_it(app: pathlib.Path) -> None:
+    rule = modules(project()).should().not_import(stdlib())
+    assert repr(rule.rule(id="r")) == "ModulesRule(id='r')" and repr(rule) == "ModulesRule(3 steps)"

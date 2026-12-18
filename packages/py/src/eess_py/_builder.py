@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any, Literal, Self
 
-from eess_py._runtime import Chain, Made, Project
+from eess_py._runtime import Chain, Made, Project, Terminals
 
 __all__ = [
     "Calls",
@@ -64,8 +64,8 @@ def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
     return (given,) if given else ()
 
 
-class Rule(Chain):
-    """What every rule of eess-py writes after its first condition: the kernel's steps."""
+class Rule(Terminals):
+    """What every rule of eess-py writes after its first condition: the kernel's steps; and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none."""
 
     def because(self, reason: str) -> Self:
         """Why the rule holds, said with each finding."""
