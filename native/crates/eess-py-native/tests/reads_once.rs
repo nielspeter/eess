@@ -149,7 +149,9 @@ fn both(held: &mut judge::Held, cwd: &str, member: &str, environment: &Value) ->
 
 /// A handle bounded to less than one project's read lets the earlier read go after each request, never
 /// the one the request read: a project asked again is read again, and answers as a fresh handle does. A
-/// handle within its bound keeps both (plan 0795, piece 4; bug 0718's bound, never a stale answer).
+/// handle within its bound keeps both, and reads a project again only once a file of it changed (plan
+/// 0795, piece 4; bug 0718's bound, never a stale answer). Each half can fail: an eviction that does not
+/// happen reads too few times, a kept read handed out after its file changed answers stale.
 #[test]
 fn a_read_let_go_over_the_bound_is_read_again_never_answered_stale() {
     let doc = json_file(&RULES.set("imports").join("cases.json"));
@@ -158,33 +160,113 @@ fn a_read_let_go_over_the_bound_is_read_again_never_answered_stale() {
     let (one, two) = (base.join("one"), base.join("two"));
     workspace(&one);
     workspace(&two);
+    // Settled, so a read is kept: one changed less than two seconds before it began never is.
+    std::thread::sleep(std::time::Duration::from_millis(2200));
     let at = |dir: &std::path::Path| dir.canonicalize().unwrap().to_string_lossy().into_owned();
     let (one, two) = (at(&one), at(&two));
-    let kept_projects = move |bound: usize| {
+    let run = move |bound: usize, edit: bool| {
         let (one, two, environment) = (one.clone(), two.clone(), environment.clone());
         std::thread::Builder::new()
             .stack_size(STACK)
             .spawn(move || {
                 let mut held = judge::Held::bounded(bound);
-                for (cwd, member) in [(&one, "beta"), (&two, "gamma"), (&one, "alpha")] {
+                let mut answers = Vec::new();
+                for (cwd, member) in [(&one, "beta"), (&two, "gamma"), (&one, "beta")] {
+                    if edit && answers.len() == 2 {
+                        // beta's util imports gamma now: a finding beta's rule did not have.
+                        let util = std::path::Path::new(cwd).join("packages/beta/src/beta/util.py");
+                        std::fs::write(util, "import gamma\n").unwrap();
+                        std::thread::sleep(std::time::Duration::from_millis(2200));
+                    }
                     let (kept, fresh) = both(&mut held, cwd, member, &environment);
-                    assert_eq!(kept, fresh, "{cwd} {member}");
+                    assert_eq!(
+                        kept, fresh,
+                        "{cwd} {member}: the held handle answers as a fresh one"
+                    );
+                    answers.push(kept);
                 }
                 let asked = held.asked();
                 let of = |cwd: &str| asked.iter().any(|(path, _, _)| path.starts_with(cwd));
-                (of(&one), of(&two))
+                (held.reads(), of(&one), of(&two), answers)
             })
             .unwrap()
             .join()
             .unwrap()
     };
-    let bounded = kept_projects(1);
-    let within = kept_projects(judge::HELD_AT_MOST);
+    let bounded = run(1, false);
+    let within = run(judge::HELD_AT_MOST, false);
+    let edited = run(judge::HELD_AT_MOST, true);
     let _ = std::fs::remove_dir_all(&base);
     assert_eq!(
-        bounded,
-        (true, false),
-        "over the bound: only the last read is kept"
+        (bounded.0, bounded.1, bounded.2),
+        (3, true, false),
+        "over the bound: the earlier read let go, read again, only the last kept"
     );
-    assert_eq!(within, (true, true), "within the bound: both are kept");
+    assert_eq!(
+        (within.0, within.1, within.2),
+        (2, true, true),
+        "within the bound: both kept, read once each"
+    );
+    assert_eq!(edited.0, 3, "a file changed: read again");
+    assert_ne!(
+        edited.3[2], edited.3[0],
+        "and answered as it is now, not as it was"
+    );
+}
+
+/// The enforcement review of #396, its B1: in a folder that can be listed but not searched (mode
+/// `r--`), CPython cannot import `lib.y` (`stat` of each entry fails); the engine must not say the import
+/// names `lib/y.py` from the folder's listing, so a rule that allows only `ok/**` and `lib/**` stays red
+/// with what it cannot know, as it was before the listing answered kinds. Run as root, `stat` succeeds
+/// there, so the test cannot make the case: it fails rather than pass without having seen it.
+#[cfg(unix)]
+#[test]
+fn a_folder_listed_but_not_searched_resolves_no_import() {
+    use std::os::unix::fs::PermissionsExt;
+    let doc = json_file(&RULES.set("imports").join("cases.json"));
+    let environment = doc["answers"]["3.12"]["environment"].clone();
+    let dir = std::env::temp_dir().join(format!("eess-py-unsearched-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    for (file, text) in [
+        ("app/b.py", "import lib.y\n"),
+        ("lib/y.py", ""),
+        ("ok/z.py", ""),
+    ] {
+        std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+        std::fs::write(dir.join(file), text).unwrap();
+    }
+    let mode = |m| std::fs::set_permissions(dir.join("lib"), std::fs::Permissions::from_mode(m));
+    mode(0o444).unwrap();
+    let reachable_anyway = std::fs::metadata(dir.join("lib/y.py")).is_ok();
+    let cwd = dir.canonicalize().unwrap().to_string_lossy().into_owned();
+    let allowed = json!({ "chain": [{ "name": "files", "args": ["ok/**", "lib/**"] }] });
+    let asked = json!({
+        "plan": { "chain": [
+            { "name": "modules", "args": [{ "chain": [{ "name": "project", "args": [{ "root": "." }] }] }] },
+            { "name": "that", "args": [] },
+            { "name": "resideIn", "args": ["app/**"] },
+            { "name": "should", "args": [] },
+            { "name": "onlyImport", "args": [allowed] },
+        ] },
+        "environment": environment,
+        "roots": [{ "path": ".", "reason": "the test's" }],
+    });
+    let said = std::thread::Builder::new()
+        .stack_size(STACK)
+        .spawn(move || {
+            judge::rule_request(asked.as_object().unwrap(), false, &cwd)
+                .unwrap()
+                .said
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+    mode(0o755).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(
+        !reachable_anyway,
+        "an entry of a folder of mode r-- can be stat'd here (root?)"
+    );
+    let findings = said["findings"].as_array().map_or(0, Vec::len);
+    assert!(findings > 0, "a red became green: {said}");
 }

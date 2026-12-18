@@ -86,17 +86,18 @@ pub struct Recorder {
     torn: AtomicBool,
 }
 
-impl Default for Recorder {
-    fn default() -> Recorder {
+impl Recorder {
+    /// A recorder of a read beginning now. Private: a recorder comes only with its [`Reading`]
+    /// ([`Reading::recorder`]), so a door that records cannot be made of one whose record is dropped,
+    /// a way round the lint that denies [`Reading::new`] (the architecture review of #396, its F2).
+    fn new() -> Recorder {
         Recorder {
             started: SystemTime::now(),
             asked: Mutex::default(),
             torn: AtomicBool::new(false),
         }
     }
-}
 
-impl Recorder {
     /// `path`, asked as `how` says, was `stamp`: kept the first time it is asked. The stamp is
     /// taken only when the path was not asked before, and outside the lock, so the read's parallel
     /// parts do not wait on each other's `stat`.
@@ -205,7 +206,7 @@ impl Reading {
     )]
     pub fn new() -> Reading {
         Reading {
-            recorder: Arc::default(),
+            recorder: Arc::new(Recorder::new()),
         }
     }
 
@@ -217,6 +218,41 @@ impl Reading {
     /// The read's recorder, for a file system a resolver owns ([`Door::recorded`]).
     pub fn recorder(&self) -> Arc<Recorder> {
         Arc::clone(&self.recorder)
+    }
+
+    /// Whether the read still holds ([`Fingerprint::holds`]), checked over what it asked without copying
+    /// it: what a holder of a read that goes on asks once for each rule.
+    pub fn holds(&self) -> bool {
+        if self.recorder.torn.load(Ordering::Relaxed) {
+            return false;
+        }
+        let kept = self
+            .recorder
+            .asked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let started = self.recorder.started;
+        kept.iter().all(|(asked, stamp)| {
+            stamp
+                .as_ref()
+                .is_none_or(|stamp| !asked.timed(stamp) || stamp.settled(started))
+        }) && kept.iter().all(|(asked, was)| asked.stamp() == *was)
+    }
+
+    /// About what the read's record keeps, in bytes, as its [`Fingerprint::bytes`] would say, without
+    /// copying it: for a holder that weighs a read as it grows.
+    pub fn bytes(&self) -> usize {
+        let kept = self
+            .recorder
+            .asked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        kept.keys()
+            .map(|asked| {
+                asked.path.as_os_str().len() + std::mem::size_of::<(Asked, Option<Stamp>)>()
+            })
+            .sum::<usize>()
+            + std::mem::size_of::<Fingerprint>()
     }
 
     /// What the read depended on, as the disk was when each path was first asked. A read that goes
@@ -340,7 +376,16 @@ impl<'a> Door<'a> {
             a.map(std::ffi::OsStr::as_encoded_bytes)
                 .cmp(&b.map(std::ffi::OsStr::as_encoded_bytes))
         });
-        Ok(Listing::of(entries))
+        // Whether the folder can be searched as well as read: a folder of mode `r--` lists its
+        // entries, but `stat` of each fails, as Python's `_path_isfile` and `_path_isdir` then do (the
+        // enforcement review of #396, its B1). Asked of one entry; a change of the folder's mode
+        // moves its time of change, which the listing's stamp keeps.
+        let searchable = entries.first().is_none_or(|(entry, _)| {
+            std::fs::symlink_metadata(entry)
+                .err()
+                .is_none_or(|error| error.kind() != io::ErrorKind::PermissionDenied)
+        });
+        Ok(Listing::of(entries, searchable))
     }
 }
 
@@ -367,6 +412,9 @@ fn kind_of(file_type: std::fs::FileType) -> Kind {
 pub struct Listing {
     entries: Vec<(PathBuf, Kind)>,
     by_name: HashMap<std::ffi::OsString, Kind>,
+    /// Whether the folder can be searched: where it cannot, what each entry is (`d_type`) is no
+    /// answer to whether it can be reached, which `stat` gives.
+    searchable: bool,
 }
 
 /// What a [`Listing`] says of a name in its folder.
@@ -378,15 +426,25 @@ pub enum Said {
     Is(Kind),
     /// A link: what it leads to is the door's to say.
     Link,
+    /// The listing cannot say; the door's `stat` must, as the file system answers it, so the answer
+    /// does not depend on whether the folder was listed first. Either the folder can be listed but
+    /// not searched, so no entry can be reached, though the listing names it; or no entry has that
+    /// exact name, but one the name may name on a volume that folds case or normalises names (macOS's
+    /// default): an entry of that name in another letter case, or a name that is not ASCII.
+    Unsure,
 }
 
 impl Listing {
-    fn of(entries: Vec<(PathBuf, Kind)>) -> Listing {
+    fn of(entries: Vec<(PathBuf, Kind)>, searchable: bool) -> Listing {
         let by_name = entries
             .iter()
             .filter_map(|(path, kind)| Some((path.file_name()?.to_os_string(), *kind)))
             .collect();
-        Listing { entries, by_name }
+        Listing {
+            entries,
+            by_name,
+            searchable,
+        }
     }
 
     /// The entries, each by its path and what it is itself, in byte order of their names.
@@ -394,12 +452,29 @@ impl Listing {
         &self.entries
     }
 
-    /// What the listing says of the entry named `name`.
+    /// What the listing says of the entry named `name`. Of a folder that can be listed but not
+    /// searched, nothing: every name is [`Said::Unsure`], for only `stat` says whether it can be
+    /// reached. A name absent from it is [`Said::Absent`] only
+    /// where no volume could take it for an entry: an ASCII name that matches no entry in any letter
+    /// case. Python's import system matches a module's name to a listing in its exact case
+    /// (`FileFinder`, `PYTHONCASEOK` unset), which a dialect does with the entries themselves; a path
+    /// probed by `stat` is the file system's to answer, and this says when only it can.
     pub fn says(&self, name: &std::ffi::OsStr) -> Said {
+        if !self.searchable {
+            return Said::Unsure;
+        }
         match self.by_name.get(name) {
-            None => Said::Absent,
             Some(Kind::Link) => Said::Link,
             Some(kind) => Said::Is(*kind),
+            None if !name.is_ascii() => Said::Unsure,
+            None if self
+                .by_name
+                .keys()
+                .any(|entry| entry.eq_ignore_ascii_case(name)) =>
+            {
+                Said::Unsure
+            }
+            None => Said::Absent,
         }
     }
 }
@@ -543,5 +618,60 @@ mod tests {
             "what a link leads to, changed"
         );
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The architecture review of #396, its F4: a name absent from a listing only by its letter case,
+    /// or one not ASCII, is not said absent: on a volume that folds case (macOS's default) `stat` finds
+    /// it, so the listing leaves it to the door, and the answer is the same whether or not the folder
+    /// was listed first. A name no entry matches in any case is absent.
+    #[test]
+    fn a_name_only_its_case_tells_from_an_entry_is_left_to_the_door() {
+        let dir = std::env::temp_dir().join(format!("eess-kernel-case-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("pkg")).unwrap();
+        std::fs::write(dir.join("mod.py"), "").unwrap();
+        let listing = Reading::new().door().list(&dir).unwrap();
+        use std::ffi::OsStr;
+        assert_eq!(listing.says(OsStr::new("pkg")), Said::Is(Kind::Folder));
+        assert_eq!(listing.says(OsStr::new("PKG")), Said::Unsure);
+        assert_eq!(listing.says(OsStr::new("Mod.py")), Said::Unsure);
+        assert_eq!(
+            listing.says(OsStr::new("m\u{f6}d.py")),
+            Said::Unsure,
+            "not ASCII"
+        );
+        assert_eq!(listing.says(OsStr::new("other.py")), Said::Absent);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The enforcement review of #396, its B1: a folder of mode `r--` lists its entries, each with
+    /// what it is, but none can be reached (`stat` fails, as Python's own probes then do): its
+    /// listing says nothing of them, and leaves each to the door. Run as root, `stat` succeeds there,
+    /// so the test cannot make the case: it fails rather than pass without having seen it.
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_listed_but_not_searched_says_nothing_of_its_entries() {
+        use std::ffi::OsStr;
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("eess-kernel-search-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("lib")).unwrap();
+        std::fs::write(dir.join("lib/y.py"), "").unwrap();
+        let mode =
+            |m| std::fs::set_permissions(dir.join("lib"), std::fs::Permissions::from_mode(m));
+        mode(0o444).unwrap();
+        let reachable_anyway = std::fs::metadata(dir.join("lib/y.py")).is_ok();
+        let listing = Reading::new().door().list(&dir.join("lib"));
+        mode(0o755).unwrap();
+        let open = Reading::new().door().list(&dir.join("lib")).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            !reachable_anyway,
+            "an entry of a folder of mode r-- can be stat'd here (root?)"
+        );
+        let listing = listing.unwrap();
+        assert_eq!(listing.entries().len(), 1, "it lists its entries");
+        assert_eq!(listing.says(OsStr::new("y.py")), Said::Unsure);
+        assert_eq!(open.says(OsStr::new("y.py")), Said::Is(Kind::File));
     }
 }

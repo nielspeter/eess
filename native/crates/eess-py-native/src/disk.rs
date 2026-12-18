@@ -10,8 +10,9 @@
 //! ([`Reading::fingerprint`]); no answer outlives it (spike 0714's finding 3).
 //!
 //! An entry's kind is answered from its folder's listing where the read listed that folder, and asked
-//! of the door only for a link ([`eess_kernel::door::Listing`]): what a listing says holds while the
-//! listing's stamp does.
+//! of the door only for a link, or for a name the listing cannot tell from an entry on a volume that
+//! folds case ([`eess_kernel::door::Said::Unsure`]): what a listing says holds while the listing's stamp
+//! does, and the answer does not depend on whether the folder was listed first.
 use std::collections::HashMap;
 use std::hash::Hash;
 use std::path::{Path, PathBuf};
@@ -112,14 +113,33 @@ impl Reading {
         asked
     }
 
-    /// About what the read keeps, in bytes: the files' bytes (their facts are of the same order) and
-    /// the paths it asked.
+    /// About what the read keeps, in bytes: the files' bytes, twice over for their facts (an estimate,
+    /// not measured); each folder's listing, by its entries' paths; and the kernel's record of every
+    /// path asked ([`kernel::Reading::bytes`]). It grows as rules ask more of the read, which its holder
+    /// announces to its bounded map (`BoundedMap::grew`, plan 0795).
     pub fn weight(&self) -> usize {
         let bytes = self.bytes.lock().unwrap_or_else(PoisonError::into_inner);
         let held: usize = bytes.values().flatten().map(|b| b.len()).sum();
-        let asked = self.asked.lock().unwrap_or_else(PoisonError::into_inner);
-        let paths: usize = asked.keys().map(|(p, _)| p.as_os_str().len() + 64).sum();
-        2 * held + paths
+        drop(bytes);
+        let lists = self.lists.lock().unwrap_or_else(PoisonError::into_inner);
+        let listed: usize = lists
+            .iter()
+            .map(|(folder, listing)| {
+                let entries = listing.as_ref().map_or(0, |listing| {
+                    let paths = listing.entries().iter();
+                    paths.map(|(p, _)| p.as_os_str().len() + 48).sum()
+                });
+                folder.as_os_str().len() + 64 + entries
+            })
+            .sum();
+        drop(lists);
+        2 * held + listed + self.core.bytes()
+    }
+
+    /// Whether the read still holds: every path it asked of the disk is as it was ([`Fingerprint`]),
+    /// checked without copying what it asked.
+    pub fn holds(&self) -> bool {
+        self.core.holds()
     }
 
     fn counted(&self, path: &Path, what: Asked) {
@@ -148,11 +168,13 @@ impl Reading {
         match self.listed(path) {
             Some(Said::Absent) => None,
             Some(Said::Is(kind)) => Some(kind),
-            Some(Said::Link) | None => keep(&self.kinds, &path.to_path_buf(), || {
-                self.counted(path, Asked::Kind);
-                let meta = self.door().metadata(path).ok()?;
-                Some(eess_kernel::stamp::Stamp::of(&meta).kind)
-            }),
+            Some(Said::Link | Said::Unsure) | None => {
+                keep(&self.kinds, &path.to_path_buf(), || {
+                    self.counted(path, Asked::Kind);
+                    let meta = self.door().metadata(path).ok()?;
+                    Some(eess_kernel::stamp::Stamp::of(&meta).kind)
+                })
+            }
         }
     }
 
@@ -162,7 +184,7 @@ impl Reading {
             Some(Said::Absent) => None,
             Some(Said::Is(kind)) => Some(kind),
             Some(Said::Link) => Some(Kind::Link),
-            None => keep(&self.own_kinds, &path.to_path_buf(), || {
+            Some(Said::Unsure) | None => keep(&self.own_kinds, &path.to_path_buf(), || {
                 self.counted(path, Asked::OwnKind);
                 let meta = self.door().symlink_metadata(path).ok()?;
                 Some(eess_kernel::stamp::Stamp::of(&meta).kind)
@@ -292,12 +314,34 @@ mod tests {
             "std::path::Path::is_dir",
             "eess_kernel::door::plain",
             "eess_kernel::door::Reading::new",
+            "eess_py_native::disk::Reading::new",
+            "eess_kernel::file_walk::walk_files",
+            "eess_kernel::filters::DiskWaivers",
         ] {
             assert!(
                 config.contains(&format!("path = \"{path}\"")),
                 "clippy.toml no longer names {path}"
             );
         }
+    }
+
+    /// The architecture review of #396, its F4: a name that differs from an entry only by its letter
+    /// case answers as the file system does, whether it is asked before its folder is listed or after
+    /// (on a case-folding volume `stat` finds it, on Linux it does not; either way, both orders agree).
+    #[test]
+    fn a_name_in_another_case_answers_alike_before_and_after_its_folder_is_listed() {
+        let dir = std::env::temp_dir().join(format!("eess-py-case-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("pkg")).unwrap();
+        let before = Reading::new();
+        let first = before.is_dir(&dir.join("PKG"));
+        assert!(before.list(&dir).is_ok());
+        let after = Reading::new();
+        assert!(after.list(&dir).is_ok());
+        let then = after.is_dir(&dir.join("PKG"));
+        let by_stat = std::fs::metadata(dir.join("PKG")).is_ok_and(|m| m.is_dir());
+        assert_eq!((first, then), (by_stat, by_stat));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// An entry of a folder the read listed is answered from the listing, a link asked again; a folder

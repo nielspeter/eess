@@ -44,6 +44,9 @@ panic = "deny"
 todo = "deny"
 unimplemented = "deny"
 dbg_macro = "deny"
+# A lint is never loosened by `#[allow]`: `#[expect(…, reason = …)]`, which fails once nothing needs it
+# (plan 0795: an `#[allow(clippy::disallowed_methods)]` would pass the door's lint in silence).
+allow_attributes = "deny"
 
 [workspace.dependencies]
 eess-kernel-native = { path = "crates/eess-kernel-native" }
