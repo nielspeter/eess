@@ -32,6 +32,12 @@ The commands above, with git's default configuration (`core.quotePath` unset, so
 `git -c core.quotePath=false` git prints `packages/app/src/café.ts`, but a name holding a newline,
 a tab, a `"` or a `\` is still quoted.
 
+**Workaround until it is fixed:** `git config core.quotePath false` keeps a name with bytes outside
+ASCII unquoted, and its finding is kept (measured by the review of
+[bug 0811](./fixed/0811-changed-below-the-top-level-keeps-no-finding.md)'s pull request). It does not
+help a name holding a `"`, a `\` or a control character, which git quotes regardless: run without
+`--changed` where such names change.
+
 ## Root cause
 
 `diff_aware` (`native/crates/eess-kernel-native/src/diff_aware.rs`) splits git's `--name-only`
