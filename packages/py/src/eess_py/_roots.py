@@ -5,25 +5,34 @@ how the project is installed and how it is run, which no source file says. So th
 from the project's own configuration and the runners' documented rules, and the engine takes them as
 given; it reads no `pyproject.toml`, `setup.cfg`, `pytest.ini` or `tox.ini`. What is derived:
 
-- **What installing the project puts on the path**: the project's and each uv workspace member's
-  folder that its build backend's editable install names (`uv_build`'s `module-root`, `src` by
-  default; hatchling's, setuptools', flit's, pdm's, poetry's and maturin's layouts). Where nothing
-  installs the project (no build backend, and no workspace), its folder is the root, as `python -m`
-  run there has it.
-- **What pytest puts on the path**, in each run of it: its `pythonpath`, and in its default `prepend`
-  import mode the first folder up without an `__init__.py` from each test file and `conftest.py` it
-  collects (none in `importlib` mode).
+- **What installing the project puts on the path**: the project's, each uv workspace member's and each
+  editable `[tool.uv.sources]` path's folder that its build backend's editable install names
+  (`uv_build`'s `module-root`, `src` by default; hatchling's, setuptools', flit's, pdm's, poetry's and
+  maturin's layouts). Where setuptools installs a finder instead of a folder, no folder is derived for
+  a mapped `package-dir`, and the project folder stands in for the finder of a flat layout. Where
+  nothing installs the project (no build backend, and no workspace), its folder is the root, as
+  `python -m` run there has it.
+- **What pytest puts on the path**, in each run of it: its `pythonpath`, and in its `prepend` (or
+  `append`) import mode the first folder up without an `__init__.py` from each test file and
+  `conftest.py` it collects; none in `importlib` mode.
 - **The folders the caller names** (`script_dirs`): a folder scripts are run from cannot be told from a
   package by reading it.
 
-A uv workspace's members are tested one at a time, each in a run of its own, so that one member's
-`conftest.py` is never another's: what the runs share (`shared`) and what each run adds (`runs`) are
-kept apart. Standard library only."""
+How a uv workspace's tests run is decided, never assumed: in runs of their own, one per member, where
+two members' test files would import as one module (pytest cannot collect them in one run); in one
+run where the root's configuration has `testpaths` that reach into members; else refused by name until
+the caller says (`runs=`). What the runs share (`shared`) and what each adds (`runs`) are kept apart.
+
+What a file cannot show is not derived, and a reason never claims it: `PYTEST_ADDOPTS` and arguments
+given to pytest on a command line, `PYTHONPATH`, a `conftest.py`'s own `sys.path` edits and
+`collect_ignore`, and `consider_namespace_packages`. Anything this reads that it cannot read is refused
+by name (`RootsNotRead`), never skipped. Standard library only."""
 
 from __future__ import annotations
 
 import configparser
 import fnmatch
+import glob
 import os
 import re
 import shlex
@@ -37,8 +46,10 @@ __all__ = ["BACKENDS", "Root", "Roots", "RootsNotRead", "Run", "roots"]
 
 
 class RootsNotRead(ValueError):
-    """The project's configuration does not say where its sources lie: a build backend whose layout
-    eess-py does not read, or a file that does not parse. Never a guess in the roots' place."""
+    """The project's configuration does not say where its sources lie, or how its tests run: a build
+    backend whose layout eess-py does not read, a `setup.py`, a file that does not read or parse, a
+    configuration of pytest above the project, or a workspace whose runs no file decides. Never a guess
+    in the roots' place."""
 
 
 @dataclass(frozen=True)
@@ -56,10 +67,11 @@ class Root:
 
 @dataclass(frozen=True)
 class Run:
-    """One run of pytest: the folder it is run from (`.` for the project's), the import mode, and the
-    roots it puts on the path beside what is installed."""
+    """One run of pytest: the folder it is run from (`.` for the project's), why it is a run of its own,
+    the import mode, and the roots it puts on the path beside what is installed."""
 
     folder: str
+    reason: str
     mode: str
     roots: tuple[Root, ...]
 
@@ -85,7 +97,6 @@ BACKENDS: Final = (
     "uv_build",
     "hatchling.build",
     "setuptools.build_meta",
-    "setuptools.build_meta:__legacy__",
     "flit_core.buildapi",
     "pdm.backend",
     "poetry.core.masonry.api",
@@ -103,19 +114,19 @@ PYTEST_CONFIGS: Final = ("pytest.toml", ".pytest.toml", "pytest.ini", ".pytest.i
 def roots(
     project: str | os.PathLike[str] = ".",
     script_dirs: Sequence[str] = (),
-    runs: Literal["members", "together"] = "members",
+    runs: Literal["members", "together"] | None = None,
 ) -> Roots:
     """The roots of the project in `project`, each with its reason.
 
-    `script_dirs`: folders scripts are run from, relative to the project, as given. `runs`: how its
-    tests are run; `"members"` (by default), one run of pytest from each uv workspace member, and one
-    from the project folder for the tests no member holds; `"together"`, one run from the project
-    folder, collecting everything. A run that collects nothing and adds nothing is left out."""
+    `script_dirs`: folders scripts are run from, relative to the project, as given. `runs`: how a uv
+    workspace's tests are run, where its files do not decide it: `"members"`, one run of pytest from each
+    member, and the project folder's for what no member holds; `"together"`, one run from the project
+    folder. Left out, it is decided from the files, or refused by name."""
     folder = Path(project).resolve()
     shared: list[Root] = []
     members = _members(folder)
-    for member in members:
-        shared += _installed(folder, member)
+    for installed in _installed_projects(folder, members):
+        shared += _installed(folder, installed)
     for given in script_dirs:
         if not (folder / given).is_dir():
             raise RootsNotRead(f"`script_dirs` names {given!r}, which is no folder of {folder}")
@@ -123,26 +134,52 @@ def roots(
     if _workspace(folder) is None and not _builds(folder):
         shared.insert(0, Root(".", "the project folder: nothing installs the project, so it runs from here (`python -m`)"))
     others = [m for m in members if m != "."]
-    if runs == "together" or not others:
-        made = [_run(folder, ".", [])]
+    if not others:
+        made = [_run(folder, ".", [], "the project's tests: one run of pytest from its folder")]
     else:
-        # The project folder's run holds what no member does, tests or not: it is kept, if empty.
-        made = [_run(folder, ".", others, keep=True), *(_run(folder, m, []) for m in others)]
+        mode, why = _decide(folder, others, runs)
+        if mode == "together":
+            made = [_run(folder, ".", [], why)]
+        else:
+            made = [
+                _run(folder, ".", others, f"what no member holds, run from the project folder; {why}", keep=True),
+                *(_run(folder, m, [], f"`{m}`'s tests, a run of their own: {why}") for m in others),
+            ]
     return Roots(tuple(_unique(shared)), tuple(r for r in made if r is not None))
 
 
-# ---- what is installed ---------------------------------------------------------------------------------------------
+# ---- reading files -------------------------------------------------------------------------------------------------
+
+
+def _toml(path: Path) -> dict[str, Any]:
+    try:
+        with path.open("rb") as file:
+            return tomllib.load(file)
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        raise RootsNotRead(f"{path} does not read: {error}") from error
+
+
+def _parsed(path: Path) -> configparser.ConfigParser:
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        with path.open(encoding="utf-8") as file:
+            parser.read_file(file)
+    except (OSError, UnicodeDecodeError, configparser.Error) as error:
+        raise RootsNotRead(f"{path} does not read: {error}") from error
+    return parser
+
+
+def _ini(path: Path, section: str) -> dict[str, str] | None:
+    parser = _parsed(path)
+    return dict(parser[section]) if parser.has_section(section) else None
 
 
 def _manifest(folder: Path) -> dict[str, Any]:
     path = folder / "pyproject.toml"
-    if not path.is_file():
-        return {}
-    try:
-        with path.open("rb") as file:
-            return tomllib.load(file)
-    except tomllib.TOMLDecodeError as error:
-        raise RootsNotRead(f"{path} does not parse: {error}") from error
+    return _toml(path) if path.is_file() else {}
+
+
+# ---- what is installed ---------------------------------------------------------------------------------------------
 
 
 def _builds(folder: Path) -> bool:
@@ -155,8 +192,18 @@ def _builds(folder: Path) -> bool:
 
 
 def _workspace(folder: Path) -> Mapping[str, Any] | None:
-    workspace = _manifest(folder).get("tool", {}).get("uv", {}).get("workspace")
-    return workspace if isinstance(workspace, Mapping) else None
+    uv = _manifest(folder).get("tool", {}).get("uv", {})
+    if "workspace" not in uv:
+        return None
+    workspace = uv["workspace"]
+    where = folder / "pyproject.toml"
+    if not isinstance(workspace, Mapping):
+        raise RootsNotRead(f"{where}: `[tool.uv] workspace` is not a table, which uv refuses too")
+    for key in ("members", "exclude"):
+        value = workspace.get(key, [])
+        if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+            raise RootsNotRead(f"{where}: `[tool.uv.workspace] {key}` is not a list of globs, which uv refuses too")
+    return workspace
 
 
 def _members(folder: Path) -> list[str]:
@@ -181,7 +228,29 @@ def _members(folder: Path) -> list[str]:
 
 
 def _glob(folder: Path, pattern: str) -> list[Path]:
+    if os.path.isabs(pattern) or ".." in PurePosixPath(pattern).parts:
+        raise RootsNotRead(f"the workspace glob `{pattern}` leaves the project folder")
     return sorted(p for p in folder.glob(pattern) if p.is_dir() and not p.name.startswith("."))
+
+
+def _installed_projects(project: Path, members: Sequence[str]) -> list[str]:
+    """The members, and each folder in the project that the project's or a member's `[tool.uv.sources]`
+    installs as an editable path (`path`, `editable = true`), which uv installs as it installs a member."""
+    found = list(members)
+    for member in _unique_str([".", *members]):
+        sources = _manifest(project / member).get("tool", {}).get("uv", {}).get("sources", {})
+        if not isinstance(sources, Mapping):
+            continue
+        for source in sources.values():
+            entries = source if isinstance(source, list) else [source]
+            for entry in entries:
+                if isinstance(entry, Mapping) and isinstance(entry.get("path"), str) and entry.get("editable") is True:
+                    target = Path(os.path.normpath(project / member / entry["path"]))
+                    if target.is_dir() and target.is_relative_to(project):
+                        name = _rel(project, target)
+                        if name not in found:
+                            found.append(name)
+    return found
 
 
 def _installed(project: Path, member: str) -> list[Root]:
@@ -238,6 +307,17 @@ def _hatch(project: Path, folder: Path, hatch: Mapping[str, Any], name: str, whe
     dirs = wheel.get("dev-mode-dirs", build.get("dev-mode-dirs"))
     if dirs is not None:
         return [_root(project, folder / str(d), f"{where}'s build backend, hatchling, names `dev-mode-dirs`") for d in dirs]
+    sources = wheel.get("sources", build.get("sources"))
+    if sources is not None:
+        if isinstance(sources, list):
+            prefixes = [str(s) for s in sources]
+        elif isinstance(sources, Mapping) and all(v == "" for v in sources.values()):
+            prefixes = [str(k) for k in sources]
+        else:
+            raise RootsNotRead(f"{where}: hatchling's `sources` renames folders in a way eess-py does not read; name the folder in `script_dirs`")
+        return [_root(project, folder / p, f"{where}'s build backend, hatchling, strips the prefix `sources` names") for p in prefixes]
+    if wheel.get("only-include", build.get("only-include")) is not None:
+        raise RootsNotRead(f"{where}: hatchling's `only-include` without `sources` names no folder eess-py can read as installed; name it in `script_dirs`")
     packages = wheel.get("packages", build.get("packages"))
     if packages:
         parents = _unique_str(str(PurePosixPath(str(p)).parent) for p in packages)
@@ -247,16 +327,50 @@ def _hatch(project: Path, folder: Path, hatch: Mapping[str, Any], name: str, whe
                   + ("under `src`" if inside else "in the project's folder"))]
 
 
+def _setup_cfg(folder: Path) -> tuple[dict[str, str] | None, list[str] | None]:
+    """`setup.cfg`'s `[options] package_dir` (as a mapping) and `[options.packages.find] where`."""
+    path = folder / "setup.cfg"
+    if not path.is_file():
+        return None, None
+    parser = _parsed(path)
+    package_dir: dict[str, str] | None = None
+    if parser.has_option("options", "package_dir"):
+        package_dir = {}
+        for line in parser.get("options", "package_dir").splitlines():
+            if "=" in line:
+                key, _, value = line.partition("=")
+                package_dir[key.strip()] = value.strip()
+    where = parser.get("options.packages.find", "where").split() if parser.has_option("options.packages.find", "where") else None
+    return package_dir, where
+
+
 def _setuptools(project: Path, folder: Path, setuptools: Mapping[str, Any], where: str) -> list[Root]:
-    package_dir = setuptools.get("package-dir", {})
-    if isinstance(package_dir, Mapping) and "" in package_dir:
-        return [_root(project, folder / str(package_dir[""]), f"{where}'s build backend, setuptools, maps the packages to `package-dir` {package_dir['']!r}")]
+    package_dir = setuptools.get("package-dir")
     find = setuptools.get("packages", {})
-    if isinstance(find, Mapping) and "find" in find and "where" in find["find"]:
-        return [_root(project, folder / str(w), f"{where}'s build backend, setuptools, finds packages `where` {w!r}") for w in find["find"]["where"]]
-    inside = (folder / "src").is_dir()
-    return [_root(project, folder / "src" if inside else folder, f"{where}'s build backend, setuptools, "
-                  + ("finds a src layout" if inside else "finds a flat layout"))]
+    finds = list(find["find"].get("where", ["."])) if isinstance(find, Mapping) and isinstance(find.get("find"), Mapping) else None
+    stated = "`pyproject.toml`'s `[tool.setuptools]`"
+    if package_dir is None and finds is None:
+        cfg_dir, cfg_where = _setup_cfg(folder)
+        package_dir, finds, stated = cfg_dir, cfg_where, "`setup.cfg`'s `[options]`"
+    if isinstance(package_dir, Mapping) and package_dir:
+        if any(key != "" for key in package_dir):
+            # A package mapped to a folder of another name is installed by setuptools' editable finder, which
+            # puts no folder on the path: none is derived, and the environment names the finder (ADR-026 clause 3).
+            return []
+        return [_root(project, folder / str(package_dir[""]), f"{where}'s build backend, setuptools, maps the packages to `package-dir` {package_dir['']!r} ({stated})")]
+    if finds is not None:
+        inside = [w for w in finds if os.path.normpath(w) != "."]
+        if inside:
+            return [_root(project, folder / str(w), f"{where}'s build backend, setuptools, finds packages `where` {w!r} ({stated})") for w in inside]
+    elif (folder / "setup.py").is_file():
+        raise RootsNotRead(
+            f"{where}: a `setup.py` may state the layout in code, which eess-py does not run; state it in "
+            "`[tool.setuptools]` or `setup.cfg`, or name the folder in `script_dirs`"
+        )
+    if finds is None and (folder / "src").is_dir():
+        return [_root(project, folder / "src", f"{where}'s build backend, setuptools, finds a src layout")]
+    return [_root(project, folder, f"{where}'s build backend, setuptools, installs a flat layout by an editable finder, "
+                  "which puts no folder on the path: the project folder stands in for the finder")]
 
 
 def _module_name(project_name: str) -> str:
@@ -272,9 +386,6 @@ class _Config:
     folder: Path
     file: Path | None = None
 
-    def get(self, key: str) -> Any:
-        return self.values.get(key)
-
     def paths(self, key: str) -> list[str]:
         value = self.values.get(key)
         if value is None:
@@ -288,27 +399,17 @@ class _Config:
         return value.split() if isinstance(value, str) else [str(v) for v in value]
 
 
-def _ini(path: Path, section: str) -> dict[str, str] | None:
-    parser = configparser.ConfigParser(interpolation=None)
-    try:
-        parser.read(path, encoding="utf-8")
-    except configparser.Error as error:
-        raise RootsNotRead(f"{path} does not parse: {error}") from error
-    return dict(parser[section]) if parser.has_section(section) else None
-
-
 def _config_in(path: Path) -> dict[str, Any] | None:
     """pytest's configuration in one of its files, or `None` where the file holds none."""
     name = path.name
     if name in ("pytest.toml", ".pytest.toml"):
-        with path.open("rb") as file:
-            table = tomllib.load(file)
+        table = _toml(path)
         found = table.get("pytest", table.get("tool", {}).get("pytest"))
         return dict(found) if isinstance(found, Mapping) else {}
     if name in ("pytest.ini", ".pytest.ini"):
         return _ini(path, "pytest") or {}
     if name == "pyproject.toml":
-        tool = _manifest(path.parent).get("tool", {}).get("pytest")
+        tool = _toml(path).get("tool", {}).get("pytest")
         if not isinstance(tool, Mapping):
             return None
         ini = tool.get("ini_options")
@@ -322,8 +423,9 @@ def _config_in(path: Path) -> dict[str, Any] | None:
 
 def _locate(run: Path, project: Path) -> _Config:
     """pytest's configuration for a run from `run`: the first of its files, folder by folder upward, that
-    holds one, up to the project folder; else the run's folder, or the first folder with a
-    `pyproject.toml`, as its rootdir (pytest's `locate_config`)."""
+    holds one; else the first folder with a `pyproject.toml`, or the run's, as its rootdir (pytest's
+    `locate_config`). One found above the project folder is refused by name: its roots would lie outside
+    the project, and dropping it would derive what pytest does not do."""
     first_pyproject: Path | None = None
     for base in (run, *run.parents):
         for name in PYTEST_CONFIGS:
@@ -333,9 +435,12 @@ def _locate(run: Path, project: Path) -> _Config:
                     first_pyproject = base
                 found = _config_in(path)
                 if found is not None:
+                    if not base.is_relative_to(project):
+                        raise RootsNotRead(
+                            f"pytest, run from `{_rel(project, run)}`, reads its configuration from {path}, above the project "
+                            "folder: name the project from that folder, or give the run a configuration of its own"
+                        )
                     return _Config(found, base, path)
-        if base == project:
-            break
     return _Config({}, first_pyproject or run)
 
 
@@ -355,6 +460,17 @@ def _mode(config: _Config) -> str:
     return (_option(config, "--import-mode") or ["prepend"])[-1]
 
 
+def _starts(run: Path, config: _Config) -> list[Path]:
+    """Where pytest starts collecting, run with no arguments from `run` (`_decide_args`): `testpaths`,
+    each globbed from the rootdir, only where the run's folder is the rootdir, and the run's folder
+    where they match nothing."""
+    found: list[Path] = []
+    if run == config.folder:
+        for pattern in config.paths("testpaths"):
+            found += [Path(p) for p in sorted(glob.iglob(str(config.folder / pattern), recursive=True))]
+    return found or [run]
+
+
 def _skipped(folder: Path, patterns: Sequence[str]) -> bool:
     return (
         folder.name == "__pycache__"
@@ -364,13 +480,13 @@ def _skipped(folder: Path, patterns: Sequence[str]) -> bool:
     )
 
 
-def _collected(project: Path, starts: Sequence[Path], config: _Config) -> Iterator[Path]:
+def _collected(run: Path, starts: Sequence[Path], config: _Config) -> Iterator[Path]:
     """The test files and `conftest.py` files pytest collects from `starts`, in its order (folders by
-    name), less what `addopts` tells it to `--ignore` or `--ignore-glob`."""
+    name), less what `addopts` tells it to `--ignore` (from the run's folder) or `--ignore-glob`."""
     norecurse = config.lines("norecursedirs", NORECURSE)
     files = config.lines("python_files", PYTHON_FILES)
-    ignored = {Path(os.path.normpath(config.folder / p)) for p in _option(config, "--ignore")}
-    globs = [str(config.folder / g) for g in _option(config, "--ignore-glob")]
+    ignored = {Path(os.path.normpath(run / p)) for p in _option(config, "--ignore")}
+    globs = [str(run / g) for g in _option(config, "--ignore-glob")]
 
     def left_out(entry: Path) -> bool:
         return entry in ignored or any(fnmatch.fnmatch(str(entry), g) for g in globs)
@@ -378,8 +494,8 @@ def _collected(project: Path, starts: Sequence[Path], config: _Config) -> Iterat
     def walk(folder: Path) -> Iterator[Path]:
         try:
             entries = sorted((e for e in folder.iterdir() if not left_out(e)), key=lambda e: (e.is_dir(), e.name))
-        except OSError:
-            return
+        except OSError as error:
+            raise RootsNotRead(f"{folder} does not read: {error}") from error
         for entry in entries:
             if entry.is_file() and (entry.name == "conftest.py" or any(fnmatch.fnmatch(entry.name, p) for p in files)):
                 yield entry
@@ -405,19 +521,17 @@ def _basedir(file: Path) -> Path:
     return package.parent if package is not None else file.parent
 
 
-def _run(project: Path, folder: str, members: Sequence[str], keep: bool = False) -> Run | None:
-    """The run of pytest from `folder`; `members`: the folders of the members run on their own, which a
-    run from the project's folder does not collect. `None` where it collects and adds nothing, unless
-    `keep`."""
+def _as_module(file: Path) -> str:
+    """The module name prepend mode imports a test file as."""
+    base = _basedir(file)
+    return ".".join([*file.parent.relative_to(base).parts, file.stem])
+
+
+def _gathered(project: Path, folder: str, members: Sequence[str]) -> tuple[_Config, list[Path]]:
     run = project / folder
     config = _locate(run, project)
-    where = _rel(project, config.file) if config.file is not None else None
-    roots = [
-        _root(project, config.folder / p, f"pytest's `pythonpath` in `{where}`")
-        for p in config.paths("pythonpath")
-    ]
-    starts = [config.folder / p for p in config.paths("testpaths")] or [run]
     skip = [project / m for m in members]
+    starts = _starts(run, config)
     # The `conftest.py` of each folder from the rootdir down to where collecting starts, which pytest
     # loads before it collects (its `confcutdir` is the rootdir).
     above = [
@@ -426,15 +540,63 @@ def _run(project: Path, folder: str, members: Sequence[str], keep: bool = False)
         for parent in reversed(start.parents)
         if parent.is_relative_to(config.folder) and (parent / "conftest.py").is_file()
     ]
-    collected = [f for f in [*above, *_collected(project, starts, config)] if not any(f.is_relative_to(m) for m in skip)]
+    collected = [f for f in [*above, *_collected(run, starts, config)] if not any(f.is_relative_to(m) for m in skip)]
+    return config, collected
+
+
+def _decide(project: Path, members: Sequence[str], given: str | None) -> tuple[str, str]:
+    """How the workspace's tests run, and why: as given; in runs of their own where two members' test
+    files would import as one module in a run of pytest's prepend mode, which stops on it ("import file
+    mismatch"); together where the project's configuration has `testpaths` that reach into members;
+    else refused by name."""
+    if given == "together":
+        return "together", "the caller said the workspace's tests run together (`runs=\"together\"`)"
+    if given == "members":
+        return "members", "the caller said each member's tests run on their own (`runs=\"members\"`)"
+    seen: dict[str, tuple[str, Path]] = {}
+    for member in members:
+        config, collected = _gathered(project, member, [])
+        if _mode(config) not in ("prepend", "append"):
+            continue
+        for file in collected:
+            if file.name == "conftest.py":
+                continue
+            name = _as_module(file)
+            owner, other = seen.setdefault(name, (member, file))
+            if owner != member:
+                return "members", (
+                    f"`{_rel(project, other)}` and `{_rel(project, file)}` both import as `{name}`, so one run of pytest "
+                    "cannot collect both (\"import file mismatch\")"
+                )
+    config = _locate(project, project)
+    if config.folder == project:
+        reached = [p for p in _starts(project, config) if p != project and any(p.is_relative_to(project / m) for m in members)]
+        if reached:
+            return "together", f"`{_rel(project, config.file or project)}`'s `testpaths` reach into the members ({', '.join(_rel(project, p) for p in reached)})"
+    raise RootsNotRead(
+        "the files do not say how this workspace's tests run: pass `runs=\"members\"` where each member's tests "
+        "run on their own (one member's `conftest.py` and test folders are then never another's), or "
+        "`runs=\"together\"` where one run of pytest collects them all (every member's test folders on the path at once)"
+    )
+
+
+def _run(project: Path, folder: str, members: Sequence[str], why: str, keep: bool = False) -> Run | None:
+    """The run of pytest from `folder`; `members`: the folders of the members run on their own, which a
+    run from the project's folder does not collect. `None` where it collects nothing, for nothing is
+    then run there, unless `keep`."""
+    config, collected = _gathered(project, folder, members)
+    where = _rel(project, config.file) if config.file is not None else None
+    roots = [
+        _root(project, config.folder / p, f"pytest's `pythonpath` in `{where}`")
+        for p in config.paths("pythonpath")
+    ]
     mode = _mode(config)
     if mode in ("prepend", "append"):
         for file in collected:
-            base = _basedir(file)
-            roots.append(_root(project, base, f"pytest's {mode} rule, run from `{folder}`: the first folder up from `{_rel(project, file)}` without `__init__.py`"))
-    if not collected and not roots and not keep:
+            roots.append(_root(project, _basedir(file), f"pytest's {mode} rule, run from `{folder}`: the first folder up from `{_rel(project, file)}` without `__init__.py`"))
+    if not collected and not keep:
         return None
-    return Run(folder, mode, tuple(_unique(roots)))
+    return Run(folder, why, mode, tuple(_unique(roots)))
 
 
 # ---- paths ---------------------------------------------------------------------------------------------------------

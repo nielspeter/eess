@@ -15,8 +15,10 @@ dialect of [eess](../../README.md), built by
   ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) clause 2): what its
   build backend's editable install puts on the path, for the project and each member of a uv
   workspace; what pytest puts there in each run of it (`pythonpath`, and the prepend rule); and the
-  folders scripts are run from, which you name. A workspace's members are tested one at a time, each a
-  run of its own, so one member's `conftest.py` is never another's. Not public API either.
+  folders scripts are run from, which you name. How a workspace's tests run is read from its files
+  (each member a run of its own where their test files cannot be collected in one run, one run where
+  the root's `testpaths` reach into the members), or refused until you say (`runs=`). Not public API
+  either.
 - Its pin on `eess-binding`, eess's native engines for Python, which judges the request.
 
 The builder (`project()`, the subjects, `that()`, `should()`) is generated from eess-py's

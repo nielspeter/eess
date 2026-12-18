@@ -2,6 +2,7 @@
 name = "workspace"
 version = "0.1.0"
 requires-python = ">=3.12"
+dependencies = ["vendored"]
 
 [tool.uv]
 package = false
@@ -9,3 +10,6 @@ package = false
 [tool.uv.workspace]
 members = ["libs/*", "apps/*"]
 exclude = ["libs/skipped"]
+
+[tool.uv.sources]
+vendored = { path = "vendor/vendored", editable = true }
