@@ -43,7 +43,11 @@ there: the two that named one named `"nothere"`, whose refusal (`no-working-dire
 
 The request's `cwd` is `os.getcwd()`. The roots and the run folders, which `eess_py._roots` derives from the
 project's folder, are written from the working directory as the plan writes the project's root
-(`Project.written`): `tests` under `project("pkg")` is `pkg/tests`. The engine is unchanged: it already read
+(`Project.written`): `tests` under `project("pkg")` is `pkg/tests`. A path that climbs (`..`), out of the
+project's folder or from a root that climbs, is written from the folder's real path, as the operating system reads
+`..`: the first fix joined it to the root as written and cancelled `link/..` as text, so under `project("link")`, a
+link to `real/pkg`, the root `real/` that pytest derives was sent as the working directory, where a package of the
+same name answered the import and the rule passed (the enforcement review's B1). The engine is unchanged: it already read
 `root` from `cwd`, as the random comparison's requests show. An interpreter's relative `sys.path` entry is now
 read from the folder Python reads it from, not the project's. A project folder that is not there is the
 engine's refusal, "`project({ root: "nothere" })` is no folder in …", named `rule-kind-not-ported` by the host,
@@ -52,6 +56,9 @@ which is [bug 0784](../0784-a-rule-written-wrong-is-refused-as-not-ported.md)'s.
 ## Verification
 
 - [x] Red test written first: the four cases above, red on the branch before the fix as the Symptom says.
+- [x] The review's B1, red first: `test_terminals.py`'s
+      `test_a_root_above_a_project_reached_through_a_link_is_read_where_the_link_leads` passed through the link where the
+      same project by its own name fails; it fails through both now, on the same import.
 - [x] eess-py's tests and mypy `--strict`, on Python 3.12 and 3.15; the trial copy as before.
 
 Deferred: none.

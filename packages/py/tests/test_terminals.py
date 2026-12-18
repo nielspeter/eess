@@ -276,6 +276,28 @@ def test_a_projects_root_is_read_from_the_folder_the_rules_run_in(tmp_path: path
     assert [f.file for f in failed.value.violations] == [here(found)]
 
 
+def test_a_root_above_a_project_reached_through_a_link_is_read_where_the_link_leads(tmp_path: pathlib.Path,
+                                                                                   monkeypatch: pytest.MonkeyPatch) -> None:
+    # The project `real/pkg` is a package with tests, so pytest puts `real/` on the path (`..` from the project's folder).
+    # Reached as `work/link`, that root is `real/`, where the operating system reads `link/..`, never `work/`, where the
+    # text `link/..` cancels: there a package of the same name would answer the import, and the rule would pass (the
+    # enforcement review of bug 0787, its B1). The same project reached by its own name is the oracle.
+    for name, text in {"real/pkg/__init__.py": "", "real/pkg/a.py": "from pkg import b\n", "real/pkg/b.py": "",
+                       "real/pkg/tests/__init__.py": "", "real/pkg/tests/test_x.py": "",
+                       "work/pkg/__init__.py": "", "work/pkg/b.py": ""}.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    (tmp_path / "work/link").symlink_to("../real/pkg", target_is_directory=True)
+    for where, root in (("real", "pkg"), ("work", "link")):
+        monkeypatch.chdir(tmp_path / where)
+        rule = modules(project(root)).that().reside_in("a.py").should().not_import(files("b.py")).rule(id="pkg/no-b")
+        with pytest.raises(ArchRuleError) as failed:
+            rule.check()
+        # The project's own `pkg/b.py`, written from the folder the rules run in.
+        found = [f.message for f in failed.value.violations]
+        assert found == [f"`from pkg import b` imports `pkg.b` (`{root}/b.py`), which the rule forbids: files 'b.py'"], found
+
+
 def test_an_unused_exclusion_is_the_kernels_notice_and_no_finding(app: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
     # As in every dialect (`filters.rs`): the same rule, the same verdict. Whether it should fail is ADR-018's question.
     rule = modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).excluding("app/gone.py")

@@ -21,7 +21,7 @@ import posixpath
 import sys
 import warnings
 from collections.abc import Mapping, Sequence
-from pathlib import Path
+from pathlib import Path, PurePath, PurePosixPath
 from typing import Any, Literal, Self
 
 import eess_binding
@@ -94,10 +94,16 @@ class Project:
         return Path(self.root if self.root is not None else ".").resolve()
 
     def written(self, path: str) -> str:
-        """A path from the project's folder (a root's, a run's), written from the folder the rules run in, as the plan
-        writes the project's root: a request is read from the process's working directory, as every host of the family
-        sends it, so the root is applied once (bug 0787)."""
-        return posixpath.normpath(posixpath.join(self.root if self.root is not None else ".", path))
+        """A path from the project's folder (a root's, a run's), written from the folder the rules run in: a request is
+        read from the process's working directory, as every host of the family sends it, so the root is applied once
+        (bug 0787). A path inside the project is written under the root as the plan writes it, so the engine sees it in
+        the project. One that climbs (`..`), from a root that climbs or out of the project's folder, is read where the
+        operating system reads it, from the folder's real path: `..` is never cancelled against a name as text, which
+        through a link names another folder (the enforcement review of bug 0787, its B1)."""
+        root = self.root if self.root is not None else "."
+        if ".." in PurePosixPath(path).parts or ".." in PurePath(root).parts:
+            return Path(os.path.relpath((self.folder() / path).resolve(), os.getcwd())).as_posix()
+        return root if path == "." else posixpath.join(root, path)
 
     def roots(self) -> _roots.Roots:
         """Its roots, each with its reason (ADR-026 clause 2), derived once."""
