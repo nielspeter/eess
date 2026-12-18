@@ -1644,13 +1644,7 @@ mod tests {
     /// stay over its bound until another project arrived (bug 0718's rule).
     #[test]
     fn a_held_read_that_grew_is_weighed_anew_and_the_earlier_let_go() {
-        let dir = std::env::temp_dir().join(format!("eess-py-held-grew-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        for file in ["one/a.py", "two/b.py"] {
-            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
-            std::fs::write(dir.join(file), "import os\n").unwrap();
-        }
-        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
+        let dir = two_projects("held-grew");
         let cwd = dir.to_string_lossy().into_owned();
         let call = |root: &str| ProjectCall {
             root: root.to_owned(),
@@ -1666,12 +1660,7 @@ mod tests {
                 .weight()
         };
         let mut held = Held::bounded(weigh(&one) + weigh(&two) + 1_000);
-        let kept = |held: &Held, root: &str| {
-            let under = dir.join(root);
-            held.asked()
-                .iter()
-                .any(|(path, _, _)| path.starts_with(&under))
-        };
+        let kept = |held: &Held, root: &str| reads_under(held, &dir.join(root));
         held.project(&cwd, &one, &[], PyVersion::Py312).unwrap();
         held.trim();
         held.project(&cwd, &two, &[], PyVersion::Py312).unwrap();
@@ -1700,13 +1689,7 @@ mod tests {
     /// read's own announcement (`BoundedMap::grew`), and the earlier project is let go, never the one the rule asked of.
     #[test]
     fn runs_that_grew_with_a_held_read_are_weighed_with_it_and_the_earlier_let_go() {
-        let dir = std::env::temp_dir().join(format!("eess-py-runs-grew-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        for file in ["one/a.py", "two/b.py"] {
-            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
-            std::fs::write(dir.join(file), "import os\n").unwrap();
-        }
-        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
+        let dir = two_projects("runs-grew");
         let environment = with_os();
         let rule = |names: Vec<String>| {
             let targets = json!([{ "chain": [step("modulesNamed", json!(names))] }]);
@@ -1743,12 +1726,7 @@ mod tests {
             weight(&held)
         };
         let mut held = Held::bounded(alone("one") + alone("two") + 1_000);
-        let read = |held: &Held, root: &str| {
-            let under = dir.join(root);
-            held.asked()
-                .iter()
-                .any(|(path, _, _)| path.starts_with(&under))
-        };
+        let read = |held: &Held, root: &str| reads_under(held, &dir.join(root));
         assert_eq!(ask(&mut held, "one", &few) + ask(&mut held, "two", &few), 0);
         assert!(
             read(&held, "one") && read(&held, "two"),
@@ -1772,6 +1750,44 @@ mod tests {
         assert!(read(&held, "one") && !read(&held, "two"));
         assert_eq!(held.runs_made(), 2, "the runs of each project made once");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Two projects, `one` and `two`, each a module that imports `os`, in a folder of the test's `name`, settled so that a
+    /// read of either is kept.
+    fn two_projects(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("eess-py-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for file in ["one/a.py", "two/b.py"] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), "import os\n").unwrap();
+        }
+        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
+        dir
+    }
+
+    /// Whether `held` keeps a read that asked of what lies under `folder`.
+    fn reads_under(held: &Held, folder: &std::path::Path) -> bool {
+        held.asked()
+            .iter()
+            .any(|(path, _, _)| path.starts_with(folder))
+    }
+
+    /// The test's one root, `dir`.
+    fn root_at(dir: &std::path::Path) -> [Root; 1] {
+        [Root {
+            path: dir.to_path_buf(),
+            reason: "the test's".to_owned(),
+        }]
+    }
+
+    /// An environment whose standard library is `os`, built in where `built_in`.
+    fn of_os(built_in: bool) -> Environment {
+        let os = || ["os".to_owned()].into();
+        Environment {
+            stdlib_module_names: os(),
+            builtin_module_names: if built_in { os() } else { Default::default() },
+            ..Environment::default()
+        }
     }
 
     /// A request's roots, and no runs: one run of every file.
@@ -1857,14 +1873,8 @@ mod tests {
         let readable_anyway = locked && std::fs::read_dir(&folder).is_ok();
         let mut chain = chain("modules", steps);
         chain[0]["args"][0]["chain"][0]["args"][0] = options;
-        let roots = [Root {
-            path: dir.clone(),
-            reason: "the test's".to_owned(),
-        }];
-        let environment = Environment {
-            stdlib_module_names: ["os".to_owned()].into(),
-            ..Environment::default()
-        };
+        let roots = root_at(&dir);
+        let environment = of_os(false);
         let plan = json!({ "chain": chain });
         let cwd = dir.to_string_lossy();
         let answer = answered(
@@ -2096,15 +2106,8 @@ mod tests {
     fn running_out_of_what_to_look_for_is_a_cause_wherever_a_name_is_asked() {
         let dir = std::env::temp_dir().join(format!("eess-py-ran-out-{}", std::process::id()));
         ran_out_files(&dir);
-        let roots = [Root {
-            path: dir.clone(),
-            reason: "the test's".to_owned(),
-        }];
-        let environment = Environment {
-            stdlib_module_names: ["os".to_owned()].into(),
-            builtin_module_names: ["os".to_owned()].into(),
-            ..Environment::default()
-        };
+        let roots = root_at(&dir);
+        let environment = of_os(true);
         let nothing = json!([{ "chain": [step("modulesNamed", json!(["os"]))] }]);
         for (subject, file, filters, condition, args) in [
             (
@@ -2200,15 +2203,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("eess-py-kept-ran-out-{}", std::process::id()));
         ran_out_files(&dir);
         std::fs::write(dir.join("plain.py"), "import os\n").unwrap();
-        let roots = [Root {
-            path: dir.clone(),
-            reason: "the test's".to_owned(),
-        }];
-        let environment = Environment {
-            stdlib_module_names: ["os".to_owned()].into(),
-            builtin_module_names: ["os".to_owned()].into(),
-            ..Environment::default()
-        };
+        let roots = root_at(&dir);
+        let environment = of_os(true);
         let os = json!([{ "chain": [step("modulesNamed", json!(["os"]))] }]);
         let rule = |subject: &str, file: &str, condition: &str, args: Value| {
             let steps = [
@@ -2326,14 +2322,8 @@ mod tests {
         std::fs::create_dir_all(dir.join("app")).unwrap();
         std::fs::write(dir.join("app/a.py"), "import os\nimport app.b\n").unwrap();
         std::fs::write(dir.join("app/b.py"), "").unwrap();
-        let roots = [Root {
-            path: dir.clone(),
-            reason: "the test's".to_owned(),
-        }];
-        let environment = Environment {
-            stdlib_module_names: ["os".to_owned()].into(),
-            ..Environment::default()
-        };
+        let roots = root_at(&dir);
+        let environment = of_os(false);
         let rule = |glob: &str, select: bool| {
             let files = json!([{ "chain": [step("files", json!(["app/b.py"]))] }]);
             let steps = [
