@@ -15,7 +15,7 @@ A run of one rule file that raised while it loaded ends `✗ eess — 0 rules ac
 
 ## Reproduction
 
-The reproduction of [bug 0780](./0780-eess-check-words-a-python-rule-files-findings-as-eess-ts.md): its last line.
+The reproduction of [bug 0780](./fixed/0780-eess-check-words-a-python-rule-files-findings-as-eess-ts.md): its last line.
 
 ## Root cause
 
