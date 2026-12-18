@@ -116,19 +116,36 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
 
 ## Test inventory
 
-| piece | test                                                                                                                                                                                                                                                                              |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | the kernel's `door` test; eess-ts's `disk` and `loading` tests and its whole suite, unchanged; the clippy list kept by eess-ts's test                                                                                                                                             |
-| 2     | a kernel test per change that should alter what a listing says: an entry made, removed, made a folder in place of a file, a link retargeted; the marked walk's tests, unchanged                                                                                                   |
-| 3     | the read-count test (red, then green); the `deny`-keeping test; the recorded rule, resolve and facts cases and `rule_laws`, unchanged; the random comparison; the trial's findings                                                                                                |
-| 4     | through `rule.check()` against a fresh handle's answer: a file edited, a file made at a probed path, a file removed, a folder renamed, a link retargeted in `site-packages`, an edit within two seconds, a bound lowered to one project; the random comparison with a kept handle |
+| piece | test                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | the kernel's `door` test; eess-ts's `disk` and `loading` tests and its whole suite, unchanged; the clippy list kept by eess-ts's test                                                                                                                                                                                                                                                                                                                                                                               |
+| 2     | a kernel test per change that should alter what a listing says: an entry made, removed, made a folder in place of a file, a link retargeted; the marked walk's tests, unchanged                                                                                                                                                                                                                                                                                                                                     |
+| 3     | the read-count test (red, then green); the `deny`-keeping test; the recorded rule, resolve and facts cases and `rule_laws`, unchanged; the random comparison; the trial's findings                                                                                                                                                                                                                                                                                                                                  |
+| 4     | through `rule.check()` against a fresh `Project`'s answer (`packages/py/tests/test_held_reads.py`): a file edited, a file made at a probed path, a file removed, a folder renamed, a link in the project's folder retargeted (a test cannot change the interpreter's `site-packages`), an edit within two seconds; in Rust (`tests/reads_once.rs`, `judge.rs`): a bound lowered below two projects, a file edited between two asks of a kept read, a held read that grows; the random comparison with a kept handle |
+
+## Limits
+
+- **A file changed while a rule is judged.** The held read is checked once, before each rule request.
+  eess-py's read goes on as the rule asks (resolution is lazy), so a file changed during the rule may
+  be answered as it was for paths asked before the change and as it is for paths first asked after. The
+  next rule's check sees every such change: each path is stamped before it is read, so its stamp is
+  never newer than what was read. A rule reads a snapshot no older than its own start, possibly mixed
+  for changes made during it.
+- **The host's roots and environment.** The roots and runs eess-py derives in Python, and the
+  interpreter's environment, are kept by the `Project` until `clear()`; only the engine's read is
+  checked ([bug 0797](../../bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
+- **What a listing can say.** An entry's kind is answered from its folder's listing only where the
+  folder can be searched and the name matches an entry exactly; a name that only its letter case tells
+  from an entry, a name that is not ASCII, and every entry of a folder that can be listed but not
+  searched are asked of the door (`stat`), as the file system answers them (the reviews of #396, F4
+  and B1).
 
 ## Out of scope
 
 - The judging time per run ([spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md), finding 4): the four `modules_named` rules of the trial,
   about 5 ms per run each. A spike of its own.
 - The host's collection walk, which lists each folder of the project once for each run that collects
-  it ([bug 0797](../../bugs/0797-the-python-host-lists-each-folder-once-per-run-that-collects-it.md)).
+  it ([bug 0797](../../bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
 - `python_files_in`'s budget ([ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)), and
   [bug 0739](../../bugs/0739-the-marked-walk-passes-over-an-entry-it-cannot-read.md): the walk through
   the door passes over what it passed over before.

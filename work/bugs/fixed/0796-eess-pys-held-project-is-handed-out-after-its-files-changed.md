@@ -76,3 +76,9 @@ for three rules, and three (red) with the check made always to fail.
 two judgements of one handle was "kept until cleared". It now settles its fixture, so the read is kept,
 and holds that the changed file is read again on the same handle and kept again; `clear()` still
 forgets the read.
+
+What this closes is the engine's held read. The roots, the runs and the interpreter's environment that
+the Python host derives are kept by the `Project` until `clear()`, unchecked, and give a false green
+after a `.pth` is removed or a member's source root changes: that is
+[bug 0797](../0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md), and `_runtime.py` and
+eess-py's README say so.

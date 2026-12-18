@@ -82,8 +82,13 @@ What else to know:
 - Two rule folders that each have a helper of one name (`common.py`), run in one pytest process, share
   the one pytest imports first: pytest puts each test folder on the path and imports a module once by its
   name. Give each folder's helpers a name of its own. `eess check` keeps each rule file's helpers apart.
-- A project's rules share one engine handle, which reads the project's files once and keeps them:
-  `project.clear()` forgets them, for a test that writes sources between two rules.
+- A project's rules share one engine handle, which reads the project's files once and keeps them while
+  they are unchanged: before each rule the engine checks every file and folder it read against the disk
+  (a file changed less than two seconds before the read is never kept), and reads again what changed.
+  A file changed while a rule is being judged may be seen as it was for part of that rule and as it is
+  for the rest; the next rule reads it again. The project's roots and the interpreter's environment, which
+  eess-py derives from `pyproject.toml`, the pytest configuration and the `.pth` files, are kept until
+  `project.clear()` ([bug 0797](../../work/bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)): call it, for a test that changes those between two rules.
 - `.excluding("…")` waives the findings whose element, file or message it names; one that waives
   nothing is a finding itself, which no `.warn()` passes, so a stale waiver never rots in silence.
 - A line eess-py cannot judge fails the rule; most often an import by a computed name
@@ -104,7 +109,8 @@ What else to know:
   workspace; what pytest puts there in each run of it (`pythonpath`, and the prepend rule); and the
   folders scripts are run from, which you name. Not public API either.
 - Its pin on `eess-binding`, eess's native engines for Python, which judges the request. A project's
-  rules share one engine handle, which reads the project once; `project.clear()` forgets it.
+  rules share one engine handle, whose read of the project is checked against the disk before each rule;
+  `project.clear()` forgets it, and the roots and environment eess-py derived.
 
 The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
 library for CPython with the GIL, on Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64,
