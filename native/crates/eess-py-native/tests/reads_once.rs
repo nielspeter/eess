@@ -139,6 +139,47 @@ fn one_handle_reads_each_file_once_and_lists_each_folder_once() {
     );
 }
 
+/// The rules of one handle make the runs of pytest of a request once while the project's read holds (spike
+/// 0800): each run's resolver and what it keeps of the modules depend on what the runs were made from and on
+/// no rule, so every later rule is handed them, and answers as a fresh handle does. Runs made from other
+/// roots are made again.
+#[test]
+fn one_handle_makes_the_runs_once_for_its_rules() {
+    let doc = json_file(&RULES.set("imports").join("cases.json"));
+    let environment = doc["answers"]["3.12"]["environment"].clone();
+    let dir = std::env::temp_dir().join(format!("eess-py-runs-once-{}", std::process::id()));
+    workspace(&dir);
+    // Settled, so the read is kept: one changed less than two seconds before it began never is.
+    std::thread::sleep(std::time::Duration::from_millis(2200));
+    let cwd = dir.canonicalize().unwrap().to_string_lossy().into_owned();
+    let made = std::thread::Builder::new()
+        .stack_size(STACK)
+        .spawn(move || {
+            let mut held = judge::Held::default();
+            for member in MEMBERS {
+                let (kept, fresh) = both(&mut held, &cwd, member, &environment);
+                assert_eq!(kept, fresh, "{member}");
+            }
+            let once = held.runs_made();
+            // The same rule with the members' runs in another order: other runs, made again.
+            let mut asked = request(rule("beta"), &environment);
+            asked["runs"].as_array_mut().unwrap().reverse();
+            let kept = judge::rule_request_held(asked.as_object().unwrap(), false, &cwd, &mut held);
+            let fresh = judge::rule_request(asked.as_object().unwrap(), false, &cwd);
+            assert_eq!(kept.unwrap().said, fresh.unwrap().said, "the runs reversed");
+            (once, held.runs_made(), held.reads())
+        })
+        .unwrap()
+        .join()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(
+        made,
+        (1, 2, 1),
+        "(runs made for three rules, and after other runs; reads)"
+    );
+}
+
 /// The answer of `rule(member)` in `cwd` on `held`, and on a fresh handle.
 fn both(held: &mut judge::Held, cwd: &str, member: &str, environment: &Value) -> (Value, Value) {
     let asked = request(rule(member), environment);

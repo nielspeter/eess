@@ -98,7 +98,7 @@ pub fn project_call(value: &Value) -> Result<ProjectCall, String> {
 /// What a file read gave: its facts, CPython's syntax error, or why eess-py declines it.
 #[derive(Debug)]
 pub enum Read {
-    Facts(Box<Facts>),
+    Facts(std::sync::Arc<Facts>),
     /// A syntax error, with its message and the line it is on.
     Syntax {
         message: String,
@@ -875,7 +875,7 @@ pub(crate) fn read_file(reading: &Reading, path: &Path, version: PyVersion) -> R
         return Read::Declined("not-utf-8".to_owned());
     };
     match crate::facts(&source, version) {
-        Ok(facts) => Read::Facts(Box::new(facts)),
+        Ok(facts) => Read::Facts(std::sync::Arc::new(facts)),
         Err(Parse::SyntaxError { message, offset }) => Read::Syntax {
             message,
             line: LineIndex::from_source_text(&source)

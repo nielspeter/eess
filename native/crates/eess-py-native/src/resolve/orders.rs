@@ -3,7 +3,7 @@
 //! so an answer that turns on it is not known.
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use crate::project::normal;
 
@@ -55,11 +55,11 @@ const MOST_PAIRS: usize = 256;
 impl Resolver {
     /// What decides the module `name` among the roots, if their order does: the first of the names it starts
     /// with that more than one root holds as a module, no root holding one above it.
-    pub(super) fn question(&self, name: &str) -> Option<Rc<Question>> {
+    pub(super) fn question(&self, name: &str) -> Option<Arc<Question>> {
         if let Some(question) = self.questions.borrow().get(name) {
             return question.clone();
         }
-        let question = self.deciding(name).map(Rc::new);
+        let question = self.deciding(name).map(Arc::new);
         self.questions
             .borrow_mut()
             .insert(name.to_owned(), question.clone());
@@ -124,7 +124,7 @@ impl Resolver {
         asked: &BTreeSet<String>,
     ) -> Orders {
         let shadowed = own.and_then(|(own, root)| Some((self.question(own)?, root)));
-        let questions: Vec<Rc<Question>> = asked
+        let questions: Vec<Arc<Question>> = asked
             .iter()
             .filter(|name| {
                 let of_own = shadowed.as_ref().is_some_and(|(own, _)| own.name == **name);
