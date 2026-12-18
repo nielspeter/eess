@@ -1,0 +1,43 @@
+# eess-py, the Python dialect's Python package (plan 0686, "The layout in eess"): pure Python, the
+# standard library and `eess-binding` only. Its version is `package.json`'s and its pin on
+# `eess-binding` is `packages/binding/package.json`'s version, both written here by
+# `npm run version-packages` and held equal to them by `check:release`.
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eess-py"
+version = "1.0.0"
+description = "Rules about Python code, written in Python and judged by eess's native engine (in the making)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["eess-binding==1.0.3"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+# What eess-py's own tests run with (py-tests, plan 0686's CI): never a dependency of the package.
+test = ["pytest>=9", "mypy>=2"]
+
+[project.urls]
+Homepage = "https://github.com/nielspeter/eess"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eess_py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-p", "no:cacheprovider"]
+
+[tool.mypy]
+strict = true

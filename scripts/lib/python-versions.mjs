@@ -22,6 +22,11 @@ export const PYTHON_MANIFESTS = [
     version: '@nielspeter/eess-binding',
     pins: {},
   },
+  {
+    file: 'packages/py/pyproject.toml',
+    version: 'eess-py',
+    pins: { 'eess-binding': '@nielspeter/eess-binding' },
+  },
 ]
 
 const VERSION = /^version = "([^"\n]*)"$/gm

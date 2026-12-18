@@ -1,4 +1,6 @@
 node_modules/
+# Python's bytecode cache (packages/py, native/crates/eess-seam-python)
+__pycache__/
 **/dist/
 **/coverage/
 *.tsbuildinfo

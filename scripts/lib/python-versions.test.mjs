@@ -25,7 +25,7 @@ test("every Python manifest says its npm package's version, and pins the binding
       .map((f) => JSON.parse(readFileSync(f, 'utf8')))
       .map((p) => [p.name, p.version]),
   )
-  assert.equal(PYTHON_MANIFESTS.length, 2)
+  assert.equal(PYTHON_MANIFESTS.length, 3)
   for (const m of PYTHON_MANIFESTS) {
     const pins = Object.fromEntries(
       Object.entries(m.pins).map(([py, npm]) => [py, versions.get(npm)]),

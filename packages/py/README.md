@@ -1,0 +1,38 @@
+# eess-py
+
+Rules about Python code, written in Python and judged by eess's native engine: the Python
+dialect of [eess](../../README.md), built by
+[plan 0686](../../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md).
+
+**In the making, and not on PyPI.** What is here today:
+
+- `eess_py._environment`: what only the interpreter knows (its path as `python -I` gives it, its
+  standard library's and builtins' names, the finders and `.pth` lines that run code, and what the
+  standard library's modules that a rule names hold), read from the interpreter that runs the rules
+  and sent with a rule's request ([ADR-026](../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)
+  clause 1). It is not public API.
+- Its pin on `eess-binding`, eess's native engines for Python, which judges the request.
+
+The builder (`project()`, the subjects, `that()`, `should()`) is generated from eess-py's
+description, and `.check()` and `eess check` follow it; until then a rule is a request written by
+hand. The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
+library for Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64, and refuses every
+request by name anywhere else.
+
+## Trying it from the branch
+
+Build the two wheels (Rust and maturin, from the repository), then install them from their files:
+
+```sh
+python native/crates/eess-seam-python/wheels.py --out dist/py
+uv build --wheel --out-dir dist/py packages/py
+python -m venv .venv
+.venv/bin/pip install --no-index --find-links dist/py eess-py
+```
+
+`uv add ./dist/py/eess_binding-<version>-cp312-abi3-<platform>.whl ./dist/py/eess_py-<version>-py3-none-any.whl`
+does the same in a uv project.
+
+## License
+
+MIT
