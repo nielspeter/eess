@@ -1996,7 +1996,7 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         helper's chain is never judged by being named, and pytest takes the same list (`@pytest.mark.parametrize("rule", RULES)` and `rule.check()`, the README). Each file is loaded with `importlib`, its folder first on
         the path while it loads (as `python <file>`); each rule judged on its project's handle (`violations`), and the end of the run handed to the kernel's run (`{"op": "run", "run": "eess"}`, eess-ts's `check`, its summary
         said as `eess`), whose exit code is the command's: 1 where an error is left. A file that raises, defines no `RULES`, holds what is no rule, or contributes none is a finding of the file's; a rule refused is a
-        finding naming the refusal (`no-working-directory`, …); no stack is written (`tests/test_cli.py`, 15 tests). The README's stand-in (`check.py`) is gone. Bugs [0780](../bugs/0780-eess-check-words-a-python-rule-files-findings-as-eess-ts.md)
+        finding naming the refusal (`no-working-directory`, …); no stack is written (`tests/test_cli.py`, 15 tests). The README's stand-in (`check.py`) is gone. Bugs [0780](../bugs/fixed/0780-eess-check-words-a-python-rule-files-findings-as-eess-ts.md)
         (the findings about a rule file are worded for eess-ts) and [0781](../bugs/0781-a-run-whose-rule-file-did-not-load-says-1-of-0-rules-failing.md) (the kernel's summary says "1 of 0 rules failing"), drafted.
         **Time on the trial's workspace** (a quiet machine, load 1 to 2, seven runs alternating, median): its Python import check, as its `imports.ts` runs it (import-linter, its `ast` scan, and tsx), 0.38 s wall, 0.50 s
         CPU, 98 MB; `eess check` of the same 13 rules, 1.29 s, 1.28 s CPU, 62 MB. Where the time goes: 0.2 s starting Python, the roots, the environment and the kernel's run; 1.1 s in the 13 rules, of which the 21 runs
@@ -2006,6 +2006,30 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         machine (its tools' tests need gitleaks, which it lacks: 227 s to that red). One handle saves what a project read per rule cost: 1.11 s for the 13 rules, 1.59 s with a fresh handle for each.
         Task 42 holds the project read once per rule (done here once per handle) and the graph and names built once per project; what the runs look up again, shared across them, is in neither: **left for task 42**, a performance
         design to take as a spike first, which would bring the 13 rules near the 0.44 s they take as one run.
+  - [x] Tasks 97, 56 and 57 after their reviews (enforcement and customer, 2026-12-18): two blocks of the enforcement review, two of the customer's, and the findings ranked after them, each red first.
+        **E-B1, a member nested in another:** pytest run from `apps/a` collects the tests of `apps/a/zplugins/p` too and puts their folder on its path (its own `sys.path`, recorded, is the oracle:
+        `tests/test_roots.py`), so the plugin's `from helpers_x import Y` may be the host's helper; judged in its innermost run alone it was green. A file is now judged in the run that owns it and in every run
+        one of whose own roots holds it (`Owners`, `judge.rs`), each subject examined once in its own run, a cause two runs give said and counted once, and what two runs say said once. The law makes such
+        runs of every recorded case with a root two folders down (74 cases), asks each run's own files and the files it collects apart, compares the findings as a multiset (the review's S16), and a folder that
+        shares the start of another's name is held to be no part of it (S2). "A refusal in one run is the rule's" was pinned by nothing because no refusal turns on a run's roots: each is the plan's or the
+        project's, so the first run's is the rule's, and the claim says so (S8). **E-B2, an empty `RULES`:** pytest passes a `parametrize` over an empty list; `rules_of(RULES)`, which the README's pattern takes,
+        refuses one, as `eess check` does (also a `RULES` function that returns none); the README says that no way of collecting rules passes when it collected none. **C, Macs:** the platform jobs build each
+        `eess-binding` wheel through `wheels.py` (stamped, licensed, loaded; glibc 2.28 and macOS 11), with eess-py's own wheel, as the platform's artifact, and eess-py's tests run from the macOS wheel on a
+        macOS runner, also for a change to eess-py's package alone ([ADR-020](../../adr/020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md)). Before: build linux-x64 8.0 min, linux-arm64 6.2, darwin-arm64 14.6 (maturin alone); the new job's time is read on the pull request.
+        **Left for tasks 66 and 67:** the fallback wheel and `test_wheel.py` in the platform jobs, eess-py's tests on linux-arm64 and on 3.15 there, the binding's Python tests from the artifacts. **C, `uv sync`:**
+        the README installs eess-py as a development dependency from a folder of the repository (`[tool.uv] find-links`, `uv add --dev eess-py`); on a fresh copy of the trial's workspace `uv sync`,
+        `uv sync --locked`, `uv sync --locked --all-packages` and `uv run pytest` keep it, and newer wheels of one version are taken by `uv sync --reinstall-package`.
+        **Fixed in the group:** every answer of eess-py names its steps as the builder does and the unsuppressable footer names what Python has (`words.rs`; a seam test reads 3,546 answers of the recorded
+        cases through each terminal and fails on a camelCase step called or a TypeScript-only remedy; part of task 43); `eess check` words what a rule file threw in Python, an engine's fault as eess's
+        (bug [0780](../bugs/fixed/0780-eess-check-words-a-python-rule-files-findings-as-eess-ts.md), fixed); a stale `.excluding()` entry is a finding, which no `.warn()` passes; a rule file's own helpers are
+        forgotten before the next file loads; the contradicted `runs=` is said in JSON (`notes`) and on GitHub (a warning), and warned at the test's own line; `eess check` and `.violations()` write what
+        the terminal wrote; a file that exits or skips, a declined or raising run and an engine fault are each pinned as failing the run; the advice for a line imported by a computed name says how to keep
+        the rest of the module judged, in the engine and the reference evaluator alike (task 96's narrow waiver stays). Sabotage: 4 rows more, each red (`runs:`); one more was equivalent and its guard folded
+        away; the command's seven branches each red by hand. Drafted: bugs [0782](../bugs/0782-a-module-s-second-line-not-judged-is-listed-only-as-a-count.md), [0783](../bugs/0783-a-line-eess-py-cannot-judge-is-of-kind-configuration-in-json.md)
+        and [0784](../bugs/0784-a-rule-written-wrong-is-refused-as-not-ported.md). **The trial again**, on a fresh copy installed by the README's steps: 24 violations, 0 `conftest` causes, 19 lines not
+        judged in the tests rules and 3 in the shipped ones, 58 of the 60 planted lines; `eess check` 1.30 s against the import check's 0.38 s, as before. **Left, each to its task:** a dead selector said
+        beside a dead target, the folder hint for a filter's glob, the project's root and the interpreter named where every rule fails (bug [0776](../bugs/0776-eess-py-says-a-glob-matches-no-file-without-the-root-it-read-from.md)), and
+        what the summary says it examined (43); `exec`'s text not read, said in the README (71).
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
   - [ ] Task 75, built once and **not done** (the architecture review of tasks 75 and 81, 2026-12-18); kept on the branch `eess-py-api-extract`, not merged, and **redone as a group of its own, with the format defined in a schema file under `native/api/` first**. eess-py's preview does not depend on it.
