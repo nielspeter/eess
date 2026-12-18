@@ -6,6 +6,20 @@ dialect of [eess](../../README.md), built by
 
 **In the making, and not on PyPI.** What is here today:
 
+- The builder: `project()`, the subjects (`functions`, `modules`, `calls`, `references`,
+  `except_handlers`, `variables`, `comments`), `that()`, the filters, `should()`, the conditions,
+  `because()`, `rule(id=…)`, `excluding()`, and what a target is made of (`files`, `modules_named`,
+  `stdlib`, `third_party`). It is generated from eess-py's description
+  (`native/api/eess-py.json`), typed, and each rule makes its request (`rule.request()`):
+
+  ```python
+  from eess_py import modules, modules_named, project
+
+  p = project(".", runs="members")
+  rule = (modules(p).that().reside_in("app/**").and_().do_not_reside_in("app/db.py")
+          .should().not_import(modules_named("psycopg")).rule(id="db/one-driver"))
+  ```
+
 - `eess_py._environment`: what only the interpreter knows (its path as `python -I` gives it, its
   standard library's and builtins' names, the finders and `.pth` lines that run code, and what the
   standard library's modules that a rule names hold), read from the interpreter that runs the rules
@@ -20,9 +34,10 @@ dialect of [eess](../../README.md), built by
   files suggest. Not public API either.
 - Its pin on `eess-binding`, eess's native engines for Python, which judges the request.
 
-The builder (`project()`, the subjects, `that()`, `should()`) is generated from eess-py's
-description, and `.check()` and `eess check` follow it; until then a rule is a request written by
-hand. The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
+`.check()` and `eess check` follow (tasks 56 and 57); until then a rule is judged by sending its
+request to `eess_binding.judge`:
+`python -c "import json, eess_binding, rules; print(eess_binding.judge(json.dumps(rules.rule.request())))"`.
+The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
 library for CPython with the GIL, on Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64,
 and refuses every request by name anywhere else, a free-threaded CPython and PyPy among them.
 

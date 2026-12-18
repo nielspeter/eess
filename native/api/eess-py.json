@@ -1,0 +1,996 @@
+{
+ "format": "eess-api/1",
+ "dialect": "eess-py",
+ "package": "eess-py",
+ "source": "this file: eess-py has no TypeScript builders, so its description is its source (ADR-027 clause 3). steps.json and plan.rs's STEPS are checked against it (packages/py/tests/test_description.py).",
+ "subjects": [
+  "functions",
+  "modules",
+  "calls",
+  "references",
+  "exceptHandlers",
+  "variables",
+  "comments"
+ ],
+ "entries": [
+  {
+   "name": "project",
+   "doc": "The project the rules judge: its folder, the folders scripts run from, the files left out, and how a workspace runs its tests. Its roots are derived (`eess_py._roots`).",
+   "params": [
+    {
+     "name": "root",
+     "type": "folder",
+     "optional": true
+    },
+    {
+     "name": "scriptDirs",
+     "type": "folders",
+     "keyword": true,
+     "optional": true
+    },
+    {
+     "name": "ignore",
+     "type": "globs",
+     "keyword": true,
+     "optional": true
+    },
+    {
+     "name": "runs",
+     "type": {
+      "oneOf": [
+       "members",
+       "together"
+      ]
+     },
+     "keyword": true,
+     "optional": true,
+     "inPlan": false
+    }
+   ],
+   "returns": "Project"
+  },
+  {
+   "name": "functions",
+   "doc": "Each function and method of the project's files.",
+   "params": [
+    {
+     "name": "project",
+     "type": "Project"
+    }
+   ],
+   "returns": "Functions"
+  },
+  {
+   "name": "modules",
+   "doc": "Each module of the project's files, with its imports.",
+   "params": [
+    {
+     "name": "project",
+     "type": "Project"
+    }
+   ],
+   "returns": "Modules"
+  },
+  {
+   "name": "calls",
+   "doc": "Each call the project's files make.",
+   "params": [
+    {
+     "name": "project",
+     "type": "Project"
+    }
+   ],
+   "returns": "Calls"
+  },
+  {
+   "name": "references",
+   "doc": "Each name or dotted name the project's files read.",
+   "params": [
+    {
+     "name": "project",
+     "type": "Project"
+    }
+   ],
+   "returns": "References"
+  },
+  {
+   "name": "exceptHandlers",
+   "doc": "Each `except` clause of the project's files.",
+   "params": [
+    {
+     "name": "project",
+     "type": "Project"
+    }
+   ],
+   "returns": "ExceptHandlers"
+  },
+  {
+   "name": "variables",
+   "doc": "Each name an assignment binds at a module's top or in a class.",
+   "params": [
+    {
+     "name": "project",
+     "type": "Project"
+    }
+   ],
+   "returns": "Variables"
+  },
+  {
+   "name": "comments",
+   "doc": "Each comment of the project's files that a rule asks for.",
+   "params": [
+    {
+     "name": "project",
+     "type": "Project"
+    }
+   ],
+   "returns": "Comments"
+  }
+ ],
+ "recorded": [
+  {
+   "name": "files",
+   "doc": "The project's files these globs match.",
+   "params": [
+    {
+     "name": "globs",
+     "type": "glob",
+     "rest": true
+    }
+   ],
+   "returns": "Made"
+  },
+  {
+   "name": "modulesNamed",
+   "doc": "The modules of these dotted names, wherever they are found.",
+   "params": [
+    {
+     "name": "names",
+     "type": "moduleName",
+     "rest": true
+    }
+   ],
+   "returns": "Made"
+  },
+  {
+   "name": "stdlib",
+   "doc": "The standard library of the interpreter that runs the rules.",
+   "params": [],
+   "returns": "Made"
+  },
+  {
+   "name": "thirdParty",
+   "doc": "Everything installed that is neither the project's nor the standard library.",
+   "params": [],
+   "returns": "Made"
+  }
+ ],
+ "classes": [
+  {
+   "name": "Rule",
+   "doc": "What every rule of eess-py writes after its first condition: the kernel's steps.",
+   "methods": [
+    {
+     "name": "because",
+     "doc": "Why the rule holds, said with each finding.",
+     "params": [
+      {
+       "name": "reason",
+       "type": "text"
+      }
+     ],
+     "returns": "Self"
+    },
+    {
+     "name": "rule",
+     "doc": "The rule's id and what it says beside each finding.",
+     "params": [
+      {
+       "name": "id",
+       "type": "text",
+       "keyword": true,
+       "optional": true
+      },
+      {
+       "name": "because",
+       "type": "text",
+       "keyword": true,
+       "optional": true
+      },
+      {
+       "name": "suggestion",
+       "type": "text",
+       "keyword": true,
+       "optional": true
+      },
+      {
+       "name": "docs",
+       "type": "text",
+       "keyword": true,
+       "optional": true
+      }
+     ],
+     "options": true,
+     "returns": "Self"
+    },
+    {
+     "name": "excluding",
+     "doc": "Waives the findings of these elements, files or messages; one that matches no finding is a finding itself.",
+     "params": [
+      {
+       "name": "elements",
+       "type": "text",
+       "rest": true
+      }
+     ],
+     "returns": "Self"
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares that the rule may select nothing.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares that the rule selects something.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "expectAllExcluded",
+     "doc": "Declares that every finding is waived.",
+     "params": [],
+     "returns": "Self"
+    }
+   ]
+  },
+  {
+   "name": "Functions",
+   "subject": "functions",
+   "doc": "Each function and method of the project's files. Its filters may follow at once, or after `that()`.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "params": [],
+     "returns": "FunctionsFilters"
+    }
+   ],
+   "extends": [
+    "FunctionsFilters"
+   ]
+  },
+  {
+   "name": "FunctionsFilters",
+   "subject": "functions",
+   "doc": "The filters of `functions`.",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "arePublic",
+     "doc": "Keeps the public ones: no part of the qualified name starts with an underscore, and a module's `__all__` names it where it has one.",
+     "kind": "filter",
+     "args": "none",
+     "returns": "Self"
+    },
+    {
+     "name": "areMethods",
+     "doc": "Keeps the functions a class defines.",
+     "kind": "filter",
+     "args": "none",
+     "returns": "Self"
+    },
+    {
+     "name": "areAsync",
+     "doc": "Keeps the `async def` functions.",
+     "kind": "filter",
+     "args": "none",
+     "returns": "Self"
+    },
+    {
+     "name": "haveDecorator",
+     "doc": "Keeps the functions decorated by one of these dotted names, each resolved to what it defines.",
+     "kind": "filter",
+     "args": {
+      "names": "definition"
+     },
+     "returns": "Self"
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "params": [],
+     "returns": "FunctionsConditions"
+    }
+   ]
+  },
+  {
+   "name": "FunctionsConditions",
+   "subject": "functions",
+   "doc": "The conditions of `functions`.",
+   "methods": [
+    {
+     "name": "haveTypeHints",
+     "doc": "Each parameter and the return is annotated (a function), or some statement annotates the name (a variable).",
+     "kind": "condition",
+     "args": {
+      "options": [
+       {
+        "name": "ignoreStarArgs",
+        "takes": "flag",
+        "subjects": [
+         "functions"
+        ]
+       },
+       {
+        "name": "ignoreInitReturn",
+        "takes": "flag",
+        "subjects": [
+         "functions"
+        ]
+       },
+       {
+        "name": "refuseAny",
+        "takes": "flag"
+       }
+      ]
+     },
+     "returns": "FunctionsRule"
+    },
+    {
+     "name": "notHaveTypeHints",
+     "doc": "Nothing is annotated.",
+     "kind": "condition",
+     "args": "none",
+     "returns": "FunctionsRule"
+    }
+   ]
+  },
+  {
+   "name": "FunctionsRule",
+   "subject": "functions",
+   "extends": [
+    "Rule"
+   ],
+   "doc": "A rule about `functions`, after a condition.",
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "params": [],
+     "returns": "FunctionsConditions"
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declares names the environment is meant not to hold, so that naming them is no finding.",
+     "kind": "declaration",
+     "args": {
+      "names": "missing"
+     },
+     "returns": "Self"
+    }
+   ]
+  },
+  {
+   "name": "Modules",
+   "subject": "modules",
+   "doc": "Each module of the project's files, with its imports. Its filters may follow at once, or after `that()`.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "params": [],
+     "returns": "ModulesFilters"
+    }
+   ],
+   "extends": [
+    "ModulesFilters"
+   ]
+  },
+  {
+   "name": "ModulesFilters",
+   "subject": "modules",
+   "doc": "The filters of `modules`.",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "params": [],
+     "returns": "ModulesConditions"
+    }
+   ]
+  },
+  {
+   "name": "ModulesConditions",
+   "subject": "modules",
+   "doc": "The conditions of `modules`.",
+   "methods": [
+    {
+     "name": "notImport",
+     "doc": "Imports none of the targets: files of the project, modules by name, the standard library or third-party code.",
+     "kind": "condition",
+     "args": {
+      "madeValues": [
+       "files",
+       "modulesNamed",
+       "stdlib",
+       "thirdParty"
+      ]
+     },
+     "returns": "ModulesRule"
+    },
+    {
+     "name": "onlyImport",
+     "doc": "Imports nothing but the targets.",
+     "kind": "condition",
+     "args": {
+      "madeValues": [
+       "files",
+       "modulesNamed",
+       "stdlib",
+       "thirdParty"
+      ]
+     },
+     "returns": "ModulesRule"
+    },
+    {
+     "name": "beFreeOfCycles",
+     "doc": "No module is on a cycle of imports; `ignoring=\"deferred-imports\"` leaves out the imports made inside a function.",
+     "kind": "condition",
+     "args": {
+      "options": [
+       {
+        "name": "ignoring",
+        "takes": {
+         "oneOf": [
+          "deferred-imports"
+         ]
+        }
+       }
+      ]
+     },
+     "returns": "ModulesRule"
+    }
+   ]
+  },
+  {
+   "name": "ModulesRule",
+   "subject": "modules",
+   "extends": [
+    "Rule"
+   ],
+   "doc": "A rule about `modules`, after a condition.",
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "params": [],
+     "returns": "ModulesConditions"
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declares names the environment is meant not to hold, so that naming them is no finding.",
+     "kind": "declaration",
+     "args": {
+      "names": "missing"
+     },
+     "returns": "Self"
+    }
+   ]
+  },
+  {
+   "name": "Calls",
+   "subject": "calls",
+   "doc": "Each call the project's files make. Its filters may follow at once, or after `that()`.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "params": [],
+     "returns": "CallsFilters"
+    }
+   ],
+   "extends": [
+    "CallsFilters"
+   ]
+  },
+  {
+   "name": "CallsFilters",
+   "subject": "calls",
+   "doc": "The filters of `calls`.",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "params": [],
+     "returns": "CallsConditions"
+    }
+   ]
+  },
+  {
+   "name": "CallsConditions",
+   "subject": "calls",
+   "doc": "The conditions of `calls`.",
+   "methods": [
+    {
+     "name": "notCall",
+     "doc": "Calls none of these dotted names, however the code names them.",
+     "kind": "condition",
+     "args": {
+      "names": "definition"
+     },
+     "returns": "CallsRule"
+    }
+   ]
+  },
+  {
+   "name": "CallsRule",
+   "subject": "calls",
+   "extends": [
+    "Rule"
+   ],
+   "doc": "A rule about `calls`, after a condition.",
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "params": [],
+     "returns": "CallsConditions"
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declares names the environment is meant not to hold, so that naming them is no finding.",
+     "kind": "declaration",
+     "args": {
+      "names": "missing"
+     },
+     "returns": "Self"
+    }
+   ]
+  },
+  {
+   "name": "References",
+   "subject": "references",
+   "doc": "Each name or dotted name the project's files read. Its filters may follow at once, or after `that()`.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "params": [],
+     "returns": "ReferencesFilters"
+    }
+   ],
+   "extends": [
+    "ReferencesFilters"
+   ]
+  },
+  {
+   "name": "ReferencesFilters",
+   "subject": "references",
+   "doc": "The filters of `references`.",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "params": [],
+     "returns": "ReferencesConditions"
+    }
+   ]
+  },
+  {
+   "name": "ReferencesConditions",
+   "subject": "references",
+   "doc": "The conditions of `references`.",
+   "methods": [
+    {
+     "name": "notRead",
+     "doc": "Reads none of these dotted names.",
+     "kind": "condition",
+     "args": {
+      "names": "definition"
+     },
+     "returns": "ReferencesRule"
+    }
+   ]
+  },
+  {
+   "name": "ReferencesRule",
+   "subject": "references",
+   "extends": [
+    "Rule"
+   ],
+   "doc": "A rule about `references`, after a condition.",
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "params": [],
+     "returns": "ReferencesConditions"
+    },
+    {
+     "name": "expectMissing",
+     "doc": "Declares names the environment is meant not to hold, so that naming them is no finding.",
+     "kind": "declaration",
+     "args": {
+      "names": "missing"
+     },
+     "returns": "Self"
+    }
+   ]
+  },
+  {
+   "name": "ExceptHandlers",
+   "subject": "exceptHandlers",
+   "doc": "Each `except` clause of the project's files. Its filters may follow at once, or after `that()`.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "params": [],
+     "returns": "ExceptHandlersFilters"
+    }
+   ],
+   "extends": [
+    "ExceptHandlersFilters"
+   ]
+  },
+  {
+   "name": "ExceptHandlersFilters",
+   "subject": "exceptHandlers",
+   "doc": "The filters of `exceptHandlers`.",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "catchBroadly",
+     "doc": "Keeps the handlers that catch `Exception`, `BaseException` or everything.",
+     "kind": "filter",
+     "args": "none",
+     "returns": "Self"
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "params": [],
+     "returns": "ExceptHandlersConditions"
+    }
+   ]
+  },
+  {
+   "name": "ExceptHandlersConditions",
+   "subject": "exceptHandlers",
+   "doc": "The conditions of `exceptHandlers`.",
+   "methods": [
+    {
+     "name": "notBeSilent",
+     "doc": "The handler raises, returns, or tells someone (a call).",
+     "kind": "condition",
+     "args": "none",
+     "returns": "ExceptHandlersRule"
+    }
+   ]
+  },
+  {
+   "name": "ExceptHandlersRule",
+   "subject": "exceptHandlers",
+   "extends": [
+    "Rule"
+   ],
+   "doc": "A rule about `exceptHandlers`, after a condition.",
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "params": [],
+     "returns": "ExceptHandlersConditions"
+    }
+   ]
+  },
+  {
+   "name": "Variables",
+   "subject": "variables",
+   "doc": "Each name an assignment binds at a module's top or in a class. Its filters may follow at once, or after `that()`.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "params": [],
+     "returns": "VariablesFilters"
+    }
+   ],
+   "extends": [
+    "VariablesFilters"
+   ]
+  },
+  {
+   "name": "VariablesFilters",
+   "subject": "variables",
+   "doc": "The filters of `variables`.",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "arePublic",
+     "doc": "Keeps the public ones: no part of the qualified name starts with an underscore, and a module's `__all__` names it where it has one.",
+     "kind": "filter",
+     "args": "none",
+     "returns": "Self"
+    },
+    {
+     "name": "areClassFields",
+     "doc": "Keeps the names a class body binds.",
+     "kind": "filter",
+     "args": "none",
+     "returns": "Self"
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "params": [],
+     "returns": "VariablesConditions"
+    }
+   ]
+  },
+  {
+   "name": "VariablesConditions",
+   "subject": "variables",
+   "doc": "The conditions of `variables`.",
+   "methods": [
+    {
+     "name": "haveTypeHints",
+     "doc": "Each parameter and the return is annotated (a function), or some statement annotates the name (a variable).",
+     "kind": "condition",
+     "args": {
+      "options": [
+       {
+        "name": "ignoreStarArgs",
+        "takes": "flag",
+        "subjects": [
+         "functions"
+        ]
+       },
+       {
+        "name": "ignoreInitReturn",
+        "takes": "flag",
+        "subjects": [
+         "functions"
+        ]
+       },
+       {
+        "name": "refuseAny",
+        "takes": "flag"
+       }
+      ]
+     },
+     "returns": "VariablesRule"
+    },
+    {
+     "name": "notHaveTypeHints",
+     "doc": "Nothing is annotated.",
+     "kind": "condition",
+     "args": "none",
+     "returns": "VariablesRule"
+    }
+   ]
+  },
+  {
+   "name": "VariablesRule",
+   "subject": "variables",
+   "extends": [
+    "Rule"
+   ],
+   "doc": "A rule about `variables`, after a condition.",
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "params": [],
+     "returns": "VariablesConditions"
+    }
+   ]
+  },
+  {
+   "name": "Comments",
+   "subject": "comments",
+   "doc": "Each comment of the project's files that a rule asks for. Its filters may follow at once, or after `that()`.",
+   "methods": [
+    {
+     "name": "that",
+     "doc": "Then the filters: which of them the rule is about.",
+     "params": [],
+     "returns": "CommentsFilters"
+    }
+   ],
+   "extends": [
+    "CommentsFilters"
+   ]
+  },
+  {
+   "name": "CommentsFilters",
+   "subject": "comments",
+   "doc": "The filters of `comments`.",
+   "methods": [
+    {
+     "name": "resideIn",
+     "doc": "Keeps the elements in files the glob matches, relative to the project folder.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "doNotResideIn",
+     "doc": "Keeps the elements in files the glob does not match.",
+     "kind": "filter",
+     "args": "glob",
+     "returns": "Self"
+    },
+    {
+     "name": "areTypeIgnores",
+     "doc": "Keeps the `type: ignore` comments (and pyright's, ty's and pyrefly's).",
+     "kind": "filter",
+     "args": "none",
+     "returns": "Self"
+    },
+    {
+     "name": "and",
+     "doc": "Another filter.",
+     "params": [],
+     "returns": "Self"
+    },
+    {
+     "name": "should",
+     "doc": "Then the conditions they must meet.",
+     "params": [],
+     "returns": "CommentsConditions"
+    }
+   ]
+  },
+  {
+   "name": "CommentsConditions",
+   "subject": "comments",
+   "doc": "The conditions of `comments`.",
+   "methods": [
+    {
+     "name": "haveAReason",
+     "doc": "The comment gives words beside the instructions to tools.",
+     "kind": "condition",
+     "args": "none",
+     "returns": "CommentsRule"
+    }
+   ]
+  },
+  {
+   "name": "CommentsRule",
+   "subject": "comments",
+   "extends": [
+    "Rule"
+   ],
+   "doc": "A rule about `comments`, after a condition.",
+   "methods": [
+    {
+     "name": "andShould",
+     "doc": "Another condition they must meet as well.",
+     "params": [],
+     "returns": "CommentsConditions"
+    }
+   ]
+  }
+ ],
+ "options": []
+}
