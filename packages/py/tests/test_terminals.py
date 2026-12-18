@@ -105,10 +105,11 @@ def test_a_rule_that_examines_nothing_is_a_finding_of_every_terminal(app: pathli
         rule.warn()
 
 
-def test_warn_writes_and_raises_only_for_what_no_warning_passes(app: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_warn_writes_and_raises_only_for_what_no_warning_passes(app: pathlib.Path) -> None:
     rule = modules(project()).that().reside_in("app/**").should().not_import(stdlib())
-    rule.warn()
-    assert "app/a.py:1" in capsys.readouterr().err
+    # Its report is warned, which pytest shows beside a passing test, where stderr it hides (bug 0789's F1).
+    with pytest.warns(eess_py.ArchWarning, match="app/a.py:1"):
+        rule.warn()
     # An undecided subject is no warning: no `.warn()` suppresses it (ADR-021), as eess-ts's.
     (app / "app" / "d.py").write_text("def f(:\n", encoding="utf-8")
     rule.project.clear()
@@ -298,12 +299,29 @@ def test_a_root_above_a_project_reached_through_a_link_is_read_where_the_link_le
         assert found == [f"`from pkg import b` imports `pkg.b` (`{root}/b.py`), which the rule forbids: files 'b.py'"], found
 
 
-def test_an_unused_exclusion_is_the_kernels_notice_and_no_finding(app: pathlib.Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_an_unused_exclusion_is_the_kernels_notice_and_no_finding(app: pathlib.Path) -> None:
     # As in every dialect (`filters.rs`): the same rule, the same verdict. Whether it should fail is ADR-018's question.
     rule = modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).excluding("app/gone.py")
-    rule.check()
-    assert list(rule.violations()) == []
-    assert capsys.readouterr().err.count("[eess] Unused exclusion 'app/gone.py' in rule 'unnamed'") == 2
+    notice = r"\[eess\] Unused exclusion 'app/gone.py' in rule 'unnamed'"
+    with pytest.warns(eess_py.ArchWarning, match=notice):
+        rule.check()
+    with pytest.warns(eess_py.ArchWarning, match=notice):
+        assert list(rule.violations()) == []
+
+
+def test_an_unused_exclusion_is_shown_beside_a_passing_pytest_test(app: pathlib.Path) -> None:
+    # pytest shows a passing test's warnings, and hides its stderr: the notice that took the finding's place is seen
+    # where the author looks (the enforcement review of bug 0789, its F1).
+    (app / "test_arch.py").write_text(textwrap.dedent('''
+        from eess_py import modules, project, stdlib
+
+        def test_unused():
+            modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).excluding("app/gone.py").check()
+    '''), encoding="utf-8")
+    ran = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_arch.py"],
+                         cwd=app, capture_output=True, text=True)
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    assert "1 passed" in ran.stdout and "Unused exclusion 'app/gone.py'" in ran.stdout, ran.stdout
 
 
 def test_a_rule_reads_short_where_pytest_shows_it(app: pathlib.Path) -> None:

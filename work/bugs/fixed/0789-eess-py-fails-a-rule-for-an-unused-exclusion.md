@@ -34,7 +34,11 @@ have been called stale.
 
 ## Fix
 
-The finding is deleted; the kernel's filters say what they say in every dialect. The builder's docstring (from
+The finding is deleted; the kernel's filters say what they say in every dialect. The kernel's notice is warned by a Python
+terminal (`ArchWarning`), which pytest's warnings summary shows beside a passing test, where it hides stderr: written
+to stderr, the notice that took the finding's place went unseen in pytest (the enforcement review's F1, measured).
+`.warn()`'s report, written the same way, is warned too. `eess check` writes the kernel's notice as every dialect's
+command line does. The builder's docstring (from
 `native/api/eess-py.json`) and the README say what the kernel does. Whether an unused exclusion should fail is
 [ADR-018](../../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)'s question (Proposed),
 for every dialect in the kernel's filters, recorded in
@@ -43,6 +47,8 @@ for every dialect in the kernel's filters, recorded in
 ## Verification
 
 - [x] Red test written first: the three tests above, red on the branch before the fix.
+- [x] The review's F1, red first: `test_terminals.py`'s `test_an_unused_exclusion_is_shown_beside_a_passing_pytest_test`
+      (a pytest run of a passing rule shows the notice), red on the branch's runtime before it.
 - [x] A sabotage row: "terminal: an unused exclusion noted nowhere" (`tests/sabotage.py`), red; the row that held the
       deleted finding ("runs: terminal: a stale exclusion passed") goes with it.
 

@@ -13,8 +13,9 @@ dialect of [eess](../../README.md), built by
   (`native/api/eess-py.json`) and typed: a chain with no condition is no rule, and has no terminal.
 - The terminals, on a rule: `.check()` raises `ArchRuleError`, an `AssertionError` whose message is
   the kernel's report, where the rule fails, so a failing rule reads as a failed pytest test;
-  `.warn()` writes the report and raises only for what no warning may pass; `.violations()` returns
-  the findings with what was examined beside them (`.examined`). They mean what eess-ts's mean: a
+  `.warn()` warns its report (an `ArchWarning`, shown in pytest's warnings summary) and raises only
+  for what no warning may pass; `.violations()` returns the findings with what was examined beside
+  them (`.examined`). They mean what eess-ts's mean: a
   rule that examines nothing, a subject eess-py cannot judge and `expect_empty()` are the kernel's
   findings. A rule eess-py cannot judge is refused by name (`ArchConfigError`, its `reason`:
   `Refused` for the engine's, `RootsNotRead`, `EnvironmentNotRead`), never passed.
@@ -85,11 +86,15 @@ What else to know:
   name. Give each folder's helpers a name of its own. `eess check` keeps each rule file's helpers apart.
 - A project's rules share one engine handle, which reads the project's files once and keeps them:
   `project.clear()` forgets them, for a test that writes sources between two rules.
-- `.excluding("…")` waives the findings whose element, file or message is that text, as eess-ts's does: a
-  finding names its file by its absolute path, so waive a module by its name (`app.db`), or a cause of a
-  file by the path its message gives. One that waives nothing is noted on stderr (`[eess] Unused
-exclusion …`) and the rule's verdict stands, as in every dialect; whether it should fail is a question
-  for the whole family.
+- `.excluding("…")` waives the findings whose element, file or message is exactly that text, as
+  eess-ts's does: a module by its dotted name (`app.db`), a file by the absolute path a finding names
+  (patterns are task 80 of [plan 0686](../../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)),
+  or an element that is a path, which is written from the folder the rules run in, so it holds only when
+  they are run from there. A line eess-py cannot judge is no finding to waive: nothing suppresses it. An
+  exclusion that waives nothing is the kernel's notice, `[eess] Unused exclusion …`, and the rule's
+  verdict stands, as in every dialect: in pytest an `ArchWarning`, which its warnings summary shows
+  beside a passing test, and in `eess check` a line on stderr. Whether it should fail is a question for
+  the whole family.
 - A line eess-py cannot judge fails the rule; most often an import by a computed name
   (`importlib.import_module(name)`). Write an import statement where you can; where you cannot, move
   the call into a module of its own and leave that module out of the rule (`.and_().do_not_reside_in(

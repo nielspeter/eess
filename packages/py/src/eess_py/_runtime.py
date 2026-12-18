@@ -29,7 +29,7 @@ import eess_binding
 from eess_py import _environment, _roots
 from eess_py._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused
 
-__all__ = ["Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "rules_of"]
+__all__ = ["ArchWarning", "Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "rules_of"]
 
 #: A step of a plan: its name, as the plan writes it, and its arguments, as the runtime encodes them.
 Step = tuple[str, tuple[Any, ...]]
@@ -37,6 +37,14 @@ Step = tuple[str, tuple[Any, ...]]
 #: The formats a terminal's report is written in: `auto` is GitHub's annotations in a GitHub Actions
 #: run, as the kernel tells it, and `terminal` anywhere else.
 Format = Literal["terminal", "json", "github", "auto"]
+
+
+class ArchWarning(UserWarning):
+    """What the kernel's terminal said beside a verdict that does not fail it: a notice (an `.excluding()` that waives
+    nothing, `[eess] Unused exclusion …`) and `.warn()`'s report. Warned, not written to `sys.stderr`, which pytest
+    shows only for a failing test: a notice nobody reads has not been said (ADR-009 rule 1; the enforcement review of
+    bug 0789, its F1). pytest shows it in a run's warnings summary; `eess check` writes the kernel's notice as every
+    dialect's command line does."""
 
 
 class DeclarationContradicted(UserWarning):
@@ -258,7 +266,7 @@ class Terminals(Chain):
         """Judges the rule and returns its findings, the filters applied, with what it examined beside
         them (ADR-014): a rule that examined nothing returns the kernel's finding that says so."""
         said = self._terminal("violations", None)
-        # What the kernel's terminal wrote (an exclusion's notice, for one) is written, as `check()` writes it.
+        # What the kernel's terminal said (an exclusion's notice, for one) is warned, as `check()` warns it.
         _write(said)
         result = said.get("result") or {}
         found = [Finding.of(v) for v in result.get("violations", [])]
@@ -322,10 +330,16 @@ class Terminals(Chain):
 
 
 def _write(said: Mapping[str, Any]) -> None:
-    """Each write the kernel's terminal made, on its stream, in order."""
+    """Each write the kernel's terminal made, in order: a report on stdout (`format="json"`) written there, and what
+    it says on stderr beside a verdict that passed warned as an `ArchWarning`, attributed to the line that called the
+    terminal (`_write`, the terminal, its caller)."""
     for stream, text in said.get("writes", []):
-        if isinstance(text, str):
-            (sys.stdout if stream == "stdout" else sys.stderr).write(text)
+        if not isinstance(text, str):
+            continue
+        if stream == "stdout":
+            sys.stdout.write(text)
+        else:
+            warnings.warn(text.rstrip("\n"), ArchWarning, stacklevel=3)
 
 
 def rules_of(held: object, where: str = "") -> list[Terminals]:
