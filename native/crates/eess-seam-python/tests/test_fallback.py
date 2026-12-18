@@ -10,6 +10,8 @@ import asyncio
 import importlib.metadata
 import json
 import pathlib
+import platform
+import sysconfig
 import unittest
 
 import eess_binding
@@ -29,7 +31,7 @@ class Fallback(unittest.TestCase):
     def test_every_request_is_refused_by_name_naming_the_platform_and_the_claimed(self) -> None:
         why = eess_binding.why
         assert why is not None
-        self.assertTrue(why.startswith(f"{eess_binding.here()}: "), why)
+        self.assertTrue(why.startswith((f"{eess_binding.here()}: ", f"{eess_binding.here()}, ")), why)
         for platform in eess_binding.PLATFORMS:
             self.assertIn(platform, why)
         request = json.dumps({"version": "eess-plan/1", "dialect": "eess-md", "op": "judge"})
@@ -54,11 +56,33 @@ class Fallback(unittest.TestCase):
             eess_binding.not_loaded(None, "linux-x64-musl"),
             f"linux-x64-musl: the release ships no library for this platform, only for {shipped}",
         )
-        claimed = eess_binding.not_loaded(None, "darwin-arm64")
-        self.assertTrue(claimed.startswith("darwin-arm64: the eess-binding installed has no library (its py3-none-any wheel)"), claimed)
-        self.assertIn(shipped, claimed)
+        # Installed first, the fallback stays until it is reinstalled: a plain install of the same
+        # version is a no-op (the devops review of tasks 46 to 49), so the remedy says how.
+        self.assertEqual(
+            eess_binding.not_loaded(None, "darwin-arm64", installed="1.0.3"),
+            "darwin-arm64: the eess-binding installed has no library (its py3-none-any wheel), though the release "
+            f"ships one for {shipped}, this platform among them: install it again, "
+            "`pip install --force-reinstall eess-binding==1.0.3` (or `uv pip install --reinstall eess-binding==1.0.3`)",
+        )
         broken = eess_binding.not_loaded(ImportError("libc.so.6: version `GLIBC_2.99' not found"), "linux-x64-gnu")
         self.assertEqual(broken, "linux-x64-gnu: eess-binding's library did not load (libc.so.6: version `GLIBC_2.99' not found)")
+
+    def test_an_interpreter_no_library_is_shipped_for_is_named_whatever_the_platform(self) -> None:
+        # abi3 wheels install only on CPython with the GIL: on a free-threaded CPython or PyPy, pip and uv
+        # choose this wheel on every platform, and reinstalling cannot help.
+        shipped = ", ".join(eess_binding.PLATFORMS)
+        for at in ("linux-x64-gnu", "linux-x64-musl"):
+            self.assertEqual(
+                eess_binding.not_loaded(None, at, "free-threaded CPython 3.14.8", "1.0.3"),
+                f"{at}, free-threaded CPython 3.14.8: the release ships no library for this interpreter, only "
+                f"for CPython 3.12 to 3.15 with the GIL, on {shipped}: run the rules with one of those",
+            )
+        said = eess_binding.unsupported()
+        if sysconfig.get_config_var("Py_GIL_DISABLED"):
+            self.assertEqual(said, f"free-threaded CPython {platform.python_version()}")
+            self.assertIn("free-threaded CPython", eess_binding.why or "")
+        else:
+            self.assertIsNone(said)
 
 
 if __name__ == "__main__":

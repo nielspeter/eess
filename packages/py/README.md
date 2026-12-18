@@ -16,12 +16,14 @@ dialect of [eess](../../README.md), built by
 The builder (`project()`, the subjects, `that()`, `should()`) is generated from eess-py's
 description, and `.check()` and `eess check` follow it; until then a rule is a request written by
 hand. The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
-library for Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64, and refuses every
-request by name anywhere else.
+library for CPython with the GIL, on Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64,
+and refuses every request by name anywhere else, a free-threaded CPython and PyPy among them.
 
 ## Trying it from the branch
 
-Build the two wheels (Rust and maturin, from the repository), then install them from their files:
+Build the wheels from the repository, then install them from their files. Building needs the Rust
+toolchain `native/rust-toolchain.toml` pins, maturin (or `MATURIN` naming it), Python 3.11 or later to
+run `wheels.py`, uv or pip, and the network for hatchling.
 
 ```sh
 python native/crates/eess-seam-python/wheels.py --out dist/py

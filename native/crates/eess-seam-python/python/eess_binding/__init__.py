@@ -20,11 +20,13 @@ worker thread, for asyncio (finding 4162)."""
 from __future__ import annotations
 
 import asyncio
+import importlib.metadata
 import importlib.util
 import json
 import os
 import platform as _platform
 import sys
+import sysconfig
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Final
 
@@ -42,6 +44,7 @@ __all__ = [
     "judge",
     "judge_async",
     "not_loaded",
+    "unsupported",
     "parse",
     "version",
     "why",
@@ -74,20 +77,52 @@ def here() -> str:
     return f"{sys.platform}-{cpu}"
 
 
-def not_loaded(error: ImportError | None, at: str) -> str:
-    """Why no library loaded, in words a user can act on: the platform found, and whether the release
-    ships no library for it, or the wheel installed has none (`error` is `None`: the package holds no
-    extension), or the one it holds did not load (`error`, what importing it raised)."""
+def unsupported() -> str | None:
+    """This interpreter, where the release ships no library for it on any platform: its libraries are
+    abi3 wheels, which install only on CPython with the GIL (pip and uv choose the `py3-none-any`
+    wheel for a free-threaded CPython or another implementation). `None` where it ships them."""
+    version = ".".join(str(part) for part in sys.version_info[:3])
+    name = sys.implementation.name
+    if name != "cpython":
+        named = {"pypy": "PyPy", "graalpy": "GraalPy"}.get(name, name)
+        return f"{named} {version}"
+    if sysconfig.get_config_var("Py_GIL_DISABLED"):
+        return f"free-threaded CPython {version}"
+    return None
+
+
+def not_loaded(error: ImportError | None, at: str, interpreter: str | None = None, installed: str | None = None) -> str:
+    """Why no library loaded, in words a user can act on, naming the platform found and the platforms
+    the release ships: the interpreter is one no library is shipped for (`interpreter`, as
+    `unsupported()` names it); the platform is one none is shipped for; the wheel installed has none
+    (`error` is `None`: the package holds no extension), though one is shipped for this platform, and
+    how to install it (`installed`: the version installed); or the one it holds did not load (`error`,
+    what importing it raised)."""
+    shipped = ", ".join(PLATFORMS)
+    if interpreter is not None:
+        return (
+            f"{at}, {interpreter}: the release ships no library for this interpreter, only for CPython 3.12 to "
+            f"3.15 with the GIL, on {shipped}: run the rules with one of those"
+        )
     if error is None:
         if at in PLATFORMS:
+            pinned = "" if installed is None else f"=={installed}"
             return (
                 f"{at}: the eess-binding installed has no library (its py3-none-any wheel), though the release "
-                f"ships one for {', '.join(PLATFORMS)}, this platform among them: install eess-binding again "
-                f"from its wheel for {at}"
+                f"ships one for {shipped}, this platform among them: install it again, "
+                f"`pip install --force-reinstall eess-binding{pinned}` (or `uv pip install --reinstall "
+                f"eess-binding{pinned}`)"
             )
-        return f"{at}: the release ships no library for this platform, only for {', '.join(PLATFORMS)}"
+        return f"{at}: the release ships no library for this platform, only for {shipped}"
     first = str(error).split("\n", 1)[0]
     return f"{at}: eess-binding's library did not load ({first})"
+
+
+def _installed() -> str | None:
+    try:
+        return importlib.metadata.version(__name__.replace("_", "-"))
+    except importlib.metadata.PackageNotFoundError:
+        return None
 
 
 class Declined(RuntimeError):
@@ -111,9 +146,9 @@ try:
         raise LookupError
     from . import _native
 except LookupError:
-    why = not_loaded(None, here())
+    why = not_loaded(None, here(), unsupported(), _installed())
 except ImportError as error:
-    why = not_loaded(error, here())
+    why = not_loaded(error, here(), unsupported(), _installed())
 else:
     _said = json.loads(_native.version())
     if not all(r in _said["reads"] for r in READS):
