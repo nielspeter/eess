@@ -499,9 +499,10 @@ jobs:
 
   # The library on every platform built (the binding profile), loaded and judged on a clean runner
   # of each at the lowest and highest Node, and the cases replayed on the platforms not above.
+  # Also for eess-py's package alone: its tests run from the macOS wheel built there (plan 0686).
   native-platforms:
     needs: changes
-    if: needs.changes.outputs.native == 'true'
+    if: needs.changes.outputs.native == 'true' || needs.changes.outputs.py == 'true'
     uses: ./.github/workflows/native-platforms.yml
     with:
       conformance-linux-x64: false

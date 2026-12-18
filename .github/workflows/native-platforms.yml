@@ -11,8 +11,11 @@ name: Native platforms
 #                                    napi.targets, and core's BINDING_PLATFORMS)
 #   not built:                       macOS on Intel (darwin-x64), Windows, musl
 #
-# The Python wheel of the same seam is built and smoke-checked beside the library; nothing goes to
-# PyPI until eess has a Python package.
+# The Python wheel of the same seam is built beside the library by `wheels.py`, as a release builds it
+# (its version stamped, its licences in it, loaded where it was built), with eess-py's own wheel, both
+# kept as this platform's artifact; it is smoke-checked on clean runners, and eess-py's tests run from
+# the macOS wheel on a macOS runner (plan 0686, the part of tasks 66 and 67 its preview needs; ADR-020:
+# a platform is claimed only where CI checks it). Nothing goes to PyPI until tasks 66 to 69.
 
 on:
   workflow_call:
@@ -81,11 +84,15 @@ jobs:
         run: rustup target add ${{ matrix.target }}
       - name: The Node library (the binding profile)
         run: node packages/binding/scripts/build.mjs --profile binding --target ${{ matrix.target }}
-      - name: The Python wheel (PyO3 abi3-py312, maturin, the binding profile)
-        working-directory: native/crates/eess-seam-python
+      # wheels.py runs on the image's own CPython in the manylinux container, and on setup-python's on macOS.
+      - name: The Python wheel (PyO3 abi3-py312, wheels.py, the binding profile)
+        env:
+          MATURIN: pipx run maturin==1.16.0
         run: |
-          pipx run "$MATURIN" build --profile binding --target ${{ matrix.target }} ${{ matrix.wheel-floor }} \
-            -o "$GITHUB_WORKSPACE/out/wheel"
+          python=$([ -x /opt/python/cp312-cp312/bin/python ] && echo /opt/python/cp312-cp312/bin/python || echo python)
+          "$python" native/crates/eess-seam-python/wheels.py --profile binding --target ${{ matrix.target }} \
+            ${{ matrix.wheel-floor }} --only platform --out "$GITHUB_WORKSPACE/out/wheel"
+          "$python" -m pip wheel --no-deps --wheel-dir "$GITHUB_WORKSPACE/out/py" packages/py
       - name: What the artifacts need (floor, machine, unwinding)
         run: native/ci/inspect-library.sh ${{ matrix.platform }} packages/binding/eess-binding.${{ matrix.platform }}.node out/wheel/*.whl
       - uses: actions/upload-artifact@v5
@@ -94,6 +101,7 @@ jobs:
           path: |
             packages/binding/eess-binding.${{ matrix.platform }}.node
             out/wheel/*.whl
+            out/py/*.whl
           if-no-files-found: error
 
   smoke:
@@ -215,3 +223,35 @@ jobs:
           cargo test --offline --locked -p eess-gherkin-native --test rule_cases
           cargo test --offline --locked -p eess-crossvalidate-native --test rule_cases
           cargo test --offline --locked -p eess-seam
+
+  py-tests-macos:
+    # eess-py's tests from the macOS wheel as built, installed from its file on a clean macOS runner (no
+    # Rust): the platform eess-py's README claims beside Linux, checked where it is claimed (ADR-020).
+    name: py-tests darwin-arm64
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v5
+        with:
+          name: native-darwin-arm64
+          path: artifact
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: A venv with the wheel, eess-py and its test tools
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index artifact/out/wheel/eess_binding-*.whl
+          "$RUNNER_TEMP/venv/bin/pip" install --no-deps -e packages/py
+          "$RUNNER_TEMP/venv/bin/pip" install 'pytest>=9' 'mypy>=2' 'jsonschema>=4' types-jsonschema 'uv==0.13.1'
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: eess-py's tests
+        working-directory: packages/py
+        run: '"$RUNNER_TEMP/venv/bin/python" -m pytest -q'
