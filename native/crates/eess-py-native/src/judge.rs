@@ -66,7 +66,7 @@ impl<'p> Predicate<Element<'p>> for Readable {
             return Vec::new();
         };
         vec![Undecided {
-            file: file.file.clone(),
+            file: file.named(),
             line: line_of(file.read.line()),
             element: file.file.clone(),
             message: format!("`{}` has no facts: {why}", file.file),
@@ -159,7 +159,7 @@ impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
         };
         let (name, line) = named(element, self.modules);
         vec![Undecided {
-            file: element.file.file.clone(),
+            file: element.file.named(),
             line: line_of(line),
             element: name,
             message: format!(
@@ -219,7 +219,7 @@ impl<'p> Predicate<Element<'p>> for Decorated<'_, '_> {
             return Vec::new();
         };
         vec![Undecided {
-            file: element.file.file.clone(),
+            file: element.file.named(),
             line: line_of(def.first_line),
             element: def.qualname.clone(),
             message: format!(
@@ -394,7 +394,7 @@ impl PyRule {
             rule: self.description(),
             rule_id: self.steps.id.clone(),
             element: name.to_owned(),
-            file: file.file.clone(),
+            file: file.named(),
             line: line_of(line),
             message,
             because: self.steps.because.clone(),
@@ -465,7 +465,7 @@ impl PyRule {
                     let (at, line) = (&said.at, said.line);
                     if said.cause {
                         judged.causes.push(Undecided {
-                            file: at.file.clone(),
+                            file: at.named(),
                             line: line_of(line),
                             element: at.element.clone(),
                             message: said.message,
@@ -569,7 +569,7 @@ impl PyRule {
                 judged.violations.push(found);
             }
             Names::Open(why) => judged.causes.push(Undecided {
-                file: file.file.clone(),
+                file: file.named(),
                 line: line_of(line),
                 element: name.to_owned(),
                 message: format!("what `{written}` {verb} is not known: {why}"),
@@ -635,7 +635,7 @@ impl PyRule {
         for said in said {
             if said.cause {
                 judged.causes.push(Undecided {
-                    file: file.file.clone(),
+                    file: file.named(),
                     line: line_of(said.line),
                     element: name.clone(),
                     message: said.message,
@@ -752,7 +752,7 @@ impl PyRule {
             let filters = self.of_kind(Kind::Filter);
             if globs::admit_under(filters, &self.project.ignore, &folder.path)? {
                 undecided.push(Undecided {
-                    file: folder.file.clone(),
+                    file: project::named(&folder.absolute),
                     line: 0,
                     element: folder.file.clone(),
                     message: format!(
@@ -1448,6 +1448,13 @@ mod tests {
         .said
     }
 
+    /// A finding's file from `dir`, where it lies in it: a finding names its file by its absolute path (bug 0788).
+    fn from_dir(dir: &std::path::Path, finding: &Value) -> String {
+        let file = finding["file"].as_str().unwrap();
+        let dir = format!("{}/", dir.to_string_lossy());
+        file.strip_prefix(&dir).unwrap_or(file).to_owned()
+    }
+
     /// Whether `finding`'s message has `words` in it.
     fn says(finding: &Value, words: &str) -> bool {
         finding["message"].as_str().unwrap().contains(words)
@@ -1511,6 +1518,50 @@ mod tests {
             "a folder of mode 000 can be read here (run as root?): this test cannot see the cause"
         );
         answer.said
+    }
+
+    /// A finding names its file by its absolute path, as eess-md's and eess-ts's do, so the kernel's diff filter, which
+    /// reads the changed files as absolute paths (`diff_aware.rs`), keeps a finding of a file that changed: named from the
+    /// working directory, every eess-py finding was dropped from a `--changed` run, which then went green (bug 0788).
+    #[test]
+    fn the_kernels_diff_filter_keeps_a_finding_of_a_file_that_changed() {
+        use eess_kernel::diff_aware::DiffFilter;
+        let dir = std::env::temp_dir().join(format!("eess-py-diff-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("app")).unwrap();
+        std::fs::write(dir.join("app/a.py"), "import os\n").unwrap();
+        std::fs::write(dir.join("app/b.py"), "import os\n").unwrap();
+        let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
+        let steps = json!([
+            step("that", json!([])),
+            step("resideIn", json!(["app/**"])),
+            step("should", json!([])),
+            step("notImport", json!([os]))
+        ]);
+        let plan = json!({ "chain": chain("modules", steps) });
+        let roots = [Root {
+            path: dir.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let cwd = dir.to_string_lossy().into_owned();
+        let answer = answered(
+            &plan,
+            false,
+            &cwd,
+            PyVersion::Py312,
+            &with_os(),
+            &given(&roots),
+            &mut Held::default(),
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        let (_, collected) = answer.judged.unwrap();
+        assert_eq!(collected.violations.len(), 2, "{}", answer.said);
+        // `git diff` names `app/a.py` changed; the kernel reads it from the working directory.
+        let changed = [eess_kernel::paths::resolve(&cwd, "app/a.py")].into();
+        let kept = DiffFilter::new(Some(changed), "main").filter_to_changed(collected.violations);
+        let files: Vec<&str> = kept.iter().map(|v| v.file.as_str()).collect();
+        let a = format!("{cwd}/app/a.py");
+        assert_eq!(files, [a.as_str()], "{}", answer.said);
     }
 
     /// The steps that ask `condition` of `gone_user.py`.
@@ -2021,12 +2072,16 @@ mod tests {
         assert_eq!(apart["examined"], 9, "{apart}");
         assert_eq!(together["examined"], 9, "{together}");
         let findings = apart["findings"].as_array().unwrap();
-        let places: Vec<(&str, i64)> = findings
+        let places: Vec<(String, i64)> = findings
             .iter()
-            .map(|f| (f["file"].as_str().unwrap(), f["line"].as_i64().unwrap()))
+            .map(|f| (from_dir(&dir, f), f["line"].as_i64().unwrap()))
             .collect();
         // Each `from conftest import …` is its own member's: no cause. Only `apps/a`'s `import only_b` is one.
-        assert_eq!(places, [("apps/a/tests/test_c.py", 1)], "{apart}");
+        assert_eq!(
+            places,
+            [("apps/a/tests/test_c.py".to_owned(), 1)],
+            "{apart}"
+        );
         let message = findings[0]["message"].as_str().unwrap();
         assert!(
             message.contains("only another run of pytest finds `only_b` (the run from `apps/b`)")
@@ -2086,7 +2141,7 @@ mod tests {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|f| f["file"] == "apps/a/tests/test_a.py")
+            .filter(|f| from_dir(&dir, f) == "apps/a/tests/test_a.py")
             .map(|f| f["message"].as_str().unwrap())
             .collect();
         assert!(
@@ -2283,7 +2338,8 @@ mod tests {
             "{red}"
         );
         assert_eq!(
-            found["result"]["violations"][0]["file"], "tools/check.py",
+            from_dir(&dir, &found["result"]["violations"][0]),
+            "tools/check.py",
             "{found}"
         );
         assert!(waived["threw"].is_null(), "{waived}");
@@ -2345,7 +2401,7 @@ mod tests {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|f| f["file"] == "apps/a/zplugins/p/tests/test_p.py")
+            .filter(|f| from_dir(&dir, f) == "apps/a/zplugins/p/tests/test_p.py")
             .map(|f| f["message"].as_str().unwrap())
             .collect();
         assert!(

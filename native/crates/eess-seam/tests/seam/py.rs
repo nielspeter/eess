@@ -612,7 +612,13 @@ fn a_functions_type_hints_are_judged_through_the_seam() {
             findings[0]["ruleId"],
             findings[0]["because"],
         ]),
-        json!(["f", "app/a.py", 4, "py/hints", "a reader needs them"]),
+        json!([
+            "f",
+            dir.join("app/a.py").to_string_lossy(),
+            4,
+            "py/hints",
+            "a reader needs them"
+        ]),
         "{said}"
     );
 }
@@ -778,10 +784,12 @@ fn what_a_rule_cannot_judge_is_a_cause_beside_its_findings() {
             })
             .collect()
     };
+    // Each file by its absolute path, as the family names it (bug 0788).
+    let at = |path: &str| dir.join(path).to_string_lossy().into_owned();
     let in_app = [
-        ("app/a.py".to_owned(), json!(1), false),
-        ("app/broken.py".to_owned(), json!(2), true),
-        ("app/a.py".to_owned(), json!(2), true),
+        (at("app/a.py"), json!(1), false),
+        (at("app/broken.py"), json!(2), true),
+        (at("app/a.py"), json!(2), true),
     ];
     assert_eq!(found(&app), in_app, "{app}");
     assert_eq!(
@@ -790,7 +798,7 @@ fn what_a_rule_cannot_judge_is_a_cause_beside_its_findings() {
     );
     assert_eq!(all["undecided"], 2, "{all}");
     assert!(
-        found(&all).contains(&("locked".to_owned(), json!(0), true)),
+        found(&all).contains(&(at("locked"), json!(0), true)),
         "{all}"
     );
     // Where the rule does not depend on it, the folder is disclosed and nothing more.

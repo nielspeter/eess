@@ -51,6 +51,11 @@ def app(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> pathlib.Path
     return tmp_path
 
 
+def here(path: str) -> str:
+    """`path` from the folder the rules run in, absolute, as a finding names its file (bug 0788)."""
+    return os.path.join(os.getcwd(), path)
+
+
 def writes(rule: eess_py.Terminals, terminal: str) -> str:
     """What the kernel's terminal wrote for `rule`, whole, as the engine answered it."""
     said = rule._terminal(terminal, None)
@@ -64,7 +69,8 @@ def test_check_raises_an_assertion_error_whose_message_is_the_kernels_report(app
     assert isinstance(failed.value, AssertionError)
     report = writes(rule, "check")
     assert str(failed.value) == report.rstrip("\n") and "app/a.py:1" in report and "app/no-stdlib" in report
-    assert [(f.file, f.line, f.rule_id) for f in failed.value.violations] == [("app/a.py", 1, "app/no-stdlib")]
+    # A finding names its file by its absolute path, as eess-ts's does; the report writes it from here (bug 0788).
+    assert [(f.file, f.line, f.rule_id) for f in failed.value.violations] == [(here("app/a.py"), 1, "app/no-stdlib")]
     # A pass returns, and writes nothing.
     modules(project()).that().reside_in("app/b.py").should().not_import(stdlib()).check()
 
@@ -85,7 +91,7 @@ def test_a_failing_check_reads_as_a_failed_pytest_test_with_the_report(app: path
 
 def test_violations_hands_back_the_findings_with_what_was_examined(app: pathlib.Path) -> None:
     found = modules(project()).that().reside_in("app/**").should().not_import(stdlib()).violations()
-    assert found.examined == 3 and [f.file for f in found] == ["app/a.py"]
+    assert found.examined == 3 and [f.file for f in found] == [here("app/a.py")]
     assert found.evidence["examined"] == 3 and found.left_out == [] and found.declared is None
 
 
@@ -108,7 +114,7 @@ def test_warn_writes_and_raises_only_for_what_no_warning_passes(app: pathlib.Pat
     rule.project.clear()
     with pytest.raises(ArchRuleError) as failed:
         rule.warn()
-    assert [f.file for f in failed.value.violations] == ["app/d.py"] and "has no facts" in str(failed.value)
+    assert [f.file for f in failed.value.violations] == [here("app/d.py")] and "has no facts" in str(failed.value)
 
 
 def test_an_undecided_subject_fails_check_and_is_handed_back_by_violations(app: pathlib.Path) -> None:
@@ -117,7 +123,7 @@ def test_an_undecided_subject_fails_check_and_is_handed_back_by_violations(app: 
     with pytest.raises(ArchRuleError, match="`app/d.py` has no facts"):
         rule.check()
     found = rule.violations()
-    assert found.examined == 1 and found.evidence["undecided"] == 1 and [f.file for f in found] == ["app/d.py"]
+    assert found.examined == 1 and found.evidence["undecided"] == 1 and [f.file for f in found] == [here("app/d.py")]
 
 
 def test_expect_empty_is_the_kernels_declaration(app: pathlib.Path) -> None:

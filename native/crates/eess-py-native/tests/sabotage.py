@@ -931,6 +931,8 @@ ROWS = [
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
     ("runs: a root that holds a member collects it", JUDGE, ".any(|root| root.starts_with(&folder) && path.starts_with(root))", ".any(|root| path.starts_with(root))"),
     ("runs: terminal: a stale exclusion passed", JUDGE, "    receipt.violations.extend(stale);", "    let _ = stale;"),
+    # A finding names its file by its absolute path, as the family's do, so the kernel's diff filter keeps it (bug 0788).
+    ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
     ("runs: a run of no folder read", JUDGE, "        if !run.folder.is_dir() {", "        if false {"),
     ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
     ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),

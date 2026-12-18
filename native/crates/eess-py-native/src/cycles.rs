@@ -30,12 +30,19 @@ pub(crate) struct Said {
 /// A file as a finding names it.
 #[derive(Debug)]
 pub(crate) struct Spot {
-    /// Its path from the working directory.
+    /// Its path from the working directory, as a message says it.
     pub file: String,
     /// The module it is, or its path where it is none.
     pub element: String,
     /// Its path as it is read.
     absolute: PathBuf,
+}
+
+impl Spot {
+    /// What a finding of this file names as its `file` ([`project::named`]).
+    pub(crate) fn named(&self) -> String {
+        project::named(&self.absolute)
+    }
 }
 
 /// One place where a file imports another of the project's, or may.
