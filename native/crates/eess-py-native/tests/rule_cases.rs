@@ -17,6 +17,7 @@
     reason = "shared with the other runners; this one reads no inputs folder"
 )]
 mod common;
+mod written;
 
 use std::path::Path;
 
@@ -176,8 +177,9 @@ fn hex(bytes: &[u8]) -> String {
         .collect()
 }
 
-/// One rule sent as the seam reads a rule request, on a thread of [`STACK`]: the answer line, and
-/// where it judged, the kernel terminal's verdict over the receipt as collected.
+/// One rule sent as the seam reads a rule request, on a thread of [`STACK`]: the answer line, each finding's file
+/// as the report writes it ([`written::as_the_report_writes`]), and where it judged, the kernel terminal's verdict over the
+/// receipt as collected.
 fn judged(case: &Value, environment: &Value, fixture: &Path) -> (Value, Option<bool>) {
     // What the case says its environment holds otherwise than the interpreter's own.
     let mut environment = environment.clone();
@@ -211,7 +213,9 @@ fn judged(case: &Value, environment: &Value, fixture: &Path) -> (Value, Option<b
                 )
                 .is_err()
             });
-            (answered.said, red)
+            let mut said = answered.said;
+            written::as_the_report_writes(&mut said, &cwd);
+            (said, red)
         })
         .unwrap()
         .join()

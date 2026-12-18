@@ -4,7 +4,7 @@
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
-`src/comments.rs` or `src/targets.rs`, or of the kernel's walk, rule reader and terminal where eess-py is the first to use them, by one text
+`src/comments.rs` or `src/targets.rs`, or of the kernel's walk, rule reader, terminal and filters where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
@@ -65,6 +65,7 @@ VARIABLES = f"{CRATE}/src/variables.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
 REQUEST = f"{CRATE}/src/request.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
+FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 
@@ -930,7 +931,12 @@ ROWS = [
     ("runs: a finding two runs give said twice", JUDGE, "if !violations[..said_before].contains(&violation) {", "if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {"),
     ("runs: a file judged in its own run alone, the law", JUDGE, "folder.is_some_and(|folder| {", "folder.is_some_and(|folder| false && {"),
     ("runs: a root that holds a member collects it", JUDGE, ".any(|root| root.starts_with(&folder) && path.starts_with(root))", ".any(|root| path.starts_with(root))"),
-    ("runs: terminal: a stale exclusion passed", JUDGE, "    receipt.violations.extend(stale);", "    let _ = stale;"),
+    # An unused `.excluding()` is the kernel's notice, as in every dialect, and no finding of eess-py's own.
+    ("terminal: an unused exclusion noted nowhere", FILTERS, "        } else if !matched.contains(&index) && !ctx.silent.contains(&index) {", "        } else if false {"),
+    # A finding names its file by its absolute path, as the family's do, so the kernel's diff filter keeps it (bug 0788).
+    ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
+    # And by a normal path, for the diff filter compares it string to string: the runners see it (the review of bug 0788, F3).
+    ("rule: a finding names its file by a path that is not normal", PROJECT, "        named(&self.absolute)\n", "        named(&self.absolute.join(\".\"))\n"),
     ("runs: a run of no folder read", JUDGE, "        if !run.folder.is_dir() {", "        if false {"),
     ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
     ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),

@@ -25,6 +25,7 @@ from eess_py._refusals import Finding as Finding
 from eess_py._refusals import Receipt as Receipt
 from eess_py._refusals import Refused as Refused
 from eess_py._roots import RootsNotRead as RootsNotRead
+from eess_py._runtime import ArchWarning as ArchWarning
 from eess_py._runtime import DeclarationContradicted as DeclarationContradicted
 from eess_py._runtime import Terminals as Terminals
 from eess_py._runtime import rules_of as rules_of
@@ -33,6 +34,7 @@ __all__ = [
     *_built,
     "ArchConfigError",
     "ArchRuleError",
+    "ArchWarning",
     "DeclarationContradicted",
     "EngineFault",
     "EnvironmentNotRead",
