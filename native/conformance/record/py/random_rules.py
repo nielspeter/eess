@@ -536,7 +536,12 @@ def alike_alone(whole: dict, each: list, answers) -> tuple:
         asked += 1
         among = {place for place in places(whole["findings"]) if place[0] == file}
         alone_ = {place for place in places(answer["findings"]) if place[0] == file}
-        if alone_ != among:
+        # A cycle's cause is said by the module that holds its link, for each module asked that it leaves open (bug 0792). Among all, a
+        # link that leads back to its own file whichever way it is read holds that file's violation, and may hold beside it the cause of
+        # another module's question, which the file asked alone does not ask. The crate's law asks every module alone, and there it holds.
+        cycles = any(step["name"] == "beFreeOfCycles" for step in request["plan"]["chain"])
+        theirs = {(at, line, True) for at, line, cause in alone_ if not cause} if cycles else set()
+        if not alone_ <= among or not among - alone_ <= theirs:
             out.append(f"`{file}` asked alone is answered otherwise than among all: {sorted(alone_ ^ among)}")
     return out, asked
 
