@@ -1821,6 +1821,56 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         **Limits**, for `docs/python.md` (task 71): the rows of tasks 42, 43, 50, 51, 71, 92 and 96 hold what the trial asks for beside this. A folder that a build fills with Python, and that holds none yet, says nothing of an import of its name: a rule on `files()` is a cause there as before, and one on a name outside the project passes, which is right, for what is generated is the project's.
 
 - [ ] E. The Python packages (tasks 46 to 62).
+  - [x] Task 46: `eess-binding` as a Python distribution. `native/crates/eess-seam-python` is a maturin mixed project: the loader, moved from `load.py`, is
+        `python/eess_binding/__init__.py`, typed (`py.typed`, the extension's stub `_native.pyi`), and wraps the extension `eess_binding._native` (`#[pyo3(name = "_native")]`) instead of subclassing it.
+        **The version** is `packages/binding/package.json`'s: maturin reads a version only from `pyproject.toml` or `Cargo.toml`, so the manifest says it, `npm run version-packages` writes it
+        (`scripts/write-python-versions.mjs`, after `write-readme-status.mjs`) and `check:release` holds it equal (`scripts/lib/python-versions.test.mjs`, red on a planted wrong pin); `wheels.py` builds with
+        `EESS_BINDING_VERSION` set to it, so the library's `version()` says it too, and refuses a wheel of this platform whose library reports another version, does not unwind or does not load, as `build:native` does.
+        The licence and `THIRD-PARTY-NOTICES.md` ship in the wheel's `licenses/` (links to the binding package's; the wheel had none before), and maturin adds its CycloneDX SBOM.
+        **Proven**, the wheel built as published (`--profile binding`) and installed from its file into a fresh venv on 3.12.15 and 3.15.0: `native/ci/smoke.py` (every case the same), `test_predicates.py`
+        (6 tests, the differential among them), `test_py.py`, and `tests/test_wheel.py`: the installed package, not the source, with its library; the wheel, the library and the package one version (red with
+        the package moved to 1.0.4); `PLATFORMS` the napi targets; the extension has what its stub says. **Measured** on linux-x64 at a load of 14 to 24 on 12 cores: the cold build 8 min 26 s, 1.7 GB at most; the wheel
+        9,472,309 bytes, its library 21,438,144 unpacked; warm, 2.2 s. Tagged `manylinux_2_39` here, as this machine's glibc; CI builds it in the `manylinux_2_28` image. linux-arm64 and darwin-arm64 are CI's (task 66).
+  - [x] Task 47: the `py3-none-any` wheel, `fallback/pyproject.toml` (hatchling): the same `__init__.py` and `py.typed`, no library, 5,728 bytes. The loader looks for the extension before it imports it, for
+        the import's own error names the half-run package, not the missing library (the first try said so; `test_fallback.py` caught it). **Proven** installed alone on 3.12 and 3.15 (`tests/test_fallback.py`):
+        `judge`, `judge_async` and an `Engine`'s are each `{"declined": "no-binary-for-this-platform", "detail": …}`, `Predicates` raises `Declined` by the same name, `version()` reads nothing; the detail names the
+        platform found and the three shipped, in both words (a platform shipped whose wheel was not installed, and one not shipped). On Alpine (`python:3.12-alpine`, musl), pip given both wheels chose
+        this one, and a request was refused as `linux-x64-musl: the release ships no library for this platform, only for linux-x64-gnu, linux-arm64-gnu, darwin-arm64`.
+  - [x] Task 48: `packages/py/`: `package.json` (`eess-py`, 1.0.0, private), `pyproject.toml` (hatchling, Python 3.12 and up, `eess-binding==` the binding's version, written and checked as task 46's;
+        a `test` extra of pytest and mypy), `src/eess_py/` with `py.typed`, README, LICENSE, `package-lock.json`'s link, and the README Packages row. Its tests are pytest's (`packages/py/tests`, the way the plan's
+        py-tests job runs them); the binding's stay scripts any Python runs, as they were. Two gates had to learn of a package with no JavaScript: `check:integrity` skips `__pycache__` (the tests write it into
+        `src/`; ignored by git now), and `lint` passes `--no-error-on-unmatched-pattern`, for ESLint stops on a folder all of whose files it ignores; a TypeScript package whose `src` is gone is still
+        `check:integrity`'s red. **Proven:** `tests/test_package.py`, the installed version and pin, and the gates of this group's commit.
+  - [x] Task 49: `eess_py/_environment.py`: `read(names)` and `for_rule(plan)`, one child interpreter, `sys.executable -I -B`, for no reading from inside a process gives `-I`'s path; the names a rule asks for
+        are imported first, with only the modules `rules.py`'s reading imports, for what a package holds depends on what was imported before (`importlib.machinery`). `DEFINITION_STEPS` is `steps.json`'s
+        steps marked `names: "definition"`, held equal by a test until task 81's description replaces it. **Proven** on 3.12.15 and 3.15.0 (`tests/test_environment.py`, 8 of the package's 14 tests): every
+        value equals `rules.py`'s `environment_for` and, for the path, the finders and the `.pth` lines, which `rules.py` sets per case, `wide_resolve.py`'s reading; the names asked equal `rules.py`'s
+        `defined_names` on every recorded plan; four planted faults (no `-I`, one more module imported first, importlib's own finders kept, a builtin dropped) each red. `tests/test_judged.py` sends a
+        rule with what it read through the installed wheel: `notCall("os.getenv")` finds the call, a misspelt `os.getenvv` is the finding "names nothing", and the engine turns away an environment without
+        `named_stdlib_modules`. The reading takes 25 to 37 ms.
+        **What a person can do now:** install the two wheels from files (pip, `--no-index --find-links`, 0.67 s on 3.12 and 3.15; or `uv add` of their paths) and judge a rule written by hand as its
+        plan, with the environment `eess_py._environment` reads: tried in fresh venvs outside the repository, the first import 0.08 to 0.11 s.
+        **Left, each with its task:** CI builds the wheel with maturin alone, so its library's `version()` is not stamped there, and builds no fallback (66); the Python jobs (63, 64); `privatePackages` written out and
+        RELEASING.md's Python section (69; `check:release` passes without them); the PyPI READMEs, whose links are the repository's (72); eess-py's version at its first release (69).
+  - [x] Tasks 46 to 49 after their review (devops; 2026-12-18), its five findings fixed, each red first where it could be.
+        **The pin is a dependency changesets knows:** `packages/py/package.json` depends on `@nielspeter/eess-binding` at its version, for without the edge a binding release moved the pin and left eess-py's
+        version, a wheel of one version pinning two bindings. `version-packages` in a copy, with a binding patch: eess-py 1.0.0 to 1.0.1, its CHANGELOG "Updated dependencies", its version and pin written;
+        `python-versions.test.mjs` holds the dependency equal to the pin (red before). **Lint** is `eslint 'packages/*/src/**' 'packages/*/tests/**'`, ESLint's own globs and no flag: the same 788 files as before,
+        and a mistyped pattern exits 2 again. **`wheels.py` loads the wheel wherever it was built for this machine**, `--target` given or not (CI always gives one), by `rustc -vV`'s host, and refuses a wheel
+        that holds anything but its files: built cold from a tree an import had written a bytecode cache into, the wheel held `__pycache__/__init__.cpython-314.pyc` and was refused (10 min 6 s at a load of 25);
+        with `exclude` in `[tool.maturin]`, built again under `--target`, it was loaded and holds none (`tests/test_wheels_script.py`). **The refusal names an interpreter no library is shipped for**: abi3
+        wheels install only on CPython with the GIL, so on a free-threaded CPython or PyPy pip and uv choose the fallback on every platform. On free-threaded 3.14.8 the platform wheel is "not a supported wheel",
+        and reinstalling, by pip or uv, gives the fallback again: so the words say the interpreter is not supported, and name the one that is. Where the fallback was installed first on a platform the release
+        ships, a plain install of the platform's is "already satisfied"; the words now give the command that works, tried with pip (`--force-reinstall`) and uv (`--reinstall`).
+        **Limits**, for `docs/python.md` (71): a free-threaded CPython and PyPy are refused by name (the plan's Out of scope); the fallback, once installed, stays until it is reinstalled.
+        **Left, each with its task:** upload the platform wheels before the fallback (68); py-tests installs eess-py with `--no-deps`, its binding from files, and builds through `wheels.py`, the plan's YAML
+        above being stale (64); `wheels.py` run by the image's `/opt/python/cp312-cp312/bin/python` in the manylinux container, with `test_wheel.py` in the smoke (66, 67); RELEASING.md says that
+        `version-packages` writes the manifests (69); the licence expression of a wheel that bundles others' code (69 or 72); the library's build paths, `~/.cargo/registry` in its panic locations, a bug to record.
+  - [x] Tasks 46 to 49 after CI on their pull request (2026-12-18): `check:mermaid-parses`, which reads every Markdown file git holds, stopped on the notices that task 46 linked beside the
+        mixed project (`corpus root … matches no file`: a link is no file to it), and the nonvacuity shard with it; the builder had run `check:corpus`, not it. No link is left: `wheels.py` copies
+        `packages/binding`'s licence and notices beside each `pyproject.toml` for the build and takes them out after (git ignores the copies), and refuses a wheel whose `.dist-info/licenses/` lacks them or holds
+        others (`tests/test_wheels_script.py`); `test_wheel.py` and `test_fallback.py` read them in the installed wheel, byte for byte the binding package's. maturin alone builds a wheel with none, which
+        `wheels.py` refuses; CI's build by maturin alone (until 66) ships the wheel without them, as before task 46.
 - [ ] F. CI, publishing, documents and the done run (tasks 63 to 74).
 - [ ] G. The builders generated, once for every host (tasks 75 to 80).
 - [ ] H. Python writes every dialect (tasks 81 to 91).

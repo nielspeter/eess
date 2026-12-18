@@ -86,6 +86,9 @@ function walkAny(dir, acc) {
   }
   for (const e of entries) {
     const p = join(dir, e.name)
+    // Python's bytecode cache (`packages/py`, plan 0686): written by the interpreter beside the
+    // source it compiled, ignored by git, and bytes by design.
+    if (e.isDirectory() && e.name === '__pycache__') continue
     if (e.isDirectory()) walkAny(p, acc)
     else if (e.isFile()) acc.push(p)
   }
