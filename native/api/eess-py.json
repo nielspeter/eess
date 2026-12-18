@@ -1,8 +1,8 @@
 {
- "format": "eess-api/1",
+ "format": "eess-py-description/0",
  "dialect": "eess-py",
  "package": "eess-py",
- "source": "this file: eess-py has no TypeScript builders, so its description is its source (ADR-027 clause 3). steps.json and plan.rs's STEPS are checked against it (packages/py/tests/test_description.py).",
+ "source": "this file is the source of eess-py's Python API: its classes, their layout, the names and keyword or positional form of each parameter, and the docs. The steps themselves (each one's kind, subjects and arguments) are authored in native/crates/eess-py-native/src/plan.rs's STEPS, written out as steps.json: packages/py/tests/test_builder.py holds this file to steps.json, and to the kernel's rule steps (eess-kernel-native's recorded_rule.rs) for the steps every builder shares. Its format is eess-py's own: it is converted to the shared format of task 75 (eess-api/1) when task 75 defines that format in a schema.",
  "subjects": [
   "functions",
   "modules",
@@ -183,7 +183,7 @@
     },
     {
      "name": "rule",
-     "doc": "The rule's id and what it says beside each finding.",
+     "doc": "The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`).",
      "params": [
       {
        "name": "id",
@@ -205,6 +205,12 @@
       },
       {
        "name": "docs",
+       "type": "text",
+       "keyword": true,
+       "optional": true
+      },
+      {
+       "name": "imperative",
        "type": "text",
        "keyword": true,
        "optional": true
@@ -363,6 +369,18 @@
      "kind": "condition",
      "args": "none",
      "returns": "FunctionsRule"
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "params": [],
+     "returns": "FunctionsRule"
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "params": [],
+     "returns": "FunctionsRule"
     }
    ]
   },
@@ -490,6 +508,18 @@
       ]
      },
      "returns": "ModulesRule"
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "params": [],
+     "returns": "ModulesRule"
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "params": [],
+     "returns": "ModulesRule"
     }
    ]
   },
@@ -580,6 +610,18 @@
       "names": "definition"
      },
      "returns": "CallsRule"
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "params": [],
+     "returns": "CallsRule"
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "params": [],
+     "returns": "CallsRule"
     }
    ]
   },
@@ -669,6 +711,18 @@
      "args": {
       "names": "definition"
      },
+     "returns": "ReferencesRule"
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "params": [],
+     "returns": "ReferencesRule"
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "params": [],
      "returns": "ReferencesRule"
     }
    ]
@@ -764,6 +818,18 @@
      "doc": "The handler raises, returns, or tells someone (a call).",
      "kind": "condition",
      "args": "none",
+     "returns": "ExceptHandlersRule"
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "params": [],
+     "returns": "ExceptHandlersRule"
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "params": [],
      "returns": "ExceptHandlersRule"
     }
    ]
@@ -886,6 +952,18 @@
      "kind": "condition",
      "args": "none",
      "returns": "VariablesRule"
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "params": [],
+     "returns": "VariablesRule"
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "params": [],
+     "returns": "VariablesRule"
     }
    ]
   },
@@ -971,6 +1049,18 @@
      "doc": "The comment gives words beside the instructions to tools.",
      "kind": "condition",
      "args": "none",
+     "returns": "CommentsRule"
+    },
+    {
+     "name": "expectEmpty",
+     "doc": "Declares, with no condition, that the filters select nothing: \"nothing here\" (the engine judges it; task 94's `not_exist` is its condition form).",
+     "params": [],
+     "returns": "CommentsRule"
+    },
+    {
+     "name": "expectNonEmpty",
+     "doc": "Declares, with no condition, that the filters select something.",
+     "params": [],
      "returns": "CommentsRule"
     }
    ]

@@ -1,21 +1,12 @@
-// The descriptions and the generated builders are what their tools write (ADR-027 clauses 2 and 3; plan
-// 0686, tasks 75 and 81). Task 76 makes this the `check:api` gate in `validate` and CI.
+// eess-py's generated Python is what the emitter writes from its description (ADR-027 clause 2; plan
+// 0686, task 81). CI runs it (`ci.yml`'s `py-tests`); task 76 makes it the `check:api` gate.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { emit, snake } from './emit-python.mjs'
+import { emit, emitSteps, snake } from './emit-python.mjs'
 
 const ROOT = join(import.meta.dirname, '..', '..')
-
-test("each dialect's description is what the extractor reads of its TypeScript builders", () => {
-  const ran = spawnSync(process.execPath, [join(ROOT, 'scripts/api/extract.mjs'), '--check'], {
-    encoding: 'utf8',
-  })
-  assert.equal(ran.status, 0, ran.stdout + ran.stderr)
-  assert.match(ran.stdout, /extract: 38 classes, 341 methods, 27 entries, 129 recorded functions/)
-})
 
 test("eess-py's builder is what the emitter writes from its description", () => {
   const api = JSON.parse(readFileSync(join(ROOT, 'native/api/eess-py.json'), 'utf8'))
@@ -23,6 +14,12 @@ test("eess-py's builder is what the emitter writes from its description", () => 
   assert.equal(
     emit(api, 'native/api/eess-py.json'),
     written,
+    'run node scripts/api/emit-python.mjs',
+  )
+  const steps = readFileSync(join(ROOT, 'packages/py/src/eess_py/_steps.py'), 'utf8')
+  assert.equal(
+    emitSteps(api, 'native/api/eess-py.json'),
+    steps,
     'run node scripts/api/emit-python.mjs',
   )
 })

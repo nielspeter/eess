@@ -13,4 +13,7 @@ project's files give (`eess_py._roots`, clause 2). `.check()` and `eess check` f
 57)."""
 
 from eess_py._builder import *  # noqa: F403
-from eess_py._builder import __all__ as __all__
+from eess_py._builder import __all__ as _built
+from eess_py._roots import RootsNotRead as RootsNotRead
+
+__all__ = [*_built, "RootsNotRead"]

@@ -34,9 +34,30 @@ dialect of [eess](../../README.md), built by
   files suggest. Not public API either.
 - Its pin on `eess-binding`, eess's native engines for Python, which judges the request.
 
-`.check()` and `eess check` follow (tasks 56 and 57); until then a rule is judged by sending its
-request to `eess_binding.judge`:
-`python -c "import json, eess_binding, rules; print(eess_binding.judge(json.dumps(rules.rule.request())))"`.
+`.check()` and `eess check` follow (tasks 56 and 57). Until then, a stand-in: save this as
+`check.py` and run `python check.py tools/arch_rules.py` from the project's folder, in its
+environment. It judges each rule a file's `RULES` holds, prints each finding, and exits 1 on any
+finding, a rule that examined nothing, or one the engine refused:
+
+```python
+import json, runpy, sys
+
+import eess_binding
+
+red = False
+for rule in runpy.run_path(sys.argv[1])["RULES"]:
+    answer = eess_binding.parse(eess_binding.judge(json.dumps(rule.request())))
+    named = [s["args"][0].get("id") for s in rule.plan()["chain"] if s["name"] == "rule" and s["args"]]
+    said = json.loads(answer["stdout"]) if "stdout" in answer else {"examined": 0, "findings": [{"file": "", "line": 0, "message": str(answer)}]}
+    print(f"{(named or ['?'])[0]}: examined {said['examined']}, {len(said['findings'])} finding(s)")
+    for f in said["findings"]:
+        print(f"  {f['file']}:{f['line']} {f['message']}")
+    red = red or bool(said["findings"]) or said["examined"] == 0
+sys.exit(1 if red else 0)
+```
+
+A rule over the test folders of several members is judged here with every member's test roots at
+once (several runs in one receipt are task 97's).
 The package needs Python 3.12 to 3.15 and the standard library; `eess-binding` ships its
 library for CPython with the GIL, on Linux on x64 and arm64 (glibc 2.28 or later) and macOS on arm64,
 and refuses every request by name anywhere else, a free-threaded CPython and PyPy among them.

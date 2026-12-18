@@ -107,6 +107,8 @@ def rebuilt(plan: dict[str, Any]) -> Chain:
         for arg in step["args"]:
             if isinstance(arg, dict) and "chain" in arg:
                 (made,) = arg["chain"]
+                if made["name"] not in MADE:
+                    raise ValueError(f"no function of the builder makes `{made['name']}()`")
                 args.append(MADE[made["name"]](*made["args"]))
             elif isinstance(arg, dict):
                 kwargs.update({snake(k): v for k, v in arg.items()})
@@ -126,21 +128,44 @@ def recorded_plans() -> list[tuple[str, dict[str, Any]]]:
     return out
 
 
-#: The recorded plans the builder cannot write, though the engine judges them, each with why: each is a
-#: shape the builder writes another way, or one it has no terminal for yet.
-WRITTEN_OTHERWISE = {
-    "cycles: two conditions": "two conditions with no andShould() between: the builder writes and_should()",
-    "identity: a package that takes all of what two roots hold, asked of twice": "two conditions with no andShould() between: the builder writes and_should()",
-    "imports: a declaration before should": "expectMissing() before the filters: the builder writes expect_missing() after the condition",
-    "filters: a selection of a dead glob, declared empty": "a selection (select: true) declared empty: no selection terminal yet (task 56)",
-    "shape: declared empty and empty": "expectEmpty() with no condition: the builder writes it after a condition (task 94's not_exist)",
-    "shape: declared empty and not empty": "expectEmpty() with no condition: the builder writes it after a condition (task 94's not_exist)",
-    "shape: declared non-empty and empty": "expectNonEmpty() with no condition: the builder writes it after a condition",
-    "shape: declared non-empty and not empty": "expectNonEmpty() with no condition: the builder writes it after a condition",
-    "shape: a project with no Python": "expectEmpty() with no condition: the builder writes it after a condition",
-    "hints: a filter after should, declared non-empty": "a filter after should(): misplaced, which the builder's types do not let it write",
-    "filters: a dead selector after should": "a filter after should(): misplaced, which the builder's types do not let it write",
-    "variables: an option of functions, not given": "an option variables() does not read, given as false: the builder's signature has no such option",
+#: The recorded plans the builder cannot write, each pinned by name: the exception the builder raises (a step
+#: its class does not offer, a signature it does not have, a value it never writes), a word of its message, and
+#: why. Anything else a plan raises is a failure of this test, never an excuse.
+NOT_OFFERED, NO_SIGNATURE, NEVER_WRITTEN = AttributeError, TypeError, ValueError
+#: What the engine refuses, does not judge, or reads as asserting nothing: the builder's types keep an author out.
+REFUSED: dict[str, tuple[type[Exception], str, str]] = {
+    "calls: a condition of another subject": (NOT_OFFERED, "not_read", "a condition of references(), on calls()"),
+    "comments: a reason asked of what is no comment": (NOT_OFFERED, "have_a_reason", "a condition of comments(), on modules()"),
+    "cycles: an option it does not read": (NO_SIGNATURE, "only", "an option be_free_of_cycles() does not take"),
+    "filters: a filter after should, by name": (NOT_OFFERED, "are_async", "a filter after should(): asserts nothing"),
+    "filters: methods of variables": (NOT_OFFERED, "are_methods", "a filter of functions(), on variables()"),
+    "filters: a selection beside a dead exclusion, declared empty": (NOT_OFFERED, "expect_empty", "a selection the engine refuses"),
+    "handlers: silent or not, asked of what is no handler": (NOT_OFFERED, "not_be_silent", "a condition of except_handlers(), on functions()"),
+    "handlers: broad, asked of what is no handler": (NOT_OFFERED, "catch_broadly", "a filter of except_handlers(), on calls()"),
+    "hints: a filter after should": (NOT_OFFERED, "reside_in", "a filter after should(): asserts nothing"),
+    "hints: a condition before should": (NOT_OFFERED, "have_type_hints", "a condition before should()"),
+    "hints: a condition before should, and one after": (NOT_OFFERED, "have_type_hints", "a condition before should()"),
+    "hints: a condition after a second that": (NOT_OFFERED, "that", "that() after a condition"),
+    "hints: an option the step does not read": (NO_SIGNATURE, "public", "an option have_type_hints() does not take"),
+    "hints: an option given as null": (NEVER_WRITTEN, "null", "a value given as null: the builder leaves it out"),
+    "imports: a target made by another factory": (NEVER_WRITTEN, "folders", "a target no function of eess-py makes"),
+    "imports: the standard library given a name": (NO_SIGNATURE, "stdlib", "stdlib() takes nothing"),
+    "imports: not imports, before should": (NOT_OFFERED, "not_import", "a condition before should()"),
+    "shape: a filter after should": (NOT_OFFERED, "reside_in", "a filter after should(): asserts nothing"),
+    "shape: a filter after should, then that": (NOT_OFFERED, "that", "that() after should(): asserts nothing"),
+    "shape: a condition not judged yet": (NOT_OFFERED, "satisfy", "satisfy(): a caller's condition, a capability to come (tasks 84 and 85)"),
+    "variables: an option of functions": (NO_SIGNATURE, "ignore_star_args", "an option of functions(), on variables()"),
+    "variables: another option of functions": (NO_SIGNATURE, "ignore_init_return", "an option of functions(), on variables()"),
+}
+#: What the engine judges, and the builder writes another way: the same rule, in the builder's order or form.
+WRITTEN_OTHERWISE: dict[str, tuple[type[Exception], str, str]] = {
+    "cycles: two conditions": (NOT_OFFERED, "not_import", "two conditions with no andShould() between: the builder writes and_should()"),
+    "identity: a package that takes all of what two roots hold, asked of twice": (NOT_OFFERED, "not_import", "two conditions with no andShould() between: the builder writes and_should()"),
+    "imports: a declaration before should": (NOT_OFFERED, "expect_missing", "expectMissing() before the filters: the builder writes it after the condition"),
+    "filters: a selection of a dead glob, declared empty": (NOT_OFFERED, "expect_empty", "a selection (select: true) declared empty: no selection terminal yet (task 56)"),
+    "filters: a dead selector after should": (NOT_OFFERED, "reside_in", "a filter after should(): the builder writes it before"),
+    "hints: a filter after should, declared non-empty": (NOT_OFFERED, "reside_in", "a filter after should(): the builder writes it before"),
+    "variables: an option of functions, not given": (NO_SIGNATURE, "ignore_star_args", "an option variables() does not read, given as false: left out"),
 }
 #: The recorded plans the builder writes, but not as recorded, each with why.
 WRITTEN_ANOTHER_WAY = {
@@ -158,31 +183,61 @@ def recorded_answers() -> dict[str, dict[str, Any]]:
 
 def test_the_builder_writes_every_plan_the_recorded_cases_hold() -> None:
     answers = recorded_answers()
-    written, differ, unwritten = 0, [], {}
+    pinned = {**REFUSED, **WRITTEN_OTHERWISE}
+    written, differ, unwritten = 0, [], []
     for name, plan in recorded_plans():
         try:
             chain = rebuilt(plan)
-        except (AttributeError, TypeError, KeyError, ValueError) as error:
-            unwritten[name] = str(error)
+        except (AttributeError, TypeError, ValueError) as error:
+            expected = pinned.get(name)
+            if expected is None or not isinstance(error, expected[0]) or expected[1] not in str(error):
+                raise AssertionError(f"{name}: {type(error).__name__}: {error}") from error
+            unwritten.append(name)
             continue
         if canonical(chain.plan()) != canonical(plan):
             differ.append(name)
             continue
         written += 1
+    assert sorted(unwritten) == sorted(pinned), "a pinned plan the builder writes now, or one more it cannot"
     assert differ == sorted(WRITTEN_ANOTHER_WAY), differ[:10]
-    # What it cannot write is what the engine refuses (a step of another subject, a step out of its place, an option
-    # it does not read, a value it refuses), a rule that asserts nothing, or one of WRITTEN_OTHERWISE.
-    unexplained = []
-    for name in unwritten:
+    # What the engine says of each: REFUSED's it refuses, does not judge, or reads as asserting nothing; WRITTEN_OTHERWISE's it judges.
+    for name in REFUSED:
         answer = answers[name]
-        refused = "refusedFor" in answer or "notJudged" in answer
-        asserts_nothing = any(str(k).startswith("asserts-nothing") for k in answer.get("kernel", []))
-        if not (refused or asserts_nothing or name in WRITTEN_OTHERWISE):
-            unexplained.append((name, unwritten[name]))
-    assert unexplained == [], "\n".join(f"{n}: {w}" for n, w in unexplained)
-    assert set(WRITTEN_OTHERWISE) <= set(unwritten), "an entry of WRITTEN_OTHERWISE the builder writes now"
-    assert written > 1000
-    print(f"{written} recorded plans written again, equal; {len(unwritten)} it cannot write, each refused or explained")
+        assert ("refusedFor" in answer or "notJudged" in answer
+                or any(str(k).startswith("asserts-nothing") for k in answer.get("kernel", []))), name
+    for name in WRITTEN_OTHERWISE:
+        assert "refusedFor" not in answers[name] and "notJudged" not in answers[name], name
+    assert written == 1116
+    print(f"{written} recorded plans written again, equal; {len(REFUSED)} refused by the engine, {len(WRITTEN_OTHERWISE)} written otherwise")
+
+
+# ---- the steps every builder shares: the kernel's (eess-kernel-native's recorded_rule.rs) ------------------------
+
+
+def kernel_steps() -> tuple[set[str], set[str]]:
+    """The step names the kernel reads for every dialect (`read_rule_steps`), and the keys `rule()` takes."""
+    import re
+
+    source = (REPO / "native/crates/eess-kernel-native/src/recorded_rule.rs").read_text(encoding="utf-8")
+    body = source[source.index("pub fn read_rule_steps"):]
+    body = body[body.index("match name {"):body.index("other => rule.steps.push")]
+    steps = {n for arm in re.findall(r'^\s*("[A-Za-z]+"(?:\s*\|\s*"[A-Za-z]+")*)\s*=>', body, re.M) for n in re.findall(r'"([A-Za-z]+)"', arm)}
+    meta = source[source.index("fn rule_metadata"):]
+    meta = meta[:meta.index("other => return Err")]
+    keys = set(re.findall(r'"([A-Za-z]+)" =>', meta))
+    return steps, keys
+
+
+def test_the_steps_every_builder_shares_are_the_kernels() -> None:
+    steps, keys = kernel_steps()
+    assert steps == {"that", "and", "andShould", "should", "because", "rule", "excluding", "expectEmpty", "expectNonEmpty", "expectAllExcluded"}
+    shared = {m["name"]: m for c in API["classes"] for m in c["methods"] if "kind" not in m}
+    assert set(shared) == steps, "a step of the description's own that the kernel does not read, or one it does not offer"
+    arity = {name: [(p.get("rest", False), p.get("keyword", False)) for p in m.get("params", [])] for name, m in shared.items()}
+    assert arity["because"] == [(False, False)] and arity["excluding"] == [(True, False)]
+    assert all(arity[n] == [] for n in ("that", "and", "andShould", "should", "expectEmpty", "expectNonEmpty", "expectAllExcluded"))
+    (rule,) = [m for c in API["classes"] for m in c["methods"] if m["name"] == "rule"]
+    assert {p["name"] for p in rule["params"]} == keys and all(p.get("keyword") for p in rule["params"])
 
 
 # ---- rules 1 to 9 of the plan's "Done" ----------------------------------------------------------------------------

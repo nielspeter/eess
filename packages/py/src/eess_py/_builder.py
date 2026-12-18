@@ -71,9 +71,9 @@ class Rule(Chain):
         """Why the rule holds, said with each finding."""
         return self._step("because", reason)
 
-    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None) -> Self:
-        """The rule's id and what it says beside each finding."""
-        return self._step("rule", *_given({"id": id, "because": because, "suggestion": suggestion, "docs": docs}))
+    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self:
+        """The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`)."""
+        return self._step("rule", *_given({"id": id, "because": because, "suggestion": suggestion, "docs": docs, "imperative": imperative}))
 
     def excluding(self, *elements: str) -> Self:
         """Waives the findings of these elements, files or messages; one that matches no finding is a finding itself."""
@@ -147,6 +147,14 @@ class FunctionsConditions(Chain):
         """Nothing is annotated."""
         return self._to(FunctionsRule, "notHaveTypeHints")
 
+    def expect_empty(self) -> FunctionsRule:
+        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        return self._to(FunctionsRule, "expectEmpty")
+
+    def expect_non_empty(self) -> FunctionsRule:
+        """Declares, with no condition, that the filters select something."""
+        return self._to(FunctionsRule, "expectNonEmpty")
+
 
 class FunctionsRule(Rule):
     """A rule about `functions`, after a condition."""
@@ -203,6 +211,14 @@ class ModulesConditions(Chain):
         """No module is on a cycle of imports; `ignoring="deferred-imports"` leaves out the imports made inside a function."""
         return self._to(ModulesRule, "beFreeOfCycles", *_given({"ignoring": ignoring}))
 
+    def expect_empty(self) -> ModulesRule:
+        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        return self._to(ModulesRule, "expectEmpty")
+
+    def expect_non_empty(self) -> ModulesRule:
+        """Declares, with no condition, that the filters select something."""
+        return self._to(ModulesRule, "expectNonEmpty")
+
 
 class ModulesRule(Rule):
     """A rule about `modules`, after a condition."""
@@ -250,6 +266,14 @@ class CallsConditions(Chain):
     def not_call(self, *names: str) -> CallsRule:
         """Calls none of these dotted names, however the code names them."""
         return self._to(CallsRule, "notCall", *names)
+
+    def expect_empty(self) -> CallsRule:
+        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        return self._to(CallsRule, "expectEmpty")
+
+    def expect_non_empty(self) -> CallsRule:
+        """Declares, with no condition, that the filters select something."""
+        return self._to(CallsRule, "expectNonEmpty")
 
 
 class CallsRule(Rule):
@@ -299,6 +323,14 @@ class ReferencesConditions(Chain):
         """Reads none of these dotted names."""
         return self._to(ReferencesRule, "notRead", *names)
 
+    def expect_empty(self) -> ReferencesRule:
+        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        return self._to(ReferencesRule, "expectEmpty")
+
+    def expect_non_empty(self) -> ReferencesRule:
+        """Declares, with no condition, that the filters select something."""
+        return self._to(ReferencesRule, "expectNonEmpty")
+
 
 class ReferencesRule(Rule):
     """A rule about `references`, after a condition."""
@@ -313,7 +345,7 @@ class ReferencesRule(Rule):
 
 
 class ExceptHandlersFilters(Chain):
-    """The filters of `exceptHandlers`."""
+    """The filters of `except_handlers`."""
 
     def reside_in(self, glob: str, /) -> Self:
         """Keeps the elements in files the glob matches, relative to the project folder."""
@@ -345,15 +377,23 @@ class ExceptHandlers(ExceptHandlersFilters):
 
 
 class ExceptHandlersConditions(Chain):
-    """The conditions of `exceptHandlers`."""
+    """The conditions of `except_handlers`."""
 
     def not_be_silent(self) -> ExceptHandlersRule:
         """The handler raises, returns, or tells someone (a call)."""
         return self._to(ExceptHandlersRule, "notBeSilent")
 
+    def expect_empty(self) -> ExceptHandlersRule:
+        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        return self._to(ExceptHandlersRule, "expectEmpty")
+
+    def expect_non_empty(self) -> ExceptHandlersRule:
+        """Declares, with no condition, that the filters select something."""
+        return self._to(ExceptHandlersRule, "expectNonEmpty")
+
 
 class ExceptHandlersRule(Rule):
-    """A rule about `exceptHandlers`, after a condition."""
+    """A rule about `except_handlers`, after a condition."""
 
     def and_should(self) -> ExceptHandlersConditions:
         """Another condition they must meet as well."""
@@ -407,6 +447,14 @@ class VariablesConditions(Chain):
         """Nothing is annotated."""
         return self._to(VariablesRule, "notHaveTypeHints")
 
+    def expect_empty(self) -> VariablesRule:
+        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        return self._to(VariablesRule, "expectEmpty")
+
+    def expect_non_empty(self) -> VariablesRule:
+        """Declares, with no condition, that the filters select something."""
+        return self._to(VariablesRule, "expectNonEmpty")
+
 
 class VariablesRule(Rule):
     """A rule about `variables`, after a condition."""
@@ -454,6 +502,14 @@ class CommentsConditions(Chain):
     def have_a_reason(self) -> CommentsRule:
         """The comment gives words beside the instructions to tools."""
         return self._to(CommentsRule, "haveAReason")
+
+    def expect_empty(self) -> CommentsRule:
+        """Declares, with no condition, that the filters select nothing: "nothing here" (the engine judges it; task 94's `not_exist` is its condition form)."""
+        return self._to(CommentsRule, "expectEmpty")
+
+    def expect_non_empty(self) -> CommentsRule:
+        """Declares, with no condition, that the filters select something."""
+        return self._to(CommentsRule, "expectNonEmpty")
 
 
 class CommentsRule(Rule):
