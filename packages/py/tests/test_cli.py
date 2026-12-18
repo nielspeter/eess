@@ -68,6 +68,23 @@ def test_a_finding_exits_1_with_the_kernels_report(app: pathlib.Path) -> None:
     assert json_run.returncode == 1 and '"ruleId": "app/no-stdlib"' in json_run.stdout + json_run.stderr
 
 
+@pytest.mark.parametrize(("where", "glob", "found"), [(".", "tests/**", "pkg/tests/test_a.py"), ("pkg", "a.py", "pkg/a.py")])
+def test_a_projects_root_is_read_from_the_folder_eess_check_is_run_in(tmp_path: pathlib.Path, where: str, glob: str,
+                                                                        found: str) -> None:
+    """From above the project `pkg`, it is the project; from its folder, `pkg` is its package (bug 0787)."""
+    for name, text in {"pkg/pkg/__init__.py": "", "pkg/pkg/a.py": "import os\n", "pkg/tests/test_a.py": "import os\n"}.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    (tmp_path / where / "nested_rules.py").write_text(textwrap.dedent(f'''
+        from eess_py import modules, project, stdlib
+        RULES = [modules(project("pkg")).that().reside_in("{glob}").should().not_import(stdlib()).rule(id="pkg/no-stdlib")]
+    '''), encoding="utf-8")
+    ran = eess(tmp_path / where, "check", "--format", "terminal", "nested_rules.py")
+    out = ran.stdout + ran.stderr
+    assert ran.returncode == 1 and f"{found}:1" in out and "1 of 1 rule failing" in out, out
+    assert "examined zero" not in out and "declined" not in out, out
+
+
 def test_a_refusal_exits_1_with_its_name_and_no_stack(app: pathlib.Path) -> None:
     file = rules(app, '''
         RULES = [modules(project("nothere")).should().not_import(stdlib()).rule(id="r/gone")]
@@ -75,7 +92,7 @@ def test_a_refusal_exits_1_with_its_name_and_no_stack(app: pathlib.Path) -> None
     ran = eess(app, "check", file)
     out = ran.stdout + ran.stderr
     assert ran.returncode == 1, out
-    assert "no-working-directory" in out and "r/gone" in out and "Traceback" not in out, out
+    assert 'project({ root: "nothere" }) is no folder' in out and "r/gone" in out and "Traceback" not in out, out
 
 
 def test_a_rule_file_that_raises_is_a_finding_naming_the_error_and_its_line(app: pathlib.Path) -> None:
@@ -164,14 +181,15 @@ def test_no_way_of_collecting_rules_passes_when_it_collected_none(app: pathlib.P
         assert ran.returncode == 1 and "RULES holds no rule" in ran.stdout + ran.stderr, (body, ran.stderr)
 
 
-def test_a_stale_exclusion_is_a_finding_in_eess_check_and_its_notice_is_written(app: pathlib.Path) -> None:
+def test_an_unused_exclusion_is_the_kernels_notice_in_eess_check_and_no_finding(app: pathlib.Path) -> None:
+    # As in every dialect (`filters.rs`): the same rule, the same verdict. Whether it should fail is ADR-018's question.
     file = rules(app, '''
         RULES = [modules(p).that().reside_in("lib/**").should().not_import(stdlib()).excluding("lib/gone.py").rule(id="excl")]
     ''')
     ran = eess(app, "check", "--format", "terminal", file)
     out = ran.stdout + ran.stderr
-    assert ran.returncode == 1, out
-    assert ".excluding('lib/gone.py') matches no finding" in out and "[eess] Unused exclusion 'lib/gone.py'" in out, out
+    assert ran.returncode == 0, out
+    assert "[eess] Unused exclusion 'lib/gone.py' in rule 'excl'" in out and "matches no finding" not in out, out
 
 
 def test_a_helper_of_another_rule_folders_name_is_never_taken_for_its_own(app: pathlib.Path) -> None:

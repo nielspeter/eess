@@ -68,7 +68,7 @@ impl<'p> Predicate<Element<'p>> for Readable {
             return Vec::new();
         };
         vec![Undecided {
-            file: file.file.clone(),
+            file: file.named(),
             line: line_of(file.read.line()),
             element: file.file.clone(),
             message: format!("`{}` has no facts: {why}", file.file),
@@ -161,7 +161,7 @@ impl<'p> Predicate<Element<'p>> for CatchesBroadly<'_, '_> {
         };
         let (name, line) = named(element, self.modules);
         vec![Undecided {
-            file: element.file.file.clone(),
+            file: element.file.named(),
             line: line_of(line),
             element: name,
             message: format!(
@@ -221,7 +221,7 @@ impl<'p> Predicate<Element<'p>> for Decorated<'_, '_> {
             return Vec::new();
         };
         vec![Undecided {
-            file: element.file.file.clone(),
+            file: element.file.named(),
             line: line_of(def.first_line),
             element: def.qualname.clone(),
             message: format!(
@@ -396,7 +396,7 @@ impl PyRule {
             rule: self.description(),
             rule_id: self.steps.id.clone(),
             element: name.to_owned(),
-            file: file.file.clone(),
+            file: file.named(),
             line: line_of(line),
             message,
             because: self.steps.because.clone(),
@@ -467,7 +467,7 @@ impl PyRule {
                     let (at, line) = (&said.at, said.line);
                     if said.cause {
                         judged.causes.push(Undecided {
-                            file: at.file.clone(),
+                            file: at.named(),
                             line: line_of(line),
                             element: at.element.clone(),
                             message: said.message,
@@ -571,7 +571,7 @@ impl PyRule {
                 judged.violations.push(found);
             }
             Names::Open(why) => judged.causes.push(Undecided {
-                file: file.file.clone(),
+                file: file.named(),
                 line: line_of(line),
                 element: name.to_owned(),
                 message: format!("what `{written}` {verb} is not known: {why}"),
@@ -637,7 +637,7 @@ impl PyRule {
         for said in said {
             if said.cause {
                 judged.causes.push(Undecided {
-                    file: file.file.clone(),
+                    file: file.named(),
                     line: line_of(said.line),
                     element: name.clone(),
                     message: said.message,
@@ -754,7 +754,7 @@ impl PyRule {
             let filters = self.of_kind(Kind::Filter);
             if globs::admit_under(filters, &self.project.ignore, &folder.path)? {
                 undecided.push(Undecided {
-                    file: folder.file.clone(),
+                    file: project::named(&folder.absolute),
                     line: 0,
                     element: folder.file.clone(),
                     message: format!(
@@ -873,7 +873,8 @@ impl PyRule {
         Ok(CollectResult::new(violations, evidence))
     }
 
-    /// `.select()`: the elements the filters hold of, each by what a finding names it by. It hands no
+    /// `.select()`: the elements the filters hold of, each by its name and its file written from the working directory,
+    /// where a finding names its file absolute (bug 0788; the selection follows it in plan 0686's task 103). It hands no
     /// finding back, so it refuses what a rule would report of its selection: a subject left undecided
     /// (ADR-021 clause 6), and a glob that matches no file, but for a selector the rule declares empty.
     fn selection(
@@ -1432,32 +1433,9 @@ pub fn terminal_answer(
         .map(|text| (Exclusion::Text(text.clone()), false))
         .collect();
     let ctx = terminal::filter_context(&facts, exclusions);
-    let mut receipt = terminal::evidenced(&facts, collected);
-    // An exclusion that waives nothing is a finding of the rule's, which nothing suppresses, as its
-    // builder's docstring says (the customer review of tasks 97, 56 and 57, its F3): a stale waiver
-    // rots silently otherwise. The kernel writes its own notice of it too.
-    let stale: Vec<Violation> = rule
-        .steps
-        .exclusions
-        .iter()
-        .filter(|text| {
-            !receipt.violations.iter().any(|v| {
-                !v.bypass_filters && [&v.element, &v.file, &v.message].contains(text)
-            })
-        })
-        .map(|text| {
-            configuration_finding(
-                &facts.facts(),
-                format!(
-                    "this rule's .excluding('{text}') matches no finding, so it waives nothing: it may be stale after a rename or a fix"
-                ),
-                Some(format!(
-                    "Remove '{text}' from .excluding(), or correct it to the element, file or message of the finding it means. {UNSUPPRESSABLE}"
-                )),
-            )
-        })
-        .collect();
-    receipt.violations.extend(stale);
+    // An exclusion that waives nothing is the kernel's notice, as in every dialect (`filters.rs`), and no finding of
+    // eess-py's own: the same rule gives the same verdict in each. Whether it should fail is ADR-018's question.
+    let receipt = terminal::evidenced(&facts, collected);
     let options = terminal::CheckOptions::format(format);
     let mut session = Session::new(cwd.to_owned());
     session.writes_only();
@@ -1605,6 +1583,13 @@ mod tests {
         .said
     }
 
+    /// A finding's file from `dir`, where it lies in it: a finding names its file by its absolute path (bug 0788).
+    fn from_dir(dir: &std::path::Path, finding: &Value) -> String {
+        let file = finding["file"].as_str().unwrap();
+        let dir = format!("{}/", dir.to_string_lossy());
+        file.strip_prefix(&dir).unwrap_or(file).to_owned()
+    }
+
     /// Whether `finding`'s message has `words` in it.
     fn says(finding: &Value, words: &str) -> bool {
         finding["message"].as_str().unwrap().contains(words)
@@ -1668,6 +1653,50 @@ mod tests {
             "a folder of mode 000 can be read here (run as root?): this test cannot see the cause"
         );
         answer.said
+    }
+
+    /// A finding names its file by its absolute path, as eess-md's and eess-ts's do, so the kernel's diff filter, which
+    /// reads the changed files as absolute paths (`diff_aware.rs`), keeps a finding of a file that changed: named from the
+    /// working directory, every eess-py finding was dropped from a `--changed` run, which then went green (bug 0788).
+    #[test]
+    fn the_kernels_diff_filter_keeps_a_finding_of_a_file_that_changed() {
+        use eess_kernel::diff_aware::DiffFilter;
+        let dir = std::env::temp_dir().join(format!("eess-py-diff-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("app")).unwrap();
+        std::fs::write(dir.join("app/a.py"), "import os\n").unwrap();
+        std::fs::write(dir.join("app/b.py"), "import os\n").unwrap();
+        let os = json!({ "chain": [step("modulesNamed", json!(["os"]))] });
+        let steps = json!([
+            step("that", json!([])),
+            step("resideIn", json!(["app/**"])),
+            step("should", json!([])),
+            step("notImport", json!([os]))
+        ]);
+        let plan = json!({ "chain": chain("modules", steps) });
+        let roots = [Root {
+            path: dir.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let cwd = dir.to_string_lossy().into_owned();
+        let answer = answered(
+            &plan,
+            false,
+            &cwd,
+            PyVersion::Py312,
+            &with_os(),
+            &given(&roots),
+            &mut Held::default(),
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+        let (_, collected) = answer.judged.unwrap();
+        assert_eq!(collected.violations.len(), 2, "{}", answer.said);
+        // `git diff` names `app/a.py` changed; the kernel reads it from the working directory.
+        let changed = [eess_kernel::paths::resolve(&cwd, "app/a.py")].into();
+        let kept = DiffFilter::new(Some(changed), "main").filter_to_changed(collected.violations);
+        let files: Vec<&str> = kept.iter().map(|v| v.file.as_str()).collect();
+        let a = format!("{cwd}/app/a.py");
+        assert_eq!(files, [a.as_str()], "{}", answer.said);
     }
 
     /// The steps that ask `condition` of `gone_user.py`.
@@ -2178,12 +2207,16 @@ mod tests {
         assert_eq!(apart["examined"], 9, "{apart}");
         assert_eq!(together["examined"], 9, "{together}");
         let findings = apart["findings"].as_array().unwrap();
-        let places: Vec<(&str, i64)> = findings
+        let places: Vec<(String, i64)> = findings
             .iter()
-            .map(|f| (f["file"].as_str().unwrap(), f["line"].as_i64().unwrap()))
+            .map(|f| (from_dir(&dir, f), f["line"].as_i64().unwrap()))
             .collect();
         // Each `from conftest import …` is its own member's: no cause. Only `apps/a`'s `import only_b` is one.
-        assert_eq!(places, [("apps/a/tests/test_c.py", 1)], "{apart}");
+        assert_eq!(
+            places,
+            [("apps/a/tests/test_c.py".to_owned(), 1)],
+            "{apart}"
+        );
         let message = findings[0]["message"].as_str().unwrap();
         assert!(
             message.contains("only another run of pytest finds `only_b` (the run from `apps/b`)")
@@ -2243,7 +2276,7 @@ mod tests {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|f| f["file"] == "apps/a/tests/test_a.py")
+            .filter(|f| from_dir(&dir, f) == "apps/a/tests/test_a.py")
             .map(|f| f["message"].as_str().unwrap())
             .collect();
         assert!(
@@ -2403,28 +2436,19 @@ mod tests {
         let excluding = step("excluding", json!(["tools/check.py"]));
         let (all_waived, _, _) = asked(json!([excluding.clone()]));
         let (waived, left, _) = asked(json!([excluding, step("expectAllExcluded", json!([]))]));
-        // An exclusion that waives nothing is a finding, which no `.warn()` passes (the customer review's F3).
-        let (stale, stale_left, _) = asked(json!([step("excluding", json!(["tools/gone.py"]))]));
-        let said_stale = |v: &Value| {
-            v["message"]
-                .as_str()
-                .unwrap_or_default()
-                .contains("matches no finding")
-        };
-        assert!(
-            stale["threw"]["violations"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(said_stale),
-            "{stale}"
-        );
-        assert!(
-            stale_left["result"]["violations"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(said_stale),
+        // An exclusion that waives nothing is the kernel's notice and no finding, so the rule passes, as it does in
+        // every dialect (`filters.rs`); whether it should fail is ADR-018's question, for all of them.
+        let unused = step("excluding", json!(["tools/check.py", "tools/gone.py"]));
+        let (stale, stale_left, _) = asked(json!([unused, step("expectAllExcluded", json!([]))]));
+        let notice = "[eess] Unused exclusion 'tools/gone.py' in rule 'unnamed'. It matched zero violations — it may be stale after a rename.\n";
+        for said in [&stale, &stale_left] {
+            let wrote = said["writes"].as_array().unwrap();
+            assert!(wrote.contains(&json!(["stderr", notice])), "{said}");
+        }
+        assert!(stale["threw"].is_null(), "{stale}");
+        assert_eq!(
+            stale_left["result"]["violations"],
+            json!([]),
             "{stale_left}"
         );
         // Every finding waived is itself a finding unless declared (eess bug 0233), as eess-ts's terminal says.
@@ -2440,7 +2464,8 @@ mod tests {
             "{red}"
         );
         assert_eq!(
-            found["result"]["violations"][0]["file"], "tools/check.py",
+            from_dir(&dir, &found["result"]["violations"][0]),
+            "tools/check.py",
             "{found}"
         );
         assert!(waived["threw"].is_null(), "{waived}");
@@ -2502,7 +2527,7 @@ mod tests {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|f| f["file"] == "apps/a/zplugins/p/tests/test_p.py")
+            .filter(|f| from_dir(&dir, f) == "apps/a/zplugins/p/tests/test_p.py")
             .map(|f| f["message"].as_str().unwrap())
             .collect();
         assert!(

@@ -332,12 +332,17 @@ def test_a_rules_request_carries_for_each_run_what_pytest_and_uv_put_on_the_path
 
     folder, python = workspace
     request = modules(project(str(folder), runs="members")).should().not_import(stdlib()).request()
-    shared = {root["path"] for root in request["roots"]}
+
+    def of_the_project(path: str) -> str:
+        """A path the request writes from the working directory (bug 0787), from the project's folder."""
+        return os.path.relpath(path, folder).replace(os.sep, "/")
+
+    shared = {of_the_project(root["path"]) for root in request["roots"]}
     assert shared == set(on_path(python, folder))
     for run in request["runs"]:
-        own = {root["path"] for root in run["roots"]}
+        own = {of_the_project(root["path"]) for root in run["roots"]}
         assert not own & shared, run
-        if run["folder"] != ".":
+        if of_the_project(run["folder"]) != ".":
             assert sorted(own) == sorted(set(gained(folder / run["folder"], python, folder)) - shared), run
     assert request["declared"] == {"runs": "members"}
 

@@ -139,24 +139,40 @@ impl Read {
     }
 }
 
-/// A folder the walk could not read: its path from the project's root, as a finding names it, and why.
+/// A folder the walk could not read: its path from the project's root, from the working directory, as
+/// a message says it, and as a finding names it ([`named`]), and why.
 #[derive(Clone, Debug)]
 pub struct Unreadable {
     pub path: String,
     pub file: String,
+    pub absolute: std::path::PathBuf,
     pub error: String,
 }
 
 /// One Python file of the project.
 #[derive(Debug)]
 pub struct PyFile {
-    /// Its path from the request's working directory: what a finding names.
+    /// Its path from the request's working directory: what a message says.
     pub file: String,
     /// Its path from the project's root: what a glob matches.
     pub path: String,
-    /// Its path as it is read.
+    /// Its path as it is read, and as a finding names it ([`named`]).
     pub absolute: std::path::PathBuf,
     pub read: Read,
+}
+
+impl PyFile {
+    /// What a finding of this file names as its `file` ([`named`]).
+    pub(crate) fn named(&self) -> String {
+        named(&self.absolute)
+    }
+}
+
+/// A path as a finding names it: absolute, as eess-ts's and eess-md's findings name theirs, for the
+/// kernel reads it so: its report writes it from the working directory, and its diff filter keeps a
+/// finding of a file that changed by its absolute path (bug 0788).
+pub(crate) fn named(absolute: &Path) -> String {
+    absolute.to_string_lossy().into_owned()
 }
 
 /// A path the walk did not walk, with why and how many Python files it holds where that is known.
@@ -251,6 +267,7 @@ impl Project {
                     self.unreadable.push(Unreadable {
                         path: path.clone(),
                         file: from_cwd(&self.root, path),
+                        absolute: normal(&self.root_path.join(path)),
                         error: error.clone(),
                     });
                     of(

@@ -12,6 +12,7 @@
     reason = "shared with the other runners; this one reads no inputs folder"
 )]
 mod common;
+mod written;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -130,7 +131,10 @@ impl Context {
             .stack_size(STACK)
             .spawn(move || {
                 let request = request.as_object().unwrap();
-                judge::rule_request(request, select, &cwd).unwrap().said
+                let mut said = judge::rule_request(request, select, &cwd).unwrap().said;
+                // A law compares files as written from the working directory, as the report writes them.
+                written::as_the_report_writes(&mut said, &cwd);
+                said
             })
             .unwrap()
             .join()

@@ -6,6 +6,7 @@
 - **Severity:** Low. The refusal is right and fails the run; its name says eess cannot do this yet, where the rule is written wrong.
 - **Origin:** review · the enforcement and customer reviews of tasks 97, 56 and 57 of [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) (R3, F4)
 - **Reported:** 2026-12-18
+- **Scope:** rooted in the kernel (a code on the kernel's `Stopped::Refused`, which the seam's refusal names; every host names a refusal `rule-kind-not-ported`), so it is to be fixed there, for every host, not in eess-py alone: the audit of eess-py against the family (2026-12-18), recorded in [plan 0686](../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)'s section I.
 
 ## Symptom
 

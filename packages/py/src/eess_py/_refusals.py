@@ -55,8 +55,9 @@ class EngineFault(RuntimeError):
 @dataclass(frozen=True)
 class Finding:
     """One finding, as the kernel wrote it: what is wrong (`message`) with which element of which file
-    and line, under which rule, why the rule holds (`because`) and what to do (`suggestion`). `data` is
-    the finding whole, every key the kernel wrote."""
+    and line, under which rule, why the rule holds (`because`) and what to do (`suggestion`). `file` is
+    the file's absolute path, as eess-ts's findings name theirs; the report writes it from the working
+    directory. `data` is the finding whole, every key the kernel wrote."""
 
     rule: str
     element: str

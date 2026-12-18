@@ -222,7 +222,7 @@
     },
     {
      "name": "excluding",
-     "doc": "Waives the findings of these elements, files or messages; one that matches no finding is a finding itself.",
+     "doc": "Waives the findings whose element, file or message is one of these texts, as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect.",
      "params": [
       {
        "name": "elements",

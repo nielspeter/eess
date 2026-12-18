@@ -76,7 +76,7 @@ class Rule(Terminals):
         return self._step("rule", *_given({"id": id, "because": because, "suggestion": suggestion, "docs": docs, "imperative": imperative}))
 
     def excluding(self, *elements: str) -> Self:
-        """Waives the findings of these elements, files or messages; one that matches no finding is a finding itself."""
+        """Waives the findings whose element, file or message is one of these texts, as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect."""
         return self._step("excluding", *elements)
 
     def expect_empty(self) -> Self:
