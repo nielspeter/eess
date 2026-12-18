@@ -1077,7 +1077,10 @@ pub(crate) fn loaded(
     let project = held.project(cwd, &rule.project, &every, version)?;
     let root = project::normal(&project.root_path);
     // A run's folder is read as the files' paths are, so it is spelled as the working directory spells them.
-    let real_root = std::fs::canonicalize(&root).unwrap_or_else(|_| root.clone());
+    let real_root = match std::fs::canonicalize(&root) {
+        Ok(real) => real,
+        Err(_) => root.clone(),
+    };
     for run in runs.into_iter().flatten() {
         // Through a link, or from outside the root to a folder under it: the files the walk keeps lie elsewhere.
         let real = std::fs::canonicalize(&run.folder).ok();
@@ -2090,5 +2093,86 @@ mod tests {
             "the request's run of `linked/a` (the test's) lies under the project's root by another path: send it as the working directory spells it",
             "{linked}"
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_run_from_outside_the_root_to_a_folder_under_it_is_refused() {
+        let dir = two_members("outside");
+        std::os::unix::fs::symlink(dir.join("apps/a"), dir.join("a_link")).unwrap();
+        let mut plan = json!({ "chain": chain("modules", json!([step("should", json!([])), step("beFreeOfCycles", json!([]))])) });
+        plan["chain"][0]["args"][0]["chain"][0]["args"][0] = json!({ "root": "apps" });
+        let request = json!({
+            "plan": plan, "environment": bare_environment(), "roots": [],
+            "runs": [
+                { "folder": "apps", "reason": "the project's", "roots": [] },
+                { "folder": "a_link", "reason": "a link", "roots": [] },
+            ],
+        });
+        let cwd = dir.to_string_lossy().into_owned();
+        let said = rule_request(request.as_object().unwrap(), false, &cwd)
+            .unwrap()
+            .said;
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(
+            said["reason"],
+            "the request's run of `a_link` (a link) lies under the project's root by another path: send it as the working directory spells it",
+            "{said}"
+        );
+    }
+
+    /// The kernel's terminals over an eess-py rule's receipt (plan 0686, task 56): `.excluding()` waives what it
+    /// names, as eess-ts's does, and what is left fails `check` and is handed back by `violations`.
+    #[test]
+    fn the_terminals_are_the_kernels_with_the_rules_exclusions() {
+        let dir = two_members("terminal");
+        let files = json!({ "chain": [step("files", json!(["apps/b/src/**"]))] });
+        let asked = |more: Value| {
+            let mut steps = vec![
+                step("that", json!([])),
+                step("resideIn", json!(["tools/**"])),
+                step("should", json!([])),
+                step("notImport", json!([files.clone()])),
+            ];
+            steps.extend(more.as_array().cloned().unwrap_or_default());
+            let request = json!({
+                "plan": { "chain": chain("modules", json!(steps)) }, "environment": bare_environment(),
+                "roots": [{ "path": "apps/a/src", "reason": "r" }, { "path": "apps/b/src", "reason": "r" }],
+            });
+            let cwd = dir.to_string_lossy().into_owned();
+            let answered = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
+            let (rule, collected) = answered.judged.unwrap();
+            let format = eess_kernel::report::OutputFormat::Terminal;
+            let check = terminal_answer(&rule, collected.clone(), "check", format, &cwd).unwrap();
+            let violations =
+                terminal_answer(&rule, collected.clone(), "violations", format, &cwd).unwrap();
+            let none = terminal_answer(&rule, collected, "select", format, &cwd).unwrap_err();
+            (check, violations, none)
+        };
+        // `tools/check.py` imports `a`: no finding, so make one by forbidding what it imports.
+        std::fs::write(dir.join("tools/check.py"), "import b\n").unwrap();
+        let (red, found, none) = asked(json!([]));
+        let excluding = step("excluding", json!(["tools/check.py"]));
+        let (all_waived, _, _) = asked(json!([excluding.clone()]));
+        let (waived, left, _) = asked(json!([excluding, step("expectAllExcluded", json!([]))]));
+        // Every finding waived is itself a finding unless declared (eess bug 0233), as eess-ts's terminal says.
+        let message = all_waived["threw"]["violations"][0]["message"]
+            .as_str()
+            .unwrap_or_default();
+        assert!(message.contains("suppressed every one"), "{all_waived}");
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(
+            red["threw"]["violations"]
+                .as_array()
+                .is_some_and(|v| v.len() == 1),
+            "{red}"
+        );
+        assert_eq!(
+            found["result"]["violations"][0]["file"], "tools/check.py",
+            "{found}"
+        );
+        assert!(waived["threw"].is_null(), "{waived}");
+        assert_eq!(left["result"]["violations"], json!([]), "{left}");
+        assert!(none.contains("\"select\""), "{none}");
     }
 }
