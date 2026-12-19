@@ -223,11 +223,9 @@ impl Reading {
         &self,
         path: &Path,
         version: PyVersion,
-        make: impl FnOnce() -> Option<Facts>,
+        make: impl FnOnce() -> Option<Arc<Facts>>,
     ) -> Option<Arc<Facts>> {
-        keep(&self.facts, &(path.to_path_buf(), version), || {
-            make().map(Arc::new)
-        })
+        keep(&self.facts, &(path.to_path_buf(), version), make)
     }
 
     /// The resolver's listing of `folder` ([`crate::resolve::Listing`]), made once by `make`.

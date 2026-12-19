@@ -2029,7 +2029,24 @@ functools.cache`, `from app.compat import cache`) is named where the project bin
         half replaced by `eess check` (in the copy only), whose step is red on the 3 lines eess-py cannot judge where the workspace's own check passes them. The whole `npm run check:code` does not finish on this
         machine (its tools' tests need gitleaks, which it lacks: 227 s to that red). One handle saves what a project read per rule cost: 1.11 s for the 13 rules, 1.59 s with a fresh handle for each.
         Task 42 holds the project read once per rule (done here once per handle) and the graph and names built once per project; what the runs look up again, shared across them, is in neither: **left for task 42**, a performance
-        design to take as a spike first, which would bring the 13 rules near the 0.44 s they take as one run.
+        design to take as a spike first, which would bring the 13 rules near the 0.44 s they take as one run. Taken as
+        [spike 0800](../spikes/0800-how-eess-py-judges-a-workspaces-runs-without-repeating-work.md) (2026-12-18, after [plan 0795](./completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md)): each run's resolver and modules kept in the held read,
+        keyed by the environment and the whole set of runs, take the 13 rules from 0.72–0.82 s of CPU to 0.38–0.45 s on the trial
+        with the same findings; sharing answers between runs is not recommended. Built (2026-12-18, branch `eess-py-runs`):
+        `KeptRuns` in `judge.rs`, each run's resolver and its `Memo` (`modules.rs`) kept with the held read, what one rule's names need
+        of the standard library the rule's own (`Modules::named_stdlib_modules`), and which runs judge each file decided once (`Owners`).
+        **Proven:** `tests/reads_once.rs` (runs made once for three rules, red at 3 with the keep off; other runs over the same roots made
+        again, red as a false green with the runs left out of the key); the kept law of `random_rules.py` widened to every request of
+        names, elements and imports, shuffled and twice over on one kept handle, red on a kept answer keyed without the rule's names and
+        on a key without the shared roots. **After its enforcement review:** the functions that import by name are a rule's own `Asked`
+        (their budget of names to look for and whether it ran out), so `Memo::forget_the_rule` lets it go before the runs are kept: a rule
+        after one that ran it out had that cause, which a fresh handle does not give (`judge.rs`, red first). A rule asked in another
+        environment answers as on a fresh handle (red with the environment out of the key, which no test saw before), and a stopped request
+        hands its runs back. The keep's rows are in `tests/sabotage.py` (`keep:`), with `tests/reads_once.rs` in the matrix; the shared
+        roots' order is held by the random law alone (eess-py answers alike in either order wherever a crate case tried it). The runs weigh
+        with their read through #396's weighing of what grows (`BoundedMap::grew` on each hit): runs that grew, their read unchanged, let
+        the earlier read go (`judge.rs`, red with the runs' weight left out). **Left:** the weight is an unmeasured estimate (about 256
+        bytes an answer); a read keeps the runs of its last rule only, so rule files of other runs that interleave make them again each time.
   - [x] Tasks 97, 56 and 57 after their reviews (enforcement and customer, 2026-12-18): two blocks of the enforcement review, two of the customer's, and the findings ranked after them, each red first.
         **E-B1, a member nested in another:** pytest run from `apps/a` collects the tests of `apps/a/zplugins/p` too and puts their folder on its path (its own `sys.path`, recorded, is the oracle:
         `tests/test_roots.py`), so the plugin's `from helpers_x import Y` may be the host's helper; judged in its innermost run alone it was green. A file is now judged in the run that owns it and in every run

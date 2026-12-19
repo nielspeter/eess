@@ -23,7 +23,7 @@ use crate::globs::{self, DeadGlob};
 use crate::handlers::{self, Broad};
 use crate::hints;
 use crate::imports::{self, Condition, Fault};
-use crate::modules::Modules;
+use crate::modules::{Memo, Modules};
 use crate::names::{Asked, Asks, Meant, Names, OfItsOwn, Read as NameRead};
 use crate::plan::{Kind, PyArgs, PyRule, PyStep, read};
 use crate::project::{self, Project, ProjectCall, PyFile, Read};
@@ -37,6 +37,8 @@ use eess_kernel::bounded::BoundedMap;
 #[derive(Clone, Copy)]
 struct Element<'p> {
     file: &'p PyFile,
+    /// The file's place among the project's files.
+    place: usize,
     what: What<'p>,
 }
 
@@ -346,8 +348,8 @@ impl PyRule {
     /// file with no facts as one element of its own.
     fn elements<'p>(&self, project: &'p Project) -> Result<Vec<Element<'p>>, String> {
         let mut elements = Vec::new();
-        for file in &project.files {
-            let mut add = |what| elements.push(Element { file, what });
+        for (place, file) in project.files.iter().enumerate() {
+            let mut add = |what| elements.push(Element { file, place, what });
             match (&file.read, self.subject) {
                 (Read::Syntax { .. } | Read::Declined(_), _) => add(What::Unread),
                 (Read::Facts(facts), "functions") => facts
@@ -741,10 +743,8 @@ impl PyRule {
         let every = self.elements(project)?;
         let (owned, collected): (Vec<Element<'p>>, Vec<Element<'p>>) = every
             .into_iter()
-            .filter(|element| {
-                run.owns(&element.file.absolute) || run.collects(&element.file.absolute)
-            })
-            .partition(|element| run.owns(&element.file.absolute));
+            .filter(|element| run.judges(element.place))
+            .partition(|element| run.owns(element.place));
         let (also, undecided_also) = partition(&collected, &predicates);
         let (selected, mut undecided) = partition(&owned, &predicates);
         // A subject two runs leave undecided for one cause is said, and counted, once (`told`).
@@ -970,6 +970,9 @@ pub(crate) struct Owners {
     own: Vec<Vec<std::path::PathBuf>>,
     /// Each run's folder (`None` for a request with no `runs`).
     folders: Vec<Option<std::path::PathBuf>>,
+    /// By each file's place among the project's files: the run that owns it, and those that collect it
+    /// too, decided once for the runs (spike 0800).
+    places: Vec<(usize, Vec<usize>)>,
 }
 
 /// One run, as the files it holds are asked of.
@@ -980,13 +983,20 @@ pub(crate) struct Ran<'o> {
 }
 
 impl Ran<'_> {
-    /// Whether the run owns the file at `path`: it is examined, and its subjects counted, there.
-    fn owns(&self, path: &std::path::Path) -> bool {
-        let path = project::normal(path);
+    /// Whether the run owns the file at `place`: it is examined, and its subjects counted, there.
+    fn owns(&self, place: usize) -> bool {
         self.owners
-            .files
-            .get(&path)
-            .is_some_and(|&(run, _)| run == self.at)
+            .places
+            .get(place)
+            .is_some_and(|(owner, _)| *owner == self.at)
+    }
+
+    /// Whether the run judges the file at `place`: it owns it or collects it.
+    fn judges(&self, place: usize) -> bool {
+        self.owners
+            .places
+            .get(place)
+            .is_some_and(|(owner, also)| *owner == self.at || also.contains(&self.at))
     }
 
     /// Whether the run judges the file at `path` that another run owns: one of its own roots lies in that
@@ -1024,11 +1034,25 @@ impl Owners {
             files.insert(path, (run, place));
         }
         let own = runs.iter().map(|run| run.own.clone()).collect();
-        Ok(Owners {
+        let mut owners = Owners {
             files,
             own,
             folders,
-        })
+            places: Vec::new(),
+        };
+        owners.places = project
+            .files
+            .iter()
+            .map(|file| {
+                let path = project::normal(&file.absolute);
+                let owner = owners.files.get(&path).map_or(usize::MAX, |&(run, _)| run);
+                let also = (0..runs.len())
+                    .filter(|&at| at != owner && owners.run(at).collects(&path))
+                    .collect();
+                (owner, also)
+            })
+            .collect();
+        Ok(owners)
     }
 
     /// The run whose folder is the longest that holds `path`.
@@ -1063,7 +1087,8 @@ impl Owners {
 /// A read is handed out again only while it holds, checked once for each rule (bug 0796, as eess-ts's
 /// kept reads are since bug 0720): a file changed, made or removed since is read again. They are kept
 /// in the kernel's [`BoundedMap`], by weight (bug 0718): over the bound, the earliest-read go first, and
-/// one let go is read again when asked, never answered stale. `clear()` forgets them all.
+/// one let go is read again when asked, never answered stale. `clear()` forgets them all. With each read it
+/// keeps the runs the last rule judged on it ([`KeptRuns`], spike 0800), weighed with the read and let go with it.
 pub struct Held {
     kept: BoundedMap<HeldRead>,
     /// Each key that has been kept, to find what the map still holds ([`Held::asked`]).
@@ -1072,12 +1097,87 @@ pub struct Held {
     bound: usize,
     /// How many times this handle read a project.
     reads: u64,
+    /// How many times this handle made a set of runs (their resolvers and what they keep of the modules).
+    runs_made: u64,
 }
 
-/// A project as one read found it, and the read.
+/// What a handle keeps crosses to the thread each of its requests is judged on (`eess-seam`'s `py.rs`).
+const _: fn() = || {
+    fn sent<T: Send>() {}
+    sent::<Held>();
+};
+
+/// A project as one read found it, the read, and the runs the last rule judged on it.
 struct HeldRead {
     project: std::sync::Arc<Project>,
     reading: std::sync::Arc<Reading>,
+    /// Taken out for a request and put back after it, whether it answered or stopped: every answer they keep is
+    /// made whole, so a request that stops leaves none half made. Only a panic leaves none, and the next request
+    /// makes them again.
+    runs: std::cell::RefCell<Option<KeptRuns>>,
+}
+
+impl HeldRead {
+    fn weight(&self) -> usize {
+        let runs = self
+            .runs
+            .try_borrow()
+            .map_or(0, |runs| runs.as_ref().map_or(0, KeptRuns::weight));
+        self.reading.weight() + runs
+    }
+}
+
+/// The runs of pytest of a request as the rules judged on one read share them (spike 0800): each run's
+/// resolver, what each run keeps of the project's modules ([`Memo`]), and which runs judge each file. They
+/// are what the runs were made from, and nothing a rule asks for itself (that stays in the rule's `Asked`),
+/// so a rule handed them answers as one that made them; they are kept by everything they were made from
+/// (`key`), and only with the read they were made on, which is checked before they are handed out.
+pub(crate) struct KeptRuns {
+    /// The environment (but what one rule's names need of the standard library), the roots every run
+    /// shares, every run with its roots in order, and the Python version.
+    key: String,
+    runs: Vec<Judging>,
+    owners: Owners,
+    memos: Vec<Memo>,
+}
+
+impl KeptRuns {
+    /// The modules of each run, as a request asks them: `named_stdlib_modules` is the request's own.
+    pub(crate) fn modules<'k>(
+        &'k self,
+        project: &'k Project,
+        version: PyVersion,
+        named_stdlib_modules: &'k std::collections::BTreeMap<
+            String,
+            Option<std::collections::BTreeSet<String>>,
+        >,
+    ) -> Vec<Modules<'k>> {
+        let mut modules: Vec<Modules<'k>> = self
+            .runs
+            .iter()
+            .zip(&self.memos)
+            .map(|(run, memo)| Modules::new(project, &run.resolver, version, memo))
+            .collect();
+        for (at, of_the_run) in modules.iter_mut().enumerate() {
+            of_the_run.named_stdlib_modules = named_stdlib_modules;
+            // A name only another run's folder holds is said to be that run's (plan 0686, task 97).
+            of_the_run.elsewhere = self
+                .runs
+                .iter()
+                .enumerate()
+                .filter(|&(other, _)| other != at)
+                .map(|(_, run)| (run.shown.clone(), &run.resolver))
+                .collect();
+        }
+        modules
+    }
+
+    /// What they weigh, from what each run has kept so far.
+    fn weight(&self) -> usize {
+        let runs: usize = self.runs.iter().map(|run| run.resolver.weight()).sum();
+        let memos: usize = self.memos.iter().map(Memo::weight).sum();
+        self.key.len() + runs + memos
+    }
 }
 
 /// What the reads a handle keeps may weigh between requests ([`Reading::weight`]): 256 MB, about 16 MB of
@@ -1094,16 +1194,39 @@ impl Held {
     /// A handle's reads, kept while they weigh at most `bound` between requests.
     pub fn bounded(bound: usize) -> Held {
         Held {
-            kept: BoundedMap::new(|held: &HeldRead| held.reading.weight()),
+            kept: BoundedMap::new(HeldRead::weight),
             keys: std::collections::BTreeSet::new(),
             bound,
             reads: 0,
+            runs_made: 0,
         }
     }
 
     /// How many times this handle read a project: once for each rule while its files are unchanged.
     pub fn reads(&self) -> u64 {
         self.reads
+    }
+
+    /// How many times this handle made the runs of a request: once for the rules of one set of runs while
+    /// the project's read holds (spike 0800).
+    pub fn runs_made(&self) -> u64 {
+        self.runs_made
+    }
+
+    /// The runs kept with the read `key` for `runs`, taken out for a request; `None` where none are, or
+    /// they were made for other runs (those are let go: a read keeps the runs of its last rule).
+    fn take_runs(&self, key: &str, runs: &str) -> Option<KeptRuns> {
+        let kept = self.kept.get(key)?.runs.borrow_mut().take()?;
+        (kept.key == runs).then_some(kept)
+    }
+
+    /// Puts the runs a request judged back with the read `key`, for the next rule, without what that rule asked for
+    /// itself.
+    fn keep_runs(&self, key: &str, mut runs: KeptRuns) {
+        runs.memos.iter_mut().for_each(Memo::forget_the_rule);
+        if let Some(held) = self.kept.get(key) {
+            *held.runs.borrow_mut() = Some(runs);
+        }
     }
 
     /// Every path the reads this handle keeps asked of the disk, what was asked of it, and how many
@@ -1147,7 +1270,7 @@ impl Held {
         call: &ProjectCall,
         roots: &[Root],
         version: PyVersion,
-    ) -> Result<(std::sync::Arc<Project>, std::sync::Arc<Reading>), String> {
+    ) -> Result<(std::sync::Arc<Project>, std::sync::Arc<Reading>, String), String> {
         let mut paths: Vec<std::path::PathBuf> = roots
             .iter()
             .map(|root| project::normal(&root.path))
@@ -1169,8 +1292,10 @@ impl Held {
             let read = (
                 std::sync::Arc::clone(&held.project),
                 std::sync::Arc::clone(&held.reading),
+                key.clone(),
             );
-            // The read goes on as this rule asks of it: weighed anew at the next trim (bug 0718's rule).
+            // The read goes on as this rule asks of it, and so do the runs kept with it: weighed anew at the next
+            // trim (bug 0718's rule).
             self.kept.grew(&key);
             return Ok(read);
         }
@@ -1184,10 +1309,11 @@ impl Held {
         let held = HeldRead {
             project: std::sync::Arc::clone(&project),
             reading: std::sync::Arc::clone(&reading),
+            runs: std::cell::RefCell::new(None),
         };
         self.kept.replace(key.clone(), held);
-        self.keys.insert(key);
-        Ok((project, reading))
+        self.keys.insert(key.clone());
+        Ok((project, reading, key))
     }
 }
 
@@ -1208,7 +1334,8 @@ fn each_once<'r>(roots: impl Iterator<Item = &'r Root>) -> Vec<Root> {
 
 /// The rule a plan writes, and the project it reads in `cwd` as Python `version` reads it, the
 /// request's `roots` (every run's, `shared`) and `runs` and its `environment` beside them; with a
-/// resolver for each run (plan 0686, task 97); or why the rule is refused.
+/// resolver for each run (plan 0686, task 97), kept with the read for the rules after it (spike 0800),
+/// and the read's key to put them back under; or why the rule is refused.
 pub(crate) fn loaded(
     plan: &Value,
     cwd: &str,
@@ -1217,7 +1344,7 @@ pub(crate) fn loaded(
     shared: &[Root],
     runs: Option<&[Run]>,
     held: &mut Held,
-) -> Result<(PyRule, std::sync::Arc<Project>, Vec<Judging>), String> {
+) -> Result<(PyRule, std::sync::Arc<Project>, KeptRuns, String), String> {
     let chain = plan["chain"].as_array().ok_or("a plan with no chain")?;
     let rule = read(chain)?;
     script_dirs_in_roots(&rule.project, shared, cwd)?;
@@ -1227,7 +1354,7 @@ pub(crate) fn loaded(
         .chain(runs.into_iter().flatten().flat_map(|run| &run.roots))
         .cloned()
         .collect();
-    let (project, reading) = held.project(cwd, &rule.project, &every, version)?;
+    let (project, reading, at) = held.project(cwd, &rule.project, &every, version)?;
     let root = project::normal(&project.root_path);
     // A run's folder is read as the files' paths are, so it is spelled as the working directory spells them.
     let real_root = reading.real_path(&root).unwrap_or_else(|| root.clone());
@@ -1250,6 +1377,16 @@ pub(crate) fn loaded(
                 run.shown, run.reason
             ));
         }
+    }
+    // What one rule's names need of the standard library is the rule's ([`KeptRuns::modules`]): no run
+    // keeps it, so the runs of rules of other names are one.
+    let environment = Environment {
+        named_stdlib_modules: std::collections::BTreeMap::new(),
+        ..environment.clone()
+    };
+    let key = format!("{environment:?} {shared:?} {runs:?} {version:?}");
+    if let Some(kept) = held.take_runs(&at, &key) {
+        return Ok((rule, project, kept, at));
     }
     let real = |path: &String| {
         let path = root.join(path);
@@ -1284,7 +1421,19 @@ pub(crate) fn loaded(
             })
             .collect(),
     };
-    Ok((rule, project, judging))
+    let owners = Owners::of(&project, &judging)?;
+    let memos = judging
+        .iter()
+        .map(|run| Memo::new(&project, &run.resolver))
+        .collect();
+    held.runs_made += 1;
+    let kept = KeptRuns {
+        key,
+        runs: judging,
+        owners,
+        memos,
+    };
+    Ok((rule, project, kept, at))
 }
 
 /// What the seam answers for an eess-py rule, and, where it judged the rule, the rule and its receipt
@@ -1361,7 +1510,7 @@ fn answered(
     held: &mut Held,
 ) -> RuleAnswer {
     let mut answer = || -> Result<RuleAnswer, String> {
-        let (rule, project, runs) = loaded(
+        let (rule, project, kept, at) = loaded(
             plan,
             cwd,
             version,
@@ -1370,27 +1519,10 @@ fn answered(
             given.runs,
             held,
         )?;
-        let owners = Owners::of(&project, &runs)?;
-        let mut modules: Vec<Modules<'_>> = runs
-            .iter()
-            .map(|run| Modules::new(&project, &run.resolver, version))
-            .collect();
-        // A name only another run's folder holds is said to be that run's (plan 0686, task 97).
-        for (at, of_the_run) in modules.iter_mut().enumerate() {
-            of_the_run.elsewhere = runs
-                .iter()
-                .enumerate()
-                .filter(|&(other, _)| other != at)
-                .map(|(_, run)| (run.shown.clone(), &run.resolver))
-                .collect();
-        }
-        let (mut said, judged) = if select {
-            (rule.selection(&project, &modules, &owners)?, None)
-        } else {
-            let collected = rule.collect(&project, &modules, &owners)?;
-            let receipt = terminal::evidenced(&rule.terminal(), collected.clone());
-            (receipt_answer(&receipt), Some((rule, collected)))
-        };
+        let said = judged_on(&rule, &project, &kept, select, version, environment);
+        held.keep_runs(&at, kept);
+        let (mut said, judged) = said?;
+        let judged = judged.map(|collected| (rule, collected));
         if !project.left_out.is_empty() {
             said["leftOut"] = json!(project.left_out);
         }
@@ -1403,6 +1535,25 @@ fn answered(
         said: stopped_answer(Stopped::Refused(reason)),
         judged: None,
     })
+}
+
+/// What `rule` says of `project` in the runs `kept`, with `environment`'s names of the standard library: the
+/// evidenced receipt and what was collected, or with `select` the elements selected.
+fn judged_on(
+    rule: &PyRule,
+    project: &Project,
+    kept: &KeptRuns,
+    select: bool,
+    version: PyVersion,
+    environment: &Environment,
+) -> Result<(Value, Option<CollectResult>), String> {
+    let modules = kept.modules(project, version, &environment.named_stdlib_modules);
+    if select {
+        return Ok((rule.selection(project, &modules, &kept.owners)?, None));
+    }
+    let collected = rule.collect(project, &modules, &kept.owners)?;
+    let receipt = terminal::evidenced(&rule.terminal(), collected.clone());
+    Ok((receipt_answer(&receipt), Some(collected)))
 }
 
 /// What the kernel's terminal `terminal` (`check`, `warn` or `violations`) says of a rule eess-py judged
@@ -1493,13 +1644,7 @@ mod tests {
     /// stay over its bound until another project arrived (bug 0718's rule).
     #[test]
     fn a_held_read_that_grew_is_weighed_anew_and_the_earlier_let_go() {
-        let dir = std::env::temp_dir().join(format!("eess-py-held-grew-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        for file in ["one/a.py", "two/b.py"] {
-            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
-            std::fs::write(dir.join(file), "import os\n").unwrap();
-        }
-        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
+        let dir = two_projects("held-grew");
         let cwd = dir.to_string_lossy().into_owned();
         let call = |root: &str| ProjectCall {
             root: root.to_owned(),
@@ -1515,12 +1660,7 @@ mod tests {
                 .weight()
         };
         let mut held = Held::bounded(weigh(&one) + weigh(&two) + 1_000);
-        let kept = |held: &Held, root: &str| {
-            let under = dir.join(root);
-            held.asked()
-                .iter()
-                .any(|(path, _, _)| path.starts_with(&under))
-        };
+        let kept = |held: &Held, root: &str| reads_under(held, &dir.join(root));
         held.project(&cwd, &one, &[], PyVersion::Py312).unwrap();
         held.trim();
         held.project(&cwd, &two, &[], PyVersion::Py312).unwrap();
@@ -1530,7 +1670,7 @@ mod tests {
             "both within the bound"
         );
         // A rule asks more of the first project's read: it grows past the bound.
-        let (_, reading) = held.project(&cwd, &one, &[], PyVersion::Py312).unwrap();
+        let (_, reading, _) = held.project(&cwd, &one, &[], PyVersion::Py312).unwrap();
         for at in 0..200 {
             // Under a folder the read never listed, so each is asked of the door and recorded.
             let _ = reading.kind(&dir.join("unlisted").join(format!("asked_{at}.py")));
@@ -1542,6 +1682,112 @@ mod tests {
         );
         assert!(kept(&held, "one") && !kept(&held, "two"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The runs kept with a held read weigh with it (spike 0800, and the enforcement review of its build, F3): a rule that
+    /// makes the runs of one project keep more answers, its read unchanged, is weighed anew at the next trim through the
+    /// read's own announcement (`BoundedMap::grew`), and the earlier project is let go, never the one the rule asked of.
+    #[test]
+    fn runs_that_grew_with_a_held_read_are_weighed_with_it_and_the_earlier_let_go() {
+        let dir = two_projects("runs-grew");
+        let environment = with_os();
+        let rule = |names: Vec<String>| {
+            let targets = json!([{ "chain": [step("modulesNamed", json!(names))] }]);
+            let steps = [step("should", json!([])), step("notImport", targets)];
+            json!({ "chain": chain("modules", json!(steps)) })
+        };
+        let ask = |held: &mut Held, root: &str, plan: &Value| {
+            let roots = [Root {
+                path: dir.join(root),
+                reason: "the test's".to_owned(),
+            }];
+            let cwd = dir.join(root).to_string_lossy().into_owned();
+            let said = answered(
+                plan,
+                false,
+                &cwd,
+                PyVersion::Py312,
+                &environment,
+                &given(&roots),
+                held,
+            );
+            assert_eq!(said.said["judged"], true, "{}", said.said);
+            held.trim()
+        };
+        let weight = |held: &Held| -> usize {
+            let kept = held.keys.iter().filter_map(|key| held.kept.get(key));
+            kept.map(HeldRead::weight).sum()
+        };
+        let few = rule(vec!["n0".to_owned()]);
+        let many = rule((0..300).map(|at| format!("n{at}")).collect());
+        let alone = |root: &str| {
+            let mut held = Held::default();
+            ask(&mut held, root, &few);
+            weight(&held)
+        };
+        let mut held = Held::bounded(alone("one") + alone("two") + 1_000);
+        let read = |held: &Held, root: &str| reads_under(held, &dir.join(root));
+        assert_eq!(ask(&mut held, "one", &few) + ask(&mut held, "two", &few), 0);
+        assert!(
+            read(&held, "one") && read(&held, "two"),
+            "both within the bound"
+        );
+        let read_weighs = |held: &Held| -> usize {
+            let one = format!("{:?}", dir.join("one").to_string_lossy());
+            let kept = held.keys.iter().filter(|key| key.contains(&one));
+            kept.filter_map(|key| held.kept.get(key))
+                .map(|held| held.reading.weight())
+                .sum()
+        };
+        let before = read_weighs(&held);
+        // The first project's runs find 300 names more, and its read weighs what it did.
+        assert_eq!(ask(&mut held, "one", &many), 1, "the earlier read let go");
+        assert_eq!(
+            read_weighs(&held),
+            before,
+            "the read grew: the runs' share is not what is weighed"
+        );
+        assert!(read(&held, "one") && !read(&held, "two"));
+        assert_eq!(held.runs_made(), 2, "the runs of each project made once");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Two projects, `one` and `two`, each a module that imports `os`, in a folder of the test's `name`, settled so that a
+    /// read of either is kept.
+    fn two_projects(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("eess-py-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for file in ["one/a.py", "two/b.py"] {
+            std::fs::create_dir_all(dir.join(file).parent().unwrap()).unwrap();
+            std::fs::write(dir.join(file), "import os\n").unwrap();
+        }
+        std::thread::sleep(eess_kernel::stamp::RACY + std::time::Duration::from_millis(200));
+        dir
+    }
+
+    /// Whether `held` keeps a read that asked of what lies under `folder`.
+    fn reads_under(held: &Held, folder: &std::path::Path) -> bool {
+        held.asked()
+            .iter()
+            .any(|(path, _, _)| path.starts_with(folder))
+    }
+
+    /// The test's one root, `dir`.
+    fn root_at(dir: &std::path::Path) -> [Root; 1] {
+        [Root {
+            path: dir.to_path_buf(),
+            reason: "the test's".to_owned(),
+        }]
+    }
+
+    /// An environment whose standard library is `os`, built in where `built_in`.
+    fn of_os(built_in: bool) -> Environment {
+        let os = || ["os".to_owned()].into();
+        Environment {
+            stdlib_module_names: os(),
+            builtin_module_names: if built_in { os() } else { Default::default() },
+            ..Environment::default()
+        }
     }
 
     /// A request's roots, and no runs: one run of every file.
@@ -1627,14 +1873,8 @@ mod tests {
         let readable_anyway = locked && std::fs::read_dir(&folder).is_ok();
         let mut chain = chain("modules", steps);
         chain[0]["args"][0]["chain"][0]["args"][0] = options;
-        let roots = [Root {
-            path: dir.clone(),
-            reason: "the test's".to_owned(),
-        }];
-        let environment = Environment {
-            stdlib_module_names: ["os".to_owned()].into(),
-            ..Environment::default()
-        };
+        let roots = root_at(&dir);
+        let environment = of_os(false);
         let plan = json!({ "chain": chain });
         let cwd = dir.to_string_lossy();
         let answer = answered(
@@ -1865,40 +2105,9 @@ mod tests {
     #[test]
     fn running_out_of_what_to_look_for_is_a_cause_wherever_a_name_is_asked() {
         let dir = std::env::temp_dir().join(format!("eess-py-ran-out-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let walk = "r = {module}.s3\nwhile r:\n    r = r.a\n    r = r.b\n";
-        let files = [
-            ("app.py", subsets("app", "run")),
-            ("enum.py", subsets("enum", "Enum")),
-            ("importlib.py", subsets("importlib", "import_module")),
-            ("calls.py", format!("import app\n{}r()\n", walk.replace("{module}", "app"))),
-            (
-                "decorated.py",
-                format!("import app\n{}@r\ndef f(): ...\n", walk.replace("{module}", "app")),
-            ),
-            (
-                "enumerated.py",
-                format!("import enum\n{}class C(r):\n    A = 1\n", walk.replace("{module}", "enum")),
-            ),
-            (
-                "imported.py",
-                "import importlib\nimport_module = importlib.s3\nwhile import_module:\n    import_module = import_module.a\n    import_module = import_module.b\nimport_module('x')\n"
-                    .to_owned(),
-            ),
-        ];
-        for (file, text) in &files {
-            std::fs::write(dir.join(file), text).unwrap();
-        }
-        let roots = [Root {
-            path: dir.clone(),
-            reason: "the test's".to_owned(),
-        }];
-        let environment = Environment {
-            stdlib_module_names: ["os".to_owned()].into(),
-            builtin_module_names: ["os".to_owned()].into(),
-            ..Environment::default()
-        };
+        ran_out_files(&dir);
+        let roots = root_at(&dir);
+        let environment = of_os(true);
         let nothing = json!([{ "chain": [step("modulesNamed", json!(["os"]))] }]);
         for (subject, file, filters, condition, args) in [
             (
@@ -1954,6 +2163,226 @@ mod tests {
             assert!(found.iter().any(ran_out), "{subject} {condition}: {answer}");
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A rule asked on a handle after others, and the answer a fresh handle gives it: each in `dir`, with `roots`, on one
+    /// handle that keeps the project's read and runs (spike 0800). Asked after the files have settled, so the read is kept.
+    fn kept_and_fresh(
+        dir: &std::path::Path,
+        roots: &[Root],
+        asks: &[(Value, bool, Environment)],
+    ) -> (Vec<(Value, Value)>, u64) {
+        std::thread::sleep(std::time::Duration::from_millis(2200));
+        let cwd = dir.to_string_lossy();
+        let mut held = Held::default();
+        let mut answers = Vec::new();
+        for (plan, select, environment) in asks {
+            let ask = |held: &mut Held| {
+                answered(
+                    plan,
+                    *select,
+                    &cwd,
+                    PyVersion::Py312,
+                    environment,
+                    &given(roots),
+                    held,
+                )
+                .said
+            };
+            let kept = ask(&mut held);
+            answers.push((kept, ask(&mut Held::default())));
+        }
+        (answers, held.runs_made())
+    }
+
+    /// What a rule asks for itself is never kept for the rules after it (the enforcement review of spike 0800's build,
+    /// B1): the functions that import by name are asked of with a budget of names to look for, and a rule that ran it out
+    /// leaves the next rule, which asks nothing of them or of fewer files, nothing of that. Each answers as on a fresh handle.
+    #[test]
+    fn a_rule_after_one_that_ran_out_answers_as_on_a_fresh_handle() {
+        let dir = std::env::temp_dir().join(format!("eess-py-kept-ran-out-{}", std::process::id()));
+        ran_out_files(&dir);
+        std::fs::write(dir.join("plain.py"), "import os\n").unwrap();
+        let roots = root_at(&dir);
+        let environment = of_os(true);
+        let os = json!([{ "chain": [step("modulesNamed", json!(["os"]))] }]);
+        let rule = |subject: &str, file: &str, condition: &str, args: Value| {
+            let steps = [
+                step("resideIn", json!([file])),
+                step("should", json!([])),
+                step(condition, args),
+            ];
+            (
+                json!({ "chain": chain(subject, json!(steps)) }),
+                false,
+                environment.clone(),
+            )
+        };
+        let asks = [
+            rule("modules", "imported.py", "beFreeOfCycles", json!([])),
+            rule("calls", "calls.py", "notCall", json!(["x.y"])),
+            rule("modules", "plain.py", "notImport", os),
+        ];
+        let (answers, made) = kept_and_fresh(&dir, &roots, &asks);
+        let _ = std::fs::remove_dir_all(&dir);
+        let ran_out = |answer: &Value| {
+            answer["findings"]
+                .to_string()
+                .contains("4096 sets of names")
+        };
+        assert!(
+            ran_out(&answers[0].1),
+            "the first rule runs the budget out: {}",
+            answers[0].1
+        );
+        for (at, (kept, fresh)) in answers.iter().enumerate() {
+            assert_eq!(kept, fresh, "rule {at} on the kept handle");
+        }
+        assert_eq!(made, 1, "the three rules judged on one set of runs");
+    }
+
+    /// The environment is part of what the runs are kept by (spike 0800): the same rule asked in another, with the
+    /// interpreter's path or its builtins' names changed, answers as on a fresh handle (the enforcement review, F1), and
+    /// the two environments answer otherwise, so the kept runs of the first would be wrong for the second.
+    #[test]
+    fn a_rule_asked_in_another_environment_answers_as_on_a_fresh_handle() {
+        let dir =
+            std::env::temp_dir().join(format!("eess-py-kept-environment-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let project = dir.join("project");
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::create_dir_all(dir.join("site")).unwrap();
+        std::fs::write(project.join("use.py"), "import ext\next.f()\nlen([])\n").unwrap();
+        std::fs::write(dir.join("site/ext.py"), "def f(): ...\n").unwrap();
+        let roots = [Root {
+            path: project.clone(),
+            reason: "the test's".to_owned(),
+        }];
+        let with = Environment {
+            sys_path: vec![dir.join("site")],
+            builtin_names: ["len".to_owned()].into(),
+            ..Environment::default()
+        };
+        let rule = |name: &str, environment: &Environment| {
+            let steps = [
+                step("resideIn", json!(["use.py"])),
+                step("should", json!([])),
+                step("notCall", json!([name])),
+            ];
+            (
+                json!({ "chain": chain("calls", json!(steps)) }),
+                false,
+                environment.clone(),
+            )
+        };
+        let no_site = Environment {
+            sys_path: Vec::new(),
+            ..with.clone()
+        };
+        let no_len = Environment {
+            builtin_names: std::collections::BTreeSet::new(),
+            ..with.clone()
+        };
+        let asks = [
+            rule("ext.f", &with),
+            rule("ext.f", &no_site),
+            rule("len", &with),
+            rule("len", &no_len),
+        ];
+        let (answers, made) = std::thread::scope(|scope| {
+            std::thread::Builder::new()
+                .stack_size(2 << 20)
+                .spawn_scoped(scope, || kept_and_fresh(&project, &roots, &asks))
+                .unwrap()
+                .join()
+                .unwrap()
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+        for (at, (kept, fresh)) in answers.iter().enumerate() {
+            assert_eq!(kept, fresh, "ask {at} on the kept handle");
+        }
+        assert_ne!(
+            answers[0].1, answers[1].1,
+            "the interpreter's path changes nothing here"
+        );
+        assert_ne!(
+            answers[2].1, answers[3].1,
+            "the builtins' names change nothing here"
+        );
+        assert_eq!(made, 4, "each environment made its own runs");
+    }
+
+    /// A request that stops on the way, after the runs were taken out, hands them back: the next rule is judged on them and
+    /// answers as on a fresh handle (the enforcement review of spike 0800's build, R1). `select()` over a glob that matches no
+    /// file stops after the runs are taken.
+    #[test]
+    fn a_stopped_request_hands_its_runs_back_for_the_next_rule() {
+        let dir = std::env::temp_dir().join(format!("eess-py-kept-stopped-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("app")).unwrap();
+        std::fs::write(dir.join("app/a.py"), "import os\nimport app.b\n").unwrap();
+        std::fs::write(dir.join("app/b.py"), "").unwrap();
+        let roots = root_at(&dir);
+        let environment = of_os(false);
+        let rule = |glob: &str, select: bool| {
+            let files = json!([{ "chain": [step("files", json!(["app/b.py"]))] }]);
+            let steps = [
+                step("resideIn", json!([glob])),
+                step("should", json!([])),
+                step("notImport", files),
+            ];
+            (
+                json!({ "chain": chain("modules", json!(steps)) }),
+                select,
+                environment.clone(),
+            )
+        };
+        let asks = [
+            rule("app/**", false),
+            rule("nothing/**", true),
+            rule("app/a.py", false),
+        ];
+        let (answers, made) = kept_and_fresh(&dir, &roots, &asks);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(
+            answers[1].0["judged"], false,
+            "the select() stops: {}",
+            answers[1].0
+        );
+        for (at, (kept, fresh)) in answers.iter().enumerate() {
+            assert_eq!(kept, fresh, "ask {at} on the kept handle");
+        }
+        assert_eq!(made, 1, "the runs handed back after the stop");
+    }
+
+    /// The files of the ran-out cases: modules whose loops take apart a name asked for, more ways than there are names to
+    /// look for (`subsets`).
+    fn ran_out_files(dir: &std::path::Path) {
+        let _ = std::fs::remove_dir_all(dir);
+        std::fs::create_dir_all(dir).unwrap();
+        let walk = "r = {module}.s3\nwhile r:\n    r = r.a\n    r = r.b\n";
+        let files = [
+            ("app.py", subsets("app", "run")),
+            ("enum.py", subsets("enum", "Enum")),
+            ("importlib.py", subsets("importlib", "import_module")),
+            ("calls.py", format!("import app\n{}r()\n", walk.replace("{module}", "app"))),
+            (
+                "decorated.py",
+                format!("import app\n{}@r\ndef f(): ...\n", walk.replace("{module}", "app")),
+            ),
+            (
+                "enumerated.py",
+                format!("import enum\n{}class C(r):\n    A = 1\n", walk.replace("{module}", "enum")),
+            ),
+            (
+                "imported.py",
+                "import importlib\nimport_module = importlib.s3\nwhile import_module:\n    import_module = import_module.a\n    import_module = import_module.b\nimport_module('x')\n"
+                    .to_owned(),
+            ),
+        ];
+        for (file, text) in &files {
+            std::fs::write(dir.join(file), text).unwrap();
+        }
     }
 
     /// A name that one order of six roots alone takes to `os.getenv`, through three modules each held by two roots: too

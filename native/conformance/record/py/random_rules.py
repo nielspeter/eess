@@ -4,7 +4,8 @@ each rule judged by the engine, through the seam's own `judge`, and by the refer
 evaluator must read as Python ran it; and four of the laws of `crates/eess-py-native/tests/rule_laws.rs`
 asked of the engine on the same rules (conditions apart, the order of the targets, the order of the roots, and
 two imports of one file, by importlib's answers); and the law of a project's runs of pytest (plan 0686, task 97): one
-request of the runs answers as the runs asked one by one, each alone with its roots and its own files, combined by hand. The rule cases hold the shapes somebody thought of; this looks for the others.
+request of the runs answers as the runs asked one by one, each alone with its roots and its own files, combined by hand. And every request of the three kinds asked again, shuffled and twice over, on a
+handle that keeps its project's read and runs (spike 0800), each answer the fresh handle's. The rule cases hold the shapes somebody thought of; this looks for the others.
 
     python3 -I random_rules.py <python> [--projects 80] [--rules 6] [--seed <n>] [--keep <folder>]
 
@@ -612,6 +613,19 @@ def elements(base: pathlib.Path, seed: str, python: str, environment: dict, orac
     return asked, receipts, ran
 
 
+def kept_alike(requests: list[dict], fresh: list[dict], seed) -> tuple[list[str], int]:
+    """Each request asked again on a handle that keeps its project's read and the runs its last rule judged, one handle
+    for each project folder, as `eess check` and pytest ask a project's rules (plan 0795, spike 0800): all of them in an order
+    shuffled by `seed`, each twice, so that rules of other names, conditions and roots meet what one made. Every answer must be
+    the fresh handle's. What differs, and how many were asked."""
+    order = list(range(len(requests))) * 2
+    random.Random(f"{seed}-kept").shuffle(order)
+    held = wide_resolve.native([requests[at] for at in order], kept=True)
+    failures = [f"a kept handle answers otherwise than a fresh one: {json.dumps(requests[at]['plan']['chain'][3:])[:200]} in {requests[at].get('cwd')}"
+                for at, answer in zip(order, held) if answer != fresh[at]]
+    return failures, len(order)
+
+
 def names_compared(base: pathlib.Path, seed: int, count: int, python: str, environment: dict, oracle: str, driver: str, project=named, what="names") -> tuple:
     """The rules of calls and reads, or of handlers, variables and comments, over projects that run: what differs, and how much
     of what is asked for Python ran."""
@@ -632,7 +646,10 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
     each = {number: [alone(request, base / f"{what}-{number}", "runs" if what == "names" else ".", files_of(number) if what == "names" else [])
                      for request in made[0][:2]] for number, made in good}
     flat = [request for _, made in good for request in made[0]] + [one for number, _ in good for of in each[number] for ones, _ in of for one in ones]
-    answers, counted = iter(wide_resolve.native(flat)), collections.Counter()
+    fresh = wide_resolve.native(flat)
+    answers, counted = iter(fresh), collections.Counter()
+    otherwise, counted["kept"] = kept_alike(flat, fresh, f"{seed}-{what}")
+    failures += otherwise
     wholes = {}
     for number, (asked, receipts, ran) in good:
         counted += ran
@@ -697,13 +714,9 @@ def main() -> int:
         flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"], *rule["cycles"], *rule["runs"])]
         flat += [request for of in each for one in of for requests, _ in one for request in requests]
         fresh = wide_resolve.native(flat)
-        # Each request asked twice more on a handle that keeps its project's read, as `eess check` and pytest ask a
-        # project's rules (plan 0795): every answer is the fresh handle's.
-        held = wide_resolve.native(flat + flat, kept=True)
-        for at, (request, first, again) in enumerate(zip(flat, held[:len(flat)], held[len(flat):])):
-            counted["kept"] += 1
-            if first != fresh[at] or again != fresh[at]:
-                failures.append(f"a kept handle answers otherwise than a fresh one: {json.dumps(request['plan']['chain'][3:])[:200]} in {request.get('cwd')}")
+        # Each request asked twice more, shuffled, on a handle that keeps its project's read and runs (`kept_alike`).
+        otherwise, counted["kept"] = kept_alike(flat, fresh, seed)
+        failures += otherwise
         answers = iter(fresh)
         seen_wide = []
         for number, made, want, of in zip(args.number or range(args.projects), projects, theirs, asked):
@@ -757,10 +770,10 @@ def main() -> int:
         names, ran = names_compared(base, seed, 0 if args.only_elements else args.projects, args.python, environment, oracle, driver)
         others, held = names_compared(base, seed, 0 if args.only_names else args.projects, args.python, environment, oracle, driver, elements, "elements")
     print(f"{'✗' if names else '✓'} random names — {ran['rules']} rules of calls and reads over {args.projects} projects that run; "
-          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['alone']} files asked alone · {len(names)} differ")
+          f"{ran['calls']} calls and {ran['references']} reads of what is asked for, as Python ran them; {ran['alone']} files asked alone; {ran['kept']} requests asked on a kept handle · {len(names)} differ")
     print(f"{'✗' if others else '✓'} random elements — {held['rules']} rules of handlers, variables and comments over {args.projects} projects that run; "
           f"{held['broad']} handlers broad and {held['narrow']} not, {held['silent']} silent, {held['not known']} not known; {held['hinted']} names hinted and {held['bare']} not, "
-          f"{held['enumerations']} enumerations, {held['declared']} types declared by a call, as Python ran them · {len(others)} differ")
+          f"{held['enumerations']} enumerations, {held['declared']} types declared by a call, as Python ran them; {held['kept']} requests asked on a kept handle · {len(others)} differ")
     failures += names + others
     if args.only_names or args.only_elements:
         print("\n".join((names + others)[:8]))
@@ -774,7 +787,7 @@ def main() -> int:
     print(f"{'✗' if failures else '✓'} random rules — {counted['rules']} rules over {args.projects} projects, {counted['red']} of them red, {counted['cycles']} over a project with a cycle; "
           f"imports run by Python: {counted['bound']} bound a module, {counted['raised']} raised, {counted['skipped']} skipped; "
           f"{counted['alike']} groups of one file asked; {counted['alone']} files asked alone; {counted['runs']} rules asked of their runs of pytest in one request, "
-          f"{counted['elsewhere']} findings of a module only another run holds; {counted['kept']} requests asked twice on a kept handle · {len(failures)} differ ({time.time() - started:.0f} s)")
+          f"{counted['elsewhere']} findings of a module only another run holds; {counted['kept']} requests asked on a kept handle · {len(failures)} differ ({time.time() - started:.0f} s)")
     for failure in failures[:8]:
         print("  " + failure)
     if failures:

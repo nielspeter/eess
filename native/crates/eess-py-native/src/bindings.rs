@@ -4,7 +4,7 @@
 //! imports.
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::sync::Arc;
 
 use ruff_python_ast::statement_visitor::{StatementVisitor, walk_except_handler, walk_stmt};
 use ruff_python_ast::{ExceptHandler, Expr, Stmt};
@@ -174,7 +174,7 @@ impl Modules<'_> {
                     continue;
                 };
                 let ours =
-                    |place: &Rc<Place>| matches!(place.owner, None | Some(ModuleOrigin::Project));
+                    |place: &Arc<Place>| matches!(place.owner, None | Some(ModuleOrigin::Project));
                 runs_more |=
                     full != module && self.module(full, &each.found).places.iter().any(ours);
                 let name = full

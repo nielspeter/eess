@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::sync::Arc;
 
 use super::nodes::{Id, node_of};
 use super::sought::{Goals, MOST_GOALS};
@@ -87,7 +87,7 @@ pub(crate) struct Meant<'m, 'p> {
     file: PathBuf,
     written: String,
     id: Id,
-    names: Rc<Everywhere>,
+    names: Arc<Everywhere>,
 }
 
 impl<'m, 'p> Meant<'m, 'p> {

@@ -8,7 +8,7 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::sync::Arc;
 
 use crate::PyVersion;
 use crate::facts::{AllOp, Facts, Import};
@@ -21,7 +21,7 @@ use crate::scopes::{Scope, ScopeKind};
 /// What the condition says of one place: a finding, or a cause.
 #[derive(Debug)]
 pub(crate) struct Said {
-    pub at: Rc<Spot>,
+    pub at: Arc<Spot>,
     pub line: usize,
     pub message: String,
     pub cause: bool,
@@ -48,7 +48,7 @@ impl Spot {
 /// One place where a file imports another of the project's, or may.
 #[derive(Debug)]
 struct Link {
-    at: Rc<Spot>,
+    at: Arc<Spot>,
     line: usize,
     written: String,
     /// The files it depends on, in each way it can be read: one of these sets, and which is not known.
@@ -82,11 +82,11 @@ struct Node {
     importable: bool,
     links: Vec<Link>,
     /// Why what it imports is not read, and the line that says so.
-    unread: Option<(Rc<Spot>, usize, String)>,
+    unread: Option<(Arc<Spot>, usize, String)>,
 }
 
 /// The links of a module whose end is not known, each by its index.
-type OpenLinks = Rc<Vec<usize>>;
+type OpenLinks = Arc<Vec<usize>>;
 
 /// The project's files and what each imports.
 pub(crate) struct Cycles<'r, 'p> {
@@ -96,7 +96,7 @@ pub(crate) struct Cycles<'r, 'p> {
     nodes: Vec<Node>,
     index: BTreeMap<PathBuf, usize>,
     /// The files not walked that an import reaches, each still to be read.
-    reached: VecDeque<(usize, Rc<Place>)>,
+    reached: VecDeque<(usize, Arc<Place>)>,
     /// What each file imports for certain, and what imports it.
     to: Vec<BTreeSet<usize>>,
     from: Vec<BTreeSet<usize>>,
@@ -140,7 +140,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
     }
 
     /// The node of the file at `place`: the source beside an extension, which is the module with it.
-    fn node(&mut self, place: &Rc<Place>) -> usize {
+    fn node(&mut self, place: &Arc<Place>) -> usize {
         // A compiled module is named by the source beside it, where its imports are written.
         let source = self.modules.resolver.source_beside(&place.file);
         let file = source.clone().unwrap_or_else(|| place.file.clone());
@@ -163,9 +163,9 @@ impl<'r, 'p> Cycles<'r, 'p> {
         node
     }
 
-    fn spot(&self, file: &str, absolute: &Path) -> Rc<Spot> {
+    fn spot(&self, file: &str, absolute: &Path) -> Arc<Spot> {
         let module = self.modules.resolver.module_of(absolute);
-        Rc::new(Spot {
+        Arc::new(Spot {
             file: file.to_owned(),
             element: module.map_or_else(|| file.to_owned(), |(module, _)| module),
             absolute: absolute.to_path_buf(),
@@ -205,7 +205,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
     }
 
     /// The links of the file `at`, whose facts are `facts`.
-    fn link(&mut self, node: usize, at: &Rc<Spot>, facts: &Facts) {
+    fn link(&mut self, node: usize, at: &Arc<Spot>, facts: &Facts) {
         for importing in imports::importing(&at.absolute, facts, self.modules) {
             // What is imported for type checking alone never runs: it is how such a cycle is broken.
             let import = importing.import.as_ref();
@@ -384,9 +384,9 @@ impl<'r, 'p> Cycles<'r, 'p> {
             Thing::Unplaced { names, .. } => self.missing(names, importing),
         };
         // What lies where the walk does not read may import any of the project's.
-        let hidden = |place: &Rc<Place>| place.behind.is_some() || place.unread.is_some();
+        let hidden = |place: &Arc<Place>| place.behind.is_some() || place.unread.is_some();
         let any = any || places.iter().any(hidden);
-        let ours = |place: &&Rc<Place>| {
+        let ours = |place: &&Arc<Place>| {
             !hidden(place)
                 && (place.owner == Some(ModuleOrigin::Project) || !place.paths.is_empty())
         };
@@ -397,14 +397,14 @@ impl<'r, 'p> Cycles<'r, 'p> {
     /// The project's files that a module nobody finds may be, by the names it would have, and whether it may be a file
     /// that is not there yet, or not read, which may import any. One that is none of the project's, as far as its name
     /// says, is a package that is not installed, which imports none of it.
-    fn missing(&self, names: &[String], importing: &Path) -> (Vec<Rc<Place>>, bool) {
+    fn missing(&self, names: &[String], importing: &Path) -> (Vec<Arc<Place>>, bool) {
         let modules = self.modules;
         let Some(name) = names.first().filter(|name| first_name(name) != "__main__") else {
             return (Vec::new(), true);
         };
         // Under a root nobody gave, or in a folder that a build gives its first name.
         let borne = |name: &String| modules.bearing(name, importing, &[]);
-        let mut places: Vec<Rc<Place>> = names.iter().flat_map(borne).collect();
+        let mut places: Vec<Arc<Place>> = names.iter().flat_map(borne).collect();
         places.extend(names.iter().flat_map(|name| modules.unread_bearing(name)));
         let over = std::iter::successors(Some(name.as_str()), |name| {
             name.rsplit_once('.').map(|(over, _)| over)
@@ -414,7 +414,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
             let found = found.iter().filter(|found| !modules.is_empty(found));
             let found: Vec<_> = found.map(|found| modules.module(over, found)).collect();
             if !found.is_empty() {
-                let ours = |place: &Rc<Place>| {
+                let ours = |place: &Arc<Place>| {
                     matches!(place.owner, None | Some(ModuleOrigin::Project))
                         || !place.paths.is_empty()
                 };
@@ -559,7 +559,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
 
     /// The links of `node` that are not known and may lead back to it, each by its place among them; `decided`: those
     /// too that lead back whichever way they are read.
-    fn open(&self, node: usize, decided: bool) -> Rc<Vec<usize>> {
+    fn open(&self, node: usize, decided: bool) -> Arc<Vec<usize>> {
         let key = (node, decided);
         if let Some(open) = self.open.borrow().get(&key) {
             return open.clone();
@@ -571,7 +571,7 @@ impl<'r, 'p> Cycles<'r, 'p> {
             let far = self.far_from(node);
             open.retain(|at| self.leads_back(node, &links[*at], &far).is_none());
         }
-        let open = Rc::new(open);
+        let open = Arc::new(open);
         self.open.borrow_mut().insert(key, open.clone());
         open
     }
