@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "4357a8c9c7819e0e57e9f32006b80fc2bd3929cc860be7937cd170514b52a822",
-  "fixture": "e161cb58484f6a727d1cd9cb50e007214932609fa462fd55a019971432661538"
+  "rules.json": "404fad6e1e9f611691269ccda9edc2a204c2231f973fdd7231752724b1bef50c",
+  "fixture": "b147dfa3185b9af47258d07108e452adb18442f9767a6c5a32996a3f351e4c5f"
  },
  "rules": [
   "two modules",
@@ -61,6 +61,7 @@
   "all of a package whose own import of its module may fail, that module forbidden",
   "a module found by one order of the roots and not by the other, leading back",
   "a name a package binds only by an import that a package's own path may serve, its init alone allowed",
+  "a name a package binds only by a relative import past the top, its init alone allowed",
   "a name that is the package's or a folder's",
   "modules compiled beside their source",
   "a file that is a module only by the interpreter's path",
@@ -2168,6 +2169,33 @@
        "element": "takes_declining",
        "line": 1,
        "message": "what `from declining import util` imports is not known: no folder holds `declining.util`, and whether `declining` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds only by a relative import past the top, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_beyond.py' should only import files 'src/beyond/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_beyond.py",
+       "element": "takes_beyond",
+       "line": 1,
+       "message": "what `from beyond import util` imports is not known: `beyond` is `known/src/beyond/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -6540,6 +6568,33 @@
        "element": "takes_declining",
        "line": 1,
        "message": "what `from declining import util` imports is not known: no folder holds `declining.util`, and whether `declining` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds only by a relative import past the top, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_beyond.py' should only import files 'src/beyond/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_beyond.py",
+       "element": "takes_beyond",
+       "line": 1,
+       "message": "what `from beyond import util` imports is not known: `beyond` is `known/src/beyond/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10936,6 +10991,33 @@
       }
      ]
     },
+    "a name a package binds only by a relative import past the top, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_beyond.py' should only import files 'src/beyond/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_beyond.py",
+       "element": "takes_beyond",
+       "line": 1,
+       "message": "what `from beyond import util` imports is not known: `beyond` is `known/src/beyond/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
     "a name that is the package's or a folder's": {
      "examined": 1,
      "sourceEmpty": false,
@@ -15312,6 +15394,33 @@
        "element": "takes_declining",
        "line": 1,
        "message": "what `from declining import util` imports is not known: no folder holds `declining.util`, and whether `declining` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds only by a relative import past the top, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_beyond.py' should only import files 'src/beyond/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_beyond.py",
+       "element": "takes_beyond",
+       "line": 1,
+       "message": "what `from beyond import util` imports is not known: `beyond` is `known/src/beyond/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

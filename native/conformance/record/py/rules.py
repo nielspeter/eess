@@ -1183,8 +1183,9 @@ class Project:
             elif row["name"] == name and answer["module"] == package["module"]:
                 # `from . import x`, where there is no `x`: it binds nothing.
                 annotated = True
-            elif answer["found"] == "not-found" and not self.why_declined(answer["module"], reading.finds):
-                # An import of what no finder finds raises as well, and binds nothing (bug 0791).
+            elif answer["found"] == "not-found" and (answer["module"] is None or not self.why_declined(answer["module"], reading.finds)):
+                # An import of what no finder finds raises as well, and binds nothing (bug 0791): so does one past the top-level package,
+                # which names no module.
                 annotated = True
             elif answer["found"] == "not-found":
                 # One of what a finder may or may not find binds the name, or raises: which is not known.

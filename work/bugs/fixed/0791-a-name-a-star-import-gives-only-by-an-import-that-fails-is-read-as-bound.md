@@ -68,6 +68,13 @@ package's own path may serve, its init alone allowed" (the set `cycles`, `known/
 on the engine as it was and recorded on 3.12 to 3.15 with no other answer changed; the sabotage row "binds: an import of what a finder
 may find binds for certain".
 
+The evaluator's half then asked whether a module is declined of an import that names none: a relative import past the top-level
+package, whose answer is `not-found` with no module. It stopped with an `AttributeError` (CI's random step, seed 434037454, projects 12,
+16 and 32). Python raises `ImportError` on such an import, and the engine's resolver gives it `Found::NotFound`, so both read it as
+binding nothing; the evaluator does so now. The case "a name a package binds only by a relative import past the top, its init alone
+allowed" (the set `cycles`, `known/src/beyond`, `takes_beyond.py`) stopped the evaluator as it was, and is recorded on 3.12 to 3.15, a
+cause, with no other answer changed.
+
 ## Verification
 
 - [x] Red test written first, by Python: the files now in the set `identity` (`fixture/star/src/gives`, `failing` and their importers),
@@ -75,5 +82,6 @@ may find binds for certain".
       package); the engine said `onlyImport` green. Two rules added to `identity`, each a cause by hand.
 - [x] The project above differs in nothing.
 - [x] Project 49 of seed 725911517 differs in nothing, and the case above is red on the engine as it was.
+- [x] Projects 12, 16 and 32 of seed 434037454 run and differ in nothing (0 of 18 rules).
 
 Deferred: none
