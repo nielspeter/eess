@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "075e0e5af215589a031bdaf77fe08701696da7d7558287efe67b74cba5717277",
-  "fixture": "5c520a8ef92588cc4dab3dea2c7d075a60529853a6418f9330c10e8185eae401"
+  "rules.json": "d71b836a63078a83a94f4a50f582a5c29a11c2c512785de80ce718eed1badb32",
+  "fixture": "6d44d3d12451776880c86df81080ecbd02abe919a790eeb113b84bc458ddfe1a"
  },
  "rules": [
   "calls by each import",
@@ -240,7 +240,9 @@
   "taken by way of a module of two roots",
   "a name by way of a module of two roots",
   "a function by another path of its file",
-  "a target a package binds only by an import its own path may serve"
+  "a target a package binds only by an import its own path may serve",
+  "a target a package binds only under a condition",
+  "a name a star import under a condition may give after another"
  ],
  "answers": {
   "3.12": {
@@ -4214,11 +4216,10 @@
        "file": "open/inputs.py",
        "element": "input.other",
        "line": 4,
-       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "message": "`input.other()` calls `star_local.other`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -4635,6 +4636,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'order.py' should not call 'order.getenv'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'order.py' should not call 'order.getenv'",
+       "line": 0,
+       "message": "whether the target notCall('order.getenv') names anything is not known: `order` binds `getenv` only on some ways through it, or declare it with .expectMissing('order.getenv')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -7022,8 +7035,65 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'calls_nothing.py' should not call 'declining.util'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'calls_nothing.py' should not call 'declining.util'",
+       "line": 0,
+       "message": "whether the target notCall('declining.util') names anything is not known: `declining` binds `util` only on some ways through it, or declare it with .expectMissing('declining.util')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a target a package binds only under a condition": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'calls_nothing.py' should not call 'cond_target.util'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'calls_nothing.py' should not call 'cond_target.util'",
+       "line": 0,
+       "message": "whether the target notCall('cond_target.util') names anything is not known: `cond_target` binds `util` only on some ways through it, or declare it with .expectMissing('cond_target.util')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a star import under a condition may give after another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'stars_under_if.py' should not call 'made_here.other', 'star_local.other'",
+       "ruleId": null,
+       "file": "open/stars_under_if.py",
+       "element": "input.other",
+       "line": 5,
+       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -11008,11 +11078,10 @@
        "file": "open/inputs.py",
        "element": "input.other",
        "line": 4,
-       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "message": "`input.other()` calls `star_local.other`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -11429,6 +11498,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'order.py' should not call 'order.getenv'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'order.py' should not call 'order.getenv'",
+       "line": 0,
+       "message": "whether the target notCall('order.getenv') names anything is not known: `order` binds `getenv` only on some ways through it, or declare it with .expectMissing('order.getenv')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -13816,8 +13897,65 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'calls_nothing.py' should not call 'declining.util'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'calls_nothing.py' should not call 'declining.util'",
+       "line": 0,
+       "message": "whether the target notCall('declining.util') names anything is not known: `declining` binds `util` only on some ways through it, or declare it with .expectMissing('declining.util')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a target a package binds only under a condition": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'calls_nothing.py' should not call 'cond_target.util'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'calls_nothing.py' should not call 'cond_target.util'",
+       "line": 0,
+       "message": "whether the target notCall('cond_target.util') names anything is not known: `cond_target` binds `util` only on some ways through it, or declare it with .expectMissing('cond_target.util')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a star import under a condition may give after another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'stars_under_if.py' should not call 'made_here.other', 'star_local.other'",
+       "ruleId": null,
+       "file": "open/stars_under_if.py",
+       "element": "input.other",
+       "line": 5,
+       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -17827,11 +17965,10 @@
        "file": "open/inputs.py",
        "element": "input.other",
        "line": 4,
-       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "message": "`input.other()` calls `star_local.other`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -18248,6 +18385,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'order.py' should not call 'order.getenv'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'order.py' should not call 'order.getenv'",
+       "line": 0,
+       "message": "whether the target notCall('order.getenv') names anything is not known: `order` binds `getenv` only on some ways through it, or declare it with .expectMissing('order.getenv')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -20635,8 +20784,65 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'calls_nothing.py' should not call 'declining.util'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'calls_nothing.py' should not call 'declining.util'",
+       "line": 0,
+       "message": "whether the target notCall('declining.util') names anything is not known: `declining` binds `util` only on some ways through it, or declare it with .expectMissing('declining.util')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a target a package binds only under a condition": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'calls_nothing.py' should not call 'cond_target.util'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'calls_nothing.py' should not call 'cond_target.util'",
+       "line": 0,
+       "message": "whether the target notCall('cond_target.util') names anything is not known: `cond_target` binds `util` only on some ways through it, or declare it with .expectMissing('cond_target.util')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a star import under a condition may give after another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'stars_under_if.py' should not call 'made_here.other', 'star_local.other'",
+       "ruleId": null,
+       "file": "open/stars_under_if.py",
+       "element": "input.other",
+       "line": 5,
+       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }
@@ -24658,11 +24864,10 @@
        "file": "open/inputs.py",
        "element": "input.other",
        "line": 4,
-       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "message": "`input.other()` calls `star_local.other`, which the rule forbids",
        "because": null,
        "docs": null,
-       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
-       "unsuppressable": true
+       "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
       }
      ],
      "red": true,
@@ -25079,6 +25284,18 @@
        "because": null,
        "docs": null,
        "suggestion": "Remove the call, or move what needs it to a module the rule does not select."
+      },
+      {
+       "rule": "calls that reside in 'order.py' should not call 'order.getenv'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'order.py' should not call 'order.getenv'",
+       "line": 0,
+       "message": "whether the target notCall('order.getenv') names anything is not known: `order` binds `getenv` only on some ways through it, or declare it with .expectMissing('order.getenv')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -27466,8 +27683,65 @@
      "sourceEmpty": false,
      "undecided": 0,
      "kernel": [],
-     "findings": [],
-     "red": false,
+     "findings": [
+      {
+       "rule": "calls that reside in 'calls_nothing.py' should not call 'declining.util'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'calls_nothing.py' should not call 'declining.util'",
+       "line": 0,
+       "message": "whether the target notCall('declining.util') names anything is not known: `declining` binds `util` only on some ways through it, or declare it with .expectMissing('declining.util')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a target a package binds only under a condition": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'calls_nothing.py' should not call 'cond_target.util'",
+       "ruleId": null,
+       "file": "",
+       "element": "calls that reside in 'calls_nothing.py' should not call 'cond_target.util'",
+       "line": 0,
+       "message": "whether the target notCall('cond_target.util') names anything is not known: `cond_target` binds `util` only on some ways through it, or declare it with .expectMissing('cond_target.util')",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a star import under a condition may give after another": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "calls that reside in 'stars_under_if.py' should not call 'made_here.other', 'star_local.other'",
+       "ruleId": null,
+       "file": "open/stars_under_if.py",
+       "element": "input.other",
+       "line": 5,
+       "message": "what `input.other()` calls is not known: a `*` import may bind `input`; import each name that the module takes",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     }
    }

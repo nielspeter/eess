@@ -2019,6 +2019,14 @@ class Project:
             # did not load it here, as a module that asks for settings, or bound it only by an import that does not run (bug 0844).
             sources = [self.facts_by_file.get(os.path.realpath(answer["path"])) for answer in answers if answer["found"] == "file"]
             written = any(symbol["name"] == inside and {"assigned", "imported"} & set(symbol["flags"]) for facts in sources if facts for symbol in facts["scopes"]["symbols"])
+            # What its own statements bind only on some ways through it is not known to be there (bug 0848, by bug 0840's reading).
+            # Of the project's modules only: installed code's name under a condition is there, or its module does not say.
+            if inside and answers[:1] and answers[0]["found"] == "file" and self.place(answers[0]["path"], False)["owner"] == "project":
+                read = self.source_of(answers[0])
+                top = read["scopes"] if read else None
+                own = top is not None and any(s["name"] == inside and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
+                if own and not set_elsewhere(top, inside) and not binds_on_every_way(self.source_path(answers[0]), inside):
+                    return UNKNOWN, f"`{module}` binds `{inside}` only on some ways through it"
             if there["holds"] or written:
                 return True, f"`{module}`'s `{inside}`"
             return (False, f"`{module}` binds no `{inside}`") if says else (UNKNOWN, None)
@@ -2655,6 +2663,10 @@ def binds_whichever_way(node, name: str) -> bool:
         return node.value is not None and name in names_in(node.target)
     if sys.version_info >= (3, 12) and isinstance(node, ast.TypeAlias):
         return name in names_in(node.name)
+    if isinstance(node, ast.For) and isinstance(node.iter, (ast.List, ast.Tuple, ast.Set)) and node.iter.elts \
+            and not any(isinstance(element, ast.Starred) for element in node.iter.elts):
+        # It runs its body at least once (bug 0848, as Python runs it).
+        return name in names_in(node.target) or on_every_way(node.body, name)
     if isinstance(node, ast.If):
         return on_every_way(node.body, name) and bool(node.orelse) and on_every_way(node.orelse, name)
     if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):

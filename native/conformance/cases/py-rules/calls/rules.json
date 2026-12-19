@@ -4797,15 +4797,15 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "which of the two comes last is not read",
+    "kind": "violation",
+    "note": "the last of the two `*` imports binds `input`, and each binds it on every way: Python's `input` is `star_local` (bug 0849; it said which comes last is not read)",
     "because": [
      {
       "file": "open/inputs.py",
       "line": 4,
       "says": [
-       "what `input.other()` calls is not known",
-       "a `*` import may bind `input`"
+       "`input.other()` calls `star_local.other`",
+       "the rule forbids"
       ]
      }
     ]
@@ -6160,8 +6160,8 @@
    },
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "each is `order.getenv` by its own name or by another's; the call of `os.getenv` above changes nothing",
+    "kind": "cause",
+    "note": "each is `order.getenv` by its own name or by another's; the call of `os.getenv` above changes nothing; and `order` binds `getenv` only under `if os.environ:`, so whether the target names anything is not known (bug 0848)",
     "because": [
      {
       "file": "open/order.py",
@@ -6185,6 +6185,14 @@
       "says": [
        "`a()` calls `order.getenv`",
        "the rule forbids"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('order.getenv') names anything is not known",
+       "`order` binds `getenv` only on some ways through it"
       ]
      }
     ]
@@ -15019,7 +15027,147 @@
    },
    "roots": [
     "open"
-   ]
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`declining` binds `util` only under a `try` whose handler binds nothing, by an import that may fail: whether the target names anything is not known; Python has no `declining.util` (bug 0848)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('declining.util') names anything is not known",
+       "`declining` binds `util` only on some ways through it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a target a package binds only under a condition",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "calls_nothing.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "cond_target.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`cond_target` binds `util` only under a condition that does not hold: whether the target names anything is not known; Python has no `cond_target.util` (bug 0848)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('cond_target.util') names anything is not known",
+       "`cond_target` binds `util` only on some ways through it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a star import under a condition may give after another",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "stars_under_if.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "made_here.other",
+       "star_local.other"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the last `*` import runs only where a condition holds, so which of the two binds `input` turns on it (bug 0849)",
+    "because": [
+     {
+      "file": "open/stars_under_if.py",
+      "line": 5,
+      "says": [
+       "what `input.other()` calls is not known",
+       "a `*` import may bind `input`"
+      ]
+     }
+    ]
+   }
   }
  ],
  "runs": {

@@ -793,6 +793,17 @@ fn on_every_way(body: &[Stmt], name: &str) -> bool {
     bound
 }
 
+/// Whether `iter` is a list, a tuple or a set written with at least one element and none unpacked, so that a `for` over it runs once.
+fn runs_once(iter: &Expr) -> bool {
+    let elements = match iter {
+        Expr::List(list) => &list.elts,
+        Expr::Tuple(tuple) => &tuple.elts,
+        Expr::Set(set) => &set.elts,
+        _ => return false,
+    };
+    !elements.is_empty() && !elements.iter().any(Expr::is_starred_expr)
+}
+
 /// Whether `statement` binds `name` whichever way it runs.
 fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
     let is_it = |target: &Expr| target_binds(target, name);
@@ -810,6 +821,11 @@ fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
         Stmt::Assign(assign) => assign.targets.iter().any(is_it),
         Stmt::AnnAssign(assign) => assign.value.is_some() && is_it(&assign.target),
         Stmt::TypeAlias(alias) => is_it(&alias.name),
+        // A `for` over a list, a tuple or a set written with at least one element, none unpacked, runs its body at least once: it
+        // binds its target, and what its body binds on every way (bug 0848, as Python runs it).
+        Stmt::For(each) if runs_once(&each.iter) => {
+            is_it(&each.target) || on_every_way(&each.body, name)
+        }
         Stmt::If(branch) => {
             let clauses = &branch.elif_else_clauses;
             on_every_way(&branch.body, name)

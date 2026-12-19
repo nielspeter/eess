@@ -601,8 +601,9 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
                          "and run its `runs/start.py`'s `main()`") from None
     environment = {**environment, "sys_path": []}
     asked, receipts = [], []
-    # A name `common` binds only by an import a package's own path may serve, which Python's run of the project cannot hold (bug 0844).
-    gone = ["common.gone"]
+    # Names `common` binds only by an import a package's own path may serve, or only under a condition, which Python's run of the
+    # project does not hold (bugs 0844 and 0848).
+    gone = ["common.gone", "common.cond"]
     resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"] + gone, tuple(runs["names"] + gone))
     for subject, condition, names in (("calls", "notCall", runs["names"]), ("references", "notRead", runs["names"]), ("calls", "notCall", ["os.getenv"]),
                                       ("calls", "notCall", gone),
