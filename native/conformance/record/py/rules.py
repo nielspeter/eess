@@ -3461,6 +3461,9 @@ def fails_as_a_cycle(python: str, project: "Project", order: list, reading: Read
         over = reading.find(half.rpartition(".")[0]) if "." in half else {"found": "not-found"}
         if over["found"] == "file" and over["package"] and project.path_use(over, reading.finds) != own_path.READS:
             continue
+        # A module a zip archive on the path may hold is declined, a cause, whatever Python finds (bug 0844).
+        if reading.find(half)["found"] == "not-found" and "on the path is a file" in (project.why_declined(half, reading.finds) or ""):
+            continue
         met = closure(to, real) if real in to else {real}
         if real not in met and not (met | {real}) & any_to:
             wrong.append(f"{name}, the roots {[os.path.basename(root) for root in order]}: Python finds `{half}` only partly run, and no cycle goes through it")
@@ -3546,7 +3549,11 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             if "unplaced" in named["module"]:
                 # A package that sets its own path is declined by that name, whatever Python finds there; and one a zip archive on
                 # the path may hold, which eess-py does not read (bug 0844).
-                if "sets, or may set, its own `__path__`" in named["module"]["why"] or "on the path is a file" in named["module"]["why"]:
+                why = named["module"]["why"]
+                if "sets, or may set, its own `__path__`" in why or "on the path is a file" in why:
+                    continue
+                # A relative import of a module that sets its own `__package__` is not known, a cause, whatever Python takes (bug 0843).
+                if why.startswith("this module sets its own `__package__`"):
                     continue
                 wrong.append(f"{at}: Python runs it, and it is read as {named['module']}")
                 continue

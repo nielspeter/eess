@@ -133,10 +133,11 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          # A name a package whose path is read binds only on some ways through it: under a condition that does not hold, taken away
          # again, or imported under one (bug 0840).
          "if not __name__:\n    {m} = 1\n", "{m} = 1\ndel {m}\n", "if not __name__:\n    from {t} import X as {m}\n",
-         # A name bound only by an import, under a `suppress`, of what a found module lacks, of a module a package's own path may
-         # serve, or of a module of the standard library's that is not there (bug 0842).
+         # A name bound only by an import, under a `suppress`, of what a found module lacks, or of a module of the standard
+         # library's that is not there (bug 0842). Not of a module: what a `with` body imports is read as made (no fact says a
+         # `with` holds it), and a module the generator writes as an extension does not load.
          *("import contextlib\nwith contextlib.suppress(ImportError):\n    " + one + "\n" for one in (
-             "from {t} import missing as {m}", "from {t} import {m}", "from xml.nothere import X as {m}")),
+             "from {t} import missing as {m}", "from {t} import X as {m}", "from xml.nothere import X as {m}")),
          # A relative import read from the package the module sets for itself, which Python reads it from (bug 0843).
          "__package__ = '{t}.inner'\nfrom .. import {m}\n")
 

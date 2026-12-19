@@ -84,4 +84,6 @@ three steps differ in nothing.
 - [x] Sabotage row "resolve: a file on the path is passed over, as a folder that holds nothing": the engine's decline had no row; it
       is red under the resolver's own `a_search_entry_that_is_a_file_is_declined_by_name` and under the rule cases above.
 
+- [x] The random step's cycle oracle (`fails_as_a_cycle`) excuses a module a zip archive on the path declines, as the engine and evaluator do: CI's seed 550685595 project 14 (a namespace package `tests` under a root, with `proj/lib.zip` on the path) and seed 8502 project 12, red on the commit the review checked and green on the fix.
+
 Deferred: none

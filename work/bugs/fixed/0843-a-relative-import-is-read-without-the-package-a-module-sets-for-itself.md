@@ -68,4 +68,6 @@ showed the third reading); on the fix both differ in nothing.
       import is read as the module is named, whatever package it sets for itself" and "binds: what a `*` takes of an `__init__` that sets its
       own package is read as it is named".
 
+- [x] The random step's oracle takes this record's reading as a cause: `ran_as_found` excuses an unplaced import whose why is "this module sets its own `__package__`", which Python runs (seeds 8502 to 8505, the re-check of pull request #401).
+
 Deferred: none
