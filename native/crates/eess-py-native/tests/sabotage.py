@@ -4,7 +4,7 @@
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
-`src/comments.rs` or `src/targets.rs`, or of the kernel's walk, rule reader, terminal and filters where eess-py is the first to use them, by one text
+`src/comments.rs`, `src/targets.rs` or `src/disk.rs`, or of the kernel's walk, rule reader, terminal and filters where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
@@ -13,6 +13,11 @@ stays green names a rule no recorded case holds. It runs in a copy of the native
 half way leaves nothing broken.
 
     python3 -I native/crates/eess-py-native/tests/sabotage.py [--target <dir>] [row substring ...]
+    python3 -I native/crates/eess-py-native/tests/sabotage.py --check
+
+`--check` runs nothing: it says whether each row finds its text exactly once in its file, in the
+checkout. A row that finds it no time, or twice, guards nothing until it names the code again (bugs
+0794 and 0830), and CI runs this on every pull request (the `sabotage-rows` job), where it runs no row.
 
 The copy builds in a target folder of its own (`--target`, `native/target/sabotage` by default),
 never the checkout's: Cargo shares a build between two copies of one workspace, and a sabotaged
@@ -64,6 +69,7 @@ HANDLERS = f"{CRATE}/src/handlers.rs"
 VARIABLES = f"{CRATE}/src/variables.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
 REQUEST = f"{CRATE}/src/request.rs"
+DISK = f"{CRATE}/src/disk.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
@@ -160,7 +166,7 @@ ROWS = [
     ("compiled code before source", RESOLVE, '            .chain([".py", ".pyc"])', '            .chain([".pyc", ".py"])'),
     ("no extension modules", RESOLVE, "            .map(String::as_str)\n            .chain(", "            .map(String::as_str)\n            .filter(|_| false)\n            .chain("),
     ("extension modules after source", RESOLVE, "        self.environment\n            .extension_suffixes\n            .iter()\n            .map(String::as_str)\n            .chain([\".py\", \".pyc\"])", "        [\".py\"]\n            .into_iter()\n            .chain(self.environment.extension_suffixes.iter().map(String::as_str))\n            .chain([\".pyc\"])"),
-    ("a link not followed", RESOLVE, "        match std::fs::metadata(entry.path()) {", "        match std::fs::symlink_metadata(entry.path()) {"),
+    ("a link not followed", DISK, "                    let meta = self.door().metadata(path).ok()?;", "                    let meta = self.door().symlink_metadata(path).ok()?;"),
     ("a module's own name its package", RESOLVE, "        _ if package => name.to_owned(),", "        _ if package || !name.is_empty() => name.to_owned(),"),
     ("one level too few", RESOLVE, "    for _ in 1..level {", "    for _ in 2..level {"),
     ("a submodule only a file", RESOLVE, "                Found::File { .. }\n                    | Found::Namespace { .. }\n                    | Found::Frozen\n", "                Found::File { .. }\n"),
@@ -178,15 +184,15 @@ ROWS = [
     # The rules (tasks 30 to 32): the rule cases must see each.
     ("rule: misplaced filters ignored", PLAN, "                    misplaced.push(s.describe())", "                    drop(s)"),
     ("rule: hidden folders walked", PROJECT, "    } else if name.starts_with('.') {", "    } else if name.starts_with('.') && false {"),
-    ("rule: the package rule dropped", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', "if false {"),
-    ("rule: a stub package not a package", PROJECT, 'if folder.join("__init__.py").is_file() || folder.join("__init__.pyi").is_file() {', 'if folder.join("__init__.py").is_file() {'),
+    ('rule: the package rule dropped', PROJECT, 'if reading.is_file(&folder.join("__init__.py")) || reading.is_file(&folder.join("__init__.pyi"))\n    {', 'if false {'),
+    ('rule: a stub package not a package', PROJECT, 'if reading.is_file(&folder.join("__init__.py")) || reading.is_file(&folder.join("__init__.pyi"))\n    {', 'if reading.is_file(&folder.join("__init__.py")) {'),
     ("rule: a folder the rule names left out by its marker", PROJECT, "        if self.is_named(relative) || self.on_the_way(relative) {\n            return None;\n        }\n        if let Some(own)", "        if false {\n            return None;\n        }\n        if let Some(own)"),
-    ("rule: what lies beside the way walked", PROJECT, "        if let Some((ancestor, marker)) = named.beside_the_way(&root_path, &path) {", "        if let Some((ancestor, marker)) = named.beside_the_way(&root_path, &path).filter(|_| false) {"),
+    ("rule: what lies beside the way walked", PROJECT, "        if let Some((ancestor, marker)) = named.beside_the_way(reading, &root_path, &path) {", "        if let Some((ancestor, marker)) = named.beside_the_way(reading, &root_path, &path).filter(|_| false) {"),
     ("rule: a named folder behind a link judged", PROJECT, "            if let Some((path, _)) = blocked {", "            if let Some((path, _)) = blocked.filter(|_| false) {"),
-    ("rule: a link to a package read as a folder", PROJECT, '    let what = if link.join("__init__.py").is_file() || link.join("__init__.pyi").is_file() {', "    let what = if false {"),
+    ('rule: a link to a package read as a folder', PROJECT, '    let what = if reading.is_file(&link.join("__init__.py"))\n        || reading.is_file(&link.join("__init__.pyi"))\n    {', '    let what = if false {'),
     ("rule: a link whose target is walked disclosed as left out", PROJECT, "    if left_out {\n        LeftOut {", "    if true {\n        LeftOut {"),
-    ("rule: a left-out count passes links over", PROJECT, "is_python() && (kind.is_file() || entry.path().is_file())", "is_python() && kind.is_file()"),
-    ("rule: a left-out count takes a link to a folder for a file", PROJECT, "is_python() && (kind.is_file() || entry.path().is_file())", "is_python()"),
+    ("rule: a left-out count passes links over", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python() && *kind == Kind::File"),
+    ("rule: a left-out count takes a link to a folder for a file", PROJECT, "is_python() && (*kind == Kind::File || reading.is_file(entry))", "is_python()"),
     ("rule: doNotResideIn read as resideIn", JUDGE, '                    inside: step.name == "resideIn",', "                    inside: true,"),
     ("rule: sourceEmpty never set", JUDGE, "            source_empty: project.source_empty(),", "            source_empty: false,"),
     ("rule: a step's arguments read as a glob", PLAN, "    let args = read_args(name, def.args, args)?;", "    let args = read_args(name, Args::Glob, args)?;"),
@@ -195,12 +201,12 @@ ROWS = [
     ("rule: a passed-through count stays at one", PROJECT, "                Some(LeftOut { files: Some(n), .. }) => *n += 1,\n                _ => passed.push", "                Some(LeftOut { files: Some(_), .. }) => {}\n                _ => passed.push"),
     ("rule: only the nearest folder beside the way", PROJECT, "            at = ancestor;\n        }\n        None", "            at = ancestor;\n            break;\n        }\n        None"),
     ("rule: a scriptDirs entry outside the root walked", PROJECT, "            if !path.starts_with(&root) {\n                return Err(format!(\n                    \"project({{ scriptDirs }}) names `{dir}`, outside", "            if false {\n                return Err(format!(\n                    \"project({{ scriptDirs }}) names `{dir}`, outside"),
-    ("rule: a missing scriptDirs entry read as a root", PROJECT, "            if !path.is_dir() {\n                return Err(format!(\n                    \"project({{ scriptDirs }})", "            if false {\n                return Err(format!(\n                    \"project({{ scriptDirs }})"),
+    ('rule: a missing scriptDirs entry read as a root', PROJECT, '            if !reading.is_dir(&path) {\n                return Err(format!(\n                    "project({{ scriptDirs }})', '            if false {\n                return Err(format!(\n                    "project({{ scriptDirs }})'),
     ("rule: a root by another path read as outside", PROJECT, "            if under_by_another_path {", "            if false {"),
     # The kernel's walk and reader, which eess-py is the first to use (their own unit tests hold them).
-    ("walk: a folder it cannot read passed over", WALK, "                .push((from_root(dir), NotWalked::Unreadable(error.to_string())));", "                .push((from_root(dir), NotWalked::BrokenLink));"),
-    ("walk: a folder left out walked", WALK, "            match leave_out(&std::path::Path::new(cwd).join(&path), &relative) {", "            match None::<String> {"),
-    ("walk: a link to a folder followed", WALK, "                Ok(target) if target.is_dir() => {\n                    walked\n                        .not_walked\n                        .push((from_root(&path), NotWalked::FolderLink));\n                }", "                Ok(target) if target.is_dir() => walk_marked_into(cwd, &path, root, leave_out, walked),"),
+    ("walk: a folder it cannot read passed over", WALK, ".push((from_root(dir), NotWalked::Unreadable(error)));", ".push((from_root(dir), NotWalked::BrokenLink));"),
+    ("walk: a folder left out walked", WALK, "match (self.leave_out)(&folder, &relative) {", "match None::<String> {"),
+    ("walk: a link to a folder followed", WALK, "Some(Kind::Folder) => walked\n                            .not_walked\n                            .push((from_root(&path), NotWalked::FolderLink)),", "Some(Kind::Folder) => self.folder(&path, walked),"),
     ("reader: .should() takes no reason from rule()", READER, "                if let Some(Some(because)) = &metadata_because {", "                if let Some(Some(because)) = &None::<Option<String>> {"),
     ("reader: null read as absent", READER, "        if let Some(Value::Null) = args.iter().find(|a| a.is_null()) {", "        if let Some(Value::Null) = None::<&Value> {"),
     # `functions()` and its type hints (task 33).
@@ -267,7 +273,7 @@ ROWS = [
     ("targets: a name no module has passed over", IMPORTS, "(Found::NotFound | Found::Declined { .. }, true) => None,", "(Found::NotFound | Found::Declined { .. }, _) => None,"),
     ("targets: a stale declaration taken", PLAN, "    rule.missing_is_named()?;\n", ""),
     ("targets: only the first condition's", PLAN, "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .flatten()", "                PyArgs::Targets(targets) => Some(targets),\n                _ => None,\n            })\n            .take(1)\n            .flatten()"),
-    ("targets: said of a project with no Python", JUDGE, "        if !project.source_empty() {\n            let faults", "        if true {\n            let faults"),
+    ("targets: said of a project with no Python", JUDGE, "            if !project.source_empty() {\n                let faults", "            if true {\n                let faults"),
     ("targets: a negated glob taken", TARGETS, "if glob.is_empty() || glob.starts_with('!') {", "if glob.is_empty() {"),
     # What a rule cannot judge (task 37).
     ("undecided: a subject the rule cannot judge passed over", JUDGE, "        violations.extend(subjects);\n", ""),
@@ -318,7 +324,7 @@ ROWS = [
     ("imports: an optional import's name never settles that it is not allowed", IMPORTS, '                (Asks::Modules(asked), Some(_)) if !names.iter().any(|name| asked.holds(name)) => {\n                    Answer::No', '                (Asks::Modules(asked), Some(_)) if !names.iter().any(|name| asked.holds(name)) => {\n                    Answer::Unknown'),
     ("imports: an optional import may be the standard library's", IMPORTS, '                (Asks::Owner(ModuleOrigin::Stdlib), Some(_)) => Answer::No,\n', ''),
     ('undecided: an unresolved import allowed by its name', IMPORTS, '            Thing::Unplaced { .. } if !optional => Answer::Unknown,\n', ''),
-    ('imports: what the rule cannot judge passed over', JUDGE, '                judged.causes.push(Undecided {\n                    file: file.file.clone(),', '                drop(Undecided {\n                    file: file.file.clone(),'),
+    ('imports: what the rule cannot judge passed over', JUDGE, '                judged.causes.push(Undecided {\n                    file: file.named(),', '                drop(Undecided {\n                    file: file.named(),'),
     ('undecided: `import_module` no import', IMPORTS, '    "importlib.import_module",\n', ''),
     ('undecided: `importlib.__import__` no import', IMPORTS, '    "importlib.__import__",\n', ''),
     ('undecided: `__import__` no import', IMPORTS, '    "__import__",\n', ''),
@@ -356,7 +362,7 @@ ROWS = [
     ('star: what it may take allowed', IMPORTS, '                if known { Answer::Yes } else { Answer::Unknown }', '                if known { Answer::Yes } else { Answer::Yes }'),
     # Whose a file is, and every name and path it has.
     ('identity: a file kept by the path it is found by', MODULES, 'if let Some(kept) = self.kept.get(&real) {', 'if let Some(kept) = self.kept.get(&written) {'),
-    ("identity: the project's root as it is spelled", MODULES, 'real_root: std::fs::canonicalize(&root).unwrap_or_else(|_| root.clone()),', 'real_root: root.clone(),'),
+    ("identity: the project's root as it is spelled", MODULES, 'real_root: reading.real_path(&root).unwrap_or_else(|| root.clone()),', 'real_root: root.clone(),'),
     ('identity: what lies behind a link passed', IMPORTS, '        false if behind => Answer::Unknown,', '        false if behind => Answer::No,'),
     ('identity: what lies behind a link asked whose it is, passed', IMPORTS, '.map_or(Answer::Unknown, |owner| Answer::of(*asked == owner))', '.map_or(Answer::No, |owner| Answer::of(*asked == owner))'),
     ('identity: only the last folder of a namespace package', IMPORTS, '        Answer::any(answers)\n    };', '        answers.last().unwrap_or(Answer::No)\n    };'),
@@ -376,8 +382,8 @@ ROWS = [
     ("identity: a link to an installed file the project's", MODULES, '            if is_at.is_some() || place.owner.is_none() {', '            if true {'),
     ('imports: an ignored file no file of the project', MODULES, '            (_, Some(is_at)) if self.seen.contains(is_at) => {', '            (_, Some(is_at)) if self.seen.contains(is_at) && at.is_none() => {'),
     ('identity: a folder a root holds and the walk leaves out no file of the project', MODULES, '                if projects {\n                    place.paths.push(is_at.to_owned());', '                if projects && at.is_empty() {\n                    place.paths.push(is_at.to_owned());'),
-    ("identity: a venv in the project is the project's", MODULES, 'folders_of(path).any(|folder| project::is_an_environment(&self.real_root.join(folder)))', 'folders_of(path).any(|_| false)'),
-    ("identity: a conda environment in the project is the project's", PROJECT, '    folder.join("pyvenv.cfg").is_file() || folder.join("conda-meta").is_dir()', '    folder.join("pyvenv.cfg").is_file()'),
+    ("identity: a venv in the project is the project's", MODULES, '.any(|folder| project::is_an_environment(reading, &self.real_root.join(folder)))', '.any(|_| false)'),
+    ("identity: a conda environment in the project is the project's", PROJECT, 'reading.is_file(&folder.join("pyvenv.cfg")) || reading.is_dir(&folder.join("conda-meta"))', 'reading.is_file(&folder.join("pyvenv.cfg"))'),
     ('identity: a file the walk leaves out and the path holds passed', IMPORTS, '            if place.unread.as_ref().is_some_and(matched) {', '            if false {'),
     ('identity: what another root links to passed over', MODULES, '                place.behind = Some(at.unwrap_or(is_at).to_owned());\n                place.owner = None;', '                let _ = is_at;'),
     ('identity: a folder with no Python is the package it is named as', MODULES, '        !portions.iter().any(|folder|', '        false && !portions.iter().any(|folder|'),
@@ -404,7 +410,7 @@ ROWS = [
     ('settled: 3. what a folder of packages holds is the project\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::Conda | Marker::VersionControl\n'),
     ('settled: 3. what a hidden folder holds is nobody\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules | Marker::Hidden\n'),
     ('settled: 3. what Python compiled is nobody\'s', PROJECT, '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules\n', '            Marker::Venv | Marker::Conda | Marker::VersionControl | Marker::NodeModules | Marker::PyCache\n'),
-    ('settled: 3. a venv in a folder left out is the project\'s', PROJECT, 'walk_marked("", &dir, &root, &not_the_projects);', 'walk_marked("", &dir, &root, &|_, _| None);'),
+    ("settled: 3. a venv in a folder left out is the project's", PROJECT, 'walk_marked(reading, "", &dir, &root, &not_the_projects(reading));', 'walk_marked(reading, "", &dir, &root, &|_, _| None);'),
     ('settled: 3. a venv beside the way is the project\'s', PROJECT, '                        Some(marker)\n                    });', '                        Some(marker).map(|_| Marker::Hidden)\n                    });'),
     ('settled: 3. a file of a venv beside the way is the project\'s', PROJECT, '                    files: Some(1),\n                    what: Left::Folder(marker),', '                    files: Some(1),\n                    what: Left::Folder(Marker::Hidden),'),
     ('settled: 3. a folder with no Python in it bears its name', PROJECT, 'files.into_iter().filter(is_one).chain(links)', 'files.into_iter().chain(links)'),
@@ -416,7 +422,7 @@ ROWS = [
     ('settled: 4. one that what is forbidden holds', MODULES, '                    && !folders.iter().any(|folder| {', '                    && !folders.iter().take(0).any(|folder| {'),
     ('settled: never', IMPORTS, '} else if *missing && self.settles(target.target, first) {', '} else if *missing && false {'),
     # The targets.
-    ('targets: a glob that names no file passed over', IMPORTS, 'if let Some(why) = globs::names_nothing(glob, modules.project)? {', 'if let Some(why) = globs::names_nothing(glob, modules.project)?.filter(|_| false) {'),
+    ("targets: a glob that names no file passed over", IMPORTS, "globs::names_nothing(modules.resolver.reading(), glob, modules.project)?\n", "globs::names_nothing(modules.resolver.reading(), glob, modules.project)?.filter(|_| false)\n"),
     ('targets: an expired declaration passed over', IMPORTS, '        (_, false) => None,\n', '        (_, _) => None,\n'),
     ("targets: a glob taken for a module's name", TARGETS, 'texts.iter().find(|name| !is_dotted(name))', 'texts.iter().find(|name| name.is_empty())'),
     ('targets: an argument of stdlib() passed over', TARGETS, '(texts.is_empty() == (def.args == ValueArgs::None)).then_some(texts)', '(def.args == ValueArgs::None || !texts.is_empty()).then_some(texts)'),
@@ -518,8 +524,8 @@ ROWS = [
     ('identity: what lies beside a file in a folder that is a package is not its own', MODULES, '!bearer.in_a_package || copied(&bearer.root)', '!bearer.in_a_package'),
     ('roots: a name missing under one order is the one not known under another', MODULES, 'format!("{} {why}", names.join(" "))', 'names.join(" ")'),
     ('own path: a module that is no package has one', MODULES, 'package && self.resolver.path_use(module, path, written.order)', 'self.resolver.path_use(module, path, written.order)'),
-    ('binds: what may not run settles a name', MODULES, 'binds().bound() == Binds::Yes && always_binds(path, module, name, self.version)', 'binds().bound() == Binds::Yes'),
-    ('identity: a package of a name the project bears is taken for its copy', MODULES, 'entry.join(at).is_file()', 'entry.join(at).is_file() || true'),
+    ("binds: what may not run settles a name", MODULES, "if binds().bound() == Binds::Yes\n                && always_binds(self.resolver.reading(), path, module, name, self.version)\n            {", "if binds().bound() == Binds::Yes\n            {"),
+    ("identity: a package of a name the project bears is taken for its copy", MODULES, "entries.iter().any(|entry| reading.is_file(&entry.join(at)))", "entries.iter().any(|entry| reading.is_file(&entry.join(at)) || true)"),
     ('identity: what lies outside the package of that name makes it a copy', MODULES, 'at.filter(|at| at.starts_with(&first))', 'at.filter(|at| at.starts_with(&first) || true)'),
     ('binds: a name deleted again stays bound', BINDINGS, 'names.iter().any(|deleted| deleted.id == self.name)', 'names.iter().any(|_| false)'),
     ('binds: a name an `except` takes away stays bound', BINDINGS, 'self.found |= self.of_the_module && caught.name.as_deref() == Some(self.name);', 'let _ = caught;'),
@@ -532,7 +538,7 @@ ROWS = [
     ('targets: a folder with no Python under one root hides the module under another', MODULES, '            .find(|found| !self.is_empty(found))', '            .find(|_| false)'),
     ("roots: a submodule's own question not asked", RESOLVE, '                    self.ask(&full);\n', ''),
     ('project: what Python compiled and left is Python', PROJECT, 'inside.extend((name != "__pycache__").then_some(at));', 'inside.push(at);'),
-    ('binds: what is compiled read as source', MODULES, 'let read = is_source.then(', 'let read = (is_source || true).then('),
+    ('binds: what is compiled read as source', MODULES, '        // What is compiled is never read as source.\n        let is_source = path.extension().is_some_and(|suffix| suffix == "py");\n        let read = if is_source {', '        // What is compiled is never read as source.\n        let is_source = path.extension().is_some_and(|suffix| suffix == "py");\n        let read = if is_source || true {'),
     ('binds: an `__all__` bound by what is not read is none', BINDINGS, '    bound && facts.all.is_empty()', '    false && bound && facts.all.is_empty()'),
     ('targets: a package no folder sent holds taken to hold no module', RESOLVE, 'if self.found_in_any(parent).is_empty() {', 'if false {'),
     ("targets: a name one root's package holds dead in another's", RESOLVE, '        if let Some(found) = self.found_in_any(name).into_iter().next() {', '        if let Some(found) = Some(self.find(name)).filter(|found| !matches!(found, Found::NotFound | Found::Stdlib)) {'),
@@ -551,7 +557,7 @@ ROWS = [
     ("cycles: a package that serves its names gives its own", MODULES, "_ if self.takes(&[Takes::Submodule, Takes::Served]) => Depends::No,", "_ if self.takes(&[Takes::Submodule]) => Depends::No,"),
     ("cycles: a module whose name its package binds is needed", MODULES, "(Thing::Module(_), Takes::Bound) => Depends::No,", "(Thing::Module(_), Takes::Bound) => Depends::Yes,"),
     ("cycles: a name a package may bind is its module", MODULES, "                Binds::Yes | Binds::Unknown => Takes::Either,", "                Binds::Yes | Binds::Unknown => Takes::Submodule,"),
-    ("cycles: what a package binds wins inside its module of the name", MODULES, "                    if always_binds(path, module, name, self.version) && !is_inside(&full) =>", "                    if always_binds(path, module, name, self.version) =>"),
+    ("cycles: what a package binds wins inside its module of the name", MODULES, "                    if always_binds(self.resolver.reading(), path, module, name, self.version)\n                        && !is_inside(&full) =>", "                    if always_binds(self.resolver.reading(), path, module, name, self.version) =>"),
     ("cycles: an extension beside its source loads another module", ORDERS, "normal(path) == normal(file)\n                || self", "normal(path) == normal(file)\n                || false && self"),
     ("cycles: a file of the interpreter's path alone has no package", MODULES, "if import.level == 0 || self.resolver.module_of(file).is_some() {", "if true || self.resolver.module_of(file).is_some() {"),
     ("cycles: deferred imports counted", CYCLES, "if self.ignoring_deferred && later {", "if false && self.ignoring_deferred && later {"),
@@ -615,7 +621,7 @@ ROWS = [
     ("aliases: what functions give the module's name not read by it", NAMES, 'let by_functions = (index == 0)', 'let by_functions = (index == usize::MAX)'),
     ('calls: what is in a name is called by it', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::It, modules))', '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))'),
     ('reads: only the whole name is read', JUDGE, '                Some(Asked::of(names, self.missing(), Asks::WhatItHolds, modules))', '                Some(Asked::of(names, self.missing(), Asks::It, modules))'),
-    ('calls: a name that is not known passes', JUDGE, '            Names::Open(why) => judged.causes.push(Undecided {\n                file: file.file.clone(),\n                line: line_of(line),\n                element: name.to_owned(),\n                message: format!("what', '            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(Undecided {\n                file: file.file.clone(),\n                line: line_of(line),\n                element: name.to_owned(),\n                message: format!("what'),
+    ('calls: a name that is not known passes', JUDGE, '            Names::Open(why) => judged.causes.push(Undecided {\n                file: file.named(),\n                line: line_of(line),\n                element: name.to_owned(),\n                message: format!("what', '            Names::Open(_) if true => {}\n            Names::Open(why) => judged.causes.push(Undecided {\n                file: file.named(),\n                line: line_of(line),\n                element: name.to_owned(),\n                message: format!("what'),
     ('calls: a local of the module read as written', JUDGE, '        let own = OfItsOwn::ByItsModule;', '        let own = OfItsOwn::AsWritten;'),
     ('dead names: none said', JUDGE, '            .filter_map(|wanted| defined::fault(wanted, modules))', '            .filter_map(|wanted| defined::fault(wanted, modules).filter(|_| false))'),
     ('dead names: a read may name no module', JUDGE, 'called: step.name != "notRead",', 'called: true,'),
@@ -644,7 +650,7 @@ ROWS = [
     ('imports: one that a name of the module is given is handed on', IMPORTS, 'if given.contains(&at) || !may_be_one(', 'if !may_be_one('),
     ('cycles: a package that runs on the way is no link', MODULES, '        loads.extend(self.runs.iter().map(|package| Dependency {', '        loads.extend(self.runs.iter().take(0).map(|package| Dependency {'),
     ("cycles: a package that runs and may be another's is the project's", CYCLES, '        Thing::Module(module) => !module.rivals.is_empty(),', '        Thing::Module(_) => false,'),
-    ('cycles: what is installed in a folder left out is the project\'s', PROJECT, '                &self.root_path.to_string_lossy(),\n                &not_the_projects,', '                &self.root_path.to_string_lossy(),\n                &|_, _| None,'),
+    ("cycles: what is installed in a folder left out is the project's", PROJECT, '                &self.root_path.to_string_lossy(),\n                &not_the_projects(reading),', '                &self.root_path.to_string_lossy(),\n                &|_, _| None,'),
     ('cycles: a file left out read by the file it is', CYCLES, '        if let Some(facts) = self.modules.facts_at(&absolute) {', '        if let Some(facts) = self.modules.facts_at(&place.file) {'),
     ('cycles: a package over the importing module runs again', MODULES, 'let over = prefixes(module).filter(|package| !is_over(package));', 'let over = prefixes(module).filter(|package| !is_over(package) || true);'),
     ('cycles: a module by the path alone has no package over it', MODULES, '        let own = own.or_else(|| self.only_name(written.file));\n', ''),
@@ -916,11 +922,11 @@ ROWS = [
     ("comments: one instruction alone taken off", COMMENTS, "            Some(rest) => part = rest,\n", "            Some(rest) => return rest.contains(char::is_alphanumeric),\n"),
     # A project's runs of pytest in one request (plan 0686, task 97).
     ("runs: a file is its shortest run's", JUDGE, ".max_by_key(|&(depth, at)| (depth, std::cmp::Reverse(at)))", ".min_by_key(|&(depth, at)| (depth, std::cmp::Reverse(at)))"),
-    ("runs: every run judges every file", JUDGE, "        elements.retain(|element| run.holds(&element.file.absolute));\n", ""),
-    ("runs: what a run says of the rule is said again", JUDGE, "                if !(violation.file.is_empty() && violations[..said_before].contains(&violation)) {", "                if true {"),
+    ("runs: every run judges every file", JUDGE, "            .filter(|element| {\n                run.owns(&element.file.absolute) || run.collects(&element.file.absolute)\n            })\n", ""),
+    ("runs: what an earlier run said is said again", JUDGE, "                if !violations[..said_before].contains(&violation) {", "                if true {"),
     ("runs: a run judged with the shared roots alone", JUDGE, "resolver: resolver(each_once(shared.iter().chain(&run.roots))),", "resolver: resolver(each_once(shared.iter())),"),
     ("runs: a run judged with every run's roots", JUDGE, "resolver: resolver(each_once(shared.iter().chain(&run.roots))),", "resolver: resolver(each_once(every.iter())),"),
-    ("runs: the walk reads the shared roots alone", JUDGE, "    let project = held.project(cwd, &rule.project, &every, version)?;", "    let project = held.project(cwd, &rule.project, shared, version)?;"),
+    ("runs: the walk reads the shared roots alone", JUDGE, "held.project(cwd, &rule.project, &every, version)?;", "held.project(cwd, &rule.project, shared, version)?;"),
     ("runs: a file no run holds is passed over", JUDGE, "            let Some(run) = Self::owner(&folders, &path) else {\n                return Err(", "            let Some(run) = Self::owner(&folders, &path).or(Some(0)) else {\n                return Err("),
     ("runs: what another run holds asks for a root", MODULES, "            .filter(|(_, resolver)| !resolver.found_in_any(name).is_empty())", "            .filter(|_| false)"),
     ("runs: the selection in run order", JUDGE, "        selected.sort_by_key(|(element, _)| owners.position(&element.file.absolute));\n", ""),
@@ -937,7 +943,7 @@ ROWS = [
     ("rule: a finding names its file from the working directory", PROJECT, "        named(&self.absolute)\n", "        self.file.clone()\n"),
     # And by a normal path, for the diff filter compares it string to string: the runners see it (the review of bug 0788, F3).
     ("rule: a finding names its file by a path that is not normal", PROJECT, "        named(&self.absolute)\n", "        named(&self.absolute.join(\".\"))\n"),
-    ("runs: a run of no folder read", JUDGE, "        if !run.folder.is_dir() {", "        if false {"),
+    ("runs: a run of no folder read", JUDGE, "        if !reading.is_dir(&run.folder) {", "        if false {"),
     ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
     ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),
 ]
@@ -985,11 +991,32 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     )
 
 
+def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
+    """Each row whose text its file holds other than exactly once, with how many times."""
+    texts = {path: read(path) for path in {row[1] for row in rows}}
+    return [f"{what} ({path}: {texts[path].count(old)} times)" for what, path, old, _ in rows if texts[path].count(old) != 1]
+
+
+def check() -> int:
+    """`--check`: every row's text found exactly once in its file in the checkout; nothing run."""
+    dead = dead_rows(ROWS, lambda path: (NATIVE / path).read_text())
+    for row in dead:
+        print(f"a row that does not apply once guards nothing: {row}", file=sys.stderr)
+    if dead:
+        print(f"{len(dead)} of {len(ROWS)} rows of the sabotage matrix find their text other than once", file=sys.stderr)
+        return 1
+    print(f"sabotage rows: OK — {len(ROWS)} rows, each finds its text once in its file")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", default=str(NATIVE / "target" / "sabotage"))
+    parser.add_argument("--check", action="store_true", help="run nothing: each row's text found once in its file")
     parser.add_argument("only", nargs="*", default=[""])
     args = parser.parse_args()
+    if args.check:
+        return check()
     shared = {str(NATIVE / "target"), os.environ.get("CARGO_TARGET_DIR", "")}
     if str(pathlib.Path(args.target).resolve()) in {str(pathlib.Path(t).resolve()) for t in shared if t}:
         print("the sabotage copy builds in a target folder of its own, not the checkout's", file=sys.stderr)
@@ -999,10 +1026,11 @@ def main() -> int:
         tree = pathlib.Path(tmp)
         copy_tree(tree)
         originals = {path: (tree / path).read_text() for path in {row[1] for row in ROWS}}
-        for what, path, old, _ in rows:
-            if originals[path].count(old) != 1:
-                print(f"row does not apply once: {what}", file=sys.stderr)
-                return 2
+        dead = dead_rows(rows, lambda path: originals[path])
+        for row in dead:
+            print(f"row does not apply once: {row}", file=sys.stderr)
+        if dead:
+            return 2
         started = time.time()
         baseline = run(tree, args.target)
         if baseline.returncode != 0:
