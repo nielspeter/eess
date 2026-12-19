@@ -342,6 +342,7 @@ ROWS = [
     ('binds: a package gives any name', MODULES, '                let lacks = self.lacks((module, package), name, order);\n                vec![Other::either(lacks)]', '                Vec::new()'),
     ('binds: an annotation alone binds', BINDINGS, '    let annotated = variables.peek().is_some();', '    let annotated = variables.peek().is_some_and(|_| false);'),
     ('modules: a plain module\'s name not known passes but for a file that bears it', MODULES, '                    Binds::Unknown if !served && self.facts_at(path).is_some() => {', '                    Binds::Unknown if !served && self.facts_at(path).is_some() && false => {'),
+    ('binds: what an import takes of a found module is taken for certain', BINDINGS, '                let taken = taken.filter(|_| taking);', '                let taken = taken.filter(|_| false);'),
     ('binds: a name a module binds only on some ways is taken for certain', BINDINGS, '            Binds::Yes if on_some_ways() => Binds::Unknown,', '            Binds::Yes if on_some_ways() && false => Binds::Unknown,'),
     ('binds: an import of what a finder may find binds for certain', BINDINGS, '            _ if may => said = Some(Binds::Unknown),\n', ''),
     ('binds: an import of what no finder finds binds', BINDINGS, '                || matches!(resolution.found, Found::NotFound)\n', ''),

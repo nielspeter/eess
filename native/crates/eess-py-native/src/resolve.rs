@@ -1072,7 +1072,7 @@ pub(crate) fn provided_under(
 }
 
 /// Whether Python `version` has the module `name` only because another puts it in `sys.modules`.
-fn provided(name: &str, version: PyVersion) -> bool {
+pub(crate) fn provided(name: &str, version: PyVersion) -> bool {
     let module = name.rsplit_once('.').map_or("", |(module, _)| module);
     provided_under(module, version).any(|provided| provided == name)
 }

@@ -1145,7 +1145,7 @@ class Project:
         found = reading.find(submodule[0]) if submodule and held else None
         return {**answer, "submodule": found if found and found["found"] in ("file", "namespace", "frozen") else None}
 
-    def bound(self, package: dict, name: str, reading: "Reading", running: tuple, seen=()) -> str:
+    def bound(self, package: dict, name: str, reading: "Reading", running: tuple, seen=(), taking: bool = False) -> str:
         """Whether a package's own `__init__` binds a name, by CPython's symbol table of it: yes, no, `itself`
         where all that binds it is an import of the submodule of that name, or unknown: a `*` import that is
         not read, or a module's `__getattr__`, may give any. `running`: the file that runs the import asked of
@@ -1185,7 +1185,10 @@ class Project:
                 # One of what a finder may or may not find binds the name, or raises: which is not known.
                 may = True
             else:
-                others = True
+                # What `from m import x` takes of a found `m` (bug 0842).
+                # Asked only for what an import takes (`taking`), as the engine's `binds_taken`: the names walk does not ask it.
+                taken = self.what_from_takes(answer, row["name"], reading.finds) if taking and row["kind"] == "from" and row["name"] else YES
+                annotated, may, others = annotated or taken == NO, may or taken == UNKNOWN, others or taken == YES
         # An annotation alone (`x: int`) binds nothing.
         annotated = annotated or bool(own) and not others and not itself
         if others or is_bound and not itself and not annotated and not may:
@@ -1196,7 +1199,7 @@ class Project:
         for row in stars:
             answer = self.written_in(package, row, reading)
             if answer["found"] == "file" and answer["path"] not in seen:
-                held = self.star_binds(answer, name, reading, running, (*seen, answer["path"]))
+                held = self.star_binds(answer, name, reading, running, (*seen, answer["path"]), taking)
                 if held != NO:
                     return held
             elif answer["found"] == "namespace" and self.loaded(answer, name, reading) == UNKNOWN:
@@ -1211,12 +1214,55 @@ class Project:
             return "listed" if any(name in (change["names"] or []) for change in read["all"]) else "served"
         return NO
 
+    def what_from_takes(self, answer: dict, name: str, finds: dict) -> str:
+        """What `from m import x` takes, `answer` what it found `m` as: bound where `m`'s module `x` is found, or `m` binds `x` by
+        its own statements, or `m`'s source is not read; not known where `m.x` is declined, or `m` may give any name (a `*` import,
+        a `__getattr__`); nothing where `m` lacks it, a namespace package binding none; and of the standard library's by its name,
+        nothing where Python does not put it there itself and its package's folder is read, else not known (bug 0842). It looks one
+        step: what `m` binds by its own imports is not followed further."""
+        sub = answer.get("submodule")
+        if sub and sub["found"] in ("file", "namespace", "frozen"):
+            return YES
+        # A package's module of the name that no finder finds, where the package or one over it sets its own path, may be found.
+        sets = answer["found"] == "file" and answer["package"] and (
+            self.path_use(answer, finds) != own_path.READS or self.path_declines(answer["module"], finds))
+        if sub and sub["found"] == "declined" or sets:
+            return UNKNOWN
+        if answer["found"] == "file":
+            read = self.source_of(answer)
+            if read is None:
+                return YES
+            top = read["scopes"]
+            own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
+            if name in OF_EVERY_MODULE or own or set_elsewhere(top, name):
+                return YES
+            getattr_ = any(s["name"] == "__getattr__" and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
+            if getattr_ or any(d["qualname"] == "__getattr__" for d in read["defs"]) or any(r["name"] == "*" and not r["function"] for r in read["imports"]):
+                return UNKNOWN
+            return NO
+        if answer["found"] == "namespace":
+            return NO
+        module = answer["module"] or ""
+        if answer["found"] == "stdlib" and "." in module and self.stdlib.get(module) != "provided":
+            return NO if self.found(module.rpartition(".")[0]) else UNKNOWN
+        return YES
+
+    def path_declines(self, module: str, finds: dict) -> bool:
+        """Whether a package over `module` sets, or may set, its own `__path__`, so that another file may be found as it."""
+        parent = module.rpartition(".")[0]
+        while parent:
+            package = finds.get(parent)
+            if package and package["found"] == "file" and package["package"] and self.path_use(package, finds) != own_path.READS:
+                return True
+            parent = parent.rpartition(".")[0]
+        return False
+
     def bound_taken(self, package: dict, name: str, reading: "Reading", running: tuple) -> str:
         """What `from package import name` takes of what the package binds by `name`: what `bound` says, but not known where the
         module binds it by its own statements only on some ways through it, under a condition or taken away again, so that the
         import takes it or raises (bug 0840). What a `*` import gives, a function's `global` or a `:=` binds, and what the module
         asks of itself as it runs are read as `bound` reads them."""
-        held = self.bound(package, name, reading, running)
+        held = self.bound(package, name, reading, running, taking=True)
         read = self.source_of(package)
         if held != YES or read is None or os.path.realpath(package["path"]) == running[0]:
             return held
@@ -1226,9 +1272,9 @@ class Project:
             return UNKNOWN
         return held
 
-    def star_binds(self, module: dict, name: str, reading: "Reading", running: tuple, seen) -> str:
+    def star_binds(self, module: dict, name: str, reading: "Reading", running: tuple, seen, taking: bool = False) -> str:
         """Whether `from module import *` binds a name."""
-        held = self.bound(module, name, reading, running, seen)
+        held = self.bound(module, name, reading, running, seen, taking)
         held = SERVED.get(held, held)
         read = self.source_of(module)
         if read is None:
