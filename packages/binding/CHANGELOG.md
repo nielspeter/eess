@@ -1,5 +1,71 @@
 # @nielspeter/eess-binding
 
+## 1.0.4
+
+### Patch Changes
+
+- da034b2: A waiver comment with no reason is now a finding of the rule it names, and of no other (bug 0815).
+  Up to eess-ts 1.0.4 (the kernel `@nielspeter/eess` and `@nielspeter/eess-binding` 1.0.3, and every
+  dialect on them), `// eess-exclude other/rule` with no reason also failed **every other rule** with
+  a finding in the same file, under that rule's id, and its Fix said
+  `Add a reason: // eess-exclude <that rule>: <why>`. Followed as written, that remedy rewrote the
+  waiver of `other/rule` into a waiver of the other rule, which then excused that rule's real finding
+  on the next line, and the build went green.
+
+  **Who is affected:** a file holding a waiver with no reason, checked by more than one rule with an
+  id. If you followed such a Fix, the waiver now names the wrong rule: look for a
+  `// eess-exclude <id>: <why>` whose reason you wrote to clear that finding, and check it names the
+  rule it was meant for. The finding of the rule the waiver names, and its Fix, are unchanged.
+
+  **Some red runs now pass.** A run whose only error was another rule's copy of a reasonless waiver
+  now exits 0: for example a rule marked `.warn()` or `.asSeverity('warn')` in a file that holds
+  `// eess-exclude <some id>` with no reason, where `<some id>` is mistyped, belongs to a rule in
+  another rule file, or names a rule not in this run. Such a run failed before only because the warn
+  rule was handed that waiver's error; now nothing in the run reports the waiver, because it waives
+  nothing in it. If your CI turns green on this upgrade, look for such a waiver and fix or delete it.
+
+- 09615e4: A waiver comment that covers a finding no waiver can suppress (a predicate's cause, an instrument
+  that ran out, a finding a condition marks `bypassFilters`) is no longer said to be stale (bug 0817).
+  It now says:
+
+  ```text
+  [eess] Exclusion comment for '<id>' at <file>:<line> covers a finding no waiver can suppress, so it waived nothing; it is not stale. That finding is not a verdict on the code: it says this rule could not judge what it names, and waiving it would pass what was never checked. Fix the cause its Fix: line names; the waiver applies again once the rule can judge that line.
+  ```
+
+  A waiver that reaches no finding is still called stale, as before.
+
+- 3c16f70: `--changed`, and `check({ diff: diffAware() })`, run from a folder below the repository's top level
+  now keep the findings in the files the branch changed (bug 0811). Up to eess-ts 1.0.4 (the kernel
+  `@nielspeter/eess` and `@nielspeter/eess-binding` 1.0.3), such a run kept **no finding** and passed.
+  git names each changed file from the top level wherever it runs, and the filter read the names from
+  the working directory, so from `packages/app` it looked for `packages/app/packages/app/src/bad.ts`.
+  It printed that the findings were "outside the N changed files", and `eess-ts check --changed`
+  exited 0.
+
+  **Who is affected:** a run with `--changed` (or a `diff` from `diffAware()`) whose working directory
+  was not the repository's top level: a workspace package's folder in a monorepo, a script started from
+  `src`, and a pre-commit hook that changes into a package's folder first, in the main work tree or in
+  a linked worktree (where git gives every hook `GIT_DIR`). A run from the top level was right, and is
+  unchanged.
+
+  **What to do now:** upgrade, then run the check once without `--changed` from that folder: a finding
+  it shows was hidden by every `--changed` run there before, in CI and in a pre-commit hook alike.
+
+  The filter now reads git's changed names the same way whatever your git configuration says:
+  `diff.relative` set no longer changes which files count as changed. Where it cannot tell the work
+  tree's top level, it filters nothing and says why, as it does where git fails:
+  - inside `.git`:
+    `[eess] Could not read git's changed names against 'main' (the working directory is not inside a work tree). All violations will be reported.`
+  - with `GIT_DIR` set and no `GIT_WORK_TREE`, from a folder whose own repository is another one (or
+    none): the same line, naming that cause. Set `GIT_WORK_TREE` there.
+
+  Outside any repository nothing changes.
+
+  A changed file whose name git quotes (a byte outside ASCII, such as `café.ts`) is still never one of
+  the run's, from any folder: bug 0812, not fixed in this release. Until it is,
+  `git config core.quotePath false` keeps such names unquoted; a name holding a `"`, a `\` or a control
+  character is quoted regardless, so run without `--changed` where such names change.
+
 ## 1.0.3
 
 ### Patch Changes

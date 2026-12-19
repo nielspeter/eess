@@ -1,6 +1,6 @@
 {
   "name": "@nielspeter/eess-ts",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Architecture testing for TypeScript — the TS dialect of the eess family (formerly ts-archunit)",
   "type": "module",
   "exports": {
@@ -116,7 +116,7 @@
     }
   },
   "dependencies": {
-    "@nielspeter/eess": "^1.0.3",
+    "@nielspeter/eess": "^1.0.4",
     "jiti": "^2.6.1",
     "typescript": "~5.9.3"
   },
