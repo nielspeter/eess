@@ -166,6 +166,11 @@ impl Modules<'_> {
         let runs = |import: &&Import| !import.context.function && !import.context.type_checking;
         let (mut names, mut runs_more) = (Vec::new(), false);
         for import in facts.imports.iter().filter(runs) {
+            if import.level > 0 && sets_own_package(facts) {
+                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
+                runs_more = true;
+                continue;
+            }
             let resolution = self.resolve_in_it((module, true), import, order);
             let submodule = resolution.submodule.as_deref();
             for each in std::iter::once(&resolution).chain(submodule) {
@@ -349,7 +354,12 @@ impl Modules<'_> {
             itself,
             broken,
             may,
-        } = self.by_its_imports(imports(), (module, name), itself_is, (order, taking));
+        } = self.by_its_imports(
+            imports(),
+            (module, name),
+            itself_is,
+            (order, taking, sets_own_package(&facts)),
+        );
         match binds_otherwise(&facts, name, above) {
             _ if said.is_some() => {}
             Some(true) => said = Some(Binds::Yes),
@@ -382,11 +392,16 @@ impl Modules<'_> {
         imports: impl Iterator<Item = &'i Import>,
         (module, name): (&str, &str),
         itself_is: (&str, bool),
-        (order, taking): (Order, bool),
+        (order, taking, sets_package): (Order, bool, bool),
     ) -> ByImports {
         let submodule = format!("{module}.{name}");
         let mut by = ByImports::default();
         for import in imports.filter(|import| bound_by(import) == Some(name)) {
+            if sets_package && import.level > 0 {
+                // A module that sets its own `__package__` has Python read its relative imports from that (bug 0843).
+                by.may = true;
+                continue;
+            }
             let resolution = self.resolve_in_it(itself_is, import, order);
             let names = match (import.kind, &import.asname) {
                 (ImportKind::From, _) => resolution
@@ -592,6 +607,11 @@ fn lists(change: &AllChange, name: &str) -> bool {
 pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
     let bound = is_symbol(facts, "__all__") || set_in_a_function(&facts.scopes, "__all__");
     bound && facts.all.is_empty()
+}
+
+/// Whether the module assigns its own `__package__`, from which Python reads its relative imports, whatever its name says (bug 0843).
+pub(crate) fn sets_own_package(facts: &Facts) -> bool {
+    is_symbol(facts, "__package__") || is_set_elsewhere(facts, "__package__")
 }
 
 /// Whether the module's scope has a symbol `name` that something in it assigns or imports.

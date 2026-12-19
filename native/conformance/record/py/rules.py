@@ -1167,8 +1167,13 @@ class Project:
         elsewhere = before is None and set_elsewhere(top, name)
         others = others or elsewhere
         itself = annotated = may = False
+        sets_package = sets_own_package(top)
         for row in above(read["imports"]):
             if row["function"] or row["name"] == "*" or (row["asname"] or row["name"] or row["module"].partition(".")[0]) != name:
+                continue
+            if sets_package and row["level"]:
+                # A module that sets its own `__package__` has Python read its relative imports from that (bug 0843).
+                may = True
                 continue
             answer = self.written_in(package, row, reading)
             named = answer["submodule"] if row["name"] else answer if row["asname"] else None
@@ -1317,6 +1322,10 @@ class Project:
         for row in read["imports"]:
             if row["function"] or row["type_checking"]:
                 continue
+            if row["level"] and sets_own_package(read["scopes"]):
+                # Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
+                more = True
+                continue
             answer = self.written_in(package, row, reading)
             for each in (answer, answer["submodule"]):
                 under = each and each["module"] and each["found"] in ("file", "namespace") and each["module"].startswith(package["module"] + ".")
@@ -1347,6 +1356,11 @@ class Project:
         return [self.imported(answer, reading, file) for answer in found if answer["found"] == "file" and (answer["package"] or missing)]
 
     def named_things(self, row: dict, reading: Reading, file: str) -> dict:
+        own = self.facts_by_file.get(os.path.realpath(file))
+        if row["level"] and own is not None and sets_own_package(own["scopes"]):
+            return {"module": {"unplaced": [], "missing": False,
+                               "why": "this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name"},
+                    "others": [], "alone": False}
         answer = reading.answer(row, file)
         module, finds = answer["module"], reading.finds
         name = row["name"] if row["kind"] == "from" else None
@@ -2516,6 +2530,13 @@ def unbound(body: list, own: bool = True) -> set:
     declared = {each[1] for each in out if isinstance(each, tuple)}
     taken = {each for each in out if isinstance(each, str)}
     return (taken if own else taken & declared).union(*(unbound(each.body, False) for each in inner))
+
+
+def sets_own_package(top: dict) -> bool:
+    """Whether the module assigns its own `__package__`, from which Python reads its relative imports, whatever its name says (bug
+    0843)."""
+    own = any(s["name"] == "__package__" and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
+    return own or set_elsewhere(top, "__package__")
 
 
 def set_elsewhere(top: dict, name: str) -> bool:

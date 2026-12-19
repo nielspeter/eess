@@ -135,7 +135,9 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          # A name bound only by an import, under a `suppress`, of what a found module lacks, of a module a package's own path may
          # serve, or of a module of the standard library's that is not there (bug 0842).
          *("import contextlib\nwith contextlib.suppress(ImportError):\n    " + one + "\n" for one in (
-             "from {t} import missing as {m}", "from {t} import {m}", "from xml.nothere import X as {m}")))
+             "from {t} import missing as {m}", "from {t} import {m}", "from xml.nothere import X as {m}")),
+         # A relative import read from the package the module sets for itself, which Python reads it from (bug 0843).
+         "__package__ = '{t}.inner'\nfrom .. import {m}\n")
 
 
 class Made:

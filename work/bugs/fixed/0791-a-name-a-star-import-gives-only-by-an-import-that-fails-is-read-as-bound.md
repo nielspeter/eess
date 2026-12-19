@@ -75,7 +75,7 @@ may find binds for certain".
 The evaluator's half then asked whether a module is declined of an import that names none: a relative import past the top-level
 package, whose answer is `not-found` with no module. It stopped with an `AttributeError` (CI's random step, seed 434037454, projects 12,
 16 and 32). Python raises `ImportError` on such an import, unless the module sets `__package__`, which neither side reads
-([bug 0843](../0843-a-relative-import-is-read-without-the-package-a-module-sets-for-itself.md)); the engine's resolver gives it
+([bug 0843](./0843-a-relative-import-is-read-without-the-package-a-module-sets-for-itself.md)); the engine's resolver gives it
 `Found::NotFound`, so both read it as binding nothing; the evaluator does so now. The case "a name a package binds only by a relative import past the top, its init alone
 allowed" (the set `cycles`, `known/src/beyond`, `takes_beyond.py`) stopped the evaluator as it was, and is recorded on 3.12 to 3.15, a
 cause, with no other answer changed.

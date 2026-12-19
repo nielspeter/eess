@@ -3930,6 +3930,219 @@
    }
   },
   {
+   "name": "a name a package binds by a relative import under the package it sets for itself, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_set_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/set_pkg/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`set_pkg` sets `__package__` to `other_pkg.inner`, so `from .. import util` takes `other_pkg`'s `util`, and `util.py` is never loaded: the import may take the package's binding, which is not allowed (bug 0843)",
+    "because": [
+     {
+      "file": "known/src/takes_set_pkg.py",
+      "line": 1,
+      "says": [
+       "`from set_pkg import util` imports `set_pkg`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a relative import of a module that sets its own __package__",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/set_pkg/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/other_pkg/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python reads `from .. import util` from `other_pkg.inner`, the package the module sets for itself (bug 0843)",
+    "because": [
+     {
+      "file": "known/src/set_pkg/__init__.py",
+      "line": 2,
+      "says": [
+       "what `from .. import util` imports is not known",
+       "this module sets its own `__package__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "all of a package whose __init__ imports relatively under the package it sets for itself, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_set_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/set_star/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`set_star` sets `__package__` to `set_star.inner`, so `from .. import core` loads `set_star.core`, which the `*` then takes (bug 0843)",
+    "because": [
+     {
+      "file": "known/src/takes_set_star.py",
+      "line": 1,
+      "says": [
+       "what `from set_star import *` imports is not known",
+       "which modules of `set_star` a `*` import takes is not read from its `__init__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that is the package's or a folder's",
    "plan": {
     "chain": [

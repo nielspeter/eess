@@ -953,6 +953,17 @@ impl<'p> Modules<'p> {
     ) -> Named {
         let name = import.name.as_deref();
         let alone = Named::unplaced;
+        let sets_package = || {
+            self.facts_at(file)
+                .is_some_and(|facts| bindings::sets_own_package(&facts))
+        };
+        if import.level > 0 && sets_package() {
+            return alone(Thing::Unplaced {
+                names: Vec::new(),
+                why: "this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name".to_owned(),
+                missing: false,
+            });
+        }
         let Some(module) = &resolution.module else {
             return alone(Thing::Unplaced {
                 names: Vec::new(),

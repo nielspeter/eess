@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "f783527b262339c403a25523537f0bf9902c03e9eddeeac2f9aaaac1f0b280ed",
-  "fixture": "035dee0366ce90b140ad2b272a7badf64f171e497b79a0c900f80ba486b6c4ba"
+  "rules.json": "675bb25f5bd5d51cef3461d3a9cab67803e0ba2a51146154f32d82b53b4d9885",
+  "fixture": "d77b168c960c7eca9b63829bbd511c546044e7be84e563b7b23f73604cd3d7a4"
  },
  "rules": [
   "two modules",
@@ -72,6 +72,9 @@
   "a name a package binds only by an import of what a found module lacks, its init alone allowed",
   "a name a package binds only by an import of a module a package's own path may serve, its init alone allowed",
   "a name a package binds only by an import of a module the standard library lacks, its init alone allowed",
+  "a name a package binds by a relative import under the package it sets for itself, its submodule alone allowed",
+  "a relative import of a module that sets its own __package__",
+  "all of a package whose __init__ imports relatively under the package it sets for itself, its init alone allowed",
   "a name that is the package's or a folder's",
   "modules compiled beside their source",
   "a file that is a module only by the interpreter's path",
@@ -2450,6 +2453,86 @@
        "element": "takes_lacks_std",
        "line": 1,
        "message": "what `from lacks_std import util` imports is not known: `lacks_std` is `known/src/lacks_std/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds by a relative import under the package it sets for itself, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_set_pkg.py' should only import files 'src/set_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_set_pkg.py",
+       "element": "takes_set_pkg",
+       "line": 1,
+       "message": "`from set_pkg import util` imports `set_pkg` (`known/src/set_pkg/__init__.py`), which is none of what the rule allows: files 'src/set_pkg/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a relative import of a module that sets its own __package__": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/set_pkg/__init__.py' should only import files 'src/other_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/set_pkg/__init__.py",
+       "element": "set_pkg",
+       "line": 2,
+       "message": "what `from .. import util` imports is not known: this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "all of a package whose __init__ imports relatively under the package it sets for itself, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_set_star.py' should only import files 'src/set_star/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_set_star.py",
+       "element": "takes_set_star",
+       "line": 1,
+       "message": "what `from set_star import *` imports is not known: which modules of `set_star` a `*` import takes is not read from its `__init__`; import each by name",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -7093,6 +7176,86 @@
        "element": "takes_lacks_std",
        "line": 1,
        "message": "what `from lacks_std import util` imports is not known: `lacks_std` is `known/src/lacks_std/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds by a relative import under the package it sets for itself, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_set_pkg.py' should only import files 'src/set_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_set_pkg.py",
+       "element": "takes_set_pkg",
+       "line": 1,
+       "message": "`from set_pkg import util` imports `set_pkg` (`known/src/set_pkg/__init__.py`), which is none of what the rule allows: files 'src/set_pkg/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a relative import of a module that sets its own __package__": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/set_pkg/__init__.py' should only import files 'src/other_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/set_pkg/__init__.py",
+       "element": "set_pkg",
+       "line": 2,
+       "message": "what `from .. import util` imports is not known: this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "all of a package whose __init__ imports relatively under the package it sets for itself, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_set_star.py' should only import files 'src/set_star/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_set_star.py",
+       "element": "takes_set_star",
+       "line": 1,
+       "message": "what `from set_star import *` imports is not known: which modules of `set_star` a `*` import takes is not read from its `__init__`; import each by name",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -11760,6 +11923,86 @@
       }
      ]
     },
+    "a name a package binds by a relative import under the package it sets for itself, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_set_pkg.py' should only import files 'src/set_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_set_pkg.py",
+       "element": "takes_set_pkg",
+       "line": 1,
+       "message": "`from set_pkg import util` imports `set_pkg` (`known/src/set_pkg/__init__.py`), which is none of what the rule allows: files 'src/set_pkg/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a relative import of a module that sets its own __package__": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/set_pkg/__init__.py' should only import files 'src/other_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/set_pkg/__init__.py",
+       "element": "set_pkg",
+       "line": 2,
+       "message": "what `from .. import util` imports is not known: this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "all of a package whose __init__ imports relatively under the package it sets for itself, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_set_star.py' should only import files 'src/set_star/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_set_star.py",
+       "element": "takes_set_star",
+       "line": 1,
+       "message": "what `from set_star import *` imports is not known: which modules of `set_star` a `*` import takes is not read from its `__init__`; import each by name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
     "a name that is the package's or a folder's": {
      "examined": 1,
      "sourceEmpty": false,
@@ -16407,6 +16650,86 @@
        "element": "takes_lacks_std",
        "line": 1,
        "message": "what `from lacks_std import util` imports is not known: `lacks_std` is `known/src/lacks_std/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds by a relative import under the package it sets for itself, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_set_pkg.py' should only import files 'src/set_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_set_pkg.py",
+       "element": "takes_set_pkg",
+       "line": 1,
+       "message": "`from set_pkg import util` imports `set_pkg` (`known/src/set_pkg/__init__.py`), which is none of what the rule allows: files 'src/set_pkg/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a relative import of a module that sets its own __package__": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/set_pkg/__init__.py' should only import files 'src/other_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/set_pkg/__init__.py",
+       "element": "set_pkg",
+       "line": 2,
+       "message": "what `from .. import util` imports is not known: this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "all of a package whose __init__ imports relatively under the package it sets for itself, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_set_star.py' should only import files 'src/set_star/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_set_star.py",
+       "element": "takes_set_star",
+       "line": 1,
+       "message": "what `from set_star import *` imports is not known: which modules of `set_star` a `*` import takes is not read from its `__init__`; import each by name",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
