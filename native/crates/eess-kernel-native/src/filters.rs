@@ -1385,6 +1385,64 @@ mod tests {
         .receipt_kept
     }
 
+    /// Answers every file with the comments a dialect's lexer would lend of it, read after `#`.
+    struct Lent(&'static [(u32, &'static str)]);
+    impl WaiverSource for Lent {
+        fn waivers(&mut self, file: &str) -> Waivers {
+            let comments = self.0.iter().copied();
+            Waivers::Read(Arc::new(crate::exclusion_comments::parse_lexed_comments(
+                comments, file, "#",
+            )))
+        }
+    }
+
+    /// The filters over lent comments (ADR-012's amendment, plan 0686 task 44): a waiver with a reason
+    /// waives the next line's finding and is recorded; one with no reason still waives it, and becomes
+    /// the finding whose remedy is written with the file's own introducer, `#`, never `//`.
+    #[test]
+    fn a_lent_waiver_is_applied_and_one_with_no_reason_is_told_in_its_own_form() {
+        let ctx = RuleContext {
+            id: Some("r".into()),
+            ..RuleContext::default()
+        };
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            finding(),
+            &ctx,
+            &mut Lent(&[(1, "# eess-exclude r: the one place")]),
+            Flavor::KERNEL,
+        );
+        assert!(filtered.kept.is_empty());
+        assert_eq!(filtered.waived_by_comment.len(), 1);
+        assert_eq!(
+            serde_json::to_value(session.comment_suppressions()).unwrap(),
+            serde_json::json!([{ "ruleId": "r", "file": "a.ts" }])
+        );
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            finding(),
+            &ctx,
+            &mut Lent(&[(1, "# eess-exclude r")]),
+            Flavor::KERNEL,
+        );
+        assert_eq!(filtered.kept.len(), 1, "{:?}", filtered.kept);
+        let told = filtered.kept[0].suggestion.as_deref().unwrap_or_default();
+        assert!(
+            told.starts_with("Add a reason: # eess-exclude r: <why>."),
+            "{told}"
+        );
+        assert_eq!(filtered.kept[0].line, 1);
+        // The finding of a file the kernel lexes keeps `//`, as stock's does.
+        let slashes = undocumented_violation("r", "a.ts", 1, true);
+        let told = slashes.suggestion.as_deref().unwrap_or_default();
+        assert!(
+            told.starts_with("Add a reason: // eess-exclude r: <why>."),
+            "{told}"
+        );
+    }
+
     // Finding 2501: only an `.excluding()` or a rule with an id that found exclusion comments
     // reassigns `result`; otherwise `executeCheck` throws the receipt itself.
     #[test]
