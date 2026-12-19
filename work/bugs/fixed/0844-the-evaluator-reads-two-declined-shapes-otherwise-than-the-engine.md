@@ -81,7 +81,7 @@ three steps differ in nothing.
       dropped: the decline names the entry by its absolute path, so its words cannot be recorded in a case that runs on another machine;
       the random step compares them, both sides in one place.
 - [x] The random generator makes each shape above: seed 844, before and after.
-- [x] Sabotage row "resolve: a file on the path is passed over, as a folder that holds nothing": the engine's decline had no row, and
-      the cases above are the first that meet it.
+- [x] Sabotage row "resolve: a file on the path is passed over, as a folder that holds nothing": the engine's decline had no row; it
+      is red under the resolver's own `a_search_entry_that_is_a_file_is_declined_by_name` and under the rule cases above.
 
 Deferred: none
