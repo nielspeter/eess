@@ -1227,6 +1227,9 @@ class Project:
             return YES
         if may:
             return UNKNOWN
+        # A name nothing in it binds, which it may still give itself by its `__dict__` or the module object (bug 0842).
+        if taking and may_add(read):
+            return UNKNOWN
         stars = [row for row in above(read["imports"]) if row["name"] == "*" and not row["function"]]
         for row in stars:
             answer = self.written_in(package, row, reading)
@@ -1315,18 +1318,22 @@ class Project:
             return UNKNOWN
         if binds_all_unread(read):
             return UNKNOWN
+        # What a `*` import takes of a module that binds the name by its own statements only on some ways, as `bound_taken` reads
+        # the module asked (bug 0840): where `__all__` lists it as well, the `*` raises where it is not bound.
+        top = read["scopes"]
+        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
+
+        def unsure() -> bool:
+            return taking and os.path.realpath(module["path"]) != running[0] and own and not set_elsewhere(top, name) \
+                and not binds_on_every_way(self.source_path(module), name)
+
         if read["all"]:
             if any(name in (change["names"] or []) for change in read["all"]):
-                return YES
+                return UNKNOWN if unsure() else YES
             return UNKNOWN if any(change["names"] is None for change in read["all"]) else NO
         if name.startswith("_"):
             return NO
-        # What a `*` import takes of a module that binds the name by its own statements only on some ways, as `bound_taken` reads
-        # the module asked (bug 0840).
-        top = read["scopes"]
-        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
-        if taking and held == YES and os.path.realpath(module["path"]) != running[0] and own and not set_elsewhere(top, name) \
-                and not binds_on_every_way(self.source_path(module), name):
+        if held == YES and unsure():
             return UNKNOWN
         return YES if held == "itself" else self.loaded(module, name, reading) if held == NO else held
 

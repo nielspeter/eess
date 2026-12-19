@@ -223,17 +223,29 @@ impl Modules<'_> {
         let mut starred = BTreeSet::from([path.to_path_buf()]);
         let binds = self.binds_past(written, module, path, name, &mut starred, (false, true));
         let on_some_ways = || {
-            self.facts_at(path).is_some_and(|facts| {
-                !self.runs(written, path)
-                    && is_symbol(&facts, name)
-                    && !is_set_elsewhere(&facts, name)
-                    && !self.binds_on_every_way(path, name)
-            })
+            self.facts_at(path)
+                .is_some_and(|facts| self.binds_on_some_ways(written, path, &facts, name))
         };
         match binds {
             Binds::Yes if on_some_ways() => Binds::Unknown,
             binds => binds,
         }
+    }
+
+    /// Whether the module at `path`, with `facts`, binds `name` by its own statements only on some ways through it, and is not
+    /// the module running the import, which has only what is above it (bug 0840): a name a function's `global` or a `:=` sets
+    /// is read as bound.
+    fn binds_on_some_ways(
+        &self,
+        written: Written<'_>,
+        path: &Path,
+        facts: &Facts,
+        name: &str,
+    ) -> bool {
+        !self.runs(written, path)
+            && is_symbol(facts, name)
+            && !is_set_elsewhere(facts, name)
+            && !self.binds_on_every_way(path, name)
     }
 
     /// What `binds` says, or, with `as_star`, what `from module import *` gives.
@@ -312,8 +324,11 @@ impl Modules<'_> {
             }
             if !facts.all.is_empty() {
                 let listed = facts.all.iter().any(|change| lists(change, name));
+                // A name `__all__` lists, which the module binds only on some ways: the `*` raises where it is not bound.
+                let unsure = || taking && self.binds_on_some_ways(written, path, &facts, name);
                 return Started::Said(
                     match facts.all.iter().all(|change| change.names.is_some()) {
+                        _ if listed && unsure() => Binds::Unknown,
                         _ if listed => Binds::Yes,
                         true => Binds::No,
                         false => Binds::Unknown,
@@ -371,13 +386,13 @@ impl Modules<'_> {
         }
         // What a `*` import takes of a module that binds the name by its own statements only on some ways, as
         // [`Modules::binds_taken`] reads the module asked (bug 0840).
-        let on_some_ways = || {
-            !running
-                && is_symbol(&facts, name)
-                && !is_set_elsewhere(&facts, name)
-                && !self.binds_on_every_way(path, name)
-        };
+        let on_some_ways = || self.binds_on_some_ways(written, path, &facts, name);
         if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {
+            said = Some(Binds::Unknown);
+        }
+        // A name nothing in it binds, which it may still give itself by its `__dict__` or the module object (bug 0842): what an
+        // import takes of it is not known.
+        if taking && said.is_none() && may_add(&facts) {
             said = Some(Binds::Unknown);
         }
         if let Some(said) = said {

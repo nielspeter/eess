@@ -120,6 +120,14 @@ Red first by Python: the committed evaluator read each import otherwise than Pyt
 found module that may give itself a name is taken to lack it", "binds: a found module that imports itself is taken to lack what it sets
 on itself", and "defined: a module given by importlib.import_module gives itself nothing".
 
+**A package's own name.** The random step then met the same blind spot one step nearer: a package that gives itself the name
+(`globals()['core'] = 1` in its own `__init__`, the generator's new shape). The import `from .. import core` read the package as binding
+nothing, and took its submodule alone, while Python 3.13 binds `1` and loads no submodule (seed 8601 project 1, red on this branch
+before the fix and green after, 0 of 6 rules differing). In the taking chain, a name a module binds nowhere in its symbol table, while
+it may give itself names (`may_add`), is now not known, on both sides (`start`, the evaluator's `bound`). Case: "a name a package
+gives itself by its globals, its submodule alone allowed", a violation by Python, as the base had it. Sabotage row: "binds: a name a
+module may give itself and binds nowhere is taken as not bound".
+
 The shape `from {t} import {m}` under `suppress` was narrowed to `from {t} import X as {m}`. It met a reading out of this record's scope:
 an import in a `with` body is read as made ([bug 0845](../0845-an-import-in-a-with-body-is-read-as-made.md)). That record's fix restores it.
 

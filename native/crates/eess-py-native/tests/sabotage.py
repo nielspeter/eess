@@ -377,6 +377,8 @@ ROWS = [
     ('defined: a module given by importlib.import_module gives itself nothing', DEFINED, '        "importlib.import_module",\n', ''),
     ('binds: a with binds on every way by its body', BINDINGS, '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),', '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)) || on_every_way(&with.body, name),'),
     ('binds: what a star takes of a module that binds the name on some ways is taken for certain', BINDINGS, '        if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {', '        if false && as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {'),
+    ('binds: what a star takes of a name __all__ lists and the module binds on some ways is taken for certain', BINDINGS, '                        _ if listed && unsure() => Binds::Unknown,\n', ''),
+    ('binds: a name a module may give itself and binds nowhere is taken as not bound', BINDINGS, '        if taking && said.is_none() && may_add(&facts) {', '        if false && taking && said.is_none() && may_add(&facts) {'),
     ('binds: what an import takes of a found module is taken for certain', BINDINGS, '                let taken = taken.filter(|_| taking);', '                let taken = taken.filter(|_| false);'),
     ('binds: a name a module binds only on some ways is taken for certain', BINDINGS, '            Binds::Yes if on_some_ways() => Binds::Unknown,', '            Binds::Yes if on_some_ways() && false => Binds::Unknown,'),
     ('binds: an import of what a finder may find binds for certain', BINDINGS, '            _ if may => said = Some(Binds::Unknown),\n', ''),
@@ -1062,7 +1064,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 873
+FLOOR = 875
 
 
 def self_check() -> list[str]:

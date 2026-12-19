@@ -119,6 +119,16 @@ excuse. The generator makes the `with` shape: `with contextlib.suppress(ZeroDivi
 `ANY`. The `*` shape it made already, by combination. With the `with` reading taken out, Python's run stops the evaluator on seed 8501 project 63 and seed 8502 project 21, of 480 projects of seeds 8501 to 8506; on the fix both pass. With the `*` reading taken out, none of the 480 stops: the generator reaches the shape only by combination. Python's oracle shows it in the recorded set instead: `cond_star` and `cond_star_plain` stop the committed evaluator, the plain one only once the excuse is narrowed. Sabotage rows: "binds: a with binds on every way by its body" and
 "binds: what a star takes of a module that binds the name on some ways is taken for certain".
 
+**A name `__all__` lists.** The same cause, the certainty of what a `*` gives, held where the source's `__all__` lists the name:
+the listed branch read `Yes` before the source's own statements were asked. With `__all__ = ['util']` and `util` bound only under a
+condition that does not hold, Python 3.13 raises `AttributeError` at the `*` itself, so `from pkg import util` raises. The listed
+branch (`start` with `as_star`; the evaluator's `star_binds`) now asks the same question, shared as `binds_on_some_ways`, and such a
+name is not known. Cases in `cycles`: the package and the plain module, each a cause by hand. Red first: the committed evaluator read
+both green. Python's run of the imports cannot see this shape: the package's own `*` raises as it runs, so the oracle counts the
+import as skipped. The random step sees it only as a difference between the engine and the evaluator. The generator makes the shape
+(`__all__ = ['{m}']` with `{m}` bound under a condition, in `INITS`). Sabotage row: "binds: what a star takes of a name **all** lists
+and the module binds on some ways is taken for certain". With this reading taken out of the evaluator, seed 8602 (80 projects) differs in nothing: the shape needs a `*` of a module the generator gave the combined shape, and an import of that name. The recorded cases and their verdicts written by hand carry it.
+
 ## Verification
 
 - [x] Red test written first, by Python: the set `cycles` (`known/src/cond_bound`, `bound_deleted`, `cond_imported`, `provider.py`,
@@ -129,5 +139,7 @@ excuse. The generator makes the `with` shape: `with contextlib.suppress(ZeroDivi
 - [x] Sabotage row "binds: a name a module binds only on some ways is taken for certain".
 
 - [x] The re-check of pull request #401: a `with` body and a `*` of a source that binds on some ways are not certain, red first by Python, the generator's shape, two rows.
+
+- [x] A name `__all__` lists, which the `*` source binds only on some ways, is not known: red first by Python, the generator's shape, a row.
 
 Deferred: none
