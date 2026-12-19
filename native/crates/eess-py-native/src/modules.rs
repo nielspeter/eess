@@ -994,14 +994,16 @@ impl<'p> Modules<'p> {
     ) -> Named {
         let name = import.name.as_deref();
         let alone = Named::unplaced;
-        let sets_package = || {
-            self.facts_at(file)
-                .is_some_and(|facts| bindings::sets_own_package(&facts))
-        };
-        if import.level > 0 && sets_package() {
+        let own = self.facts_at(file);
+        let sets_package = own.as_deref().is_some_and(bindings::sets_own_package);
+        if import.level > 0 && sets_package {
+            let writes = own.as_deref().is_some_and(bindings::writes_own_package);
+            let how = if writes { "sets" } else { "may set" };
             return alone(Thing::Unplaced {
                 names: Vec::new(),
-                why: "this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name".to_owned(),
+                why: format!(
+                    "this module {how} its own `__package__`, from which Python reads its relative imports; import by the module's full name"
+                ),
                 missing: false,
             });
         }

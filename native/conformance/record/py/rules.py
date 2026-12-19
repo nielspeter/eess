@@ -1194,7 +1194,7 @@ class Project:
         elsewhere = before is None and set_elsewhere(top, name)
         others = others or elsewhere
         itself = annotated = may = False
-        sets_package = sets_own_package(top)
+        sets_package = sets_own_package(read)
         for row in above(read["imports"]):
             if row["function"] or row["name"] == "*" or (row["asname"] or row["name"] or row["module"].partition(".")[0]) != name:
                 continue
@@ -1365,7 +1365,7 @@ class Project:
         for row in read["imports"]:
             if row["function"] or row["type_checking"]:
                 continue
-            if row["level"] and sets_own_package(read["scopes"]):
+            if row["level"] and sets_own_package(read):
                 # Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
                 more = True
                 continue
@@ -1400,9 +1400,10 @@ class Project:
 
     def named_things(self, row: dict, reading: Reading, file: str) -> dict:
         own = self.facts_by_file.get(os.path.realpath(file))
-        if row["level"] and own is not None and sets_own_package(own["scopes"]):
+        if row["level"] and own is not None and sets_own_package(own):
+            how = "sets" if writes_own_package(own["scopes"]) else "may set"
             return {"module": {"unplaced": [], "missing": False,
-                               "why": "this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name"},
+                               "why": f"this module {how} its own `__package__`, from which Python reads its relative imports; import by the module's full name"},
                     "others": [], "alone": False}
         answer = reading.answer(row, file)
         module, finds = answer["module"], reading.finds
@@ -2583,11 +2584,16 @@ def unbound(body: list, own: bool = True) -> set:
     return (taken if own else taken & declared).union(*(unbound(each.body, False) for each in inner))
 
 
-def sets_own_package(top: dict) -> bool:
-    """Whether the module assigns its own `__package__`, from which Python reads its relative imports, whatever its name says (bug
-    0843)."""
+def writes_own_package(top: dict) -> bool:
+    """Whether the module's own statements assign its `__package__`, from which Python reads its relative imports (bug 0843)."""
     own = any(s["name"] == "__package__" and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
     return own or set_elsewhere(top, "__package__")
+
+
+def sets_own_package(read: dict) -> bool:
+    """Whether the module assigns, or may assign, its own `__package__`: by its own statements (bug 0843), or by a way it may give
+    itself names that its code does not spell (`may_add`, bug 0846)."""
+    return writes_own_package(read["scopes"]) or may_add(read)
 
 
 MAY_ADD = ("globals", "locals", "vars", "exec", "eval", "setattr", "sys.modules", "sys._getframe", "inspect.currentframe",
@@ -3612,7 +3618,7 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                 if "sets, or may set, its own `__path__`" in why or "on the path is a file" in why:
                     continue
                 # A relative import of a module that sets its own `__package__` is not known, a cause, whatever Python takes (bug 0843).
-                if why.startswith("this module sets its own `__package__`"):
+                if why.startswith(("this module sets its own `__package__`", "this module may set its own `__package__`")):
                     continue
                 wrong.append(f"{at}: Python runs it, and it is read as {named['module']}")
                 continue

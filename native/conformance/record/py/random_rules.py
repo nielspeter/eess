@@ -149,7 +149,9 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          # A name `__all__` lists that the module binds only under a condition, which a `*` of it raises on (bug 0840).
          "__all__ = ['{m}']\nif not __name__:\n    {m} = 1\n",
          # A name set on another package's module from outside it, which an import of it under a `suppress` above takes (bug 0842).
-         "import {t}\n{t}.missing = 1\n")
+         "import {t}\n{t}.missing = 1\n",
+         # A relative import under a `__package__` the module sets through its globals, which its code does not spell (bug 0846).
+         "globals()['__package__'] = '{t}.inner'\nfrom .. import {m}\n")
 
 
 class Made:

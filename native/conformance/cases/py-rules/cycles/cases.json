@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b1d05b401ffa2f74756b0f70cf70b0b986689d1ee17c03d50b29a11ea79a51a5",
-  "fixture": "f63b1e5e0956b83b203cda85ee2b59c418b3d3c4b76643409c561bcd0c04fbde"
+  "rules.json": "75a87068a9a2068c34c2042649cac34daec286c9dd37979c9f632b5e2b369b46",
+  "fixture": "0c88727a727920c345c897ad36997c8797dc68b652260868a4288ecd4550f729"
  },
  "rules": [
   "two modules",
@@ -200,7 +200,8 @@
   "a name a plain module takes by a star of a module that binds it only under a condition, the module alone allowed",
   "a name a package takes by a star of a module that binds it on every way, its init alone allowed",
   "a name a package takes by a star of a module whose __all__ lists it and that binds it only under a condition, its init alone allowed",
-  "a name a plain module takes by a star of a module whose __all__ lists it and that binds it only under a condition, the module alone allowed"
+  "a name a plain module takes by a star of a module whose __all__ lists it and that binds it only under a condition, the module alone allowed",
+  "a relative import under a __package__ set through globals, its own package's files allowed"
  ],
  "answers": {
   "3.12": {
@@ -5489,6 +5490,33 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "a relative import under a __package__ set through globals, its own package's files allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/g2_pkg/__init__.py' should only import files 'src/g2_pkg/__init__.py', 'src/g2_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/g2_pkg/__init__.py",
+       "element": "g2_pkg",
+       "line": 2,
+       "message": "what `from . import util` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
     }
    }
   },
@@ -10756,6 +10784,33 @@
        "element": "takes_all_star_plain",
        "line": 1,
        "message": "what `from all_star_plain import util` imports is not known: no folder holds `all_star_plain.util`, and whether `all_star_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a relative import under a __package__ set through globals, its own package's files allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/g2_pkg/__init__.py' should only import files 'src/g2_pkg/__init__.py', 'src/g2_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/g2_pkg/__init__.py",
+       "element": "g2_pkg",
+       "line": 2,
+       "message": "what `from . import util` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16059,6 +16114,33 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "a relative import under a __package__ set through globals, its own package's files allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/g2_pkg/__init__.py' should only import files 'src/g2_pkg/__init__.py', 'src/g2_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/g2_pkg/__init__.py",
+       "element": "g2_pkg",
+       "line": 2,
+       "message": "what `from . import util` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
     }
    }
   },
@@ -21341,6 +21423,33 @@
        "element": "takes_all_star_plain",
        "line": 1,
        "message": "what `from all_star_plain import util` imports is not known: no folder holds `all_star_plain.util`, and whether `all_star_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a relative import under a __package__ set through globals, its own package's files allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/g2_pkg/__init__.py' should only import files 'src/g2_pkg/__init__.py', 'src/g2_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/g2_pkg/__init__.py",
+       "element": "g2_pkg",
+       "line": 2,
+       "message": "what `from . import util` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

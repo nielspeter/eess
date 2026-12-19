@@ -12345,6 +12345,78 @@
      }
     ]
    }
+  },
+  {
+   "name": "a relative import under a __package__ set through globals, its own package's files allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/g2_pkg/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/g2_pkg/__init__.py",
+           "src/g2_pkg/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`globals()['__package__'] = 'other_pkg'` makes Python read `from . import util` from `other_pkg`, which it loads, and which the rule does not allow; the module may set its own `__package__` by a way its code does not spell (bug 0846)",
+    "because": [
+     {
+      "file": "known/src/g2_pkg/__init__.py",
+      "line": 2,
+      "says": [
+       "what `from . import util` imports is not known",
+       "this module may set its own `__package__`"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

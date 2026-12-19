@@ -370,7 +370,7 @@ ROWS = [
     ('modules: a plain module\'s name not known passes but for a file that bears it', MODULES, '            Binds::Unknown if !served && self.facts_at(path).is_some() => {', '            Binds::Unknown if !served && self.facts_at(path).is_some() && false => {'),
     ('binds: what a `*` takes of an `__init__` that sets its own package is read as it is named', BINDINGS, '                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).\n                runs_more = true;', '                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).\n                runs_more = false;'),
     ('binds: a relative import binds as the module is named, whatever package it sets for itself', BINDINGS, '            if sets_package && import.level > 0 {', '            if false && sets_package && import.level > 0 {'),
-    ('modules: a relative import is read as the module is named, whatever package it sets for itself', MODULES, '        if import.level > 0 && sets_package() {', '        if false && import.level > 0 && sets_package() {'),
+    ('modules: a relative import is read as the module is named, whatever package it sets for itself', MODULES, '        if import.level > 0 && sets_package {', '        if false && import.level > 0 && sets_package {'),
     ('resolve: a file on the path is passed over, as a folder that holds nothing', RESOLVE, '            None if self.reading.is_file(folder) => Searched::File,', '            None if self.reading.is_file(folder) => Searched::Nothing,'),
     ('defined: a module given by importlib.import_module gives itself nothing', DEFINED, '        "importlib.import_module",\n', ''),
     ('binds: a with binds on every way by its body', BINDINGS, '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),', '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)) || on_every_way(&with.body, name),'),
@@ -381,6 +381,7 @@ ROWS = [
     ('binds: what a found namespace package lacks is taken as certain', BINDINGS, '            Found::Namespace { .. } => Binds::Unknown,', '            Found::Namespace { .. } => Binds::No,'),
     ('names: the last of several star imports that give a name decides nothing', WAYS, '        if let Some(last) = starred.last.filter(|last| several && last.decides) {', '        if let Some(last) = starred.last.filter(|last| several && last.decides && false) {'),
     ('defined: a target bound only on some ways is read as there', DEFINED, '    if let Some(why) = bound_on_some_ways(module, found, first, modules) {', '    if let Some(why) = bound_on_some_ways(module, found, first, modules).filter(|_| false) {'),
+    ('binds: a module that may give itself names keeps its own __package__', BINDINGS, '    writes_own_package(facts) || may_add(facts)', '    writes_own_package(facts)'),
     ('binds: a for over a written sequence binds nothing for certain', BINDINGS, '        Stmt::For(each) if runs_once(&each.iter) => {', '        Stmt::For(each) if runs_once(&each.iter) && false => {'),
     ('binds: what an import takes of a found module is taken for certain', BINDINGS, '                let taken = taken.filter(|_| taking);', '                let taken = taken.filter(|_| false);'),
     ('binds: a name a module binds only on some ways is taken for certain', BINDINGS, '            Binds::Yes if on_some_ways() => Binds::Unknown,', '            Binds::Yes if on_some_ways() && false => Binds::Unknown,'),
@@ -1067,7 +1068,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 878
+FLOOR = 879
 
 
 def self_check() -> list[str]:
