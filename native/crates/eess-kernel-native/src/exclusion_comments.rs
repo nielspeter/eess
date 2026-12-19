@@ -38,6 +38,11 @@ pub struct ExclusionWarning {
     pub file: String,
     pub line: u32,
     pub kind: WarningKind,
+    /// The id an undocumented waiver names (`None` for a malformed directive): its finding belongs
+    /// to the rule of that id, and to no other (bug 0815). Not a field of stock's warning, so not
+    /// written.
+    #[serde(skip)]
+    pub rule_id: Option<String>,
 }
 
 /// `ParseResult`
@@ -137,6 +142,7 @@ fn warn_undocumented(
             file: file.to_string(),
             line,
             kind: WarningKind::Undocumented,
+            rule_id: Some(id.clone()),
         });
     }
 }
@@ -251,6 +257,7 @@ impl Scan<'_> {
             file: self.file.to_string(),
             line,
             kind: WarningKind::Malformed,
+            rule_id: None,
         });
     }
 

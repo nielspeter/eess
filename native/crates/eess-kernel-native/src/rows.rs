@@ -12,7 +12,7 @@ use crate::collect_result::{Columns, Evidence};
 use crate::filters::{
     Flavor, Matched, RuleContext, ScannedFiles, Waivable, WaiverSource, excluded_said,
     read_scanned, refused_waivers, say_no_id, stale_said, stamp_after, undocumented_findings,
-    waived,
+    waivable_ids, waived,
 };
 use crate::report::{Gate, evidence_gate};
 use crate::session::Session;
@@ -346,6 +346,18 @@ pub fn apply_filters_rows(
         return RowsFiltered::ended();
     }
     let mut receipt_kept = receipt_kept;
+    // The ids a waiver may name to waive one of these findings (bug 0815): each given one's stamp,
+    // else the rule's, and each made one's own.
+    let ids = ctx.id.as_deref().map(|rule_id| {
+        waivable_ids(
+            rule_id,
+            result.iter().filter_map(|r| match r {
+                Row::Given(k) => Some(columns.stamps(*k)[0].or(ctx.id.as_deref())),
+                Row::Made(v) if v.bypass_filters => None,
+                Row::Made(v) => Some(v.rule_id.as_deref()),
+            }),
+        )
+    });
     match &ctx.id {
         Some(rule_id) if !read.comments.is_empty() => {
             let Some(kept) = waive_rows(session, result, columns, ctx, rule_id, &read, writer)
@@ -361,8 +373,8 @@ pub fn apply_filters_rows(
     if session.has_raised() {
         return RowsFiltered::ended();
     }
-    if let Some(rule_id) = &ctx.id {
-        let made = undocumented_findings(session, rule_id, read.undocumented, (flavor, writer));
+    if let Some(ids) = &ids {
+        let made = undocumented_findings(session, ids, read.undocumented, (flavor, writer));
         result.extend(made.into_iter().map(Row::made));
     }
     if session.has_raised() {

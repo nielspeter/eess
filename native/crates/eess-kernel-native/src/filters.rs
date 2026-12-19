@@ -300,6 +300,15 @@ pub fn apply_filters_with(
         return Filtered::ended();
     }
     let mut waived = Vec::new();
+    let ids = ctx.id.as_deref().map(|rule_id| {
+        waivable_ids(
+            rule_id,
+            result
+                .iter()
+                .filter(|v| !v.bypass_filters)
+                .map(|v| v.rule_id.as_deref()),
+        )
+    });
     match &ctx.id {
         Some(rule_id) if !read.comments.is_empty() => {
             (result, waived) =
@@ -316,10 +325,10 @@ pub fn apply_filters_with(
     if session.has_raised() {
         return Filtered::ended();
     }
-    if let Some(rule_id) = &ctx.id {
+    if let Some(ids) = &ids {
         result.extend(undocumented_findings(
             session,
-            rule_id,
+            ids,
             read.undocumented,
             (flavor, writer),
         ));
@@ -857,6 +866,18 @@ fn waive_by_comment(
     (kept, waived_ones)
 }
 
+/// The ids a waiver may name to waive one of a rule's findings: the rule's own, and each id a
+/// finding the waivers test carries. A waiver with no reason that names any other id is not this
+/// rule's to report (bug 0815), as a stale waiver of another id is not this rule's to say.
+pub(crate) fn waivable_ids<'a>(
+    rule_id: &str,
+    findings: impl Iterator<Item = Option<&'a str>>,
+) -> HashSet<String> {
+    let mut ids: HashSet<String> = findings.flatten().map(str::to_string).collect();
+    ids.insert(rule_id.to_string());
+    ids
+}
+
 /// What the waivers read of a finding that does not bypass the filters: its `ruleId`, the file it
 /// names (a held one by its place, [`file_key`]), its `line`, and the places of its `line` and
 /// `file` where the host holds them.
@@ -1035,17 +1056,23 @@ pub(crate) fn say_no_id(
 }
 
 /// The finding each waiver with no reason becomes, under a rule with an id: the waiver still
-/// applies, and this takes the waived finding's place. One in a `file` the host holds writes it
-/// where its element reads it (`${ruleId}@${warning.file}:…`), and its `file` is the caller's value
-/// (finding 5887); what writing it throws ends it there.
+/// applies, and this takes the waived finding's place. Only a waiver of an id in `ids` (the rule's,
+/// [`waivable_ids`]) is this rule's, and its finding and remedy keep the id it names: made under
+/// another rule's id, its Fix rewrote the waiver into one of that rule and excused that rule's
+/// finding (bug 0815). One in a `file` the host holds writes it where its element reads it
+/// (`${ruleId}@${warning.file}:…`), and its `file` is the caller's value (finding 5887); what
+/// writing it throws ends it there.
 pub(crate) fn undocumented_findings(
     session: &mut Session,
-    rule_id: &str,
+    ids: &HashSet<String>,
     undocumented: Vec<ExclusionWarning>,
     (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
 ) -> Vec<Violation> {
     let mut out = Vec::with_capacity(undocumented.len());
     for warning in undocumented {
+        let Some(rule_id) = warning.rule_id.as_deref().filter(|id| ids.contains(*id)) else {
+            continue;
+        };
         let held = held_file_place(&warning.file);
         let file = match file_written(session, writer, &warning.file) {
             Ok(file) => file,
@@ -1494,5 +1521,72 @@ mod tests {
         let left: Vec<&str> = some.iter().map(|v| v.element.as_str()).collect();
         assert_eq!(left, ["x2"]);
         assert_eq!(excluded(&["nothing"], &[], false).len(), 2);
+    }
+
+    /// The findings `text` leaves of `found` under the rule `id`, in either flavour, and what was said.
+    fn filtered(
+        id: &str,
+        found: Vec<Violation>,
+        text: &'static str,
+        flavor: Flavor,
+    ) -> (Vec<Violation>, String) {
+        let ctx = RuleContext {
+            id: Some(id.into()),
+            ..RuleContext::default()
+        };
+        let mut session = Session::new("/");
+        let kept = apply_filters(&mut session, found, &ctx, &mut Text(text), flavor).kept;
+        (kept, session.stderr)
+    }
+
+    /// Each kept finding's id and line.
+    fn ids_and_lines(kept: &[Violation]) -> Vec<(Option<&str>, u32)> {
+        kept.iter()
+            .map(|v| (v.rule_id.as_deref(), v.line))
+            .collect()
+    }
+
+    /// Bug 0815: a waiver with no reason is a finding of the rule it names, with a remedy in that
+    /// id, and never of another rule with a finding in its file.
+    #[test]
+    fn a_reasonless_waiver_is_a_finding_of_the_rule_it_names_only() {
+        for flavor in [Flavor::KERNEL, Flavor::TS] {
+            let (kept, _) = filtered(
+                "this/rule",
+                finding(),
+                "// eess-exclude other/rule\nx\n",
+                flavor,
+            );
+            let lines: Vec<u32> = kept.iter().map(|v| v.line).collect();
+            assert_eq!(lines, [2], "{flavor:?}");
+            let (kept, _) = filtered(
+                "other/rule",
+                finding(),
+                "// eess-exclude other/rule\nx\n",
+                flavor,
+            );
+            assert_eq!(
+                ids_and_lines(&kept),
+                [(Some("other/rule"), 1)],
+                "{flavor:?}"
+            );
+            assert!(
+                kept[0].suggestion.as_deref().is_some_and(
+                    |s| s.starts_with("Add a reason: // eess-exclude other/rule: <why>")
+                )
+            );
+        }
+        // A finding that carries its own id is waived by that id: its reasonless waiver is reported.
+        let own = vec![Violation {
+            rule_id: Some("own/id".into()),
+            ..finding().remove(0)
+        }];
+        let (kept, _) = filtered(
+            "this/rule",
+            own,
+            "// eess-exclude own/id\nx\n",
+            Flavor::KERNEL,
+        );
+        assert_eq!(ids_and_lines(&kept), [(Some("own/id"), 1)]);
     }
 }

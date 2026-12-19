@@ -398,6 +398,121 @@
     ],
     "suppressions": []
    }
+  },
+  "46": {
+   "record": "bug 0815",
+   "cause": "bug 0815, fixed in this repository: a waiver with no reason naming demo/rule was made a finding of the rule other/rule, under other/rule's id, and its Fix told the author to rewrite it as // eess-exclude other/rule: <why>, a waiver of this rule; it is the finding of the rule it names only",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "other/rule"
+      ],
+      [
+       "element",
+       "tests/eess_pool/files/waived.ts:2"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       2
+      ],
+      [
+       "message",
+       "tests/eess_pool/files/waived.ts:2 is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [
+     [
+      "other/rule",
+      "tests/eess_pool/files/waived.ts"
+     ]
+    ],
+    "same": false
+   }
+  },
+  "47": {
+   "record": "bug 0815",
+   "cause": "bug 0815, fixed in this repository: a waiver with no reason naming demo/rule was made a finding of the rule other/rule, under other/rule's id, and its Fix told the author to rewrite it as // eess-exclude other/rule: <why>, a waiver of this rule; it is the finding of the rule it names only",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "demo rule"
+      ],
+      [
+       "ruleId",
+       "other/rule"
+      ],
+      [
+       "element",
+       "tests/eess_pool/files/waived.ts:2"
+      ],
+      [
+       "file",
+       "tests/eess_pool/files/waived.ts"
+      ],
+      [
+       "line",
+       2
+      ],
+      [
+       "message",
+       "tests/eess_pool/files/waived.ts:2 is wrong"
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "suggestion",
+       null
+      ],
+      [
+       "docs",
+       null
+      ],
+      [
+       "codeFrame",
+       null
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [
+     [
+      "other/rule",
+      "tests/eess_pool/files/waived.ts"
+     ]
+    ]
+   }
   }
  }
 }
