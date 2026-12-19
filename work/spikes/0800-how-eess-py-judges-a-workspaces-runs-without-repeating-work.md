@@ -125,7 +125,7 @@ Per rule, the engine's time as the Python host waits for it (one round of each, 
 file's order): today 85, 25, 24, 35, 24, 26, 27, 27, 25, 77, 84, 77, 73 (609 in all); the prototype 77, 6, 5,
 16, 5, 6, 7, 7, 6, 57, 30, 29, 20 (271 in all). The rest of the run, about 0.15 s in both, is the Python host:
 starting the interpreter, the roots and the environment, and its own walk of the runs
-([bug 0797](../bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
+([bug 0797](../bugs/fixed/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
 
 The 26 rules, three rounds at load 8.2: 1.54–1.57 s of CPU before, 0.81–0.91 s after. The second rule file
 keeps a second set of runs, built once. Peak memory of the 13 rules: 59.4–59.8 MB before, 61.3–61.9 MB after.

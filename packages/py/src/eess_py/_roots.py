@@ -37,15 +37,19 @@ import glob
 import os
 import re
 import shlex
+import stat
+import time
 import tomllib
 from collections.abc import Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Final, Literal
 
 from eess_py._refusals import ArchConfigError
 
-__all__ = ["BACKENDS", "Root", "Roots", "RootsNotRead", "Run", "roots"]
+__all__ = ["BACKENDS", "Read", "Root", "Roots", "RootsNotRead", "Run", "recording", "roots"]
 
 
 class RootsNotRead(ArchConfigError, ValueError):
@@ -138,7 +142,7 @@ def roots(
     for installed in _installed_projects(folder, members):
         shared += _installed(folder, installed)
     for given in script_dirs:
-        if not (folder / given).is_dir():
+        if not _is_dir(folder / given):
             raise RootsNotRead(f"`script_dirs` names {given!r}, which is no folder of {folder}")
         shared.append(Root(_rel(folder, folder / given), "given: a folder scripts are run from (`script_dirs`)"))
     if _workspace(folder) is None and not _builds(folder):
@@ -161,12 +165,185 @@ def roots(
     return Roots(tuple(_unique(shared)), tuple(r for r in made if r is not None), said, contradicts)
 
 
+# ---- what a derivation read (bug 0797) -----------------------------------------------------------------------------
+
+
+#: How a derivation asked of a path, in the kernel's words (`eess_kernel::door::Seen`): what it names, links followed;
+#: the path itself; a folder's entries.
+FOLLOW: Final = "follow"
+UNFOLLOWED: Final = "unfollowed"
+LISTED: Final = "listed"
+
+
+def stamp(path: str | os.PathLike[str], how: str = FOLLOW) -> list[Any] | None:
+    """`path`'s stamp as the kernel takes it (`eess_kernel::stamp::Stamp`), asked as `how` says, in the kernel's
+    `derived` words: its kind, length, times of modification and of change each `[seconds, nanoseconds]`, inode and
+    device as decimal strings (the last three none off POSIX, as there); `None` where nothing can be stat'd there."""
+    try:
+        status = os.lstat(path) if how == UNFOLLOWED else os.stat(path)
+    except (OSError, ValueError):
+        return None
+    mode = status.st_mode
+    if stat.S_ISLNK(mode):
+        kind = "link"
+    elif stat.S_ISDIR(mode):
+        kind = "folder"
+    elif stat.S_ISREG(mode):
+        kind = "file"
+    else:
+        kind = "other"
+    modified = list(divmod(status.st_mtime_ns, 1_000_000_000))
+    if os.name == "posix":
+        changed = list(divmod(status.st_ctime_ns, 1_000_000_000))
+        inode, device = status.st_ino, status.st_dev
+    else:
+        changed, inode, device = [0, 0], 0, 0
+    return [kind, status.st_size, modified, changed, str(inode), str(device)]
+
+
+@dataclass
+class Read:
+    """What one derivation saw, for the engine to judge by the family's rule for a read (bugs 0797 and 0832): when it
+    began, and each path it read, probed or listed with the stamp it took of it, absent ones too (one made later changes
+    what is derived). The engine compares each stamp with the disk as it is, the racily-clean rule included, so a path
+    changed after the derivation began never vouches for it, and keeps nothing: what the host did not stamp is never
+    taken as unchanged. A path stamped twice differently within one derivation was read while it changed (`torn`). A
+    derivation that read what no stamp of its own bounds (a `**` glob that crossed a link, which `glob.iglob` follows
+    and the stamps do not) is never held (`unbounded`; bug 0832)."""
+
+    at: float = field(default_factory=time.time)
+    seen: dict[tuple[str, str], list[Any] | None] = field(default_factory=dict)
+    torn: bool = False
+    unbounded: bool = False
+
+    def saw(self, path: str | os.PathLike[str], how: str = FOLLOW) -> list[Any] | None:
+        """Stamps `path`, asked as `how` says, and keeps the first stamp of it: answers the stamp taken now."""
+        taken = stamp(path, how)
+        key = (os.fspath(path), how)
+        if key not in self.seen:
+            self.seen[key] = taken
+        elif self.seen[key] != taken:
+            self.torn = True
+        return taken
+
+    def request(self) -> dict[str, Any]:
+        """`derived` as a request carries it (the kernel's `eess-derived`)."""
+        return {"at": self.at, "torn": self.torn, "seen": [[path, how, taken] for (path, how), taken in sorted(self.seen.items())]}
+
+
+_READ: ContextVar[Read | None] = ContextVar("eess_py_roots_read", default=None)
+#: The folders one derivation listed, for that derivation alone: each is listed once, whichever run of pytest asks.
+_LISTED: ContextVar[dict[Path, list[Path]] | None] = ContextVar("eess_py_roots_listed", default=None)
+
+
+@contextmanager
+def recording(read: Read) -> Iterator[Read]:
+    """Records into `read` what the derivations made within read of the disk."""
+    token, listed = _READ.set(read), _LISTED.set({})
+    try:
+        yield read
+    finally:
+        _LISTED.reset(listed)
+        _READ.reset(token)
+
+
+def _saw(path: Path, how: str = FOLLOW) -> list[Any] | None:
+    """`path`'s stamp, taken before it is read and kept by the read being recorded, if one is."""
+    read = _READ.get()
+    return read.saw(path, how) if read is not None else stamp(path, how)
+
+
+def _read(path: Path) -> Path:
+    """`path`, a file about to be read: stamped first."""
+    _saw(path)
+    return path
+
+
+def _is_file(path: Path) -> bool:
+    taken = _saw(path)
+    return taken is not None and taken[0] == "file"
+
+
+def _is_dir(path: Path) -> bool:
+    taken = _saw(path)
+    return taken is not None and taken[0] == "folder"
+
+
+def _exists(path: Path) -> bool:
+    return _saw(path) is not None
+
+
+def _iterdir(folder: Path) -> list[Path]:
+    """`folder`'s entries, the folder stamped before it is listed: listed once in the derivation being recorded."""
+    listed = _LISTED.get()
+    if listed is not None and folder in listed:
+        return listed[folder]
+    _saw(folder, LISTED)
+    entries = list(folder.iterdir())
+    if listed is not None:
+        listed[folder] = entries
+    return entries
+
+
+def _entry(entry: Path) -> tuple[bool, bool, bool]:
+    """What an entry of a listed folder is: a file, a folder (each with links followed), a link. A link is stamped
+    itself and through to what it names, and told by that stamp: its folder's listing does not move when only its target
+    does (the enforcement review of #399, its re-check's N3). Any other entry is told by its folder's listing, which moves
+    when it is replaced by one of another kind."""
+    try:
+        own = os.lstat(entry)
+    except OSError:
+        return False, False, False
+    if not stat.S_ISLNK(own.st_mode):
+        return stat.S_ISREG(own.st_mode), stat.S_ISDIR(own.st_mode), False
+    _saw(entry, UNFOLLOWED)
+    target = _saw(entry)
+    return target is not None and target[0] == "file", target is not None and target[0] == "folder", True
+
+
+def _globbed(base: Path, pattern: str, follows_links: bool = False) -> None:
+    """Stamps for the read being recorded what a glob of `pattern` from `base` reads, for the globs `Path.glob` and
+    `glob.iglob` answer (a `**`, and pytest's `testpaths`): each folder whose entries a wildcard part matches against,
+    every folder one `**` reaches (no link followed), and each path a plain part names. A glob that follows links
+    (`follows_links`: `glob.iglob`'s `**`, unlike `Path.glob`'s) and meets a link to a folder under a `**` reads what
+    these stamps do not bound: the read is then `unbounded`, and never held."""
+    read = _READ.get()
+    if read is None:
+        return
+    frontier = [base]
+    for part in PurePosixPath(pattern).parts:
+        reached: list[Path] = []
+        for folder in frontier:
+            if part == "**":
+                below = [folder]
+                while below:
+                    at = below.pop()
+                    reached.append(at)
+                    try:
+                        entries = _iterdir(at)
+                    except OSError:
+                        continue
+                    told = [(entry, *_entry(entry)) for entry in entries]
+                    below += [entry for entry, _, is_dir, is_link in told if is_dir and not is_link]
+                    if follows_links and any(is_dir and is_link for _, _, is_dir, is_link in told):
+                        read.unbounded = True
+            elif any(c in part for c in "*?["):
+                try:
+                    entries = _iterdir(folder)
+                except OSError:
+                    continue
+                reached += [entry for entry in entries if fnmatch.fnmatchcase(entry.name, part) and _is_dir(entry)]
+            else:
+                reached.append(_read(folder / part))
+        frontier = reached
+
+
 # ---- reading files -------------------------------------------------------------------------------------------------
 
 
 def _toml(path: Path) -> dict[str, Any]:
     try:
-        with path.open("rb") as file:
+        with _read(path).open("rb") as file:
             return tomllib.load(file)
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise RootsNotRead(f"{path} does not read: {error}") from error
@@ -175,7 +352,7 @@ def _toml(path: Path) -> dict[str, Any]:
 def _parsed(path: Path) -> configparser.ConfigParser:
     parser = configparser.ConfigParser(interpolation=None)
     try:
-        with path.open(encoding="utf-8") as file:
+        with _read(path).open(encoding="utf-8") as file:
             parser.read_file(file)
     except (OSError, UnicodeDecodeError, configparser.Error) as error:
         raise RootsNotRead(f"{path} does not read: {error}") from error
@@ -189,7 +366,7 @@ def _ini(path: Path, section: str) -> dict[str, str] | None:
 
 def _manifest(folder: Path) -> dict[str, Any]:
     path = folder / "pyproject.toml"
-    return _toml(path) if path.is_file() else {}
+    return _toml(path) if _is_file(path) else {}
 
 
 # ---- what is installed ---------------------------------------------------------------------------------------------
@@ -201,7 +378,7 @@ def _builds(folder: Path) -> bool:
     package = manifest.get("tool", {}).get("uv", {}).get("package")
     if package is not None:
         return bool(package)
-    return "build-system" in manifest or (folder / "setup.py").is_file()
+    return "build-system" in manifest or _is_file(folder / "setup.py")
 
 
 def _workspace(folder: Path) -> Mapping[str, Any] | None:
@@ -233,17 +410,40 @@ def _members(folder: Path) -> list[str]:
             name = _rel(folder, path)
             if name in excluded or name in found:
                 continue
-            if not (path / "pyproject.toml").is_file():
+            if not _is_file(path / "pyproject.toml"):
                 # As uv: a folder `members` matches is a member, and one with no manifest an error.
                 raise RootsNotRead(f"the workspace member `{name}` holds no `pyproject.toml` (it matches `{pattern}`), which uv refuses too")
             found.append(name)
     return found
 
 
+def _listed(folder: Path, pattern: str) -> list[Path]:
+    """`folder`'s entries for the workspace glob `pattern`: one it cannot list is refused by name, never passed over
+    (`Path.glob` passed it over, and the member under it with it: the enforcement review of #399)."""
+    try:
+        return _iterdir(folder)
+    except OSError as error:
+        raise RootsNotRead(f"the workspace glob `{pattern}` reaches {folder}, which does not list: {error}") from error
+
+
 def _glob(folder: Path, pattern: str) -> list[Path]:
     if os.path.isabs(pattern) or ".." in PurePosixPath(pattern).parts:
         raise RootsNotRead(f"the workspace glob `{pattern}` leaves the project folder")
-    return sorted(p for p in folder.glob(pattern) if p.is_dir() and not p.name.startswith("."))
+    parts = PurePosixPath(pattern).parts
+    if not parts or any("**" in part for part in parts):
+        _globbed(folder, pattern)
+        matched: Iterable[Path] = folder.glob(pattern)
+    else:
+        # Part by part, as pathlib's glob matches on POSIX (`fnmatchcase`, a wildcard part entering folders only), but
+        # through the derivation's listings, so a folder many patterns pass through is listed once (bug 0797).
+        found = [folder]
+        for part in parts:
+            if any(wild in part for wild in "*?["):
+                found = [entry for at in found if _is_dir(at) for entry in _listed(at, pattern) if fnmatch.fnmatchcase(entry.name, part)]
+            else:
+                found = [at / part for at in found]
+        matched = found
+    return sorted(p for p in matched if _is_dir(p) and not p.name.startswith("."))
 
 
 def _installed_projects(project: Path, members: Sequence[str]) -> list[str]:
@@ -259,7 +459,7 @@ def _installed_projects(project: Path, members: Sequence[str]) -> list[str]:
             for entry in entries:
                 if isinstance(entry, Mapping) and isinstance(entry.get("path"), str) and entry.get("editable") is True:
                     target = Path(os.path.normpath(project / member / entry["path"]))
-                    if target.is_dir() and target.is_relative_to(project):
+                    if _is_dir(target) and target.is_relative_to(project):
                         name = _rel(project, target)
                         if name not in found:
                             found.append(name)
@@ -276,7 +476,7 @@ def _installed(project: Path, member: str) -> list[Root]:
     tool: Mapping[str, Any] = manifest.get("tool", {})
     name = _module_name(str(manifest.get("project", {}).get("name", folder.name)))
     where = f"`{member}/pyproject.toml`" if member != "." else "`pyproject.toml`"
-    if not backend and (folder / "setup.py").is_file():
+    if not backend and _is_file(folder / "setup.py"):
         backend = "setuptools.build_meta:__legacy__"
     if backend == "uv_build":
         built = tool.get("uv", {}).get("build-backend", {})
@@ -289,12 +489,12 @@ def _installed(project: Path, member: str) -> list[Root]:
         return _setuptools(project, folder, tool.get("setuptools", {}), where)
     if backend == "flit_core.buildapi":
         module = str(tool.get("flit", {}).get("module", {}).get("name", name))
-        inside = (folder / "src" / module).exists() or (folder / "src" / f"{module}.py").exists()
+        inside = _exists(folder / "src" / module) or _exists(folder / "src" / f"{module}.py")
         return [_root(project, folder / "src" if inside else folder, f"{where}'s build backend, flit_core, finds `{module}` "
                       + ("under `src`" if inside else "in the project's folder"))]
     if backend == "pdm.backend":
         given = tool.get("pdm", {}).get("build", {}).get("package-dir")
-        package_dir = str(given) if given is not None else ("src" if (folder / "src").is_dir() else ".")
+        package_dir = str(given) if given is not None else ("src" if _is_dir(folder / "src") else ".")
         return [_root(project, folder / package_dir, f"{where}'s build backend, pdm-backend, installs `package-dir` {package_dir!r}"
                       + ("" if given is not None else " (by the layout)"))]
     if backend == "poetry.core.masonry.api":
@@ -302,7 +502,7 @@ def _installed(project: Path, member: str) -> list[Root]:
         if packages:
             froms = _unique_str(str(p.get("from", ".")) for p in packages if isinstance(p, Mapping))
             return [_root(project, folder / f, f"{where}'s build backend, poetry-core, includes packages from {f!r}") for f in froms]
-        inside = (folder / "src" / name).is_dir()
+        inside = _is_dir(folder / "src" / name)
         return [_root(project, folder / "src" if inside else folder, f"{where}'s build backend, poetry-core, finds `{name}` "
                       + ("under `src`" if inside else "in the project's folder"))]
     if backend == "maturin":
@@ -335,7 +535,7 @@ def _hatch(project: Path, folder: Path, hatch: Mapping[str, Any], name: str, whe
     if packages:
         parents = _unique_str(str(PurePosixPath(str(p)).parent) for p in packages)
         return [_root(project, folder / p, f"{where}'s build backend, hatchling, installs the folder above `packages`") for p in parents]
-    inside = (folder / "src" / name).is_dir() or (folder / "src" / f"{name}.py").is_file()
+    inside = _is_dir(folder / "src" / name) or _is_file(folder / "src" / f"{name}.py")
     return [_root(project, folder / "src" if inside else folder, f"{where}'s build backend, hatchling, finds `{name}` "
                   + ("under `src`" if inside else "in the project's folder"))]
 
@@ -343,7 +543,7 @@ def _hatch(project: Path, folder: Path, hatch: Mapping[str, Any], name: str, whe
 def _setup_cfg(folder: Path) -> tuple[dict[str, str] | None, list[str] | None]:
     """`setup.cfg`'s `[options] package_dir` (as a mapping) and `[options.packages.find] where`."""
     path = folder / "setup.cfg"
-    if not path.is_file():
+    if not _is_file(path):
         return None, None
     parser = _parsed(path)
     package_dir: dict[str, str] | None = None
@@ -375,12 +575,12 @@ def _setuptools(project: Path, folder: Path, setuptools: Mapping[str, Any], wher
         inside = [w for w in finds if os.path.normpath(w) != "."]
         if inside:
             return [_root(project, folder / str(w), f"{where}'s build backend, setuptools, finds packages `where` {w!r} ({stated})") for w in inside]
-    elif (folder / "setup.py").is_file():
+    elif _is_file(folder / "setup.py"):
         raise RootsNotRead(
             f"{where}: a `setup.py` may state the layout in code, which eess-py does not run; state it in "
             "`[tool.setuptools]` or `setup.cfg`, or name the folder in `script_dirs`"
         )
-    if finds is None and (folder / "src").is_dir():
+    if finds is None and _is_dir(folder / "src"):
         return [_root(project, folder / "src", f"{where}'s build backend, setuptools, finds a src layout")]
     return [_root(project, folder, f"{where}'s build backend, setuptools, installs a flat layout by an editable finder, "
                   "which puts no folder on the path: the project folder stands in for the finder")]
@@ -443,7 +643,7 @@ def _locate(run: Path, project: Path) -> _Config:
     for base in (run, *run.parents):
         for name in PYTEST_CONFIGS:
             path = base / name
-            if path.is_file():
+            if _is_file(path):
                 if name == "pyproject.toml" and first_pyproject is None:
                     first_pyproject = base
                 found = _config_in(path)
@@ -480,6 +680,7 @@ def _starts(run: Path, config: _Config) -> list[Path]:
     found: list[Path] = []
     if run == config.folder:
         for pattern in config.paths("testpaths"):
+            _globbed(config.folder, pattern, follows_links=True)
             found += [Path(p) for p in sorted(glob.iglob(str(config.folder / pattern), recursive=True))]
     return found or [run]
 
@@ -488,8 +689,8 @@ def _skipped(folder: Path, patterns: Sequence[str]) -> bool:
     return (
         folder.name == "__pycache__"
         or any(fnmatch.fnmatch(folder.name, p) for p in patterns)
-        or (folder / "pyvenv.cfg").is_file()
-        or (folder / "conda-meta" / "history").is_file()
+        or _is_file(folder / "pyvenv.cfg")
+        or _is_file(folder / "conda-meta" / "history")
     )
 
 
@@ -506,20 +707,21 @@ def _collected(run: Path, starts: Sequence[Path], config: _Config) -> Iterator[P
 
     def walk(folder: Path) -> Iterator[Path]:
         try:
-            entries = sorted((e for e in folder.iterdir() if not left_out(e)), key=lambda e: (e.is_dir(), e.name))
+            listed = [e for e in _iterdir(folder) if not left_out(e)]
         except OSError as error:
             raise RootsNotRead(f"{folder} does not read: {error}") from error
-        for entry in entries:
-            if entry.is_file() and (entry.name == "conftest.py" or any(fnmatch.fnmatch(entry.name, p) for p in files)):
+        entries = sorted(((entry, *_entry(entry)) for entry in listed), key=lambda told: (told[2], told[0].name))
+        for entry, is_file, _, _ in entries:
+            if is_file and (entry.name == "conftest.py" or any(fnmatch.fnmatch(entry.name, p) for p in files)):
                 yield entry
-        for entry in entries:
-            if entry.is_dir() and not entry.is_symlink() and not _skipped(entry, norecurse):
+        for entry, _, is_dir, is_link in entries:
+            if is_dir and not is_link and not _skipped(entry, norecurse):
                 yield from walk(entry)
 
     for start in starts:
-        if start.is_file():
+        if _is_file(start):
             yield start
-        elif start.is_dir():
+        elif _is_dir(start):
             yield from walk(start)
 
 
@@ -528,7 +730,7 @@ def _basedir(file: Path) -> Path:
     topmost package, or its own where it is in none (`resolve_package_path`)."""
     package: Path | None = None
     for parent in file.parents:
-        if not (parent / "__init__.py").is_file() or not parent.name.isidentifier():
+        if not _is_file(parent / "__init__.py") or not parent.name.isidentifier():
             break
         package = parent
     return package.parent if package is not None else file.parent
@@ -551,7 +753,7 @@ def _gathered(project: Path, folder: str, members: Sequence[str]) -> tuple[_Conf
         parent / "conftest.py"
         for start in starts
         for parent in reversed(start.parents)
-        if parent.is_relative_to(config.folder) and (parent / "conftest.py").is_file()
+        if parent.is_relative_to(config.folder) and _is_file(parent / "conftest.py")
     ]
     collected = [f for f in [*above, *_collected(run, starts, config)] if not any(f.is_relative_to(m) for m in skip)]
     return config, collected

@@ -163,7 +163,61 @@ pub struct Fingerprint {
     settled: bool,
 }
 
+/// How a host asked of a path it read itself and names to the engine with the stamp it took
+/// ([`Fingerprint::seen`]): as a read through the door asks it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Seen {
+    /// About what it names, links followed: its kind, or its text.
+    Follow,
+    /// About the path itself, a link not followed.
+    Unfollowed,
+    /// For a folder's entries.
+    Listed,
+}
+
+impl From<Seen> for How {
+    fn from(seen: Seen) -> How {
+        match seen {
+            Seen::Follow => How::Follow,
+            Seen::Unfollowed => How::Unfollowed,
+            Seen::Listed => How::Listed,
+        }
+    }
+}
+
 impl Fingerprint {
+    /// What a host's own read depended on, as the host saw it (bug 0832): each path as it asked it,
+    /// with the stamp it took before it read it, or `None` where nothing was there, from a read that
+    /// began at `started`. Judged as a read through the door is ([`Fingerprint::holds`]): each stamp
+    /// against the disk as it is now, the racily-clean rule included, and never kept where the host
+    /// stamped one path twice differently (`torn`, or two of `seen` disagreeing). Nothing the host did
+    /// not stamp is in it, so a path it read is never taken as unchanged for want of a stamp.
+    pub fn seen(
+        started: SystemTime,
+        torn: bool,
+        seen: impl IntoIterator<Item = (PathBuf, Seen, Option<Stamp>)>,
+    ) -> Fingerprint {
+        let mut torn = torn;
+        let mut kept: HashMap<Asked, Option<Stamp>> = HashMap::new();
+        for (path, how, stamp) in seen {
+            let asked = Asked {
+                path,
+                how: how.into(),
+            };
+            let stamp = stamp.map(|stamp| asked.seen(stamp));
+            match kept.get(&asked) {
+                Some(first) => torn |= *first != stamp,
+                None => {
+                    kept.insert(asked, stamp);
+                }
+            }
+        }
+        Fingerprint {
+            settled: settled(&kept, started, torn),
+            asked: kept.into_iter().collect(),
+        }
+    }
+
     /// Whether the read still holds: it was settled, and every path it touched has the stamp it had,
     /// or is still absent.
     pub fn holds(&self) -> bool {
@@ -483,6 +537,116 @@ mod tests {
 
     fn settle() {
         std::thread::sleep(crate::stamp::RACY + std::time::Duration::from_millis(100));
+    }
+
+    /// Bug 0832: what a host saw is judged by the door's own rule. Its stamps hold while the disk is
+    /// as it saw it; a file removed, one made where it saw none, a folder made where it saw none, a
+    /// link retargeted and a listing changed each make it not hold; a stamp younger than two seconds
+    /// when the host began never holds; nor does a path it stamped twice differently.
+    #[test]
+    fn what_a_host_saw_holds_by_the_doors_own_rule() {
+        let dir = std::env::temp_dir().join(format!("eess-kernel-seen-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("listed")).unwrap();
+        std::fs::write(dir.join("a.cfg"), "a\n").unwrap();
+        std::fs::write(dir.join("b.cfg"), "b\n").unwrap();
+        std::fs::write(dir.join("gone.cfg"), "g\n").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink("a.cfg", dir.join("link.cfg")).unwrap();
+        settle();
+        let paths = |dir: &Path| {
+            let mut seen = vec![
+                (dir.join("a.cfg"), Seen::Follow),
+                (dir.join("gone.cfg"), Seen::Follow),
+                (dir.join("absent.cfg"), Seen::Follow),
+                (dir.join("src"), Seen::Follow),
+                (dir.join("listed"), Seen::Listed),
+            ];
+            if cfg!(unix) {
+                seen.push((dir.join("link.cfg"), Seen::Follow));
+            }
+            seen
+        };
+        let saw = |at: SystemTime| {
+            Fingerprint::seen(
+                at,
+                false,
+                paths(&dir).into_iter().map(|(path, how)| {
+                    let stamp = if how == Seen::Unfollowed {
+                        Stamp::read_unfollowed(&path)
+                    } else {
+                        Stamp::read(&path)
+                    };
+                    (path, how, stamp)
+                }),
+            )
+        };
+        let now = SystemTime::now();
+        assert!(saw(now).holds(), "as the host saw it");
+        type Change = fn(&Path);
+        let mut changes: Vec<(&str, Change)> = vec![
+            ("a file removed", |dir| {
+                std::fs::remove_file(dir.join("gone.cfg")).unwrap()
+            }),
+            ("a file made where none was", |dir| {
+                std::fs::write(dir.join("absent.cfg"), "x\n").unwrap()
+            }),
+            ("a folder made where none was", |dir| {
+                std::fs::create_dir(dir.join("src")).unwrap()
+            }),
+            ("a listing changed", |dir| {
+                std::fs::write(dir.join("listed/new.py"), "").unwrap()
+            }),
+        ];
+        if cfg!(unix) {
+            changes.push(("a link retargeted", |dir| {
+                std::fs::remove_file(dir.join("link.cfg")).unwrap();
+                #[cfg(unix)]
+                std::os::unix::fs::symlink("b.cfg", dir.join("link.cfg")).unwrap();
+            }));
+        }
+        for (what, change) in changes {
+            settle();
+            let before = saw(SystemTime::now());
+            assert!(before.holds(), "{what}: before");
+            change(&dir);
+            assert!(!before.holds(), "{what}: told");
+        }
+        settle();
+        let young_at = SystemTime::now();
+        std::fs::write(dir.join("a.cfg"), "a again\n").unwrap();
+        assert!(
+            !saw(young_at).holds(),
+            "a stamp younger than two seconds when the host began"
+        );
+        settle();
+        let at = SystemTime::now();
+        let file = dir.join("a.cfg");
+        let stamp = Stamp::read(&file);
+        let mut other = stamp.clone();
+        if let Some(other) = other.as_mut() {
+            other.len += 1;
+        }
+        assert!(
+            Fingerprint::seen(at, false, [(file.clone(), Seen::Follow, stamp.clone())]).holds()
+        );
+        assert!(
+            !Fingerprint::seen(at, true, [(file.clone(), Seen::Follow, stamp.clone())]).holds(),
+            "torn"
+        );
+        assert!(
+            !Fingerprint::seen(
+                at,
+                false,
+                [
+                    (file.clone(), Seen::Follow, stamp),
+                    (file, Seen::Follow, other)
+                ]
+            )
+            .holds(),
+            "stamped twice differently"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// Bugs 0716 and 0717, as eess-ts's `disk.rs` proves them through its own door: a fingerprint

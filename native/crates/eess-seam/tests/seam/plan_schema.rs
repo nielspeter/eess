@@ -408,6 +408,25 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
         environment.extend(sent.map(|sent| (key.to_owned(), sent)));
         requests.push(r);
     }
+    // The kernel's `derived` (bugs 0797 and 0832), as eess-py's host asks it: what a host saw, judged;
+    // one whose stamp is not one refused for its shape.
+    requests.extend([
+        request(
+            "eess",
+            "derived",
+            Some(&py_project),
+            json!({ "derived": { "at": 1.0, "torn": false, "seen": [
+                ["app/a.py", "follow", ["file", 10, [1, 0], [1, 0], "7", "8"]],
+                ["app", "listed", null],
+            ] } }),
+        ),
+        request(
+            "eess",
+            "derived",
+            Some(&py_project),
+            json!({ "derived": { "at": 1.0, "torn": false, "seen": [["app/a.py", "follow", ["file"]]] } }),
+        ),
+    ]);
     requests.extend([
         request(
             "eess-py",
@@ -592,7 +611,7 @@ fn every_request_judged_and_every_answer_given_is_the_schemas() {
 
     assert_eq!(
         (checked.judged, checked.declined_for_shape, checked.faults),
-        (34, 22, 4),
+        (35, 23, 4),
         "judged, declined for their shape, faults"
     );
     std::fs::remove_dir_all(&dir).unwrap();
@@ -623,6 +642,33 @@ fn the_closed_lists_are_the_seams() {
 fn the_validator_refuses_what_the_schema_does_not_allow() {
     let schema = schema();
     for (def, value) in [
+        // The kernel's `derived` (bug 0832): a stamp of five items, an entry of four, a kind no stamp has,
+        // an inode as a number, a time of nanoseconds alone.
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", ["file", 1, [0, 0], [0, 0], "1"]]] } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", null, null]] } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", ["pipe", 1, [0, 0], [0, 0], "1", "1"]]] } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", ["file", 1, [0, 0], [0, 0], 1, "1"]]] } }),
+        ),
+        (
+            "request",
+            json!({ "version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": "/",
+                    "derived": { "at": 1.0, "torn": false, "seen": [["a", "follow", ["file", 1, 0, [0, 0], "1", "1"]]] } }),
+        ),
         ("answer", json!({ "stdout": "", "stderr": "" })),
         ("answer", json!({ "stdout": "", "stderr": "", "exit": -1 })),
         (

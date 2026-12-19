@@ -59,6 +59,10 @@ jobs:
       # is the gate, and the last point where a changeset can still be added.
       - run: npm run check:release
         if: github.event_name == 'pull_request'
+      # Each row of eess-py's sabotage matrix names text its file holds exactly once, the matrix holds its floor of rows,
+      # and no row changes nothing (bug 0830, the enforcement review of #399): the matrix itself is run by hand, so
+      # nothing else would say a row went dead. It runs no row and builds nothing; it is here, in a job merges need.
+      - run: python3 -I native/crates/eess-py-native/tests/sabotage.py --check
       # Workspace guardrails: no phantom deps, all @nielspeter/eess* locally linked.
       - run: npm run check:integrity
       # Dogfood: eess-ts validates the family's own architecture (kernel purity, dialect isolation).
