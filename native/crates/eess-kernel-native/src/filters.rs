@@ -1666,6 +1666,60 @@ mod tests {
                 format!("{}\n", stale_comment_notice("r", "a.ts", 3)),
                 "{flavor:?}"
             );
+            // Over the same line of another file, it reached nothing: stale, not refused.
+            let found = vec![
+                Violation {
+                    line: 3,
+                    ..finding().remove(0)
+                },
+                Violation {
+                    file: "b.ts".into(),
+                    bypass_filters: true,
+                    ..finding().remove(0)
+                },
+            ];
+            let ctx = RuleContext {
+                id: Some("r".into()),
+                ..RuleContext::default()
+            };
+            let mut session = Session::new("/");
+            let texts = [
+                ("a.ts", "// eess-exclude r: why\nx\nx\n"),
+                ("b.ts", "x\nx\n"),
+            ];
+            let kept = apply_filters(&mut session, found, &ctx, &mut PerFile(&texts), flavor).kept;
+            assert_eq!(kept.len(), 2, "{flavor:?}");
+            assert_eq!(
+                session.stderr,
+                format!("{}\n", stale_comment_notice("r", "a.ts", 1)),
+                "{flavor:?}"
+            );
+            // Over an unsuppressable finding of another id, it reached nothing of its own: stale.
+            let other = vec![Violation {
+                rule_id: Some("other".into()),
+                bypass_filters: true,
+                ..finding().remove(0)
+            }];
+            let (kept, said) = filtered("r", other, "// eess-exclude r: why\nx\n", flavor);
+            assert_eq!(kept.len(), 1, "{flavor:?}");
+            assert_eq!(
+                said,
+                format!("{}\n", stale_comment_notice("r", "a.ts", 1)),
+                "{flavor:?}"
+            );
+        }
+    }
+
+    /// Answers each file it names with its text, and no other file.
+    struct PerFile<'t>(&'t [(&'static str, &'static str)]);
+    impl WaiverSource for PerFile<'_> {
+        fn waivers(&mut self, file: &str) -> Waivers {
+            match self.0.iter().find(|(f, _)| *f == file) {
+                Some((_, text)) => {
+                    Waivers::Read(Arc::new(parse_exclusion_comments(text, file, None)))
+                }
+                None => Waivers::Absent,
+            }
         }
     }
 }
