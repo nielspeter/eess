@@ -34,18 +34,32 @@ from eess_py._refusals import ArchConfigError, ArchRuleError, EngineFault, Findi
 
 __all__ = ["ArchWarning", "Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "one_run", "rules_of"]
 
-#: The environments one run of `eess check` read, by the names asked: each read once for the run, as one tool run reads
-#: its inputs once; outside a run, none is kept (`Project.environment`).
-_RUN: ContextVar[dict[tuple[str, ...], _environment.Environment] | None] = ContextVar("eess_py_run", default=None)
+class _Run:
+    """One run of `eess check`: the environments it read, by the names asked, while it is open."""
+
+    def __init__(self) -> None:
+        self.open = True
+        self.environments: dict[tuple[str, ...], _environment.Environment] = {}
+
+
+#: The run of `eess check` under way: each environment read once for the run, as one tool run reads its inputs once;
+#: outside a run, none is kept (`Project.environment`).
+_RUN: ContextVar[_Run | None] = ContextVar("eess_py_run", default=None)
 
 
 @contextmanager
 def one_run() -> Iterator[None]:
-    """One tool run (`eess check`): within it each environment is read once, for all its rules."""
-    token = _RUN.set({})
+    """One tool run (`eess check`): within it each environment is read once, for all its rules. Ended, it is closed and
+    keeps nothing, so a context copied from it (a thread a rule file started, which inherits the context under
+    `-X thread_inherit_context=1`, the default on free-threaded builds) reads the environment afresh (the enforcement
+    review's third re-check of #399)."""
+    run = _Run()
+    token = _RUN.set(run)
     try:
         yield
     finally:
+        run.open = False
+        run.environments.clear()
         _RUN.reset(token)
 
 #: A step of a plan: its name, as the plan writes it, and its arguments, as the runtime encodes them.
@@ -155,11 +169,11 @@ class Project:
         run reads its inputs once."""
         names = tuple(sorted(set(_environment.names_asked(plan))))
         run = _RUN.get()
-        if run is None:
+        if run is None or not run.open:
             return _environment.read(names)
-        if names not in run:
-            run[names] = _environment.read(names)
-        return run[names]
+        if names not in run.environments:
+            run.environments[names] = _environment.read(names)
+        return run.environments[names]
 
     def fresh(self) -> None:
         """Forgets the roots where a path they were derived from changed (a manifest, pytest's configuration, a test

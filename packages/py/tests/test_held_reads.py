@@ -490,3 +490,24 @@ def test_one_eess_check_reads_each_environment_once_and_a_held_project_each_rule
     verdict(held)
     verdict(held)
     assert counted["environment"] == 3, counted
+
+
+def test_a_context_copied_from_a_run_that_ended_reads_the_environment_afresh(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The enforcement review's third re-check of #399: a thread a rule file starts inside `eess check` inherits the run's
+    # context under `-X thread_inherit_context=1` (Python 3.14, the default on free-threaded builds); once the run ends,
+    # what it held must not serve that thread. `copy_context()` taken inside the run is that thread's context.
+    import contextvars
+
+    from eess_py import _runtime
+
+    counted = derivations(monkeypatch)
+    held = project()
+    plan = {"chain": [{"name": "modules", "args": []}]}
+    with _runtime.one_run():
+        held.environment(plan)
+        held.environment(plan)
+        inherited = contextvars.copy_context()
+    assert counted["environment"] == 1, "once in the run"
+    inherited.run(held.environment, plan)
+    inherited.run(held.environment, plan)
+    assert counted["environment"] == 3, "afresh, each time, once the run ended"
