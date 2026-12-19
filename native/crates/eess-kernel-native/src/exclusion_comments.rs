@@ -217,13 +217,14 @@ pub fn parse_classified(
         .split('\n')
         .enumerate()
         .map(|(i, line)| (u32::try_from(i + 1).unwrap_or(u32::MAX), line));
-    scan_lines(lines, file_path, SLASHES, class.html)
+    scan_lines(lines, file_path, SLASHES, (class.html, false))
 }
 
 /// The directives of a file whose language the kernel cannot lex (ADR-012, the amendment of
 /// 2026-12-19): read from `comments`, what the dialect's own lexer found to be comments in it, each
 /// with its line (from 1, in the file's order) and its text from `introducer` (Python's `#`) to the
-/// end of its line. The three directives are read after the introducer as they are after `//`, and
+/// end of its line. A lent text is read only where it begins with the introducer (blanks before it
+/// aside): a whole line lent by mistake, a `#` in a string on it, is no comment. The three directives are read after the introducer as they are after `//`, and
 /// the HTML forms are not read. The kernel's masks are not applied: no mask of the kernel's lexes
 /// such a language (the code-like one takes an apostrophe in a comment for a string), and what is a
 /// comment is what the dialect's tokens say. `file_path` is what the comments and warnings name.
@@ -232,16 +233,17 @@ pub fn parse_lexed_comments<'c>(
     file_path: &str,
     introducer: &'static str,
 ) -> ParseResult {
-    scan_lines(comments.into_iter(), file_path, introducer, false)
+    scan_lines(comments.into_iter(), file_path, introducer, (false, true))
 }
 
-/// The directives of `lines`, each with its line number, read after `introducer` (and in the HTML
-/// forms where `html`): `parseExclusionComments`' loop.
+/// The directives of `lines`, each with its line number, read after `introducer`: its first, where a
+/// line's other text is blanked (a mask's output), or where `anchored` only one the line begins with
+/// (a lent comment); and in the HTML forms where `html`. `parseExclusionComments`' loop.
 fn scan_lines<'l>(
     lines: impl Iterator<Item = (u32, &'l str)>,
     file_path: &str,
     introducer: &'static str,
-    html: bool,
+    (html, anchored): (bool, bool),
 ) -> ParseResult {
     let p = patterns();
     let mut scan = Scan {
@@ -254,9 +256,13 @@ fn scan_lines<'l>(
         if !line.contains("eess-exclude") {
             continue;
         }
-        let body = line
-            .find(introducer)
-            .map(|at| &line[at + introducer.len()..]);
+        let body = if anchored {
+            line.trim_start_matches([' ', '\t'])
+                .strip_prefix(introducer)
+        } else {
+            line.find(introducer)
+                .map(|at| &line[at + introducer.len()..])
+        };
         if body.is_some_and(|b| p.block_end.find(b).is_some())
             || (html && p.html_end.find(line).is_some())
         {
@@ -527,6 +533,20 @@ mod tests {
                 ),
             ]
         );
+    }
+
+    /// A lent text is a comment only where it begins with the introducer: a whole line lent by mistake,
+    /// a `#` in a string on it, waives nothing (the architecture review of #398, its F1), and blanks
+    /// before the introducer are no text.
+    #[test]
+    fn a_lent_text_that_does_not_begin_with_the_introducer_is_no_comment() {
+        let parsed = lexed(&[
+            (1, "s = '# eess-exclude a: inside a string'"),
+            (2, "x = 1  # eess-exclude a: a whole line, not its comment"),
+            (4, "  \t# eess-exclude b: blanks before it"),
+        ]);
+        assert_eq!(waived(&parsed), [("b", "blanks before it", 4, false, None)]);
+        assert!(parsed.warnings.is_empty(), "{:?}", parsed.warnings);
     }
 
     /// The class is the dialect's to ask for: by its path alone a `.py` file is one the kernel cannot

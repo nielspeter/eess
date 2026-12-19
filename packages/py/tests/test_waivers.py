@@ -8,6 +8,7 @@ kernel says them for every dialect. Judged through the installed `eess-binding`,
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import subprocess
@@ -214,3 +215,39 @@ def test_a_waiver_answers_no_cause_which_says_so(app: pathlib.Path) -> None:
     assert [f.line for f in failed.value.violations] == [1, 6], failed.value.violations
     cause = failed.value.violations[1]
     assert cause.suggestion is not None and "not by a `# eess-exclude` comment" in cause.suggestion, cause.suggestion
+
+
+def test_a_waiver_in_one_file_waives_nothing_in_another(app: pathlib.Path) -> None:
+    """A file's waivers are its own: each held file's comments are named by that file, so the kernel's check of a
+    waiver's file against the finding's refuses another file's (the enforcement review of #398, its 1)."""
+    module(app, f"""
+        # eess-exclude {ID}: a's own import
+        import os
+    """)
+    module(app, "X = 1\nimport os\n", name="b.py")
+    module(app, f"""
+        # eess-exclude {ID}: c's own import
+        import os
+    """, name="c.py")
+    with pytest.raises(ArchRuleError) as failed:
+        no_stdlib().check()
+    assert [(os.path.basename(f.file), f.line) for f in failed.value.violations] == [("b.py", 2)]
+
+
+def test_eess_check_counts_what_comments_waived(app: pathlib.Path) -> None:
+    """A run that a comment kept green says so, as eess-ts's command does: in the JSON report's `commentSuppressed`,
+    and beside the summary on the terminal (the enforcement review of #398, its 2)."""
+    (app / "arch_rules.py").write_text(textwrap.dedent(f'''
+        from eess_py import modules, project, stdlib
+        RULES = [modules(project()).that().reside_in("app/**").should().not_import(stdlib()).rule(id="{ID}")]
+    '''), encoding="utf-8")
+    module(app, f"""
+        # eess-exclude {ID}: os is the one module of the standard library the app may use
+        import os
+    """)
+    ran = eess(app, "check", "--format", "json", "arch_rules.py")
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    report = json.loads(ran.stdout)
+    assert report["commentSuppressed"] == [{"ruleId": ID, "file": str(app / "app" / "a.py")}], report
+    ran = eess(app, "check", "--format", "terminal", "arch_rules.py")
+    assert ran.returncode == 0 and "1 finding suppressed by inline" in ran.stderr and f"{ID} in " in ran.stderr, ran.stderr

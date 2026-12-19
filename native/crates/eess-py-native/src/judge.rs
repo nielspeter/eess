@@ -1625,10 +1625,13 @@ pub fn terminal_answer(
         .map(|(stream, text)| json!([stream, text]))
         .collect();
     let listed = |found: &[Violation]| found.iter().map(host_answer).collect::<Vec<_>>();
+    // What comments waived, each `{ruleId, file}`, for the run that ends a command to take in (the seam's `state` op,
+    // `record`), as eess-ts's terminals record theirs on the run's handle: its report counts them (task 44).
     Ok(json!({
         "judged": true,
         "terminal": terminal,
         "writes": writes,
+        "suppressions": session.comment_suppressions(),
         "result": returned.map(|(found, evidence)| json!({ "violations": listed(&found), "evidence": evidence })),
         "threw": threw.map(|error| json!({ "violations": listed(&error.violations), "reason": error.reason, "evidence": error.evidence })),
     }))
@@ -2900,6 +2903,21 @@ mod tests {
         assert!(none.contains("\"select\""), "{none}");
     }
 
+    /// What `violations` answers in `cwd` of the rule `app/no-lib`: modules of `app/**` import nothing of `lib/**`.
+    fn no_lib_violations(cwd: &str) -> Value {
+        let files = json!({ "chain": [step("files", json!(["lib/**"]))] });
+        let mut steps = app_should_not_import(files);
+        steps.push(step("rule", json!([{ "id": "app/no-lib" }])));
+        let request = json!({
+            "plan": { "chain": chain("modules", json!(steps)) }, "environment": bare_environment(),
+            "roots": [{ "path": ".", "reason": "r" }],
+        });
+        let answered = rule_request(request.as_object().unwrap(), false, cwd).unwrap();
+        let (rule, collected, project) = answered.judged.unwrap();
+        let format = eess_kernel::report::OutputFormat::Terminal;
+        terminal_answer(&rule, collected, ("violations", &project), format, cwd).unwrap()
+    }
+
     /// The steps of `modules` that reside in `app/**` and should not import `target`.
     fn app_should_not_import(target: Value) -> Vec<Value> {
         vec![
@@ -2908,6 +2926,56 @@ mod tests {
             step("should", json!([])),
             step("notImport", json!([target])),
         ]
+    }
+
+    /// A file's waivers are its own (the enforcement review of #398, its 1): `a.py`'s waiver leaves `b.py`'s finding, and
+    /// `c.py`'s own waiver is read. Each held file's comments are named by that file, so the kernel's file check holds
+    /// whatever finds the file.
+    #[test]
+    fn a_waiver_in_one_file_waives_nothing_in_another() {
+        let dir =
+            std::env::temp_dir().join(format!("eess-py-waivers-files-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("app")).unwrap();
+        std::fs::create_dir_all(dir.join("lib")).unwrap();
+        for (file, text) in [
+            ("lib/c.py", "X = 1\n"),
+            (
+                "app/a.py",
+                "# eess-exclude app/no-lib: a's own import\nimport lib.c\n",
+            ),
+            ("app/b.py", "X = 1\nimport lib.c\n"),
+            (
+                "app/c.py",
+                "# eess-exclude app/no-lib: c's own import\nimport lib.c\n",
+            ),
+        ] {
+            std::fs::write(dir.join(file), text).unwrap();
+        }
+        let said = no_lib_violations(&dir.to_string_lossy());
+        let _ = std::fs::remove_dir_all(&dir);
+        let left: Vec<(String, u64)> = said["result"]["violations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| (from_dir(&dir, v), v["line"].as_u64().unwrap()))
+            .collect();
+        assert_eq!(left, [("app/b.py".to_owned(), 2)], "{said}");
+        // What comments waived is handed back, for the run that ends the command to count (its 2).
+        let suppressions = said["suppressions"].as_array().unwrap();
+        let waived: Vec<&str> = suppressions
+            .iter()
+            .map(|s| s["file"].as_str().unwrap())
+            .collect();
+        assert_eq!(waived.len(), 2, "{said}");
+        assert!(
+            waived[0].ends_with("app/a.py") && waived[1].ends_with("app/c.py"),
+            "{said}"
+        );
+        assert!(
+            suppressions.iter().all(|s| s["ruleId"] == "app/no-lib"),
+            "{said}"
+        );
     }
 
     /// Task 44: the terminals read `# eess-exclude` from the comments the project's read holds, through the kernel's one
@@ -2924,20 +2992,7 @@ mod tests {
         // The lines `violations` leaves of `app/a.py`, each with its suggestion, on a handle of its own.
         let left = |text: &str| {
             std::fs::write(dir.join("app/a.py"), text).unwrap();
-            let files = json!({ "chain": [step("files", json!(["lib/**"]))] });
-            let mut steps = app_should_not_import(files);
-            steps.push(step("rule", json!([{ "id": "app/no-lib" }])));
-            let steps = json!(steps);
-            let request = json!({
-                "plan": { "chain": chain("modules", steps) }, "environment": bare_environment(),
-                "roots": [{ "path": ".", "reason": "r" }],
-            });
-            let answered = rule_request(request.as_object().unwrap(), false, &cwd).unwrap();
-            let (rule, collected, project) = answered.judged.unwrap();
-            let format = eess_kernel::report::OutputFormat::Terminal;
-            let said =
-                terminal_answer(&rule, collected, ("violations", &project), format, &cwd).unwrap();
-            said["result"]["violations"]
+            no_lib_violations(&cwd)["result"]["violations"]
                 .as_array()
                 .unwrap()
                 .iter()

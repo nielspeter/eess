@@ -47,7 +47,9 @@ fn parsed(comments: &[crate::facts::Comment], file: &str) -> ParseResult {
 }
 
 impl WaiverSource for HeldWaivers<'_> {
-    /// A file of the project with facts: its directives. One without (a syntax error, a file declined) was judged by
+    /// A file of the project with facts: its directives, named by the file that holds them (as eess-ts's `ProjectWaivers`
+    /// hands back those its read named), so the kernel's check of a waiver's file against the finding's holds whatever
+    /// found the file (the enforcement review of #398, its 1). One without (a syntax error, a file declined) was judged by
     /// no condition, so only its cause, which no waiver suppresses, can name it, and nothing is waived there; a file
     /// that is none of the project's (no finding of eess-py's names one) has nothing read for it, and the disk is
     /// never asked.
@@ -65,7 +67,7 @@ impl WaiverSource for HeldWaivers<'_> {
             return Waivers::Absent;
         };
         match &py.read {
-            Read::Facts(facts) => Waivers::Read(Arc::new(parsed(&facts.comments, file))),
+            Read::Facts(facts) => Waivers::Read(Arc::new(parsed(&facts.comments, &py.named()))),
             Read::Syntax { .. } | Read::Declined(_) => Waivers::Absent,
         }
     }
