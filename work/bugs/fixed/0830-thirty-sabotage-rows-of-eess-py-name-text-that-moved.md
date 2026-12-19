@@ -49,7 +49,9 @@ hand, and stops on such a row only when that row is asked for.
   the fifth ("runs: every run judges every file") names the run's filter as #397 left it; `eess-py-flakes` meets the
   same lines when it merges, and keeps whichever text the file still holds.
 - The cause: `sabotage.py --check` runs nothing, and says whether every row finds its text exactly once in its file in
-  the checkout; CI runs it on every pull request (`sabotage-rows` in `.github/workflows/ci.yml`). The matrix's own check
+  the checkout; CI runs it on every pull request, as a step of the `test` job in `.github/workflows/ci.yml`, which merges need (first a
+  job of its own, which they did not: the enforcement review of #399, its I3). Since that review it also refuses a
+  matrix under its floor of rows, a row that changes nothing, and a `dead_rows` that cannot report one, each shown red. The matrix's own check
   before a run now names every row that does not apply, not the first alone.
 
 ## Verification

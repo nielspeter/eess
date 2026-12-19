@@ -4,7 +4,8 @@
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
-`src/comments.rs`, `src/targets.rs` or `src/disk.rs`, or of the kernel's walk, rule reader, terminal and filters where eess-py is the first to use them, by one text
+`src/comments.rs`, `src/targets.rs`, `src/disk.rs` or `src/derived.rs`, or of the kernel's walk, rule reader, terminal, filters and a host's
+stamps (`door.rs`'s `Fingerprint::seen`) where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
@@ -18,7 +19,9 @@ half way leaves nothing broken.
 
 `--check` runs nothing: it says whether each row finds its text exactly once in its file, in the
 checkout. A row that finds it no time, or twice, guards nothing until it names the code again (bugs
-0794 and 0830), and CI runs this on every pull request (the `sabotage-rows` job), where it runs no row.
+0794 and 0830), and CI runs this on every pull request (in the `test` job, which merges need), where it runs no
+row. It also refuses a row that changes nothing, a matrix under its floor of rows, and a `dead_rows` that cannot
+report one.
 
 The copy builds in a target folder of its own (`--target`, `native/target/sabotage` by default),
 never the checkout's: Cargo shares a build between two copies of one workspace, and a sabotaged
@@ -75,9 +78,24 @@ TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
+DERIVED = f"{CRATE}/src/derived.rs"
+DOOR = "crates/eess-kernel-native/src/door.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
+    # What eess-py's host saw of the paths it derived its roots and environment from, judged by the kernel's rule for a
+    # read (bugs 0797 and 0832, the reviews of #399): each decides whether a derivation is made again.
+    ("derived: what the host saw judged as holding", DERIVED, 'Ok(json!({ "holds": fingerprint.holds() }))', 'Ok(json!({ "holds": true }))'),
+    ("derived: a stamp the host took read as nothing there", DERIVED, "    if value.is_null() {\n        return Ok(None);", "    if true {\n        return Ok(None);"),
+    ("derived: a derivation the host said torn kept", DERIVED, '.ok_or("`derived.torn` is not true or false")?;', '.ok_or("`derived.torn` is not true or false")? && false;'),
+    ("derived: the host's start taken as the engine's now", DERIVED, "    Ok(Fingerprint::seen(at, torn, seen))", "    Ok(Fingerprint::seen(SystemTime::now(), torn, seen))"),
+    ("derived: a link's own stamp asked through it", DERIVED, 'Some("unfollowed") => Seen::Unfollowed,', 'Some("unfollowed") => Seen::Follow,'),
+    ("derived: a listing asked as what the folder is", DERIVED, 'Some("listed") => Seen::Listed,', 'Some("listed") => Seen::Follow,'),
+    ("derived: a path read from the engine's own folder", DERIVED, "let path: PathBuf = cwd.join(parts[0].as_str().ok_or_else(not_one)?);", "let path: PathBuf = PathBuf::from(parts[0].as_str().ok_or_else(not_one)?);"),
+    ("door: what a host saw kept without the racily-clean rule", DOOR, "            settled: settled(&kept, started, torn),", "            settled: !torn,"),
+    ("door: a host's two stamps of one path not compared", DOOR, "                Some(first) => torn |= *first != stamp,", "                Some(_) => {}"),
+    ("door: a host's stamp of a folder kept with its times", DOOR, "            let stamp = stamp.map(|stamp| asked.seen(stamp));", "            let stamp = stamp;"),
+    ("door: a host's path asked of itself asked through its link", DOOR, "            Seen::Unfollowed => How::Unfollowed,", "            Seen::Unfollowed => How::Follow,"),
     # The runs a handle keeps with a project's read for the rules after it (spike 0800, and the enforcement review of its build).
     ("keep: no runs kept for the next rule", JUDGE, "            *held.runs.borrow_mut() = Some(runs);", "            let _ = runs;"),
     ("keep: the runs kept by no environment", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?}");', 'let key = format!("{shared:?} {runs:?} {version:?}");'),
@@ -1006,15 +1024,35 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
     return [f"{what} ({path}: {texts[path].count(old)} times)" for what, path, old, _ in rows if texts[path].count(old) != 1]
 
 
+# The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
+# (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
+FLOOR = 840
+
+
+def self_check() -> list[str]:
+    """What is wrong with `--check` itself: it must report a row whose text its file does not hold and one whose text
+    it holds twice, so an emptied `dead_rows` cannot pass (the enforcement review of #399, its I3)."""
+    texts = {"a.rs": "once twice twice"}
+    made = [("absent", "a.rs", "nowhere", "x"), ("twice", "a.rs", "twice", "x"), ("once", "a.rs", "once", "x")]
+    found = [row.split(" (")[0] for row in dead_rows(made, texts.__getitem__)]
+    return [] if found == ["absent", "twice"] else [f"dead_rows reports {found} of a row absent, one twice and one once"]
+
+
 def check() -> int:
-    """`--check`: every row's text found exactly once in its file in the checkout; nothing run."""
+    """`--check`: every row's text found exactly once in its file in the checkout, each row a change, and at least
+    `FLOOR` rows; nothing run."""
+    wrong = self_check()
+    if len(ROWS) < FLOOR:
+        wrong.append(f"the matrix holds {len(ROWS)} rows, fewer than its floor of {FLOOR}")
+    wrong += [f"a row that changes nothing: {what}" for what, _, old, new in ROWS if old == new]
     dead = dead_rows(ROWS, lambda path: (NATIVE / path).read_text())
-    for row in dead:
-        print(f"a row that does not apply once guards nothing: {row}", file=sys.stderr)
-    if dead:
-        print(f"{len(dead)} of {len(ROWS)} rows of the sabotage matrix find their text other than once", file=sys.stderr)
+    wrong += [f"a row that does not apply once guards nothing: {row}" for row in dead]
+    for line in wrong:
+        print(line, file=sys.stderr)
+    if wrong:
+        print(f"{len(wrong)} faults in the {len(ROWS)} rows of the sabotage matrix ({len(dead)} find their text other than once)", file=sys.stderr)
         return 1
-    print(f"sabotage rows: OK — {len(ROWS)} rows, each finds its text once in its file")
+    print(f"sabotage rows: OK — {len(ROWS)} rows (floor {FLOOR}), each a change that finds its text once in its file")
     return 0
 
 

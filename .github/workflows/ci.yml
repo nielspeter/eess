@@ -59,6 +59,10 @@ jobs:
       # is the gate, and the last point where a changeset can still be added.
       - run: npm run check:release
         if: github.event_name == 'pull_request'
+      # Each row of eess-py's sabotage matrix names text its file holds exactly once, the matrix holds its floor of rows,
+      # and no row changes nothing (bug 0830, the enforcement review of #399): the matrix itself is run by hand, so
+      # nothing else would say a row went dead. It runs no row and builds nothing; it is here, in a job merges need.
+      - run: python3 -I native/crates/eess-py-native/tests/sabotage.py --check
       # Workspace guardrails: no phantom deps, all @nielspeter/eess* locally linked.
       - run: npm run check:integrity
       # Dogfood: eess-ts validates the family's own architecture (kernel purity, dialect isolation).
@@ -248,18 +252,6 @@ jobs:
   # by a job-level `if:` on these outputs, never by `paths:`: a job its `if:` skips counts as passed
   # for a required check, while a workflow `paths:` skips leaves the check pending and the pull
   # request unmergeable. `test`, `nonvacuity` and `bun-load` are never filtered (spike 0631).
-  # Each row of eess-py's sabotage matrix names text its file holds exactly once (bug 0830): a row that finds its
-  # text no time, or twice, guards nothing, and the matrix itself is run by hand, so nothing else would say so.
-  # It runs no row and builds nothing: it counts, on every pull request.
-  sabotage-rows:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - run: python3 -I native/crates/eess-py-native/tests/sabotage.py --check
-
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
