@@ -413,6 +413,10 @@ fn waive_rows(
     let flavor = Flavor::KERNEL;
     let comments = &read.comments;
     let mut spent = vec![false; comments.len()];
+    // No waiver here covers a finding no waiver may suppress (bug 0817's refused notice): a receipt
+    // with such a finding is never handed as columns ([`Columns`]), and the only one the kernel
+    // makes before the waivers, `.excluding()`'s, has no place.
+    let reached = vec![false; comments.len()];
     let mut kept = Vec::with_capacity(result.len());
     if let Some(w) = writer {
         w.before(&session.writes_in_order());
@@ -443,7 +447,7 @@ fn waive_rows(
             kept.push(r);
         }
     }
-    stale_said(session, rule_id, comments, &spent, writer).then_some(kept)
+    stale_said(session, rule_id, comments, (&spent, &reached), writer).then_some(kept)
 }
 
 /// What `executeCheck` threw over the rows: the list its report gated, its first `filtered` being

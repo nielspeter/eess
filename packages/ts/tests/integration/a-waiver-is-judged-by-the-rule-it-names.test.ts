@@ -4,16 +4,20 @@ import fs from 'node:fs'
 import os from 'node:os'
 import { ArchRuleError, type ArchViolation } from '@nielspeter/eess'
 import { resetCommentSuppression } from '@nielspeter/eess/internal'
-import { project, functions, call } from '../../src/index.js'
+import { project, functions, call, type ArchFunction, type Condition } from '../../src/index.js'
 
 /**
- * A defect of the kernel's waiver filters, through eess-ts's `.check()`.
+ * Two defects of the kernel's waiver filters, through eess-ts's `.check()`.
  *
  * Bug 0815: a waiver with no reason that names rule A failed every other rule with a finding in
  * its file, under that rule's id, and its Fix told the author to write `// eess-exclude <B>: <why>`.
  * Followed as written (ADR-009 rule 2), that turned the waiver of A into a waiver of B, which then
  * excused B's real finding: the build went green. A reasonless waiver is a finding of the rule it
  * names, and of no other.
+ *
+ * Bug 0817: a waiver over a finding no waiver may suppress (here one a condition marks so) was said to have
+ * "suppressed nothing. It may be stale", which sends the author to delete a waiver that does reach
+ * the finding. It is said to be refused, and why, instead.
  */
 
 const created: string[] = []
@@ -106,5 +110,56 @@ describe('a reasonless waiver is a finding of the rule it names (bug 0815)', () 
     expect(
       checked(() => bans(tsconfig, 'forbiddenFn', RULE).check()).found.map((v) => v.line),
     ).toEqual([2])
+  })
+})
+
+describe('a waiver over a finding no waiver may suppress is refused, not stale (bug 0817)', () => {
+  /**
+   * A finding no waiver may suppress, on `a.ts`'s line 2. eess-ts's own judges refuse a subject
+   * they cannot judge (ADR-021) rather than report it, so in eess-ts such a finding with a place
+   * comes from a condition the caller wrote: here one that says its instrument could not read `f`.
+   */
+  const cannotRead: Condition<ArchFunction> = {
+    description: 'have a readable owner',
+    evaluate: (elements, ctx) =>
+      elements.map((f) => ({
+        rule: ctx.rule,
+        element: f.getName() ?? 'f',
+        file: f.getSourceFile().getFilePath(),
+        line: f.getStartLineNumber(),
+        message: 'the owner of f could not be read, so this rule cannot judge it',
+        bypassFilters: true,
+      })),
+  }
+
+  it('a waiver over an unsuppressable finding is said to be refused, and is not called stale', () => {
+    const { tsconfig, file } = build(`// eess-exclude ${RULE}: the owner is given at run time`)
+    const { found, stderr } = checked(() => {
+      functions(project(tsconfig))
+        .that()
+        .haveNameMatching(/^f$/)
+        .should()
+        .satisfy(cannotRead)
+        .rule({ id: RULE })
+        .check()
+    })
+    // The finding still fails the rule: no waiver suppresses it.
+    expect(found.map((v) => `${String(v.line)} ${v.message}`)).toEqual([
+      '2 the owner of f could not be read, so this rule cannot judge it',
+    ])
+    expect(stderr).not.toMatch(/suppressed nothing/)
+    expect(stderr).toContain(
+      `Exclusion comment for '${RULE}' at ${file}:1 covers a finding no waiver can suppress`,
+    )
+  })
+
+  it('CONTROL: a waiver that reaches no finding at all is still called stale', () => {
+    const { tsconfig, file } = build(`// eess-exclude ${RULE}: nothing here\n`)
+    const { found, stderr } = checked(() => {
+      bans(tsconfig, 'forbiddenFn', RULE).check()
+    })
+    expect(found.map((v) => v.line)).toEqual([3])
+    expect(stderr).toContain(`Exclusion comment for '${RULE}' at ${file}:1 suppressed nothing`)
+    expect(stderr).not.toMatch(/no waiver can suppress/)
   })
 })

@@ -837,6 +837,7 @@ fn waive_by_comment(
     (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
 ) -> (Vec<Violation>, Vec<Violation>) {
     let mut spent = vec![false; comments.len()];
+    let mut reached = vec![false; comments.len()];
     let mut kept = Vec::with_capacity(result.len());
     let mut waived_ones = Vec::new();
     if let Some(w) = writer {
@@ -844,6 +845,7 @@ fn waive_by_comment(
     }
     for v in result {
         if v.bypass_filters {
+            reached_unsuppressable(&v, rule_id, comments, &mut reached);
             kept.push(v);
             continue;
         }
@@ -860,10 +862,33 @@ fn waive_by_comment(
             None => return (Vec::new(), Vec::new()),
         }
     }
-    if !stale_said(session, rule_id, comments, &spent, writer) {
+    if !stale_said(session, rule_id, comments, (&spent, &reached), writer) {
         return (Vec::new(), Vec::new());
     }
     (kept, waived_ones)
+}
+
+/// Marks each of the rule's waivers that covers `v`, a finding no waiver may suppress (an ADR-021
+/// cause, an ADR-016 instrument failure, a configuration finding): one that waived nothing else is
+/// said to be refused, never stale (bug 0817). A finding whose `file` or `line` the host holds is
+/// not tested: stock never read either of such a finding, and reading one calls the caller's code.
+pub(crate) fn reached_unsuppressable(
+    v: &Violation,
+    rule_id: &str,
+    comments: &[ExclusionComment],
+    reached: &mut [bool],
+) {
+    if v.held("file").is_some() || v.held("line").is_some() {
+        return;
+    }
+    if v.rule_id.as_deref().is_some_and(|id| id != rule_id) {
+        return;
+    }
+    for (k, c) in comments.iter().enumerate() {
+        if c.rule_id == rule_id && c.file == v.file && comment_covers(c, v.line) {
+            reached[k] = true;
+        }
+    }
 }
 
 /// The ids a waiver may name to waive one of a rule's findings: the rule's own, and each id a
@@ -973,19 +998,25 @@ pub(crate) fn waived(
     Some(true)
 }
 
-/// Each of the rule's waivers that waived nothing, said to be stale; `false`: writing the file of
-/// one threw, which ends the terminal ([`Session::raise`]).
+/// Each of the rule's waivers that waived nothing, said to be stale, or refused where it covers a
+/// finding no waiver may suppress (`reached`, bug 0817); `false`: writing the file of one threw,
+/// which ends the terminal ([`Session::raise`]).
 pub(crate) fn stale_said(
     session: &mut Session,
     rule_id: &str,
     comments: &[ExclusionComment],
-    spent: &[bool],
+    (spent, reached): (&[bool], &[bool]),
     writer: Option<&dyn MemberWriter>,
 ) -> bool {
     for (k, c) in comments.iter().enumerate() {
         if c.rule_id == rule_id && !spent[k] {
+            let said = if reached[k] {
+                refused_comment_notice
+            } else {
+                stale_comment_notice
+            };
             match file_written(session, writer, &c.file) {
-                Ok(file) => session.write_stderr(&stale_comment_notice(rule_id, &file, c.line)),
+                Ok(file) => session.write_stderr(&said(rule_id, &file, c.line)),
                 Err(thrown) => {
                     session.raise(thrown);
                     return false;
@@ -1211,6 +1242,13 @@ impl Exclusion {
 pub fn stale_comment_notice(rule_id: &str, file: &str, line: u32) -> String {
     format!(
         "[eess] Exclusion comment for '{rule_id}' at {file}:{line} suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead."
+    )
+}
+
+/// What is said of a waiver comment that covers only findings no waiver may suppress (bug 0817).
+pub fn refused_comment_notice(rule_id: &str, file: &str, line: u32) -> String {
+    format!(
+        "[eess] Exclusion comment for '{rule_id}' at {file}:{line} covers a finding no waiver can suppress, so it waived nothing; it is not stale. That finding is not a verdict on the code: it says this rule could not judge what it names, and waiving it would pass what was never checked. Fix the cause its Fix: line names; the waiver applies again once the rule can judge that line."
     )
 }
 
@@ -1588,5 +1626,46 @@ mod tests {
             Flavor::KERNEL,
         );
         assert_eq!(ids_and_lines(&kept), [(Some("own/id"), 1)]);
+    }
+
+    /// Bug 0817: a waiver over a finding no waiver may suppress is said to be refused, never stale.
+    #[test]
+    fn a_waiver_over_an_unsuppressable_finding_is_refused_not_stale() {
+        let unsuppressable = || {
+            vec![Violation {
+                bypass_filters: true,
+                ..finding().remove(0)
+            }]
+        };
+        for flavor in [Flavor::KERNEL, Flavor::TS] {
+            let (kept, said) =
+                filtered("r", unsuppressable(), "// eess-exclude r: why\nx\n", flavor);
+            assert_eq!(kept.len(), 1, "{flavor:?}");
+            assert_eq!(
+                said,
+                format!("{}\n", refused_comment_notice("r", "a.ts", 1)),
+                "{flavor:?}"
+            );
+            // A waiver of another id reached nothing of this rule's, and is not this rule's to say.
+            let (_, said) = filtered(
+                "r",
+                unsuppressable(),
+                "// eess-exclude other: why\nx\n",
+                flavor,
+            );
+            assert_eq!(said, "", "{flavor:?}");
+            // Out of reach (the finding is on line 2, the waiver covers line 4), it is stale.
+            let (_, said) = filtered(
+                "r",
+                unsuppressable(),
+                "x\nx\n// eess-exclude r: why\nx\n",
+                flavor,
+            );
+            assert_eq!(
+                said,
+                format!("{}\n", stale_comment_notice("r", "a.ts", 3)),
+                "{flavor:?}"
+            );
+        }
     }
 }

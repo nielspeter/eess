@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 /**
- * Bug 0815 through the BUILT `eess-ts check`, where an agent meets them: the terminal
+ * Bugs 0815 and 0817 through the BUILT `eess-ts check`, where an agent meets them: the terminal
  * output it reads, and the remedy it follows.
  *
  * Every run passes `--format terminal`: `auto` is `github` under CI.
@@ -86,5 +86,31 @@ describe('eess-ts check: a reasonless waiver is a finding of the rule it names (
     expect(r.status).toBe(1)
     expect(r.out).not.toMatch(/states no reason/)
     expect(r.out).toContain('src/a.ts:2')
+  })
+})
+
+describe('eess-ts check: a waiver over an unsuppressable finding is refused, not stale (bug 0817)', () => {
+  it('says the waiver is refused and why, and not that it may be stale', () => {
+    const dir = app(
+      `// eess-exclude ${RULE}: the owner is given at run time`,
+      'export default [\n' +
+        '  functions(p).should().satisfy({\n' +
+        "    description: 'have a readable owner',\n" +
+        '    evaluate: (elements, ctx) =>\n' +
+        '      elements.map((f) => ({\n' +
+        "        rule: ctx.rule, element: f.getName() ?? 'f', file: f.getSourceFile().getFilePath(),\n" +
+        "        line: f.getStartLineNumber(), message: 'the owner of f could not be read',\n" +
+        '        bypassFilters: true,\n' +
+        '      })),\n' +
+        `  }).rule({ id: '${RULE}' }),\n` +
+        ']\n',
+    )
+    const r = check(dir)
+    expect(r.status).toBe(1)
+    expect(r.out).toContain('the owner of f could not be read')
+    expect(r.out).not.toMatch(/suppressed nothing/)
+    expect(r.out).toContain(
+      `Exclusion comment for '${RULE}' at ${path.join(dir, 'src/a.ts')}:1 covers a finding no waiver can suppress`,
+    )
   })
 })
