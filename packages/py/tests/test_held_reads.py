@@ -14,11 +14,12 @@ import pathlib
 import site
 import time
 from collections.abc import Callable
+from typing import Any
 
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, Project, files, modules, project
+from eess_py import ArchRuleError, Project, _environment, _roots, files, modules, project
 
 #: How long a stamp must be settled before a read of it is kept (the kernel's `RACY`), and a little more.
 SETTLE = 2.2
@@ -176,3 +177,54 @@ def test_a_members_module_root_changed_between_two_checks_is_read_again(
     after, fresh = judged(held), judged(project(runs="members"))
     assert before == "green" and fresh != before, (before, fresh)
     assert after == fresh
+
+
+def derivations(monkeypatch: pytest.MonkeyPatch) -> dict[str, int]:
+    """How many times the roots and an environment are derived from here on, counted where `Project` derives them."""
+    counted = {"roots": 0, "environment": 0}
+    roots, read = _roots.roots, _environment.read
+
+    def counted_roots(*args: Any, **kwargs: Any) -> _roots.Roots:
+        counted["roots"] += 1
+        return roots(*args, **kwargs)
+
+    def counted_read(*args: Any, **kwargs: Any) -> _environment.Environment:
+        counted["environment"] += 1
+        return read(*args, **kwargs)
+
+    monkeypatch.setattr(_roots, "roots", counted_roots)
+    monkeypatch.setattr(_environment, "read", counted_read)
+    return counted
+
+
+def test_a_young_input_of_the_environment_derives_the_environment_again_and_not_the_roots(
+    app: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Bug 0831: just after an install the venv's `site-packages` is younger than the racily-clean window, so what the
+    # environment was derived from cannot be told unchanged; the roots, derived from none of it, are kept.
+    counted = derivations(monkeypatch)
+    held = project()
+    time.sleep(SETTLE)
+    verdict(held)
+    assert counted == {"roots": 1, "environment": 1}
+    installed = pathlib.Path(site.getsitepackages()[0]) / f"eessinstalled{os.getpid()}.txt"
+    try:
+        installed.write_text("", encoding="utf-8")
+        verdict(held)
+    finally:
+        installed.unlink(missing_ok=True)
+    assert counted == {"roots": 1, "environment": 2}
+
+
+def test_a_changed_input_of_the_roots_derives_the_roots_again_and_not_the_environment(
+    app: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Bug 0831: a pytest configuration made where the roots probed for one; the environment read nothing of it.
+    counted = derivations(monkeypatch)
+    held = project()
+    time.sleep(SETTLE)
+    verdict(held)
+    assert counted == {"roots": 1, "environment": 1}
+    (app / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+    verdict(held)
+    assert counted == {"roots": 2, "environment": 1}

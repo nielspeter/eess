@@ -94,8 +94,10 @@ class Project:
         self._roots: _roots.Roots | None = None
         self._engine: eess_binding.Engine | None = None
         self._environments: dict[tuple[str, ...], _environment.Environment] = {}
-        #: What the roots and the environments were derived from, which the engine holds to the disk (bug 0797).
-        self._read: _roots.Read | None = None
+        #: What the roots, and each environment, were derived from, which the engine holds to the disk (bug 0797): each by
+        #: its own, so a change to one's inputs derives that one again and not the others (bug 0831).
+        self._roots_read: _roots.Read | None = None
+        self._environment_reads: dict[tuple[str, ...], _roots.Read] = {}
 
     def chain(self) -> list[dict[str, Any]]:
         options = {"root": self.root, "scriptDirs": self.script_dirs, "ignore": self.ignore}
@@ -123,7 +125,7 @@ class Project:
         if self._roots is None:
             with _roots.recording(_roots.Read()) as read:
                 self._roots = _roots.roots(self.folder(), script_dirs=self.script_dirs or (), runs=self.runs)
-            self._derived(read)
+            self._roots_read = read
         return self._roots
 
     def environment(self, plan: Mapping[str, Any]) -> _environment.Environment:
@@ -133,28 +135,34 @@ class Project:
         if names not in self._environments:
             read = _roots.Read()
             self._environments[names] = _environment.read(names, record=read)
-            self._derived(read)
+            self._environment_reads[names] = read
         return self._environments[names]
-
-    def _derived(self, read: _roots.Read) -> None:
-        self._read = read if self._read is None else self._read.merged(read)
 
     def fresh(self) -> None:
         """Forgets the roots and the environments where a file they were derived from changed, or a folder listed for them
         (a manifest, pytest's configuration, a test folder, a site folder's `.pth` files; bug 0797): the engine holds what
         they were read from to the disk, as it holds the project's own files, asked before each rule. A long-lived process
-        (a notebook, a persistent test process) then derives them again, as a fresh one would."""
-        if self._read is None:
-            return
-        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "derived", "cwd": os.getcwd(), "derived": self._read.request()}
+        (a notebook, a persistent test process) then derives them again, as a fresh one would.
+
+        Each is held by what it alone was derived from, and only one that no longer holds is derived again: just after an
+        install the venv's site folder is too new to vouch for, and the roots, derived from none of it, are kept (bug
+        0831)."""
+        if self._roots_read is not None and not self._holds(self._roots_read):
+            self._roots = None
+            self._roots_read = None
+        for names, read in list(self._environment_reads.items()):
+            if not self._holds(read):
+                del self._environments[names]
+                del self._environment_reads[names]
+
+    def _holds(self, read: _roots.Read) -> bool:
+        """Whether what `read` names still holds, as the engine says. Declined or faulted, it is taken to hold: the rule's
+        own request says why, by name."""
+        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "derived", "cwd": os.getcwd(), "derived": read.request()}
         answer = eess_binding.answered(self.engine.judge(json.dumps(request)))
         if "stdout" not in answer:
-            # Declined or faulted: the rule's own request says so, by name.
-            return
-        if json.loads(answer["stdout"]).get("holds") is not True:
-            self._roots = None
-            self._environments.clear()
-            self._read = None
+            return True
+        return json.loads(answer["stdout"]).get("holds") is True
 
     @property
     def engine(self) -> eess_binding.Engine:
@@ -169,7 +177,8 @@ class Project:
             self._engine.clear()
         self._roots = None
         self._environments.clear()
-        self._read = None
+        self._roots_read = None
+        self._environment_reads.clear()
 
     def __repr__(self) -> str:
         return f"project({json.dumps(self.chain()[0]['args'][0])})"

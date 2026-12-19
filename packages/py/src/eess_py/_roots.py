@@ -180,10 +180,6 @@ class Read:
     folders: set[str] = field(default_factory=set)
     listed: dict[Path, list[Path]] = field(default_factory=dict)
 
-    def merged(self, other: Read) -> Read:
-        """What this derivation and `other` read together, from the earlier beginning."""
-        return Read(min(self.at, other.at), self.files | other.files, self.folders | other.folders)
-
     def request(self) -> dict[str, Any]:
         """`derived` as a request carries it (`eess-py-derived`)."""
         return {"at": self.at, "files": sorted(self.files), "folders": sorted(self.folders)}
