@@ -29,7 +29,7 @@ import sys
 from collections.abc import Iterable, Mapping
 from typing import Any, Final, TypedDict
 
-from eess_py import _steps
+from eess_py import _roots, _steps
 from eess_py._refusals import ArchConfigError
 
 __all__ = ["DEFINITION_STEPS", "Environment", "EnvironmentNotRead", "for_rule", "names_asked", "read"]
@@ -102,12 +102,19 @@ for finder in sys.meta_path:
     if kind.__module__ not in own:
         finders.append(f"{kind.__module__}.{kind.__qualname__}")
 lines = []
+# What the path rests on, named for the engine to hold to the disk (bug 0797): each site folder, listed for its `.pth`
+# files, each of those, and the venv's `pyvenv.cfg`.
+folders, files = [], [os.path.join(sys.prefix, "pyvenv.cfg")]
 for folder in site.getsitepackages():
     if os.path.isdir(folder):
+        folders.append(folder)
         for name in sorted(os.listdir(folder)):
             if name.endswith(".pth"):
+                files.append(os.path.join(folder, name))
                 with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as pth:
                     lines += [line.rstrip("\n") for line in pth if line.startswith(("import ", "import\t"))]
+    else:
+        files.append(folder)
 print()
 print(json.dumps({
     "version_info": list(sys.version_info[:3]),
@@ -122,6 +129,7 @@ print(json.dumps({
     "pth_import_lines": lines,
     "builtin_names": sorted(dir(builtins)),
     "named_stdlib_modules": named,
+    "read": {"folders": folders, "files": files},
 }))
 """
 
@@ -146,9 +154,10 @@ def names_asked(plan: Mapping[str, Any]) -> list[str]:
     ]
 
 
-def read(names: Iterable[str] = (), python: str | None = None) -> Environment:
+def read(names: Iterable[str] = (), python: str | None = None, record: _roots.Read | None = None) -> Environment:
     """The environment of `python` (by default the interpreter running this), with
-    `named_stdlib_modules` for `names` (none by default: `{}`)."""
+    `named_stdlib_modules` for `names` (none by default: `{}`). Into `record`, what the path it gives rests on:
+    the site folders and their `.pth` files, and the venv's `pyvenv.cfg` (bug 0797)."""
     interpreter = python if python is not None else sys.executable
     if not interpreter:
         raise EnvironmentNotRead("this process names no interpreter (`sys.executable` is empty) to read")
@@ -162,7 +171,12 @@ def read(names: Iterable[str] = (), python: str | None = None) -> Environment:
     if ran.returncode != 0:
         said = ran.stderr.strip().splitlines()[-1:] or [f"exit {ran.returncode}"]
         raise EnvironmentNotRead(f"{interpreter} -I could not read its environment: {said[0]}")
-    environment: Environment = json.loads(ran.stdout.splitlines()[-1])
+    said = json.loads(ran.stdout.splitlines()[-1])
+    read_from = said.pop("read", {})
+    if record is not None:
+        record.folders.update(read_from.get("folders", []))
+        record.files.update(read_from.get("files", []))
+    environment: Environment = said
     return environment
 
 

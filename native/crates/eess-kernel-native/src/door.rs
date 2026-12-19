@@ -91,8 +91,13 @@ impl Recorder {
     /// ([`Reading::recorder`]), so a door that records cannot be made of one whose record is dropped,
     /// a way round the lint that denies [`Reading::new`] (the architecture review of #396, its F2).
     fn new() -> Recorder {
+        Recorder::begun_at(SystemTime::now())
+    }
+
+    /// A recorder of a read that began at `started` ([`Reading::begun_at`]).
+    fn begun_at(started: SystemTime) -> Recorder {
         Recorder {
-            started: SystemTime::now(),
+            started,
             asked: Mutex::default(),
             torn: AtomicBool::new(false),
         }
@@ -222,6 +227,36 @@ impl Reading {
         Reading {
             recorder: Arc::new(Recorder::new()),
         }
+    }
+
+    /// A read that began at `at`, before its paths are asked through this door: what a host read
+    /// itself, from `at` on, and names to the engine after (eess-py's host derives a project's roots
+    /// and its interpreter's environment in Python, ADR-026; bug 0797). Each path is stamped when it is
+    /// asked here, so a change between `at` and then is told by [`Reading::changed_since_begun`], and
+    /// one after by [`Reading::holds`], as of any read.
+    pub fn begun_at(at: SystemTime) -> Reading {
+        Reading {
+            recorder: Arc::new(Recorder::begun_at(at)),
+        }
+    }
+
+    /// Whether a path the read asked changed after the read began: its stamp's later time is past the
+    /// beginning (a path a host read before naming it changed since). Unlike [`Reading::holds`], a path
+    /// changed before the beginning, however shortly, is no change here: a read of it is as new as the
+    /// path, and the racily-clean rule is [`Reading::holds`]'s, at the next check.
+    pub fn changed_since_begun(&self) -> bool {
+        let kept = self
+            .recorder
+            .asked
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let started = self.recorder.started;
+        self.recorder.torn.load(Ordering::Relaxed)
+            || kept.iter().any(|(asked, stamp)| {
+                stamp.as_ref().is_some_and(|stamp| {
+                    asked.timed(stamp) && stamp.latest().is_none_or(|latest| latest > started)
+                })
+            })
     }
 
     /// The door this read asks the disk through.
@@ -727,6 +762,36 @@ mod tests {
             plain().read(&dir.join("text.py")).is_ok(),
             "the door outside any read"
         );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Bug 0797: a read begun at a past time (a host's, named to the engine after) tells a path changed
+    /// after that time from one changed before it, however shortly; the next check holds it to the
+    /// racily-clean rule, as any read.
+    #[test]
+    fn a_read_begun_at_a_past_time_tells_what_changed_after_it() {
+        let dir = std::env::temp_dir().join(format!("eess-kernel-begun-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("before.toml"), "a = 1\n").unwrap();
+        let begun = SystemTime::now() + std::time::Duration::from_millis(50);
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let before = Reading::begun_at(begun);
+        assert!(before.door().is_file(&dir.join("before.toml")));
+        assert!(!before.door().is_file(&dir.join("absent.toml")));
+        assert!(
+            !before.changed_since_begun(),
+            "changed before the read began"
+        );
+        assert!(!before.holds(), "but too shortly before to keep it");
+        std::fs::write(dir.join("after.toml"), "b = 2\n").unwrap();
+        let after = Reading::begun_at(begun);
+        assert!(after.door().is_file(&dir.join("after.toml")));
+        assert!(after.changed_since_begun(), "written after the read began");
+        settle();
+        let settled = Reading::begun_at(SystemTime::now());
+        assert!(settled.door().list(&dir).is_ok());
+        assert!(!settled.changed_since_begun() && settled.holds());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

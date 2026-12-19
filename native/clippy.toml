@@ -49,6 +49,8 @@ disallowed-methods = [
   { path = "eess_kernel::door::plain", reason = "the kernel's door outside any read records nothing: a dialect's own door, or say why (bug 0716, spike 0786)" },
   { path = "eess_kernel::door::Reading::new", reason = "a read whose fingerprint is dropped reads round the door: a dialect's own read, or say why (bug 0716, spike 0786)" },
   { path = "eess_py_native::disk::Reading::new", reason = "a read whose fingerprint is dropped reads round the door: say why it is kept by none (plan 0795)" },
+  { path = "eess_kernel::door::Reading::begun_at", reason = "a read whose fingerprint is dropped reads round the door: a dialect's own read, or say why (bug 0797)" },
+  { path = "eess_py_native::disk::Reading::begun_at", reason = "a read whose fingerprint is dropped reads round the door: say why it is kept by none (bug 0797)" },
   { path = "eess_kernel::file_walk::walk_files", reason = "the kernel's walk that lists round any door: `walk_marked` through a `Lister` (plan 0795; bug 0798)" },
   { path = "eess_ts_native::tsconfig::read", reason = "a read kept by none: `tsconfig::read_through` the read's door, or say why (bug 0716)" },
   { path = "eess_ts_native::tsconfig::options", reason = "a read kept by none: say why (bug 0716)" },

@@ -89,13 +89,12 @@ What else to know:
   (a file changed less than two seconds before the read is never kept), and reads again what changed.
   A file changed while a rule is being judged may be seen as it was for part of that rule and as it is
   for the rest; the next rule reads it again. The project's roots and the interpreter's environment, which
-  eess-py derives from `pyproject.toml`, the pytest configuration and the `.pth` files, are kept by the
-  `Project` until `project.clear()`
-  ([bug 0797](../../work/bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
-  `eess check` and an ordinary pytest run start a fresh process and derive them afresh; a process that
-  lives across a change and keeps the same `Project` (a notebook, a persistent test process) still
-  judges with the old ones: after a `.pth` file is removed, or a workspace member's `module-root` is
-  changed, it can pass where a fresh `Project` fails. Call `project.clear()` there after such a change.
+  eess-py derives in Python from `pyproject.toml`, the pytest configuration, the test folders and the
+  `.pth` files, are held to the disk the same way: eess-py names each file and folder it derived them
+  from to the engine, which checks them before each rule, and derives them again where one changed
+  ([bug 0797](../../work/bugs/fixed/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)), so a
+  process that keeps one `Project` across a change (a notebook, a persistent test process) judges as a
+  fresh one would. `project.clear()` forgets all of it.
 - `.excluding("…")` waives the findings whose element, file or message is exactly that text, as
   eess-ts's does: a module by its dotted name (`app.db`), a file by the absolute path a finding names
   (patterns are task 80 of [plan 0686](../../work/plans/0686-eess-py-the-python-dialect-on-the-native-engine.md)),

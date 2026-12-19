@@ -11,8 +11,8 @@ The terminals (`.check()`, `.warn()`, `.violations()`) are on the rules alone (`
 what eess-ts's mean, for they are the kernel's: the engine judges the rule and hands its receipt to the
 kernel's terminal, whose report, and whose verdict, eess-py writes and raises as they are. A project
 keeps one engine handle for its rules, whose read of the project is checked against the disk for each
-rule; the roots and each environment it derived are kept until `Project.clear()` (bug 0797). Standard
-library and `eess_binding` only."""
+rule, and so are what its roots and environments were derived from (bug 0797). Standard library and
+`eess_binding` only."""
 
 from __future__ import annotations
 
@@ -77,8 +77,8 @@ class Project:
     """The project a rule judges: its folder, the folders scripts run from, the files it leaves out,
     and how a workspace of several members runs its tests (`runs`, which the roots read and the plan
     does not carry). Its rules share one engine handle, whose read of the project is checked against the
-    disk for each rule; the roots and environments it derived are kept until `clear()`, which forgets
-    them all (bug 0797)."""
+    disk for each rule; so are the files and folders its roots and environments were derived from, which are
+    derived again where one changed (bug 0797). `clear()` forgets them all."""
 
     def __init__(
         self,
@@ -94,6 +94,8 @@ class Project:
         self._roots: _roots.Roots | None = None
         self._engine: eess_binding.Engine | None = None
         self._environments: dict[tuple[str, ...], _environment.Environment] = {}
+        #: What the roots and the environments were derived from, which the engine holds to the disk (bug 0797).
+        self._read: _roots.Read | None = None
 
     def chain(self) -> list[dict[str, Any]]:
         options = {"root": self.root, "scriptDirs": self.script_dirs, "ignore": self.ignore}
@@ -116,9 +118,12 @@ class Project:
         return root if path == "." else posixpath.join(root, path)
 
     def roots(self) -> _roots.Roots:
-        """Its roots, each with its reason (ADR-026 clause 2), derived once."""
+        """Its roots, each with its reason (ADR-026 clause 2), derived once while what they were derived from holds
+        (`fresh()`)."""
         if self._roots is None:
-            self._roots = _roots.roots(self.folder(), script_dirs=self.script_dirs or (), runs=self.runs)
+            with _roots.recording(_roots.Read()) as read:
+                self._roots = _roots.roots(self.folder(), script_dirs=self.script_dirs or (), runs=self.runs)
+            self._derived(read)
         return self._roots
 
     def environment(self, plan: Mapping[str, Any]) -> _environment.Environment:
@@ -126,8 +131,30 @@ class Project:
         clause 1), read once for each set of names."""
         names = tuple(sorted(set(_environment.names_asked(plan))))
         if names not in self._environments:
-            self._environments[names] = _environment.read(names)
+            read = _roots.Read()
+            self._environments[names] = _environment.read(names, record=read)
+            self._derived(read)
         return self._environments[names]
+
+    def _derived(self, read: _roots.Read) -> None:
+        self._read = read if self._read is None else self._read.merged(read)
+
+    def fresh(self) -> None:
+        """Forgets the roots and the environments where a file they were derived from changed, or a folder listed for them
+        (a manifest, pytest's configuration, a test folder, a site folder's `.pth` files; bug 0797): the engine holds what
+        they were read from to the disk, as it holds the project's own files, asked before each rule. A long-lived process
+        (a notebook, a persistent test process) then derives them again, as a fresh one would."""
+        if self._read is None:
+            return
+        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "derived", "cwd": os.getcwd(), "derived": self._read.request()}
+        answer = eess_binding.answered(self.engine.judge(json.dumps(request)))
+        if "stdout" not in answer:
+            # Declined or faulted: the rule's own request says so, by name.
+            return
+        if json.loads(answer["stdout"]).get("holds") is not True:
+            self._roots = None
+            self._environments.clear()
+            self._read = None
 
     @property
     def engine(self) -> eess_binding.Engine:
@@ -142,6 +169,7 @@ class Project:
             self._engine.clear()
         self._roots = None
         self._environments.clear()
+        self._read = None
 
     def __repr__(self) -> str:
         return f"project({json.dumps(self.chain()[0]['args'][0])})"
@@ -276,6 +304,7 @@ class Terminals(Chain):
 
     def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
         """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised."""
+        self._project.fresh()
         request = self.request()
         request["terminal"] = terminal
         request["env"] = eess_binding.environment()

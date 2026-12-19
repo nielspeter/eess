@@ -37,15 +37,18 @@ import glob
 import os
 import re
 import shlex
+import time
 import tomllib
 from collections.abc import Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Final, Literal
 
 from eess_py._refusals import ArchConfigError
 
-__all__ = ["BACKENDS", "Root", "Roots", "RootsNotRead", "Run", "roots"]
+__all__ = ["BACKENDS", "Read", "Root", "Roots", "RootsNotRead", "Run", "recording", "roots"]
 
 
 class RootsNotRead(ArchConfigError, ValueError):
@@ -138,7 +141,7 @@ def roots(
     for installed in _installed_projects(folder, members):
         shared += _installed(folder, installed)
     for given in script_dirs:
-        if not (folder / given).is_dir():
+        if not _is_dir(folder / given):
             raise RootsNotRead(f"`script_dirs` names {given!r}, which is no folder of {folder}")
         shared.append(Root(_rel(folder, folder / given), "given: a folder scripts are run from (`script_dirs`)"))
     if _workspace(folder) is None and not _builds(folder):
@@ -161,12 +164,107 @@ def roots(
     return Roots(tuple(_unique(shared)), tuple(r for r in made if r is not None), said, contradicts)
 
 
+# ---- what a derivation read (bug 0797) -----------------------------------------------------------------------------
+
+
+@dataclass
+class Read:
+    """What one derivation read, for the engine to hold to the disk (bug 0797): when it began, each file it read or
+    probed (absent ones too: one made later changes what is derived), and each folder it listed. The engine asks each
+    through the kernel's door and keeps that read as it keeps a project's, so a long-lived process derives again once one
+    changed; nothing here is kept but the names. Within one derivation each folder is listed once, whichever run of
+    pytest asks for it."""
+
+    at: float = field(default_factory=time.time)
+    files: set[str] = field(default_factory=set)
+    folders: set[str] = field(default_factory=set)
+    listed: dict[Path, list[Path]] = field(default_factory=dict)
+
+    def merged(self, other: Read) -> Read:
+        """What this derivation and `other` read together, from the earlier beginning."""
+        return Read(min(self.at, other.at), self.files | other.files, self.folders | other.folders)
+
+    def request(self) -> dict[str, Any]:
+        """`derived` as a request carries it (`eess-py-derived`)."""
+        return {"at": self.at, "files": sorted(self.files), "folders": sorted(self.folders)}
+
+
+_READ: ContextVar[Read | None] = ContextVar("eess_py_roots_read", default=None)
+
+
+@contextmanager
+def recording(read: Read) -> Iterator[Read]:
+    """Records into `read` what the derivations made within read of the disk."""
+    token = _READ.set(read)
+    try:
+        yield read
+    finally:
+        _READ.reset(token)
+
+
+def _read(path: Path) -> Path:
+    """`path`, a file read or probed: named to the read being recorded, if one is."""
+    read = _READ.get()
+    if read is not None:
+        read.files.add(str(path))
+    return path
+
+
+def _is_file(path: Path) -> bool:
+    return _read(path).is_file()
+
+
+def _is_dir(path: Path) -> bool:
+    return _read(path).is_dir()
+
+
+def _exists(path: Path) -> bool:
+    return _read(path).exists()
+
+
+def _iterdir(folder: Path) -> list[Path]:
+    """`folder`'s entries: listed once for the read being recorded, and named to it."""
+    read = _READ.get()
+    if read is None:
+        return list(folder.iterdir())
+    if folder not in read.listed:
+        read.listed[folder] = list(folder.iterdir())
+        read.folders.add(str(folder))
+    return read.listed[folder]
+
+
+def _globbed(base: Path, pattern: str) -> None:
+    """Names to the read being recorded what a glob of `pattern` from `base` reads: each folder whose entries a wildcard
+    part matches against, every folder under one `**` reaches, and each path a plain part names."""
+    read = _READ.get()
+    if read is None:
+        return
+    frontier = [base]
+    for part in PurePosixPath(pattern).parts:
+        reached: list[Path] = []
+        for folder in frontier:
+            if part == "**":
+                for path, _, _ in os.walk(folder):
+                    read.folders.add(path)
+                    reached.append(Path(path))
+            elif any(c in part for c in "*?["):
+                read.folders.add(str(folder))
+                try:
+                    names = os.listdir(folder)
+                except OSError:
+                    continue
+                reached += [folder / n for n in names if fnmatch.fnmatch(n, part) and (folder / n).is_dir()]
+            else:
+                reached.append(_read(folder / part))
+        frontier = reached
+
+
 # ---- reading files -------------------------------------------------------------------------------------------------
 
 
 def _toml(path: Path) -> dict[str, Any]:
     try:
-        with path.open("rb") as file:
+        with _read(path).open("rb") as file:
             return tomllib.load(file)
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise RootsNotRead(f"{path} does not read: {error}") from error
@@ -175,7 +273,7 @@ def _toml(path: Path) -> dict[str, Any]:
 def _parsed(path: Path) -> configparser.ConfigParser:
     parser = configparser.ConfigParser(interpolation=None)
     try:
-        with path.open(encoding="utf-8") as file:
+        with _read(path).open(encoding="utf-8") as file:
             parser.read_file(file)
     except (OSError, UnicodeDecodeError, configparser.Error) as error:
         raise RootsNotRead(f"{path} does not read: {error}") from error
@@ -189,7 +287,7 @@ def _ini(path: Path, section: str) -> dict[str, str] | None:
 
 def _manifest(folder: Path) -> dict[str, Any]:
     path = folder / "pyproject.toml"
-    return _toml(path) if path.is_file() else {}
+    return _toml(path) if _is_file(path) else {}
 
 
 # ---- what is installed ---------------------------------------------------------------------------------------------
@@ -201,7 +299,7 @@ def _builds(folder: Path) -> bool:
     package = manifest.get("tool", {}).get("uv", {}).get("package")
     if package is not None:
         return bool(package)
-    return "build-system" in manifest or (folder / "setup.py").is_file()
+    return "build-system" in manifest or _is_file(folder / "setup.py")
 
 
 def _workspace(folder: Path) -> Mapping[str, Any] | None:
@@ -233,7 +331,7 @@ def _members(folder: Path) -> list[str]:
             name = _rel(folder, path)
             if name in excluded or name in found:
                 continue
-            if not (path / "pyproject.toml").is_file():
+            if not _is_file(path / "pyproject.toml"):
                 # As uv: a folder `members` matches is a member, and one with no manifest an error.
                 raise RootsNotRead(f"the workspace member `{name}` holds no `pyproject.toml` (it matches `{pattern}`), which uv refuses too")
             found.append(name)
@@ -243,6 +341,7 @@ def _members(folder: Path) -> list[str]:
 def _glob(folder: Path, pattern: str) -> list[Path]:
     if os.path.isabs(pattern) or ".." in PurePosixPath(pattern).parts:
         raise RootsNotRead(f"the workspace glob `{pattern}` leaves the project folder")
+    _globbed(folder, pattern)
     return sorted(p for p in folder.glob(pattern) if p.is_dir() and not p.name.startswith("."))
 
 
@@ -259,7 +358,7 @@ def _installed_projects(project: Path, members: Sequence[str]) -> list[str]:
             for entry in entries:
                 if isinstance(entry, Mapping) and isinstance(entry.get("path"), str) and entry.get("editable") is True:
                     target = Path(os.path.normpath(project / member / entry["path"]))
-                    if target.is_dir() and target.is_relative_to(project):
+                    if _is_dir(target) and target.is_relative_to(project):
                         name = _rel(project, target)
                         if name not in found:
                             found.append(name)
@@ -276,7 +375,7 @@ def _installed(project: Path, member: str) -> list[Root]:
     tool: Mapping[str, Any] = manifest.get("tool", {})
     name = _module_name(str(manifest.get("project", {}).get("name", folder.name)))
     where = f"`{member}/pyproject.toml`" if member != "." else "`pyproject.toml`"
-    if not backend and (folder / "setup.py").is_file():
+    if not backend and _is_file(folder / "setup.py"):
         backend = "setuptools.build_meta:__legacy__"
     if backend == "uv_build":
         built = tool.get("uv", {}).get("build-backend", {})
@@ -289,12 +388,12 @@ def _installed(project: Path, member: str) -> list[Root]:
         return _setuptools(project, folder, tool.get("setuptools", {}), where)
     if backend == "flit_core.buildapi":
         module = str(tool.get("flit", {}).get("module", {}).get("name", name))
-        inside = (folder / "src" / module).exists() or (folder / "src" / f"{module}.py").exists()
+        inside = _exists(folder / "src" / module) or _exists(folder / "src" / f"{module}.py")
         return [_root(project, folder / "src" if inside else folder, f"{where}'s build backend, flit_core, finds `{module}` "
                       + ("under `src`" if inside else "in the project's folder"))]
     if backend == "pdm.backend":
         given = tool.get("pdm", {}).get("build", {}).get("package-dir")
-        package_dir = str(given) if given is not None else ("src" if (folder / "src").is_dir() else ".")
+        package_dir = str(given) if given is not None else ("src" if _is_dir(folder / "src") else ".")
         return [_root(project, folder / package_dir, f"{where}'s build backend, pdm-backend, installs `package-dir` {package_dir!r}"
                       + ("" if given is not None else " (by the layout)"))]
     if backend == "poetry.core.masonry.api":
@@ -302,7 +401,7 @@ def _installed(project: Path, member: str) -> list[Root]:
         if packages:
             froms = _unique_str(str(p.get("from", ".")) for p in packages if isinstance(p, Mapping))
             return [_root(project, folder / f, f"{where}'s build backend, poetry-core, includes packages from {f!r}") for f in froms]
-        inside = (folder / "src" / name).is_dir()
+        inside = _is_dir(folder / "src" / name)
         return [_root(project, folder / "src" if inside else folder, f"{where}'s build backend, poetry-core, finds `{name}` "
                       + ("under `src`" if inside else "in the project's folder"))]
     if backend == "maturin":
@@ -335,7 +434,7 @@ def _hatch(project: Path, folder: Path, hatch: Mapping[str, Any], name: str, whe
     if packages:
         parents = _unique_str(str(PurePosixPath(str(p)).parent) for p in packages)
         return [_root(project, folder / p, f"{where}'s build backend, hatchling, installs the folder above `packages`") for p in parents]
-    inside = (folder / "src" / name).is_dir() or (folder / "src" / f"{name}.py").is_file()
+    inside = _is_dir(folder / "src" / name) or _is_file(folder / "src" / f"{name}.py")
     return [_root(project, folder / "src" if inside else folder, f"{where}'s build backend, hatchling, finds `{name}` "
                   + ("under `src`" if inside else "in the project's folder"))]
 
@@ -343,7 +442,7 @@ def _hatch(project: Path, folder: Path, hatch: Mapping[str, Any], name: str, whe
 def _setup_cfg(folder: Path) -> tuple[dict[str, str] | None, list[str] | None]:
     """`setup.cfg`'s `[options] package_dir` (as a mapping) and `[options.packages.find] where`."""
     path = folder / "setup.cfg"
-    if not path.is_file():
+    if not _is_file(path):
         return None, None
     parser = _parsed(path)
     package_dir: dict[str, str] | None = None
@@ -375,12 +474,12 @@ def _setuptools(project: Path, folder: Path, setuptools: Mapping[str, Any], wher
         inside = [w for w in finds if os.path.normpath(w) != "."]
         if inside:
             return [_root(project, folder / str(w), f"{where}'s build backend, setuptools, finds packages `where` {w!r} ({stated})") for w in inside]
-    elif (folder / "setup.py").is_file():
+    elif _is_file(folder / "setup.py"):
         raise RootsNotRead(
             f"{where}: a `setup.py` may state the layout in code, which eess-py does not run; state it in "
             "`[tool.setuptools]` or `setup.cfg`, or name the folder in `script_dirs`"
         )
-    if finds is None and (folder / "src").is_dir():
+    if finds is None and _is_dir(folder / "src"):
         return [_root(project, folder / "src", f"{where}'s build backend, setuptools, finds a src layout")]
     return [_root(project, folder, f"{where}'s build backend, setuptools, installs a flat layout by an editable finder, "
                   "which puts no folder on the path: the project folder stands in for the finder")]
@@ -443,7 +542,7 @@ def _locate(run: Path, project: Path) -> _Config:
     for base in (run, *run.parents):
         for name in PYTEST_CONFIGS:
             path = base / name
-            if path.is_file():
+            if _is_file(path):
                 if name == "pyproject.toml" and first_pyproject is None:
                     first_pyproject = base
                 found = _config_in(path)
@@ -480,6 +579,7 @@ def _starts(run: Path, config: _Config) -> list[Path]:
     found: list[Path] = []
     if run == config.folder:
         for pattern in config.paths("testpaths"):
+            _globbed(config.folder, pattern)
             found += [Path(p) for p in sorted(glob.iglob(str(config.folder / pattern), recursive=True))]
     return found or [run]
 
@@ -488,8 +588,8 @@ def _skipped(folder: Path, patterns: Sequence[str]) -> bool:
     return (
         folder.name == "__pycache__"
         or any(fnmatch.fnmatch(folder.name, p) for p in patterns)
-        or (folder / "pyvenv.cfg").is_file()
-        or (folder / "conda-meta" / "history").is_file()
+        or _is_file(folder / "pyvenv.cfg")
+        or _is_file(folder / "conda-meta" / "history")
     )
 
 
@@ -506,7 +606,7 @@ def _collected(run: Path, starts: Sequence[Path], config: _Config) -> Iterator[P
 
     def walk(folder: Path) -> Iterator[Path]:
         try:
-            entries = sorted((e for e in folder.iterdir() if not left_out(e)), key=lambda e: (e.is_dir(), e.name))
+            entries = sorted((e for e in _iterdir(folder) if not left_out(e)), key=lambda e: (e.is_dir(), e.name))
         except OSError as error:
             raise RootsNotRead(f"{folder} does not read: {error}") from error
         for entry in entries:
@@ -517,9 +617,9 @@ def _collected(run: Path, starts: Sequence[Path], config: _Config) -> Iterator[P
                 yield from walk(entry)
 
     for start in starts:
-        if start.is_file():
+        if _is_file(start):
             yield start
-        elif start.is_dir():
+        elif _is_dir(start):
             yield from walk(start)
 
 
@@ -528,7 +628,7 @@ def _basedir(file: Path) -> Path:
     topmost package, or its own where it is in none (`resolve_package_path`)."""
     package: Path | None = None
     for parent in file.parents:
-        if not (parent / "__init__.py").is_file() or not parent.name.isidentifier():
+        if not _is_file(parent / "__init__.py") or not parent.name.isidentifier():
             break
         package = parent
     return package.parent if package is not None else file.parent
@@ -551,7 +651,7 @@ def _gathered(project: Path, folder: str, members: Sequence[str]) -> tuple[_Conf
         parent / "conftest.py"
         for start in starts
         for parent in reversed(start.parents)
-        if parent.is_relative_to(config.folder) and (parent / "conftest.py").is_file()
+        if parent.is_relative_to(config.folder) and _is_file(parent / "conftest.py")
     ]
     collected = [f for f in [*above, *_collected(run, starts, config)] if not any(f.is_relative_to(m) for m in skip)]
     return config, collected

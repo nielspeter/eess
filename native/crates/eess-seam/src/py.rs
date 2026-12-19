@@ -15,6 +15,11 @@
 //!   relatively bound name qualified, and the calls that import by name when they run:
 //!   `{"judged":true,"files":[{"file","module","package","imports":[…],"dynamic":[…]}…]}`.
 //!
+//! - `{"op":"derived","cwd","derived":{"at","files","folders"}}`: whether what the host derived the
+//!   roots and the environment from still holds ([`eess_py_native::derived`], bug 0797): each file it
+//!   read or probed and each folder it listed since `at`, asked through the kernel's door and kept in
+//!   the handle's bounded map; `{"holds":true|false}`. The host derives them again where it does not.
+//!
 //! The environment is what only the interpreter knows, read by the host (ADR-026 clause 1); the
 //! roots are the host's, each with its reason (clause 2). A path is read from `cwd`. Each request is
 //! judged on a thread of its own with a stack of [`STACK`], whatever thread the host calls from and
@@ -30,10 +35,12 @@ use serde_json::{Map, Value, json};
 
 use crate::{Refused, Said, needed};
 
-/// What a handle keeps of eess-py's: the projects its rules read, until `clear()` (plan 0686, task 56).
+/// What a handle keeps of eess-py's: the projects its rules read (plan 0686, task 56), and what its host
+/// derived their roots and environment from (bug 0797), until `clear()`.
 #[derive(Default)]
 pub struct State {
     held: std::sync::Arc<std::sync::Mutex<eess_py_native::judge::Held>>,
+    host: eess_py_native::derived::HostReads,
 }
 
 /// The stack each request is judged on: the seam pool's threads' default, above the 291 KiB the
@@ -50,13 +57,21 @@ pub fn answer(
     let planted = op == "panic";
     #[cfg(not(feature = "planted-panic"))]
     let planted = false;
-    if !planted && !matches!(op, "facts" | "resolve" | "rule") {
+    if !planted && !matches!(op, "facts" | "resolve" | "rule" | "derived") {
         return None;
     }
     let run = match needed(run) {
         Ok(run) => run.clone(),
         Err(refused) => return Some(Err(refused)),
     };
+    if op == "derived" {
+        // Paths stamped, no source parsed: on the calling thread.
+        let said = eess_py_native::derived::answer(request, &run.cwd, &mut state.host);
+        return Some(
+            said.map(|answer| Said::out(format!("{answer}\n")))
+                .map_err(Refused::from),
+        );
+    }
     let request = request.clone();
     let op = op.to_owned();
     let held = std::sync::Arc::clone(&state.held);

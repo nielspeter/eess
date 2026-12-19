@@ -16,6 +16,7 @@ mod checks;
 mod comments;
 mod cycles;
 mod defined;
+pub mod derived;
 pub mod disk;
 pub mod facts;
 mod globs;

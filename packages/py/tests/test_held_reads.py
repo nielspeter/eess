@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import site
 import time
 from collections.abc import Callable
 
@@ -111,3 +112,67 @@ def test_a_link_retargeted_between_two_checks_is_followed_anew(app: pathlib.Path
 def test_an_edit_within_two_seconds_of_the_read_is_never_answered_from_it(app: pathlib.Path) -> None:
     before, held, fresh = held_after(app, lambda: write(app, {"app/a.py": "import lib.x\n"}), settle=False)
     assert held == fresh and fresh != before
+
+
+# ---- bug 0797: what the host derived the roots and the environment from ---------------------------------------------
+
+
+def test_a_pth_file_removed_between_two_checks_is_read_again(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A `.pth` file in the interpreter's site folder put a folder on the path; removed (as when an editable install is
+    undone), the module it served is no longer importable: the held `Project` derives its environment again, as a fresh
+    one does, where it answered from the environment it read before (the enforcement review of #396, its B2)."""
+    site_folder = pathlib.Path(site.getsitepackages()[0])
+    name = f"eessprobe{os.getpid()}"
+    served = tmp_path / "served"
+    write(served, {f"{name}.py": ""})
+    project_folder = tmp_path / "project"
+    write(project_folder, {"app/a.py": f"import {name}\n", "lib/x.py": ""})
+    pth = site_folder / f"{name}.pth"
+    pth.write_text(f"{served}\n", encoding="utf-8")
+    try:
+        monkeypatch.chdir(project_folder)
+        before, held, fresh = held_after(project_folder, pth.unlink)
+    finally:
+        pth.unlink(missing_ok=True)
+    assert before == "green" and fresh != before, (before, fresh)
+    assert held == fresh
+
+
+def test_a_members_module_root_changed_between_two_checks_is_read_again(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A workspace member's `[tool.uv.build-backend] module-root` moved from `src` to `lib`: its editable install now puts
+    `lib` on the path, and the import of it names `lib`'s module. The held `Project` derives its roots again, as a fresh
+    one does, where it answered from the roots it derived before (the enforcement review of #396, its B2)."""
+    backend = '[build-system]\nrequires = ["uv_build"]\nbuild-backend = "uv_build"\n'
+    write(
+        tmp_path,
+        {
+            "pyproject.toml": '[project]\nname = "ws"\nversion = "0"\n[tool.uv.workspace]\nmembers = ["packages/*"]\n',
+            "packages/alpha/pyproject.toml": f'[project]\nname = "alpha"\nversion = "0"\n{backend}',
+            "packages/alpha/src/alpha/__init__.py": "import gamma\n",
+            "packages/gamma/pyproject.toml": f'[project]\nname = "gamma"\nversion = "0"\n{backend}'
+            '[tool.uv.build-backend]\nmodule-root = "src"\n',
+            "packages/gamma/src/gamma/__init__.py": "",
+            "packages/gamma/lib/gamma/__init__.py": "",
+        },
+    )
+    monkeypatch.chdir(tmp_path)
+
+    def judged(p: Project) -> str:
+        rule = modules(p).that().reside_in("packages/alpha/**").should().not_import(files("packages/gamma/lib/**"))
+        try:
+            rule.rule(id="alpha/no-gamma-lib").check()
+        except ArchRuleError as failed:
+            return "\n".join(sorted(f"{f.file}:{f.line} {f.message}" for f in failed.violations))
+        return "green"
+
+    held = project(runs="members")
+    time.sleep(SETTLE)
+    before = judged(held)
+    manifest = tmp_path / "packages/gamma/pyproject.toml"
+    manifest.write_text(manifest.read_text(encoding="utf-8").replace('"src"', '"lib"'), encoding="utf-8")
+    time.sleep(SETTLE)
+    after, fresh = judged(held), judged(project(runs="members"))
+    assert before == "green" and fresh != before, (before, fresh)
+    assert after == fresh
