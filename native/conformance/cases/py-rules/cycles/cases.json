@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "675bb25f5bd5d51cef3461d3a9cab67803e0ba2a51146154f32d82b53b4d9885",
-  "fixture": "d77b168c960c7eca9b63829bbd511c546044e7be84e563b7b23f73604cd3d7a4"
+  "rules.json": "7d203be20766bdfd93bf2997e709b9e244e259ef2eff6955624e43358becba5e",
+  "fixture": "bd8f30a7ddca16b0c4501aac9b4d3f7797f9bdb7626bd5bc41cecc80e58d8b1c"
  },
  "rules": [
   "two modules",
@@ -75,6 +75,8 @@
   "a name a package binds by a relative import under the package it sets for itself, its submodule alone allowed",
   "a relative import of a module that sets its own __package__",
   "all of a package whose __init__ imports relatively under the package it sets for itself, its init alone allowed",
+  "a name a plain module binds only by an import a zip archive on the path may serve, the module alone allowed",
+  "a name a package binds only by an import a zip archive on the path may serve, its init alone allowed",
   "a name that is the package's or a folder's",
   "modules compiled beside their source",
   "a file that is a module only by the interpreter's path",
@@ -2533,6 +2535,60 @@
        "element": "takes_set_star",
        "line": 1,
        "message": "what `from set_star import *` imports is not known: which modules of `set_star` a `*` import takes is not read from its `__init__`; import each by name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only by an import a zip archive on the path may serve, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_zipped_mod.py' should only import files 'src/zipped_mod.py'",
+       "ruleId": null,
+       "file": "known/src/takes_zipped_mod.py",
+       "element": "takes_zipped_mod",
+       "line": 1,
+       "message": "what `from zipped_mod import util` imports is not known: no folder holds `zipped_mod.util`, and whether `zipped_mod` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds only by an import a zip archive on the path may serve, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_zipped_pkg.py' should only import files 'src/zipped_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_zipped_pkg.py",
+       "element": "takes_zipped_pkg",
+       "line": 1,
+       "message": "what `from zipped_pkg import util` imports is not known: no folder holds `zipped_pkg.util`, and whether `zipped_pkg` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -7256,6 +7312,60 @@
        "element": "takes_set_star",
        "line": 1,
        "message": "what `from set_star import *` imports is not known: which modules of `set_star` a `*` import takes is not read from its `__init__`; import each by name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only by an import a zip archive on the path may serve, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_zipped_mod.py' should only import files 'src/zipped_mod.py'",
+       "ruleId": null,
+       "file": "known/src/takes_zipped_mod.py",
+       "element": "takes_zipped_mod",
+       "line": 1,
+       "message": "what `from zipped_mod import util` imports is not known: no folder holds `zipped_mod.util`, and whether `zipped_mod` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds only by an import a zip archive on the path may serve, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_zipped_pkg.py' should only import files 'src/zipped_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_zipped_pkg.py",
+       "element": "takes_zipped_pkg",
+       "line": 1,
+       "message": "what `from zipped_pkg import util` imports is not known: no folder holds `zipped_pkg.util`, and whether `zipped_pkg` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -12003,6 +12113,60 @@
       }
      ]
     },
+    "a name a plain module binds only by an import a zip archive on the path may serve, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_zipped_mod.py' should only import files 'src/zipped_mod.py'",
+       "ruleId": null,
+       "file": "known/src/takes_zipped_mod.py",
+       "element": "takes_zipped_mod",
+       "line": 1,
+       "message": "what `from zipped_mod import util` imports is not known: no folder holds `zipped_mod.util`, and whether `zipped_mod` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds only by an import a zip archive on the path may serve, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_zipped_pkg.py' should only import files 'src/zipped_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_zipped_pkg.py",
+       "element": "takes_zipped_pkg",
+       "line": 1,
+       "message": "what `from zipped_pkg import util` imports is not known: no folder holds `zipped_pkg.util`, and whether `zipped_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
     "a name that is the package's or a folder's": {
      "examined": 1,
      "sourceEmpty": false,
@@ -16730,6 +16894,60 @@
        "element": "takes_set_star",
        "line": 1,
        "message": "what `from set_star import *` imports is not known: which modules of `set_star` a `*` import takes is not read from its `__init__`; import each by name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only by an import a zip archive on the path may serve, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_zipped_mod.py' should only import files 'src/zipped_mod.py'",
+       "ruleId": null,
+       "file": "known/src/takes_zipped_mod.py",
+       "element": "takes_zipped_mod",
+       "line": 1,
+       "message": "what `from zipped_mod import util` imports is not known: no folder holds `zipped_mod.util`, and whether `zipped_mod` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds only by an import a zip archive on the path may serve, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_zipped_pkg.py' should only import files 'src/zipped_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_zipped_pkg.py",
+       "element": "takes_zipped_pkg",
+       "line": 1,
+       "message": "what `from zipped_pkg import util` imports is not known: no folder holds `zipped_pkg.util`, and whether `zipped_pkg` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

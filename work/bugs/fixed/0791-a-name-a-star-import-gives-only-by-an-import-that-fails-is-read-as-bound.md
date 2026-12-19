@@ -64,7 +64,7 @@ Both now read it so where the decline is one the evaluator mirrors: a binding by
 known (`Binds::Unknown`, the evaluator's `UNKNOWN`, by `why_declined`), unless the module binds the name otherwise for certain.
 `why_declined` names four of the engine's declines that an import can meet: `__main__`, a package that sets its own path, an
 environment's own finder and a `.pth` line. It has no clause for a zip archive on the path (`Decline::ZipPathEntry`), where the two
-still read it otherwise ([bug 0844](../0844-the-evaluator-reads-two-declined-shapes-otherwise-than-the-engine.md)). A package's name is then a cause, "whether
+still read it otherwise ([bug 0844](./0844-the-evaluator-reads-two-declined-shapes-otherwise-than-the-engine.md)). A package's name is then a cause, "whether
 `declining` binds `util` is not read"; a plain module's, as before for a name it may not bind, only where another file bears the name, so
 project 49's line 11 is nothing on both sides. That is a pass where the verdict does turn on it: the same plain module binding the
 name by an import no finder finds is red ([bug 0841](./0841-a-plain-module-s-name-not-known-passes-where-one-not-bound-is-red.md)). The case "a name a package binds only by an import that a

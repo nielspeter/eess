@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 
 # The other recorders are loaded from here: no bytecode written beside them.
 sys.dont_write_bytecode = True
@@ -202,6 +203,11 @@ class Made:
             self.roots = list(dict.fromkeys(self.roots))
         self.sys_path = ["site"] + [os.path.normpath(f"proj/{f}") for f in rnd.sample(folders, 1) if rnd.random() < 0.35]
         rnd.shuffle(self.sys_path)
+        # A zip archive on the path, which `zipimporter` would search and eess-py does not read (bug 0844).
+        if rnd.random() < 0.1:
+            with zipfile.ZipFile(self.base / "proj/lib.zip", "w") as archive:
+                archive.writestr(zipfile.ZipInfo("other.py", date_time=(2026, 12, 19, 0, 0, 0)), "X = 1\n")
+            self.sys_path.append("proj/lib.zip")
         self.ignore = [rnd.choice(self.globs())] if rnd.random() < 0.25 else []
         self.rules = [self.rule() for _ in range(count)]
 
@@ -584,8 +590,11 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
                          "and run its `runs/start.py`'s `main()`") from None
     environment = {**environment, "sys_path": []}
     asked, receipts = [], []
-    resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"], tuple(runs["names"]))
+    # A name `common` binds only by an import a package's own path may serve, which Python's run of the project cannot hold (bug 0844).
+    gone = ["common.gone"]
+    resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"] + gone, tuple(runs["names"] + gone))
     for subject, condition, names in (("calls", "notCall", runs["names"]), ("references", "notRead", runs["names"]), ("calls", "notCall", ["os.getenv"]),
+                                      ("calls", "notCall", gone),
                                       ("calls", "notCall", ["common.own", "sorted"]), ("references", "notRead", ["os.environ"])):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), ("should",), (condition, *names))
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]

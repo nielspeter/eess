@@ -753,10 +753,28 @@ SAID = {}
 class Reading:
     """What importlib finds each import and each name asked of it as, under one order of the roots."""
 
-    def __init__(self, found: dict, finds: dict, ask):
-        self.finds, self.ask = finds, ask
-        self.rows = {file: {(row["line"], row["level"], row["import"], row["name"]): row for row in rows}
+    def __init__(self, found: dict, finds: dict, ask, zipped=None):
+        # `zipped`: which entry of the path is the first that is a file, a zip archive that `zipimporter` searches.
+        self.ask, self.zipped = ask, zipped
+        self.finds = self.unzipped(finds)
+        self.rows = {file: {(row["line"], row["level"], row["import"], row["name"]): self.unzipped_row(row, finds) for row in rows}
                      for file, rows in found.items()}
+
+    def unzipped(self, finds: dict) -> dict:
+        """What each module is found as, as the engine reads it: a top-level module no folder before a zip archive on the path holds,
+        and each module under it, is declined (`Decline::ZipPathEntry`, bug 0844), as one no finder finds, for `why_declined` to say."""
+        return {name: self.unzipped_row(answer, finds) for name, answer in finds.items()}
+
+    def unzipped_row(self, answer: dict, finds: dict) -> dict:
+        module = answer.get("module")
+        top = finds.get(module.partition(".")[0]) if module and self.zipped is not None else None
+        if top is None or top["found"] in ("builtin", "frozen", "error"):
+            return answer
+        entry = top.get("entry")
+        if top["found"] == "file" and not (entry and entry[0] == "path" and entry[1] >= self.zipped):
+            return answer
+        kept = {key: value for key, value in answer.items() if key not in ("path", "package", "entry", "index", "portions")}
+        return {**kept, "found": "not-found", "origin": None, "submodule": None}
 
     def answer(self, row: dict, file: str) -> dict:
         """What an import of a file is found as; one a call makes, or one read by the name the file has by the
@@ -772,7 +790,8 @@ class Reading:
         """What a module is found as; one no import statement can name (a keyword in it) is no module."""
         if name not in self.finds and not any(keyword.iskeyword(part) or not part.isidentifier() for part in name.split(".")):
             # One that only a file of no root brings up: asked now.
-            self.finds |= self.ask({name})
+            asked = self.ask({name})
+            self.finds |= {each: self.unzipped_row(answer, asked) for each, answer in asked.items()}
         return self.finds.get(name, {"module": name, "found": "not-found"})
 
 
@@ -1087,6 +1106,11 @@ class Project:
                 return (f"no folder holds `{module}`, and the package `{parent}` sets, or may set, its own `__path__`; make the package a "
                         "namespace package (no `__init__.py`), and give the root that holds the module")
             parent = parent.rpartition(".")[0]
+        # A top-level module no folder before a file on the path holds, which `zipimporter` would search (bug 0844).
+        zipped = self.readings[0].zipped
+        if zipped is not None and not self.found(module.partition(".")[0]):
+            entry = os.path.normpath(self.cwd / self.environment["sys_path"][zipped])
+            return f"`{entry}` on the path is a file, whose modules eess-py does not read; unpack the archive onto a folder of the path, or leave it off the path"
         finders, lines = self.environment["meta_path_finders"], self.environment["pth_import_lines"]
         if finders:
             return (f"no folder holds `{module}`, and the environment's own import finder (`{', '.join(finders)}`) may; install the "
@@ -1972,9 +1996,9 @@ class Project:
             says = self.says_what_it_holds(module, answers)
             if there is None:
                 raise SystemExit(f"{name}: the interpreter was not asked of it")
-            # One that Python could not load here, as a module that asks for settings: what its source binds.
-            unloaded = there.get("module") != module
-            sources = [self.facts_by_file.get(os.path.realpath(answer["path"])) for answer in answers if unloaded and answer["found"] == "file"]
+            # What its source binds, as the engine reads it (`defined.rs`): a name it binds by its own statements is there, though Python
+            # did not load it here, as a module that asks for settings, or bound it only by an import that does not run (bug 0844).
+            sources = [self.facts_by_file.get(os.path.realpath(answer["path"])) for answer in answers if answer["found"] == "file"]
             written = any(symbol["name"] == inside and {"assigned", "imported"} & set(symbol["flags"]) for facts in sources if facts for symbol in facts["scopes"]["symbols"])
             if there["holds"] or written:
                 return True, f"`{module}`'s `{inside}`"
@@ -3284,7 +3308,8 @@ def resolutions(python: str, fixture: pathlib.Path, roots: list, environment: di
                 names |= {f"{star}.{child}" for child in child_names(folders, environment["extension_suffixes"])}
             if names - set(finds):
                 finds = probed(names, python, order, path, str(fixture))
-        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)))
+        zipped = next((at for at, entry in enumerate(path) if os.path.isfile(entry)), None)
+        return Reading(found, finds, lambda more: probed(more, python, order, path, str(fixture)), zipped)
 
     # Each order asks Python on its own, and four roots come in 24.
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
@@ -3519,8 +3544,9 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             if named["module"].get("empty"):
                 continue
             if "unplaced" in named["module"]:
-                # A package that sets its own path is declined by that name, whatever Python finds there.
-                if "sets, or may set, its own `__path__`" in named["module"]["why"]:
+                # A package that sets its own path is declined by that name, whatever Python finds there; and one a zip archive on
+                # the path may hold, which eess-py does not read (bug 0844).
+                if "sets, or may set, its own `__path__`" in named["module"]["why"] or "on the path is a file" in named["module"]["why"]:
                     continue
                 wrong.append(f"{at}: Python runs it, and it is read as {named['module']}")
                 continue

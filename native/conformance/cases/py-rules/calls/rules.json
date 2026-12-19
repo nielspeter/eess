@@ -14973,6 +14973,53 @@
      }
     ]
    }
+  },
+  {
+   "name": "a target a package binds only by an import its own path may serve",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "calls_nothing.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "declining.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ]
   }
  ],
  "runs": {

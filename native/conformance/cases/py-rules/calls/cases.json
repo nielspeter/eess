@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "36f0bafe754fabf33a8747b8e4f21dffbb16a4f71e35cc1efbc567e1a45769ea",
-  "fixture": "afdb84002187105616c91fa8925022d0bf6a7a8ed52984233aecb8a48e0686a2"
+  "rules.json": "075e0e5af215589a031bdaf77fe08701696da7d7558287efe67b74cba5717277",
+  "fixture": "5c520a8ef92588cc4dab3dea2c7d075a60529853a6418f9330c10e8185eae401"
  },
  "rules": [
   "calls by each import",
@@ -239,7 +239,8 @@
   "taken from a module of two roots",
   "taken by way of a module of two roots",
   "a name by way of a module of two roots",
-  "a function by another path of its file"
+  "a function by another path of its file",
+  "a target a package binds only by an import its own path may serve"
  ],
  "answers": {
   "3.12": {
@@ -7014,6 +7015,15 @@
       }
      ],
      "red": true,
+     "leftOut": []
+    },
+    "a target a package binds only by an import its own path may serve": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
      "leftOut": []
     }
    }
@@ -13799,6 +13809,15 @@
       }
      ],
      "red": true,
+     "leftOut": []
+    },
+    "a target a package binds only by an import its own path may serve": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
      "leftOut": []
     }
    }
@@ -20609,6 +20628,15 @@
       }
      ],
      "red": true,
+     "leftOut": []
+    },
+    "a target a package binds only by an import its own path may serve": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
      "leftOut": []
     }
    }
@@ -27431,6 +27459,15 @@
       }
      ],
      "red": true,
+     "leftOut": []
+    },
+    "a target a package binds only by an import its own path may serve": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [],
+     "red": false,
      "leftOut": []
     }
    }
