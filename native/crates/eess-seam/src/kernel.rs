@@ -25,6 +25,10 @@
 //!   {"op":"run","run",…}                   the end of a run: a command line's `check` or `checkAll`
 //!                                          over the receipts its rules answered (finding 5956,
 //!                                          `kernel/run.rs`), and eess-ts's other commands' (5988)
+//!   {"op":"derived","derived":{"at","torn","seen"}}
+//!                                          whether what a host derived from the disk itself still
+//!                                          holds, judged from the stamps it took by the door's rule
+//!                                          (`eess_kernel::derived`, bugs 0797 and 0832): `{"holds"}`
 //!   {"op":"hold","value"} / {"op":"release","held"}
 //!                                          a value sent once and named after as `{"$held": <id>}`
 //!                                          (a baseline, a diff filter: finding 5956's step 13,
@@ -146,6 +150,7 @@ pub fn answer(
             | "apply-fixes"
             | "call"
             | "run"
+            | "derived"
     ) {
         return None;
     }
@@ -181,6 +186,7 @@ fn answered(
     let line = match op {
         "rule" => rule(request, host),
         "apply-fixes" => apply_fixes(request, &run.cwd)?,
+        "derived" => eess_kernel::derived::answer(request, &run.cwd)?,
         "run" => {
             let mut reporting = state.reporting.take();
             let session = state.session(run, request);

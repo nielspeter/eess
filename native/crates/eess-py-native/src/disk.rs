@@ -288,6 +288,7 @@ mod tests {
             "std::path::Path::is_dir",
             "eess_kernel::door::plain",
             "eess_kernel::door::Reading::new",
+            "eess_kernel::door::Fingerprint::seen",
             "eess_py_native::disk::Reading::new",
             "eess_kernel::file_walk::walk_files",
             "eess_kernel::filters::DiskWaivers",

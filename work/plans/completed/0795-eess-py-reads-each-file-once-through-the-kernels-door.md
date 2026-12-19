@@ -132,8 +132,9 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
   never newer than what was read. A rule reads a snapshot no older than its own start, possibly mixed
   for changes made during it.
 - **The host's roots and environment.** The roots and runs eess-py derives in Python, and the
-  interpreter's environment, are kept by the `Project` until `clear()`; only the engine's read is
-  checked ([bug 0797](../../bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
+  interpreter's environment, were kept by the `Project` until `clear()` when this plan closed; only the
+  engine's read was checked. Since [bug 0797](../../bugs/fixed/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)
+  the host names what it derived them from to the engine, which checks it with the rest before each rule.
 - **What a listing can say.** An entry's kind is answered from its folder's listing only where the
   folder can be searched and the name matches an entry exactly; a name that only its letter case tells
   from an entry, a name that is not ASCII, and every entry of a folder that can be listed but not
@@ -145,7 +146,7 @@ and the door's calls. eess-ts's `disk.rs` keeps its names (`Reading`, `Door`, `p
 - The judging time per run ([spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md), finding 4): the four `modules_named` rules of the trial,
   about 5 ms per run each. A spike of its own.
 - The host's collection walk, which lists each folder of the project once for each run that collects
-  it ([bug 0797](../../bugs/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
+  it ([bug 0797](../../bugs/fixed/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)).
 - `python_files_in`'s budget ([ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)), and
   [bug 0739](../../bugs/0739-the-marked-walk-passes-over-an-entry-it-cannot-read.md): the walk through
   the door passes over what it passed over before.

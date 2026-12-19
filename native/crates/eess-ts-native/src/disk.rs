@@ -419,6 +419,7 @@ mod tests {
             "eess_ts_native::disk::Reading::new",
             "eess_kernel::door::plain",
             "eess_kernel::door::Reading::new",
+            "eess_kernel::door::Fingerprint::seen",
             "eess_ts_native::tsconfig::read",
             "eess_ts_native::tsconfig::options",
             "eess_ts_native::project::load",
