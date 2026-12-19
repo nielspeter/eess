@@ -6,7 +6,8 @@ Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
 `src/comments.rs`, `src/waivers.rs` or `src/targets.rs`, or of the kernel's walk, rule reader, terminal, filters and exclusion parser where eess-py is the first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
-(`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`), the
+(`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, and of a kept handle,
+`tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
 or the kernel's `file_walk`, `recorded_rule`, `terminal` and `exclusion_comments` tests must go red under it: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
@@ -73,6 +74,14 @@ READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 
 # (what the row breaks, file, the text, its replacement)
 ROWS = [
+    # The runs a handle keeps with a project's read for the rules after it (spike 0800, and the enforcement review of its build).
+    ("keep: no runs kept for the next rule", JUDGE, "            *held.runs.borrow_mut() = Some(runs);", "            let _ = runs;"),
+    ("keep: the runs kept by no environment", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?}");', 'let key = format!("{shared:?} {runs:?} {version:?}");'),
+    ("keep: the runs kept by no runs", JUDGE, 'let key = format!("{environment:?} {shared:?} {runs:?} {version:?}");', 'let key = format!("{environment:?} {shared:?} {version:?}");'),
+    ("keep: the runs handed over whatever they were made from", JUDGE, "(kept.key == runs).then_some(kept)", "Some(kept)"),
+    ("keep: the runs not handed back after a stopped request", JUDGE, "        held.keep_runs(&at, kept);\n        let (mut said, judged) = said?;", "        let (mut said, judged) = said?;\n        held.keep_runs(&at, kept);"),
+    ("keep: the runs weigh nothing with their read", JUDGE, "self.reading.weight() + runs", "self.reading.weight()"),
+    ("keep: a rule's by-name walk kept for the next rule", JUDGE, "        runs.memos.iter_mut().for_each(Memo::forget_the_rule);\n", ""),
     # The comprehensions CPython inlines (`inline_comprehension`).
     ("a merge overwrites the scope's entry", SCOPES, "        match uses.get(name) {\n            None => {", "        match None::<&Use> {\n            None => {"),
     ("no comprehension inlined", SCOPES, "let inline = child.block == Block::Comprehension && !can_see_class;", "let inline = false;"),
@@ -982,7 +991,7 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     env = dict(os.environ, CARGO_TARGET_DIR=target)
     crate = subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "--no-fail-fast", "-p", "eess-py-native", "--lib", "--test", "facts_cases", "--test", "resolve_cases",
-         "--test", "resolve_limits", "--test", "rule_cases"],
+         "--test", "resolve_limits", "--test", "rule_cases", "--test", "reads_once"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
     )
     if crate.returncode != 0:
