@@ -10,6 +10,7 @@ use ruff_python_ast::statement_visitor::{StatementVisitor, walk_except_handler, 
 use ruff_python_ast::{ExceptHandler, Expr, Stmt};
 
 use crate::PyVersion;
+use crate::defined::may_add;
 use crate::facts::{AllChange, Facts, Import, ImportKind, bound_names};
 use crate::modules::{Modules, Other, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
@@ -368,6 +369,17 @@ impl Modules<'_> {
             None if !itself && !broken => said = Some(Binds::Yes),
             _ => {}
         }
+        // What a `*` import takes of a module that binds the name by its own statements only on some ways, as
+        // [`Modules::binds_taken`] reads the module asked (bug 0840).
+        let on_some_ways = || {
+            !running
+                && is_symbol(&facts, name)
+                && !is_set_elsewhere(&facts, name)
+                && !self.binds_on_every_way(path, name)
+        };
+        if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {
+            said = Some(Binds::Unknown);
+        }
         if let Some(said) = said {
             return Started::Said(self.as_starred(
                 &starring(Vec::new(), itself),
@@ -463,6 +475,15 @@ impl Modules<'_> {
                         import.name.as_deref() == Some("*") && !import.context.function
                     }) || is_symbol(&facts, "__getattr__")
                         || facts.defs.iter().any(|def| def.qualname == "__getattr__");
+                    // A name nothing in it writes it may still give itself, by its `__dict__` or the module object (bug 0842):
+                    // what it lacks is then not known.
+                    let module = resolution.module.as_deref();
+                    let imports_itself = facts.imports.iter().any(|import| {
+                        import.kind == ImportKind::Import
+                            && import.level == 0
+                            && import.module.as_deref() == module
+                    });
+                    let gives_any = gives_any || may_add(&facts) || imports_itself;
                     if OF_EVERY_MODULE.contains(&taken)
                         || is_symbol(&facts, taken)
                         || is_set_elsewhere(&facts, taken)
@@ -780,11 +801,12 @@ fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
             });
             (on_every_way(&ran, name) && each_handler) || on_every_way(&tried.finalbody, name)
         }
-        Stmt::With(with) => {
-            let named =
-                |item: &ruff_python_ast::WithItem| item.optional_vars.as_deref().is_some_and(is_it);
-            with.items.iter().any(named) || on_every_way(&with.body, name)
-        }
+        // Its `as` targets bind before the body runs, and `__exit__` is not called where `__enter__` raises; what the body
+        // binds, a context manager may have swallowed what raised before it (`contextlib.suppress`): some ways only.
+        Stmt::With(with) => with
+            .items
+            .iter()
+            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),
         _ => false,
     }
 }

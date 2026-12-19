@@ -283,9 +283,13 @@ fn is_init(path: &Path) -> bool {
     path.file_stem().is_some_and(|stem| stem == "__init__")
 }
 
-/// Whether a module may give itself names that nothing in it writes: by its names as a whole, by code it runs, or by
-/// `enum`'s way of giving a module the members of an enumeration (`ssl`, `signal`).
-fn may_add(facts: &Facts) -> bool {
+/// Whether a module may give itself names that nothing in it writes, by Python's data model, where a module's names are its
+/// `__dict__`: by that dictionary as a whole (`globals()`, and `locals()` and `vars()` at its top); by code it runs (`exec`,
+/// `eval`); by a frame's (`sys._getframe`, `inspect.currentframe`); by the module object itself, as `sys.modules`,
+/// `importlib.import_module` and `__import__` give it, which `setattr`, `__dict__`, a new `__class__` or another object in its
+/// place then change; or by `enum`'s way of giving a module the members of an enumeration (`ssl`, `signal`). The module
+/// importing itself by its name, the last way to the object, is asked where the name is known (`what_from_takes`, bug 0842).
+pub(crate) fn may_add(facts: &Facts) -> bool {
     let converts = |read: &Reference| {
         let last = read.parts.last().map(String::as_str);
         matches!(last, Some("_convert_" | "_convert"))
@@ -298,8 +302,13 @@ fn may_add(facts: &Facts) -> bool {
         "locals",
         "vars",
         "exec",
+        "eval",
         "setattr",
         "sys.modules",
+        "sys._getframe",
+        "inspect.currentframe",
+        "importlib.import_module",
+        "__import__",
     ];
     facts.references.iter().any(|read| {
         let names = read.resolved.qualified.as_deref().unwrap_or_default();

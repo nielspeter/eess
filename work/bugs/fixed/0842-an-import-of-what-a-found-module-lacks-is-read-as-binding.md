@@ -87,6 +87,42 @@ only under `contextlib.suppress(ImportError)`, by an import of what `{t}` lacks,
 With this record's reading taken out of the evaluator, Python's run of the imports stops it on seed 8424 project 74 and seed 8427
 projects 12 and 59; on the fix 8424/74 and 8427/59 differ in nothing.
 
+## The re-check of pull request #401
+
+The review of the branch found that this record's one-step reading opened a false green. "A found module lacks the name" was read as
+certain, so the package bound nothing and `named_from` took the submodule alone. But a module can give itself a name that nothing in
+it writes, and its facts' symbol table does not list that name. Probe `u_dyn`, now the case "a name a package binds by an import of
+what a module gives itself by its globals, its submodule alone allowed": `dynmod.py` is `globals()['util'] = 1`. Python 3.13 takes the
+package's binding and never loads `u_dyn/util.py`. The base was red, and this branch was green.
+
+**Fix.** What a found module lacks is not known (`Binds::Unknown`, a cause) where it may give itself names. That is the reading
+`defined.rs`'s `may_add` already gave a rule's target, and the evaluator's `SAYS` mirrors it. `may_add` is now shared, and
+`what_from_takes` asks it on both sides. Every form it treats so, from Python's data model, where a module's names are its `__dict__`;
+Python 3.13 binds the name through each one (`from m import util` after it):
+
+- the dictionary itself: `globals()` (`globals()['util'] = 1`, `globals().update(…)`), and `locals()` and `vars()` at the module's top;
+- code it runs: `exec`, `eval` (`eval('(util := 1)')`);
+- a frame's globals: `sys._getframe`, `inspect.currentframe`;
+- the module object, which `setattr`, its `__dict__`, a new `__class__` or another object put in its place then change, as `sys.modules`
+  (`sys.modules[__name__]`), `importlib.import_module` and `__import__` give it. New here: `eval`, the two frame forms,
+  `importlib.import_module` and `__import__`;
+- the module importing itself by its name (`import m` in `m`, then `m.util = 1`), asked in `what_from_takes`, which knows the name;
+- `enum`'s `_convert_`, as before.
+
+A `*` import and a module `__getattr__` were read as not known already. What each consumer does: `named_from` with a submodule of the
+name takes either, not the submodule alone. The package's `__init__` runs either way, so the case's rule, which allows only the
+submodule, is a violation, as on the base. Without a submodule, a perhaps, a cause; the plain module's arm alike. A rule's target in
+such a module was not known already (`defined.rs`).
+
+Cases in the set `cycles`: three rules, one for `globals()`, one for `importlib.import_module` and one for a module that imports itself.
+Red first by Python: the committed evaluator read each import otherwise than Python ran it. The generator makes the shape:
+`globals()['{m}'] = 1` with `globals()['missing'] = 1` in `INITS`, and `globals()['X'] = 1` in `ANY`. With this reading taken out of the evaluator, Python's run of the imports stops it on seed 8506 project 20, of 480 projects of seeds 8501 to 8506; on the fix it passes. Sabotage rows: "binds: a
+found module that may give itself a name is taken to lack it", "binds: a found module that imports itself is taken to lack what it sets
+on itself", and "defined: a module given by importlib.import_module gives itself nothing".
+
+The shape `from {t} import {m}` under `suppress` was narrowed to `from {t} import X as {m}`. It met a reading out of this record's scope:
+an import in a `with` body is read as made ([bug 0845](../0845-an-import-in-a-with-body-is-read-as-made.md)). That record's fix restores it.
+
 ## Verification
 
 - [x] Red test written first, by Python: the set `cycles` (`known/src/lacks_found`, `lacks_declined`, `lacks_std` with a folder
@@ -94,5 +130,7 @@ projects 12 and 59; on the fix 8424/74 and 8427/59 differ in nothing.
       binding. Recorded on 3.12 to 3.15 with the fix, no other answer of any set changed (`rule_cases`).
 - [x] The random generator makes each shape above, and the step's oracle sees it: seed 8424 project 74, seed 8427 project 59.
 - [x] Sabotage row "binds: what an import takes of a found module is taken for certain".
+
+- [x] The re-check of pull request #401: what a found module may give itself is not known, red first by Python, the generator's shape, three rows.
 
 Deferred: none

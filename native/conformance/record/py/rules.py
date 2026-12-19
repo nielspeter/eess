@@ -740,8 +740,11 @@ except SyntaxError:
     sys.exit(print("null"))
 nodes = list(ast.walk(tree))
 names = {node.id for node in nodes if isinstance(node, ast.Name)} | {node.attr for node in nodes if isinstance(node, ast.Attribute)}
-held = {"globals", "locals", "vars", "exec", "setattr", "_convert_", "_convert"} & names or any(
-    isinstance(node, ast.Attribute) and node.attr == "modules" and isinstance(node.value, ast.Name) and node.value.id == "sys" for node in nodes)
+# Each way `defined.rs`'s `may_add` reads a module giving itself names nothing in it writes (bug 0842).
+of = {("sys", "modules"), ("sys", "_getframe"), ("inspect", "currentframe"), ("importlib", "import_module")}
+taken = {(node.module, alias.name) for node in nodes if isinstance(node, ast.ImportFrom) and not node.level for alias in node.names}
+held = {"globals", "locals", "vars", "exec", "eval", "setattr", "__import__", "_convert_", "_convert"} & names or any(
+    isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and (node.value.id, node.attr) in of for node in nodes) or bool(of & taken)
 serves = any(isinstance(node, ast.FunctionDef) and node.name == "__getattr__" for node in tree.body)
 stars = [[node.level, node.module] for node in nodes if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names)]
 print(json.dumps(None if held or serves else stars))
@@ -1268,7 +1271,9 @@ class Project:
             getattr_ = any(s["name"] == "__getattr__" and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
             if getattr_ or any(d["qualname"] == "__getattr__" for d in read["defs"]) or any(r["name"] == "*" and not r["function"] for r in read["imports"]):
                 return UNKNOWN
-            return NO
+            # A name nothing in it writes it may still give itself, by its `__dict__` or the module object (bug 0842).
+            itself = any(r["kind"] == "import" and not r["level"] and r["module"] == answer["module"] for r in read["imports"])
+            return UNKNOWN if may_add(read) or itself else NO
         if answer["found"] == "namespace":
             return NO
         module = answer["module"] or ""
@@ -1316,6 +1321,13 @@ class Project:
             return UNKNOWN if any(change["names"] is None for change in read["all"]) else NO
         if name.startswith("_"):
             return NO
+        # What a `*` import takes of a module that binds the name by its own statements only on some ways, as `bound_taken` reads
+        # the module asked (bug 0840).
+        top = read["scopes"]
+        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
+        if taking and held == YES and os.path.realpath(module["path"]) != running[0] and own and not set_elsewhere(top, name) \
+                and not binds_on_every_way(self.source_path(module), name):
+            return UNKNOWN
         return YES if held == "itself" else self.loaded(module, name, reading) if held == NO else held
 
     def loaded(self, package: dict, name: str, reading: "Reading") -> str:
@@ -2563,6 +2575,18 @@ def sets_own_package(top: dict) -> bool:
     return own or set_elsewhere(top, "__package__")
 
 
+MAY_ADD = ("globals", "locals", "vars", "exec", "eval", "setattr", "sys.modules", "sys._getframe", "inspect.currentframe",
+           "importlib.import_module", "__import__")
+
+
+def may_add(read: dict) -> bool:
+    """Whether a module may give itself names nothing in it writes, as `defined.rs`'s `may_add` reads its facts (bug 0842)."""
+    if any(ref["parts"] and ref["parts"][-1] in ("_convert_", "_convert") for ref in read["references"]):
+        return True
+    names = [(ref["qualified"] or "").removeprefix("builtins.") for ref in read["references"]]
+    return any(each == by or each.startswith(by + ".") for each in names for by in MAY_ADD)
+
+
 def set_elsewhere(top: dict, name: str) -> bool:
     """Whether the module's `name` is bound by what is not the module's own code: a function that declares it global, or a `:=`
     in a comprehension at its top, which its table says is declared global where nothing in the module declares so."""
@@ -2617,7 +2641,8 @@ def binds_whichever_way(node, name: str) -> bool:
         each_handler = all(on_every_way(handler.body, name) for handler in node.handlers)
         return on_every_way(node.body + node.orelse, name) and each_handler or on_every_way(node.finalbody, name)
     if isinstance(node, ast.With):
-        return any(item.optional_vars is not None and name in names_in(item.optional_vars) for item in node.items) or on_every_way(node.body, name)
+        # Its `as` targets alone: what its body binds, a context manager may have swallowed what raised before it.
+        return any(item.optional_vars is not None and name in names_in(item.optional_vars) for item in node.items)
     return False
 
 
@@ -3538,7 +3563,9 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
                     # What only a `__getattr__` may give, what a module whose source is not read binds, and what a `*` import gives
                     # it (which a cycle of the imports may not have given yet) are limits the plan states. A name it binds by its own
                     # statements only on some ways, or not known, is read as not known since bugs 0840 and 0841.
-                    plain and (row["name"] == "*" or held in SERVED or held == UNKNOWN and read is None or held == YES and not own))
+                    plain and (row["name"] == "*" or held in SERVED or held == UNKNOWN and read is None or held == YES and not own
+                               # Only where the `*` source binds it on every way: else it is read as not known (bug 0840).
+                               and project.bound_taken(answer, row["name"], reading, (None, row["line"])) == YES))
                 # A module that takes itself from its package, which has not bound it yet, imports no other.
                 itself = row["name"] == "*" and any(own in thing.get("names", ()) for thing in named["others"])
                 if not open_ and not holds_none and not itself:

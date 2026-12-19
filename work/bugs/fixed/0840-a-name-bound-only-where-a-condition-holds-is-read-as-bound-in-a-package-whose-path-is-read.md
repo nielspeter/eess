@@ -88,6 +88,37 @@ evaluator as it was, Python's own run of the imports stops it on 9 of 1,600 proj
 project 15 (`from app import core`, where `app` binds `core` only under a condition) and seed 8409 project 57; on the fix both differ in
 nothing.
 
+## The re-check of pull request #401
+
+The review found two holes in `binds_on_every_way` as this record built it. Python decides both:
+
+- **A `with` body.** It was read as running to its end. But a context manager may swallow what the body raised before the binding
+  (`with contextlib.suppress(ZeroDivisionError): 1 / 0; util = 1`), and Python then raises on `from m import util`. A `with` now binds
+  on every way only by its `as` targets: they are bound before the body runs, and `__exit__` is not called where `__enter__` raises
+  (`with open(__file__) as util`, which Python binds, stays certain). This applies on both sides.
+- **A name a `*` gives.** Where the `*` source binds the name by its own statements only on some ways, it was read as certain
+  (`from cprov import *`, with `cprov` binding `util` only under a condition). In the taking chain (`start` with `as_star`, the
+  evaluator's `star_binds` with `taking`), the source is now asked as `binds_taken` asks the module itself, and such a binding is not
+  known. Python's run of the imports (`ran_as_found`) excused this shape in a plain module, by a clause meant for a cycle. The excuse
+  now holds only where the source binds the name on every way, which is the cycle case.
+
+What each consumer does where `Yes` becomes `Unknown`: as this record's first table says. A package with a submodule of the name takes
+either; one without, a perhaps, a cause; the plain module's arm a perhaps ([bug 0841](./0841-a-plain-module-s-name-not-known-passes-where-one-not-bound-is-red.md)).
+A `with` that binds by a context manager that swallows nothing (`with open(f): util = …`) is now a cause where Python binds: a loss of
+precision, not a pass.
+
+Cases in the set `cycles`:
+
+- the `with` shape, in a package and in a plain module;
+- the reviewer's `with contextlib.suppress(ImportError): from os import nothere as util`;
+- a `*` of a source that binds conditionally, in a package and in a plain module;
+- two controls Python binds and that stay green: a `with … as` target, and a `*` of a source that binds on every way.
+
+Red first by Python: the committed evaluator read the five shapes otherwise than Python ran them; the plain `*` was hidden by the
+excuse. The generator makes the `with` shape: `with contextlib.suppress(ZeroDivisionError): 1 / 0` and then the binding, in `INITS` and
+`ANY`. The `*` shape it made already, by combination. With the `with` reading taken out, Python's run stops the evaluator on seed 8501 project 63 and seed 8502 project 21, of 480 projects of seeds 8501 to 8506; on the fix both pass. With the `*` reading taken out, none of the 480 stops: the generator reaches the shape only by combination. Python's oracle shows it in the recorded set instead: `cond_star` and `cond_star_plain` stop the committed evaluator, the plain one only once the excuse is narrowed. Sabotage rows: "binds: a with binds on every way by its body" and
+"binds: what a star takes of a module that binds the name on some ways is taken for certain".
+
 ## Verification
 
 - [x] Red test written first, by Python: the set `cycles` (`known/src/cond_bound`, `bound_deleted`, `cond_imported`, `provider.py`,
@@ -96,5 +127,7 @@ nothing.
       of any set changed (`rule_cases`).
 - [x] The random generator makes each shape above, and a seed shows it: seed 8405 project 15 and seed 8409 project 57 differ in nothing.
 - [x] Sabotage row "binds: a name a module binds only on some ways is taken for certain".
+
+- [x] The re-check of pull request #401: a `with` body and a `*` of a source that binds on some ways are not certain, red first by Python, the generator's shape, two rows.
 
 Deferred: none
