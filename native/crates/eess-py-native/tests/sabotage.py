@@ -367,6 +367,20 @@ ROWS = [
     ('binds: a namespace package gives any name', MODULES, '                return vec![match placed {', '                if placed.is_none() {\n                    return Vec::new();\n                }\n                return vec![match placed {'),
     ('binds: a package gives any name', MODULES, '                let lacks = self.lacks((module, package), name, order);\n                vec![Other::either(lacks)]', '                Vec::new()'),
     ('binds: an annotation alone binds', BINDINGS, '    let annotated = variables.peek().is_some();', '    let annotated = variables.peek().is_some_and(|_| false);'),
+    ('modules: a plain module\'s name not known passes but for a file that bears it', MODULES, '            Binds::Unknown if !served && self.facts_at(path).is_some() => {', '            Binds::Unknown if !served && self.facts_at(path).is_some() && false => {'),
+    ('binds: what a `*` takes of an `__init__` that sets its own package is read as it is named', BINDINGS, '                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).\n                runs_more = true;', '                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).\n                runs_more = false;'),
+    ('binds: a relative import binds as the module is named, whatever package it sets for itself', BINDINGS, '            if sets_package && import.level > 0 {', '            if false && sets_package && import.level > 0 {'),
+    ('modules: a relative import is read as the module is named, whatever package it sets for itself', MODULES, '        if import.level > 0 && sets_package() {', '        if false && import.level > 0 && sets_package() {'),
+    ('resolve: a file on the path is passed over, as a folder that holds nothing', RESOLVE, '            None if self.reading.is_file(folder) => Searched::File,', '            None if self.reading.is_file(folder) => Searched::Nothing,'),
+    ('defined: a module given by importlib.import_module gives itself nothing', DEFINED, '        "importlib.import_module",\n', ''),
+    ('binds: a with binds on every way by its body', BINDINGS, '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),', '            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)) || on_every_way(&with.body, name),'),
+    ('binds: what a star takes of a module that binds the name on some ways is taken for certain', BINDINGS, '        if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {', '        if false && as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {'),
+    ('binds: what a star takes of a name __all__ lists and the module binds on some ways is taken for certain', BINDINGS, '                        _ if listed && unsure() => Binds::Unknown,\n', ''),
+    ('binds: a name a module may give itself and binds nowhere is taken as not bound', BINDINGS, '        if taking && said.is_none() && may_add(&facts) {', '        if false && taking && said.is_none() && may_add(&facts) {'),
+    ('binds: what a found module lacks is taken as certain', BINDINGS, '                        Binds::Yes\n                    } else {\n                        Binds::Unknown\n                    }', '                        Binds::Yes\n                    } else {\n                        Binds::No\n                    }'),
+    ('binds: what a found namespace package lacks is taken as certain', BINDINGS, '            Found::Namespace { .. } => Binds::Unknown,', '            Found::Namespace { .. } => Binds::No,'),
+    ('binds: what an import takes of a found module is taken for certain', BINDINGS, '                let taken = taken.filter(|_| taking);', '                let taken = taken.filter(|_| false);'),
+    ('binds: a name a module binds only on some ways is taken for certain', BINDINGS, '            Binds::Yes if on_some_ways() => Binds::Unknown,', '            Binds::Yes if on_some_ways() && false => Binds::Unknown,'),
     ('binds: an import of what a finder may find binds for certain', BINDINGS, '            _ if may => said = Some(Binds::Unknown),\n', ''),
     ('binds: an import of what no finder finds binds', BINDINGS, '                || matches!(resolution.found, Found::NotFound)\n', ''),
     ('binds: an import of nothing binds', BINDINGS, '                by.broken = true;', '                by.said = Some(Binds::Yes);\n                break;'),
@@ -534,7 +548,7 @@ ROWS = [
     ('imports: a name an installed package may bind is no file of the project', IMPORTS, '                    .any(|rival| names_rival(asks, rival) == Answer::Yes) =>', '                    .any(|_| false) =>'),
     ('identity: a source beside its build is another file', MODULES, 'if let Some(source) = self.resolver.source_beside(&real) {', 'if let Some(source) = self.resolver.source_beside(&real).filter(|_| false) {'),
     ('binds: a build not read by the source beside it', MODULES, 'let path = source.as_deref().unwrap_or(path);\n        // What', 'let path = source.as_deref().filter(|_| false).unwrap_or(path);\n        // What'),
-    ('imports: a name a plain module does not bind passed over', MODULES, '                        vec![Other::either(self.lacks(found, name, order))]', '                        Some(self.lacks(found, name, order)).filter(|_| false).map(Other::either).into_iter().collect()'),
+    ('imports: a name a plain module does not bind passed over', MODULES, '                vec![Other::either(self.lacks(found, name, order))]', '                Some(self.lacks(found, name, order)).filter(|_| false).map(Other::either).into_iter().collect()'),
     # What Python ran before it found nothing (`import tools.db`, where another root's `tools` is a plain module).
     ('orders: a module that is no package does not run before it', MODULES, 'matches!(found, Found::File { package, .. } if package || missing)', 'matches!(found, Found::File { package, .. } if package && (missing || true))'),
     # The words of the trial.
@@ -1050,7 +1064,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 861
+FLOOR = 875
 
 
 def self_check() -> list[str]:

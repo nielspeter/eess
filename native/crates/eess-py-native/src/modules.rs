@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crate::PyVersion;
-use crate::bindings::{Binds, always_binds};
+use crate::bindings::{self, Binds, always_binds};
 use crate::facts::{Facts, Import};
 use crate::imports;
 use crate::names::{self, prefixes};
@@ -203,7 +203,7 @@ impl std::ops::Deref for Modules<'_> {
 /// Why no field can depend on the rule that filled it (the enforcement review of spike 0800's build):
 /// - `root`, `real_root`, `kept`, `seen`, `stems`, `bearers`, `unread`, `called`, `anchors` and `called_by` are
 ///   made from the project's files and the read alone, whichever rule asks first.
-/// - `places`, `read`, `others_read`, `always` and `ours` are kept by everything their answer reads (a path, a path
+/// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
 ///   and a name, a first name), each made whole by a function of the project, the read and the run's resolver.
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
 ///   rule's question is its key, so another rule's is another entry.
@@ -241,6 +241,8 @@ pub(crate) struct Memo {
     settled: RefCell<BTreeMap<Settling, bool>>,
     /// Whether the module at each file always binds a name, asked once.
     always: RefCell<BTreeMap<(PathBuf, String), bool>>,
+    /// Whether the module at each file binds a name on every way through it, asked once.
+    every_way: RefCell<BTreeMap<(PathBuf, String), bool>>,
     /// What [`Modules::imports_by_name`] answered for the rule being judged: never kept for the next.
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
@@ -315,6 +317,7 @@ impl Memo {
             anchors: OnceCell::new(),
             settled: RefCell::new(BTreeMap::new()),
             always: RefCell::new(BTreeMap::new()),
+            every_way: RefCell::new(BTreeMap::new()),
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
@@ -941,6 +944,44 @@ impl<'p> Modules<'p> {
         packages
     }
 
+    /// What `from module import name` takes of a module that is no package, at `path`: it holds no other module, so a name
+    /// it does not bind is nothing's; one it may not bind is another file's where the project has one of that name.
+    fn of_a_plain_module(
+        &self,
+        written: Written<'_>,
+        (module, found): (&String, &Found),
+        path: &Path,
+        name: &str,
+    ) -> Vec<Other> {
+        let taken = self.binds_taken(written, module, path, name);
+        let served = matches!(taken, Binds::Served { .. });
+        match taken.bound() {
+            Binds::No => {
+                let (found, order) = ((module.as_str(), found), written.order);
+                vec![Other::either(self.lacks(found, name, order))]
+            }
+            // Of a module whose source is read, not known whether the import takes a binding or raises: not bound, it
+            // would be a cause, so this is one, whether another file bears the name or not (bug 0841). What only a
+            // `__getattr__` may give, and what a module whose source is not read binds, are what another file bears.
+            Binds::Unknown if !served && self.facts_at(path).is_some() => {
+                let why = not_read(module, name);
+                vec![Other::either(self.perhaps(
+                    written,
+                    (module, path, name),
+                    why,
+                ))]
+            }
+            Binds::Served { .. } | Binds::Unknown => {
+                let why = not_read(module, name);
+                let perhaps = self.perhaps(written, (module, path, name), why);
+                let rivalled =
+                    matches!(&perhaps, Thing::Perhaps { rivals, .. } if !rivals.is_empty());
+                Vec::from_iter(rivalled.then(|| Other::either(perhaps)))
+            }
+            Binds::Yes | Binds::Itself => Vec::new(),
+        }
+    }
+
     fn named_things(
         &self,
         file: &Path,
@@ -950,6 +991,17 @@ impl<'p> Modules<'p> {
     ) -> Named {
         let name = import.name.as_deref();
         let alone = Named::unplaced;
+        let sets_package = || {
+            self.facts_at(file)
+                .is_some_and(|facts| bindings::sets_own_package(&facts))
+        };
+        if import.level > 0 && sets_package() {
+            return alone(Thing::Unplaced {
+                names: Vec::new(),
+                why: "this module sets its own `__package__`, from which Python reads its relative imports; import by the module's full name".to_owned(),
+                missing: false,
+            });
+        }
         let Some(module) = &resolution.module else {
             return alone(Thing::Unplaced {
                 names: Vec::new(),
@@ -1015,20 +1067,7 @@ impl<'p> Modules<'p> {
             // A module that is no package holds no other, so a name it does not bind is nothing's; one it may not
             // bind is another file's where the project has one of that name.
             (Some(name), Found::File { path, .. }) if name != "*" => {
-                match self.binds(written, module, path, name).bound() {
-                    Binds::No => {
-                        let found = (module.as_str(), &resolution.found);
-                        vec![Other::either(self.lacks(found, name, order))]
-                    }
-                    Binds::Served { .. } | Binds::Unknown => {
-                        let why = not_read(module, name);
-                        let perhaps = self.perhaps(written, (module, path, name), why);
-                        let rivalled =
-                            matches!(&perhaps, Thing::Perhaps { rivals, .. } if !rivals.is_empty());
-                        Vec::from_iter(rivalled.then(|| Other::either(perhaps)))
-                    }
-                    Binds::Yes | Binds::Itself => Vec::new(),
-                }
+                self.of_a_plain_module(written, (module, &resolution.found), path, name)
             }
             _ => Vec::new(),
         };
@@ -1094,7 +1133,7 @@ impl<'p> Modules<'p> {
                 }];
             }
         };
-        let binds = || self.binds(written, module, path, name);
+        let binds = || self.binds_taken(written, module, path, name);
         // Python gives the package the name of each module of it that is loaded, whatever it bound by it, and what is in
         // a module is loaded with it.
         let is_inside = |full: &str| {
@@ -1255,6 +1294,19 @@ impl<'p> Modules<'p> {
         let always = always_binds(self.resolver.reading(), at, "", name, self.version);
         self.always.borrow_mut().insert(key, always);
         always
+    }
+
+    /// Whether the module at `path` binds `name` on every way through it ([`bindings::binds_on_every_way`]), asked once.
+    pub(crate) fn binds_on_every_way(&self, path: &Path, name: &str) -> bool {
+        let key = (path.to_path_buf(), name.to_owned());
+        if let Some(every) = self.every_way.borrow().get(&key) {
+            return *every;
+        }
+        let source = self.resolver.source_beside(path);
+        let at = source.as_deref().unwrap_or(path);
+        let every = bindings::binds_on_every_way(self.resolver.reading(), at, name, self.version);
+        self.every_way.borrow_mut().insert(key, every);
+        every
     }
 
     /// The facts of the module whose source is at `path`; `None` for one that is not the project's, or has

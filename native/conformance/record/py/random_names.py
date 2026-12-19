@@ -197,7 +197,10 @@ def write(base: pathlib.Path, seed: str) -> dict:
     """Makes a project under `base`, and says how it is run and what is asked of it."""
     rnd = random.Random(seed)
     rebinds = rnd.random() < 0.25
-    others, sources = {}, {"common": "def own(name: str) -> str:\n    return name\n\n\ndef main() -> None:\n    own('A')\n", "pack.__init__": ""}
+    # `common` binds `gone` only by an import that `wide`'s own path may serve, which a rule asks for by name (bug 0844).
+    others, sources = {}, {"common": "def own(name: str) -> str:\n    return name\n\n\ntry:\n    from wide.nothere import gone\nexcept ImportError:\n    pass\n\n\n"
+                                     "def main() -> None:\n    own('A')\n", "pack.__init__": "",
+                           "wide.__init__": "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n"}
     for name in MODULES:
         made = Module(rnd, name, dict(others), rebinds)
         sources[name] = made.source()

@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 
 # The other recorders are loaded from here: no bytecode written beside them.
 sys.dont_write_bytecode = True
@@ -102,7 +103,12 @@ FOLDERS = ("src", "libs", ".", "tests/a", "tests/b", ".gen", "env")
 # The conditions that take made values; the other one, `beFreeOfCycles`, takes options.
 IMPORTS = ("notImport", "onlyImport")
 # What a module may say beside `X = 1`, so that which names it binds is not read.
-ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n", "from yaml import *\n")
+ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n", "from yaml import *\n",
+       # A name a module binds only where a condition holds, or only by an import that a package's own path may serve (bug 0841).
+       "if not __name__:\n    X = 1\n", "try:\n    from yaml.gone import X\nexcept ImportError:\n    pass\n",
+       # A name a module gives itself by its globals, which nothing in it writes (bug 0842), and one it binds only in a `with` whose
+       # context manager swallows what raised before it (bug 0840).
+       "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
@@ -126,7 +132,24 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          "{m}, Y = 1, 2\n__path__.append('x')\n", "__path__.append('x')\nfrom . import {m}\nif not {m}:\n    {m} = 1\n",
          "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n{m} = 1\ndel {m}\n",
          "from pkgutil import iter_modules\nlist(iter_modules(__path__))\ntry:\n    {m} = 1\nexcept ImportError as {m}:\n    pass\n",
-         "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n")
+         "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n",
+         # A name a package whose path is read binds only on some ways through it: under a condition that does not hold, taken away
+         # again, or imported under one (bug 0840).
+         "if not __name__:\n    {m} = 1\n", "{m} = 1\ndel {m}\n", "if not __name__:\n    from {t} import X as {m}\n",
+         # A name bound only by an import, under a `suppress`, of what a found module lacks, or of a module of the standard
+         # library's that is not there (bug 0842). Not of a module: what a `with` body imports is read as made (no fact says a
+         # `with` holds it), and a module the generator writes as an extension does not load.
+         *("import contextlib\nwith contextlib.suppress(ImportError):\n    " + one + "\n" for one in (
+             "from {t} import missing as {m}", "from {t} import X as {m}", "from xml.nothere import X as {m}")),
+         # A relative import read from the package the module sets for itself, which Python reads it from (bug 0843).
+         "__package__ = '{t}.inner'\nfrom .. import {m}\n",
+         # Names a package gives itself by its globals, which nothing in it writes, as an import of them under a `suppress` above may
+         # take (bug 0842); and one it binds only in a `with` whose context manager swallows what raised before it (bug 0840).
+         "globals()['{m}'] = 1\nglobals()['missing'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    {m} = 1\n",
+         # A name `__all__` lists that the module binds only under a condition, which a `*` of it raises on (bug 0840).
+         "__all__ = ['{m}']\nif not __name__:\n    {m} = 1\n",
+         # A name set on another package's module from outside it, which an import of it under a `suppress` above takes (bug 0842).
+         "import {t}\n{t}.missing = 1\n")
 
 
 class Made:
@@ -191,6 +214,11 @@ class Made:
             self.roots = list(dict.fromkeys(self.roots))
         self.sys_path = ["site"] + [os.path.normpath(f"proj/{f}") for f in rnd.sample(folders, 1) if rnd.random() < 0.35]
         rnd.shuffle(self.sys_path)
+        # A zip archive on the path, which `zipimporter` would search and eess-py does not read (bug 0844).
+        if rnd.random() < 0.1:
+            with zipfile.ZipFile(self.base / "proj/lib.zip", "w") as archive:
+                archive.writestr(zipfile.ZipInfo("other.py", date_time=(2026, 12, 19, 0, 0, 0)), "X = 1\n")
+            self.sys_path.append("proj/lib.zip")
         self.ignore = [rnd.choice(self.globs())] if rnd.random() < 0.25 else []
         self.rules = [self.rule() for _ in range(count)]
 
@@ -573,8 +601,11 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
                          "and run its `runs/start.py`'s `main()`") from None
     environment = {**environment, "sys_path": []}
     asked, receipts = [], []
-    resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"], tuple(runs["names"]))
+    # A name `common` binds only by an import a package's own path may serve, which Python's run of the project cannot hold (bug 0844).
+    gone = ["common.gone"]
+    resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"] + gone, tuple(runs["names"] + gone))
     for subject, condition, names in (("calls", "notCall", runs["names"]), ("references", "notRead", runs["names"]), ("calls", "notCall", ["os.getenv"]),
+                                      ("calls", "notCall", gone),
                                       ("calls", "notCall", ["common.own", "sorted"]), ("references", "notRead", ["os.environ"])):
         plan = wide_rules.chain(subject, ("that",), ("resideIn", "**"), ("should",), (condition, *names))
         plan["chain"][0]["args"] = [wide_rules.made("project", {"root": "runs"})]

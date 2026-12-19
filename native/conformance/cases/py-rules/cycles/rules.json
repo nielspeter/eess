@@ -3245,6 +3245,1056 @@
    }
   },
   {
+   "name": "a name a package binds only where a condition holds, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_cond_bound.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/cond_bound/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`util = 1` under an `if` that does not hold: Python raises ImportError (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_cond_bound.py",
+      "line": 1,
+      "says": [
+       "what `from cond_bound import util` imports is not known",
+       "whether `cond_bound` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds and takes away again, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_bound_deleted.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/bound_deleted/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`util = 1` then `del util`: Python raises ImportError (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_bound_deleted.py",
+      "line": 1,
+      "says": [
+       "what `from bound_deleted import util` imports is not known",
+       "whether `bound_deleted` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package imports only where a condition holds, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_cond_imported.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/cond_imported/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`from provider import util` under an `if` that does not hold: Python raises ImportError (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_cond_imported.py",
+      "line": 1,
+      "says": [
+       "what `from cond_imported import util` imports is not known",
+       "whether `cond_imported` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds in a try and in its handler, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_tried_both.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/tried_both/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ]
+  },
+  {
+   "name": "a name a package binds in each branch of an if, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_either_branch.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/either_branch/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ]
+  },
+  {
+   "name": "a name a plain module binds only by an import a package's own path may serve, the module alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_maybe_plain.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/maybe_plain.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "no other file bears the name, and Python raises ImportError: not bound, it would be a cause, so not known is one (bug 0841)",
+    "because": [
+     {
+      "file": "known/src/takes_maybe_plain.py",
+      "line": 1,
+      "says": [
+       "what `from maybe_plain import util` imports is not known",
+       "whether `maybe_plain` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a plain module binds only where a condition holds, the module alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_cond_plain.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/cond_plain.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`util = 1` under an `if` that does not hold: Python raises ImportError (bug 0841)",
+    "because": [
+     {
+      "file": "known/src/takes_cond_plain.py",
+      "line": 1,
+      "says": [
+       "what `from cond_plain import util` imports is not known",
+       "whether `cond_plain` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds only by an import of what a found module lacks, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_lacks_found.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/lacks_found/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`from provider import missing as util` under `contextlib.suppress(ImportError)`, and `provider` binds no `missing`: the package loads, and Python raises ImportError (bug 0842): what a found module lacks is not known, since any importer may set the name on it",
+    "because": [
+     {
+      "file": "known/src/takes_lacks_found.py",
+      "line": 1,
+      "says": [
+       "what `from lacks_found import util` imports is not known",
+       "whether `lacks_found` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds only by an import of a module a package's own path may serve, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_lacks_declined.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/lacks_declined/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`from widened import util` under `contextlib.suppress(ImportError)`, and only `widened`'s own path may serve `widened.util`: Python raises ImportError here (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_lacks_declined.py",
+      "line": 1,
+      "says": [
+       "what `from lacks_declined import util` imports is not known",
+       "whether `lacks_declined` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds only by an import of a module the standard library lacks, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_lacks_std.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/lacks_std/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`from xml.nothere import util` under `contextlib.suppress(ImportError)`: the folder of `xml` is read and holds no `nothere`, the package loads, and Python raises ImportError (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_lacks_std.py",
+      "line": 1,
+      "says": [
+       "what `from lacks_std import util` imports is not known",
+       "which binds no `util`"
+      ]
+     }
+    ]
+   },
+   "environment": {
+    "sys_path": [
+     "stdlib"
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds by a relative import under the package it sets for itself, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_set_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/set_pkg/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`set_pkg` sets `__package__` to `other_pkg.inner`, so `from .. import util` takes `other_pkg`'s `util`, and `util.py` is never loaded: the import may take the package's binding, which is not allowed (bug 0843)",
+    "because": [
+     {
+      "file": "known/src/takes_set_pkg.py",
+      "line": 1,
+      "says": [
+       "`from set_pkg import util` imports `set_pkg`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a relative import of a module that sets its own __package__",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/set_pkg/__init__.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/other_pkg/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python reads `from .. import util` from `other_pkg.inner`, the package the module sets for itself (bug 0843)",
+    "because": [
+     {
+      "file": "known/src/set_pkg/__init__.py",
+      "line": 2,
+      "says": [
+       "what `from .. import util` imports is not known",
+       "this module sets its own `__package__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "all of a package whose __init__ imports relatively under the package it sets for itself, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_set_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/set_star/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`set_star` sets `__package__` to `set_star.inner`, so `from .. import core` loads `set_star.core`, which the `*` then takes (bug 0843)",
+    "because": [
+     {
+      "file": "known/src/takes_set_star.py",
+      "line": 1,
+      "says": [
+       "what `from set_star import *` imports is not known",
+       "which modules of `set_star` a `*` import takes is not read from its `__init__`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a plain module binds only by an import a zip archive on the path may serve, the module alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_zipped_mod.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/zipped_mod.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "lib.zip"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`lib.zip` on the path may hold `inzip`, whose modules eess-py does not read: whether the import binds `util` is not known; Python raises here (bug 0844)",
+    "because": [
+     {
+      "file": "known/src/takes_zipped_mod.py",
+      "line": 1,
+      "says": [
+       "what `from zipped_mod import util` imports is not known",
+       "whether `zipped_mod` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds only by an import a zip archive on the path may serve, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_zipped_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/zipped_pkg/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "lib.zip"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`lib.zip` on the path may hold `inzip`, whose modules eess-py does not read: whether the import binds `util` is not known; Python raises here (bug 0844)",
+    "because": [
+     {
+      "file": "known/src/takes_zipped_pkg.py",
+      "line": 1,
+      "says": [
+       "what `from zipped_pkg import util` imports is not known",
+       "whether `zipped_pkg` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that is the package's or a folder's",
    "plan": {
     "chain": [
@@ -9881,6 +10931,1416 @@
       "says": [
        "what `load` imports is not known",
        "a cycle goes through every module of the project"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds by an import of what a module gives itself by its globals, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_dyn_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/dyn_pkg/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dyn_src` writes no `util`, and binds it by `globals()`: Python takes it, and the package's `__init__` runs, which the rule does not allow, not the submodule (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_dyn_pkg.py",
+      "line": 1,
+      "says": [
+       "`from dyn_pkg import util` imports `dyn_pkg`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds by an import of what a module gives its own module object, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_dyn_obj_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/dyn_obj_pkg/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dyn_obj` sets `util` on the module `importlib.import_module` gives: Python takes it, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_dyn_obj_pkg.py",
+      "line": 1,
+      "says": [
+       "`from dyn_obj_pkg import util` imports `dyn_obj_pkg`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds by an import of what a module that imports itself gives itself, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_dyn_self_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/dyn_self_pkg/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dyn_self` imports itself and sets `util` on that: Python takes it, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_dyn_self_pkg.py",
+      "line": 1,
+      "says": [
+       "`from dyn_self_pkg import util` imports `dyn_self_pkg`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package gives itself by its globals, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_dyn_own.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/dyn_own/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dyn_own` binds `util` by `globals()`: Python takes it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_dyn_own.py",
+      "line": 1,
+      "says": [
+       "`from dyn_own import util` imports `dyn_own`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module its own init set it on, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_attr.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_attr/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the package's `__init__` sets `dynmod2.util` before it imports it: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_attr.py",
+      "line": 1,
+      "says": [
+       "`from u_attr import util` imports `u_attr`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module a third module set it on, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_attr3.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_attr3/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`helper.py` sets `dynmod3.util`, and the package imports `helper` first: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_attr3.py",
+      "line": 1,
+      "says": [
+       "`from u_attr3 import util` imports `u_attr3`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module that sets it by a function's globals, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_fglobals.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_fglobals/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dynmod4` sets `util` through `_f.__globals__`, its own `__dict__`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_fglobals.py",
+      "line": 1,
+      "says": [
+       "`from u_fglobals import util` imports `u_fglobals`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module that sets it by a traceback's frame, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_tb.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_tb/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dynmod5` sets `util` through a traceback's `tb_frame.f_globals`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_tb.py",
+      "line": 1,
+      "says": [
+       "`from u_tb import util` imports `u_tb`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module that sets it on the object pkgutil.resolve_name gives, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_resolve.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_resolve/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dynmod6` sets `util` on `pkgutil.resolve_name(__name__)`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_resolve.py",
+      "line": 1,
+      "says": [
+       "`from u_resolve import util` imports `u_resolve`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a namespace package another module set it on, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_ns_dyn.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/ns_dyn/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`nsp_setter` sets `nsp_set.util`, and the package imports it first: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_ns_dyn.py",
+      "line": 1,
+      "says": [
+       "`from ns_dyn import util` imports `ns_dyn`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package gives itself through the module importlib gives, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_dyn_own2.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/dyn_own2/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the package's `__init__` sets `util` on `importlib.import_module(__name__)`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_dyn_own2.py",
+      "line": 1,
+      "says": [
+       "`from dyn_own2 import util` imports `dyn_own2`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds only in a with whose context manager swallows what raised, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_with_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/with_pkg/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`suppress` swallows the error before `util = 1`: Python raises (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_with_pkg.py",
+      "line": 1,
+      "says": [
+       "what `from with_pkg import util` imports is not known",
+       "whether `with_pkg` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a plain module binds only in a with whose context manager swallows what raised, the module alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_with_plain.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/with_plain.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the plain module of the same shape: Python raises (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_with_plain.py",
+      "line": 1,
+      "says": [
+       "what `from with_plain import util` imports is not known",
+       "whether `with_plain` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds only by an import under a suppress of what the standard library lacks, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_with_os.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/with_os/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`os` has no `nothere`: Python raises (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_with_os.py",
+      "line": 1,
+      "says": [
+       "what `from with_os import util` imports is not known",
+       "whether `with_os` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds as the target of a with, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_with_as.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/with_as/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "the `as` target is bound before the body runs, and `__exit__` is not called where `__enter__` raises: Python binds it",
+    "leftOut": [
+     {
+      "path": "src/lib"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes by a star of a module that binds it only under a condition, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_cond_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/cond_star/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`cond_star_src` binds `util` only under a condition that does not hold: Python raises (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_cond_star.py",
+      "line": 1,
+      "says": [
+       "what `from cond_star import util` imports is not known",
+       "whether `cond_star` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a plain module takes by a star of a module that binds it only under a condition, the module alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_cond_star_plain.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/cond_star_plain.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the plain module of the same shape: Python raises (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_cond_star_plain.py",
+      "line": 1,
+      "says": [
+       "what `from cond_star_plain import util` imports is not known",
+       "whether `cond_star_plain` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes by a star of a module that binds it on every way, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_sure_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/sure_star/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`sure_star_src` binds `util` at its top: Python binds it, and the `*` gives it for certain",
+    "leftOut": [
+     {
+      "path": "src/lib"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes by a star of a module whose __all__ lists it and that binds it only under a condition, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_all_star.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/all_star/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`all_src` lists `util` and binds it only under a condition that does not hold: the `*` raises AttributeError (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_all_star.py",
+      "line": 1,
+      "says": [
+       "what `from all_star import util` imports is not known",
+       "whether `all_star` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a plain module takes by a star of a module whose __all__ lists it and that binds it only under a condition, the module alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_all_star_plain.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/all_star_plain.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the plain module of the same shape: the `*` raises AttributeError (bug 0840)",
+    "because": [
+     {
+      "file": "known/src/takes_all_star_plain.py",
+      "line": 1,
+      "says": [
+       "what `from all_star_plain import util` imports is not known",
+       "whether `all_star_plain` binds `util` is not read"
       ]
      }
     ]

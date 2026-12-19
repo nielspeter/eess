@@ -10,6 +10,7 @@ use ruff_python_ast::statement_visitor::{StatementVisitor, walk_except_handler, 
 use ruff_python_ast::{ExceptHandler, Expr, Stmt};
 
 use crate::PyVersion;
+use crate::defined::may_add;
 use crate::facts::{AllChange, Facts, Import, ImportKind, bound_names};
 use crate::modules::{Modules, Other, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
@@ -166,6 +167,11 @@ impl Modules<'_> {
         let runs = |import: &&Import| !import.context.function && !import.context.type_checking;
         let (mut names, mut runs_more) = (Vec::new(), false);
         for import in facts.imports.iter().filter(runs) {
+            if import.level > 0 && sets_own_package(facts) {
+                // Read from the package the `__init__` sets for itself: any module of it may be imported (bug 0843).
+                runs_more = true;
+                continue;
+            }
             let resolution = self.resolve_in_it((module, true), import, order);
             let submodule = resolution.submodule.as_deref();
             for each in std::iter::once(&resolution).chain(submodule) {
@@ -200,10 +206,51 @@ impl Modules<'_> {
         name: &str,
     ) -> Binds {
         let mut starred = BTreeSet::from([path.to_path_buf()]);
-        self.binds_past(written, module, path, name, &mut starred, false)
+        self.binds_past(written, module, path, name, &mut starred, (false, false))
     }
 
-    /// What `binds` says, or, with `as_star`, what `from module import *` gives. The `*` imports are followed one module after
+    /// What `from module import name` takes of what the module binds by `name`: what [`Modules::binds`] says, but not known where
+    /// the module binds it by its own statements only on some ways through it, under a condition or taken away again, so that
+    /// the import takes it or raises (bug 0840). What a `*` import gives, a function's `global` or a `:=` binds, and what the module
+    /// asks of itself as it runs are read as `binds` reads them; so are the names a module's `*` imports are asked for.
+    pub(crate) fn binds_taken(
+        &self,
+        written: Written<'_>,
+        module: &str,
+        path: &Path,
+        name: &str,
+    ) -> Binds {
+        let mut starred = BTreeSet::from([path.to_path_buf()]);
+        let binds = self.binds_past(written, module, path, name, &mut starred, (false, true));
+        let on_some_ways = || {
+            self.facts_at(path)
+                .is_some_and(|facts| self.binds_on_some_ways(written, path, &facts, name))
+        };
+        match binds {
+            Binds::Yes if on_some_ways() => Binds::Unknown,
+            binds => binds,
+        }
+    }
+
+    /// Whether the module at `path`, with `facts`, binds `name` by its own statements only on some ways through it, and is not
+    /// the module running the import, which has only what is above it (bug 0840): a name a function's `global` or a `:=` sets
+    /// is read as bound.
+    fn binds_on_some_ways(
+        &self,
+        written: Written<'_>,
+        path: &Path,
+        facts: &Facts,
+        name: &str,
+    ) -> bool {
+        !self.runs(written, path)
+            && is_symbol(facts, name)
+            && !is_set_elsewhere(facts, name)
+            && !self.binds_on_every_way(path, name)
+    }
+
+    /// What `binds` says, or, with `as_star`, what `from module import *` gives.
+    /// With `taking`, asked for what an import takes ([`Modules::binds_taken`]): what `from m import x` takes of a found `m` is then
+    /// asked one step ([`Modules::what_from_takes`], bug 0842), which the names walk does not ask. The `*` imports are followed one module after
     /// the other, the first that gives the name deciding, with what waits on the heap: a chain of them can be of any length.
     fn binds_past(
         &self,
@@ -212,10 +259,10 @@ impl Modules<'_> {
         path: &Path,
         name: &str,
         starred: &mut BTreeSet<PathBuf>,
-        as_star: bool,
+        (as_star, taking): (bool, bool),
     ) -> Binds {
         let mut waiting: Vec<Box<Starring>> = Vec::new();
-        let mut given = match self.start(written, module, path, name, as_star) {
+        let mut given = match self.start(written, module, path, name, (as_star, taking)) {
             Started::Said(binds) => return binds,
             Started::Stars(starring) => {
                 waiting.push(starring);
@@ -231,7 +278,7 @@ impl Modules<'_> {
                         top.next += 1;
                         // A module met before is read as giving nothing: what it gives was asked of it there.
                         if starred.insert(path.clone()) {
-                            match self.start(written, &module, &path, name, true) {
+                            match self.start(written, &module, &path, name, (true, taking)) {
                                 Started::Said(binds) => given = Some(binds),
                                 Started::Stars(starring) => waiting.push(starring),
                             }
@@ -263,7 +310,7 @@ impl Modules<'_> {
         module: &str,
         path: &Path,
         name: &str,
-        as_star: bool,
+        (as_star, taking): (bool, bool),
     ) -> Started {
         if !as_star && OF_EVERY_MODULE.contains(&name) {
             return Started::Said(Binds::Yes);
@@ -277,8 +324,11 @@ impl Modules<'_> {
             }
             if !facts.all.is_empty() {
                 let listed = facts.all.iter().any(|change| lists(change, name));
+                // A name `__all__` lists, which the module binds only on some ways: the `*` raises where it is not bound.
+                let unsure = || taking && self.binds_on_some_ways(written, path, &facts, name);
                 return Started::Said(
                     match facts.all.iter().all(|change| change.names.is_some()) {
+                        _ if listed && unsure() => Binds::Unknown,
                         _ if listed => Binds::Yes,
                         true => Binds::No,
                         false => Binds::Unknown,
@@ -320,7 +370,12 @@ impl Modules<'_> {
             itself,
             broken,
             may,
-        } = self.by_its_imports(imports(), (module, name), itself_is, order);
+        } = self.by_its_imports(
+            imports(),
+            (module, name),
+            itself_is,
+            (order, taking, sets_own_package(&facts)),
+        );
         match binds_otherwise(&facts, name, above) {
             _ if said.is_some() => {}
             Some(true) => said = Some(Binds::Yes),
@@ -328,6 +383,17 @@ impl Modules<'_> {
             // Bound by what the facts do not list (a `for`, a `with`), but not by an annotation alone.
             None if !itself && !broken => said = Some(Binds::Yes),
             _ => {}
+        }
+        // What a `*` import takes of a module that binds the name by its own statements only on some ways, as
+        // [`Modules::binds_taken`] reads the module asked (bug 0840).
+        let on_some_ways = || self.binds_on_some_ways(written, path, &facts, name);
+        if as_star && taking && matches!(said, Some(Binds::Yes)) && on_some_ways() {
+            said = Some(Binds::Unknown);
+        }
+        // A name nothing in it binds, which it may still give itself by its `__dict__` or the module object (bug 0842): what an
+        // import takes of it is not known.
+        if taking && said.is_none() && may_add(&facts) {
+            said = Some(Binds::Unknown);
         }
         if let Some(said) = said {
             return Started::Said(self.as_starred(
@@ -353,11 +419,16 @@ impl Modules<'_> {
         imports: impl Iterator<Item = &'i Import>,
         (module, name): (&str, &str),
         itself_is: (&str, bool),
-        order: Order,
+        (order, taking, sets_package): (Order, bool, bool),
     ) -> ByImports {
         let submodule = format!("{module}.{name}");
         let mut by = ByImports::default();
         for import in imports.filter(|import| bound_by(import) == Some(name)) {
+            if sets_package && import.level > 0 {
+                // A module that sets its own `__package__` has Python read its relative imports from that (bug 0843).
+                by.may = true;
+                continue;
+            }
             let resolution = self.resolve_in_it(itself_is, import, order);
             let names = match (import.kind, &import.asname) {
                 (ImportKind::From, _) => resolution
@@ -380,11 +451,68 @@ impl Modules<'_> {
                 // One of what a finder may or may not find binds the name, or raises: which is not known.
                 by.may = true;
             } else {
-                by.said = Some(Binds::Yes);
-                break;
+                // What `from m import x` takes of a found `m` (bug 0842).
+                let taken = import
+                    .name
+                    .as_deref()
+                    .filter(|_| import.kind == ImportKind::From);
+                let taken = taken.filter(|_| taking);
+                match taken.map_or(Binds::Yes, |taken| self.what_from_takes(&resolution, taken)) {
+                    Binds::No => by.broken = true,
+                    Binds::Unknown => by.may = true,
+                    _ => {
+                        by.said = Some(Binds::Yes);
+                        break;
+                    }
+                }
             }
         }
         by
+    }
+
+    /// What `from m import x` takes, `resolution` what it found `m` as: bound where `m`'s module `x` is found, or `m` binds `x`
+    /// by its own statements, or `m`'s source is not read; not known where `m.x` is declined, and where a found `m` lacks it:
+    /// any module that imports `m` holds `m`'s object and may set the name on it (`m.x = 1`), so no reading of `m` itself makes
+    /// a lack certain (bug 0842). Of the standard library's by its name, nothing where Python does not put it there itself and
+    /// its package's folder is read, which holds no such module, else not known. It looks one step: what `m` binds by its own
+    /// imports is not followed further.
+    fn what_from_takes(&self, resolution: &ImportResolution, taken: &str) -> Binds {
+        if let Some(submodule) = &resolution.submodule {
+            return match submodule.found {
+                Found::Declined { .. } => Binds::Unknown,
+                _ => Binds::Yes,
+            };
+        }
+        match &resolution.found {
+            Found::File { path, .. } => match self.facts_at(path) {
+                None => Binds::Yes,
+                Some(facts) => {
+                    if OF_EVERY_MODULE.contains(&taken)
+                        || is_symbol(&facts, taken)
+                        || is_set_elsewhere(&facts, taken)
+                    {
+                        Binds::Yes
+                    } else {
+                        Binds::Unknown
+                    }
+                }
+            },
+            Found::Namespace { .. } => Binds::Unknown,
+            Found::Stdlib => {
+                let module = resolution.module.as_deref().unwrap_or_default();
+                match module.rsplit_once('.') {
+                    Some((parent, _)) if !crate::resolve::provided(module, self.version) => {
+                        if self.resolver.found_in_any(parent).is_empty() {
+                            Binds::Unknown
+                        } else {
+                            Binds::No
+                        }
+                    }
+                    _ => Binds::Yes,
+                }
+            }
+            _ => Binds::Yes,
+        }
     }
 
     /// Whether the module at `path` is the one whose import asks, and is running as it asks: it has then only what is above.
@@ -445,7 +573,7 @@ impl Modules<'_> {
             path,
             name,
             &mut BTreeSet::from([path.to_path_buf()]),
-            true,
+            (true, false),
         )
     }
 }
@@ -501,6 +629,11 @@ fn lists(change: &AllChange, name: &str) -> bool {
 pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
     let bound = is_symbol(facts, "__all__") || set_in_a_function(&facts.scopes, "__all__");
     bound && facts.all.is_empty()
+}
+
+/// Whether the module assigns its own `__package__`, from which Python reads its relative imports, whatever its name says (bug 0843).
+pub(crate) fn sets_own_package(facts: &Facts) -> bool {
+    is_symbol(facts, "__package__") || is_set_elsewhere(facts, "__package__")
 }
 
 /// Whether the module's scope has a symbol `name` that something in it assigns or imports.
@@ -586,29 +719,111 @@ pub(crate) fn always_binds(
     name: &str,
     version: PyVersion,
 ) -> bool {
+    of_its_body(reading, path, version, |body| {
+        let mut unbinds = Unbinds {
+            name,
+            of_the_module: true,
+            found: false,
+        };
+        unbinds.visit_body(body);
+        !unbinds.found && body.iter().any(|stmt| binds_here(stmt, package, name))
+    })
+}
+
+/// Whether the module at `path` binds `name` on every way through its body, as far as its own statements show: one at its top
+/// that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
+/// `finally` does; a `with` that does; and nothing after that may take it away again ([`Unbinds`]). A binding under a condition,
+/// or one taken away again, binds it only on some ways (bug 0840). What [`always_binds`] asks of one statement, asked of every way.
+pub(crate) fn binds_on_every_way(
+    reading: &crate::disk::Reading,
+    path: &Path,
+    name: &str,
+    version: PyVersion,
+) -> bool {
+    of_its_body(reading, path, version, |body| on_every_way(body, name))
+}
+
+/// What `judge` says of the body of the module at `path`, as `version` parses it: `false` where it does not parse.
+fn of_its_body(
+    reading: &crate::disk::Reading,
+    path: &Path,
+    version: PyVersion,
+    judge: impl FnOnce(&[Stmt]) -> bool,
+) -> bool {
     let source = reading.text(path).unwrap_or_default();
-    let Ok(parsed) = crate::module(&source, version) else {
-        return false;
-    };
-    let body = &parsed.syntax().body;
-    let mut unbinds = Unbinds {
-        name,
-        of_the_module: true,
-        found: false,
-    };
-    unbinds.visit_body(body);
-    !unbinds.found && body.iter().any(|stmt| binds_here(stmt, package, name))
+    crate::module(&source, version).is_ok_and(|parsed| judge(&parsed.syntax().body))
+}
+
+/// Whether `body`, run from its first statement, has bound `name` at its end, whichever way it went.
+fn on_every_way(body: &[Stmt], name: &str) -> bool {
+    let mut bound = false;
+    for statement in body {
+        let mut unbinds = Unbinds {
+            name,
+            of_the_module: true,
+            found: false,
+        };
+        unbinds.visit_stmt(statement);
+        bound = !unbinds.found && (bound || binds_whichever_way(statement, name));
+    }
+    bound
+}
+
+/// Whether `statement` binds `name` whichever way it runs.
+fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
+    let is_it = |target: &Expr| target_binds(target, name);
+    match statement {
+        Stmt::Import(import) => import.names.iter().any(|alias| match &alias.asname {
+            Some(asname) => asname == name,
+            None => alias.name.split('.').next() == Some(name),
+        }),
+        Stmt::ImportFrom(import) => import
+            .names
+            .iter()
+            .any(|alias| alias.asname.as_ref().unwrap_or(&alias.name) == name),
+        Stmt::FunctionDef(def) => def.name.as_str() == name,
+        Stmt::ClassDef(def) => def.name.as_str() == name,
+        Stmt::Assign(assign) => assign.targets.iter().any(is_it),
+        Stmt::AnnAssign(assign) => assign.value.is_some() && is_it(&assign.target),
+        Stmt::TypeAlias(alias) => is_it(&alias.name),
+        Stmt::If(branch) => {
+            let clauses = &branch.elif_else_clauses;
+            on_every_way(&branch.body, name)
+                && clauses.last().is_some_and(|last| last.test.is_none())
+                && clauses
+                    .iter()
+                    .all(|clause| on_every_way(&clause.body, name))
+        }
+        Stmt::Try(tried) => {
+            let ran: Vec<Stmt> = tried.body.iter().chain(&tried.orelse).cloned().collect();
+            let each_handler = tried.handlers.iter().all(|handler| {
+                let ExceptHandler::ExceptHandler(caught) = handler;
+                on_every_way(&caught.body, name)
+            });
+            (on_every_way(&ran, name) && each_handler) || on_every_way(&tried.finalbody, name)
+        }
+        // Its `as` targets bind before the body runs, and `__exit__` is not called where `__enter__` raises; what the body
+        // binds, a context manager may have swallowed what raised before it (`contextlib.suppress`): some ways only.
+        Stmt::With(with) => with
+            .items
+            .iter()
+            .any(|item| item.optional_vars.as_deref().is_some_and(is_it)),
+        _ => false,
+    }
+}
+
+/// Whether an assignment to `target` binds `name`: the name itself, or one of a tuple or a list unpacked into.
+fn target_binds(target: &Expr, name: &str) -> bool {
+    let mut names = Vec::new();
+    bound_names(target, &mut names);
+    names.iter().any(|bound| bound.id == name)
 }
 
 /// Whether `statement` itself, in the `__init__` of `package`, binds `name` to something that is not the submodule
 /// of that name.
 fn binds_here(statement: &Stmt, package: &str, name: &str) -> bool {
     let itself = format!("{package}.{name}");
-    let is_it = |target: &Expr| {
-        let mut names = Vec::new();
-        bound_names(target, &mut names);
-        names.iter().any(|bound| bound.id == name)
-    };
+    let is_it = |target: &Expr| target_binds(target, name);
     match statement {
         Stmt::Import(import) => import.names.iter().any(|alias| match &alias.asname {
             Some(asname) => asname == name && alias.name != itself,
