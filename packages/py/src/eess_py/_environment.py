@@ -163,8 +163,10 @@ def read(names: Iterable[str] = (), python: str | None = None, record: _roots.Re
     """The environment of `python` (by default the interpreter running this), with
     `named_stdlib_modules` for `names` (none by default: `{}`). Into `record`, what the path it gives rests on:
     the site folders and their `.pth` files, each folder a `.pth` line names, and the venv's `pyvenv.cfg` (bugs 0797 and
-    0832), each stamped after the interpreter read them: a change after `record` began never vouches for it, for its
-    stamp is younger than the racily-clean rule trusts."""
+    0832). They are stamped after the interpreter read them, so each is stamped with its times (`listed`, a folder as a
+    file): a change after `record` began is then younger than the racily-clean rule trusts, whatever the path is. A
+    folder stamped only for what it is keeps no times, and one made in that gap would vouch for an environment that
+    lacks it (the enforcement review of #399, its re-check's N1)."""
     interpreter = python if python is not None else sys.executable
     if not interpreter:
         raise EnvironmentNotRead("this process names no interpreter (`sys.executable` is empty) to read")
@@ -181,10 +183,8 @@ def read(names: Iterable[str] = (), python: str | None = None, record: _roots.Re
     said = json.loads(ran.stdout.splitlines()[-1])
     read_from = said.pop("read", {})
     if record is not None:
-        for folder in read_from.get("folders", []):
-            record.saw(folder, _roots.LISTED)
-        for file in read_from.get("files", []):
-            record.saw(file, _roots.FOLLOW)
+        for path in [*read_from.get("folders", []), *read_from.get("files", [])]:
+            record.saw(path, _roots.LISTED)
     environment: Environment = said
     return environment
 

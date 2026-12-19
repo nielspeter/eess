@@ -15,11 +15,6 @@
 //!   relatively bound name qualified, and the calls that import by name when they run:
 //!   `{"judged":true,"files":[{"file","module","package","imports":[…],"dynamic":[…]}…]}`.
 //!
-//! - `{"op":"derived","cwd","derived":{"at","torn","seen"}}`: whether what the host derived the roots
-//!   or an environment from still holds ([`eess_py_native::derived`], bugs 0797 and 0832): each path
-//!   it read with the stamp it took before reading it, judged by the kernel's rule for a read;
-//!   `{"holds":true|false}`. Nothing is kept: the host derives again where it does not hold.
-//!
 //! The environment is what only the interpreter knows, read by the host (ADR-026 clause 1); the
 //! roots are the host's, each with its reason (clause 2). A path is read from `cwd`. Each request is
 //! judged on a thread of its own with a stack of [`STACK`], whatever thread the host calls from and
@@ -55,21 +50,13 @@ pub fn answer(
     let planted = op == "panic";
     #[cfg(not(feature = "planted-panic"))]
     let planted = false;
-    if !planted && !matches!(op, "facts" | "resolve" | "rule" | "derived") {
+    if !planted && !matches!(op, "facts" | "resolve" | "rule") {
         return None;
     }
     let run = match needed(run) {
         Ok(run) => run.clone(),
         Err(refused) => return Some(Err(refused)),
     };
-    if op == "derived" {
-        // Paths stamped, no source parsed: on the calling thread.
-        let said = eess_py_native::derived::answer(request, &run.cwd);
-        return Some(
-            said.map(|answer| Said::out(format!("{answer}\n")))
-                .map_err(Refused::from),
-        );
-    }
     let request = request.clone();
     let op = op.to_owned();
     let held = std::sync::Arc::clone(&state.held);

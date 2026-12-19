@@ -176,9 +176,9 @@ LISTED: Final = "listed"
 
 
 def stamp(path: str | os.PathLike[str], how: str = FOLLOW) -> list[Any] | None:
-    """`path`'s stamp as the kernel takes it (`eess_kernel::stamp::Stamp`), asked as `how` says: its kind, length, time
-    of modification in nanoseconds, time of change in seconds and nanoseconds, inode and device (the last three none off
-    POSIX, as there); `None` where nothing can be stat'd there."""
+    """`path`'s stamp as the kernel takes it (`eess_kernel::stamp::Stamp`), asked as `how` says, in the kernel's
+    `derived` words: its kind, length, times of modification and of change each `[seconds, nanoseconds]`, inode and
+    device as decimal strings (the last three none off POSIX, as there); `None` where nothing can be stat'd there."""
     try:
         status = os.lstat(path) if how == UNFOLLOWED else os.stat(path)
     except (OSError, ValueError):
@@ -192,12 +192,13 @@ def stamp(path: str | os.PathLike[str], how: str = FOLLOW) -> list[Any] | None:
         kind = "file"
     else:
         kind = "other"
+    modified = list(divmod(status.st_mtime_ns, 1_000_000_000))
     if os.name == "posix":
-        seconds, nanoseconds = divmod(status.st_ctime_ns, 1_000_000_000)
+        changed = list(divmod(status.st_ctime_ns, 1_000_000_000))
         inode, device = status.st_ino, status.st_dev
     else:
-        seconds, nanoseconds, inode, device = 0, 0, 0, 0
-    return [kind, status.st_size, status.st_mtime_ns, seconds, nanoseconds, inode, device]
+        changed, inode, device = [0, 0], 0, 0
+    return [kind, status.st_size, modified, changed, str(inode), str(device)]
 
 
 @dataclass
@@ -223,7 +224,7 @@ class Read:
         return taken
 
     def request(self) -> dict[str, Any]:
-        """`derived` as a request carries it (`eess-py-derived`)."""
+        """`derived` as a request carries it (the kernel's `eess-derived`)."""
         return {"at": self.at, "torn": self.torn, "seen": [[path, how, taken] for (path, how), taken in sorted(self.seen.items())]}
 
 
@@ -281,6 +282,22 @@ def _iterdir(folder: Path) -> list[Path]:
     return entries
 
 
+def _entry(entry: Path) -> tuple[bool, bool, bool]:
+    """What an entry of a listed folder is: a file, a folder (each with links followed), a link. A link is stamped
+    itself and through to what it names, and told by that stamp: its folder's listing does not move when only its target
+    does (the enforcement review of #399, its re-check's N3). Any other entry is told by its folder's listing, which moves
+    when it is replaced by one of another kind."""
+    try:
+        own = os.lstat(entry)
+    except OSError:
+        return False, False, False
+    if not stat.S_ISLNK(own.st_mode):
+        return stat.S_ISREG(own.st_mode), stat.S_ISDIR(own.st_mode), False
+    _saw(entry, UNFOLLOWED)
+    target = _saw(entry)
+    return target is not None and target[0] == "file", target is not None and target[0] == "folder", True
+
+
 def _globbed(base: Path, pattern: str) -> None:
     """Stamps for the read being recorded what a glob of `pattern` from `base` reads, for the globs `Path.glob` and
     `glob.iglob` answer (a `**`, and pytest's `testpaths`): each folder whose entries a wildcard part matches against,
@@ -300,7 +317,7 @@ def _globbed(base: Path, pattern: str) -> None:
                         entries = _iterdir(at)
                     except OSError:
                         continue
-                    below += [entry for entry in entries if not entry.is_symlink() and entry.is_dir()]
+                    below += [entry for entry in entries if _entry(entry)[1:] == (True, False)]
             elif any(c in part for c in "*?["):
                 try:
                     entries = _iterdir(folder)
@@ -681,14 +698,15 @@ def _collected(run: Path, starts: Sequence[Path], config: _Config) -> Iterator[P
 
     def walk(folder: Path) -> Iterator[Path]:
         try:
-            entries = sorted((e for e in _iterdir(folder) if not left_out(e)), key=lambda e: (e.is_dir(), e.name))
+            listed = [e for e in _iterdir(folder) if not left_out(e)]
         except OSError as error:
             raise RootsNotRead(f"{folder} does not read: {error}") from error
-        for entry in entries:
-            if entry.is_file() and (entry.name == "conftest.py" or any(fnmatch.fnmatch(entry.name, p) for p in files)):
+        entries = sorted(((entry, *_entry(entry)) for entry in listed), key=lambda told: (told[2], told[0].name))
+        for entry, is_file, _, _ in entries:
+            if is_file and (entry.name == "conftest.py" or any(fnmatch.fnmatch(entry.name, p) for p in files)):
                 yield entry
-        for entry in entries:
-            if entry.is_dir() and not entry.is_symlink() and not _skipped(entry, norecurse):
+        for entry, _, is_dir, is_link in entries:
+            if is_dir and not is_link and not _skipped(entry, norecurse):
                 yield from walk(entry)
 
     for start in starts:

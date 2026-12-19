@@ -1,33 +1,48 @@
-//! What eess-py's host derived a project's roots and its interpreter's environment from, judged by
-//! the family's rule for a read (bugs 0797 and 0832). The host derives them in Python, as only it can
-//! ([ADR-026](../../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md): the manifests, the
-//! pytest configuration, the collection walk, the interpreter's site folders and `.pth` files), and
-//! stamps each path before it reads it, as the kernel's door does: what it saw. The engine judges
-//! those stamps as it judges a read of its own ([`Fingerprint::seen`], [`Fingerprint::holds`]): each
-//! against the disk as it is now, the racily-clean rule included. Nothing is kept here: every ask
-//! brings its stamps, so no record the engine lost or never had is taken as "unchanged".
+//! What a host derived from the disk itself, judged by the family's rule for a read (bugs 0797 and
+//! 0832): a dialect-free question any host may ask (eess-py's host of its project's roots and its
+//! interpreter's environment, which it derives in Python, [ADR-026](../../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md);
+//! eess-ts's of a tsconfig's options, bug 0834). The host stamps each path before it reads it, as
+//! the door does: what it saw. The kernel judges those stamps as it judges a read of its own
+//! ([`Fingerprint::seen`], [`Fingerprint::holds`]): each against the disk as it is now, the
+//! racily-clean rule included. Nothing is kept: every ask brings its stamps, so no record lost or
+//! never had is taken as "unchanged".
 //!
-//!   `{"op": "derived", "cwd", "derived": {"at": <seconds since the epoch>, "torn": bool,
-//!   "seen": [[path, "follow" | "unfollowed" | "listed", stamp | null]…]}}` → `{"holds": bool}`
+//!   `{"dialect": "eess", "op": "derived", "cwd", "derived": {"at": <seconds since the epoch>,
+//!   "torn": bool, "seen": [[path, "follow" | "unfollowed" | "listed", stamp | null]…]}}` →
+//!   `{"holds": bool}`
 //!
-//! A stamp is `[kind, length, modified (ns since the epoch, or null), changed seconds, changed
-//! nanoseconds, inode, device]`, `kind` one of `"file"`, `"folder"`, `"link"`, `"other"`, as
-//! [`Stamp`] holds it; `null` where nothing was there.
+//! A stamp is `[kind, length, modified, changed, inode, device]` as [`Stamp`] holds it: `kind` one of
+//! `"file"`, `"folder"`, `"link"`, `"other"`; `modified` and `changed` each `[seconds, nanoseconds]`
+//! since the epoch (`modified` `null` where the file system keeps none); `inode` and `device` decimal
+//! strings, so a host whose numbers stop at 2^53 (JavaScript's) writes each exactly. `null` where
+//! nothing was there.
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use eess_kernel::door::{Fingerprint, Seen};
-use eess_kernel::stamp::{Kind, Stamp};
 use serde_json::{Map, Value, json};
 
-/// A time in nanoseconds since the epoch, before it where negative.
-fn time_of(nanos: i64) -> Option<SystemTime> {
-    let since = Duration::from_nanos(nanos.unsigned_abs());
-    if nanos < 0 {
-        UNIX_EPOCH.checked_sub(since)
+use crate::door::{Fingerprint, Seen};
+use crate::stamp::{Kind, Stamp};
+
+/// A time as `[seconds, nanoseconds]` since the epoch, the seconds before it where negative (as
+/// `stat` gives them: the nanoseconds always forward).
+fn time_of(value: &Value) -> Option<(i64, i64)> {
+    let parts = value.as_array().filter(|parts| parts.len() == 2)?;
+    let nanos = parts[1]
+        .as_i64()
+        .filter(|n| (0..1_000_000_000).contains(n))?;
+    Some((parts[0].as_i64()?, nanos))
+}
+
+/// `(seconds, nanoseconds)` since the epoch as a [`SystemTime`].
+fn system_time((seconds, nanos): (i64, i64)) -> Option<SystemTime> {
+    let since = Duration::from_secs(seconds.unsigned_abs());
+    let at = if seconds < 0 {
+        UNIX_EPOCH.checked_sub(since)?
     } else {
-        UNIX_EPOCH.checked_add(since)
-    }
+        UNIX_EPOCH.checked_add(since)?
+    };
+    at.checked_add(Duration::from_nanos(u64::try_from(nanos).ok()?))
 }
 
 /// The stamp a host took, as `seen` carries it; `Ok(None)` where it saw nothing there.
@@ -38,7 +53,7 @@ fn stamp_of(value: &Value) -> Result<Option<Stamp>, String> {
     let not_one = || format!("`derived.seen` holds the stamp {value}, not one");
     let parts = value
         .as_array()
-        .filter(|parts| parts.len() == 7)
+        .filter(|parts| parts.len() == 6)
         .ok_or_else(not_one)?;
     let kind = match parts[0].as_str() {
         Some("file") => Kind::File,
@@ -47,19 +62,23 @@ fn stamp_of(value: &Value) -> Result<Option<Stamp>, String> {
         Some("other") => Kind::Other,
         _ => return Err(not_one()),
     };
-    let unsigned = |at: usize| parts[at].as_u64().ok_or_else(not_one);
-    let signed = |at: usize| parts[at].as_i64().ok_or_else(not_one);
+    let decimal = |at: usize| {
+        parts[at]
+            .as_str()
+            .and_then(|text| text.parse::<u64>().ok())
+            .ok_or_else(not_one)
+    };
     let modified = match &parts[2] {
         Value::Null => None,
-        nanos => Some(nanos.as_i64().and_then(time_of).ok_or_else(not_one)?),
+        time => Some(time_of(time).and_then(system_time).ok_or_else(not_one)?),
     };
     Ok(Some(Stamp {
         kind,
-        len: unsigned(1)?,
+        len: parts[1].as_u64().ok_or_else(not_one)?,
         modified,
-        changed: (signed(3)?, signed(4)?),
-        inode: unsigned(5)?,
-        device: unsigned(6)?,
+        changed: time_of(&parts[3]).ok_or_else(not_one)?,
+        inode: decimal(4)?,
+        device: decimal(5)?,
     }))
 }
 
@@ -101,7 +120,12 @@ fn fingerprint_of(value: &Value, cwd: &Path) -> Result<Fingerprint, String> {
             Ok((path, how, stamp_of(&parts[2])?))
         })
         .collect::<Result<Vec<_>, String>>()?;
-    Ok(Fingerprint::seen(at, torn, seen))
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the stamps a host took itself, judged by the door's rule: the op that asks (bug 0832)"
+    )]
+    let fingerprint = Fingerprint::seen(at, torn, seen);
+    Ok(fingerprint)
 }
 
 /// The answer to `{"op": "derived", "derived": {…}}` in `cwd`: `{"holds": true | false}`. `Err`: a
@@ -119,7 +143,7 @@ mod tests {
     use super::*;
 
     fn settle() {
-        std::thread::sleep(eess_kernel::stamp::RACY + Duration::from_millis(200));
+        std::thread::sleep(crate::stamp::RACY + Duration::from_millis(200));
     }
 
     /// A stamp as a host writes it: `os.stat`'s fields, here `std::fs::metadata`'s.
@@ -133,17 +157,17 @@ mod tests {
             Kind::Link => "link",
             Kind::Other => "other",
         };
-        let modified = stamp.modified.map_or(Value::Null, |at| {
-            json!(i64::try_from(at.duration_since(UNIX_EPOCH).unwrap().as_nanos()).unwrap())
-        });
+        let pair = |at: SystemTime| {
+            let since = at.duration_since(UNIX_EPOCH).unwrap();
+            json!([since.as_secs(), since.subsec_nanos()])
+        };
         json!([
             kind,
             stamp.len,
-            modified,
-            stamp.changed.0,
-            stamp.changed.1,
-            stamp.inode,
-            stamp.device
+            stamp.modified.map_or(Value::Null, pair),
+            [stamp.changed.0, stamp.changed.1],
+            stamp.inode.to_string(),
+            stamp.device.to_string()
         ])
     }
 
@@ -194,13 +218,20 @@ mod tests {
         std::os::unix::fs::symlink("pyproject.toml", dir.join("link.cfg")).unwrap();
     }
 
+    /// `link.cfg` made to name `setup.cfg` in place of `pyproject.toml`.
+    fn relink(dir: &Path) {
+        std::fs::remove_file(dir.join("link.cfg")).unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink("setup.cfg", dir.join("link.cfg")).unwrap();
+    }
+
     /// Bugs 0797 and 0832: what the host saw holds while the disk is as it saw it, and only then: a
     /// manifest edited, a probed file made, a folder made where it saw none (no listing of its parent
     /// needed), a `.pth` file removed, a file added to a listed folder, a link retargeted each make it not hold, however often the
     /// engine was asked before.
     #[test]
     fn what_the_host_saw_holds_until_a_path_it_stamped_changes() {
-        let dir = std::env::temp_dir().join(format!("eess-py-derived-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("eess-kernel-derived-{}", std::process::id()));
         project(&dir);
         type Change = fn(&Path);
         let mut changes: Vec<(&str, Change)> = vec![
@@ -221,11 +252,7 @@ mod tests {
             }),
         ];
         if cfg!(unix) {
-            changes.push(("a link retargeted", |dir| {
-                std::fs::remove_file(dir.join("link.cfg")).unwrap();
-                #[cfg(unix)]
-                std::os::unix::fs::symlink("setup.cfg", dir.join("link.cfg")).unwrap();
-            }));
+            changes.push(("a link retargeted", relink));
         }
         for (what, change) in changes {
             settle();
@@ -244,7 +271,7 @@ mod tests {
     #[test]
     fn what_the_host_saw_of_a_path_changed_just_before_it_began_does_not_hold() {
         let dir =
-            std::env::temp_dir().join(format!("eess-py-derived-young-{}", std::process::id()));
+            std::env::temp_dir().join(format!("eess-kernel-derived-young-{}", std::process::id()));
         project(&dir);
         let young = saw(&dir, SystemTime::now(), &PATHS);
         assert!(!holds(&young, &dir), "from paths changed just before it");
@@ -263,7 +290,8 @@ mod tests {
     /// A host that stamped a path twice differently read it while it changed: never holds.
     #[test]
     fn what_a_host_stamped_twice_differently_does_not_hold() {
-        let dir = std::env::temp_dir().join(format!("eess-py-derived-torn-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("eess-kernel-derived-torn-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("pyproject.toml"), "[project]\n").unwrap();
@@ -287,7 +315,8 @@ mod tests {
     #[test]
     fn a_derivation_that_is_not_one_is_refused_by_name() {
         let cwd = std::env::temp_dir().to_string_lossy().into_owned();
-        let stamp = |kind: &str, len: i64| json!([kind, len, 0, 0, 0, 1, 1]);
+        let stamp = |kind: &str, len: i64| json!([kind, len, [0, 0], [0, 0], "1", "1"]);
+        let with = |modified: Value, inode: Value| json!(["file", 1, modified, [0, 0], inode, "1"]);
         for (derived, said) in [
             (json!({ "torn": false, "seen": [] }), "`derived.at`"),
             (
@@ -314,6 +343,18 @@ mod tests {
             ),
             (
                 json!({ "at": 1.0, "torn": false, "seen": [["a", "follow", ["file", 1]]] }),
+                "not one",
+            ),
+            (
+                json!({ "at": 1.0, "torn": false, "seen": [["a", "follow", with(json!(0), json!("1"))]] }),
+                "not one",
+            ),
+            (
+                json!({ "at": 1.0, "torn": false, "seen": [["a", "follow", with(json!([0, 1_000_000_000]), json!("1"))]] }),
+                "not one",
+            ),
+            (
+                json!({ "at": 1.0, "torn": false, "seen": [["a", "follow", with(json!([0, 0]), json!(1))]] }),
                 "not one",
             ),
         ] {

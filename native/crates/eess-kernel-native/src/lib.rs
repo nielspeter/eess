@@ -17,6 +17,7 @@ pub mod code_frame;
 pub mod collect_result;
 pub mod config_error;
 pub mod dedupe;
+pub mod derived;
 pub mod diff_aware;
 pub mod door;
 pub mod emitter;

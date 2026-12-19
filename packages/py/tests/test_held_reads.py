@@ -9,6 +9,7 @@ by the stamps, not by the read being too new to keep."""
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import site
@@ -353,4 +354,67 @@ def test_a_derivation_the_engine_cannot_be_asked_about_is_made_again(app: pathli
         (app / "setup.cfg").write_text("[options]\n", encoding="utf-8")
 
     before, held, fresh = stale_after(edit)
+    assert fresh != before and held == fresh, (before, held, fresh)
+
+
+# The enforcement review's re-check of #399: three ways a held `Project` still differed from a fresh one.
+
+
+def test_a_folder_a_pth_file_names_made_while_the_interpreter_runs_is_read_again(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Its N1. The environment is stamped after the interpreter returns; a folder `site` found absent and that appears
+    # before the host stamps it was stamped present with no time to judge, and held for good. Here a later `.pth` makes
+    # the folder as the interpreter exits (`atexit`): after `site` read the earlier one, before the host stamps it.
+    name = f"eessmade{os.getpid()}"
+    served = tmp_path / "served"
+    write(served.parent / "seed", {f"{name}.py": ""})
+    write(tmp_path / "project", {"pyproject.toml": SETUPTOOLS, "app/a.py": f"import {name}\n", "lib/x.py": ""})
+    monkeypatch.chdir(tmp_path / "project")
+    folder = pathlib.Path(site.getsitepackages()[0])
+    names, makes = folder / f"aaa_{name}.pth", folder / f"zzz_{name}.pth"
+    try:
+        names.write_text(f"{served}\n", encoding="utf-8")
+        makes.write_text(
+            f"import atexit; atexit.register(lambda: __import__('os').path.isdir({str(served)!r})"
+            f" or __import__('shutil').copytree({str(served.parent / 'seed')!r}, {str(served)!r}))\n",
+            encoding="utf-8",
+        )
+        held = project()
+        time.sleep(SETTLE)
+        before = judged(held)
+        time.sleep(SETTLE)
+        after, fresh = judged(held), judged(project())
+    finally:
+        names.unlink(missing_ok=True)
+        makes.unlink(missing_ok=True)
+    assert fresh != before and after == fresh, (before, after, fresh)
+
+
+def test_a_rules_request_is_never_served_from_a_derivation_that_no_longer_holds(app: pathlib.Path) -> None:
+    # Its N2: `Rule.request()` is public, and judging it gives a verdict; it asks as every terminal does.
+    write(app, {"pyproject.toml": SETUPTOOLS + TESTPATHS, "setup.cfg": WHERE_LIB, "lib/m.py": "", "app/m_user.py": "import m\n",
+                "tests/test_x.py": ""})
+
+    def said(p: Project) -> list[str]:
+        rule = modules(p).that().reside_in("app/**").should().not_import(files("lib/**")).rule(id="app/no-lib")
+        answer = eess_binding.parse(p.engine.judge(json.dumps(rule.request())))
+        return sorted(str(found["message"]) for found in json.loads(answer["stdout"]).get("findings", []))
+
+    held = project()
+    time.sleep(SETTLE)
+    before = said(held)
+    (app / "setup.cfg").unlink()
+    time.sleep(SETTLE)
+    fresh = said(project())
+    assert fresh != before and said(held) == fresh, (before, fresh)
+
+
+def test_a_collected_link_whose_target_is_removed_is_read_again(app: pathlib.Path) -> None:
+    # Its N3: the collection walk classified a link by its target, which it never stamped; the link's folder lists the
+    # same when only the target goes.
+    write(app, {"pyproject.toml": SETUPTOOLS + TESTPATHS, "app/h_user.py": "import helper\n", "tests/helper.py": "",
+                "elsewhere/test_real.py": ""})
+    os.symlink(app / "elsewhere/test_real.py", app / "tests/test_link.py")
+    before, held, fresh = stale_after(lambda: (app / "elsewhere/test_real.py").unlink(), target="tests/**")
     assert fresh != before and held == fresh, (before, held, fresh)

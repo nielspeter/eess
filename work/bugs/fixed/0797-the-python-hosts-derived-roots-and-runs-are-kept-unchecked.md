@@ -78,7 +78,7 @@ and stamps each path before it reads it, as the kernel's door does: a `_roots.Re
 probed or listed, how it asked it and the stamp it took (`_roots.stamp`, the kernel's `Stamp` in `os.stat`'s fields;
 absent ones too), and when the derivation began. The environment's script names the site folders it listed, their
 `.pth` files, each folder a `.pth` line names and `pyvenv.cfg`, which the host stamps after it. Before each rule the
-host sends the stamps in a new seam op, `derived` (`native/conformance/eess-plan-1.schema.json`), and the engine judges
+host sends the stamps in a new operation of the kernel's, `derived` (`native/conformance/eess-plan-1.schema.json`), and the engine judges
 them by the kernel's rule for a read (`eess_kernel::door::Fingerprint::seen`, then `holds()`): each stamp against the
 disk as it is, the racily-clean rule against the derivation's start. The engine keeps nothing, so no record it lost or
 never had is taken as unchanged.

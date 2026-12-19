@@ -4,14 +4,14 @@
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
-`src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/disk.rs` or `src/derived.rs`, or of the kernel's walk, rule reader,
-terminal, filters, exclusion parser and a host's stamps (`door.rs`'s `Fingerprint::seen`) where eess-py is the first to use
-them, by one text
+`src/comments.rs`, `src/waivers.rs`, `src/targets.rs` or `src/disk.rs`, or of the kernel's walk, rule reader, terminal,
+filters, exclusion parser and a host's stamps (`derived.rs`, and `door.rs`'s `Fingerprint::seen`) where eess-py is the
+first to use them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule`, `terminal` and `exclusion_comments` tests must go red under it: a row that
+or the kernel's `file_walk`, `recorded_rule`, `terminal`, `exclusion_comments` and `derived` tests must go red under it: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -81,7 +81,7 @@ FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
 EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
-DERIVED = f"{CRATE}/src/derived.rs"
+DERIVED = "crates/eess-kernel-native/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
 
 # (what the row breaks, file, the text, its replacement)
@@ -91,7 +91,8 @@ ROWS = [
     ("derived: what the host saw judged as holding", DERIVED, 'Ok(json!({ "holds": fingerprint.holds() }))', 'Ok(json!({ "holds": true }))'),
     ("derived: a stamp the host took read as nothing there", DERIVED, "    if value.is_null() {\n        return Ok(None);", "    if true {\n        return Ok(None);"),
     ("derived: a derivation the host said torn kept", DERIVED, '.ok_or("`derived.torn` is not true or false")?;', '.ok_or("`derived.torn` is not true or false")? && false;'),
-    ("derived: the host's start taken as the engine's now", DERIVED, "    Ok(Fingerprint::seen(at, torn, seen))", "    Ok(Fingerprint::seen(SystemTime::now(), torn, seen))"),
+    ("derived: the host's start taken as the engine's now", DERIVED, "let fingerprint = Fingerprint::seen(at, torn, seen);", "let fingerprint = Fingerprint::seen(SystemTime::now(), torn, seen);"),
+    ("derived: a time's nanoseconds past a second taken", DERIVED, ".filter(|n| (0..1_000_000_000).contains(n))?;", ".filter(|n| *n >= 0)?;"),
     ("derived: a link's own stamp asked through it", DERIVED, 'Some("unfollowed") => Seen::Unfollowed,', 'Some("unfollowed") => Seen::Follow,'),
     ("derived: a listing asked as what the folder is", DERIVED, 'Some("listed") => Seen::Listed,', 'Some("listed") => Seen::Follow,'),
     ("derived: a path read from the engine's own folder", DERIVED, "let path: PathBuf = cwd.join(parts[0].as_str().ok_or_else(not_one)?);", "let path: PathBuf = PathBuf::from(parts[0].as_str().ok_or_else(not_one)?);"),
@@ -1036,7 +1037,7 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
         return laws
     return subprocess.run(
         ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
-         "exclusion_comments"],
+         "exclusion_comments", "derived::"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
     )
 
@@ -1049,7 +1050,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 860
+FLOOR = 861
 
 
 def self_check() -> list[str]:

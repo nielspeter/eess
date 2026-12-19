@@ -26,10 +26,10 @@ The options are kept by the primary tsconfig's text alone, not by what they were
 
 ## Fix
 
-Not designed. The question is eess-py's ("does what the host derived from still hold?"): stamp what the options were
-resolved from, and ask the engine by the kernel's rule, as eess-py's host does since
-[bug 0832](./fixed/0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md). When it is built, the
-`derived` operation and its holder move to the kernel, with one schema definition the dialects share.
+Not designed. The question is eess-py's ("does what the host derived from still hold?"), and its answer is the
+kernel's since [bug 0832](./fixed/0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md): eess-ts's
+host stamps what the options were resolved from (`fs.statSync(path, { bigint: true })`, written in the kernel's
+`derived` words) and asks the kernel's `derived` operation.
 
 ## Verification
 

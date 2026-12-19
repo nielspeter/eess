@@ -90,8 +90,10 @@ What else to know:
   A file changed while a rule is being judged may be seen as it was for part of that rule and as it is
   for the rest; the next rule reads it again. The project's roots and the interpreter's environment, which
   eess-py derives in Python from `pyproject.toml`, the pytest configuration, the test folders, the `.pth`
-  files and the folders they name, are held to the disk the same way: eess-py stamps each path before it
-  reads it, and before each rule the engine compares those stamps with the disk by the same rule
+  files and the folders they name, are held to the disk the same way: eess-py stamps each path the roots are
+  derived from before it reads it, and each path the interpreter read for the environment after, with its
+  times (so a change after the derivation began is too young to vouch for it), and before each rule, and
+  for every `Rule.request()`, the engine compares those stamps with the disk by the same rule
   ([bug 0797](../../work/bugs/fixed/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md),
   [bug 0832](../../work/bugs/fixed/0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md)).
   The roots and each environment are derived again where one of their own paths changed, or the project's

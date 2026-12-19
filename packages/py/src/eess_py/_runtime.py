@@ -163,7 +163,7 @@ class Project:
         """Whether what `read` saw still holds, as the engine judges its stamps. Anything but that answer (the engine
         declined, as for a name that is not UTF-8, or a binding without the op; or it faulted) is no answer, so the
         derivation is made again: held roots are never trusted unasked (the reviews of #399, F1 and C2)."""
-        request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "derived", "cwd": os.getcwd(), "derived": read.request()}
+        request = {"version": "eess-plan/1", "dialect": "eess", "op": "derived", "cwd": os.getcwd(), "derived": read.request()}
         try:
             answer = eess_binding.answered(self.engine.judge(json.dumps(request)))
             return "stdout" in answer and json.loads(answer["stdout"]).get("holds") is True
@@ -257,7 +257,10 @@ class Terminals(Chain):
         """The request the engine judges this rule by (`eess-py-rule`): its plan, the environment of the
         interpreter running this (or the one given), the roots every run of pytest shares, each run with
         the roots it adds, and what the caller declared of the runs (plan 0686, task 97); read, as every
-        host of the family's request is, from the process's working directory."""
+        host of the family's request is, from the process's working directory. Every verdict is judged from this
+        request, so it asks first whether what the roots and the environment were derived from still holds (`fresh()`;
+        the enforcement review of #399, its re-check's N2)."""
+        self._project.fresh()
         plan = self.plan()
         roots = self._project.roots()
         written = self._project.written
@@ -320,7 +323,6 @@ class Terminals(Chain):
 
     def _terminal(self, terminal: str, format: Format | None) -> dict[str, Any]:
         """The kernel's terminal over the rule's receipt, as the engine answers it; a refusal raised."""
-        self._project.fresh()
         request = self.request()
         request["terminal"] = terminal
         request["env"] = eess_binding.environment()
