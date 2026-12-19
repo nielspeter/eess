@@ -102,7 +102,9 @@ FOLDERS = ("src", "libs", ".", "tests/a", "tests/b", ".gen", "env")
 # The conditions that take made values; the other one, `beFreeOfCycles`, takes options.
 IMPORTS = ("notImport", "onlyImport")
 # What a module may say beside `X = 1`, so that which names it binds is not read.
-ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n", "from yaml import *\n")
+ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n", "from yaml import *\n",
+       # A name a module binds only where a condition holds, or only by an import that a package's own path may serve (bug 0841).
+       "if not __name__:\n    X = 1\n", "try:\n    from yaml.gone import X\nexcept ImportError:\n    pass\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",

@@ -24,7 +24,7 @@ except ImportError:
 ```
 
 `onlyImport(files("src/p_zipmod.py"))` asked of `from p_zipmod import util`: the engine green (`Unknown` of a plain module, which is
-[bug 0841](./0841-a-plain-module-s-name-not-known-passes-where-one-not-bound-is-red.md)), the evaluator red ("binds no `util`"),
+[bug 0841](./fixed/0841-a-plain-module-s-name-not-known-passes-where-one-not-bound-is-red.md)), the evaluator red ("binds no `util`"),
 Python raises. The same in a package (`o_zippkg/__init__.py`) is red on both, in other words.
 
 **A declined binding as a rule's target.** `notCall("declining.util")`, where `declining/__init__.py` binds `util` only by

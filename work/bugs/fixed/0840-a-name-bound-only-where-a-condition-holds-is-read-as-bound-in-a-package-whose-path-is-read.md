@@ -77,7 +77,7 @@ What each consumer does with `Unknown` where it had `Yes`:
   "whether `pkg` binds `util` is not read": `onlyImport` a cause, `notImport` a cause only where a target may name the file, and a link
   that may be none in a cycle. This record's fix.
 - The arm of a module that is no package: `Unknown` named a perhaps only where another file bears the name, so a module of this shape
-  still passed; that is [bug 0841](../0841-a-plain-module-s-name-not-known-passes-where-one-not-bound-is-red.md), fixed after this.
+  still passed; that is [bug 0841](./0841-a-plain-module-s-name-not-known-passes-where-one-not-bound-is-red.md), fixed after this.
 
 A name the module binds by its own statement under a condition, beside a `*` import that always gives it, is now a cause where Python
 binds it: a loss of precision, not a pass.

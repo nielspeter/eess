@@ -1345,12 +1345,16 @@ class Project:
         elif name and answer["found"] == "file":
             # A module that is no package holds no other, so a name it does not bind is nothing's.
             running = (None if row["function"] else os.path.realpath(file), row["line"])
-            held, full = self.bound_taken(answer, name, reading, running), f"{module}.{name}"
-            held = SERVED.get(held, held)
+            said, full = self.bound_taken(answer, name, reading, running), f"{module}.{name}"
+            held = SERVED.get(said, said)
             rivals = self.bearing(full, file, entries_of(answer))
+            # Of a module whose source is read, not known whether the import takes a binding or raises: not bound, it would be a cause,
+            # so this is one, whether another file bears the name or not (bug 0841). What only a `__getattr__` may give, and what a
+            # module whose source is not read binds, are what another file bears.
+            read_unknown = said == UNKNOWN and self.source_of(answer) is not None
             if held == NO:
                 out["others"] = [self.lacks(answer, name, finds)]
-            elif held == UNKNOWN and rivals:
+            elif held == UNKNOWN and (rivals or read_unknown):
                 out["others"] = [{"perhaps": full, "owner": self.owner(answer), "spans": False, "in": (file, entries_of(answer)),
                                   "why": f"no folder holds `{full}`, and whether `{module}` binds `{name}` is not read; import it from the module "
                                          "that defines it"}]
@@ -3430,13 +3434,16 @@ def ran_as_found(python: str, fixture: pathlib.Path, roots: list, resolved, fact
             at = f"{pathlib.Path(file).relative_to(fixture)}:{row['line']} `{written}`, the roots {[str(r.relative_to(fixture)) for r in order]}"
             if "raised" in ran:
                 # What is not the project's is not read for what it binds.
+                plain = answer["found"] == "file" and not answer["package"] and row["name"] is not None
+                held = project.bound(answer, row["name"], reading, (None, row["line"])) if plain and row["name"] != "*" else None
+                read = project.source_of(answer) if plain else None
+                own = read is not None and any(s["name"] == row["name"] and {"assigned", "imported"} & set(s["flags"]) for s in read["scopes"]["symbols"])
                 holds_none = answer["found"] in ("builtin", "frozen", "stdlib") or (
                     # `*` of a plain module names the module alone: what raises is a name its `__all__` lists and it lacks.
-                    answer["found"] == "file" and not answer["package"] and row["name"] is not None
-                    # And a name bound by a statement that may not run is read as bound, which is a limit the plan states.
-                    and (row["name"] == "*" or project.bound(answer, row["name"], reading, (None, row["line"])) in (UNKNOWN, *SERVED)
-                         or project.source_of(answer) is not None and not always_binds(project.source_path(answer), row["name"], answer["module"].rpartition(".")[0])
-                         and project.bound(answer, row["name"], reading, (None, row["line"])) == YES))
+                    # What only a `__getattr__` may give, what a module whose source is not read binds, and what a `*` import gives
+                    # it (which a cycle of the imports may not have given yet) are limits the plan states. A name it binds by its own
+                    # statements only on some ways, or not known, is read as not known since bugs 0840 and 0841.
+                    plain and (row["name"] == "*" or held in SERVED or held == UNKNOWN and read is None or held == YES and not own))
                 # A module that takes itself from its package, which has not bound it yet, imports no other.
                 itself = row["name"] == "*" and any(own in thing.get("names", ()) for thing in named["others"])
                 if not open_ and not holds_none and not itself:

@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "d708841464399941e496b0fa7876dff88198d3b8aae003199b94b49f823de98a",
-  "fixture": "276fa6c3351c6f05a264523b1db8a9be4f1bfdbc2725e20519107cb9b4a9a1f2"
+  "rules.json": "907d4fe70979d3943e5eccc6b77a173f8f3c9c76ba71306d44d285e6479d7bd2",
+  "fixture": "0334c289d8f947f0759d13c919ddd26bbbffcc99f68056828189a0ccacd24ee0"
  },
  "rules": [
   "two modules",
@@ -67,6 +67,8 @@
   "a name a package imports only where a condition holds, its init alone allowed",
   "a name a package binds in a try and in its handler, its init alone allowed",
   "a name a package binds in each branch of an if, its init alone allowed",
+  "a name a plain module binds only by an import a package's own path may serve, the module alone allowed",
+  "a name a plain module binds only where a condition holds, the module alone allowed",
   "a name that is the package's or a folder's",
   "modules compiled beside their source",
   "a file that is a module only by the interpreter's path",
@@ -2317,6 +2319,60 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only by an import a package's own path may serve, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_maybe_plain.py' should only import files 'src/maybe_plain.py'",
+       "ruleId": null,
+       "file": "known/src/takes_maybe_plain.py",
+       "element": "takes_maybe_plain",
+       "line": 1,
+       "message": "what `from maybe_plain import util` imports is not known: no folder holds `maybe_plain.util`, and whether `maybe_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only where a condition holds, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_cond_plain.py' should only import files 'src/cond_plain.py'",
+       "ruleId": null,
+       "file": "known/src/takes_cond_plain.py",
+       "element": "takes_cond_plain",
+       "line": 1,
+       "message": "what `from cond_plain import util` imports is not known: no folder holds `cond_plain.util`, and whether `cond_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "src/lib",
@@ -6825,6 +6881,60 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only by an import a package's own path may serve, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_maybe_plain.py' should only import files 'src/maybe_plain.py'",
+       "ruleId": null,
+       "file": "known/src/takes_maybe_plain.py",
+       "element": "takes_maybe_plain",
+       "line": 1,
+       "message": "what `from maybe_plain import util` imports is not known: no folder holds `maybe_plain.util`, and whether `maybe_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only where a condition holds, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_cond_plain.py' should only import files 'src/cond_plain.py'",
+       "ruleId": null,
+       "file": "known/src/takes_cond_plain.py",
+       "element": "takes_cond_plain",
+       "line": 1,
+       "message": "what `from cond_plain import util` imports is not known: no folder holds `cond_plain.util`, and whether `cond_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "src/lib",
@@ -11343,6 +11453,60 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only by an import a package's own path may serve, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_maybe_plain.py' should only import files 'src/maybe_plain.py'",
+       "ruleId": null,
+       "file": "known/src/takes_maybe_plain.py",
+       "element": "takes_maybe_plain",
+       "line": 1,
+       "message": "what `from maybe_plain import util` imports is not known: no folder holds `maybe_plain.util`, and whether `maybe_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only where a condition holds, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_cond_plain.py' should only import files 'src/cond_plain.py'",
+       "ruleId": null,
+       "file": "known/src/takes_cond_plain.py",
+       "element": "takes_cond_plain",
+       "line": 1,
+       "message": "what `from cond_plain import util` imports is not known: no folder holds `cond_plain.util`, and whether `cond_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "src/lib",
@@ -15869,6 +16033,60 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only by an import a package's own path may serve, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_maybe_plain.py' should only import files 'src/maybe_plain.py'",
+       "ruleId": null,
+       "file": "known/src/takes_maybe_plain.py",
+       "element": "takes_maybe_plain",
+       "line": 1,
+       "message": "what `from maybe_plain import util` imports is not known: no folder holds `maybe_plain.util`, and whether `maybe_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a plain module binds only where a condition holds, the module alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_cond_plain.py' should only import files 'src/cond_plain.py'",
+       "ruleId": null,
+       "file": "known/src/takes_cond_plain.py",
+       "element": "takes_cond_plain",
+       "line": 1,
+       "message": "what `from cond_plain import util` imports is not known: no folder holds `cond_plain.util`, and whether `cond_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": [
       {
        "path": "src/lib",
