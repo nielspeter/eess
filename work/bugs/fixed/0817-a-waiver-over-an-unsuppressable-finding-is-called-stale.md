@@ -99,6 +99,19 @@ path with its own code (`excluded_said`). Two commands of `eess-md-native`, `cor
 `mention-rule`, keep their own copy of the comment filters for the record-mention rule:
 [bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md).
 
+Limits of this fix, each kept on purpose:
+
+- **A finding whose `file` or `line` the host holds** is not tested, so a waiver over such an
+  unsuppressable finding is still called stale. Stock never read those members of such a finding, and
+  reading one calls the caller's code, which would change what the caller sees; dropped on purpose
+  until a case needs it.
+- **The notice's second sentence** ("That finding is not a verdict on the code: it says this rule could
+  not judge what it names") holds for an [ADR-021](../../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) cause and an [ADR-016](../../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) instrument failure, which are the
+  findings eess makes unsuppressable with a place. A finding a caller's own condition marks
+  `bypassFilters` may say something else; there the first sentence (it cannot be waived) and the
+  pointer to its own Fix: line still hold. Kept, because the wording is the kernel's and fits every
+  finding eess itself makes; a caller's condition owns its own message.
+
 ## Verification
 
 - [x] Red test written first through eess-md's `.check()`, eess-ts's `.check()` and the built
@@ -122,8 +135,7 @@ path with its own code (`excluded_said`). Two commands of `eess-md-native`, `cor
 - [x] The other dialects' waiver tests unchanged and green; no recorded case's answer changed.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's head.
 
-Deferred: none — `.excluding()`'s path is
-[bug 0487](../0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)'s and
-eess-md-native's mention commands are
-[bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md)'s, each with its
-own code.
+Deferred: [bug 0487](../0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md),
+[bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md). The first is
+`.excluding()`'s path, the second eess-md-native's mention commands, each with its own code. The two
+limits above are dropped on purpose, with why.

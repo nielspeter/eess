@@ -108,7 +108,7 @@ native engine copied it faithfully, and the kernel's pool recorded it (scenarios
   another id is not: the rule it names reports it where that rule has a finding in the file, which
   is where the waiver can suppress anything. A reasonless waiver that suppresses nothing for any
   rule is unreported, as it was for a file only its own rule reads; that is the stale notice's
-  question, not this record's.
+  reach, recorded as [bug 0836](../0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md).
 
 Decided from [ADR-009](../../../adr/009-agent-first-failure-surfaces.md) rule 2 (the remedy must be
 real on the path that produced it) and rule 3's corollary (a waiver is a one-line diff to green), and
@@ -171,5 +171,8 @@ record is
       every other recorded case unchanged (`cargo test --workspace` and the host replays).
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's head.
 
-Deferred: none — eess-md-native's mention commands are [bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md)'s,
-the same defect in a copy of the filters this fix does not reach.
+Deferred: [bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md), [bug 0836](../0836-a-reasonless-waiver-that-waives-nothing-is-reported-by-no-rule.md), [bug 0837](../0837-a-reasonless-waivers-finding-says-it-suppresses-a-real-finding-when-it-suppresses-nothing.md). The first is the
+same defect in a copy of the filters this fix does not reach (two commands no gate runs); the
+second, a reasonless waiver that waives nothing, which this fix left reported by no rule; the third,
+the reasonless finding's message, which says it suppresses a real finding when it suppresses nothing
+(older than this fix). Each was found by the fix's enforcement review or beside it.
