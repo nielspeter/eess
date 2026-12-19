@@ -4,7 +4,9 @@
 use crate::source_roots::SourceText;
 use crate::violation::Collision;
 
-#[derive(Clone, Debug, PartialEq)]
+/// One finding a comment waived; written as the run state answers it, `{"ruleId", "file"}`.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Suppression {
     pub rule_id: String,
     /// The waived finding's `file`, or for one the host holds, [`kept_file_name`] of its number.

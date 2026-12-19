@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "058189d614633905ea1916abef96dc081ce07dffeb76d689ede8f6120ebc9a5b",
-  "fixture": "ceeb28fc184e05e3779f92e1b4b7a73274a958e27fd627329c5c9850b52b19bc"
+  "rules.json": "5e3cbd865552eea42c73a3facfea3415315a70049ac69232e14ba37aa66e12a0",
+  "fixture": "415c590ff816f15b76faa0ceb256e218dd8638ab76031d0c0a09ebddfe65385b"
  },
  "rules": [
   "a package with no init is given no module of it",
@@ -53,6 +53,8 @@
   "all of a package with no __all__, a private module of it forbidden",
   "all of a package, only its init allowed",
   "all of a package, it and its modules allowed",
+  "a name a package binds only by an import that fails, its init alone allowed",
+  "a name a `*` gives only by an import that fails, its init alone allowed",
   "all of a package whose __all__ is not read, only its init allowed",
   "all of a package whose __all__ names nothing",
   "all of an installed package, a module of it forbidden",
@@ -1971,6 +1973,50 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name a package binds only by an import that fails, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gives.py' should only import files 'src/gives/__init__.py'",
+       "ruleId": null,
+       "file": "star/src/importers/gives.py",
+       "element": "importers.gives",
+       "line": 1,
+       "message": "what `from gives import util` imports is not known: `gives` is `star/src/gives/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a `*` gives only by an import that fails, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/failing.py' should only import files 'src/failing/__init__.py'",
+       "ruleId": null,
+       "file": "star/src/importers/failing.py",
+       "element": "importers.failing",
+       "line": 1,
+       "message": "what `from failing import util` imports is not known: `failing` is `star/src/failing/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "all of a package whose __all__ is not read, only its init allowed": {
@@ -11555,6 +11601,50 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name a package binds only by an import that fails, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gives.py' should only import files 'src/gives/__init__.py'",
+       "ruleId": null,
+       "file": "star/src/importers/gives.py",
+       "element": "importers.gives",
+       "line": 1,
+       "message": "what `from gives import util` imports is not known: `gives` is `star/src/gives/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a `*` gives only by an import that fails, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/failing.py' should only import files 'src/failing/__init__.py'",
+       "ruleId": null,
+       "file": "star/src/importers/failing.py",
+       "element": "importers.failing",
+       "line": 1,
+       "message": "what `from failing import util` imports is not known: `failing` is `star/src/failing/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "all of a package whose __all__ is not read, only its init allowed": {
@@ -21170,6 +21260,50 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name a package binds only by an import that fails, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gives.py' should only import files 'src/gives/__init__.py'",
+       "ruleId": null,
+       "file": "star/src/importers/gives.py",
+       "element": "importers.gives",
+       "line": 1,
+       "message": "what `from gives import util` imports is not known: `gives` is `star/src/gives/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a `*` gives only by an import that fails, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/failing.py' should only import files 'src/failing/__init__.py'",
+       "ruleId": null,
+       "file": "star/src/importers/failing.py",
+       "element": "importers.failing",
+       "line": 1,
+       "message": "what `from failing import util` imports is not known: `failing` is `star/src/failing/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "all of a package whose __all__ is not read, only its init allowed": {
@@ -30793,6 +30927,50 @@
      "kernel": [],
      "findings": [],
      "red": false,
+     "leftOut": []
+    },
+    "a name a package binds only by an import that fails, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/gives.py' should only import files 'src/gives/__init__.py'",
+       "ruleId": null,
+       "file": "star/src/importers/gives.py",
+       "element": "importers.gives",
+       "line": 1,
+       "message": "what `from gives import util` imports is not known: `gives` is `star/src/gives/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": []
+    },
+    "a name a `*` gives only by an import that fails, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/importers/failing.py' should only import files 'src/failing/__init__.py'",
+       "ruleId": null,
+       "file": "star/src/importers/failing.py",
+       "element": "importers.failing",
+       "line": 1,
+       "message": "what `from failing import util` imports is not known: `failing` is `star/src/failing/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
      "leftOut": []
     },
     "all of a package whose __all__ is not read, only its init allowed": {

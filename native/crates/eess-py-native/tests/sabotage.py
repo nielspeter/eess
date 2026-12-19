@@ -4,13 +4,14 @@
 Each row breaks one rule of `src/scopes.rs`, `src/scopes/names.rs`, `src/resolve.rs`, `src/plan.rs`,
 `src/project.rs`, `src/judge.rs`, `src/hints.rs`, `src/facts.rs`, `src/globs.rs`, `src/names/*.rs`, `src/settle.rs`,
 `src/imports.rs`, `src/cycles.rs`, `src/modules.rs`, `src/bindings.rs`, `src/own_path.rs`, `src/defined.rs`, `src/handlers.rs`, `src/variables.rs`,
-`src/comments.rs`, `src/targets.rs`, `src/disk.rs` or `src/derived.rs`, or of the kernel's walk, rule reader, terminal, filters and a host's
-stamps (`door.rs`'s `Fingerprint::seen`) where eess-py is the first to use them, by one text
+`src/comments.rs`, `src/waivers.rs`, `src/targets.rs`, `src/disk.rs` or `src/derived.rs`, or of the kernel's walk, rule reader,
+terminal, filters, exclusion parser and a host's stamps (`door.rs`'s `Fingerprint::seen`) where eess-py is the first to use
+them, by one text
 replacement, and the crate's unit tests, its facts, resolution and rule cases
 (`tests/facts_cases.rs`, `tests/resolve_cases.rs`, `tests/resolve_limits.rs`, `tests/rule_cases.rs`, and of a kept handle,
 `tests/reads_once.rs`), the
 laws of its rules (`tests/rule_laws.rs`, and of their runs, `tests/rule_runs.rs`)
-or the kernel's `file_walk`, `recorded_rule` and `terminal` tests must go red under it: a row that
+or the kernel's `file_walk`, `recorded_rule`, `terminal` and `exclusion_comments` tests must go red under it: a row that
 stays green names a rule no recorded case holds. It runs in a copy of the native tree, never the checkout, so a run stopped
 half way leaves nothing broken.
 
@@ -74,9 +75,11 @@ VARIABLES = f"{CRATE}/src/variables.rs"
 COMMENTS = f"{CRATE}/src/comments.rs"
 REQUEST = f"{CRATE}/src/request.rs"
 DISK = f"{CRATE}/src/disk.rs"
+WAIVERS = f"{CRATE}/src/waivers.rs"
 TERMINAL = "crates/eess-kernel-native/src/terminal.rs"
 FILTERS = "crates/eess-kernel-native/src/filters.rs"
 WALK = "crates/eess-kernel-native/src/file_walk.rs"
+EXCLUSION = "crates/eess-kernel-native/src/exclusion_comments.rs"
 READER = "crates/eess-kernel-native/src/recorded_rule.rs"
 DERIVED = f"{CRATE}/src/derived.rs"
 DOOR = "crates/eess-kernel-native/src/door.rs"
@@ -363,7 +366,9 @@ ROWS = [
     ('binds: a namespace package gives any name', MODULES, '                return vec![match placed {', '                if placed.is_none() {\n                    return Vec::new();\n                }\n                return vec![match placed {'),
     ('binds: a package gives any name', MODULES, '                let lacks = self.lacks((module, package), name, order);\n                vec![Other::either(lacks)]', '                Vec::new()'),
     ('binds: an annotation alone binds', BINDINGS, '    let annotated = variables.peek().is_some();', '    let annotated = variables.peek().is_some_and(|_| false);'),
-    ('binds: an import of nothing binds', BINDINGS, '                broken = true;', '                return Binds::Yes;'),
+    ('binds: an import of what a finder may find binds for certain', BINDINGS, '            _ if may => said = Some(Binds::Unknown),\n', ''),
+    ('binds: an import of what no finder finds binds', BINDINGS, '                || matches!(resolution.found, Found::NotFound)\n', ''),
+    ('binds: an import of nothing binds', BINDINGS, '                by.broken = true;', '                by.said = Some(Binds::Yes);\n                break;'),
     ("binds: a `for` binds nothing", BINDINGS, "            None if !itself && !broken => said = Some(Binds::Yes),\n", ""),
     ("binds: a function's `global` binds nothing", BINDINGS, 'above.is_none() && is_set_elsewhere(facts, name)', 'above.is_some() && is_set_elsewhere(facts, name)'),
     ('binds: a `:=` in a comprehension at the top binds nothing', BINDINGS, '        || declares(&facts.scopes, name) && !within(&facts.scopes, name)\n', ''),
@@ -374,7 +379,7 @@ ROWS = [
     ("binds: a `*` import that is not read binds nothing", BINDINGS, "        let Some(facts) = self.facts_at(path) else {\n            return Started::Said(Binds::Unknown);", "        let Some(facts) = self.facts_at(path) else {\n            return Started::Said(Binds::No);"),
     ('binds: a `*` import gives no module its package may hold', BINDINGS, 'matches!(found, Found::File { .. } | Found::Namespace { .. })\n    }\n\n    /// Whether `from module import *` binds', 'matches!(found, Found::Frozen)\n    }\n\n    /// Whether `from module import *` binds'),
     ("binds: a module's `__getattr__` gives nothing", BINDINGS, "            None => is_symbol(facts, \"__getattr__\"),", "            None => false,"),
-    ('binds: an import of the submodule itself is another name', BINDINGS, '                itself = true;', '                return Binds::Yes;'),
+    ('binds: an import of the submodule itself is another name', BINDINGS, '                by.itself = true;', '                by.said = Some(Binds::Yes);\n                break;'),
     ("binds: a package's own import sees what it binds below", BINDINGS, 'let above = running.then_some(written.import.line);', 'let above = (running && written.import.line == 0).then_some(written.import.line);'),
     ('imports: a package asked for beside its submodule alone', IMPORTS, 'asked.filter(|named| !named.runs_only)', 'asked'),
     ('imports: a package never asked for beside its submodule', MODULES, 'runs_only: self.takes(&[Takes::Submodule]),', 'runs_only: !self.others.is_empty(),'),
@@ -612,6 +617,8 @@ ROWS = [
     ("cycles: a folder called by its name is taken for a renamed one", MODULES, "holds && !names.any(|name| called.contains(name.as_str()))", "let _ = names.next();\n            holds"),
     ("cycles: a folder of relative imports is taken for a renamed one", MODULES, "                && !anchors.contains(&normal(&folder));", "                && (true || !anchors.contains(&normal(&folder)));"),
     ("cycles: what an installed copy stands for is not known of", CYCLES, "                let mut places = module.rivals.clone();", "                let mut places: Vec<Rc<Place>> = Vec::new();"),
+    ("cycles: a module a `*` takes is taken for certain, whatever the package binds by its name", CYCLES, "let bound_instead = named.star_takes_either(dependency.thing).is_some();", "let bound_instead = false;"),
+    ("cycles: of orders that read an import otherwise, one's reason is said", CYCLES, "        if known && doubt.is_some() {", "        if false {"),
     ("cycles: an installed copy is the source for certain", CYCLES, "        Thing::Module(module) => !module.rivals.is_empty(),", "        Thing::Module(_) => false,"),
     ("cycles: another folder of a package's path is not looked in", CYCLES, "places.extend(inside.iter().flat_map(|name| self.modules.bearers_of(name)));", "let _ = inside;"),
     ("cycles: a module only a package's path finds is none", CYCLES, "(rivals.iter().chain(elsewhere).cloned().collect(), false),", "(rivals.iter().chain(elsewhere.iter().take(0)).cloned().collect(), false),"),
@@ -973,6 +980,21 @@ ROWS = [
     ("runs: a run of no folder read", JUDGE, "        if !reading.is_dir(&run.folder) {", "        if false {"),
     ("runs: a run spelled by another path read", JUDGE, "        if by_another_path {", "        if false && by_another_path {"),
     ("runs: two runs of one folder read", REQUEST, "        if read.iter().any(|other| other.folder == path) {", "        if read.iter().any(|other| other.folder == path && false) {"),
+    # Waivers: `# eess-exclude` read by the kernel's one parser from the comments the project's read holds (task 44).
+    ("waivers: none read in a file with facts", WAIVERS, "Read::Facts(facts) => Waivers::Read(Arc::new(parsed(&facts.comments, &py.named()))),", "Read::Facts(_) => Waivers::Absent,"),
+    ("waivers: every file given the first file's waivers", WAIVERS, ".map(|(at, py)| (py.named(), at))", ".map(|(_, py)| (py.named(), 0))"),
+    ("waivers: a comment read a line early", WAIVERS, "u32::try_from(comment.line).unwrap_or(u32::MAX)", "u32::try_from(comment.line - 1).unwrap_or(u32::MAX)"),
+    ("waivers: a file found by its path from the working directory", WAIVERS, ".map(|(at, py)| (py.named(), at))", ".map(|(at, py)| (py.file.clone(), at))"),
+    ("waivers: a directive read after `//`", WAIVERS, 'const HASH: &str = "#";', 'const HASH: &str = "//";'),
+    ("waivers: a waiver's comment not kept by the facts", COMMENTS, '} else if comment.contains("eess-exclude") {', '} else if false {'),
+    ("waivers: a lexed comment read after `//`", EXCLUSION, "                .strip_prefix(introducer)", "                .strip_prefix(SLASHES)"),
+    ("waivers: a lent text read from its first introducer anywhere", EXCLUSION, "scan_lines(comments.into_iter(), file_path, introducer, (false, true))", "scan_lines(comments.into_iter(), file_path, introducer, (false, false))"),
+    ("waivers: the HTML forms read in a lexed comment", EXCLUSION, "scan_lines(comments.into_iter(), file_path, introducer, (false, true))", "scan_lines(comments.into_iter(), file_path, introducer, (true, true))"),
+    ("waivers: a lexed waiver with no reason said with `//`", EXCLUSION, "— {introducer} {directive} {id}\\n  Fix: Add a reason — {introducer} {directive} {id}: <why>", "— // {directive} {id}\\n  Fix: Add a reason — // {directive} {id}: <why>"),
+    ("waivers: a lexed region with no id said with `//`", EXCLUSION, "Fix: write {introducer} eess-exclude-start", "Fix: write // eess-exclude-start"),
+    ("waivers: the finding of one with no reason says `//`", FILTERS, "Add a reason: {introducer} eess-exclude", "Add a reason: // eess-exclude"),
+    ("waivers: what a literal holds read as a comment", FACTS, "if token.kind() != TokenKind::Comment {", "if !matches!(token.kind(), TokenKind::Comment | TokenKind::String | TokenKind::FStringMiddle) {"),
+    ("waivers: a silent handler's fix says nothing of a waiver", JUDGE, ", or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`.", "."),
 ]
 
 
@@ -1013,7 +1035,8 @@ def run(tree: pathlib.Path, target: str) -> subprocess.CompletedProcess:
     if laws.returncode != 0:
         return laws
     return subprocess.run(
-        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal"],
+        ["cargo", "test", "-q", "--offline", "--locked", "-p", "eess-kernel-native", "--lib", "--", "file_walk", "recorded_rule", "terminal",
+         "exclusion_comments"],
         cwd=tree, env=env, capture_output=True, text=True, timeout=LONGEST,
     )
 
@@ -1026,7 +1049,7 @@ def dead_rows(rows: list[tuple[str, str, str, str]], read) -> list[str]:
 
 # The fewest rows the matrix may hold: a matrix emptied, or cut to a few, guards nothing and must not pass `--check`
 # (the enforcement review of #399, its I3). Raise it as rows are added, never lower it to pass.
-FLOOR = 840
+FLOOR = 860
 
 
 def self_check() -> list[str]:

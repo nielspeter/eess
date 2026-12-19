@@ -250,11 +250,12 @@ fn rule(
     };
     let answered = eess_py_native::judge::rule_request_held(request, select, cwd, held)
         .map_err(Refused::from)?;
-    let (Some(terminal), Some((rule, collected))) = (terminal, answered.judged) else {
+    let (Some(terminal), Some((rule, collected, project))) = (terminal, answered.judged) else {
         return Ok(answered.said);
     };
-    let mut said = eess_py_native::judge::terminal_answer(&rule, collected, terminal, format, cwd)
-        .map_err(Refused::from)?;
+    let mut said =
+        eess_py_native::judge::terminal_answer(&rule, collected, (terminal, &project), format, cwd)
+            .map_err(Refused::from)?;
     // What the walk did not walk and what the caller declared, as the receipt carries them, and what a
     // green says of a declaration the project's configuration contradicts (task 97).
     for key in ["leftOut", "declared"] {

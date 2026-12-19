@@ -2911,6 +2911,340 @@
    }
   },
   {
+   "name": "all of a package that may bind a module it lists",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/listing/*.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`*` takes the module `__all__` lists or what the package bound by its name, and which is not known; the module leads back (bug 0765)",
+    "because": [
+     {
+      "file": "known/src/listing/run.py",
+      "line": 1,
+      "says": [
+       "`from listing import *`",
+       "may bind that name to something else than its module `listing.db`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "all of a package whose own import of its module may fail, that module forbidden",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_tried.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/tried/db.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the `*` names the module its `__init__` imports, as `from tried import db` does, whatever it takes in the end (bug 0765)",
+    "because": [
+     {
+      "file": "known/src/takes_tried.py",
+      "line": 1,
+      "says": [
+       "`from tried import *` imports `tried.db`",
+       "files 'src/tried/db.py'"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a module found by one order of the roots and not by the other, leading back",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "ordered"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "one/user.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "beFreeOfCycles",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "ordered/one",
+    "ordered/two"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "Python finds `lib.core` with `two` first, and leads back; with `one` first it finds none: which root comes first decides, not that no root holds it (bug 0790)",
+    "because": [
+     {
+      "file": "ordered/one/user.py",
+      "line": 1,
+      "says": [
+       "what `import lib.core` imports is not known",
+       "by which root comes first"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds only by an import that a package's own path may serve, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_declining.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/declining/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`widened` extends its own path, so whether `widened.nothere` is found, and so whether `declining` binds `util`, is not known; here Python raises ImportError",
+    "because": [
+     {
+      "file": "known/src/takes_declining.py",
+      "line": 1,
+      "says": [
+       "what `from declining import util` imports is not known",
+       "whether `declining` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds only by a relative import past the top, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_beyond.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/beyond/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`from .. import util` in a top-level package's `__init__` goes past the top, raises, and binds nothing: Python raises ImportError on `from beyond import util`",
+    "because": [
+     {
+      "file": "known/src/takes_beyond.py",
+      "line": 1,
+      "says": [
+       "what `from beyond import util` imports is not known",
+       "which binds no `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "a name that is the package's or a folder's",
    "plan": {
     "chain": [

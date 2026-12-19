@@ -35,6 +35,7 @@ pub mod scopes;
 mod settle;
 pub mod targets;
 mod variables;
+pub mod waivers;
 pub mod words;
 
 use ruff_python_ast::{ModModule, PySourceType};

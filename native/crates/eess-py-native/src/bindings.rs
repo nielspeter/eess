@@ -306,7 +306,6 @@ impl Modules<'_> {
         if OF_EVERY_MODULE.contains(&name) {
             return Started::Said(Binds::Yes);
         }
-        let submodule = format!("{module}.{name}");
         let is_init = path
             .file_name()
             .is_some_and(|file| file.to_string_lossy().starts_with("__init__."));
@@ -316,36 +315,16 @@ impl Modules<'_> {
             let runs = |import: &&Import| !import.context.function && is_above(import.line);
             facts.imports.iter().filter(runs)
         };
-        let (mut itself, mut broken) = (false, false);
-        let mut said = None;
-        for import in imports() {
-            if bound_by(import) != Some(name) {
-                continue;
-            }
-            let resolution = self.resolve_in_it(itself_is, import, order);
-            let names = match (import.kind, &import.asname) {
-                (ImportKind::From, _) => resolution
-                    .submodule
-                    .as_ref()
-                    .and_then(|found| found.module.clone()),
-                (ImportKind::Import, Some(_)) => resolution.module.clone(),
-                (ImportKind::Import, None) => None,
-            };
-            if names.as_deref() == Some(&submodule) {
-                itself = true;
-            } else if import.name.as_deref() == Some(name)
-                && resolution.module.as_deref() == Some(module)
-            {
-                // `from . import x`, where there is no `x`: it raises, and binds nothing.
-                broken = true;
-            } else {
-                said = Some(Binds::Yes);
-                break;
-            }
-        }
+        let ByImports {
+            mut said,
+            itself,
+            broken,
+            may,
+        } = self.by_its_imports(imports(), (module, name), itself_is, order);
         match binds_otherwise(&facts, name, above) {
             _ if said.is_some() => {}
             Some(true) => said = Some(Binds::Yes),
+            _ if may => said = Some(Binds::Unknown),
             // Bound by what the facts do not list (a `for`, a `with`), but not by an annotation alone.
             None if !itself && !broken => said = Some(Binds::Yes),
             _ => {}
@@ -364,6 +343,48 @@ impl Modules<'_> {
             (resolution.module, resolution.found)
         });
         Started::Stars(starring(stars.collect(), itself))
+    }
+
+    /// What the imports of the module `module` that bind `name` say of it, of `imports`, those that run before it is asked:
+    /// one that binds it, at the first; or whether only an import of its own submodule does (`itself`), one that raises does
+    /// (`broken`), or one that binds it or raises, which is not known (`may`).
+    fn by_its_imports<'i>(
+        &self,
+        imports: impl Iterator<Item = &'i Import>,
+        (module, name): (&str, &str),
+        itself_is: (&str, bool),
+        order: Order,
+    ) -> ByImports {
+        let submodule = format!("{module}.{name}");
+        let mut by = ByImports::default();
+        for import in imports.filter(|import| bound_by(import) == Some(name)) {
+            let resolution = self.resolve_in_it(itself_is, import, order);
+            let names = match (import.kind, &import.asname) {
+                (ImportKind::From, _) => resolution
+                    .submodule
+                    .as_ref()
+                    .and_then(|found| found.module.clone()),
+                (ImportKind::Import, Some(_)) => resolution.module.clone(),
+                (ImportKind::Import, None) => None,
+            };
+            if names.as_deref() == Some(&submodule) {
+                by.itself = true;
+            } else if (import.name.as_deref() == Some(name)
+                && resolution.module.as_deref() == Some(module))
+                || matches!(resolution.found, Found::NotFound)
+            {
+                // `from . import x`, where there is no `x`: it raises, and binds nothing; and so does an import of what no
+                // finder finds (bug 0791).
+                by.broken = true;
+            } else if matches!(resolution.found, Found::Declined { .. }) {
+                // One of what a finder may or may not find binds the name, or raises: which is not known.
+                by.may = true;
+            } else {
+                by.said = Some(Binds::Yes);
+                break;
+            }
+        }
+        by
     }
 
     /// Whether the module at `path` is the one whose import asks, and is running as it asks: it has then only what is above.
@@ -441,6 +462,15 @@ struct Starring {
     next: usize,
     /// Whether it is asked as a `*` import of it.
     as_star: bool,
+}
+
+/// What a module's imports that bind a name say of it ([`Modules::by_its_imports`]).
+#[derive(Default)]
+struct ByImports {
+    said: Option<Binds>,
+    itself: bool,
+    broken: bool,
+    may: bool,
 }
 
 /// What a module says before its `*` imports are asked.
