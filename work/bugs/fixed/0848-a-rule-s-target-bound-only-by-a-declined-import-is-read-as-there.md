@@ -54,11 +54,12 @@ function's `global` or a `:=` sets is read as bound, as everywhere else. Install
 name bound under a condition: not said to be nothing" keeps it green. Both sides change alike, and the reading moves only toward not
 known.
 
-**One move toward bound, on Python's proof.** The every-way reading now counts a `for` over a list, a tuple or a set written with at
-least one element, none unpacked. Such a loop runs its body at least once, so it binds its target and what its body binds on every way.
-Without that, the decided case "a name that a loop gives a module's" (`for step in [str.upper]: ran = step`, whose `stepped.ran`
-Python binds) would have gained a needless cause. The reading feeds every every-way question, and no recorded answer of any set moved
-by it.
+**A `for` reading, tried and dropped.** The pull request first counted a `for` over a written, non-empty list, tuple or set as
+binding what its body binds, so that `stepped.ran` (`for step in [str.upper]: ran = step`), which Python binds, would not gain a cause.
+The review of #402 showed what that misses. A `break`, a `continue`, a `return`, a `raise` or a handled exception before the binding
+leaves the name unbound, and an import of it passed `onlyImport` where Python raises ImportError. That reading fed [bug 0840](./0840-a-name-bound-only-where-a-condition-holds-is-read-as-bound-in-a-package-whose-path-is-read.md)'s
+import-taking reading too. It is dropped, and a loop binds on some ways only, as before. `stepped.ran` keeps its cause, and the decided
+answer says so.
 
 **Recorded answers that move**, each decided by Python:
 
@@ -67,15 +68,24 @@ by it.
 - in `calls`, "names that give each other, asked for by the module's own": the violations stand, and a cause joins them, since `order`
   binds `getenv` only under `if os.environ:`. Whether that runs turns on the environment, so the target is not known. Its verdict
   written by hand says so now.
+- in `calls`, "a name that a loop gives a module's, and another module's of the same word": the violation stands, and a cause joins it,
+  since `stepped` binds `ran` only in a loop's body. Its verdict says so.
 
-**Case:** in `calls`, "a target a package binds only under a condition" (`if not __name__: util = 1`; Python has no `cond_target.util`).
+**Cases:**
 
-**Generator:** `common` binds `cond` only under a condition, beside `gone`, and a `notCall` asks for both
+- in `calls`, "a target a package binds only under a condition" (`if not __name__: util = 1`; Python has no `cond_target.util`), and "a
+  target bound only after a break in a loop over a written sequence" (Python has no `brk_target.util`);
+- in `cycles`, the review's three loops over a written sequence with a `break`, a `continue` and a conditional `break` before the binding.
+  Each is a cause, where Python raises ImportError.
+
+**Generator:** `INITS` and `ANY` make a loop over a written sequence that binds the name only after a `break` or a `continue`. With the
+dropped `for` reading, Python's run stops the evaluator on seven projects of seeds 8481 to 8484 (among them 8481/43 and 8482/2); on the
+fix, six pass. The seventh, 8484/23, is the base's own: a module that imports a name from itself as it runs, bound above only under a
+condition. `common` binds `cond` only under a condition, beside `gone`, and a `notCall` asks for both
 (`native/conformance/record/py/random_rules.py`, `random_names.py`). With this reading taken out of the evaluator, seed 848's names
 step differs in all of its 10 projects; on the fix, in none.
 
-**Sabotage rows:** "defined: a target bound only on some ways is read as there", and "binds: a for over a written sequence binds
-nothing for certain".
+**Sabotage row:** "defined: a target bound only on some ways is read as there".
 
 ## Verification
 

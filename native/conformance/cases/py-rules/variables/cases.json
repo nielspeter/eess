@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "2cba1b01ff19eb930fd2c7706a7d398fc7431081c88b8cdbd99fb9bbd5d38b69",
-  "fixture": "309a07c5965b6a48cf7284ed8a1917dc6be6145708565a808ffcc10dc7b2bd29"
+  "rules.json": "54b5f3161759aed088623d2e32272e51ec83b25be486ad95ba8e1ae4b399cbca",
+  "fixture": "e880f690bb7edb792dee22a44413a8c05d57c2744721bbf706368be53624df32"
  },
  "rules": [
   "the fields of classes",
@@ -27,8 +27,7 @@
   "an option of functions",
   "another option of functions",
   "an option of functions, not given",
-  "the variables selected",
-  "a type a call declares by a maker two star imports give"
+  "the variables selected"
  ],
  "answers": {
   "3.12": {
@@ -1464,15 +1463,6 @@
      ],
      "sourceEmpty": false,
      "leftOut": []
-    },
-    "a type a call declares by a maker two star imports give": {
-     "examined": 1,
-     "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [],
-     "findings": [],
-     "red": false,
-     "leftOut": []
     }
    }
   },
@@ -2899,15 +2889,6 @@
       }
      ],
      "sourceEmpty": false,
-     "leftOut": []
-    },
-    "a type a call declares by a maker two star imports give": {
-     "examined": 1,
-     "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [],
-     "findings": [],
-     "red": false,
      "leftOut": []
     }
    }
@@ -4345,15 +4326,6 @@
       }
      ],
      "sourceEmpty": false,
-     "leftOut": []
-    },
-    "a type a call declares by a maker two star imports give": {
-     "examined": 1,
-     "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [],
-     "findings": [],
-     "red": false,
      "leftOut": []
     }
    }
@@ -5799,15 +5771,6 @@
       }
      ],
      "sourceEmpty": false,
-     "leftOut": []
-    },
-    "a type a call declares by a maker two star imports give": {
-     "examined": 1,
-     "sourceEmpty": false,
-     "undecided": 0,
-     "kernel": [],
-     "findings": [],
-     "red": false,
      "leftOut": []
     }
    }

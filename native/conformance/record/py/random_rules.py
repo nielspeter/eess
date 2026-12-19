@@ -108,7 +108,9 @@ ANY = ("def __getattr__(name: str) -> object:\n    raise AttributeError(name)\n"
        "if not __name__:\n    X = 1\n", "try:\n    from yaml.gone import X\nexcept ImportError:\n    pass\n",
        # A name a module gives itself by its globals, which nothing in it writes (bug 0842), and one it binds only in a `with` whose
        # context manager swallows what raised before it (bug 0840).
-       "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n")
+       "globals()['X'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    X = 1\n",
+       # `X` bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
+       "for _ in [1]:\n    break\n    X = 1\n")
 # What an `__init__` says, `{m}` a module the package may hold and `{t}` another package's name.
 INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from .{m} import X as {m}\n", "from {t} import *\n",
          '__all__ = ["{m}"]\n', '__all__ = ["{m}", "X"]\nX = 1\n', '__all__ = list("ab")\n', "{m} = 1\n", "{m}: int\n",
@@ -151,7 +153,9 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          # A name set on another package's module from outside it, which an import of it under a `suppress` above takes (bug 0842).
          "import {t}\n{t}.missing = 1\n",
          # A relative import under a `__package__` the module sets through its globals, which its code does not spell (bug 0846).
-         "globals()['__package__'] = '{t}.inner'\nfrom .. import {m}\n")
+         "globals()['__package__'] = '{t}.inner'\nfrom .. import {m}\n",
+         # A name bound in a loop over a written sequence only after a `break`, which leaves it unbound (bug 0848).
+         "for _ in [1]:\n    break\n    {m} = 1\n", "for _ in [1]:\n    continue\n    X = 1\n")
 
 
 class Made:

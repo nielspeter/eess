@@ -12417,6 +12417,219 @@
      }
     ]
    }
+  },
+  {
+   "name": "a name a package binds in a loop over a written sequence after a break, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_f_break_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/f_break_pkg/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the break comes before `util = 1`: Python raises ImportError, and the loop binds it only on some ways (bug 0848)",
+    "because": [
+     {
+      "file": "known/src/takes_f_break_pkg.py",
+      "line": 1,
+      "says": [
+       "what `from f_break_pkg import util` imports is not known",
+       "whether `f_break_pkg` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds in a loop over a written sequence after a continue, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_f_continue_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/f_continue_pkg/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the continue comes before `util = 1`: Python raises ImportError, and the loop binds it only on some ways (bug 0848)",
+    "because": [
+     {
+      "file": "known/src/takes_f_continue_pkg.py",
+      "line": 1,
+      "says": [
+       "what `from f_continue_pkg import util` imports is not known",
+       "whether `f_continue_pkg` binds `util` is not read"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package binds in a loop over a written sequence after a conditional break, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_f_condbreak_pkg.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/f_condbreak_pkg/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the conditional break comes before `util = 1`: Python raises ImportError, and the loop binds it only on some ways (bug 0848)",
+    "because": [
+     {
+      "file": "known/src/takes_f_condbreak_pkg.py",
+      "line": 1,
+      "says": [
+       "what `from f_condbreak_pkg import util` imports is not known",
+       "whether `f_condbreak_pkg` binds `util` is not read"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

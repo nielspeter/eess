@@ -1287,13 +1287,6 @@ class Project:
             parent = parent.rpartition(".")[0]
         return False
 
-    def star_decides(self, file: str, line: int, answer, name: str) -> bool:
-        """Whether the `*` import at `line` of `file`, of the module found as `answer` (`None` for `builtins`), decides `name`
-        where several give it: it runs whichever way the module goes, and its module binds the name on every way (bug 0849)."""
-        if line not in top_star_lines(file):
-            return False
-        return answer is None or answer["found"] == "file" and binds_on_every_way(self.source_path(answer), name)
-
     def bound_taken(self, package: dict, name: str, reading: "Reading", running: tuple) -> str:
         """What `from package import name` takes of what the package binds by `name`: what `bound` says, but not known where the
         module binds it by its own statements only on some ways through it, under a condition or taken away again, so that the
@@ -2621,19 +2614,6 @@ def set_elsewhere(top: dict, name: str) -> bool:
 
 
 @functools.cache
-def top_star_lines(path: str) -> frozenset:
-    """The lines of the `*` imports that are statements of the top of the module at `path`, which run whichever way it goes: none
-    where it does not parse (bug 0849)."""
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        try:
-            body = ast.parse(pathlib.Path(path).read_bytes()).body
-        except (OSError, SyntaxError, ValueError):
-            return frozenset()
-    return frozenset(node.lineno for node in body if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names))
-
-
-@functools.cache
 def binds_on_every_way(path: str, name: str) -> bool:
     """Whether the module at `path` binds `name` on every way through its body, as far as its own statements show: one at its top
     that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
@@ -2669,10 +2649,6 @@ def binds_whichever_way(node, name: str) -> bool:
         return node.value is not None and name in names_in(node.target)
     if sys.version_info >= (3, 12) and isinstance(node, ast.TypeAlias):
         return name in names_in(node.name)
-    if isinstance(node, ast.For) and isinstance(node.iter, (ast.List, ast.Tuple, ast.Set)) and node.iter.elts \
-            and not any(isinstance(element, ast.Starred) for element in node.iter.elts):
-        # It runs its body at least once (bug 0848, as Python runs it).
-        return name in names_in(node.target) or on_every_way(node.body, name)
     if isinstance(node, ast.If):
         return on_every_way(node.body, name) and bool(node.orelse) and on_every_way(node.orelse, name)
     if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):

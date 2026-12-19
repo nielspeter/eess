@@ -3039,8 +3039,8 @@
    },
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "`step` of each module is its own",
+    "kind": "cause",
+    "note": "`step` of each module is its own; and `stepped` binds `ran` only in a loop's body, which a `break`, a `continue`, a `return`, a `raise` or a handled exception before it would leave unbound: whether the target names anything is not known (bug 0848)",
     "because": [
      {
       "file": "open/stepped.py",
@@ -3048,6 +3048,14 @@
       "says": [
        "`ran()` calls `stepped.ran`",
        "the rule forbids"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('stepped.ran') names anything is not known",
+       "`stepped` binds `ran` only on some ways through it"
       ]
      }
     ]
@@ -4797,15 +4805,15 @@
    },
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "the last of the two `*` imports binds `input`, and each binds it on every way: Python's `input` is `star_local` (bug 0849; it said which comes last is not read)",
+    "kind": "cause",
+    "note": "which of the two comes last is not read",
     "because": [
      {
       "file": "open/inputs.py",
       "line": 4,
       "says": [
-       "`input.other()` calls `star_local.other`",
-       "the rule forbids"
+       "what `input.other()` calls is not known",
+       "a `*` import may bind `input`"
       ]
      }
     ]
@@ -15107,7 +15115,7 @@
    }
   },
   {
-   "name": "a name a star import under a condition may give after another",
+   "name": "a call between two star imports that give the name",
    "plan": {
     "chain": [
      {
@@ -15134,7 +15142,7 @@
      {
       "name": "resideIn",
       "args": [
-       "stars_under_if.py"
+       "s49_top.py"
       ]
      },
      {
@@ -15144,8 +15152,7 @@
      {
       "name": "notCall",
       "args": [
-       "made_here.other",
-       "star_local.other"
+       "twin_a.util"
       ]
      }
     ]
@@ -15156,14 +15163,200 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "the last `*` import runs only where a condition holds, so which of the two binds `input` turns on it (bug 0849)",
+    "note": "the call runs before the second `*`, so Python calls `twin_a.util`; which `*` binds a read is not read (bug 0849)",
     "because": [
      {
-      "file": "open/stars_under_if.py",
+      "file": "open/s49_top.py",
+      "line": 3,
+      "says": [
+       "what `util()` calls is not known",
+       "a `*` import may bind `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a default argument between two star imports that give the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "s49_default.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "twin_a.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the default is evaluated when the `def` runs, before the second `*`: Python calls `twin_a.util` (bug 0849)",
+    "because": [
+     {
+      "file": "open/s49_default.py",
+      "line": 4,
+      "says": [
+       "what `util()` calls is not known",
+       "a `*` import may bind `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function called between two star imports that give the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "s49_fcall.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "twin_a.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`f()` runs before the second `*`, so its call reaches `twin_a.util` (bug 0849)",
+    "because": [
+     {
+      "file": "open/s49_fcall.py",
       "line": 5,
       "says": [
-       "what `input.other()` calls is not known",
-       "a `*` import may bind `input`"
+       "what `util()` calls is not known",
+       "a `*` import may bind `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a target bound only after a break in a loop over a written sequence",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "calls_nothing.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "brk_target.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the `break` leaves `util` unbound: Python has no `brk_target.util`, and the loop binds it only on some ways (bug 0848)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('brk_target.util') names anything is not known",
+       "`brk_target` binds `util` only on some ways through it"
       ]
      }
     ]

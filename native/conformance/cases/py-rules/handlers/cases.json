@@ -9,7 +9,7 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "12e9f069cd0266b7583b1421b912b55189a24acd2b8a7bf07d8aef4bf9b650c2",
+  "rules.json": "e9360d0362e0ca849c89f5e0843137f14090cf1045472fac45aca2ac5730c7af",
   "fixture": "b58f41cf090fd06205ad7cb67b0a6d51a6aaf61c40f53c2ca5bd8e6fc2fe88a7"
  },
  "rules": [
@@ -1844,9 +1844,9 @@
      "leftOut": []
     },
     "a star import of builtins after one of a module that has the name": {
-     "examined": 1,
+     "examined": 0,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 1,
      "kernel": [],
      "findings": [
       {
@@ -1855,10 +1855,11 @@
        "file": "open/both.py",
        "element": "either",
        "line": 8,
-       "message": "`except Exception` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "message": "whether `except Exception` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: a `*` import may bind `Exception`; import each name that the module takes",
        "because": null,
        "docs": null,
-       "suggestion": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`."
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -4624,9 +4625,9 @@
      "leftOut": []
     },
     "a star import of builtins after one of a module that has the name": {
-     "examined": 1,
+     "examined": 0,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 1,
      "kernel": [],
      "findings": [
       {
@@ -4635,10 +4636,11 @@
        "file": "open/both.py",
        "element": "either",
        "line": 8,
-       "message": "`except Exception` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "message": "whether `except Exception` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: a `*` import may bind `Exception`; import each name that the module takes",
        "because": null,
        "docs": null,
-       "suggestion": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`."
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -7414,9 +7416,9 @@
      "leftOut": []
     },
     "a star import of builtins after one of a module that has the name": {
-     "examined": 1,
+     "examined": 0,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 1,
      "kernel": [],
      "findings": [
       {
@@ -7425,10 +7427,11 @@
        "file": "open/both.py",
        "element": "either",
        "line": 8,
-       "message": "`except Exception` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "message": "whether `except Exception` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: a `*` import may bind `Exception`; import each name that the module takes",
        "because": null,
        "docs": null,
-       "suggestion": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`."
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,
@@ -10212,9 +10215,9 @@
      "leftOut": []
     },
     "a star import of builtins after one of a module that has the name": {
-     "examined": 1,
+     "examined": 0,
      "sourceEmpty": false,
-     "undecided": 0,
+     "undecided": 1,
      "kernel": [],
      "findings": [
       {
@@ -10223,10 +10226,11 @@
        "file": "open/both.py",
        "element": "either",
        "line": 8,
-       "message": "`except Exception` is silent: it raises nothing, calls nothing and does not use the exception it catches",
+       "message": "whether `except Exception` catches broadly is not known, and it does not matter once the handler logs the exception or raises it again: a `*` import may bind `Exception`; import each name that the module takes",
        "because": null,
        "docs": null,
-       "suggestion": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`."
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
       }
      ],
      "red": true,

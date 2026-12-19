@@ -203,7 +203,7 @@ impl std::ops::Deref for Modules<'_> {
 /// Why no field can depend on the rule that filled it (the enforcement review of spike 0800's build):
 /// - `root`, `real_root`, `kept`, `seen`, `stems`, `bearers`, `unread`, `called`, `anchors` and `called_by` are
 ///   made from the project's files and the read alone, whichever rule asks first.
-/// - `places`, `read`, `others_read`, `always`, `every_way`, `top_stars` and `ours` are kept by everything their answer reads (a path, a path
+/// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
 ///   and a name, a first name), each made whole by a function of the project, the read and the run's resolver.
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
 ///   rule's question is its key, so another rule's is another entry.
@@ -243,8 +243,6 @@ pub(crate) struct Memo {
     always: RefCell<BTreeMap<(PathBuf, String), bool>>,
     /// Whether the module at each file binds a name on every way through it, asked once.
     every_way: RefCell<BTreeMap<(PathBuf, String), bool>>,
-    /// The lines of the `*` imports that are statements of the top of the module at each file, asked once.
-    top_stars: RefCell<BTreeMap<PathBuf, std::sync::Arc<BTreeSet<usize>>>>,
     /// What [`Modules::imports_by_name`] answered for the rule being judged: never kept for the next.
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
@@ -320,7 +318,6 @@ impl Memo {
             settled: RefCell::new(BTreeMap::new()),
             always: RefCell::new(BTreeMap::new()),
             every_way: RefCell::new(BTreeMap::new()),
-            top_stars: RefCell::new(BTreeMap::new()),
             by_name: OnceCell::new(),
             called_by: OnceCell::new(),
             ours: RefCell::new(BTreeMap::new()),
@@ -1312,23 +1309,6 @@ impl<'p> Modules<'p> {
         let every = bindings::binds_on_every_way(self.resolver.reading(), at, name, self.version);
         self.every_way.borrow_mut().insert(key, every);
         every
-    }
-
-    /// Whether the `*` import at `line` of the module at `path` is a statement of its top, which runs whichever way the module
-    /// goes ([`bindings::top_star_lines`]), asked once per file.
-    pub(crate) fn star_at_top(&self, path: &Path, line: usize) -> bool {
-        let known = self.top_stars.borrow().get(path).cloned();
-        let lines = known.unwrap_or_else(|| {
-            let source = self.resolver.source_beside(path);
-            let at = source.as_deref().unwrap_or(path);
-            let lines = bindings::top_star_lines(self.resolver.reading(), at, self.version);
-            let lines = std::sync::Arc::new(lines);
-            self.top_stars
-                .borrow_mut()
-                .insert(path.to_path_buf(), lines.clone());
-            lines
-        });
-        lines.contains(&line)
     }
 
     /// The facts of the module whose source is at `path`; `None` for one that is not the project's, or has

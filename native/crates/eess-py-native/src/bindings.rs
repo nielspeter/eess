@@ -750,30 +750,6 @@ pub(crate) fn binds_on_every_way(
     of_its_body(reading, path, version, |body| on_every_way(body, name))
 }
 
-/// The lines of the `*` imports that are statements of the top of the module at `path`, which run whichever way it goes: none
-/// where it does not parse (bug 0849).
-pub(crate) fn top_star_lines(
-    reading: &crate::disk::Reading,
-    path: &Path,
-    version: PyVersion,
-) -> BTreeSet<usize> {
-    let source = reading.text(path).unwrap_or_default();
-    let Ok(parsed) = crate::module(&source, version) else {
-        return BTreeSet::new();
-    };
-    let index = ruff_source_file::LineIndex::from_source_text(&source);
-    let stars = parsed.syntax().body.iter().filter(|statement| {
-        matches!(statement, Stmt::ImportFrom(import) if import.names.iter().any(|alias| alias.name.as_str() == "*"))
-    });
-    stars
-        .map(|statement| {
-            index
-                .line_index(ruff_text_size::Ranged::start(statement))
-                .get()
-        })
-        .collect()
-}
-
 /// What `judge` says of the body of the module at `path`, as `version` parses it: `false` where it does not parse.
 fn of_its_body(
     reading: &crate::disk::Reading,
@@ -800,17 +776,6 @@ fn on_every_way(body: &[Stmt], name: &str) -> bool {
     bound
 }
 
-/// Whether `iter` is a list, a tuple or a set written with at least one element and none unpacked, so that a `for` over it runs once.
-fn runs_once(iter: &Expr) -> bool {
-    let elements = match iter {
-        Expr::List(list) => &list.elts,
-        Expr::Tuple(tuple) => &tuple.elts,
-        Expr::Set(set) => &set.elts,
-        _ => return false,
-    };
-    !elements.is_empty() && !elements.iter().any(Expr::is_starred_expr)
-}
-
 /// Whether `statement` binds `name` whichever way it runs.
 fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
     let is_it = |target: &Expr| target_binds(target, name);
@@ -828,11 +793,6 @@ fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
         Stmt::Assign(assign) => assign.targets.iter().any(is_it),
         Stmt::AnnAssign(assign) => assign.value.is_some() && is_it(&assign.target),
         Stmt::TypeAlias(alias) => is_it(&alias.name),
-        // A `for` over a list, a tuple or a set written with at least one element, none unpacked, runs its body at least once: it
-        // binds its target, and what its body binds on every way (bug 0848, as Python runs it).
-        Stmt::For(each) if runs_once(&each.iter) => {
-            is_it(&each.target) || on_every_way(&each.body, name)
-        }
         Stmt::If(branch) => {
             let clauses = &branch.elif_else_clauses;
             on_every_way(&branch.body, name)

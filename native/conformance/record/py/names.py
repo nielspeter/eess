@@ -163,12 +163,7 @@ class Meaning:
                 gaps.append(self.past(why, first))
             if held["may fail"]:
                 ways.append(Way(("itself", (first,)), True, False, f"`{held['may fail']}` binds `{first}` only where a condition holds, and it is the builtin where it does not"))
-            last = held["last"]
-            if not held["past"] and not held["perhaps"] and len(held["sure"]) > 1 and last and last[1]:
-                # Of several that each give it, Python binds it from the last, where that one runs whichever way the module goes
-                # and its module binds it on every way (bug 0849).
-                ways += [Way(("dotted", last[0]), False, True, None)]
-            elif held["past"] or held["perhaps"] or len(held["sure"]) > 1:
+            if held["past"] or held["perhaps"] or len(held["sure"]) > 1:
                 ways += [Way(to, True, True, why) for to in [("itself", (first,)), *(("dotted", name) for name in (*held["sure"], *held["perhaps"]))]]
             else:
                 own_module = None if held["sure"] else self.own_module(path, first, bound)
@@ -260,7 +255,7 @@ class Meaning:
 
     def stars(self, path: str, facts: dict, own, first: str) -> dict:
         """What the `*` imports of a file may give a name: for certain, or where one is not read."""
-        project, held = self.project, {"sure": set(), "perhaps": [], "gaps": [], "past": False, "may fail": None, "last": None}
+        project, held = self.project, {"sure": set(), "perhaps": [], "gaps": [], "past": False, "may fail": None}
         is_builtin = first in project.environment["builtin_names"]
         always = not is_builtin
         for row in facts["imports"]:
@@ -276,7 +271,6 @@ class Meaning:
             of_python = answer["found"] in ("builtin", "frozen", "stdlib") or answer["found"] == "file" and project.owner(answer) == "stdlib"
             if of_python and module == "builtins" and is_builtin:
                 held["sure"].add(f"builtins.{first}")
-                held["last"] = (f"builtins.{first}", project.star_decides(path, row["line"], None, first))
                 always = True
             elif not (of_python and first in ("Exception", "BaseException")):
                 held["gaps"] += self.gaps(located, first, path)
@@ -286,7 +280,6 @@ class Meaning:
                     held["perhaps"].append(f"{module}.{first}")
                 elif binds:
                     held["sure"].add(f"{module}.{first}")
-                    held["last"] = (f"{module}.{first}", project.star_decides(path, row["line"], answer, first))
                     # A builtin's name that the module binds only where a condition holds is the builtin where it does not.
                     always = always or project.always_gives(answer, first)
                     held["may fail"] = held["may fail"] or module

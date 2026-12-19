@@ -58,7 +58,7 @@ an import takes from, would make every import of a package's submodule a cause. 
 ## Fix
 
 Designed, and decided by the coordinator on 2026-12-19: both parts below, as a pull request of its own from `eess-py`, after the one
-that carries [bug 0846](./fixed/0846-a-package-a-module-sets-through-its-globals-is-not-read.md), [bug 0848](./fixed/0848-a-rule-s-target-bound-only-by-a-declined-import-is-read-as-there.md) and [bug 0849](./fixed/0849-a-type-a-call-declares-by-a-maker-a-star-gives-is-read-as-unhinted.md). A new fact is its own reviewable change.
+that carries [bug 0846](./fixed/0846-a-package-a-module-sets-through-its-globals-is-not-read.md), [bug 0848](./fixed/0848-a-rule-s-target-bound-only-by-a-declined-import-is-read-as-there.md) and [bug 0849](./0849-a-type-a-call-declares-by-a-maker-a-star-gives-is-read-as-unhinted.md). A new fact is its own reviewable change.
 
 - **(a) The package's own code, a reading only.** `may_add` also reads a reference whose last part is `__globals__`, `f_globals` or
   `f_locals` (a function's or a frame's globals), and the qualified `pkgutil.resolve_name`. The facts already hold each one as a

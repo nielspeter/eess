@@ -247,15 +247,6 @@ struct Starred {
     past: bool,
     /// The module that gives a builtin's name only where a condition holds, where no other always gives it.
     may_fail: Option<String>,
-    /// The last that gives it for certain, by its place in the module.
-    last: Option<Last>,
-}
-
-/// The last `*` import that gives a name for certain: what it gives, and whether it decides the name (bug 0849).
-struct Last {
-    name: String,
-    /// It runs whichever way the module goes, and its module binds the name on every way.
-    decides: bool,
 }
 
 impl Starred {
@@ -451,13 +442,6 @@ impl Reading<'_, '_, '_> {
             ways.add_past(why.clone(), [Some(first)]);
         }
         ways.gaps.extend(starred.gaps);
-        // Of several that each give it, Python binds it from the last, where that one runs whichever way the module goes and its
-        // module binds it on every way (bug 0849).
-        let several = starred.perhaps.is_empty() && !starred.past && starred.sure.len() > 1;
-        if let Some(last) = starred.last.filter(|last| several && last.decides) {
-            ways.add(To::Dotted(last.name), Stand::SURE, None);
-            return;
-        }
         if let Some(module) = starred.may_fail {
             let why = format!(
                 "`{module}` binds `{first}` only where a condition holds, and it is the builtin where it does not"
@@ -499,10 +483,6 @@ impl Reading<'_, '_, '_> {
             if of_python && module == "builtins" && is_a_builtin {
                 always = true;
                 starred.sure.insert(format!("{module}.{first}"));
-                starred.last = Some(Last {
-                    name: format!("{module}.{first}"),
-                    decides: self.modules.star_at_top(self.file, star.line),
-                });
                 continue;
             }
             if of_python && OF_BUILTINS_ALONE.contains(&first) {
@@ -531,13 +511,6 @@ impl Reading<'_, '_, '_> {
                 Binds::No | Binds::Itself | Binds::Served { .. } => {}
                 Binds::Unknown => starred.perhaps.push(name),
                 Binds::Yes => {
-                    let every = |path: &Path| self.modules.binds_on_every_way(path, first);
-                    let every =
-                        matches!(&resolution.found, Found::File { path, .. } if every(path));
-                    starred.last = Some(Last {
-                        name: name.clone(),
-                        decides: every && self.modules.star_at_top(self.file, star.line),
-                    });
                     starred.may_fail.get_or_insert(module);
                     starred.sure.insert(name);
                 }
