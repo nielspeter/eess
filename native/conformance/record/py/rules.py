@@ -1164,14 +1164,8 @@ class Project:
         others = any(d["qualname"] == name for d in above(read["defs"])) or any(a["name"] == name for a in above(read["type_aliases"]))
         own = [v for v in above(read["variables"]) if v["qualname"] == name]
         others = others or any(v["has_value"] for v in own)
-        while inner and before is None:
-            scope = inner.pop()
-            inner += scope["children"]
-            others = others or any(s["name"] == name and "declared_global" in s["flags"] and {"assigned", "imported"} & set(s["flags"])
-                                   for s in scope["symbols"])
-        # A `:=` in a comprehension at the module's top binds the module's name, which its table says is declared global
-        # where nothing in the module declares so.
-        others = others or before is None and walrus_at_top(top, name)
+        elsewhere = before is None and set_elsewhere(top, name)
+        others = others or elsewhere
         itself = annotated = may = False
         for row in above(read["imports"]):
             if row["function"] or row["name"] == "*" or (row["asname"] or row["name"] or row["module"].partition(".")[0]) != name:
@@ -1216,6 +1210,21 @@ class Project:
                 any(s["name"] == "__getattr__" and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"]):
             return "listed" if any(name in (change["names"] or []) for change in read["all"]) else "served"
         return NO
+
+    def bound_taken(self, package: dict, name: str, reading: "Reading", running: tuple) -> str:
+        """What `from package import name` takes of what the package binds by `name`: what `bound` says, but not known where the
+        module binds it by its own statements only on some ways through it, under a condition or taken away again, so that the
+        import takes it or raises (bug 0840). What a `*` import gives, a function's `global` or a `:=` binds, and what the module
+        asks of itself as it runs are read as `bound` reads them."""
+        held = self.bound(package, name, reading, running)
+        read = self.source_of(package)
+        if held != YES or read is None or os.path.realpath(package["path"]) == running[0]:
+            return held
+        top = read["scopes"]
+        own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
+        if own and not set_elsewhere(top, name) and not binds_on_every_way(self.source_path(package), name):
+            return UNKNOWN
+        return held
 
     def star_binds(self, module: dict, name: str, reading: "Reading", running: tuple, seen) -> str:
         """Whether `from module import *` binds a name."""
@@ -1336,7 +1345,7 @@ class Project:
         elif name and answer["found"] == "file":
             # A module that is no package holds no other, so a name it does not bind is nothing's.
             running = (None if row["function"] else os.path.realpath(file), row["line"])
-            held, full = self.bound(answer, name, reading, running), f"{module}.{name}"
+            held, full = self.bound_taken(answer, name, reading, running), f"{module}.{name}"
             held = SERVED.get(held, held)
             rivals = self.bearing(full, file, entries_of(answer))
             if held == NO:
@@ -1377,7 +1386,7 @@ class Project:
         if submodule and submodule["found"] not in ("not-found", "stdlib"):
             if package["found"] == "namespace":
                 return [{**self.imported(submodule, reading, file), "takes": "submodule"}]
-            held = self.bound(package, name, reading, running)
+            held = self.bound_taken(package, name, reading, running)
             takes = ("submodule" if held in (NO, "itself") else "served" if held in SERVED else
                      "bound" if held == YES and always_binds(package["path"], name, package["module"]) and not
                      # Python gives a package the name of each module of it that is loaded, and what is in one is loaded with it.
@@ -1385,7 +1394,7 @@ class Project:
             return [{**self.imported(submodule, reading, file), "takes": takes}]
         if package["found"] == "namespace":
             return [self.lacks(package, name, finds)]
-        held = self.bound(package, name, reading, running)
+        held = self.bound_taken(package, name, reading, running)
         held = SERVED.get(held, held)
         if self.path_use(package, finds) != own_path.READS:
             return [] if held == YES and always_binds(package["path"], name, package["module"]) else [
@@ -2457,6 +2466,64 @@ def unbound(body: list, own: bool = True) -> set:
     declared = {each[1] for each in out if isinstance(each, tuple)}
     taken = {each for each in out if isinstance(each, str)}
     return (taken if own else taken & declared).union(*(unbound(each.body, False) for each in inner))
+
+
+def set_elsewhere(top: dict, name: str) -> bool:
+    """Whether the module's `name` is bound by what is not the module's own code: a function that declares it global, or a `:=`
+    in a comprehension at its top, which its table says is declared global where nothing in the module declares so."""
+    inner = list(top["children"])
+    while inner:
+        scope = inner.pop()
+        inner += scope["children"]
+        if any(s["name"] == name and "declared_global" in s["flags"] and {"assigned", "imported"} & set(s["flags"]) for s in scope["symbols"]):
+            return True
+    return walrus_at_top(top, name)
+
+
+@functools.cache
+def binds_on_every_way(path: str, name: str) -> bool:
+    """Whether the module at `path` binds `name` on every way through its body, as far as its own statements show: one at its top
+    that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
+    `finally` does; a `with` that does; and nothing after that may take it away again (bug 0840)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            body = ast.parse(pathlib.Path(path).read_bytes()).body
+        except (OSError, SyntaxError, ValueError):
+            return False
+    return on_every_way(body, name)
+
+
+def on_every_way(body: list, name: str) -> bool:
+    """Whether `body`, run from its first statement, has bound `name` at its end, whichever way it went."""
+    bound = False
+    for node in body:
+        bound = name not in unbound([node]) and (bound or binds_whichever_way(node, name))
+    return bound
+
+
+def binds_whichever_way(node, name: str) -> bool:
+    """Whether a statement binds `name` whichever way it runs."""
+    if isinstance(node, ast.Import):
+        return any((alias.asname or alias.name.partition(".")[0]) == name for alias in node.names)
+    if isinstance(node, ast.ImportFrom):
+        return any((alias.asname or alias.name) == name for alias in node.names)
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return node.name == name
+    if isinstance(node, ast.Assign):
+        return any(name in names_in(target) for target in node.targets)
+    if isinstance(node, ast.AnnAssign):
+        return node.value is not None and name in names_in(node.target)
+    if sys.version_info >= (3, 12) and isinstance(node, ast.TypeAlias):
+        return name in names_in(node.name)
+    if isinstance(node, ast.If):
+        return on_every_way(node.body, name) and bool(node.orelse) and on_every_way(node.orelse, name)
+    if isinstance(node, (ast.Try, *((ast.TryStar,) if sys.version_info >= (3, 11) else ()))):
+        each_handler = all(on_every_way(handler.body, name) for handler in node.handlers)
+        return on_every_way(node.body + node.orelse, name) and each_handler or on_every_way(node.finalbody, name)
+    if isinstance(node, ast.With):
+        return any(item.optional_vars is not None and name in names_in(item.optional_vars) for item in node.items) or on_every_way(node.body, name)
+    return False
 
 
 @functools.cache

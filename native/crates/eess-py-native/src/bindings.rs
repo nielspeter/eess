@@ -203,6 +203,32 @@ impl Modules<'_> {
         self.binds_past(written, module, path, name, &mut starred, false)
     }
 
+    /// What `from module import name` takes of what the module binds by `name`: what [`Modules::binds`] says, but not known where
+    /// the module binds it by its own statements only on some ways through it, under a condition or taken away again, so that
+    /// the import takes it or raises (bug 0840). What a `*` import gives, a function's `global` or a `:=` binds, and what the module
+    /// asks of itself as it runs are read as `binds` reads them; so are the names a module's `*` imports are asked for.
+    pub(crate) fn binds_taken(
+        &self,
+        written: Written<'_>,
+        module: &str,
+        path: &Path,
+        name: &str,
+    ) -> Binds {
+        let binds = self.binds(written, module, path, name);
+        let on_some_ways = || {
+            self.facts_at(path).is_some_and(|facts| {
+                !self.runs(written, path)
+                    && is_symbol(&facts, name)
+                    && !is_set_elsewhere(&facts, name)
+                    && !self.binds_on_every_way(path, name)
+            })
+        };
+        match binds {
+            Binds::Yes if on_some_ways() => Binds::Unknown,
+            binds => binds,
+        }
+    }
+
     /// What `binds` says, or, with `as_star`, what `from module import *` gives. The `*` imports are followed one module after
     /// the other, the first that gives the name deciding, with what waits on the heap: a chain of them can be of any length.
     fn binds_past(
@@ -598,6 +624,84 @@ pub(crate) fn always_binds(
     };
     unbinds.visit_body(body);
     !unbinds.found && body.iter().any(|stmt| binds_here(stmt, package, name))
+}
+
+/// Whether the module at `path` binds `name` on every way through its body, as far as its own statements show: one at its top
+/// that binds it; an `if` each of whose branches does, an `else` among them; a `try` whose body and each handler do, or whose
+/// `finally` does; a `with` that does; and nothing after that may take it away again ([`Unbinds`]). A binding under a condition,
+/// or one taken away again, binds it only on some ways (bug 0840). What [`always_binds`] asks of one statement, asked of every way.
+pub(crate) fn binds_on_every_way(
+    reading: &crate::disk::Reading,
+    path: &Path,
+    name: &str,
+    version: PyVersion,
+) -> bool {
+    let source = reading.text(path).unwrap_or_default();
+    let Ok(parsed) = crate::module(&source, version) else {
+        return false;
+    };
+    on_every_way(&parsed.syntax().body, name)
+}
+
+/// Whether `body`, run from its first statement, has bound `name` at its end, whichever way it went.
+fn on_every_way(body: &[Stmt], name: &str) -> bool {
+    let mut bound = false;
+    for statement in body {
+        let mut unbinds = Unbinds {
+            name,
+            of_the_module: true,
+            found: false,
+        };
+        unbinds.visit_stmt(statement);
+        bound = !unbinds.found && (bound || binds_whichever_way(statement, name));
+    }
+    bound
+}
+
+/// Whether `statement` binds `name` whichever way it runs.
+fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
+    let is_it = |target: &Expr| {
+        let mut names = Vec::new();
+        bound_names(target, &mut names);
+        names.iter().any(|bound| bound.id == name)
+    };
+    match statement {
+        Stmt::Import(import) => import.names.iter().any(|alias| match &alias.asname {
+            Some(asname) => asname == name,
+            None => alias.name.split('.').next() == Some(name),
+        }),
+        Stmt::ImportFrom(import) => import
+            .names
+            .iter()
+            .any(|alias| alias.asname.as_ref().unwrap_or(&alias.name) == name),
+        Stmt::FunctionDef(def) => def.name.as_str() == name,
+        Stmt::ClassDef(def) => def.name.as_str() == name,
+        Stmt::Assign(assign) => assign.targets.iter().any(is_it),
+        Stmt::AnnAssign(assign) => assign.value.is_some() && is_it(&assign.target),
+        Stmt::TypeAlias(alias) => is_it(&alias.name),
+        Stmt::If(branch) => {
+            let clauses = &branch.elif_else_clauses;
+            on_every_way(&branch.body, name)
+                && clauses.last().is_some_and(|last| last.test.is_none())
+                && clauses
+                    .iter()
+                    .all(|clause| on_every_way(&clause.body, name))
+        }
+        Stmt::Try(tried) => {
+            let ran: Vec<Stmt> = tried.body.iter().chain(&tried.orelse).cloned().collect();
+            let each_handler = tried.handlers.iter().all(|handler| {
+                let ExceptHandler::ExceptHandler(caught) = handler;
+                on_every_way(&caught.body, name)
+            });
+            (on_every_way(&ran, name) && each_handler) || on_every_way(&tried.finalbody, name)
+        }
+        Stmt::With(with) => {
+            let named =
+                |item: &ruff_python_ast::WithItem| item.optional_vars.as_deref().is_some_and(is_it);
+            with.items.iter().any(named) || on_every_way(&with.body, name)
+        }
+        _ => false,
+    }
 }
 
 /// Whether `statement` itself, in the `__init__` of `package`, binds `name` to something that is not the submodule

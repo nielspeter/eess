@@ -126,7 +126,10 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          "{m}, Y = 1, 2\n__path__.append('x')\n", "__path__.append('x')\nfrom . import {m}\nif not {m}:\n    {m} = 1\n",
          "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n{m} = 1\ndel {m}\n",
          "from pkgutil import iter_modules\nlist(iter_modules(__path__))\ntry:\n    {m} = 1\nexcept ImportError as {m}:\n    pass\n",
-         "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n")
+         "__all__, X = ['{m}'], 1\n", "import {t}.{m} as {m}\n", "try:\n    from . import {m}\nexcept ImportError:\n    {m} = None\n",
+         # A name a package whose path is read binds only on some ways through it: under a condition that does not hold, taken away
+         # again, or imported under one (bug 0840).
+         "if not __name__:\n    {m} = 1\n", "{m} = 1\ndel {m}\n", "if not __name__:\n    from {t} import X as {m}\n")
 
 
 class Made:
