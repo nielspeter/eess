@@ -2,10 +2,10 @@
 
 ## Status
 
-- **State:** Draft. Measured. The fix is a decision (below).
+- **State:** Fixed — 2026-12-19, on `eess-py-host-door`, as recommended (decided the same day).
 - **Severity:** Medium. Nothing is wrong in a verdict; the cost falls on the run an adopter's CI makes. Right after
   `uv sync`, one `eess check` of the twenty-member trial's 13 rules spends about 0.35 s more CPU than before
-  [bug 0797](./fixed/0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md). The cost is bounded by the
+  [bug 0797](./0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md). The cost is bounded by the
   racily-clean window, 2 s of wall clock after the change.
 - **Origin:** self-found. Measuring the cold run of bug 0797's pull request (#399) at the coordinator's request.
 - **Reported:** 2026-12-19
@@ -49,19 +49,29 @@ the install, 2 when the same run follows it at once, and 1 when 3 s pass between
 
 ## Fix
 
-Not built: a choice of the mechanism's grain, while its pull request is under review.
-
-- **Recommended:** hold each derivation by its own inputs, one record for the roots and one for each environment, and
-  forget only the one that does not hold. That matches how the family holds what it derived: each derived thing by what
-  it read. After an install only the environment derives again, about 17 ms each, about 0.1 s on the trial.
-- **Kept either way:** the racily-clean rule. A stamp younger than 2 s cannot vouch for content read in the same tick,
-  so a young input is read again however it is split.
-- **Rejected:** answering "holds" for a kept read that is unsettled while every stamp is equal. That is a false green
-  on a file system with coarse times, the case the rule exists for.
+Built as recommended. `Project` holds the roots by their own record and each environment by its own
+(`packages/py/src/eess_py/_runtime.py`, `_roots_read` and `_environment_reads`). `fresh()` asks the engine about each and
+forgets only the ones that no longer hold. The racily-clean rule stays, so a young input of the environment derives the
+environment again, and only it. Answering "holds" for a kept read that is unsettled while every stamp is equal stays
+rejected: that is a false green on a file system with coarse times, the case the rule exists for.
 
 ## Verification
 
-- [ ] Cold, five alternating rounds as above: the gap down to the environment's derivations alone, with their count
-      stated.
-- [ ] A test that an input of the environment only, changed between two checks, derives the environment again and not
-      the roots.
+- Red first, in `packages/py/tests/test_held_reads.py`, counting derivations across two checks of one `Project`. Before
+  the split, both counted the roots and the environment twice:
+  - `test_a_young_input_of_the_environment_derives_the_environment_again_and_not_the_roots`: a file written into the
+    venv's `site-packages` between the checks;
+  - `test_a_changed_input_of_the_roots_derives_the_roots_again_and_not_the_environment`: a `pytest.ini` made where the
+    roots probed for one.
+- Both are green after it, with `test_held_reads.py`, `test_roots.py` and `test_environment.py` (42 passed), and
+  `mypy --strict` is clean.
+- Cold, five alternating rounds against `df6b2909` as in the Symptom, at load 0.6 to 0.8:
+
+  | install                        | before, CPU | after, CPU  |
+  | ------------------------------ | ----------- | ----------- |
+  | no bytecode compiled           | 1.33–1.37 s | 1.46–1.50 s |
+  | with `--compile-bytecode` (uv) | 1.31–1.35 s | 1.43–1.48 s |
+
+  The gap is 0.12 to 0.13 s, against 0.35 s before the split. One counted cold run: the roots derived once (0.045 s),
+  the environment 7 times (0.110 s, six more than before, while the site folder is younger than 2 s), 24 `derived`
+  requests (0.018 s). The engine's 13 requests take 1.16 s.
