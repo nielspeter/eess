@@ -86,8 +86,19 @@ def main(argv: Sequence[str] | None = None) -> int:
 def check(files: Sequence[str], format: str = "auto") -> int:
     """`eess check`: each file's rules judged, the run ended by the kernel. Its exit code."""
     started = int(time.time() * 1000)
-    rule_files = [_rule_file(file) for file in files]
+    waived: list[dict[str, Any]] = []
+    rule_files = [_rule_file(file, waived) for file in files]
     run = eess_binding.Engine()
+    # What comments waived in each rule's terminal, taken in by the run's handle, whose report counts them: the
+    # kernel's `state` op, as eess-ts's terminals judged on a handle of their own are taken in (task 44).
+    if waived:
+        recorded = eess_binding.parse(run.judge(json.dumps(
+            {"version": "eess-plan/1", "dialect": "eess", "op": "state", "cwd": os.getcwd(), "record": waived})))
+        if "stdout" not in recorded:
+            detail = recorded.get("detail", recorded)
+            print(f"eess: what comments waived could not be counted ({recorded.get('declined') or recorded.get('fault')}): {detail}",
+                  file=sys.stderr)
+            return 1
     request = {
         "version": "eess-plan/1",
         "dialect": "eess",
@@ -116,9 +127,9 @@ def check(files: Sequence[str], format: str = "auto") -> int:
     return 1 if not isinstance(count, int) or count > 0 else 0
 
 
-def _rule_file(file: str) -> dict[str, Any]:
+def _rule_file(file: str, waived: list[dict[str, Any]]) -> dict[str, Any]:
     """One rule file as the command found it: what loading it raised, or each rule's receipt, or what
-    judging it raised, as the kernel's run reads them."""
+    judging it raised, as the kernel's run reads them; what comments waived in each rule is added to `waived`."""
     try:
         rules = _loaded(Path(file), file)
     except ArchConfigError as error:
@@ -146,6 +157,7 @@ def _rule_file(file: str) -> dict[str, Any]:
             continue
         # What the kernel's terminal wrote of the rule (an exclusion's notice, for one) is written here too.
         _written(said)
+        waived.extend(s for s in said.get("suppressions", []) if isinstance(s, dict))
         result = said.get("result") or {}
         builder: dict[str, Any] = {"receipt": {"violations": result.get("violations", []), "evidence": result.get("evidence")}}
         if "declared" in said:

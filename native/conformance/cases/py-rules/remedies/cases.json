@@ -1076,7 +1076,7 @@
        "message": "`except Exception` is silent: it raises nothing, calls nothing and does not use the exception it catches",
        "because": null,
        "docs": null,
-       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
+       "suggestion": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`."
       },
       {
        "rule": "exceptHandlers that reside in 'told.py' and catch broadly should not be silent",
@@ -2879,7 +2879,7 @@
        "message": "`except Exception` is silent: it raises nothing, calls nothing and does not use the exception it catches",
        "because": null,
        "docs": null,
-       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
+       "suggestion": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`."
       },
       {
        "rule": "exceptHandlers that reside in 'told.py' and catch broadly should not be silent",
@@ -4699,7 +4699,7 @@
        "message": "`except Exception` is silent: it raises nothing, calls nothing and does not use the exception it catches",
        "because": null,
        "docs": null,
-       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
+       "suggestion": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`."
       },
       {
        "rule": "exceptHandlers that reside in 'told.py' and catch broadly should not be silent",
@@ -6530,7 +6530,7 @@
        "message": "`except Exception` is silent: it raises nothing, calls nothing and does not use the exception it catches",
        "because": null,
        "docs": null,
-       "suggestion": "Log the exception or raise it again, or catch only the exceptions the code has an answer to."
+       "suggestion": "Log the exception or raise it again, catch only the exceptions the code has an answer to, or waive it and say why: `# eess-exclude <rule-id>: <why>` on the line above the `except`."
       },
       {
        "rule": "exceptHandlers that reside in 'told.py' and catch broadly should not be silent",

@@ -10,8 +10,9 @@ use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
 use crate::exclusion_comments::{
-    Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, WarningKind,
-    comment_covers, is_code_like, is_markdown_like, parse_classified, parse_exclusion_comments,
+    Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, SLASHES,
+    WarningKind, comment_covers, is_code_like, is_markdown_like, parse_classified,
+    parse_exclusion_comments,
 };
 use crate::js;
 use crate::jsre::JsRegex;
@@ -1054,9 +1055,9 @@ pub(crate) fn undocumented_findings(
                 break;
             }
         };
-        let mut v = undocumented_violation(
+        let mut v = undocumented_violation_in(
             rule_id,
-            &file,
+            (&file, warning.introducer),
             warning.line,
             flavor.undocumented_is_stamped_error,
         );
@@ -1147,6 +1148,17 @@ pub fn undocumented_violation(
     line: u32,
     stamped_error: bool,
 ) -> Violation {
+    undocumented_violation_in(rule_id, (file, SLASHES), line, stamped_error)
+}
+
+/// [`undocumented_violation`] of a waiver in a file whose comments open with `introducer`, which its
+/// remedy writes (`#` in Python, `parse_lexed_comments`).
+pub fn undocumented_violation_in(
+    rule_id: &str,
+    (file, introducer): (&str, &str),
+    line: u32,
+    stamped_error: bool,
+) -> Violation {
     Violation {
         rule: rule_id.to_string(),
         rule_id: Some(rule_id.to_string()),
@@ -1154,7 +1166,7 @@ pub fn undocumented_violation(
         file: file.to_string(),
         line,
         message: "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.".to_string(),
-        suggestion: Some(format!("Add a reason: // eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {UNSUPPRESSABLE}")),
+        suggestion: Some(format!("Add a reason: {introducer} eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {UNSUPPRESSABLE}")),
         severity: stamped_error.then_some(Severity::Error),
         bypass_filters: true,
         // The kernel's literal writes `severity: 'error'`; eess-ts's writes none.
@@ -1371,6 +1383,64 @@ mod tests {
             Flavor::KERNEL,
         )
         .receipt_kept
+    }
+
+    /// Answers every file with the comments a dialect's lexer would lend of it, read after `#`.
+    struct Lent(&'static [(u32, &'static str)]);
+    impl WaiverSource for Lent {
+        fn waivers(&mut self, file: &str) -> Waivers {
+            let comments = self.0.iter().copied();
+            Waivers::Read(Arc::new(crate::exclusion_comments::parse_lexed_comments(
+                comments, file, "#",
+            )))
+        }
+    }
+
+    /// The filters over lent comments (ADR-012's amendment, plan 0686 task 44): a waiver with a reason
+    /// waives the next line's finding and is recorded; one with no reason still waives it, and becomes
+    /// the finding whose remedy is written with the file's own introducer, `#`, never `//`.
+    #[test]
+    fn a_lent_waiver_is_applied_and_one_with_no_reason_is_told_in_its_own_form() {
+        let ctx = RuleContext {
+            id: Some("r".into()),
+            ..RuleContext::default()
+        };
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            finding(),
+            &ctx,
+            &mut Lent(&[(1, "# eess-exclude r: the one place")]),
+            Flavor::KERNEL,
+        );
+        assert!(filtered.kept.is_empty());
+        assert_eq!(filtered.waived_by_comment.len(), 1);
+        assert_eq!(
+            serde_json::to_value(session.comment_suppressions()).unwrap(),
+            serde_json::json!([{ "ruleId": "r", "file": "a.ts" }])
+        );
+        let mut session = Session::new("/");
+        let filtered = apply_filters(
+            &mut session,
+            finding(),
+            &ctx,
+            &mut Lent(&[(1, "# eess-exclude r")]),
+            Flavor::KERNEL,
+        );
+        assert_eq!(filtered.kept.len(), 1, "{:?}", filtered.kept);
+        let told = filtered.kept[0].suggestion.as_deref().unwrap_or_default();
+        assert!(
+            told.starts_with("Add a reason: # eess-exclude r: <why>."),
+            "{told}"
+        );
+        assert_eq!(filtered.kept[0].line, 1);
+        // The finding of a file the kernel lexes keeps `//`, as stock's does.
+        let slashes = undocumented_violation("r", "a.ts", 1, true);
+        let told = slashes.suggestion.as_deref().unwrap_or_default();
+        assert!(
+            told.starts_with("Add a reason: // eess-exclude r: <why>."),
+            "{told}"
+        );
     }
 
     // Finding 2501: only an `.excluding()` or a rule with an id that found exclusion comments

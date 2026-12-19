@@ -204,7 +204,7 @@ fn judged(case: &Value, environment: &Value, fixture: &Path) -> (Value, Option<b
         .stack_size(STACK)
         .spawn(move || {
             let answered = judge::rule_request(request.as_object().unwrap(), select, &cwd).unwrap();
-            let red = answered.judged.map(|(rule, collected)| {
+            let red = answered.judged.map(|(rule, collected, _)| {
                 terminal::check(
                     &mut Session::new(cwd.clone()),
                     &rule.terminal(),

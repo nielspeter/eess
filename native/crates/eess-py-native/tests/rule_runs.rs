@@ -90,7 +90,7 @@ fn said(request: Value, select: bool, cwd: &Path) -> (Value, Option<Value>) {
             let answered = judge::rule_request(request.as_object().unwrap(), select, &cwd).unwrap();
             let collected = answered
                 .judged
-                .map(|(_, collected)| serde_json::to_value(collected).unwrap());
+                .map(|(_, collected, _)| serde_json::to_value(collected).unwrap());
             (answered.said, collected)
         })
         .unwrap()

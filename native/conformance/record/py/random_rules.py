@@ -66,8 +66,9 @@ def described_names() -> list[str]:
 
 CALLED = described_names()
 # What a Python author reads where an unsuppressable finding says what does not suppress it.
-UNSUPPRESSABLE_IN_PYTHON = ("This finding cannot be suppressed: not by .warn(), and not by .excluding(). Removing the rule from RULES "
-                            "removes it, which is not a suppression but a decision that never expires.")
+UNSUPPRESSABLE_IN_PYTHON = ("This finding cannot be suppressed: not by .warn(), not by .excluding(), and not by a `# eess-exclude` "
+                            "comment. Removing the rule from RULES removes it, which is not a suppression but a decision that never "
+                            "expires.")
 
 
 def in_python(receipt: dict) -> dict:
