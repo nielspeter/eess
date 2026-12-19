@@ -1251,10 +1251,10 @@ class Project:
 
     def what_from_takes(self, answer: dict, name: str, finds: dict) -> str:
         """What `from m import x` takes, `answer` what it found `m` as: bound where `m`'s module `x` is found, or `m` binds `x` by
-        its own statements, or `m`'s source is not read; not known where `m.x` is declined, or `m` may give any name (a `*` import,
-        a `__getattr__`); nothing where `m` lacks it, a namespace package binding none; and of the standard library's by its name,
-        nothing where Python does not put it there itself and its package's folder is read, else not known (bug 0842). It looks one
-        step: what `m` binds by its own imports is not followed further."""
+        its own statements, or `m`'s source is not read; not known where `m.x` is declined, and where a found `m` lacks it: any
+        module that imports `m` holds `m`'s object and may set the name on it, so no reading of `m` makes a lack certain (bug 0842);
+        and of the standard library's by its name, nothing where Python does not put it there itself and its package's folder is
+        read, else not known. It looks one step: what `m` binds by its own imports is not followed further."""
         sub = answer.get("submodule")
         if sub and sub["found"] in ("file", "namespace", "frozen"):
             return YES
@@ -1269,16 +1269,9 @@ class Project:
                 return YES
             top = read["scopes"]
             own = any(s["name"] == name and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
-            if name in OF_EVERY_MODULE or own or set_elsewhere(top, name):
-                return YES
-            getattr_ = any(s["name"] == "__getattr__" and {"assigned", "imported"} & set(s["flags"]) for s in top["symbols"])
-            if getattr_ or any(d["qualname"] == "__getattr__" for d in read["defs"]) or any(r["name"] == "*" and not r["function"] for r in read["imports"]):
-                return UNKNOWN
-            # A name nothing in it writes it may still give itself, by its `__dict__` or the module object (bug 0842).
-            itself = any(r["kind"] == "import" and not r["level"] and r["module"] == answer["module"] for r in read["imports"])
-            return UNKNOWN if may_add(read) or itself else NO
+            return YES if name in OF_EVERY_MODULE or own or set_elsewhere(top, name) else UNKNOWN
         if answer["found"] == "namespace":
-            return NO
+            return UNKNOWN
         module = answer["module"] or ""
         if answer["found"] == "stdlib" and "." in module and self.stdlib.get(module) != "provided":
             return NO if self.found(module.rpartition(".")[0]) else UNKNOWN

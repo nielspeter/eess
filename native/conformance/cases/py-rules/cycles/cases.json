@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "3cc64f1f9374a72dd0cb079c65687b276b91a63c58848014efe4dfd2862214f8",
-  "fixture": "d99b455e8809d345d7dd719ee858e6d957bf6609c308a807b802cdbd89cf10bd"
+  "rules.json": "b1d05b401ffa2f74756b0f70cf70b0b986689d1ee17c03d50b29a11ea79a51a5",
+  "fixture": "f63b1e5e0956b83b203cda85ee2b59c418b3d3c4b76643409c561bcd0c04fbde"
  },
  "rules": [
   "two modules",
@@ -185,6 +185,13 @@
   "a name a package binds by an import of what a module gives its own module object, its submodule alone allowed",
   "a name a package binds by an import of what a module that imports itself gives itself, its submodule alone allowed",
   "a name a package gives itself by its globals, its submodule alone allowed",
+  "a name a package takes from a module its own init set it on, its submodule alone allowed",
+  "a name a package takes from a module a third module set it on, its submodule alone allowed",
+  "a name a package takes from a module that sets it by a function's globals, its submodule alone allowed",
+  "a name a package takes from a module that sets it by a traceback's frame, its submodule alone allowed",
+  "a name a package takes from a module that sets it on the object pkgutil.resolve_name gives, its submodule alone allowed",
+  "a name a package takes from a namespace package another module set it on, its submodule alone allowed",
+  "a name a package gives itself through the module importlib gives, its submodule alone allowed",
   "a name a package binds only in a with whose context manager swallows what raised, its init alone allowed",
   "a name a plain module binds only in a with whose context manager swallows what raised, the module alone allowed",
   "a name a package binds only by an import under a suppress of what the standard library lacks, its init alone allowed",
@@ -2413,7 +2420,7 @@
        "file": "known/src/takes_lacks_found.py",
        "element": "takes_lacks_found",
        "line": 1,
-       "message": "what `from lacks_found import util` imports is not known: `lacks_found` is `known/src/lacks_found/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "message": "what `from lacks_found import util` imports is not known: no folder holds `lacks_found.util`, and whether `lacks_found` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -5071,6 +5078,188 @@
        "element": "takes_dyn_own",
        "line": 1,
        "message": "`from dyn_own import util` imports `dyn_own` (`known/src/dyn_own/__init__.py`), which is none of what the rule allows: files 'src/dyn_own/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module its own init set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_attr.py' should only import files 'src/u_attr/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_attr.py",
+       "element": "takes_u_attr",
+       "line": 1,
+       "message": "`from u_attr import util` imports `u_attr` (`known/src/u_attr/__init__.py`), which is none of what the rule allows: files 'src/u_attr/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module a third module set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_attr3.py' should only import files 'src/u_attr3/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_attr3.py",
+       "element": "takes_u_attr3",
+       "line": 1,
+       "message": "`from u_attr3 import util` imports `u_attr3` (`known/src/u_attr3/__init__.py`), which is none of what the rule allows: files 'src/u_attr3/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it by a function's globals, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_fglobals.py' should only import files 'src/u_fglobals/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_fglobals.py",
+       "element": "takes_u_fglobals",
+       "line": 1,
+       "message": "`from u_fglobals import util` imports `u_fglobals` (`known/src/u_fglobals/__init__.py`), which is none of what the rule allows: files 'src/u_fglobals/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it by a traceback's frame, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_tb.py' should only import files 'src/u_tb/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_tb.py",
+       "element": "takes_u_tb",
+       "line": 1,
+       "message": "`from u_tb import util` imports `u_tb` (`known/src/u_tb/__init__.py`), which is none of what the rule allows: files 'src/u_tb/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it on the object pkgutil.resolve_name gives, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_resolve.py' should only import files 'src/u_resolve/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_resolve.py",
+       "element": "takes_u_resolve",
+       "line": 1,
+       "message": "`from u_resolve import util` imports `u_resolve` (`known/src/u_resolve/__init__.py`), which is none of what the rule allows: files 'src/u_resolve/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a namespace package another module set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_ns_dyn.py' should only import files 'src/ns_dyn/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_ns_dyn.py",
+       "element": "takes_ns_dyn",
+       "line": 1,
+       "message": "`from ns_dyn import util` imports `ns_dyn` (`known/src/ns_dyn/__init__.py`), which is none of what the rule allows: files 'src/ns_dyn/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package gives itself through the module importlib gives, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_dyn_own2.py' should only import files 'src/dyn_own2/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_dyn_own2.py",
+       "element": "takes_dyn_own2",
+       "line": 1,
+       "message": "`from dyn_own2 import util` imports `dyn_own2` (`known/src/dyn_own2/__init__.py`), which is none of what the rule allows: files 'src/dyn_own2/util.py'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -7511,7 +7700,7 @@
        "file": "known/src/takes_lacks_found.py",
        "element": "takes_lacks_found",
        "line": 1,
-       "message": "what `from lacks_found import util` imports is not known: `lacks_found` is `known/src/lacks_found/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "message": "what `from lacks_found import util` imports is not known: no folder holds `lacks_found.util`, and whether `lacks_found` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -10169,6 +10358,188 @@
        "element": "takes_dyn_own",
        "line": 1,
        "message": "`from dyn_own import util` imports `dyn_own` (`known/src/dyn_own/__init__.py`), which is none of what the rule allows: files 'src/dyn_own/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module its own init set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_attr.py' should only import files 'src/u_attr/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_attr.py",
+       "element": "takes_u_attr",
+       "line": 1,
+       "message": "`from u_attr import util` imports `u_attr` (`known/src/u_attr/__init__.py`), which is none of what the rule allows: files 'src/u_attr/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module a third module set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_attr3.py' should only import files 'src/u_attr3/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_attr3.py",
+       "element": "takes_u_attr3",
+       "line": 1,
+       "message": "`from u_attr3 import util` imports `u_attr3` (`known/src/u_attr3/__init__.py`), which is none of what the rule allows: files 'src/u_attr3/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it by a function's globals, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_fglobals.py' should only import files 'src/u_fglobals/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_fglobals.py",
+       "element": "takes_u_fglobals",
+       "line": 1,
+       "message": "`from u_fglobals import util` imports `u_fglobals` (`known/src/u_fglobals/__init__.py`), which is none of what the rule allows: files 'src/u_fglobals/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it by a traceback's frame, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_tb.py' should only import files 'src/u_tb/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_tb.py",
+       "element": "takes_u_tb",
+       "line": 1,
+       "message": "`from u_tb import util` imports `u_tb` (`known/src/u_tb/__init__.py`), which is none of what the rule allows: files 'src/u_tb/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it on the object pkgutil.resolve_name gives, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_resolve.py' should only import files 'src/u_resolve/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_resolve.py",
+       "element": "takes_u_resolve",
+       "line": 1,
+       "message": "`from u_resolve import util` imports `u_resolve` (`known/src/u_resolve/__init__.py`), which is none of what the rule allows: files 'src/u_resolve/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a namespace package another module set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_ns_dyn.py' should only import files 'src/ns_dyn/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_ns_dyn.py",
+       "element": "takes_ns_dyn",
+       "line": 1,
+       "message": "`from ns_dyn import util` imports `ns_dyn` (`known/src/ns_dyn/__init__.py`), which is none of what the rule allows: files 'src/ns_dyn/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package gives itself through the module importlib gives, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_dyn_own2.py' should only import files 'src/dyn_own2/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_dyn_own2.py",
+       "element": "takes_dyn_own2",
+       "line": 1,
+       "message": "`from dyn_own2 import util` imports `dyn_own2` (`known/src/dyn_own2/__init__.py`), which is none of what the rule allows: files 'src/dyn_own2/util.py'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -12619,7 +12990,7 @@
        "file": "known/src/takes_lacks_found.py",
        "element": "takes_lacks_found",
        "line": 1,
-       "message": "what `from lacks_found import util` imports is not known: `lacks_found` is `known/src/lacks_found/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "message": "what `from lacks_found import util` imports is not known: no folder holds `lacks_found.util`, and whether `lacks_found` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -15277,6 +15648,188 @@
        "element": "takes_dyn_own",
        "line": 1,
        "message": "`from dyn_own import util` imports `dyn_own` (`known/src/dyn_own/__init__.py`), which is none of what the rule allows: files 'src/dyn_own/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module its own init set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_attr.py' should only import files 'src/u_attr/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_attr.py",
+       "element": "takes_u_attr",
+       "line": 1,
+       "message": "`from u_attr import util` imports `u_attr` (`known/src/u_attr/__init__.py`), which is none of what the rule allows: files 'src/u_attr/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module a third module set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_attr3.py' should only import files 'src/u_attr3/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_attr3.py",
+       "element": "takes_u_attr3",
+       "line": 1,
+       "message": "`from u_attr3 import util` imports `u_attr3` (`known/src/u_attr3/__init__.py`), which is none of what the rule allows: files 'src/u_attr3/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it by a function's globals, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_fglobals.py' should only import files 'src/u_fglobals/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_fglobals.py",
+       "element": "takes_u_fglobals",
+       "line": 1,
+       "message": "`from u_fglobals import util` imports `u_fglobals` (`known/src/u_fglobals/__init__.py`), which is none of what the rule allows: files 'src/u_fglobals/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it by a traceback's frame, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_tb.py' should only import files 'src/u_tb/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_tb.py",
+       "element": "takes_u_tb",
+       "line": 1,
+       "message": "`from u_tb import util` imports `u_tb` (`known/src/u_tb/__init__.py`), which is none of what the rule allows: files 'src/u_tb/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it on the object pkgutil.resolve_name gives, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_resolve.py' should only import files 'src/u_resolve/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_resolve.py",
+       "element": "takes_u_resolve",
+       "line": 1,
+       "message": "`from u_resolve import util` imports `u_resolve` (`known/src/u_resolve/__init__.py`), which is none of what the rule allows: files 'src/u_resolve/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a namespace package another module set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_ns_dyn.py' should only import files 'src/ns_dyn/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_ns_dyn.py",
+       "element": "takes_ns_dyn",
+       "line": 1,
+       "message": "`from ns_dyn import util` imports `ns_dyn` (`known/src/ns_dyn/__init__.py`), which is none of what the rule allows: files 'src/ns_dyn/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package gives itself through the module importlib gives, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_dyn_own2.py' should only import files 'src/dyn_own2/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_dyn_own2.py",
+       "element": "takes_dyn_own2",
+       "line": 1,
+       "message": "`from dyn_own2 import util` imports `dyn_own2` (`known/src/dyn_own2/__init__.py`), which is none of what the rule allows: files 'src/dyn_own2/util.py'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."
@@ -17735,7 +18288,7 @@
        "file": "known/src/takes_lacks_found.py",
        "element": "takes_lacks_found",
        "line": 1,
-       "message": "what `from lacks_found import util` imports is not known: `lacks_found` is `known/src/lacks_found/__init__.py`, which binds no `util` that can be read and holds no module of that name; correct the name, generate or install the module, or import it from the module that defines it",
+       "message": "what `from lacks_found import util` imports is not known: no folder holds `lacks_found.util`, and whether `lacks_found` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -20390,6 +20943,188 @@
        "element": "takes_dyn_own",
        "line": 1,
        "message": "`from dyn_own import util` imports `dyn_own` (`known/src/dyn_own/__init__.py`), which is none of what the rule allows: files 'src/dyn_own/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module its own init set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_attr.py' should only import files 'src/u_attr/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_attr.py",
+       "element": "takes_u_attr",
+       "line": 1,
+       "message": "`from u_attr import util` imports `u_attr` (`known/src/u_attr/__init__.py`), which is none of what the rule allows: files 'src/u_attr/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module a third module set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_attr3.py' should only import files 'src/u_attr3/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_attr3.py",
+       "element": "takes_u_attr3",
+       "line": 1,
+       "message": "`from u_attr3 import util` imports `u_attr3` (`known/src/u_attr3/__init__.py`), which is none of what the rule allows: files 'src/u_attr3/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it by a function's globals, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_fglobals.py' should only import files 'src/u_fglobals/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_fglobals.py",
+       "element": "takes_u_fglobals",
+       "line": 1,
+       "message": "`from u_fglobals import util` imports `u_fglobals` (`known/src/u_fglobals/__init__.py`), which is none of what the rule allows: files 'src/u_fglobals/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it by a traceback's frame, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_tb.py' should only import files 'src/u_tb/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_tb.py",
+       "element": "takes_u_tb",
+       "line": 1,
+       "message": "`from u_tb import util` imports `u_tb` (`known/src/u_tb/__init__.py`), which is none of what the rule allows: files 'src/u_tb/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a module that sets it on the object pkgutil.resolve_name gives, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_u_resolve.py' should only import files 'src/u_resolve/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_u_resolve.py",
+       "element": "takes_u_resolve",
+       "line": 1,
+       "message": "`from u_resolve import util` imports `u_resolve` (`known/src/u_resolve/__init__.py`), which is none of what the rule allows: files 'src/u_resolve/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package takes from a namespace package another module set it on, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_ns_dyn.py' should only import files 'src/ns_dyn/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_ns_dyn.py",
+       "element": "takes_ns_dyn",
+       "line": 1,
+       "message": "`from ns_dyn import util` imports `ns_dyn` (`known/src/ns_dyn/__init__.py`), which is none of what the rule allows: files 'src/ns_dyn/util.py'",
+       "because": null,
+       "docs": null,
+       "suggestion": "Remove the import, or allow what it names."
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package gives itself through the module importlib gives, its submodule alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_dyn_own2.py' should only import files 'src/dyn_own2/util.py'",
+       "ruleId": null,
+       "file": "known/src/takes_dyn_own2.py",
+       "element": "takes_dyn_own2",
+       "line": 1,
+       "message": "`from dyn_own2 import util` imports `dyn_own2` (`known/src/dyn_own2/__init__.py`), which is none of what the rule allows: files 'src/dyn_own2/util.py'",
        "because": null,
        "docs": null,
        "suggestion": "Remove the import, or allow what it names."

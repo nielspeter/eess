@@ -147,7 +147,9 @@ INITS = ("", "", "X = 1\n", "from . import {m}\n", "from .{m} import X\n", "from
          # take (bug 0842); and one it binds only in a `with` whose context manager swallows what raised before it (bug 0840).
          "globals()['{m}'] = 1\nglobals()['missing'] = 1\n", "import contextlib\nwith contextlib.suppress(ZeroDivisionError):\n    1 / 0\n    {m} = 1\n",
          # A name `__all__` lists that the module binds only under a condition, which a `*` of it raises on (bug 0840).
-         "__all__ = ['{m}']\nif not __name__:\n    {m} = 1\n")
+         "__all__ = ['{m}']\nif not __name__:\n    {m} = 1\n",
+         # A name set on another package's module from outside it, which an import of it under a `suppress` above takes (bug 0842).
+         "import {t}\n{t}.missing = 1\n")
 
 
 class Made:

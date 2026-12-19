@@ -3769,14 +3769,14 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "`from provider import missing as util` under `contextlib.suppress(ImportError)`, and `provider` binds no `missing`: the package loads, and Python raises ImportError (bug 0842)",
+    "note": "`from provider import missing as util` under `contextlib.suppress(ImportError)`, and `provider` binds no `missing`: the package loads, and Python raises ImportError (bug 0842): what a found module lacks is not known, since any importer may set the name on it",
     "because": [
      {
       "file": "known/src/takes_lacks_found.py",
       "line": 1,
       "says": [
        "what `from lacks_found import util` imports is not known",
-       "which binds no `util`"
+       "whether `lacks_found` binds `util` is not read"
       ]
      }
     ]
@@ -11214,6 +11214,503 @@
       "line": 1,
       "says": [
        "`from dyn_own import util` imports `dyn_own`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module its own init set it on, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_attr.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_attr/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the package's `__init__` sets `dynmod2.util` before it imports it: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_attr.py",
+      "line": 1,
+      "says": [
+       "`from u_attr import util` imports `u_attr`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module a third module set it on, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_attr3.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_attr3/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`helper.py` sets `dynmod3.util`, and the package imports `helper` first: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_attr3.py",
+      "line": 1,
+      "says": [
+       "`from u_attr3 import util` imports `u_attr3`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module that sets it by a function's globals, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_fglobals.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_fglobals/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dynmod4` sets `util` through `_f.__globals__`, its own `__dict__`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_fglobals.py",
+      "line": 1,
+      "says": [
+       "`from u_fglobals import util` imports `u_fglobals`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module that sets it by a traceback's frame, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_tb.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_tb/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dynmod5` sets `util` through a traceback's `tb_frame.f_globals`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_tb.py",
+      "line": 1,
+      "says": [
+       "`from u_tb import util` imports `u_tb`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a module that sets it on the object pkgutil.resolve_name gives, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_u_resolve.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/u_resolve/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`dynmod6` sets `util` on `pkgutil.resolve_name(__name__)`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_u_resolve.py",
+      "line": 1,
+      "says": [
+       "`from u_resolve import util` imports `u_resolve`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package takes from a namespace package another module set it on, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_ns_dyn.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/ns_dyn/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "`nsp_setter` sets `nsp_set.util`, and the package imports it first: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_ns_dyn.py",
+      "line": 1,
+      "says": [
+       "`from ns_dyn import util` imports `ns_dyn`",
+       "none of what the rule allows"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a package gives itself through the module importlib gives, its submodule alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "known"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/takes_dyn_own2.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/dyn_own2/util.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "known/src"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "violation",
+    "note": "the package's `__init__` sets `util` on `importlib.import_module(__name__)`: Python takes `util` from it, not the submodule, and the package's `__init__` runs, which the rule does not allow (bug 0842)",
+    "because": [
+     {
+      "file": "known/src/takes_dyn_own2.py",
+      "line": 1,
+      "says": [
+       "`from dyn_own2 import util` imports `dyn_own2`",
        "none of what the rule allows"
       ]
      }

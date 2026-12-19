@@ -131,6 +131,32 @@ module may give itself and binds nowhere is taken as not bound".
 The shape `from {t} import {m}` under `suppress` was narrowed to `from {t} import X as {m}`. It met a reading out of this record's scope:
 an import in a `with` body is read as made ([bug 0845](../0845-an-import-in-a-with-body-is-read-as-made.md)). That record's fix restores it.
 
+**The list is dropped (the second re-check of pull request #401).** The re-check found five more ways a module gets a name its code
+never writes, each green on this branch where the base was red. Python 3.13 binds `util` through each, and never loads the submodule:
+
+- an importer's `dynmod2.util = 1` (`u_attr`), and a third module's (`u_attr3`);
+- a function's `__globals__` (`u_fglobals`);
+- a traceback's `tb_frame.f_globals` (`u_tb`);
+- the object `pkgutil.resolve_name` gives (`u_resolve`).
+
+`u_attr` decides it. Any module that imports `m` holds `m`'s object, and may set any name on it. No list of forms in `m` itself can
+make a lack certain, so the list above is not extended a third time. **Decided:** what a found module lacks is never certain. It is
+not known, a cause, on both sides (`what_from_takes`), whatever forms the module holds, and so is what a found namespace package lacks,
+whose object any importer may set a name on too (`ns_dyn`: `import nsp_set` / `nsp_set.util = 1`, which Python binds). Python raises
+there unless something outside the module bound the name, so the cause is honest, and rare in working code. `may_add` is no longer
+asked for this. It stays where it is used otherwise: a rule's target (`defined.rs`), and a package's own name in the taking chain
+(`start`), where a lack is otherwise the import of its submodule (case `dyn_own2`, through `importlib.import_module`).
+
+What it costs: a genuine lack is now not known, where it was a certain "binds no `x`". With a submodule of the name, the import reads
+either the binding or the submodule, a cause or a violation; without one, a perhaps, a cause. Never a pass.
+
+Cases in `cycles`: the five probes and `ns_dyn`, each a violation by Python, since the package's `__init__` runs, which a rule
+allowing only the submodule does not allow. Red first: the committed evaluator read each import otherwise than Python ran it. The
+generator keeps its shapes, and adds the reviewer's: `import {t}` / `{t}.missing = 1` in `INITS`, which the `suppress` shape
+`from {t} import missing as {m}` takes. Sabotage rows: "binds: what a found module lacks is taken as certain" and "binds: what a
+found namespace package lacks is taken as certain". The two rows of the list's `what_from_takes` forms are gone with the code.
+One recorded answer changes, recorded again by the oracle: this record's own case "a name a package binds only by an import of what a found module lacks", a cause still, now "whether `lacks_found` binds `util` is not read". Its verdict written by hand moved with the decision, and [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) says so. Every other set recorded again on 3.12 changed nothing. The trial's workspace, checked with a build of this tree, reads as before: 3 of 13 rules failing, the same three violations at one line.
+
 ## Verification
 
 - [x] Red test written first, by Python: the set `cycles` (`known/src/lacks_found`, `lacks_declined`, `lacks_std` with a folder
@@ -140,5 +166,7 @@ an import in a `with` body is read as made ([bug 0845](../0845-an-import-in-a-wi
 - [x] Sabotage row "binds: what an import takes of a found module is taken for certain".
 
 - [x] The re-check of pull request #401: what a found module may give itself is not known, red first by Python, the generator's shape, three rows.
+
+- [x] The second re-check of pull request #401: what a found module or namespace package lacks is never certain; red first by Python with the reviewer's five probes, two rows.
 
 Deferred: none

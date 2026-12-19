@@ -471,10 +471,11 @@ impl Modules<'_> {
     }
 
     /// What `from m import x` takes, `resolution` what it found `m` as: bound where `m`'s module `x` is found, or `m` binds `x`
-    /// by its own statements, or `m`'s source is not read; not known where `m.x` is declined, or `m` may give any name (a `*`
-    /// import, a `__getattr__`); nothing where `m` lacks it, a namespace package binding none; and of the standard library's
-    /// by its name, nothing where Python does not put it there itself and its package's folder is read, which holds no such
-    /// module, else not known (bug 0842). It looks one step: what `m` binds by its own imports is not followed further.
+    /// by its own statements, or `m`'s source is not read; not known where `m.x` is declined, and where a found `m` lacks it:
+    /// any module that imports `m` holds `m`'s object and may set the name on it (`m.x = 1`), so no reading of `m` itself makes
+    /// a lack certain (bug 0842). Of the standard library's by its name, nothing where Python does not put it there itself and
+    /// its package's folder is read, which holds no such module, else not known. It looks one step: what `m` binds by its own
+    /// imports is not followed further.
     fn what_from_takes(&self, resolution: &ImportResolution, taken: &str) -> Binds {
         if let Some(submodule) = &resolution.submodule {
             return match submodule.found {
@@ -486,32 +487,17 @@ impl Modules<'_> {
             Found::File { path, .. } => match self.facts_at(path) {
                 None => Binds::Yes,
                 Some(facts) => {
-                    let gives_any = facts.imports.iter().any(|import| {
-                        import.name.as_deref() == Some("*") && !import.context.function
-                    }) || is_symbol(&facts, "__getattr__")
-                        || facts.defs.iter().any(|def| def.qualname == "__getattr__");
-                    // A name nothing in it writes it may still give itself, by its `__dict__` or the module object (bug 0842):
-                    // what it lacks is then not known.
-                    let module = resolution.module.as_deref();
-                    let imports_itself = facts.imports.iter().any(|import| {
-                        import.kind == ImportKind::Import
-                            && import.level == 0
-                            && import.module.as_deref() == module
-                    });
-                    let gives_any = gives_any || may_add(&facts) || imports_itself;
                     if OF_EVERY_MODULE.contains(&taken)
                         || is_symbol(&facts, taken)
                         || is_set_elsewhere(&facts, taken)
                     {
                         Binds::Yes
-                    } else if gives_any {
-                        Binds::Unknown
                     } else {
-                        Binds::No
+                        Binds::Unknown
                     }
                 }
             },
-            Found::Namespace { .. } => Binds::No,
+            Found::Namespace { .. } => Binds::Unknown,
             Found::Stdlib => {
                 let module = resolution.module.as_deref().unwrap_or_default();
                 match module.rsplit_once('.') {
