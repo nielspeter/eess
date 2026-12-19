@@ -28,6 +28,7 @@ import os
 import pathlib
 import random
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -516,29 +517,40 @@ def broken(asked: dict, answers: dict) -> list:
 
 
 def alone(request: dict, base: pathlib.Path, root: str, files: list) -> list:
-    """A request of all the files, asked of each of `files` alone (`resideIn` the file): what each is, with the file its findings
+    """A request of all the files, asked of each of `files` alone (`resideIn` the file): the requests, and the file their findings
     are of. One file asked alone answers as among all, whatever was asked before it: no answer an engine keeps turns on
-    the order it was asked in."""
+    the order it was asked in. Of `beFreeOfCycles`, every other module is asked too (`doNotResideIn` the file), for a cycle's cause is
+    said by the module that holds its link, for each module asked that it leaves open (bug 0792)."""
     out = []
+    cycles = any(step["name"] == "beFreeOfCycles" for step in request["plan"]["chain"])
     for file in files:
         plan = json.loads(json.dumps(request["plan"]))
         plan["chain"][2]["args"] = [file]
-        out.append(({**request, "plan": plan}, os.path.relpath(base / root / file, request["cwd"])))
+        asked = [{**request, "plan": plan}]
+        if cycles:
+            rest = json.loads(json.dumps(request["plan"]))
+            rest["chain"][2] = {"name": "doNotResideIn", "args": [file]}
+            asked.append({**request, "plan": rest})
+        out.append((asked, os.path.relpath(base / root / file, request["cwd"])))
     return out
 
 
 def alike_alone(whole: dict, each: list, answers) -> tuple:
-    """Where a file asked alone is answered otherwise than among all; and how many were asked and judged both ways."""
+    """Where a file asked alone is answered otherwise than among all; and how many were asked and judged both ways. Of
+    `beFreeOfCycles`, what all of them say of the file is what it says alone and what the others say of it: the crate's law of
+    modules one at a time (`tests/rule_laws.rs`), in two requests rather than one for each module."""
     out, asked = [], 0
-    for request, file in each:
-        answer = next(answers)
-        if not whole["judged"] or not answer["judged"]:
+    for requests, file in each:
+        answers_of = [next(answers) for _ in requests]
+        if not whole["judged"] or not all(answer["judged"] for answer in answers_of):
             continue
         asked += 1
-        among = {place for place in places(whole["findings"]) if place[0] == file}
-        alone_ = {place for place in places(answer["findings"]) if place[0] == file}
-        if alone_ != among:
-            out.append(f"`{file}` asked alone is answered otherwise than among all: {sorted(alone_ ^ among)}")
+        # By their words too: a cause the others say and a second one beside it are at one place.
+        among = {finding for finding in said(whole["findings"]) if finding[0] == file}
+        by_parts = {finding for answer in answers_of for finding in said(answer["findings"]) if finding[0] == file}
+        if by_parts != among:
+            out.append(f"`{file}` asked alone{' and with every other module' if len(answers_of) > 1 else ''} is answered otherwise than among "
+                       f"all: {sorted(by_parts ^ among)[:3]}")
     return out, asked
 
 
@@ -549,7 +561,16 @@ def named(base: pathlib.Path, seed: str, python: str, environment: dict, oracle:
     every = sorted(rules.python_paths(base))
     reads = json.loads(rules.interpreter(python, rules.READER, json.dumps(every)))
     facts = rules.facts_of(python, oracle, driver, every)
-    ran = rules.ran_as_named(python, base, runs, environment, facts)
+    try:
+        ran = rules.ran_as_named(python, base, runs, environment, facts)
+    except subprocess.CalledProcessError as error:
+        if rules.NAMED not in error.cmd:
+            raise
+        # The maker's fault, not the engine's: the projects of `random_names.py` are made to run (bugs 0762 and 0770).
+        raised = (error.stderr or "").strip().splitlines()[-1:] or ["nothing"]
+        raise SystemExit(f"random_names.py made a project that Python cannot run, which is the maker's fault and says nothing of the "
+                         f"engine: Python raises {raised[0]} as it runs it. Make it again by `random_names.write(<folder>, {seed!r})`, "
+                         "and run its `runs/start.py`'s `main()`") from None
     environment = {**environment, "sys_path": []}
     asked, receipts = [], []
     resolved = rules.resolutions(python, base, ["runs"], environment, facts, runs["names"], tuple(runs["names"]))
@@ -625,7 +646,7 @@ def names_compared(base: pathlib.Path, seed: int, count: int, python: str, envir
         return sorted(str(path.relative_to(root / "runs")) for path in (root / "runs").rglob("*.py")) if (root / "runs").is_dir() else []
     each = {number: [alone(request, base / f"{what}-{number}", "runs" if what == "names" else ".", files_of(number) if what == "names" else [])
                      for request in made[0][:2]] for number, made in good}
-    flat = [request for _, made in good for request in made[0]] + [one for number, _ in good for of in each[number] for one, _ in of]
+    flat = [request for _, made in good for request in made[0]] + [one for number, _ in good for of in each[number] for ones, _ in of for one in ones]
     fresh = wide_resolve.native(flat)
     answers, counted = iter(fresh), collections.Counter()
     otherwise, counted["kept"] = kept_alike(flat, fresh, f"{seed}-{what}")
@@ -692,7 +713,7 @@ def main() -> int:
             return random.Random(made.seed).sample(files, min(4, len(files)))
         each = [[alone(request, made.base, made.project, some_files(made)) for rule in of for request in rule["wide"]] for made, of in zip(projects, asked)]
         flat = [request for of in asked for rule in of for request in (rule["whole"], rule["reversed"], rule["targets"], rule["roots"], *rule["apart"], *rule["wide"], *rule["cycles"], *rule["runs"])]
-        flat += [request for of in each for one in of for request, _ in one]
+        flat += [request for of in each for one in of for requests, _ in one for request in requests]
         fresh = wide_resolve.native(flat)
         # Each request asked twice more, shuffled, on a handle that keeps its project's read and runs (`kept_alike`).
         otherwise, counted["kept"] = kept_alike(flat, fresh, seed)

@@ -28,7 +28,7 @@ what a package's name is.
 
 Not designed. The architect's review of task 93 (question 3) recommends one function in `bindings.rs` that says what a package's name is
 (its module, what it binds, either, served, none), asked by the imports, the names and the rule's own names; it would close this,
-[bug 0765](./0765-eess-py-takes-a-module-whose-own-import-fails-for-one-a-star-import-takes.md) and
+[bug 0765](./fixed/0765-eess-py-takes-a-module-whose-own-import-fails-for-one-a-star-import-takes.md) and
 [bug 0766](./0766-eess-py-calls-a-name-dead-that-a-package-gives-the-name-of-its-module.md) together, before task 42.
 
 ## Verification

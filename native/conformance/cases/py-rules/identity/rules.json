@@ -2872,6 +2872,160 @@
    }
   },
   {
+   "name": "a name a package binds only by an import that fails, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "star"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/gives.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/gives/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "star/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the package binds `util` only by an import of a module no finder finds, which raises: Python raises ImportError (bug 0791)",
+    "because": [
+     {
+      "file": "star/src/importers/gives.py",
+      "line": 1,
+      "says": [
+       "`from gives import util`",
+       "`gives` is `star/src/gives/__init__.py`, which binds no `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a name a `*` gives only by an import that fails, its init alone allowed",
+   "plan": {
+    "chain": [
+     {
+      "name": "modules",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "star"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "src/importers/failing.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "onlyImport",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "files",
+          "args": [
+           "src/failing/__init__.py"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "star/src"
+   ],
+   "environment": {
+    "sys_path": [
+     "site",
+     "stdlib"
+    ]
+   },
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the package binds `util` only by an import of a module no finder finds, which raises: Python raises ImportError (bug 0791)",
+    "because": [
+     {
+      "file": "star/src/importers/failing.py",
+      "line": 1,
+      "says": [
+       "`from failing import util`",
+       "`failing` is `star/src/failing/__init__.py`, which binds no `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
    "name": "all of a package whose __all__ is not read, only its init allowed",
    "plan": {
     "chain": [

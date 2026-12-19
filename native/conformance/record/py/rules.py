@@ -1172,7 +1172,7 @@ class Project:
         # A `:=` in a comprehension at the module's top binds the module's name, which its table says is declared global
         # where nothing in the module declares so.
         others = others or before is None and walrus_at_top(top, name)
-        itself = annotated = False
+        itself = annotated = may = False
         for row in above(read["imports"]):
             if row["function"] or row["name"] == "*" or (row["asname"] or row["name"] or row["module"].partition(".")[0]) != name:
                 continue
@@ -1183,12 +1183,21 @@ class Project:
             elif row["name"] == name and answer["module"] == package["module"]:
                 # `from . import x`, where there is no `x`: it binds nothing.
                 annotated = True
+            elif answer["found"] == "not-found" and (answer["module"] is None or not self.why_declined(answer["module"], reading.finds)):
+                # An import of what no finder finds raises as well, and binds nothing (bug 0791): so does one past the top-level package,
+                # which names no module.
+                annotated = True
+            elif answer["found"] == "not-found":
+                # One of what a finder may or may not find binds the name, or raises: which is not known.
+                may = True
             else:
                 others = True
         # An annotation alone (`x: int`) binds nothing.
         annotated = annotated or bool(own) and not others and not itself
-        if others or is_bound and not itself and not annotated:
+        if others or is_bound and not itself and not annotated and not may:
             return YES
+        if may:
+            return UNKNOWN
         stars = [row for row in above(read["imports"]) if row["name"] == "*" and not row["function"]]
         for row in stars:
             answer = self.written_in(package, row, reading)
@@ -2136,7 +2145,7 @@ class Cycles:
     def depends(self, row: dict, file: str, own) -> dict:
         """The files an import depends on, in each way it can be read; whether it may be any; and why that is not known."""
         every, written = self.project.every_thing(row, file, own), as_written(row)
-        ways, any_, whys = [], False, []
+        ways, any_, whys, known = [], False, [], False
         for named in every:
             each, may_be_any, doubt = self.one(named, row["name"] == "*", file, written)
             for way in each:
@@ -2144,7 +2153,9 @@ class Cycles:
                 ways += [way] if way not in ways else []
             any_ = any_ or may_be_any
             whys += [doubt] if doubt else []
-        why = min(whys) if whys else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
+            known = known or not doubt
+        # Where one order reads it as known and another does not, which root comes first decides (bug 0790).
+        why = min(whys) if whys and not known else f"what `{written}` imports is not known: {self.project.turns_on_the_roots(every)}"
         return {"ways": ways, "any": any_, "why": why if any_ or len(ways) > 1 else None}
 
     def one(self, named: dict, star: bool, file: str, written: str) -> tuple:
@@ -2159,6 +2170,8 @@ class Cycles:
                 continue
             files, may_be_any, none_too = self.files(thing, file)
             any_ = any_ or may_be_any
+            # A module a `*` import takes by its name where the package may bind that name to something else: it, or none of it.
+            bound_instead = star and "places" in thing and thing.get("takes") == "either"
             known = "places" in thing and not thing["replaced"] and not thing["rivals"]
             if thing is module:
                 instead = either or any("perhaps" in other and self.files(other, file)[0] for other in others)
@@ -2171,13 +2184,14 @@ class Cycles:
             elif known or not files:
                 sure |= files
             else:
-                ways += [{each} for each in sorted(files)] + ([set()] if none_too else [])
+                ways += [{each} for each in sorted(files)] + ([set()] if none_too or bound_instead else [])
             own_doubt = "places" not in thing or thing["replaced"] or thing["rivals"] or any(place["behind"] or place["unread"] for place in thing["places"])
-            if why is None and (files and not known or may_be_any) and (own_doubt or either and module.get("package")):
-                first = others[0] if others else {}
+            binds_instead = either and module.get("package") or bound_instead
+            if why is None and (files and not known or may_be_any) and (own_doubt or binds_instead):
+                first = thing if bound_instead else others[0] if others else {}
                 why = (f"what `{written}` imports is not known: `{module['module']}` may bind that name to something else than its module "
                        f"`{first['module']}`; import the module as `{first['module']}`, or give one of them another name"
-                       if either and module.get("package") and "places" in thing else f"what `{written}` imports is not known: {self.project.why(thing)}")
+                       if binds_instead and "places" in thing else f"what `{written}` imports is not known: {self.project.why(thing)}")
         # Each package run on the way, whichever of the two is taken.
         for thing in named.get("runs", ()):
             files, may_be_any, none_too = self.files(thing, file)
