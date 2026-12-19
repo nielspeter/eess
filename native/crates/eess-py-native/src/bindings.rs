@@ -697,18 +697,15 @@ pub(crate) fn always_binds(
     name: &str,
     version: PyVersion,
 ) -> bool {
-    let source = reading.text(path).unwrap_or_default();
-    let Ok(parsed) = crate::module(&source, version) else {
-        return false;
-    };
-    let body = &parsed.syntax().body;
-    let mut unbinds = Unbinds {
-        name,
-        of_the_module: true,
-        found: false,
-    };
-    unbinds.visit_body(body);
-    !unbinds.found && body.iter().any(|stmt| binds_here(stmt, package, name))
+    of_its_body(reading, path, version, |body| {
+        let mut unbinds = Unbinds {
+            name,
+            of_the_module: true,
+            found: false,
+        };
+        unbinds.visit_body(body);
+        !unbinds.found && body.iter().any(|stmt| binds_here(stmt, package, name))
+    })
 }
 
 /// Whether the module at `path` binds `name` on every way through its body, as far as its own statements show: one at its top
@@ -721,11 +718,18 @@ pub(crate) fn binds_on_every_way(
     name: &str,
     version: PyVersion,
 ) -> bool {
+    of_its_body(reading, path, version, |body| on_every_way(body, name))
+}
+
+/// What `judge` says of the body of the module at `path`, as `version` parses it: `false` where it does not parse.
+fn of_its_body(
+    reading: &crate::disk::Reading,
+    path: &Path,
+    version: PyVersion,
+    judge: impl FnOnce(&[Stmt]) -> bool,
+) -> bool {
     let source = reading.text(path).unwrap_or_default();
-    let Ok(parsed) = crate::module(&source, version) else {
-        return false;
-    };
-    on_every_way(&parsed.syntax().body, name)
+    crate::module(&source, version).is_ok_and(|parsed| judge(&parsed.syntax().body))
 }
 
 /// Whether `body`, run from its first statement, has bound `name` at its end, whichever way it went.
@@ -745,11 +749,7 @@ fn on_every_way(body: &[Stmt], name: &str) -> bool {
 
 /// Whether `statement` binds `name` whichever way it runs.
 fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
-    let is_it = |target: &Expr| {
-        let mut names = Vec::new();
-        bound_names(target, &mut names);
-        names.iter().any(|bound| bound.id == name)
-    };
+    let is_it = |target: &Expr| target_binds(target, name);
     match statement {
         Stmt::Import(import) => import.names.iter().any(|alias| match &alias.asname {
             Some(asname) => asname == name,
@@ -789,15 +789,18 @@ fn binds_whichever_way(statement: &Stmt, name: &str) -> bool {
     }
 }
 
+/// Whether an assignment to `target` binds `name`: the name itself, or one of a tuple or a list unpacked into.
+fn target_binds(target: &Expr, name: &str) -> bool {
+    let mut names = Vec::new();
+    bound_names(target, &mut names);
+    names.iter().any(|bound| bound.id == name)
+}
+
 /// Whether `statement` itself, in the `__init__` of `package`, binds `name` to something that is not the submodule
 /// of that name.
 fn binds_here(statement: &Stmt, package: &str, name: &str) -> bool {
     let itself = format!("{package}.{name}");
-    let is_it = |target: &Expr| {
-        let mut names = Vec::new();
-        bound_names(target, &mut names);
-        names.iter().any(|bound| bound.id == name)
-    };
+    let is_it = |target: &Expr| target_binds(target, name);
     match statement {
         Stmt::Import(import) => import.names.iter().any(|alias| match &alias.asname {
             Some(asname) => asname == name && alias.name != itself,

@@ -944,6 +944,44 @@ impl<'p> Modules<'p> {
         packages
     }
 
+    /// What `from module import name` takes of a module that is no package, at `path`: it holds no other module, so a name
+    /// it does not bind is nothing's; one it may not bind is another file's where the project has one of that name.
+    fn of_a_plain_module(
+        &self,
+        written: Written<'_>,
+        (module, found): (&String, &Found),
+        path: &Path,
+        name: &str,
+    ) -> Vec<Other> {
+        let taken = self.binds_taken(written, module, path, name);
+        let served = matches!(taken, Binds::Served { .. });
+        match taken.bound() {
+            Binds::No => {
+                let (found, order) = ((module.as_str(), found), written.order);
+                vec![Other::either(self.lacks(found, name, order))]
+            }
+            // Of a module whose source is read, not known whether the import takes a binding or raises: not bound, it
+            // would be a cause, so this is one, whether another file bears the name or not (bug 0841). What only a
+            // `__getattr__` may give, and what a module whose source is not read binds, are what another file bears.
+            Binds::Unknown if !served && self.facts_at(path).is_some() => {
+                let why = not_read(module, name);
+                vec![Other::either(self.perhaps(
+                    written,
+                    (module, path, name),
+                    why,
+                ))]
+            }
+            Binds::Served { .. } | Binds::Unknown => {
+                let why = not_read(module, name);
+                let perhaps = self.perhaps(written, (module, path, name), why);
+                let rivalled =
+                    matches!(&perhaps, Thing::Perhaps { rivals, .. } if !rivals.is_empty());
+                Vec::from_iter(rivalled.then(|| Other::either(perhaps)))
+            }
+            Binds::Yes | Binds::Itself => Vec::new(),
+        }
+    }
+
     fn named_things(
         &self,
         file: &Path,
@@ -1029,33 +1067,7 @@ impl<'p> Modules<'p> {
             // A module that is no package holds no other, so a name it does not bind is nothing's; one it may not
             // bind is another file's where the project has one of that name.
             (Some(name), Found::File { path, .. }) if name != "*" => {
-                let taken = self.binds_taken(written, module, path, name);
-                let served = matches!(taken, Binds::Served { .. });
-                match taken.bound() {
-                    Binds::No => {
-                        let found = (module.as_str(), &resolution.found);
-                        vec![Other::either(self.lacks(found, name, order))]
-                    }
-                    // Of a module whose source is read, not known whether the import takes a binding or raises: not bound, it
-                    // would be a cause, so this is one, whether another file bears the name or not (bug 0841). What only a
-                    // `__getattr__` may give, and what a module whose source is not read binds, are what another file bears.
-                    Binds::Unknown if !served && self.facts_at(path).is_some() => {
-                        let why = not_read(module, name);
-                        vec![Other::either(self.perhaps(
-                            written,
-                            (module, path, name),
-                            why,
-                        ))]
-                    }
-                    Binds::Served { .. } | Binds::Unknown => {
-                        let why = not_read(module, name);
-                        let perhaps = self.perhaps(written, (module, path, name), why);
-                        let rivalled =
-                            matches!(&perhaps, Thing::Perhaps { rivals, .. } if !rivals.is_empty());
-                        Vec::from_iter(rivalled.then(|| Other::either(perhaps)))
-                    }
-                    Binds::Yes | Binds::Itself => Vec::new(),
-                }
+                self.of_a_plain_module(written, (module, &resolution.found), path, name)
             }
             _ => Vec::new(),
         };
