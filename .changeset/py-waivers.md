@@ -11,5 +11,5 @@ waives nothing; a waiver with no reason, one that waives nothing and one for a r
 the kernel says them for every dialect, and the remedy of one with no reason is written with `#`. A silent
 handler's fix now says it may be waived, with why, and a cause's words say a `# eess-exclude` comment
 does not suppress it either. The kernel gains `parse_lexed_comments` beside its
-parser (ADR-012, amended); what it reads in a file by its path is unchanged, so nothing eess's Node
+parser (an amendment of ADR-012, proposed); what it reads in a file by its path is unchanged, so nothing eess's Node
 packages ask of the library changes, and nothing is published.
