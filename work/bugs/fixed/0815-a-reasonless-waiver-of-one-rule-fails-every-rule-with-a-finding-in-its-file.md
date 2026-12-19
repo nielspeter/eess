@@ -140,10 +140,13 @@ kernel's comparison with the reference copy of the corpus gate's filters
 (`native/crates/eess-kernel-native/tests/md_corpus.rs`) makes the same decided change to the
 reference's answer, and nothing else (`decided_0815`). Every other recorded case is unchanged.
 
-Not in this fix: eess-md's corpus gate keeps its own copy of the filters for the record-mention rule
-(`native/crates/eess-md-native/src/mention.rs`, `apply_filters`), which makes every reasonless
-waiver in a document a finding of that rule. Its own record is
-[bug 0835](../0835-eess-mds-mention-gate-keeps-its-own-copy-of-the-waiver-filters.md).
+Not in this fix: two commands of `eess-md-native`, `corpus-rest` and `mention-rule`, keep their own
+copy of the filters for the record-mention rule (`native/crates/eess-md-native/src/mention.rs`,
+`apply_filters`), which makes every reasonless waiver in a document a finding of that rule. No gate
+runs them, and that rule takes no waiver at all, so it is a misleading remedy there, not a false
+green; this repository's `check:corpus` goes through the kernel's filters and is fixed here. Its own
+record is
+[bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md).
 
 ## Verification
 
@@ -168,5 +171,5 @@ waiver in a document a finding of that rule. Its own record is
       every other recorded case unchanged (`cargo test --workspace` and the host replays).
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's head.
 
-Deferred: none — eess-md's mention gate is [bug 0835](../0835-eess-mds-mention-gate-keeps-its-own-copy-of-the-waiver-filters.md)'s,
+Deferred: none — eess-md-native's mention commands are [bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md)'s,
 the same defect in a copy of the filters this fix does not reach.

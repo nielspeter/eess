@@ -95,9 +95,9 @@ No recorded case's answer changed: no recorded scenario put a waiver over an uns
 Not in this fix: `.excluding()`'s notice of a pattern that matched only a configuration finding,
 which the kernel's flavour still calls unused, is
 [bug 0487](../0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)'s, another
-path with its own code (`excluded_said`). eess-md's corpus gate keeps its own copy of the comment
-filters for the record-mention rule:
-[bug 0835](../0835-eess-mds-mention-gate-keeps-its-own-copy-of-the-waiver-filters.md).
+path with its own code (`excluded_said`). Two commands of `eess-md-native`, `corpus-rest` and
+`mention-rule`, keep their own copy of the comment filters for the record-mention rule:
+[bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md).
 
 ## Verification
 
@@ -112,11 +112,18 @@ filters for the record-mention rule:
 - [x] Sabotage, red once on a rebuilt library and restored (sha256 checked): `waive_by_comment` not
       marking a waiver over such a finding (the call to `reached_unsuppressable` removed) reds
       eess-ts's `.check()` test, the CLI test, eess-md's test and the kernel's unit test.
+- [x] The guard's file and id clauses, pinned after the enforcement review measured that deleting
+      either left every test green (the file clause's deletion called a stale waiver refused, through
+      the built CLI): the kernel's unit test now holds a waiver over the same line of another file
+      and over an unsuppressable finding of another id, each expected stale. Sabotage, each red once
+      and restored (sha256 checked): `reached_unsuppressable` without `c.file == v.file`, and without
+      its early return on another id, each red in
+      `a_waiver_over_an_unsuppressable_finding_is_refused_not_stale`.
 - [x] The other dialects' waiver tests unchanged and green; no recorded case's answer changed.
 - [ ] `npm run validate` green — validation-owed: CI at the pull request's head.
 
 Deferred: none — `.excluding()`'s path is
 [bug 0487](../0487-an-exclusion-refused-by-an-unsuppressable-finding-is-called-stale.md)'s and
-eess-md's mention gate is
-[bug 0835](../0835-eess-mds-mention-gate-keeps-its-own-copy-of-the-waiver-filters.md)'s, each with its
+eess-md-native's mention commands are
+[bug 0835](../0835-eess-md-natives-mention-commands-keep-their-own-copy-of-the-waiver-filters.md)'s, each with its
 own code.

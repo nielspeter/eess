@@ -17,3 +17,10 @@ on the next line, and the build went green.
 id. If you followed such a Fix, the waiver now names the wrong rule: look for a
 `// eess-exclude <id>: <why>` whose reason you wrote to clear that finding, and check it names the
 rule it was meant for. The finding of the rule the waiver names, and its Fix, are unchanged.
+
+**Some red runs now pass.** A run whose only error was another rule's copy of a reasonless waiver
+now exits 0: for example a rule marked `.warn()` or `.asSeverity('warn')` in a file that holds
+`// eess-exclude <some id>` with no reason, where `<some id>` is mistyped, belongs to a rule in
+another rule file, or names a rule not in this run. Such a run failed before only because the warn
+rule was handed that waiver's error; now nothing in the run reports the waiver, because it waives
+nothing in it. If your CI turns green on this upgrade, look for such a waiver and fix or delete it.
