@@ -1195,6 +1195,57 @@
    "roots": [
     "runs"
    ]
+  },
+  {
+   "name": "a type a call declares by a maker two star imports give",
+   "plan": {
+    "chain": [
+     {
+      "name": "variables",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "runs"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "twostar/outer.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "haveTypeHints",
+      "args": []
+     }
+    ]
+   },
+   "roots": [
+    "runs"
+   ],
+   "verdict": {
+    "red": false,
+    "kind": "none",
+    "note": "`la4` is `typing.TypeVar` by either `*` import, whichever runs last: `T9` is a type a call declares, and asks no hint (bug 0849)",
+    "leftOut": []
+   }
   }
  ],
  "hinted": {

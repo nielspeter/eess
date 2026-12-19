@@ -1287,6 +1287,13 @@ class Project:
             parent = parent.rpartition(".")[0]
         return False
 
+    def star_decides(self, file: str, line: int, answer, name: str) -> bool:
+        """Whether the `*` import at `line` of `file`, of the module found as `answer` (`None` for `builtins`), decides `name`
+        where several give it: it runs whichever way the module goes, and its module binds the name on every way (bug 0849)."""
+        if line not in top_star_lines(file):
+            return False
+        return answer is None or answer["found"] == "file" and binds_on_every_way(self.source_path(answer), name)
+
     def bound_taken(self, package: dict, name: str, reading: "Reading", running: tuple) -> str:
         """What `from package import name` takes of what the package binds by `name`: what `bound` says, but not known where the
         module binds it by its own statements only on some ways through it, under a condition or taken away again, so that the
@@ -2597,6 +2604,19 @@ def set_elsewhere(top: dict, name: str) -> bool:
         if any(s["name"] == name and "declared_global" in s["flags"] and {"assigned", "imported"} & set(s["flags"]) for s in scope["symbols"]):
             return True
     return walrus_at_top(top, name)
+
+
+@functools.cache
+def top_star_lines(path: str) -> frozenset:
+    """The lines of the `*` imports that are statements of the top of the module at `path`, which run whichever way it goes: none
+    where it does not parse (bug 0849)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            body = ast.parse(pathlib.Path(path).read_bytes()).body
+        except (OSError, SyntaxError, ValueError):
+            return frozenset()
+    return frozenset(node.lineno for node in body if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names))
 
 
 @functools.cache

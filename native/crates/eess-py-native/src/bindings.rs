@@ -743,6 +743,30 @@ pub(crate) fn binds_on_every_way(
     of_its_body(reading, path, version, |body| on_every_way(body, name))
 }
 
+/// The lines of the `*` imports that are statements of the top of the module at `path`, which run whichever way it goes: none
+/// where it does not parse (bug 0849).
+pub(crate) fn top_star_lines(
+    reading: &crate::disk::Reading,
+    path: &Path,
+    version: PyVersion,
+) -> BTreeSet<usize> {
+    let source = reading.text(path).unwrap_or_default();
+    let Ok(parsed) = crate::module(&source, version) else {
+        return BTreeSet::new();
+    };
+    let index = ruff_source_file::LineIndex::from_source_text(&source);
+    let stars = parsed.syntax().body.iter().filter(|statement| {
+        matches!(statement, Stmt::ImportFrom(import) if import.names.iter().any(|alias| alias.name.as_str() == "*"))
+    });
+    stars
+        .map(|statement| {
+            index
+                .line_index(ruff_text_size::Ranged::start(statement))
+                .get()
+        })
+        .collect()
+}
+
 /// What `judge` says of the body of the module at `path`, as `version` parses it: `false` where it does not parse.
 fn of_its_body(
     reading: &crate::disk::Reading,

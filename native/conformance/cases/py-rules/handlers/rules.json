@@ -2014,15 +2014,15 @@
    },
    "verdict": {
     "red": true,
-    "kind": "cause",
-    "note": "the last of the two gives the builtin; which comes last is not read",
+    "kind": "violation",
+    "note": "the last of the two `*` imports, `builtins`, gives the builtin, and Python's `Exception` there is `builtins.Exception`: a broad handler that does nothing (bug 0849; it said which comes last is not read)",
     "because": [
      {
       "file": "open/both.py",
       "line": 8,
       "says": [
-       "whether `except Exception` catches broadly is not known",
-       "may bind `Exception`"
+       "`except Exception` is silent",
+       "raises nothing, calls nothing and does not use the exception it catches"
       ]
      }
     ]
