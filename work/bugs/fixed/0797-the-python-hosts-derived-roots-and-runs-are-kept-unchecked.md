@@ -2,12 +2,11 @@
 
 ## Status
 
-- **State:** Draft — the double listing measured by
+- **State:** Fixed — 2026-12-19, on `eess-py-host-door`. Found as below: the double listing measured by
   [spike 0786](../../spikes/0786-how-eess-py-reads-each-file-once-through-the-familys-door.md); the held
   roots and environment found by the architecture review of the pull request of
   [plan 0795](../../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md) (its F5),
-  and reproduced as two false greens by its enforcement review (its B2). Not fixed by [plan 0795](../../plans/completed/0795-eess-py-reads-each-file-once-through-the-kernels-door.md), which
-  reads the engine's side only; how to fix it is a decision (below).
+  and reproduced as two false greens by its enforcement review (its B2).
 - **Severity:** High — a false green, measured, in a long-lived process only. The engine's read of a
   project is now checked against the disk for each rule
   ([bug 0796](./0796-eess-pys-held-project-is-handed-out-after-its-files-changed.md)), but the
@@ -69,7 +68,41 @@ host's own: that would be a parallel cache beside the kernel's
 ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md) places the derivation, not
 its keeping).
 
+### Built
+
+The decided way, with one owner. The host still derives in Python
+([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)), and records what each derivation
+read: a `_roots.Read` names the files it read or probed and the folders it listed, and the time it began (each disk
+call of `_roots.py` goes through its helpers; the environment's script names the site folders it listed, their `.pth`
+files and `pyvenv.cfg`). It keeps names only, no stamp and no answer, so it is no cache. Before each rule the host sends
+them in a new seam op, `derived` (`native/conformance/eess-plan-1.schema.json`), and the engine answers whether they hold:
+
+- the first time, it reads each named path through the kernel's door in a read begun at the time the derivation began
+  (`eess_kernel::door::Reading::begun_at`, and eess-py's `disk::Reading::begun_at` over it), and the derivation holds
+  unless a path changed after it began (`changed_since_begun`, the door's own rule: a stamp later than the start, or
+  a read torn);
+- after that, the read is kept in a `BoundedMap` of the seam's state (`eess_py_native::derived::HostReads`, 16 MB), and
+  checked as every held read is (`holds()`).
+
+Where it does not hold, the host forgets its roots and environments and derives them again. A derivation lists each
+folder once: its listings are kept for the derivation, and a workspace's member globs follow those listings part by
+part where they name no `**`.
+
 ## Verification
 
-Red first through `rule.check()`: the held `Project` against a fresh one after a test folder is added,
-and a count of the host's listings on a project of several members and runs, each folder once.
+- Red first, through `rule.check()` on a held `Project` against a fresh one (`packages/py/tests/test_held_reads.py`),
+  on this branch's wheel with `Project.fresh()` made a no-op: `test_a_pth_file_removed_between_two_checks_is_read_again`
+  (held green, fresh "what `import eessprobe…` imports is not known") and
+  `test_a_members_module_root_changed_between_two_checks_is_read_again` (held green, fresh "`import gamma` imports
+  `gamma` (`packages/gamma/lib/gamma/__init__.py`)"); both green with it.
+- The listings: `test_roots.py`'s `test_a_derivation_lists_each_folder_once` (members named one by one, a glob over
+  them, a nested member two runs collect), red with the member globs on `Path.glob` and red with the derivation's
+  listings not kept; on the twenty-member trial, one derivation with `runs="members"` lists 204 folders 204 times,
+  where `df6b2909` listed them 353 times (112 folders more than once, the project's folder 21 times).
+- The engine's side: `derived.rs`'s tests (a read holds until a path it read changes, by each kind of change; a
+  derivation that is not one is refused by name) and the kernel's
+  `a_read_begun_at_a_past_time_tells_what_changed_after_it`.
+- The trial's 13 rules, one `eess check`, same findings (3 of 13 rules failing, 3 violations), `binding-quick` wheels of
+  `df6b2909` and of this branch: three alternating rounds after a warm run, CPU 0.73–0.81 s before and 0.42–0.65 s
+  after (load 8.8–9.7 on 12 cores); the first run after each install, cold, 1.58 s and 2.42 s. Timed before the member
+  globs followed the listings, which only removes listings.

@@ -378,3 +378,45 @@ def test_a_member_nested_in_another_is_collected_by_both_runs_and_judged_in_both
     with pytest.raises(ArchRuleError, match="apps/a/tests/helpers_x.py"):
         rule.check()
     assert rule.violations().examined == 3
+
+
+def test_a_derivation_lists_each_folder_once(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Bug 0797: members named one by one, a glob over the same folder, and a member nested in another that two runs
+    # collect. pathlib's glob lists a literal member's folder once for each member, and each run's walk lists what it
+    # collects: the derivation lists each folder once, through the listings it records.
+    folder = tmp_path / "listed"
+    member = '[project]\nname = "{0}"\nversion = "0"\n[build-system]\nrequires = ["uv_build"]\nbuild-backend = "uv_build"\n'
+    texts = {
+        "pyproject.toml": '[project]\nname = "listed"\nversion = "0"\n[tool.uv]\npackage = false\n'
+                          '[tool.uv.workspace]\nmembers = ["apps/a", "apps/b", "apps/*", "apps/a/plugins/*"]\n',
+        "apps/a/pyproject.toml": member.format("a"),
+        "apps/a/src/a/__init__.py": "",
+        "apps/a/tests/test_a.py": "def test_a() -> None:\n    pass\n",
+        "apps/a/plugins/p/pyproject.toml": member.format("p"),
+        "apps/a/plugins/p/src/p/__init__.py": "",
+        "apps/a/plugins/p/tests/test_p.py": "def test_p() -> None:\n    pass\n",
+        "apps/b/pyproject.toml": member.format("b"),
+        "apps/b/src/b/__init__.py": "",
+        "apps/b/tests/test_b.py": "def test_b() -> None:\n    pass\n",
+    }
+    for name, text in texts.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+    listed: dict[str, int] = {}
+    iterdir, scandir = pathlib.Path.iterdir, os.scandir
+
+    def counted_iterdir(self: pathlib.Path) -> Iterator[pathlib.Path]:
+        listed[str(self)] = listed.get(str(self), 0) + 1
+        return iterdir(self)
+
+    def counted_scandir(path: Any = ".") -> Any:
+        listed[os.fspath(path)] = listed.get(os.fspath(path), 0) + 1
+        return scandir(path)
+
+    monkeypatch.setattr(pathlib.Path, "iterdir", counted_iterdir)
+    monkeypatch.setattr(os, "scandir", counted_scandir)
+    with _roots.recording(_roots.Read()):
+        derived = _roots.roots(folder, runs="members")
+    monkeypatch.undo()
+    assert sorted(run.folder for run in derived.runs) == [".", "apps/a", "apps/a/plugins/p", "apps/b"]
+    assert listed and {name: count for name, count in listed.items() if count > 1} == {}

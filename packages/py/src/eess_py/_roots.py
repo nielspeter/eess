@@ -342,7 +342,20 @@ def _glob(folder: Path, pattern: str) -> list[Path]:
     if os.path.isabs(pattern) or ".." in PurePosixPath(pattern).parts:
         raise RootsNotRead(f"the workspace glob `{pattern}` leaves the project folder")
     _globbed(folder, pattern)
-    return sorted(p for p in folder.glob(pattern) if p.is_dir() and not p.name.startswith("."))
+    parts = PurePosixPath(pattern).parts
+    if not parts or any("**" in part for part in parts):
+        matched: Iterable[Path] = folder.glob(pattern)
+    else:
+        # Part by part, as pathlib's glob matches on POSIX (`fnmatchcase`, a wildcard part entering folders only), but
+        # through the derivation's listings, so a folder many patterns pass through is listed once (bug 0797).
+        found = [folder]
+        for part in parts:
+            if any(wild in part for wild in "*?["):
+                found = [entry for at in found if _is_dir(at) for entry in _iterdir(at) if fnmatch.fnmatchcase(entry.name, part)]
+            else:
+                found = [at / part for at in found]
+        matched = found
+    return sorted(p for p in matched if _is_dir(p) and not p.name.startswith("."))
 
 
 def _installed_projects(project: Path, members: Sequence[str]) -> list[str]:
