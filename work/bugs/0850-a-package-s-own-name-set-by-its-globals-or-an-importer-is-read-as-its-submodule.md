@@ -57,13 +57,33 @@ an import takes from, would make every import of a package's submodule a cause. 
 
 ## Fix
 
-Not designed. Two parts, each decided by Python:
+Designed, and decided by the coordinator on 2026-12-19: both parts below, as a pull request of its own from `eess-py`, after the one
+that carries [bug 0846](./fixed/0846-a-package-a-module-sets-through-its-globals-is-not-read.md), [bug 0848](./fixed/0848-a-rule-s-target-bound-only-by-a-declined-import-is-read-as-there.md) and [bug 0849](./fixed/0849-a-type-a-call-declares-by-a-maker-a-star-gives-is-read-as-unhinted.md). A new fact is its own reviewable change.
 
-- `__globals__`, and any other form of the data model the list misses, read as the package giving itself names;
-- an attribute the project's own code sets on the package (an assignment to `pkg.x` where `pkg` is bound to it, or `setattr` on it)
-  read as a binding of that name.
-
-Part of the fix is the generator: it makes neither shape.
+- **(a) The package's own code, a reading only.** `may_add` also reads a reference whose last part is `__globals__`, `f_globals` or
+  `f_locals` (a function's or a frame's globals), and the qualified `pkgutil.resolve_name`. The facts already hold each one as a
+  reference, as they hold the `_convert_` that `may_add` reads today. Both sides change; the facts do not.
+- **(b) Another module of the project sets the name: a new fact, `stores`.**
+  - Each store has `line`, `col` and `parts`, the target's dotted name (`["u_own_helper", "util"]`).
+  - There is one store per attribute an assignment, an augmented assignment or an annotated assignment sets, and one per
+    `setattr(<dotted>, "<literal>", …)`.
+  - If they fit the same fact cheaply, subscript stores on a `__dict__` (`P.__dict__["x"] = …`) are included.
+  - The fact goes in the engine (`native/crates/eess-py-native/src/facts.rs`) and in Python's recorder
+    (`native/conformance/record/py/facts.py`), with every facts case recorded again by Python's own `ast`.
+- **The reading of (b).** It applies to what an import takes of package `P`'s own name `x`, where `P`'s table lacks `x`.
+  - If a file of the project stores `x` on `P`, the import's binding is not known (`Unknown`), never `Yes`: the store may not have run
+    before the import. A store is on `P` where its leading part resolves to `P` by that file's imports, by the names walk that
+    resolves a reference today.
+  - The reading is built once per run, as an index over the project's stores keyed by module.
+  - Only a submodule whose name some file of the project stores on its package becomes a cause. Every other submodule import reads as
+    before.
+  - It moves readings only toward not known.
+- **Both probes become cases**, decided by Python. The generator makes both shapes: `import {t}` with `{t}.{m} = 1` aimed at the
+  package's own name, and `_f.__globals__`. A sabotage row guards each new branch.
+- **Limits, kept as Draft limits of this record, not dropped:**
+  - stores from code outside the project's roots (an installed package, a test folder not among the roots);
+  - `vars(P)[…]`, and `P.__dict__[…]` where it does not fit the fact;
+  - a module object reached through `sys.modules[…]` or a call's result.
 
 ## Verification
 
