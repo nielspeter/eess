@@ -78,6 +78,15 @@ The host sends what it saw, and the engine judges it by the kernel's own rule:
   change in that gap is too young to vouch for it (its N1); `Rule.request()`, from which every verdict is judged, asks
   `fresh()` first (its N2); and each link the collection walk or a `**` glob meets is stamped itself and through to its
   target before it is classified (its N3).
+- **Narrowed to what stamps can bound** (decided after the enforcement review's second re-check, which found
+  `sitecustomize.py` and the modules a `.pth` import line runs read by the interpreter and never stamped, a false green,
+  and a `testpaths` `**` glob through a link, another): the roots stay held by their stamps, since eess-py's own code
+  reads every root input, except where a `testpaths` `**` glob crosses a link (`glob.iglob` follows links; the stamps
+  list nothing under one), which makes the roots never held (`Read.unbounded`): derived again for each rule, as pytest
+  would read them. The interpreter's environment is never held across rules: its derivation runs code no stamp can bound
+  (`site`, `sitecustomize`, `.pth` import lines and what they import, the standard library), so it is read again at each
+  rule, but once in one run of `eess check` (`one_run()`), as one tool run reads its inputs once. The environment's
+  stamps, and what only they needed, are removed.
 - eess-binding declares a minor release (a new operation), and eess-py pins the binding's version exactly.
 
 ## Verification
@@ -95,6 +104,9 @@ The host sends what it saw, and the engine judges it by the kernel's own rule:
   - `test_a_folder_a_pth_file_names_made_while_the_interpreter_runs_is_read_again` (the re-check's N1)
   - `test_a_rules_request_is_never_served_from_a_derivation_that_no_longer_holds` (its N2)
   - `test_a_collected_link_whose_target_is_removed_is_read_again` (its N3)
+  - `test_a_sitecustomize_edited_in_place_is_read_again` (its second re-check's R1b, a false green)
+  - `test_a_testpaths_glob_through_a_link_is_derived_as_pytest_reads_it` (its R2, a false green)
+  - `test_one_eess_check_reads_each_environment_once_and_a_held_project_each_rule` (the run's one read)
 - The engine's side: `derived.rs`'s tests (each kind of change told; a young stamp never holds, however late it is
   asked; one path with two stamps, or a derivation said torn, never holds; a request that is not one refused by name),
   the kernel's `what_a_host_saw_holds_by_the_doors_own_rule`, and the seam's schema test with a valid and a malformed

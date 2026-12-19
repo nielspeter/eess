@@ -19,13 +19,13 @@ the stamps with the disk before each rule. These are not held that way:
 
 1. ~~**`Rule.request()` hands out roots without asking.**~~ Fixed in #399: `request()` asks `fresh()` first, and every
    verdict is judged from it (the enforcement review's re-check, its N2).
-2. **The interpreter itself is no input.** An interpreter upgraded in place (`sys.executable` the same path) changes
-   `version_info` and the standard library's names; nothing stamped changes. (The architecture review's F5, its last
-   line.) The README says to call `project.clear()` after such an upgrade.
-3. **A recursive glob through a link.** `glob.iglob(recursive=True)` (pytest's `testpaths`), and `Path.glob` for a
-   workspace member pattern with `**`, can follow a link to a folder; `_globbed` stamps the link itself and its target,
-   but lists no folder under it, so a tests folder made under the link's target is not told. Both the held and the
-   fresh answer were red in the reproduction (fresh refused: the walk follows no link). (The enforcement review's P10.)
+2. ~~**The interpreter itself is no input.**~~ Moot since [bug 0832](./fixed/0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md)'s narrowing: the environment is never held across
+   rules, so an interpreter upgraded in place is read again at the next rule (once per `eess check` run).
+3. ~~**A recursive glob through a link.**~~ Fixed in #399. It was a false green, not two reds as this record first
+   said: with `testpaths = ["**/tests"]` through a link to a folder outside the project, a tests folder made under the
+   link's target left a held `Project` green where a fresh one refused (the enforcement review's second re-check, its
+   R2; P10 was red only because its rule had a finding). `glob.iglob` follows links and the stamps list nothing under
+   one, so such roots are never held: derived again for each rule. `Path.glob`'s `**` follows no link, as the stamps.
 4. **A `testpaths` glob lists its folders twice.** `_starts` stamps the folders a glob reads through the derivation's
    listings, then `glob.iglob` lists them again. "Each folder once" holds for the collection walk and the workspace
    member globs, not for `testpaths` globs.
@@ -41,10 +41,9 @@ the stamps with the disk before each rule. These are not held that way:
 8. **The host's `stamp()` is a second implementation of the kernel's `Stamp::of`.** Needed by construction (the host
    reads, so it stamps); a mismatch fails safe, deriving again. The count tests show the two agree on Linux; on macOS or
    Windows, if eess-py claims them, they should run there first. (The re-check, N4.)
-9. **The environment is stamped after the interpreter read it.** Sound by argument (a change after the derivation began
-   is too young to vouch for, a `.pth` removed moves its folder's listing), not by the door's invariant; stamping inside
-   the interpreter's script would make it the invariant. (The re-check, N5.)
-
+9. ~~**The environment is stamped after the interpreter read it.**~~ Moot: the environment is no longer stamped. Its
+   reading runs `sitecustomize.py` and the modules each `.pth` import line imports, which no stamp of eess-py's bounded
+   (the enforcement review's second re-check, its R1 and R1b, a false green); it is read again for each rule.
 10. **`sabotage.py --check` without its self-check.** Dropping the call to `self_check()` leaves `--check` green; a
     second-order guard, with `dead_rows` itself intact (the enforcement review's re-check). Not about the derivations,
     recorded here with the review's other residuals.

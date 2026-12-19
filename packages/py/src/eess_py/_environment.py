@@ -29,7 +29,7 @@ import sys
 from collections.abc import Iterable, Mapping
 from typing import Any, Final, TypedDict
 
-from eess_py import _roots, _steps
+from eess_py import _steps
 from eess_py._refusals import ArchConfigError
 
 __all__ = ["DEFINITION_STEPS", "Environment", "EnvironmentNotRead", "for_rule", "names_asked", "read"]
@@ -102,24 +102,12 @@ for finder in sys.meta_path:
     if kind.__module__ not in own:
         finders.append(f"{kind.__module__}.{kind.__qualname__}")
 lines = []
-# What the path rests on, named for the host to stamp (bugs 0797 and 0832): each site folder, listed for its `.pth`
-# files, each of those, each folder a `.pth` line names (`site` puts it on the path only if it exists), and the venv's
-# `pyvenv.cfg`.
-folders, files = [], [os.path.join(sys.prefix, "pyvenv.cfg")]
 for folder in site.getsitepackages():
     if os.path.isdir(folder):
-        folders.append(folder)
         for name in sorted(os.listdir(folder)):
             if name.endswith(".pth"):
-                files.append(os.path.join(folder, name))
                 with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as pth:
-                    for line in pth:
-                        if line.startswith(("import ", "import\t")):
-                            lines.append(line.rstrip("\n"))
-                        elif line.strip() and not line.startswith("#"):
-                            files.append(os.path.abspath(os.path.join(folder, line.rstrip())))
-    else:
-        files.append(folder)
+                    lines += [line.rstrip("\n") for line in pth if line.startswith(("import ", "import\t"))]
 print()
 print(json.dumps({
     "version_info": list(sys.version_info[:3]),
@@ -134,7 +122,6 @@ print(json.dumps({
     "pth_import_lines": lines,
     "builtin_names": sorted(dir(builtins)),
     "named_stdlib_modules": named,
-    "read": {"folders": folders, "files": files},
 }))
 """
 
@@ -159,14 +146,9 @@ def names_asked(plan: Mapping[str, Any]) -> list[str]:
     ]
 
 
-def read(names: Iterable[str] = (), python: str | None = None, record: _roots.Read | None = None) -> Environment:
+def read(names: Iterable[str] = (), python: str | None = None) -> Environment:
     """The environment of `python` (by default the interpreter running this), with
-    `named_stdlib_modules` for `names` (none by default: `{}`). Into `record`, what the path it gives rests on:
-    the site folders and their `.pth` files, each folder a `.pth` line names, and the venv's `pyvenv.cfg` (bugs 0797 and
-    0832). They are stamped after the interpreter read them, so each is stamped with its times (`listed`, a folder as a
-    file): a change after `record` began is then younger than the racily-clean rule trusts, whatever the path is. A
-    folder stamped only for what it is keeps no times, and one made in that gap would vouch for an environment that
-    lacks it (the enforcement review of #399, its re-check's N1)."""
+    `named_stdlib_modules` for `names` (none by default: `{}`)."""
     interpreter = python if python is not None else sys.executable
     if not interpreter:
         raise EnvironmentNotRead("this process names no interpreter (`sys.executable` is empty) to read")
@@ -180,12 +162,7 @@ def read(names: Iterable[str] = (), python: str | None = None, record: _roots.Re
     if ran.returncode != 0:
         said = ran.stderr.strip().splitlines()[-1:] or [f"exit {ran.returncode}"]
         raise EnvironmentNotRead(f"{interpreter} -I could not read its environment: {said[0]}")
-    said = json.loads(ran.stdout.splitlines()[-1])
-    read_from = said.pop("read", {})
-    if record is not None:
-        for path in [*read_from.get("folders", []), *read_from.get("files", [])]:
-            record.saw(path, _roots.LISTED)
-    environment: Environment = said
+    environment: Environment = json.loads(ran.stdout.splitlines()[-1])
     return environment
 
 

@@ -207,11 +207,14 @@ class Read:
     began, and each path it read, probed or listed with the stamp it took of it, absent ones too (one made later changes
     what is derived). The engine compares each stamp with the disk as it is, the racily-clean rule included, so a path
     changed after the derivation began never vouches for it, and keeps nothing: what the host did not stamp is never
-    taken as unchanged. A path stamped twice differently within one derivation was read while it changed (`torn`)."""
+    taken as unchanged. A path stamped twice differently within one derivation was read while it changed (`torn`). A
+    derivation that read what no stamp of its own bounds (a `**` glob that crossed a link, which `glob.iglob` follows
+    and the stamps do not) is never held (`unbounded`; bug 0832)."""
 
     at: float = field(default_factory=time.time)
     seen: dict[tuple[str, str], list[Any] | None] = field(default_factory=dict)
     torn: bool = False
+    unbounded: bool = False
 
     def saw(self, path: str | os.PathLike[str], how: str = FOLLOW) -> list[Any] | None:
         """Stamps `path`, asked as `how` says, and keeps the first stamp of it: answers the stamp taken now."""
@@ -298,11 +301,14 @@ def _entry(entry: Path) -> tuple[bool, bool, bool]:
     return target is not None and target[0] == "file", target is not None and target[0] == "folder", True
 
 
-def _globbed(base: Path, pattern: str) -> None:
+def _globbed(base: Path, pattern: str, follows_links: bool = False) -> None:
     """Stamps for the read being recorded what a glob of `pattern` from `base` reads, for the globs `Path.glob` and
     `glob.iglob` answer (a `**`, and pytest's `testpaths`): each folder whose entries a wildcard part matches against,
-    every folder one `**` reaches (no link followed), and each path a plain part names."""
-    if _READ.get() is None:
+    every folder one `**` reaches (no link followed), and each path a plain part names. A glob that follows links
+    (`follows_links`: `glob.iglob`'s `**`, unlike `Path.glob`'s) and meets a link to a folder under a `**` reads what
+    these stamps do not bound: the read is then `unbounded`, and never held."""
+    read = _READ.get()
+    if read is None:
         return
     frontier = [base]
     for part in PurePosixPath(pattern).parts:
@@ -317,7 +323,10 @@ def _globbed(base: Path, pattern: str) -> None:
                         entries = _iterdir(at)
                     except OSError:
                         continue
-                    below += [entry for entry in entries if _entry(entry)[1:] == (True, False)]
+                    told = [(entry, *_entry(entry)) for entry in entries]
+                    below += [entry for entry, _, is_dir, is_link in told if is_dir and not is_link]
+                    if follows_links and any(is_dir and is_link for _, _, is_dir, is_link in told):
+                        read.unbounded = True
             elif any(c in part for c in "*?["):
                 try:
                     entries = _iterdir(folder)
@@ -671,7 +680,7 @@ def _starts(run: Path, config: _Config) -> list[Path]:
     found: list[Path] = []
     if run == config.folder:
         for pattern in config.paths("testpaths"):
-            _globbed(config.folder, pattern)
+            _globbed(config.folder, pattern, follows_links=True)
             found += [Path(p) for p in sorted(glob.iglob(str(config.folder / pattern), recursive=True))]
     return found or [run]
 

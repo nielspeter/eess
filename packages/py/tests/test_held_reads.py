@@ -20,7 +20,7 @@ from typing import Any
 import eess_binding
 import pytest
 
-from eess_py import ArchRuleError, Project, _environment, _roots, files, modules, project
+from eess_py import ArchRuleError, Project, Refused, _environment, _roots, files, modules, project
 
 #: How long a stamp must be settled before a read of it is kept (the kernel's `RACY`), and a little more.
 SETTLE = 2.2
@@ -220,7 +220,8 @@ def test_a_young_input_of_the_environment_derives_the_environment_again_and_not_
 def test_a_changed_input_of_the_roots_derives_the_roots_again_and_not_the_environment(
     app: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Bug 0831: a pytest configuration made where the roots probed for one; the environment read nothing of it.
+    # Bug 0831: a pytest configuration made where the roots probed for one. The environment is read again for every
+    # rule since bug 0832's narrowing, whatever changed.
     counted = derivations(monkeypatch)
     held = project()
     time.sleep(SETTLE)
@@ -228,7 +229,7 @@ def test_a_changed_input_of_the_roots_derives_the_roots_again_and_not_the_enviro
     assert counted == {"roots": 1, "environment": 1}
     (app / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
     verdict(held)
-    assert counted == {"roots": 2, "environment": 1}
+    assert counted == {"roots": 2, "environment": 2}
 
 
 # The reviews of #399: each change below was missed by a held `Project` whose derivations the engine stamped only after
@@ -418,3 +419,74 @@ def test_a_collected_link_whose_target_is_removed_is_read_again(app: pathlib.Pat
     os.symlink(app / "elsewhere/test_real.py", app / "tests/test_link.py")
     before, held, fresh = stale_after(lambda: (app / "elsewhere/test_real.py").unlink(), target="tests/**")
     assert fresh != before and held == fresh, (before, held, fresh)
+
+
+# The enforcement review's second re-check of #399: two more reads no stamp bounds. The environment is therefore never
+# held across rules, and the roots are not held where a `**` glob crosses a link (bug 0832's narrowing).
+
+
+def test_a_sitecustomize_edited_in_place_is_read_again(app: pathlib.Path) -> None:
+    # Its R1b, a false green: `site` runs `sitecustomize.py` (and what each `.pth` import line imports) at every start of
+    # the interpreter, and an edit in place moves no stamp eess-py takes. The environment is derived again for each rule.
+    name = f"eesscustom{os.getpid()}"
+    served = app / "served"
+    write(served, {f"{name}.py": ""})
+    write(app, {"pyproject.toml": SETUPTOOLS, "app/s_user.py": f"import {name}\n"})
+    custom = pathlib.Path(site.getsitepackages()[0]) / "sitecustomize.py"
+    assert not custom.exists()
+    try:
+        custom.write_text(f"import sys; sys.path.append({str(served)!r})\n", encoding="utf-8")
+
+        def edit() -> None:
+            with open(custom, "r+", encoding="utf-8") as file:
+                file.seek(0)
+                file.write("import sys\n")
+                file.truncate()
+
+        before, held, fresh = stale_after(edit, target="served/**")
+    finally:
+        custom.unlink(missing_ok=True)
+    assert fresh != before and held == fresh, (before, held, fresh)
+
+
+def test_a_testpaths_glob_through_a_link_is_derived_as_pytest_reads_it(app: pathlib.Path) -> None:
+    # Its R2, a false green: `testpaths = ["**/tests"]` through a link to a folder outside the project. pytest's glob
+    # follows the link, so a tests folder made under its target is a new start; no stamp of eess-py's bounds what lies
+    # under a link, so such roots are derived again for each rule, as pytest would read them.
+    write(app.parent / "outside", {"keep.txt": ""})
+    write(app, {"pyproject.toml": SETUPTOOLS + '[tool.pytest.ini_options]\ntestpaths = ["**/tests"]\n', "tests/test_x.py": ""})
+    os.symlink(app.parent / "outside", app / "linked")
+
+    def told(p: Project) -> str:
+        try:
+            return judged(p, "nowhere/**")
+        except Refused as refused:
+            return f"refused: {refused}"[:120]
+
+    held = project()
+    time.sleep(SETTLE)
+    before = told(held)
+    write(app.parent / "outside", {"x/tests/test_a.py": ""})
+    time.sleep(SETTLE)
+    fresh = told(project())
+    assert fresh != before and told(held) == fresh, (before, fresh)
+
+
+def test_one_eess_check_reads_each_environment_once_and_a_held_project_each_rule(
+    app: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Bug 0832's narrowing: the environment is never held across rules, but one tool run reads its inputs once.
+    from eess_py import _cli
+
+    write(app, {"rules.py": "from eess_py import files, modules, project\n"
+                            "p = project()\n"
+                            "a = modules(p).that().reside_in('app/**').should().not_import(files('lib/**')).rule(id='a')\n"
+                            "b = modules(p).that().reside_in('lib/**').should().not_import(files('app/**')).rule(id='b')\n"
+                            "RULES = [a, b]\n"})
+    counted = derivations(monkeypatch)
+    _cli.check(["rules.py"], format="json")
+    assert counted["environment"] == 1, counted
+    held = project()
+    verdict(held)
+    verdict(held)
+    assert counted["environment"] == 3, counted

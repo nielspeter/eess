@@ -76,17 +76,18 @@ disk against a time and missed a path gone, a folder made and a link retargeted 
 The host still derives in Python ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)),
 and stamps each path before it reads it, as the kernel's door does: a `_roots.Read` keeps, for each path it read,
 probed or listed, how it asked it and the stamp it took (`_roots.stamp`, the kernel's `Stamp` in `os.stat`'s fields;
-absent ones too), and when the derivation began. The environment's script names the site folders it listed, their
-`.pth` files, each folder a `.pth` line names and `pyvenv.cfg`, which the host stamps after it. Before each rule the
+absent ones too), and when the derivation began. Before each rule the
 host sends the stamps in a new operation of the kernel's, `derived` (`native/conformance/eess-plan-1.schema.json`), and the engine judges
 them by the kernel's rule for a read (`eess_kernel::door::Fingerprint::seen`, then `holds()`): each stamp against the
 disk as it is, the racily-clean rule against the derivation's start. The engine keeps nothing, so no record it lost or
 never had is taken as unchanged.
 
-The roots and each environment are held by their own stamps
-([bug 0831](./0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md)), and the one that does
-not hold is derived again; so are the roots where the project's folder resolves elsewhere, and both wherever the engine
-cannot be asked (a name that is not UTF-8, a binding without the op). A derivation lists each folder of its collection
+The roots are held by their own stamps
+([bug 0831](./0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md)) and derived again where
+they do not hold, where the project's folder resolves elsewhere, wherever the engine cannot be asked (a name that is
+not UTF-8, a binding without the op), and for every rule where a `testpaths` `**` glob crosses a link. The
+interpreter's environment is not held across rules: its reading runs code no stamp can bound, so it is read again for
+each rule, once in a run of `eess check` ([bug 0832](./0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md)'s narrowing). A derivation lists each folder of its collection
 walk and its member globs once. What is still not stamped is
 [bug 0833](../0833-what-eess-pys-held-derivations-still-do-not-stamp.md).
 

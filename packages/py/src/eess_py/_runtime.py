@@ -11,8 +11,8 @@ The terminals (`.check()`, `.warn()`, `.violations()`) are on the rules alone (`
 what eess-ts's mean, for they are the kernel's: the engine judges the rule and hands its receipt to the
 kernel's terminal, whose report, and whose verdict, eess-py writes and raises as they are. A project
 keeps one engine handle for its rules, whose read of the project is checked against the disk for each
-rule, and so are what its roots and environments were derived from (bug 0797). Standard library and
-`eess_binding` only."""
+rule, and so are the paths its roots were derived from (bugs 0797 and 0832); the environment is read again for each
+rule. Standard library and `eess_binding` only."""
 
 from __future__ import annotations
 
@@ -21,7 +21,9 @@ import os
 import posixpath
 import sys
 import warnings
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Any, Literal, Self
 
@@ -30,7 +32,21 @@ import eess_binding
 from eess_py import _environment, _roots
 from eess_py._refusals import ArchConfigError, ArchRuleError, EngineFault, Finding, Receipt, Refused
 
-__all__ = ["ArchWarning", "Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "rules_of"]
+__all__ = ["ArchWarning", "Chain", "DeclarationContradicted", "Format", "Made", "Project", "Step", "Terminals", "one_run", "rules_of"]
+
+#: The environments one run of `eess check` read, by the names asked: each read once for the run, as one tool run reads
+#: its inputs once; outside a run, none is kept (`Project.environment`).
+_RUN: ContextVar[dict[tuple[str, ...], _environment.Environment] | None] = ContextVar("eess_py_run", default=None)
+
+
+@contextmanager
+def one_run() -> Iterator[None]:
+    """One tool run (`eess check`): within it each environment is read once, for all its rules."""
+    token = _RUN.set({})
+    try:
+        yield
+    finally:
+        _RUN.reset(token)
 
 #: A step of a plan: its name, as the plan writes it, and its arguments, as the runtime encodes them.
 Step = tuple[str, tuple[Any, ...]]
@@ -77,8 +93,9 @@ class Project:
     """The project a rule judges: its folder, the folders scripts run from, the files it leaves out,
     and how a workspace of several members runs its tests (`runs`, which the roots read and the plan
     does not carry). Its rules share one engine handle, whose read of the project is checked against the
-    disk for each rule; so are the files and folders its roots and environments were derived from, which are
-    derived again where one changed (bug 0797). `clear()` forgets them all."""
+    disk for each rule; so are the paths its roots were derived from, which are derived again where one changed
+    (bugs 0797 and 0832). The interpreter's environment is read again for each rule, but once in a run of `eess check`.
+    `clear()` forgets them all."""
 
     def __init__(
         self,
@@ -93,14 +110,12 @@ class Project:
         self.runs = runs
         self._roots: _roots.Roots | None = None
         self._engine: eess_binding.Engine | None = None
-        self._environments: dict[tuple[str, ...], _environment.Environment] = {}
         #: What the roots, and each environment, were derived from, which the engine holds to the disk (bug 0797): each by
         #: its own, so a change to one's inputs derives that one again and not the others (bug 0831).
         self._roots_read: _roots.Read | None = None
         #: The folder the roots were derived in, as it resolved then: the folder the rules run in, or a root that is a link,
         #: may name another since (the enforcement review of #399, its P3).
         self._roots_folder: Path | None = None
-        self._environment_reads: dict[tuple[str, ...], _roots.Read] = {}
 
     def chain(self) -> list[dict[str, Any]]:
         options = {"root": self.root, "scriptDirs": self.script_dirs, "ignore": self.ignore}
@@ -133,31 +148,30 @@ class Project:
         return self._roots
 
     def environment(self, plan: Mapping[str, Any]) -> _environment.Environment:
-        """The environment of the interpreter running this, for the names `plan` asks for (ADR-026
-        clause 1), read once for each set of names."""
+        """The environment of the interpreter running this, for the names `plan` asks for (ADR-026 clause 1), read again
+        for each rule: the interpreter runs code no stamp of eess-py's can bound (`site`, `sitecustomize`, what a `.pth`
+        import line imports, the standard library), so it is never held across rules (bug 0832, the enforcement
+        review's second re-check). Within one `eess check` run it is read once for the run (`one_run()`), as one tool
+        run reads its inputs once."""
         names = tuple(sorted(set(_environment.names_asked(plan))))
-        if names not in self._environments:
-            read = _roots.Read()
-            self._environments[names] = _environment.read(names, record=read)
-            self._environment_reads[names] = read
-        return self._environments[names]
+        run = _RUN.get()
+        if run is None:
+            return _environment.read(names)
+        if names not in run:
+            run[names] = _environment.read(names)
+        return run[names]
 
     def fresh(self) -> None:
-        """Forgets the roots and the environments where a file they were derived from changed, or a folder listed for them
-        (a manifest, pytest's configuration, a test folder, a site folder's `.pth` files; bug 0797): the engine holds what
-        they were read from to the disk, as it holds the project's own files, asked before each rule. A long-lived process
-        (a notebook, a persistent test process) then derives them again, as a fresh one would.
-
-        Each is held by what it alone was derived from, and only one that no longer holds is derived again: just after an
-        install the venv's site folder is too new to vouch for, and the roots, derived from none of it, are kept (bug
-        0831)."""
-        if self._roots_read is not None and (self.folder() != self._roots_folder or not self._holds(self._roots_read)):
+        """Forgets the roots where a path they were derived from changed (a manifest, pytest's configuration, a test
+        folder; bug 0797), where the project's folder now resolves elsewhere, or where they cannot be held at all (a
+        `**` glob that crossed a link, which pytest's glob follows): the engine judges the stamps the host took before it
+        read each path by the kernel's rule for a read (bug 0832), asked before each rule. A long-lived process (a
+        notebook, a persistent test process) then derives them again, as a fresh one would. `roots()` serves them
+        unchecked between two calls of this."""
+        read = self._roots_read
+        if read is not None and (read.unbounded or self.folder() != self._roots_folder or not self._holds(read)):
             self._roots = None
             self._roots_read = None
-        for names, read in list(self._environment_reads.items()):
-            if not self._holds(read):
-                del self._environments[names]
-                del self._environment_reads[names]
 
     def _holds(self, read: _roots.Read) -> bool:
         """Whether what `read` saw still holds, as the engine judges its stamps. Anything but that answer (the engine
@@ -178,14 +192,12 @@ class Project:
         return self._engine
 
     def clear(self) -> None:
-        """Forgets what was read: the project the handle keeps, the roots and the environments."""
+        """Forgets what was read: the project the handle keeps and the roots."""
         if self._engine is not None:
             self._engine.clear()
         self._roots = None
-        self._environments.clear()
         self._roots_read = None
         self._roots_folder = None
-        self._environment_reads.clear()
 
     def __repr__(self) -> str:
         return f"project({json.dumps(self.chain()[0]['args'][0])})"

@@ -30,7 +30,7 @@ from typing import Any
 import eess_binding
 
 from eess_py._refusals import ArchConfigError, EngineFault
-from eess_py._runtime import DeclarationContradicted, Terminals, rules_of
+from eess_py._runtime import DeclarationContradicted, Terminals, one_run, rules_of
 
 __all__ = ["main"]
 
@@ -87,7 +87,9 @@ def check(files: Sequence[str], format: str = "auto") -> int:
     """`eess check`: each file's rules judged, the run ended by the kernel. Its exit code."""
     started = int(time.time() * 1000)
     waived: list[dict[str, Any]] = []
-    rule_files = [_rule_file(file, waived) for file in files]
+    # One run of the tool: each environment is read once for all its rules (`one_run`; bug 0832).
+    with one_run():
+        rule_files = [_rule_file(file, waived) for file in files]
     run = eess_binding.Engine()
     # What comments waived in each rule's terminal, taken in by the run's handle, whose report counts them: the
     # kernel's `state` op, as eess-ts's terminals judged on a handle of their own are taken in (task 44).

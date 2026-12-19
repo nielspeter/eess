@@ -3,8 +3,10 @@
 ## Status
 
 - **State:** Draft. Measured; not designed.
-- **Severity:** Low: a cost, never a verdict. It falls on the run an adopter's CI makes right after an install (`uv sync`,
-  then `eess check`), within two seconds of the install only.
+- **Severity:** Low: a cost, never a verdict. Measured on the environment right after an install; since [bug 0832](./fixed/0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md)'s
+  narrowing the environment is read for every rule by design (once per `eess check` run), and what remains is the roots:
+  a root input changed less than two seconds before a derivation (a manifest saved, then a rule run at once) makes the
+  roots derived again for each rule until it settles.
 - **Origin:** self-found. Measuring the cold first run of #399 after
   [bug 0832](./fixed/0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md).
 - **Reported:** 2026-12-19
@@ -36,7 +38,8 @@ and is made again for each rule. The whole cold run lies within the two seconds.
 
 ## Fix
 
-Not designed. Git compares the content of a racily-clean entry instead of trusting its stamp. The analogue here: where a
+Not designed. Git compares the content of a racily-clean entry instead of trusting its stamp.
+The numbers above were taken before the environment stopped being held; they stand for the size of the cost. The analogue here: where a
 stamp is young, compare what the path holds (a folder's entries, a file's bytes or digest) with what the host read. That
 is a change to the kernel's rule for a read, for every dialect that holds a read, and needs a design first.
 
