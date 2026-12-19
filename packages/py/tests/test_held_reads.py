@@ -9,6 +9,7 @@ by the stamps, not by the read being too new to keep."""
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import pathlib
@@ -350,7 +351,16 @@ def test_a_derivation_the_engine_cannot_be_asked_about_is_made_again(app: pathli
     # engine, so `derived` is declined; the held roots are then never trusted.
     write(app, {"pyproject.toml": SETUPTOOLS + TESTPATHS, "setup.cfg": WHERE_LIB, "lib/m.py": "", "app/m_user.py": "import m\n",
                 "tests/test_x.py": ""})
-    os.mkdir(os.fsencode(app / "tests") + b"/\xff")
+    try:
+        os.mkdir(os.fsencode(app / "tests") + b"/\xff")
+    except OSError as refused:
+        # The only way a real disk makes the engine decline `derived` is a name it cannot carry; a file system that
+        # refuses such a name (APFS: `EILSEQ`) cannot make one, so the decline cannot be reached there (ADR-020: a skip
+        # for a mechanism, pinned to it).
+        if refused.errno != errno.EILSEQ:
+            raise
+        pytest.skip(f"this file system refuses a name that is not UTF-8 ({refused.strerror}), the one way to make the engine decline")
+
     def edit() -> None:
         (app / "setup.cfg").write_text("[options]\n", encoding="utf-8")
 
