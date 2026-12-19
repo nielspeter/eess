@@ -155,7 +155,7 @@ allowing only the submodule does not allow. Red first: the committed evaluator r
 generator keeps its shapes, and adds the reviewer's: `import {t}` / `{t}.missing = 1` in `INITS`, which the `suppress` shape
 `from {t} import missing as {m}` takes. Sabotage rows: "binds: what a found module lacks is taken as certain" and "binds: what a
 found namespace package lacks is taken as certain". The two rows of the list's `what_from_takes` forms are gone with the code.
-One recorded answer changes, recorded again by the oracle: this record's own case "a name a package binds only by an import of what a found module lacks", a cause still, now "whether `lacks_found` binds `util` is not read". Its verdict written by hand moved with the decision, and [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) says so. Every other set recorded again on 3.12 changed nothing. The trial's workspace, checked with a build of this tree, reads as before: 3 of 13 rules failing, the same three violations at one line.
+One recorded answer changes, recorded again by the oracle: this record's own case "a name a package binds only by an import of what a found module lacks", a cause still, now "whether `lacks_found` binds `util` is not read". Its verdict written by hand moved with the decision, and [plan 0686](../../plans/0686-eess-py-the-python-dialect-on-the-native-engine.md) says so. Every other set recorded again on 3.12 changed nothing. An adopter's workspace, checked with a build of this tree: findings unchanged.
 
 ## Verification
 
