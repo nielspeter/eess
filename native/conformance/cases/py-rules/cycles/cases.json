@@ -9,8 +9,8 @@
   "3.15": "3.15.0"
  },
  "inputs": {
-  "rules.json": "b1d05b401ffa2f74756b0f70cf70b0b986689d1ee17c03d50b29a11ea79a51a5",
-  "fixture": "f63b1e5e0956b83b203cda85ee2b59c418b3d3c4b76643409c561bcd0c04fbde"
+  "rules.json": "71aebdcbe7ec0f45aeccb848c01277c4a1807d0263ca79b7943e5a008d381914",
+  "fixture": "67ff24b986d27efeb58652c202bd3bd1ce8f0d7653ba37c7a4e4f7dc7c0c1cc3"
  },
  "rules": [
   "two modules",
@@ -200,7 +200,11 @@
   "a name a plain module takes by a star of a module that binds it only under a condition, the module alone allowed",
   "a name a package takes by a star of a module that binds it on every way, its init alone allowed",
   "a name a package takes by a star of a module whose __all__ lists it and that binds it only under a condition, its init alone allowed",
-  "a name a plain module takes by a star of a module whose __all__ lists it and that binds it only under a condition, the module alone allowed"
+  "a name a plain module takes by a star of a module whose __all__ lists it and that binds it only under a condition, the module alone allowed",
+  "a relative import under a __package__ set through globals, its own package's files allowed",
+  "a name a package binds in a loop over a written sequence after a break, its init alone allowed",
+  "a name a package binds in a loop over a written sequence after a continue, its init alone allowed",
+  "a name a package binds in a loop over a written sequence after a conditional break, its init alone allowed"
  ],
  "answers": {
   "3.12": {
@@ -5489,6 +5493,114 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "a relative import under a __package__ set through globals, its own package's files allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/g2_pkg/__init__.py' should only import files 'src/g2_pkg/__init__.py', 'src/g2_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/g2_pkg/__init__.py",
+       "element": "g2_pkg",
+       "line": 2,
+       "message": "what `from . import util` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a break, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_break_pkg.py' should only import files 'src/f_break_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_break_pkg.py",
+       "element": "takes_f_break_pkg",
+       "line": 1,
+       "message": "what `from f_break_pkg import util` imports is not known: no folder holds `f_break_pkg.util`, and whether `f_break_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a continue, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_continue_pkg.py' should only import files 'src/f_continue_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_continue_pkg.py",
+       "element": "takes_f_continue_pkg",
+       "line": 1,
+       "message": "what `from f_continue_pkg import util` imports is not known: no folder holds `f_continue_pkg.util`, and whether `f_continue_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a conditional break, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_condbreak_pkg.py' should only import files 'src/f_condbreak_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_condbreak_pkg.py",
+       "element": "takes_f_condbreak_pkg",
+       "line": 1,
+       "message": "what `from f_condbreak_pkg import util` imports is not known: no folder holds `f_condbreak_pkg.util`, and whether `f_condbreak_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
     }
    }
   },
@@ -10756,6 +10868,114 @@
        "element": "takes_all_star_plain",
        "line": 1,
        "message": "what `from all_star_plain import util` imports is not known: no folder holds `all_star_plain.util`, and whether `all_star_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a relative import under a __package__ set through globals, its own package's files allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/g2_pkg/__init__.py' should only import files 'src/g2_pkg/__init__.py', 'src/g2_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/g2_pkg/__init__.py",
+       "element": "g2_pkg",
+       "line": 2,
+       "message": "what `from . import util` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a break, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_break_pkg.py' should only import files 'src/f_break_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_break_pkg.py",
+       "element": "takes_f_break_pkg",
+       "line": 1,
+       "message": "what `from f_break_pkg import util` imports is not known: no folder holds `f_break_pkg.util`, and whether `f_break_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a continue, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_continue_pkg.py' should only import files 'src/f_continue_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_continue_pkg.py",
+       "element": "takes_f_continue_pkg",
+       "line": 1,
+       "message": "what `from f_continue_pkg import util` imports is not known: no folder holds `f_continue_pkg.util`, and whether `f_continue_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a conditional break, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_condbreak_pkg.py' should only import files 'src/f_condbreak_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_condbreak_pkg.py",
+       "element": "takes_f_condbreak_pkg",
+       "line": 1,
+       "message": "what `from f_condbreak_pkg import util` imports is not known: no folder holds `f_condbreak_pkg.util`, and whether `f_condbreak_pkg` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
@@ -16059,6 +16279,114 @@
        "reason": "a symbolic link to `src/linked`, which the walk enters there"
       }
      ]
+    },
+    "a relative import under a __package__ set through globals, its own package's files allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/g2_pkg/__init__.py' should only import files 'src/g2_pkg/__init__.py', 'src/g2_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/g2_pkg/__init__.py",
+       "element": "g2_pkg",
+       "line": 2,
+       "message": "what `from . import util` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a break, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_break_pkg.py' should only import files 'src/f_break_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_break_pkg.py",
+       "element": "takes_f_break_pkg",
+       "line": 1,
+       "message": "what `from f_break_pkg import util` imports is not known: no folder holds `f_break_pkg.util`, and whether `f_break_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a continue, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_continue_pkg.py' should only import files 'src/f_continue_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_continue_pkg.py",
+       "element": "takes_f_continue_pkg",
+       "line": 1,
+       "message": "what `from f_continue_pkg import util` imports is not known: no folder holds `f_continue_pkg.util`, and whether `f_continue_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a conditional break, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_condbreak_pkg.py' should only import files 'src/f_condbreak_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_condbreak_pkg.py",
+       "element": "takes_f_condbreak_pkg",
+       "line": 1,
+       "message": "what `from f_condbreak_pkg import util` imports is not known: no folder holds `f_condbreak_pkg.util`, and whether `f_condbreak_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
     }
    }
   },
@@ -21341,6 +21669,114 @@
        "element": "takes_all_star_plain",
        "line": 1,
        "message": "what `from all_star_plain import util` imports is not known: no folder holds `all_star_plain.util`, and whether `all_star_plain` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a relative import under a __package__ set through globals, its own package's files allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/g2_pkg/__init__.py' should only import files 'src/g2_pkg/__init__.py', 'src/g2_pkg/util.py'",
+       "ruleId": null,
+       "file": "known/src/g2_pkg/__init__.py",
+       "element": "g2_pkg",
+       "line": 2,
+       "message": "what `from . import util` imports is not known: this module may set its own `__package__`, from which Python reads its relative imports; import by the module's full name",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a break, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_break_pkg.py' should only import files 'src/f_break_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_break_pkg.py",
+       "element": "takes_f_break_pkg",
+       "line": 1,
+       "message": "what `from f_break_pkg import util` imports is not known: no folder holds `f_break_pkg.util`, and whether `f_break_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a continue, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_continue_pkg.py' should only import files 'src/f_continue_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_continue_pkg.py",
+       "element": "takes_f_continue_pkg",
+       "line": 1,
+       "message": "what `from f_continue_pkg import util` imports is not known: no folder holds `f_continue_pkg.util`, and whether `f_continue_pkg` binds `util` is not read; import it from the module that defines it",
+       "because": null,
+       "docs": null,
+       "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",
+       "unsuppressable": true
+      }
+     ],
+     "red": true,
+     "leftOut": [
+      {
+       "path": "src/lib",
+       "reason": "a symbolic link to `src/linked`, which the walk enters there"
+      }
+     ]
+    },
+    "a name a package binds in a loop over a written sequence after a conditional break, its init alone allowed": {
+     "examined": 1,
+     "sourceEmpty": false,
+     "undecided": 0,
+     "kernel": [],
+     "findings": [
+      {
+       "rule": "modules that reside in 'src/takes_f_condbreak_pkg.py' should only import files 'src/f_condbreak_pkg/__init__.py'",
+       "ruleId": null,
+       "file": "known/src/takes_f_condbreak_pkg.py",
+       "element": "takes_f_condbreak_pkg",
+       "line": 1,
+       "message": "what `from f_condbreak_pkg import util` imports is not known: no folder holds `f_condbreak_pkg.util`, and whether `f_condbreak_pkg` binds `util` is not read; import it from the module that defines it",
        "because": null,
        "docs": null,
        "suggestion": "Fix the cause the message names, so the rule can judge this subject. This finding cannot be suppressed: not by .warn(), .asSeverity('warn'), .excluding(), a `// eess-exclude` comment, a baseline, or diff-aware mode. A preset's overrides: { id: 'off' } does remove it, by deleting the rule entirely — that is not a suppression, it is a permanent decision that never expires.",

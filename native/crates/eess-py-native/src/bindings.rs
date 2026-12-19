@@ -631,8 +631,15 @@ pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
     bound && facts.all.is_empty()
 }
 
-/// Whether the module assigns its own `__package__`, from which Python reads its relative imports, whatever its name says (bug 0843).
+/// Whether the module assigns, or may assign, its own `__package__`, from which Python reads its relative imports, whatever its name
+/// says: by its own statements (bug 0843), or by a way it may give itself names that its code does not spell, its globals, the
+/// module object, … ([`may_add`], bug 0846).
 pub(crate) fn sets_own_package(facts: &Facts) -> bool {
+    writes_own_package(facts) || may_add(facts)
+}
+
+/// Whether the module's own statements assign its `__package__` (bug 0843).
+pub(crate) fn writes_own_package(facts: &Facts) -> bool {
     is_symbol(facts, "__package__") || is_set_elsewhere(facts, "__package__")
 }
 

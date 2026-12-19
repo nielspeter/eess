@@ -197,10 +197,14 @@ def write(base: pathlib.Path, seed: str) -> dict:
     """Makes a project under `base`, and says how it is run and what is asked of it."""
     rnd = random.Random(seed)
     rebinds = rnd.random() < 0.25
-    # `common` binds `gone` only by an import that `wide`'s own path may serve, which a rule asks for by name (bug 0844).
-    others, sources = {}, {"common": "def own(name: str) -> str:\n    return name\n\n\ntry:\n    from wide.nothere import gone\nexcept ImportError:\n    pass\n\n\n"
+    # `common` binds `gone` only by an import that `wide`'s own path may serve, and `cond` only under a condition, which rules ask
+    # for by name (bugs 0844 and 0848).
+    others, sources = {}, {"common": "def own(name: str) -> str:\n    return name\n\n\ntry:\n    from wide.nothere import gone\nexcept ImportError:\n    pass\nif not __name__:\n    cond = 1\n\n\n"
                                      "def main() -> None:\n    own('A')\n", "pack.__init__": "",
-                           "wide.__init__": "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n"}
+                           "wide.__init__": "from pkgutil import extend_path\n__path__ = extend_path(__path__, __name__)\n",
+                           # A call made between two `*` imports that each give its name, which runs before the second (bug 0849).
+                           "twin_one": "def util() -> None:\n    pass\n", "twin_two": "def util() -> None:\n    pass\n",
+                           "twin_call": "from twin_one import *\n\nutil()\nfrom twin_two import *\n\n\ndef main() -> None:\n    pass\n"}
     for name in MODULES:
         made = Module(rnd, name, dict(others), rebinds)
         sources[name] = made.source()
@@ -215,10 +219,10 @@ def write(base: pathlib.Path, seed: str) -> dict:
     extra = shapes(rnd) if rnd.random() < 0.5 else {}
     sources |= extra
     mains = [name for name, source in extra.items() if "def main()" in source and not name.endswith("__init__") and "." not in name]
-    sources["start"] = "\n".join(f"import {name}" for name in ("common", *MODULES, *mains)) + "\n\n\ndef main() -> None:\n" + "".join(
-        f"    {name}.main()\n" for name in ("common", *MODULES, *mains))
+    sources["start"] = "\n".join(f"import {name}" for name in ("common", "twin_call", *MODULES, *mains)) + "\n\n\ndef main() -> None:\n" + "".join(
+        f"    {name}.main()\n" for name in ("common", "twin_call", *MODULES, *mains))
     for name, source in sources.items():
         path = base / "runs" / (name.replace(".", "/") + ".py")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(source, encoding="utf-8")
-    return {"root": "runs", "main": "start", "names": list(NAMES), "limits": [], "wider": [name.rpartition(".")[2] for name in MODULES] if rebinds else []}
+    return {"root": "runs", "main": "start", "names": [*NAMES, "twin_one.util"], "limits": [], "wider": [name.rpartition(".")[2] for name in MODULES] if rebinds else []}

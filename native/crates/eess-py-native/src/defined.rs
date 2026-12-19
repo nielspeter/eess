@@ -125,11 +125,37 @@ fn of_the_module(wanted: Wanted<'_>, module: &str, found: &Found, modules: &Modu
             Is::There(format!("the module `{module}`"))
         };
     };
+    if let Some(why) = bound_on_some_ways(module, found, first, modules) {
+        return Is::Unknown(why);
+    }
     match holds(module, found, first, modules, &mut BTreeSet::new()) {
         Some(true) => Is::There(format!("`{module}`'s `{first}`")),
         Some(false) => Is::Nowhere(format!("`{module}` binds no `{first}`")),
         None => Is::Unsaid,
     }
+}
+
+/// Why it is not known whether the module `module`, found as `found`, binds `first`: its own statements bind it only on some ways
+/// through it, under a condition, by an import that may fail, or taken away again (bug 0848, by bug 0840's reading). A name a
+/// function's `global` or a `:=` sets is read as bound. Of the project's modules only.
+fn bound_on_some_ways(
+    module: &str,
+    found: &Found,
+    first: &str,
+    modules: &Modules<'_>,
+) -> Option<String> {
+    let Found::File { path, .. } = found else {
+        return None;
+    };
+    // Installed code is not asked: a name it binds under a condition is there, or its module does not say.
+    if modules.resolver.origin_of(found) != Some(ModuleOrigin::Project) {
+        return None;
+    }
+    let facts = modules.any_facts_at(path)?;
+    let some_ways = is_symbol(&facts, first)
+        && !is_set_elsewhere(&facts, first)
+        && !modules.binds_on_every_way(path, first);
+    some_ways.then(|| format!("`{module}` binds `{first}` only on some ways through it"))
 }
 
 /// Whether the module `module`, found as `found`, is the standard library's, and not one of the project's by its name.

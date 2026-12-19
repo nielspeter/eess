@@ -45,17 +45,41 @@ example.
 
 ## Root cause
 
-Not looked into beyond where it shows. What declares a type is asked by the call's name (`DECLARES`, through `Project.asks` on the
-evaluator's side, and the engine's reading of the same). Here the name is one a `*` import gives, from a module that binds it under a
-`try` to `typing.TypeVar` or `typing_extensions.TypeVar`. A `*` of that binding is not followed to either.
+`outer` takes `la4` by two `*` imports, of `.inner` and of `low`, and each gives it for certain (`inner` by its own `*` of `low`).
+The names walk read a name that two `*` imports give as in doubt, whichever they gave
+(`starred.sure.len() < 2` in `native/crates/eess-py-native/src/names/ways.rs`; `len(held["sure"]) > 1` in
+`native/conformance/record/py/names.py`). So `la4` was not known to be `typing.TypeVar`, and `ob11` was asked for a hint. One `*`, or
+two that give the name otherwise than both for certain, was read right.
 
 ## Fix
 
-Not designed. Follow a name a `*` gives to the binding it gives, and read an import of the same name under `try` and in its handler as
-either of two declaring callables. Do it on both sides, decided by Python. The generator already makes the shape (`maker`/`declared` in
-`native/conformance/record/py/random_elements.py`, the `try` form of the maker).
+Not built: tried in pull request #402, and dropped by the review of it, which Python decided.
+
+Python binds a name that several `*` imports give from the last that has run when the name is read. The reading tried was that the last
+`*` decides, where it is a statement of the module's top and its module binds the name on every way. That is right for a read that runs
+after the module has finished importing. It is wrong for a read that runs before the last `*` has: a call between the `*` imports, a
+default argument there, or a function called during the import. Python calls the first `*`'s function in each, and the reading named
+the last's. Each became a false green, where the base reads a cause. The probes are now rule cases of the set `calls` ("a call between
+two star imports that give the name", "a default argument between …", "a function called between …"), each a cause, as Python
+allows.
+
+The reading that would hold places each read: a read at the module's top after the last `*` (with the defaults and decorators of a
+definition placed there), or in the body of a function or class defined after it, may take the last `*`'s binding. Anything earlier stays
+in doubt. The names walk works out a name's ways once per module and name (`add_stars` in
+`native/crates/eess-py-native/src/names/ways.rs`), and a read carries no position into it. So placing a read relative to the last `*`
+needs each reference mapped to its outermost enclosing definition statement, on both sides. That is not a reading of the facts'
+positions as they stand, and it is left for a design of its own.
+
+**Severity, measured.** A false red on both sides, never a pass: a type a call declares, by a maker two `*` imports give, is asked for a
+type hint (`haveTypeHints`). The cost that remains is the random step. Seed 8601's elements step is red on `eess-py`, project 72, and a CI
+run that draws it goes red.
+
+**The generator now makes the review's shape.** `twin_call`, in the names projects that `start` imports, calls `util()` between
+`from twin_one import *` and `from twin_two import *`. `twin_one.util` is among the names the project asks for
+(`native/conformance/record/py/random_names.py`). With the dropped reading, seed 848's names step is red in all 10 projects ("`util`
+is `twin_one.util`, and it is not found", Python's run); on the base reading it passes.
 
 ## Verification
 
-- [ ] Red test written first, by Python: `ob11`'s module as a case of `haveTypeHints`
+- [ ] A reading that places each read relative to the last `*`, decided by Python, on both sides
 - [ ] Seed 8601's elements step passes

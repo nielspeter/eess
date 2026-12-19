@@ -3039,8 +3039,8 @@
    },
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "`step` of each module is its own",
+    "kind": "cause",
+    "note": "`step` of each module is its own; and `stepped` binds `ran` only in a loop's body, which a `break`, a `continue`, a `return`, a `raise` or a handled exception before it would leave unbound: whether the target names anything is not known (bug 0848)",
     "because": [
      {
       "file": "open/stepped.py",
@@ -3048,6 +3048,14 @@
       "says": [
        "`ran()` calls `stepped.ran`",
        "the rule forbids"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('stepped.ran') names anything is not known",
+       "`stepped` binds `ran` only on some ways through it"
       ]
      }
     ]
@@ -6160,8 +6168,8 @@
    },
    "verdict": {
     "red": true,
-    "kind": "violation",
-    "note": "each is `order.getenv` by its own name or by another's; the call of `os.getenv` above changes nothing",
+    "kind": "cause",
+    "note": "each is `order.getenv` by its own name or by another's; the call of `os.getenv` above changes nothing; and `order` binds `getenv` only under `if os.environ:`, so whether the target names anything is not known (bug 0848)",
     "because": [
      {
       "file": "open/order.py",
@@ -6185,6 +6193,14 @@
       "says": [
        "`a()` calls `order.getenv`",
        "the rule forbids"
+      ]
+     },
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('order.getenv') names anything is not known",
+       "`order` binds `getenv` only on some ways through it"
       ]
      }
     ]
@@ -15019,7 +15035,332 @@
    },
    "roots": [
     "open"
-   ]
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`declining` binds `util` only under a `try` whose handler binds nothing, by an import that may fail: whether the target names anything is not known; Python has no `declining.util` (bug 0848)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('declining.util') names anything is not known",
+       "`declining` binds `util` only on some ways through it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a target a package binds only under a condition",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "calls_nothing.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "cond_target.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`cond_target` binds `util` only under a condition that does not hold: whether the target names anything is not known; Python has no `cond_target.util` (bug 0848)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('cond_target.util') names anything is not known",
+       "`cond_target` binds `util` only on some ways through it"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a call between two star imports that give the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "s49_top.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "twin_a.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the call runs before the second `*`, so Python calls `twin_a.util`; which `*` binds a read is not read (bug 0849)",
+    "because": [
+     {
+      "file": "open/s49_top.py",
+      "line": 3,
+      "says": [
+       "what `util()` calls is not known",
+       "a `*` import may bind `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a default argument between two star imports that give the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "s49_default.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "twin_a.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the default is evaluated when the `def` runs, before the second `*`: Python calls `twin_a.util` (bug 0849)",
+    "because": [
+     {
+      "file": "open/s49_default.py",
+      "line": 4,
+      "says": [
+       "what `util()` calls is not known",
+       "a `*` import may bind `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a function called between two star imports that give the name",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "s49_fcall.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "twin_a.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "`f()` runs before the second `*`, so its call reaches `twin_a.util` (bug 0849)",
+    "because": [
+     {
+      "file": "open/s49_fcall.py",
+      "line": 5,
+      "says": [
+       "what `util()` calls is not known",
+       "a `*` import may bind `util`"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a target bound only after a break in a loop over a written sequence",
+   "plan": {
+    "chain": [
+     {
+      "name": "calls",
+      "args": [
+       {
+        "chain": [
+         {
+          "name": "project",
+          "args": [
+           {
+            "root": "open"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "name": "that",
+      "args": []
+     },
+     {
+      "name": "resideIn",
+      "args": [
+       "calls_nothing.py"
+      ]
+     },
+     {
+      "name": "should",
+      "args": []
+     },
+     {
+      "name": "notCall",
+      "args": [
+       "brk_target.util"
+      ]
+     }
+    ]
+   },
+   "roots": [
+    "open"
+   ],
+   "verdict": {
+    "red": true,
+    "kind": "cause",
+    "note": "the `break` leaves `util` unbound: Python has no `brk_target.util`, and the loop binds it only on some ways (bug 0848)",
+    "because": [
+     {
+      "file": "",
+      "line": 0,
+      "says": [
+       "whether the target notCall('brk_target.util') names anything is not known",
+       "`brk_target` binds `util` only on some ways through it"
+      ]
+     }
+    ]
+   }
   }
  ],
  "runs": {
