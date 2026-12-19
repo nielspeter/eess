@@ -7,14 +7,14 @@
   `uv sync`, one `eess check` of the twenty-member trial's 13 rules spends about 0.35 s more CPU than before
   [bug 0797](./0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md). The cost is bounded by the
   racily-clean window, 2 s of wall clock after the change.
-- **Origin:** self-found. Measuring the cold run of bug 0797's pull request (#399) at the coordinator's request.
+- **Origin:** self-found. Measuring the cold run of [bug 0797](./0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)'s pull request (#399) at the coordinator's request.
 - **Reported:** 2026-12-19
 
 ## Symptom
 
 Each run was cold: the first `eess check` right after a fresh install of its build, the same install method
 (`uv pip install --reinstall --no-deps`) for both builds, five alternating rounds, at load 1.6 to 2.2 on 12 cores.
-"Before" is `df6b2909`; "after" is bug 0797's `c1384c05`.
+"Before" is `df6b2909`; "after" is [bug 0797](./0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md)'s `c1384c05`.
 
 | install                        | before, CPU | after, CPU  |
 | ------------------------------ | ----------- | ----------- |
@@ -38,7 +38,7 @@ the install, 2 when the same run follows it at once, and 1 when 3 s pass between
 
 ## Root cause
 
-- Bug 0797 holds the host's derivations to the disk with the kernel's door. A kept read whose entries changed less
+- [Bug 0797](./0797-the-python-hosts-derived-roots-and-runs-are-kept-unchecked.md) holds the host's derivations to the disk with the kernel's door. A kept read whose entries changed less
   than 2 s before it was read is not settled, so `holds()` is false (the racily-clean rule,
   `native/crates/eess-kernel-native/src/stamp.rs`). The host then derives again, and the new read is kept with the
   same young stamps. So for 2 s after a change, every rule derives again.

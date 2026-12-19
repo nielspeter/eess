@@ -403,20 +403,39 @@ def test_a_derivation_lists_each_folder_once(tmp_path: pathlib.Path, monkeypatch
         (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(text, encoding="utf-8")
     listed: dict[str, int] = {}
-    iterdir, scandir = pathlib.Path.iterdir, os.scandir
-
-    def counted_iterdir(self: pathlib.Path) -> Iterator[pathlib.Path]:
-        listed[str(self)] = listed.get(str(self), 0) + 1
-        return iterdir(self)
+    # Counted where every listing goes, `Path.iterdir` and `glob` included: `os.listdir` and `os.scandir`.
+    scandir, listdir = os.scandir, os.listdir
 
     def counted_scandir(path: Any = ".") -> Any:
         listed[os.fspath(path)] = listed.get(os.fspath(path), 0) + 1
         return scandir(path)
 
-    monkeypatch.setattr(pathlib.Path, "iterdir", counted_iterdir)
+    def counted_listdir(path: Any = ".") -> list[str]:
+        listed[os.fspath(path)] = listed.get(os.fspath(path), 0) + 1
+        return listdir(path)
+
     monkeypatch.setattr(os, "scandir", counted_scandir)
+    monkeypatch.setattr(os, "listdir", counted_listdir)
     with _roots.recording(_roots.Read()):
         derived = _roots.roots(folder, runs="members")
     monkeypatch.undo()
     assert sorted(run.folder for run in derived.runs) == [".", "apps/a", "apps/a/plugins/p", "apps/b"]
     assert listed and {name: count for name, count in listed.items() if count > 1} == {}
+
+
+@pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() == 0, reason="a folder no one may list, as a user other than root")
+def test_a_member_glob_through_a_folder_that_does_not_list_is_refused_by_name(tmp_path: pathlib.Path) -> None:
+    # The enforcement review of #399: `Path.glob` passed such a folder over, and the members under it with it; the
+    # part-by-part glob raised a bare `PermissionError`. It is refused by name.
+    folder = tmp_path / "locked-ws"
+    (folder / "locked" / "m").mkdir(parents=True)
+    (folder / "pyproject.toml").write_text(
+        '[project]\nname = "ws"\nversion = "0"\n[tool.uv]\npackage = false\n[tool.uv.workspace]\nmembers = ["locked/*"]\n',
+        encoding="utf-8",
+    )
+    (folder / "locked").chmod(0)
+    try:
+        with pytest.raises(_roots.RootsNotRead, match=r"`locked/\*` reaches .*locked, which does not list"):
+            _roots.roots(folder, runs="members")
+    finally:
+        (folder / "locked").chmod(0o755)

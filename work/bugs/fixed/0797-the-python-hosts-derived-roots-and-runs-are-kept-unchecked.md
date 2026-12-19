@@ -70,23 +70,25 @@ its keeping).
 
 ### Built
 
-The decided way, with one owner. The host still derives in Python
-([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)), and records what each derivation
-read: a `_roots.Read` names the files it read or probed and the folders it listed, and the time it began (each disk
-call of `_roots.py` goes through its helpers; the environment's script names the site folders it listed, their `.pth`
-files and `pyvenv.cfg`). It keeps names only, no stamp and no answer, so it is no cache. Before each rule the host sends
-them in a new seam op, `derived` (`native/conformance/eess-plan-1.schema.json`), and the engine answers whether they hold:
+The decided way, with one owner, as the reviews of #399 settled it
+([bug 0832](./0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md); the first build compared the
+disk against a time and missed a path gone, a folder made and a link retargeted before the engine first stamped them).
+The host still derives in Python ([ADR-026](../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md)),
+and stamps each path before it reads it, as the kernel's door does: a `_roots.Read` keeps, for each path it read,
+probed or listed, how it asked it and the stamp it took (`_roots.stamp`, the kernel's `Stamp` in `os.stat`'s fields;
+absent ones too), and when the derivation began. The environment's script names the site folders it listed, their
+`.pth` files, each folder a `.pth` line names and `pyvenv.cfg`, which the host stamps after it. Before each rule the
+host sends the stamps in a new seam op, `derived` (`native/conformance/eess-plan-1.schema.json`), and the engine judges
+them by the kernel's rule for a read (`eess_kernel::door::Fingerprint::seen`, then `holds()`): each stamp against the
+disk as it is, the racily-clean rule against the derivation's start. The engine keeps nothing, so no record it lost or
+never had is taken as unchanged.
 
-- the first time, it reads each named path through the kernel's door in a read begun at the time the derivation began
-  (`eess_kernel::door::Reading::begun_at`, and eess-py's `disk::Reading::begun_at` over it), and the derivation holds
-  unless a path changed after it began (`changed_since_begun`, the door's own rule: a stamp later than the start, or
-  a read torn);
-- after that, the read is kept in a `BoundedMap` of the seam's state (`eess_py_native::derived::HostReads`, 16 MB), and
-  checked as every held read is (`holds()`).
-
-Where it does not hold, the host forgets its roots and environments and derives them again. A derivation lists each
-folder once: its listings are kept for the derivation, and a workspace's member globs follow those listings part by
-part where they name no `**`.
+The roots and each environment are held by their own stamps
+([bug 0831](./0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md)), and the one that does
+not hold is derived again; so are the roots where the project's folder resolves elsewhere, and both wherever the engine
+cannot be asked (a name that is not UTF-8, a binding without the op). A derivation lists each folder of its collection
+walk and its member globs once. What is still not stamped is
+[bug 0833](../0833-what-eess-pys-held-derivations-still-do-not-stamp.md).
 
 ## Verification
 
@@ -99,10 +101,12 @@ part where they name no `**`.
   them, a nested member two runs collect), red with the member globs on `Path.glob` and red with the derivation's
   listings not kept; on the twenty-member trial, one derivation with `runs="members"` lists 204 folders 204 times,
   where `df6b2909` listed them 353 times (112 folders more than once, the project's folder 21 times).
-- The engine's side: `derived.rs`'s tests (a read holds until a path it read changes, by each kind of change; a
-  derivation that is not one is refused by name) and the kernel's
-  `a_read_begun_at_a_past_time_tells_what_changed_after_it`.
+- The reviews' reproductions, each red first through `rule.check()` on a held `Project` against a fresh one, and green
+  after: see [bug 0832](./0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md).
+- The engine's side: `derived.rs`'s tests (what the host saw holds until a path it stamped changes, by each kind of
+  change; never from a young stamp; never torn; a derivation that is not one refused by name) and the kernel's
+  `what_a_host_saw_holds_by_the_doors_own_rule`.
 - The trial's 13 rules, one `eess check`, same findings (3 of 13 rules failing, 3 violations), `binding-quick` wheels of
   `df6b2909` and of this branch: three alternating rounds after a warm run, CPU 0.73–0.81 s before and 0.42–0.65 s
   after (load 8.8–9.7 on 12 cores); the first run after each install, cold, 1.58 s and 2.42 s. Timed before the member
-  globs followed the listings, which only removes listings.
+  globs followed the listings, which only removes listings. The cold gap was the roots derived again with the environment, [bug 0831](./0831-eess-py-derives-its-roots-again-for-each-rule-just-after-an-install.md), measured there and again in [bug 0832](./0832-a-first-host-read-misses-a-change-made-just-after-the-host-began.md).

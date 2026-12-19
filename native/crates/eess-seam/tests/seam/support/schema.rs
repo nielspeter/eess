@@ -17,6 +17,9 @@ const READ: &[&str] = &[
     "properties",
     "additionalProperties",
     "items",
+    "prefixItems",
+    "minItems",
+    "maxItems",
     "oneOf",
     "anyOf",
     "allOf",
@@ -79,7 +82,7 @@ impl Schema {
                         self.refuse_unknown(sub, &format!("{at}/{key}/{name}"));
                     }
                 }
-                "oneOf" | "anyOf" | "allOf" => {
+                "oneOf" | "anyOf" | "allOf" | "prefixItems" => {
                     for (i, sub) in value.as_array().unwrap().iter().enumerate() {
                         self.refuse_unknown(sub, &format!("{at}/{key}/{i}"));
                     }
@@ -184,6 +187,23 @@ impl Schema {
         if let (Some(items), Value::Array(elements)) = (o.get("items"), value) {
             for (i, element) in elements.iter().enumerate() {
                 self.valid(items, element, &format!("{at}[{i}]"))?;
+            }
+        }
+        if let (Some(prefix), Value::Array(elements)) = (o.get("prefixItems"), value) {
+            for (i, (sub, element)) in prefix.as_array().unwrap().iter().zip(elements).enumerate() {
+                self.valid(sub, element, &format!("{at}[{i}]"))?;
+            }
+        }
+        if let Value::Array(elements) = value {
+            if let Some(least) = o.get("minItems").and_then(Value::as_u64)
+                && (elements.len() as u64) < least
+            {
+                return Err(format!("{at}: {value} holds fewer than {least} items"));
+            }
+            if let Some(most) = o.get("maxItems").and_then(Value::as_u64)
+                && (elements.len() as u64) > most
+            {
+                return Err(format!("{at}: {value} holds more than {most} items"));
             }
         }
         if let Some(all) = o.get("allOf") {

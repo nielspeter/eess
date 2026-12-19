@@ -37,6 +37,7 @@ import glob
 import os
 import re
 import shlex
+import stat
 import time
 import tomllib
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -167,89 +168,145 @@ def roots(
 # ---- what a derivation read (bug 0797) -----------------------------------------------------------------------------
 
 
+#: How a derivation asked of a path, in the kernel's words (`eess_kernel::door::Seen`): what it names, links followed;
+#: the path itself; a folder's entries.
+FOLLOW: Final = "follow"
+UNFOLLOWED: Final = "unfollowed"
+LISTED: Final = "listed"
+
+
+def stamp(path: str | os.PathLike[str], how: str = FOLLOW) -> list[Any] | None:
+    """`path`'s stamp as the kernel takes it (`eess_kernel::stamp::Stamp`), asked as `how` says: its kind, length, time
+    of modification in nanoseconds, time of change in seconds and nanoseconds, inode and device (the last three none off
+    POSIX, as there); `None` where nothing can be stat'd there."""
+    try:
+        status = os.lstat(path) if how == UNFOLLOWED else os.stat(path)
+    except (OSError, ValueError):
+        return None
+    mode = status.st_mode
+    if stat.S_ISLNK(mode):
+        kind = "link"
+    elif stat.S_ISDIR(mode):
+        kind = "folder"
+    elif stat.S_ISREG(mode):
+        kind = "file"
+    else:
+        kind = "other"
+    if os.name == "posix":
+        seconds, nanoseconds = divmod(status.st_ctime_ns, 1_000_000_000)
+        inode, device = status.st_ino, status.st_dev
+    else:
+        seconds, nanoseconds, inode, device = 0, 0, 0, 0
+    return [kind, status.st_size, status.st_mtime_ns, seconds, nanoseconds, inode, device]
+
+
 @dataclass
 class Read:
-    """What one derivation read, for the engine to hold to the disk (bug 0797): when it began, each file it read or
-    probed (absent ones too: one made later changes what is derived), and each folder it listed. The engine asks each
-    through the kernel's door and keeps that read as it keeps a project's, so a long-lived process derives again once one
-    changed; nothing here is kept but the names. Within one derivation each folder is listed once, whichever run of
-    pytest asks for it."""
+    """What one derivation saw, for the engine to judge by the family's rule for a read (bugs 0797 and 0832): when it
+    began, and each path it read, probed or listed with the stamp it took of it, absent ones too (one made later changes
+    what is derived). The engine compares each stamp with the disk as it is, the racily-clean rule included, so a path
+    changed after the derivation began never vouches for it, and keeps nothing: what the host did not stamp is never
+    taken as unchanged. A path stamped twice differently within one derivation was read while it changed (`torn`)."""
 
     at: float = field(default_factory=time.time)
-    files: set[str] = field(default_factory=set)
-    folders: set[str] = field(default_factory=set)
-    listed: dict[Path, list[Path]] = field(default_factory=dict)
+    seen: dict[tuple[str, str], list[Any] | None] = field(default_factory=dict)
+    torn: bool = False
+
+    def saw(self, path: str | os.PathLike[str], how: str = FOLLOW) -> list[Any] | None:
+        """Stamps `path`, asked as `how` says, and keeps the first stamp of it: answers the stamp taken now."""
+        taken = stamp(path, how)
+        key = (os.fspath(path), how)
+        if key not in self.seen:
+            self.seen[key] = taken
+        elif self.seen[key] != taken:
+            self.torn = True
+        return taken
 
     def request(self) -> dict[str, Any]:
         """`derived` as a request carries it (`eess-py-derived`)."""
-        return {"at": self.at, "files": sorted(self.files), "folders": sorted(self.folders)}
+        return {"at": self.at, "torn": self.torn, "seen": [[path, how, taken] for (path, how), taken in sorted(self.seen.items())]}
 
 
 _READ: ContextVar[Read | None] = ContextVar("eess_py_roots_read", default=None)
+#: The folders one derivation listed, for that derivation alone: each is listed once, whichever run of pytest asks.
+_LISTED: ContextVar[dict[Path, list[Path]] | None] = ContextVar("eess_py_roots_listed", default=None)
 
 
 @contextmanager
 def recording(read: Read) -> Iterator[Read]:
     """Records into `read` what the derivations made within read of the disk."""
-    token = _READ.set(read)
+    token, listed = _READ.set(read), _LISTED.set({})
     try:
         yield read
     finally:
+        _LISTED.reset(listed)
         _READ.reset(token)
 
 
-def _read(path: Path) -> Path:
-    """`path`, a file read or probed: named to the read being recorded, if one is."""
+def _saw(path: Path, how: str = FOLLOW) -> list[Any] | None:
+    """`path`'s stamp, taken before it is read and kept by the read being recorded, if one is."""
     read = _READ.get()
-    if read is not None:
-        read.files.add(str(path))
+    return read.saw(path, how) if read is not None else stamp(path, how)
+
+
+def _read(path: Path) -> Path:
+    """`path`, a file about to be read: stamped first."""
+    _saw(path)
     return path
 
 
 def _is_file(path: Path) -> bool:
-    return _read(path).is_file()
+    taken = _saw(path)
+    return taken is not None and taken[0] == "file"
 
 
 def _is_dir(path: Path) -> bool:
-    return _read(path).is_dir()
+    taken = _saw(path)
+    return taken is not None and taken[0] == "folder"
 
 
 def _exists(path: Path) -> bool:
-    return _read(path).exists()
+    return _saw(path) is not None
 
 
 def _iterdir(folder: Path) -> list[Path]:
-    """`folder`'s entries: listed once for the read being recorded, and named to it."""
-    read = _READ.get()
-    if read is None:
-        return list(folder.iterdir())
-    if folder not in read.listed:
-        read.listed[folder] = list(folder.iterdir())
-        read.folders.add(str(folder))
-    return read.listed[folder]
+    """`folder`'s entries, the folder stamped before it is listed: listed once in the derivation being recorded."""
+    listed = _LISTED.get()
+    if listed is not None and folder in listed:
+        return listed[folder]
+    _saw(folder, LISTED)
+    entries = list(folder.iterdir())
+    if listed is not None:
+        listed[folder] = entries
+    return entries
 
 
 def _globbed(base: Path, pattern: str) -> None:
-    """Names to the read being recorded what a glob of `pattern` from `base` reads: each folder whose entries a wildcard
-    part matches against, every folder under one `**` reaches, and each path a plain part names."""
-    read = _READ.get()
-    if read is None:
+    """Stamps for the read being recorded what a glob of `pattern` from `base` reads, for the globs `Path.glob` and
+    `glob.iglob` answer (a `**`, and pytest's `testpaths`): each folder whose entries a wildcard part matches against,
+    every folder one `**` reaches (no link followed), and each path a plain part names."""
+    if _READ.get() is None:
         return
     frontier = [base]
     for part in PurePosixPath(pattern).parts:
         reached: list[Path] = []
         for folder in frontier:
             if part == "**":
-                for path, _, _ in os.walk(folder):
-                    read.folders.add(path)
-                    reached.append(Path(path))
+                below = [folder]
+                while below:
+                    at = below.pop()
+                    reached.append(at)
+                    try:
+                        entries = _iterdir(at)
+                    except OSError:
+                        continue
+                    below += [entry for entry in entries if not entry.is_symlink() and entry.is_dir()]
             elif any(c in part for c in "*?["):
-                read.folders.add(str(folder))
                 try:
-                    names = os.listdir(folder)
+                    entries = _iterdir(folder)
                 except OSError:
                     continue
-                reached += [folder / n for n in names if fnmatch.fnmatch(n, part) and (folder / n).is_dir()]
+                reached += [entry for entry in entries if fnmatch.fnmatchcase(entry.name, part) and _is_dir(entry)]
             else:
                 reached.append(_read(folder / part))
         frontier = reached
@@ -334,12 +391,21 @@ def _members(folder: Path) -> list[str]:
     return found
 
 
+def _listed(folder: Path, pattern: str) -> list[Path]:
+    """`folder`'s entries for the workspace glob `pattern`: one it cannot list is refused by name, never passed over
+    (`Path.glob` passed it over, and the member under it with it: the enforcement review of #399)."""
+    try:
+        return _iterdir(folder)
+    except OSError as error:
+        raise RootsNotRead(f"the workspace glob `{pattern}` reaches {folder}, which does not list: {error}") from error
+
+
 def _glob(folder: Path, pattern: str) -> list[Path]:
     if os.path.isabs(pattern) or ".." in PurePosixPath(pattern).parts:
         raise RootsNotRead(f"the workspace glob `{pattern}` leaves the project folder")
-    _globbed(folder, pattern)
     parts = PurePosixPath(pattern).parts
     if not parts or any("**" in part for part in parts):
+        _globbed(folder, pattern)
         matched: Iterable[Path] = folder.glob(pattern)
     else:
         # Part by part, as pathlib's glob matches on POSIX (`fnmatchcase`, a wildcard part entering folders only), but
@@ -347,7 +413,7 @@ def _glob(folder: Path, pattern: str) -> list[Path]:
         found = [folder]
         for part in parts:
             if any(wild in part for wild in "*?["):
-                found = [entry for at in found if _is_dir(at) for entry in _iterdir(at) if fnmatch.fnmatchcase(entry.name, part)]
+                found = [entry for at in found if _is_dir(at) for entry in _listed(at, pattern) if fnmatch.fnmatchcase(entry.name, part)]
             else:
                 found = [at / part for at in found]
         matched = found

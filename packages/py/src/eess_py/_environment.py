@@ -102,8 +102,9 @@ for finder in sys.meta_path:
     if kind.__module__ not in own:
         finders.append(f"{kind.__module__}.{kind.__qualname__}")
 lines = []
-# What the path rests on, named for the engine to hold to the disk (bug 0797): each site folder, listed for its `.pth`
-# files, each of those, and the venv's `pyvenv.cfg`.
+# What the path rests on, named for the host to stamp (bugs 0797 and 0832): each site folder, listed for its `.pth`
+# files, each of those, each folder a `.pth` line names (`site` puts it on the path only if it exists), and the venv's
+# `pyvenv.cfg`.
 folders, files = [], [os.path.join(sys.prefix, "pyvenv.cfg")]
 for folder in site.getsitepackages():
     if os.path.isdir(folder):
@@ -112,7 +113,11 @@ for folder in site.getsitepackages():
             if name.endswith(".pth"):
                 files.append(os.path.join(folder, name))
                 with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as pth:
-                    lines += [line.rstrip("\n") for line in pth if line.startswith(("import ", "import\t"))]
+                    for line in pth:
+                        if line.startswith(("import ", "import\t")):
+                            lines.append(line.rstrip("\n"))
+                        elif line.strip() and not line.startswith("#"):
+                            files.append(os.path.abspath(os.path.join(folder, line.rstrip())))
     else:
         files.append(folder)
 print()
@@ -157,7 +162,9 @@ def names_asked(plan: Mapping[str, Any]) -> list[str]:
 def read(names: Iterable[str] = (), python: str | None = None, record: _roots.Read | None = None) -> Environment:
     """The environment of `python` (by default the interpreter running this), with
     `named_stdlib_modules` for `names` (none by default: `{}`). Into `record`, what the path it gives rests on:
-    the site folders and their `.pth` files, and the venv's `pyvenv.cfg` (bug 0797)."""
+    the site folders and their `.pth` files, each folder a `.pth` line names, and the venv's `pyvenv.cfg` (bugs 0797 and
+    0832), each stamped after the interpreter read them: a change after `record` began never vouches for it, for its
+    stamp is younger than the racily-clean rule trusts."""
     interpreter = python if python is not None else sys.executable
     if not interpreter:
         raise EnvironmentNotRead("this process names no interpreter (`sys.executable` is empty) to read")
@@ -174,8 +181,10 @@ def read(names: Iterable[str] = (), python: str | None = None, record: _roots.Re
     said = json.loads(ran.stdout.splitlines()[-1])
     read_from = said.pop("read", {})
     if record is not None:
-        record.folders.update(read_from.get("folders", []))
-        record.files.update(read_from.get("files", []))
+        for folder in read_from.get("folders", []):
+            record.saw(folder, _roots.LISTED)
+        for file in read_from.get("files", []):
+            record.saw(file, _roots.FOLLOW)
     environment: Environment = said
     return environment
 

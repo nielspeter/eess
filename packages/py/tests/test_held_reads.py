@@ -228,3 +228,129 @@ def test_a_changed_input_of_the_roots_derives_the_roots_again_and_not_the_enviro
     (app / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
     verdict(held)
     assert counted == {"roots": 2, "environment": 1}
+
+
+# The reviews of #399: each change below was missed by a held `Project` whose derivations the engine stamped only after
+# the host had read them, against a time and not against what the host saw (the architecture review's B1 and B2, the
+# enforcement review's C1, C2 and I2). The host now sends the stamp it took of each input before it read it, and the
+# engine compares them by the kernel's own rule (bug 0832).
+SETUPTOOLS = '[build-system]\nrequires = ["setuptools"]\nbuild-backend = "setuptools.build_meta"\n[project]\nname = "p"\nversion = "0"\n'
+TESTPATHS = '[tool.pytest.ini_options]\ntestpaths = ["tests"]\n'
+WHERE_LIB = "[options.packages.find]\nwhere = lib\n"
+
+
+def judged(p: Project, target: str = "lib/**") -> str:
+    """What `.check()` says of the rule that `app`'s modules import nothing in `target`, on the project `p`."""
+    rule = modules(p).that().reside_in("app/**").should().not_import(files(target)).rule(id="app/no-target")
+    try:
+        rule.check()
+    except ArchRuleError as failed:
+        return "\n".join(sorted(f"{f.file}:{f.line} {f.message}" for f in failed.violations))
+    return "green"
+
+
+def stale_after(change: Callable[[], None], target: str = "lib/**", root: str | None = None) -> tuple[str, str, str]:
+    """The verdict on a held `Project` before `change`, then after it on the held one and on a fresh one."""
+    held = project(root) if root is not None else project()
+    time.sleep(SETTLE)
+    before = judged(held, target)
+    change()
+    time.sleep(SETTLE)
+    return before, judged(held, target), judged(project(root) if root is not None else project(), target)
+
+
+def test_a_probed_file_removed_where_its_folder_is_not_listed_is_read_again(app: pathlib.Path) -> None:
+    # The enforcement review's P1 (the architecture review's B1): `testpaths` keeps the project folder from being walked.
+    write(app, {"pyproject.toml": SETUPTOOLS + TESTPATHS, "setup.cfg": WHERE_LIB, "lib/m.py": "", "app/m_user.py": "import m\n",
+                "tests/test_x.py": ""})
+    before, held, fresh = stale_after(lambda: (app / "setup.cfg").unlink())
+    assert fresh != before and held == fresh, (before, held, fresh)
+
+
+def test_a_folder_made_where_none_was_is_read_again(app: pathlib.Path) -> None:
+    # The enforcement review's P2, a false green: `src/` made in a flat setuptools project.
+    write(app, {"pyproject.toml": SETUPTOOLS + TESTPATHS, "m.py": "", "app/m_user.py": "import m\n", "tests/test_x.py": ""})
+    before, held, fresh = stale_after(lambda: write(app, {"src/m.py": ""}), target="src/**")
+    assert fresh != before and held == fresh, (before, held, fresh)
+
+
+def test_a_configuration_that_is_a_link_retargeted_is_read_again(app: pathlib.Path) -> None:
+    # The enforcement review's P9: `setup.cfg` a link, retargeted to another settled file.
+    write(app, {"pyproject.toml": SETUPTOOLS + TESTPATHS, "cfgs/a.cfg": WHERE_LIB, "cfgs/b.cfg": "[options]\n", "lib/m.py": "",
+                "app/m_user.py": "import m\n", "tests/test_x.py": ""})
+    os.symlink("cfgs/a.cfg", app / "setup.cfg")
+
+    def retarget() -> None:
+        (app / "setup.cfg").unlink()
+        os.symlink("cfgs/b.cfg", app / "setup.cfg")
+
+    before, held, fresh = stale_after(retarget)
+    assert fresh != before and held == fresh, (before, held, fresh)
+
+
+def test_a_cleared_handle_never_vouches_for_what_it_did_not_see(app: pathlib.Path) -> None:
+    # The enforcement review's P7: a deletion asked of a handle that holds no record of the derivation (cleared, or its
+    # record let go) is no "unchanged".
+    write(app, {"pyproject.toml": SETUPTOOLS + TESTPATHS, "setup.cfg": WHERE_LIB, "lib/m.py": "", "app/m_user.py": "import m\n",
+                "tests/test_x.py": ""})
+    held = project()
+    time.sleep(SETTLE)
+    before = judged(held)
+    judged(held)
+    (app / "setup.cfg").unlink()
+    time.sleep(SETTLE)
+    held.engine.clear()
+    fresh = judged(project())
+    assert fresh != before and judged(held) == fresh, (before, fresh)
+
+
+def test_the_working_directory_moved_to_another_project_is_read_again(app: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The enforcement review's P3: `project()` with no root reads the folder the rules run in.
+    write(app, {"one/pyproject.toml": SETUPTOOLS, "one/setup.cfg": WHERE_LIB, "one/lib/m.py": "", "one/app/m_user.py": "import m\n",
+                "two/pyproject.toml": SETUPTOOLS, "two/m.py": "", "two/lib/m.py": "", "two/app/m_user.py": "import m\n"})
+    monkeypatch.chdir(app / "one")
+    before, held, fresh = stale_after(lambda: os.chdir(app / "two"))
+    assert fresh != before and held == fresh, (before, held, fresh)
+
+
+def test_a_root_that_is_a_link_retargeted_is_read_again(app: pathlib.Path) -> None:
+    # The enforcement review's P3b: `project(root="here")`, `here` a link retargeted to another project.
+    write(app, {"one/pyproject.toml": SETUPTOOLS, "one/setup.cfg": WHERE_LIB, "one/lib/m.py": "", "one/app/m_user.py": "import m\n",
+                "two/pyproject.toml": SETUPTOOLS, "two/m.py": "", "two/lib/m.py": "", "two/app/m_user.py": "import m\n"})
+    os.symlink(app / "one", app / "here")
+
+    def retarget() -> None:
+        (app / "here").unlink()
+        os.symlink(app / "two", app / "here")
+
+    before, held, fresh = stale_after(retarget, root="here")
+    assert fresh != before and held == fresh, (before, held, fresh)
+
+
+def test_a_folder_a_pth_file_names_made_after_the_read_is_read_again(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The enforcement review's P4 (the architecture review's F5): `site` puts a `.pth` line's folder on the path only if
+    # it exists, so whether it does is an input of the environment.
+    name = f"eessabsent{os.getpid()}"
+    served = tmp_path / "served"
+    write(tmp_path / "project", {"pyproject.toml": SETUPTOOLS, "app/a.py": f"import {name}\n", "lib/x.py": ""})
+    monkeypatch.chdir(tmp_path / "project")
+    pth = pathlib.Path(site.getsitepackages()[0]) / f"{name}.pth"
+    try:
+        pth.write_text(f"{served}\n", encoding="utf-8")
+        before, held, fresh = stale_after(lambda: write(served, {f"{name}.py": ""}), target="lib/**")
+    finally:
+        pth.unlink(missing_ok=True)
+    assert fresh != before and held == fresh, (before, held, fresh)
+
+
+def test_a_derivation_the_engine_cannot_be_asked_about_is_made_again(app: pathlib.Path) -> None:
+    # The enforcement review's C2 (the architecture review's F1): a folder whose name is not UTF-8 cannot be named to the
+    # engine, so `derived` is declined; the held roots are then never trusted.
+    write(app, {"pyproject.toml": SETUPTOOLS + TESTPATHS, "setup.cfg": WHERE_LIB, "lib/m.py": "", "app/m_user.py": "import m\n",
+                "tests/test_x.py": ""})
+    os.mkdir(os.fsencode(app / "tests") + b"/\xff")
+    def edit() -> None:
+        (app / "setup.cfg").write_text("[options]\n", encoding="utf-8")
+
+    before, held, fresh = stale_after(edit)
+    assert fresh != before and held == fresh, (before, held, fresh)

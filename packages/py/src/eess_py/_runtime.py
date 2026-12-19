@@ -97,6 +97,9 @@ class Project:
         #: What the roots, and each environment, were derived from, which the engine holds to the disk (bug 0797): each by
         #: its own, so a change to one's inputs derives that one again and not the others (bug 0831).
         self._roots_read: _roots.Read | None = None
+        #: The folder the roots were derived in, as it resolved then: the folder the rules run in, or a root that is a link,
+        #: may name another since (the enforcement review of #399, its P3).
+        self._roots_folder: Path | None = None
         self._environment_reads: dict[tuple[str, ...], _roots.Read] = {}
 
     def chain(self) -> list[dict[str, Any]]:
@@ -123,9 +126,10 @@ class Project:
         """Its roots, each with its reason (ADR-026 clause 2), derived once while what they were derived from holds
         (`fresh()`)."""
         if self._roots is None:
+            folder = self.folder()
             with _roots.recording(_roots.Read()) as read:
-                self._roots = _roots.roots(self.folder(), script_dirs=self.script_dirs or (), runs=self.runs)
-            self._roots_read = read
+                self._roots = _roots.roots(folder, script_dirs=self.script_dirs or (), runs=self.runs)
+            self._roots_read, self._roots_folder = read, folder
         return self._roots
 
     def environment(self, plan: Mapping[str, Any]) -> _environment.Environment:
@@ -147,7 +151,7 @@ class Project:
         Each is held by what it alone was derived from, and only one that no longer holds is derived again: just after an
         install the venv's site folder is too new to vouch for, and the roots, derived from none of it, are kept (bug
         0831)."""
-        if self._roots_read is not None and not self._holds(self._roots_read):
+        if self._roots_read is not None and (self.folder() != self._roots_folder or not self._holds(self._roots_read)):
             self._roots = None
             self._roots_read = None
         for names, read in list(self._environment_reads.items()):
@@ -156,13 +160,15 @@ class Project:
                 del self._environment_reads[names]
 
     def _holds(self, read: _roots.Read) -> bool:
-        """Whether what `read` names still holds, as the engine says. Declined or faulted, it is taken to hold: the rule's
-        own request says why, by name."""
+        """Whether what `read` saw still holds, as the engine judges its stamps. Anything but that answer (the engine
+        declined, as for a name that is not UTF-8, or a binding without the op; or it faulted) is no answer, so the
+        derivation is made again: held roots are never trusted unasked (the reviews of #399, F1 and C2)."""
         request = {"version": "eess-plan/1", "dialect": "eess-py", "op": "derived", "cwd": os.getcwd(), "derived": read.request()}
-        answer = eess_binding.answered(self.engine.judge(json.dumps(request)))
-        if "stdout" not in answer:
-            return True
-        return json.loads(answer["stdout"]).get("holds") is True
+        try:
+            answer = eess_binding.answered(self.engine.judge(json.dumps(request)))
+            return "stdout" in answer and json.loads(answer["stdout"]).get("holds") is True
+        except (ValueError, UnicodeError):
+            return False
 
     @property
     def engine(self) -> eess_binding.Engine:
@@ -178,6 +184,7 @@ class Project:
         self._roots = None
         self._environments.clear()
         self._roots_read = None
+        self._roots_folder = None
         self._environment_reads.clear()
 
     def __repr__(self) -> str:

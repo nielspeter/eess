@@ -1,160 +1,117 @@
-//! What eess-py's host derived a project's roots and its interpreter's environment from, held to the
-//! disk as every read of the family is (bug 0797). The host derives them in Python, as only it can
+//! What eess-py's host derived a project's roots and its interpreter's environment from, judged by
+//! the family's rule for a read (bugs 0797 and 0832). The host derives them in Python, as only it can
 //! ([ADR-026](../../../../adr/026-eess-py-reads-its-environment-from-the-interpreter.md): the manifests, the
 //! pytest configuration, the collection walk, the interpreter's site folders and `.pth` files), and
-//! names what it read: each file it read or probed, each folder it listed, and when it began. The engine
-//! asks each through the kernel's door, in a read begun then ([`Reading::begun_at`]), and keeps that read
-//! in a bounded map, as it keeps a project's: before each rule the host asks whether it still holds, and
-//! derives again where it does not. No answer of the host's is kept here, only what it depended on.
+//! stamps each path before it reads it, as the kernel's door does: what it saw. The engine judges
+//! those stamps as it judges a read of its own ([`Fingerprint::seen`], [`Fingerprint::holds`]): each
+//! against the disk as it is now, the racily-clean rule included. Nothing is kept here: every ask
+//! brings its stamps, so no record the engine lost or never had is taken as "unchanged".
 //!
-//!   `{"op": "derived", "cwd", "derived": {"at": <seconds since the epoch>, "files": [path…],
-//!   "folders": [path…]}}` → `{"holds": true | false}`
+//!   `{"op": "derived", "cwd", "derived": {"at": <seconds since the epoch>, "torn": bool,
+//!   "seen": [[path, "follow" | "unfollowed" | "listed", stamp | null]…]}}` → `{"holds": bool}`
 //!
-//! A read named for the first time holds unless a path changed after the host began; a kept one holds
-//! while every path is as it was and changed at least two seconds before the host began (the kernel's
-//! racily-clean rule), so a derivation from a path changed just before it is made again once, at the
-//! next rule.
+//! A stamp is `[kind, length, modified (ns since the epoch, or null), changed seconds, changed
+//! nanoseconds, inode, device]`, `kind` one of `"file"`, `"folder"`, `"link"`, `"other"`, as
+//! [`Stamp`] holds it; `null` where nothing was there.
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use eess_kernel::bounded::BoundedMap;
+use eess_kernel::door::{Fingerprint, Seen};
+use eess_kernel::stamp::{Kind, Stamp};
 use serde_json::{Map, Value, json};
 
-use crate::disk::Reading;
-
-/// What the host derived from: when it began, the files it read or probed, the folders it listed, each
-/// path read from the request's working directory.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Derived {
-    at: SystemTime,
-    files: Vec<PathBuf>,
-    folders: Vec<PathBuf>,
+/// A time in nanoseconds since the epoch, before it where negative.
+fn time_of(nanos: i64) -> Option<SystemTime> {
+    let since = Duration::from_nanos(nanos.unsigned_abs());
+    if nanos < 0 {
+        UNIX_EPOCH.checked_sub(since)
+    } else {
+        UNIX_EPOCH.checked_add(since)
+    }
 }
 
-/// The paths a list holds, each read from `cwd`, in order and once.
-fn paths(value: Option<&Value>, what: &str, cwd: &Path) -> Result<Vec<PathBuf>, String> {
+/// The stamp a host took, as `seen` carries it; `Ok(None)` where it saw nothing there.
+fn stamp_of(value: &Value) -> Result<Option<Stamp>, String> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    let not_one = || format!("`derived.seen` holds the stamp {value}, not one");
+    let parts = value
+        .as_array()
+        .filter(|parts| parts.len() == 7)
+        .ok_or_else(not_one)?;
+    let kind = match parts[0].as_str() {
+        Some("file") => Kind::File,
+        Some("folder") => Kind::Folder,
+        Some("link") => Kind::Link,
+        Some("other") => Kind::Other,
+        _ => return Err(not_one()),
+    };
+    let unsigned = |at: usize| parts[at].as_u64().ok_or_else(not_one);
+    let signed = |at: usize| parts[at].as_i64().ok_or_else(not_one);
+    let modified = match &parts[2] {
+        Value::Null => None,
+        nanos => Some(nanos.as_i64().and_then(time_of).ok_or_else(not_one)?),
+    };
+    Ok(Some(Stamp {
+        kind,
+        len: unsigned(1)?,
+        modified,
+        changed: (signed(3)?, signed(4)?),
+        inode: unsigned(5)?,
+        device: unsigned(6)?,
+    }))
+}
+
+/// What the host saw, its paths read from `cwd`: when it began, whether it stamped a path twice
+/// differently, and each path with how it asked it and its stamp.
+fn fingerprint_of(value: &Value, cwd: &Path) -> Result<Fingerprint, String> {
+    let seconds = value
+        .get("at")
+        .and_then(Value::as_f64)
+        .ok_or("`derived.at` is not a time in seconds since the epoch")?;
+    let since = Duration::try_from_secs_f64(seconds)
+        .map_err(|_| format!("`derived.at` is {seconds}, no time since the epoch"))?;
+    let at = UNIX_EPOCH
+        .checked_add(since)
+        .ok_or_else(|| format!("`derived.at` is {seconds}, past any time this system holds"))?;
+    let torn = value
+        .get("torn")
+        .and_then(Value::as_bool)
+        .ok_or("`derived.torn` is not true or false")?;
     let items = value
+        .get("seen")
         .and_then(Value::as_array)
-        .ok_or_else(|| format!("`derived.{what}` is not a list of paths"))?;
-    let mut found: Vec<PathBuf> = items
+        .ok_or("`derived.seen` is not a list of what the host saw")?;
+    let seen = items
         .iter()
         .map(|item| {
-            item.as_str()
-                .map(|path| cwd.join(path))
-                .ok_or_else(|| format!("`derived.{what}` holds {item}, not a path"))
+            let not_one = || format!("`derived.seen` holds {item}, not [path, how, stamp]");
+            let parts = item
+                .as_array()
+                .filter(|parts| parts.len() == 3)
+                .ok_or_else(not_one)?;
+            let path: PathBuf = cwd.join(parts[0].as_str().ok_or_else(not_one)?);
+            let how = match parts[1].as_str() {
+                Some("follow") => Seen::Follow,
+                Some("unfollowed") => Seen::Unfollowed,
+                Some("listed") => Seen::Listed,
+                _ => return Err(not_one()),
+            };
+            Ok((path, how, stamp_of(&parts[2])?))
         })
-        .collect::<Result<_, _>>()?;
-    found.sort();
-    found.dedup();
-    Ok(found)
-}
-
-impl Derived {
-    /// `{"at", "files", "folders"}` as a request carries it, read from `cwd`.
-    pub fn of(value: &Value, cwd: &Path) -> Result<Derived, String> {
-        let seconds = value
-            .get("at")
-            .and_then(Value::as_f64)
-            .ok_or("`derived.at` is not a time in seconds since the epoch")?;
-        let since = Duration::try_from_secs_f64(seconds)
-            .map_err(|_| format!("`derived.at` is {seconds}, no time since the epoch"))?;
-        let at = UNIX_EPOCH
-            .checked_add(since)
-            .ok_or_else(|| format!("`derived.at` is {seconds}, past any time this system holds"))?;
-        Ok(Derived {
-            at,
-            files: paths(value.get("files"), "files", cwd)?,
-            folders: paths(value.get("folders"), "folders", cwd)?,
-        })
-    }
-
-    /// What names the derivation in the map: when it began and every path, so a derivation made again
-    /// (later) is another, as is one from other paths.
-    fn key(&self) -> String {
-        let at = self
-            .at
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |d| d.as_nanos());
-        let text = |paths: &[PathBuf]| -> Vec<String> {
-            paths
-                .iter()
-                .map(|p| p.to_string_lossy().into_owned())
-                .collect()
-        };
-        json!([at.to_string(), text(&self.files), text(&self.folders)]).to_string()
-    }
-}
-
-/// What the host's reads may weigh between requests: they hold paths and stamps alone (no file's text),
-/// a few thousand for a large workspace; 16 MB keeps hundreds of derivations.
-pub const HOST_READS_AT_MOST: usize = 16 << 20;
-
-/// The host's reads a handle keeps, each by the derivation it was named for, bounded by weight in the
-/// kernel's [`BoundedMap`] (bug 0718's rule): one let go is read again when the host asks, and holds or
-/// not as the disk says, never as it was.
-pub struct HostReads {
-    kept: BoundedMap<Arc<Reading>>,
-    bound: usize,
-}
-
-impl Default for HostReads {
-    fn default() -> HostReads {
-        HostReads::bounded(HOST_READS_AT_MOST)
-    }
-}
-
-impl HostReads {
-    /// A handle's host reads, kept while they weigh at most `bound` between requests.
-    pub fn bounded(bound: usize) -> HostReads {
-        HostReads {
-            kept: BoundedMap::new(|read: &Arc<Reading>| read.weight()),
-            bound,
-        }
-    }
-
-    /// Whether what the host derived from still holds. Named for the first time, each path is asked
-    /// through the kernel's door in a read begun when the host began (files first, so each is stamped
-    /// itself, not answered from its folder's listing), and it holds unless a path changed after then;
-    /// kept, it holds while every path is as it was ([`Reading::holds`]).
-    pub fn holds(&mut self, derived: &Derived) -> bool {
-        let key = derived.key();
-        let holds = match self.kept.get(&key) {
-            Some(read) => read.holds(),
-            None => {
-                #[expect(
-                    clippy::disallowed_methods,
-                    reason = "the host's read: kept by its fingerprint in this map (bug 0797)"
-                )]
-                let read = Reading::begun_at(derived.at);
-                for file in &derived.files {
-                    let _ = read.kind(file);
-                }
-                for folder in &derived.folders {
-                    let _ = read.list(folder);
-                }
-                let holds = !read.changed_since_begun();
-                self.kept.replace(key, Arc::new(read));
-                holds
-            }
-        };
-        self.kept.trim(self.bound);
-        holds
-    }
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(Fingerprint::seen(at, torn, seen))
 }
 
 /// The answer to `{"op": "derived", "derived": {…}}` in `cwd`: `{"holds": true | false}`. `Err`: a
 /// request whose `derived` is not one, which the seam turns away for its shape.
-pub fn answer(
-    request: &Map<String, Value>,
-    cwd: &str,
-    reads: &mut HostReads,
-) -> Result<Value, String> {
+pub fn answer(request: &Map<String, Value>, cwd: &str) -> Result<Value, String> {
     let given = request
         .get("derived")
         .ok_or("a `derived` request with no `derived`")?;
-    let derived = Derived::of(given, Path::new(cwd))?;
-    Ok(json!({ "holds": reads.holds(&derived) }))
+    let fingerprint = fingerprint_of(given, Path::new(cwd))?;
+    Ok(json!({ "holds": fingerprint.holds() }))
 }
 
 #[cfg(test)]
@@ -165,101 +122,206 @@ mod tests {
         std::thread::sleep(eess_kernel::stamp::RACY + Duration::from_millis(200));
     }
 
-    fn asked(dir: &Path, at: SystemTime) -> Map<String, Value> {
-        let seconds = at.duration_since(UNIX_EPOCH).unwrap().as_secs_f64();
-        let derived = json!({
-            "at": seconds,
-            "files": ["pyproject.toml", "setup.cfg", "site/x.pth"],
-            "folders": [".", "site"],
+    /// A stamp as a host writes it: `os.stat`'s fields, here `std::fs::metadata`'s.
+    fn written(stamp: Option<Stamp>) -> Value {
+        let Some(stamp) = stamp else {
+            return Value::Null;
+        };
+        let kind = match stamp.kind {
+            Kind::File => "file",
+            Kind::Folder => "folder",
+            Kind::Link => "link",
+            Kind::Other => "other",
+        };
+        let modified = stamp.modified.map_or(Value::Null, |at| {
+            json!(i64::try_from(at.duration_since(UNIX_EPOCH).unwrap().as_nanos()).unwrap())
         });
+        json!([
+            kind,
+            stamp.len,
+            modified,
+            stamp.changed.0,
+            stamp.changed.1,
+            stamp.inode,
+            stamp.device
+        ])
+    }
+
+    /// What a host saw of `paths` in `dir` at `at`, each stamped now, as a request carries it.
+    fn saw(dir: &Path, at: SystemTime, paths: &[(&str, &str)]) -> Map<String, Value> {
+        let seen: Vec<Value> = paths
+            .iter()
+            .map(|(path, how)| {
+                let full = dir.join(path);
+                let stamp = if *how == "unfollowed" {
+                    Stamp::read_unfollowed(&full)
+                } else {
+                    Stamp::read(&full)
+                };
+                json!([path, how, written(stamp)])
+            })
+            .collect();
+        let seconds = at.duration_since(UNIX_EPOCH).unwrap().as_secs_f64();
         let mut request = Map::new();
-        request.insert("derived".to_string(), derived);
-        let _ = dir;
+        request.insert(
+            "derived".to_string(),
+            json!({ "at": seconds, "torn": false, "seen": seen }),
+        );
         request
     }
 
-    /// Bug 0797: what the host derived from holds while every file it read or probed and every folder
-    /// it listed is as it was; a manifest edited, a probed file made, a `.pth` file removed each make it
-    /// no longer hold, and a derivation made again from the changed disk holds.
-    #[test]
-    fn what_the_host_derived_from_holds_until_a_path_it_read_changes() {
-        let dir = std::env::temp_dir().join(format!("eess-py-derived-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
+    fn holds(request: &Map<String, Value>, dir: &Path) -> bool {
+        answer(request, &dir.to_string_lossy()).unwrap()["holds"]
+            .as_bool()
+            .unwrap()
+    }
+
+    const PATHS: [(&str, &str); 6] = [
+        ("pyproject.toml", "follow"),
+        ("setup.cfg", "follow"),
+        ("src", "follow"),
+        ("site/x.pth", "follow"),
+        ("site", "listed"),
+        ("link.cfg", "unfollowed"),
+    ];
+
+    fn project(dir: &Path) {
+        let _ = std::fs::remove_dir_all(dir);
         std::fs::create_dir_all(dir.join("site")).unwrap();
         std::fs::write(dir.join("pyproject.toml"), "[project]\nname = 'p'\n").unwrap();
         std::fs::write(dir.join("site/x.pth"), "/somewhere\n").unwrap();
-        settle();
-        let cwd = dir.to_string_lossy().into_owned();
-        let mut reads = HostReads::default();
-        let ask = |reads: &mut HostReads, at: SystemTime| {
-            answer(&asked(&dir, at), &cwd, reads).unwrap()["holds"]
-                .as_bool()
-                .unwrap()
-        };
-        let first = SystemTime::now();
-        assert!(
-            ask(&mut reads, first),
-            "named for the first time, nothing changed since"
-        );
-        assert!(ask(&mut reads, first), "kept, nothing changed");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink("pyproject.toml", dir.join("link.cfg")).unwrap();
+    }
+
+    /// Bugs 0797 and 0832: what the host saw holds while the disk is as it saw it, and only then: a
+    /// manifest edited, a probed file made, a folder made where it saw none (no listing of its parent
+    /// needed), a `.pth` file removed, a file added to a listed folder, a link retargeted each make it not hold, however often the
+    /// engine was asked before.
+    #[test]
+    fn what_the_host_saw_holds_until_a_path_it_stamped_changes() {
+        let dir = std::env::temp_dir().join(format!("eess-py-derived-{}", std::process::id()));
+        project(&dir);
         type Change = fn(&Path);
-        let changes: [(&str, Change); 3] = [
+        let mut changes: Vec<(&str, Change)> = vec![
             ("a manifest edited", |dir| {
                 std::fs::write(dir.join("pyproject.toml"), "[project]\nname = 'q'\n").unwrap();
             }),
             ("a probed file made", |dir| {
                 std::fs::write(dir.join("setup.cfg"), "[options]\n").unwrap();
             }),
+            ("a folder made where none was", |dir| {
+                std::fs::create_dir(dir.join("src")).unwrap();
+            }),
             ("a .pth file removed", |dir| {
                 std::fs::remove_file(dir.join("site/x.pth")).unwrap();
             }),
+            ("a file added to a listed folder", |dir| {
+                std::fs::write(dir.join("site/y.pth"), "/elsewhere\n").unwrap();
+            }),
         ];
-        for (what, change) in changes {
-            let at = SystemTime::now();
-            assert!(ask(&mut reads, at), "{what}: before the change");
-            change(&dir);
-            assert!(
-                !ask(&mut reads, at),
-                "{what}: the derivation no longer holds"
-            );
-            settle();
-            assert!(
-                ask(&mut reads, SystemTime::now()),
-                "{what}: derived again, it holds"
-            );
+        if cfg!(unix) {
+            changes.push(("a link retargeted", |dir| {
+                std::fs::remove_file(dir.join("link.cfg")).unwrap();
+                #[cfg(unix)]
+                std::os::unix::fs::symlink("setup.cfg", dir.join("link.cfg")).unwrap();
+            }));
         }
-        // Named with a time before a change it read: the change is after the host began.
-        let begun = SystemTime::now();
-        std::thread::sleep(Duration::from_millis(50));
-        std::fs::write(dir.join("pyproject.toml"), "[project]\nname = 'r'\n").unwrap();
+        for (what, change) in changes {
+            settle();
+            let request = saw(&dir, SystemTime::now(), &PATHS);
+            assert!(holds(&request, &dir), "{what}: as the host saw it");
+            assert!(holds(&request, &dir), "{what}: asked again");
+            change(&dir);
+            assert!(!holds(&request, &dir), "{what}: told");
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The racily-clean rule, from the first ask on (bug 0832): what the host saw of a path changed
+    /// less than two seconds before it began never holds, for a second change in the same tick of a
+    /// coarse clock would leave the stamp as it was; settled, it does.
+    #[test]
+    fn what_the_host_saw_of_a_path_changed_just_before_it_began_does_not_hold() {
+        let dir =
+            std::env::temp_dir().join(format!("eess-py-derived-young-{}", std::process::id()));
+        project(&dir);
+        let young = saw(&dir, SystemTime::now(), &PATHS);
+        assert!(!holds(&young, &dir), "from paths changed just before it");
+        settle();
         assert!(
-            !ask(&mut reads, begun),
-            "a path changed after the host began"
+            !holds(&young, &dir),
+            "never, however late it is asked: the host began when they were young"
         );
+        assert!(
+            holds(&saw(&dir, SystemTime::now(), &PATHS), &dir),
+            "settled"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A host that stamped a path twice differently read it while it changed: never holds.
+    #[test]
+    fn what_a_host_stamped_twice_differently_does_not_hold() {
+        let dir = std::env::temp_dir().join(format!("eess-py-derived-torn-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("pyproject.toml"), "[project]\n").unwrap();
+        settle();
+        let mut request = saw(&dir, SystemTime::now(), &[("pyproject.toml", "follow")]);
+        assert!(holds(&request, &dir));
+        let mut twice = request.clone();
+        if let Some(Value::Array(seen)) = twice["derived"].get_mut("seen") {
+            let mut other = seen[0].clone();
+            other[2][1] = json!(other[2][1].as_u64().unwrap() + 1);
+            seen.push(other);
+        }
+        assert!(!holds(&twice, &dir), "one path, two stamps");
+        if let Some(Value::Object(derived)) = request.get_mut("derived") {
+            derived.insert("torn".to_string(), json!(true));
+        }
+        assert!(!holds(&request, &dir), "said torn");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
     fn a_derivation_that_is_not_one_is_refused_by_name() {
         let cwd = std::env::temp_dir().to_string_lossy().into_owned();
-        let mut reads = HostReads::default();
+        let stamp = |kind: &str, len: i64| json!([kind, len, 0, 0, 0, 1, 1]);
         for (derived, said) in [
-            (json!({ "files": [], "folders": [] }), "`derived.at`"),
+            (json!({ "torn": false, "seen": [] }), "`derived.at`"),
             (
-                json!({ "at": -1.0, "files": [], "folders": [] }),
+                json!({ "at": -1.0, "torn": false, "seen": [] }),
                 "no time since the epoch",
             ),
+            (json!({ "at": 1.0, "seen": [] }), "`derived.torn`"),
+            (json!({ "at": 1.0, "torn": false }), "`derived.seen`"),
             (
-                json!({ "at": 1.0, "files": [3], "folders": [] }),
-                "not a path",
+                json!({ "at": 1.0, "torn": false, "seen": [[3, "follow", null]] }),
+                "not [path, how, stamp]",
             ),
-            (json!({ "at": 1.0, "files": [] }), "`derived.folders`"),
+            (
+                json!({ "at": 1.0, "torn": false, "seen": [["a", "read", null]] }),
+                "not [path, how, stamp]",
+            ),
+            (
+                json!({ "at": 1.0, "torn": false, "seen": [["a", "follow", stamp("pipe", 1)]] }),
+                "not one",
+            ),
+            (
+                json!({ "at": 1.0, "torn": false, "seen": [["a", "follow", stamp("file", -1)]] }),
+                "not one",
+            ),
+            (
+                json!({ "at": 1.0, "torn": false, "seen": [["a", "follow", ["file", 1]]] }),
+                "not one",
+            ),
         ] {
             let mut request = Map::new();
             request.insert("derived".to_string(), derived);
-            let refused = answer(&request, &cwd, &mut reads).unwrap_err();
+            let refused = answer(&request, &cwd).unwrap_err();
             assert!(refused.contains(said), "{refused}");
         }
-        assert!(answer(&Map::new(), &cwd, &mut reads).is_err());
+        assert!(answer(&Map::new(), &cwd).is_err());
     }
 }

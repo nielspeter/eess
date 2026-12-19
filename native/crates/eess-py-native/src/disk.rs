@@ -78,22 +78,6 @@ impl Reading {
             reason = "eess-py's read itself: a held read is kept by this fingerprint (plan 0795)"
         )]
         let core = kernel::Reading::new();
-        Reading::of(core)
-    }
-
-    /// A read that began at `at`, before its paths are asked here: the host's, which derived a
-    /// project's roots and its interpreter's environment in Python from `at` on, and names what it read
-    /// after (bug 0797, [`crate::derived`]).
-    pub fn begun_at(at: std::time::SystemTime) -> Reading {
-        #[expect(
-            clippy::disallowed_methods,
-            reason = "eess-py's read itself: the host's read is kept by this fingerprint (bug 0797)"
-        )]
-        let core = kernel::Reading::begun_at(at);
-        Reading::of(core)
-    }
-
-    fn of(core: kernel::Reading) -> Reading {
         Reading {
             core,
             kinds: Mutex::default(),
@@ -105,11 +89,6 @@ impl Reading {
             own_paths: Mutex::default(),
             asked: Mutex::default(),
         }
-    }
-
-    /// Whether a path the read asked changed after the read began ([`kernel::Reading::changed_since_begun`]).
-    pub fn changed_since_begun(&self) -> bool {
-        self.core.changed_since_begun()
     }
 
     /// Every path that reached the disk, what was asked of it, and how many times: once each, but
@@ -310,8 +289,6 @@ mod tests {
             "eess_kernel::door::plain",
             "eess_kernel::door::Reading::new",
             "eess_py_native::disk::Reading::new",
-            "eess_kernel::door::Reading::begun_at",
-            "eess_py_native::disk::Reading::begun_at",
             "eess_kernel::file_walk::walk_files",
             "eess_kernel::filters::DiskWaivers",
         ] {
