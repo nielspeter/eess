@@ -5,7 +5,7 @@ anything (an exception in `__del__` is ignored), and is said of rules rightly he
 returns several. The text is certain instead: where the statement ends with the rule, or gives it a name the function
 never reads, nothing can judge it, whatever runs. A rule handed to anything (a call, a list, a `return`, an attribute, a
 module's name) is not told of, nor is `rule.check` where the rule was made elsewhere: the text is then the same as that of a
-program that only asks whether the terminal is there (bug 0891). Read with Python's own parser, once for each file and
+program that only asks whether the terminal is there (bug 0872). Read with Python's own parser, once for each file and
 state of it; a text that cannot be read (typed at a prompt, made by `exec`) tells nothing. Standard library only."""
 
 from __future__ import annotations

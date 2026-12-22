@@ -448,15 +448,12 @@ def _write(said: Mapping[str, Any]) -> None:
 
 def rules_of(held: Sequence[Terminals] | Callable[[], Sequence[Terminals]], where: str = "") -> list[Terminals]:
     """The rules a rule file holds (its `RULES`: a list or tuple of rules, or a function that returns one),
-    as `eess check` reads them and as a pytest test is to take them:
-
-        @pytest.mark.parametrize("rule", rules_of(RULES), ids=repr)
-        def test_architecture(rule):
-            rule.check()
+    as `eess check` reads them, `rules_test` makes tests of them, and a test written by hand is to take them.
 
     Raises `ArchConfigError` where they are no rules, or none: an empty list would make no test, which
     pytest passes, and a check that collected no rule certifies nothing (ADR-009; the enforcement review
     of tasks 97, 56 and 57, its B2)."""
+    __tracebackhide__ = True  # pytest shows the line that asked for the rules
     if callable(held):
         held = held()
     if not isinstance(held, (list, tuple)):
@@ -476,3 +473,27 @@ def rules_of(held: Sequence[Terminals] | Callable[[], Sequence[Terminals]], wher
                 reason="rule-file-has-no-rules", subject="RULES")
         rules.append(item)
     return rules
+
+
+def rules_test(held: Sequence[Terminals] | Callable[[], Sequence[Terminals]]) -> Callable[[Terminals], None]:
+    """The pytest test of the rules a rule file holds, one test for each, named by its id (bug 0891):
+
+        test_architecture = rules_test(RULES)
+
+    eess-py judges each rule here, so the author has no `.check()` to forget. What is no rules, or none, fails as `rules_of` says.
+    A plain function parametrized by pytest's own mark, so pytest runs, chooses and stops it as any other."""
+    __tracebackhide__ = True
+    # eess-exclude py/stdlib-and-the-binding-only: called in a file pytest runs, so pytest is there; nothing else of eess-py's asks for it
+    import pytest
+
+    rules = rules_of(held)
+
+    def judged(rule: Terminals) -> None: rule.check()  # noqa: E704 - on one line, for that line is then the author's
+
+    # Placed where the author wrote the test: a failure, a warning and `--tb=line` name that line, as for a test written by hand.
+    author = sys._getframe(1)
+    judged.__code__ = judged.__code__.replace(co_filename=author.f_code.co_filename, co_firstlineno=author.f_lineno)
+    return pytest.mark.parametrize("rule", rules, ids=[rule.id or repr(rule) for rule in rules])(judged)
+
+
+setattr(rules_test, "__test__", False)  # noqa: B010 - pytest: no test itself, where a project's tests are named `*_test`

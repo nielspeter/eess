@@ -22,9 +22,10 @@ dialect of [eess](../../README.md), built by
   findings. A rule is judged
   only by a terminal. Where the text around a rule shows that nothing can judge it, eess-py raises a
   `TypeError` on that line, so a forgotten `.check()` fails the test. That is a help and no proof: a rule
-  given a second name, put in a list or returned, and then never judged, passes in silence, and so does
-  `rule.check` without its parentheses where the rule was made elsewhere, as in a test parametrized over
-  `rules_of(RULES)`. `eess check` judges all of `RULES` and has no terminal to forget. A name that starts
+  given a second name, put in a list or returned, and then never judged, passes in silence. So does
+  `rule.check` without its parentheses where the rule was made elsewhere, as in a parametrized test you write
+  yourself; and `.violations()` fails nothing, so a test that does not read what it returned passes.
+  `rules_test(RULES)` in pytest and `eess check` judge all of `RULES` and have no terminal to forget. A name that starts
   with `_` says that its rule is not to be judged. `assert <rule>` raises too, for any object is true in
   Python. A rule eess-py cannot judge is
   refused by name (`ArchConfigError`, its `reason`: `Refused` for the engine's, `RootsNotRead`, `EnvironmentNotRead`), never passed.
@@ -65,12 +66,27 @@ judge):
 eess check tools/eess/arch_rules.py
 ```
 
-or in its tests, one pytest test per rule, beside the rule file so that `pytest tools/eess` finds both.
-Take the rules through `rules_of`: pytest passes a `parametrize` over an empty list, and `rules_of`
-refuses one, so an empty `RULES` fails the run here too:
+or in its tests, beside the rule file so that `pytest tools/eess` finds both. eess-py makes the test:
 
 ```python
 # tools/eess/test_arch_rules.py
+from arch_rules import RULES
+
+from eess_py import rules_test
+
+test_architecture = rules_test(RULES)
+```
+
+Each rule is a pytest test of its own, named by its id (`test_architecture[db/one-driver]`), which pytest chooses and
+stops as any other (`-k`, `--lf`, `-x`). An empty `RULES`, or an entry that is no rule, fails the run. Give it a
+name pytest collects (`test_…`): under another name, or none, pytest makes no test of it, and says so (`no tests ran`)
+only where it ran no other. In a class, write `staticmethod(rules_test(RULES))`.
+
+To do more than judge in the test, write it yourself. Take the rules through `rules_of`, for pytest passes a
+`parametrize` over an empty list, and `rules_of` refuses one. The `.check()` is then yours to forget: without its
+parentheses this test passes over every rule there is.
+
+```python
 import pytest
 from arch_rules import RULES
 
@@ -81,6 +97,9 @@ from eess_py import rules_of
 def test_architecture(rule):
     rule.check()
 ```
+
+`rules_test` is pytest's alone, and imports it where it is called. Under unittest, run `eess check`, or loop over
+`rules_of(RULES)` in a test, with a `self.subTest(rule=rule.id)` around each `rule.check()`.
 
 `project(".")` is the folder the rules are run from, and `project("src")` its `src`, as in eess-ts: run them from
 the project's root. A uv workspace
