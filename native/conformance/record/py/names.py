@@ -419,6 +419,26 @@ class Meaning:
             held = self.taken(held, part, self.solve)
         return held
 
+    def module(self, read: dict, parts: list, path: str, own):
+        """The one module that the first of a read's parts are (`pkg` of `pkg.__dict__`), by what imports give it and never by how it is
+        written; nothing where it may be another module, a value, or what is not known."""
+        held, another = self.solve(self.node(read, path, own, False)), False
+        for part in [*parts[1:], None]:
+            modules = {thing.module for thing in held["things"] if thing.module}
+            # A name of the module's own beside what else it is given says nothing; what an import of it overrules may be it.
+            another = another or held["value"] or any(thing.module is None and (thing.counts or thing.doubted) for thing in held["things"])
+            # A package that gives the name of its module a value or a definition of its own too (`app = make()` beside `app.py`).
+            another = another or any(self.hides(module) for module in modules)
+            if part is not None:
+                held = self.taken(held, part, self.solve)
+        sure = {thing.module for thing in held["things"] if thing.module and not thing.doubted}
+        return min(sure) if not another and not held["gaps"] and len(modules) == 1 and sure else None
+
+    def hides(self, module: str) -> bool:
+        at = self.lies(module)[1]
+        ways = self.ways(at) if at else None
+        return bool(ways and (ways.value or ways.defined))
+
     # The verdict.
 
     def said(self, things, sure, doubted) -> tuple:

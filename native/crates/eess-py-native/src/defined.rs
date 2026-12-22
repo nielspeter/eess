@@ -334,7 +334,6 @@ pub(crate) fn may_add(facts: &Facts) -> bool {
         "sys._getframe",
         "inspect.currentframe",
         "importlib.import_module",
-        "pkgutil.resolve_name",
         "__import__",
     ];
     facts.references.iter().any(|read| {

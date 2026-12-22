@@ -1,6 +1,6 @@
 import by_either
 from . import _other
-if __name__:
+if not __name__:
     me = by_either
 else:
     me = _other

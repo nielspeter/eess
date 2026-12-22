@@ -324,19 +324,19 @@ pub struct Alias {
     pub reference: usize,
 }
 
-/// A name that is set on what a dotted name gives, or on the module itself by the globals of a function or a frame (bug 0850):
-/// `util` of `pkg.util = 1`, by an assignment, a `for`, a `with` or a comprehension; of the builtin `setattr(pkg, "util", 1)`; and
-/// of what changes a dictionary of names, `pkg.__dict__`, `vars(pkg)` or `f.__globals__`: `["util"] = 1`, `.setdefault("util", 1)`,
-/// `.update(…)`, `|= …`. An annotation alone sets nothing, and another augmented assignment only what is there.
+/// A name, written out, that is set on what a dotted name gives (bug 0850): `util` of `pkg.util = 1`, by an assignment, a `for`, a
+/// `with` or a comprehension; of the builtin `setattr(pkg, "util", 1)`; and of what puts it in a dictionary of names, `pkg.__dict__`,
+/// `vars(pkg)` or a function's `f.__globals__`: `["util"] = 1`, `.setdefault("util", 1)`, `.update(util=1)`, `.update({"util": 1})`. An
+/// annotation alone sets nothing, and an augmented assignment only what is there. A name that is not written out (`setattr(pkg, name,
+/// 1)`) is none: which it is, nothing says (bug 0853).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub struct Store {
     /// The line that sets it.
     pub line: usize,
     /// What it is set on, by the index in the module's references of the dotted name that begins with it: `pkg`, `pkg.__dict__`,
-    /// `pkg.__dict__.update`. `None` for the module's own names, by a function's or a frame's globals.
-    pub reference: Option<usize>,
-    /// The name; `None` where it is not written out (`setattr(pkg, name, 1)`), which is any name.
-    pub name: Option<String>,
+    /// `pkg.__dict__.update`, `f.__globals__`.
+    pub reference: usize,
+    pub name: String,
 }
 
 /// A name of a module that an import gives it: one in its own code, not in a class's, or in a function or a class that
@@ -381,7 +381,7 @@ pub struct Facts {
     pub lazy_modules: Vec<AllChange>,
     /// The module's own names that an assignment gives another name's value (`getenv = os.getenv`).
     pub aliases: Vec<Alias>,
-    /// The names the module sets on what its references give, and on itself by a function's or a frame's globals.
+    /// The names the module sets on what its references give.
     pub stores: Vec<Store>,
     /// The module's own names that an import gives it.
     pub imported: Vec<ImportedName>,
@@ -532,8 +532,8 @@ struct Stored {
     /// Where the expression that sets it starts.
     at: TextSize,
     /// Where the dotted name it is set on starts.
-    on: Option<TextSize>,
-    name: Option<String>,
+    on: TextSize,
+    name: String,
 }
 
 /// A function's or a class's scope.
@@ -562,16 +562,12 @@ impl Collector<'_> {
         aliases
     }
 
-    /// The names the module sets on what its references give and on itself, by line.
+    /// The names the module sets on what its references give, by line.
     fn stores(&self, reference_at: impl Fn(&TextSize) -> Option<usize>) -> Vec<Store> {
         let stores = self.stored.iter().filter_map(|stored| {
-            let reference = match &stored.on {
-                Some(on) => Some(reference_at(on)?),
-                None => None,
-            };
             Some(Store {
                 line: self.line(stored.at),
-                reference,
+                reference: reference_at(&stored.on)?,
                 name: stored.name.clone(),
             })
         });
@@ -1130,7 +1126,6 @@ impl<'a> Visitor<'a> for Collector<'_> {
             Stmt::Try(stmt) => self.try_parts(stmt),
             Stmt::AugAssign(assign) if is_dotted(&assign.target) => {
                 self.reference(&assign.target);
-                self.updated(assign);
                 self.visit_expr(&assign.value);
             }
             // An annotation alone (`pkg.x: int`) sets nothing, and an augmented assignment only what is there.
@@ -1143,9 +1138,6 @@ impl<'a> Visitor<'a> for Collector<'_> {
                 visitor::walk_stmt(self, stmt);
                 let target = target.start();
                 self.stored.retain(|stored| stored.at != target);
-                if let Stmt::AugAssign(assign) = stmt {
-                    self.updated(assign);
-                }
             }
             _ => visitor::walk_stmt(self, stmt),
         }
@@ -1199,63 +1191,59 @@ impl Collector<'_> {
 
     /// The names `expr` sets, where it sets one or more ([`Store`]).
     fn stores_by(&mut self, expr: &Expr) {
-        let set = match expr {
+        let (on, names) = match expr {
             Expr::Attribute(attribute) if attribute.ctx == ExprContext::Store => {
-                Some((Some(&*attribute.value), Some(attribute.attr.to_string())))
+                (Some(&*attribute.value), vec![attribute.attr.to_string()])
             }
             Expr::Subscript(item) if item.ctx == ExprContext::Store => {
-                let on = self.whose_names(&item.value);
-                on.map(|on| (on, text_of(&item.slice)))
+                let name = text_of(&item.slice);
+                (self.whose_names(&item.value), name.into_iter().collect())
             }
             Expr::Call(call) => self.set_by_a_call(call),
-            _ => None,
+            _ => return,
         };
-        if let Some((on, name)) = set {
-            self.set(expr.start(), on, name);
+        // On what no dotted name gives, it is not read.
+        if let Some(on) = on.filter(|on| is_dotted(on)) {
+            let (at, on) = (expr.start(), on.start());
+            let stored = names.into_iter().map(|name| Stored { at, on, name });
+            self.stored.extend(stored);
         }
     }
 
-    /// What a call sets a name on, and the name: the builtin `setattr`, or `update` or `setdefault` of a dictionary of names.
-    fn set_by_a_call<'e>(&self, call: &'e ExprCall) -> Option<(Option<&'e Expr>, Option<String>)> {
+    /// What a call sets names on, and those it writes out: the builtin `setattr`, or `update` or `setdefault` of a dictionary of names.
+    fn set_by_a_call<'e>(&self, call: &'e ExprCall) -> (Option<&'e Expr>, Vec<String>) {
         let given = &*call.arguments.args;
-        if self.is_builtin(call, "setattr") {
-            let spread = given.iter().any(Expr::is_starred_expr);
-            return match given {
-                [on, name, ..] if given.len() == 3 || spread => Some((Some(on), text_of(name))),
-                _ => None,
-            };
+        if let [on, name, _] = given
+            && self.is_builtin(call, "setattr")
+        {
+            return (Some(on), text_of(name).into_iter().collect());
         }
         let Expr::Attribute(method) = &*call.func else {
-            return None;
+            return (None, Vec::new());
         };
-        let name = match (method.attr.as_str(), given) {
-            ("setdefault", [name, ..]) => text_of(name),
-            ("update" | "setdefault", _) => None,
-            _ => return None,
+        let names = match (method.attr.as_str(), given) {
+            ("setdefault", [name, ..]) => text_of(name).into_iter().collect(),
+            ("update", given) => {
+                let items = given.iter().filter_map(Expr::as_dict_expr);
+                let keys = items.flat_map(|given| given.iter_keys().flatten());
+                let named = call.arguments.keywords.iter();
+                let named = named.filter_map(|each| each.arg.as_ref().map(ToString::to_string));
+                keys.filter_map(text_of).chain(named).collect()
+            }
+            _ => Vec::new(),
         };
-        Some((self.whose_names(&method.value)?, name))
+        (self.whose_names(&method.value), names)
     }
 
-    /// What `names |= …` sets, `names` a dictionary of names: Python puts them in it before it refuses to put it back.
-    fn updated(&mut self, assign: &StmtAugAssign) {
-        let merges = assign.op == Operator::BitOr;
-        if let Some(on) = self.whose_names(&assign.target).filter(|_| merges) {
-            self.set(assign.start(), on, None);
-        }
-    }
-
-    /// The names of what `expr` is the dictionary of: a dotted name's (`pkg.__dict__`, `vars(pkg)`), or, by a function's or a
-    /// frame's globals, the module's own, `Some(None)`.
-    fn whose_names<'e>(&self, expr: &'e Expr) -> Option<Option<&'e Expr>> {
+    /// The names of what `expr` is the dictionary of: `pkg` of `pkg.__dict__` and `vars(pkg)`, `f` of a function's `f.__globals__`.
+    fn whose_names<'e>(&self, expr: &'e Expr) -> Option<&'e Expr> {
         match expr {
-            Expr::Attribute(names) => match names.attr.as_str() {
-                "__dict__" => Some(Some(&names.value)),
-                "__globals__" | "f_globals" | "f_locals" => Some(None),
-                _ => None,
-            },
+            Expr::Attribute(names) if matches!(&*names.attr, "__dict__" | "__globals__") => {
+                Some(&names.value)
+            }
             Expr::Call(call) if self.is_builtin(call, "vars") => {
                 match (&*call.arguments.args, &*call.arguments.keywords) {
-                    ([on], []) => Some(Some(on)),
+                    ([on], []) => Some(on),
                     _ => None,
                 }
             }
@@ -1272,14 +1260,6 @@ impl Collector<'_> {
         match read.qualified.as_deref() {
             Some(read) => read.strip_prefix("builtins.").unwrap_or(read) == name,
             None => parts == [name] && read.declined == Some("star-import"),
-        }
-    }
-
-    /// One name set, `on` what a dotted name gives; on what no dotted name gives, it is not read.
-    fn set(&mut self, at: TextSize, on: Option<&Expr>, name: Option<String>) {
-        if on.is_none_or(is_dotted) {
-            let on = on.map(Ranged::start);
-            self.stored.push(Stored { at, on, name });
         }
     }
 

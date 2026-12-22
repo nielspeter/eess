@@ -24336,7 +24336,8 @@
           "name": "files",
           "args": [
            "src/*/util.py",
-           "src/*/_set.py"
+           "src/*/_set.py",
+           "src/*/app/util.py"
           ]
          }
         ]
@@ -24357,8 +24358,17 @@
    "verdict": {
     "red": true,
     "kind": "violation",
-    "note": "the project sets `util` on each of these packages, from its own code or from another module's: Python gives the import that value, and never loads the submodule, wherever the code that sets it has run (bug 0850). Whether it has is not read: in `by_other` and `by_function_uncalled` it has not, and Python takes the submodule. A name that is not written out may be any. What is set on an object, a class, another module or a parameter is no name of the package's, a method that is called `setattr` is not Python's own, and what only reads a function's globals sets nothing: those are green",
+    "note": "the project sets `util` on each of these packages, from its own code or from another module's: Python gives the import that value, and never loads the submodule, wherever the code that sets it has run (bug 0850). Whether it has is not read: in `by_other`, `by_a_test` and `by_function_uncalled` it has not, and Python takes the submodule. What is set on an object, a class, another module or a parameter is no name of the package's, whatever that is called: `called` is a package and a variable of four modules. A name that is not written out is not read (bug 0853). A method that is called `setattr` is not Python's own, and what only reads a function's globals sets nothing: those are green",
     "because": [
+     {
+      "file": "stored/src/takes/by_a_test.py",
+      "line": 1,
+      "says": [
+       "`from by_a_test import util` imports `by_a_test` (`stored/src/by_a_test/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/tests/conftest.py:5` sets `util` on `by_a_test`, so this import may take that and not the module `by_a_test.util`; import the module as `by_a_test.util`"
+      ]
+     },
      {
       "file": "stored/src/takes/by_alias.py",
       "line": 1,
@@ -24410,24 +24420,6 @@
        "`from by_dict import util` imports `by_dict` (`stored/src/by_dict/__init__.py`)",
        "none of what the rule allows",
        "`stored/src/by_dict/_set.py:2` sets `util` on `by_dict`, so this import may take that and not the module `by_dict.util`; import the module as `by_dict.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/by_dict_name.py",
-      "line": 1,
-      "says": [
-       "`from by_dict_name import util` imports `by_dict_name` (`stored/src/by_dict_name/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/by_dict_name/_set.py:3` sets a name it does not write out on `by_dict_name`, so this import may take that and not the module `by_dict_name.util`; import the module as `by_dict_name.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/by_either.py",
-      "line": 1,
-      "says": [
-       "`from by_either import util` imports `by_either` (`stored/src/by_either/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/by_either/_set.py:7` may set `util` on `by_either`, so this import may take that and not the module `by_either.util`; import the module as `by_either.util`"
       ]
      },
      {
@@ -24493,21 +24485,21 @@
       ]
      },
      {
-      "file": "stored/src/takes/by_merge.py",
-      "line": 1,
-      "says": [
-       "`from by_merge import util` imports `by_merge` (`stored/src/by_merge/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/by_merge/_set.py:3` sets a name it does not write out on `by_merge`, so this import may take that and not the module `by_merge.util`; import the module as `by_merge.util`"
-      ]
-     },
-     {
       "file": "stored/src/takes/by_name_and_written.py",
       "line": 1,
       "says": [
        "`from by_name_and_written import util` imports `by_name_and_written` (`stored/src/by_name_and_written/__init__.py`)",
        "none of what the rule allows",
        "`stored/src/by_name_and_written/_set.py:4` sets `util` on `by_name_and_written`, so this import may take that and not the module `by_name_and_written.util`; import the module as `by_name_and_written.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_optional.py",
+      "line": 1,
+      "says": [
+       "`from by_optional import util` imports `by_optional` (`stored/src/by_optional/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_optional/_set.py:5` sets `util` on `by_optional`, so this import may take that and not the module `by_optional.util`; import the module as `by_optional.util`"
       ]
      },
      {
@@ -24526,15 +24518,6 @@
        "`from by_setattr import util` imports `by_setattr` (`stored/src/by_setattr/__init__.py`)",
        "none of what the rule allows",
        "`stored/src/by_setattr/_set.py:2` sets `util` on `by_setattr`, so this import may take that and not the module `by_setattr.util`; import the module as `by_setattr.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/by_setattr_name.py",
-      "line": 1,
-      "says": [
-       "`from by_setattr_name import util` imports `by_setattr_name` (`stored/src/by_setattr_name/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/by_setattr_name/_set.py:3` sets a name it does not write out on `by_setattr_name`, so this import may take that and not the module `by_setattr_name.util`; import the module as `by_setattr_name.util`"
       ]
      },
      {
@@ -24570,7 +24553,16 @@
       "says": [
        "`from by_update import util` imports `by_update` (`stored/src/by_update/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_update/_set.py:2` sets a name it does not write out on `by_update`, so this import may take that and not the module `by_update.util`; import the module as `by_update.util`"
+       "`stored/src/by_update/_set.py:2` sets `util` on `by_update`, so this import may take that and not the module `by_update.util`; import the module as `by_update.util`"
+      ]
+     },
+     {
+      "file": "stored/src/takes/by_update_dict.py",
+      "line": 1,
+      "says": [
+       "`from by_update_dict import util` imports `by_update_dict` (`stored/src/by_update_dict/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/by_update_dict/_set.py:2` sets `util` on `by_update_dict`, so this import may take that and not the module `by_update_dict.util`; import the module as `by_update_dict.util`"
       ]
      },
      {
@@ -24588,7 +24580,7 @@
       "says": [
        "`from by_vars_update import util` imports `by_vars_update` (`stored/src/by_vars_update/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/by_vars_update/_set.py:2` sets a name it does not write out on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`; import the module as `by_vars_update.util`"
+       "`stored/src/by_vars_update/_set.py:2` sets `util` on `by_vars_update`, so this import may take that and not the module `by_vars_update.util`; import the module as `by_vars_update.util`"
       ]
      },
      {
@@ -24628,6 +24620,15 @@
       ]
      },
      {
+      "file": "stored/src/takes/over_an_import.py",
+      "line": 1,
+      "says": [
+       "`from over_an_import import util` imports `over_an_import` (`stored/src/over_an_import/__init__.py`)",
+       "none of what the rule allows",
+       "`stored/src/over_an_import/_set.py:2` sets `util` on `over_an_import`, so this import may take that and not the module `over_an_import.util`; import the module as `over_an_import.util`"
+      ]
+     },
+     {
       "file": "stored/src/takes/own_fglobals.py",
       "line": 1,
       "says": [
@@ -24642,42 +24643,7 @@
       "says": [
        "`from own_fglobals_update import util` imports `own_fglobals_update` (`stored/src/own_fglobals_update/__init__.py`)",
        "none of what the rule allows",
-       "`stored/src/own_fglobals_update/__init__.py:2` sets a name it does not write out on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`; import the module as `own_fglobals_update.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/own_frame.py",
-      "line": 1,
-      "says": [
-       "`from own_frame import util` imports `own_frame` (`stored/src/own_frame/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/own_frame/__init__.py:5` sets `util` on `own_frame`, so this import may take that and not the module `own_frame.util`; import the module as `own_frame.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/own_lambda.py",
-      "line": 1,
-      "says": [
-       "`from own_lambda import util` imports `own_lambda` (`stored/src/own_lambda/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/own_lambda/__init__.py:1` sets `util` on `own_lambda`, so this import may take that and not the module `own_lambda.util`; import the module as `own_lambda.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/own_name.py",
-      "line": 1,
-      "says": [
-       "`from own_name import util` imports `own_name` (`stored/src/own_name/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/own_name/__init__.py:3` sets a name it does not write out on `own_name`, so this import may take that and not the module `own_name.util`; import the module as `own_name.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/own_resolve.py",
-      "line": 1,
-      "says": [
-       "`from own_resolve import util` imports `own_resolve` (`stored/src/own_resolve/__init__.py`)",
-       "none of what the rule allows"
+       "`stored/src/own_fglobals_update/__init__.py:2` sets `util` on `own_fglobals_update`, so this import may take that and not the module `own_fglobals_update.util`; import the module as `own_fglobals_update.util`"
       ]
      },
      {
@@ -24687,15 +24653,6 @@
        "`from own_setdefault import util` imports `own_setdefault` (`stored/src/own_setdefault/__init__.py`)",
        "none of what the rule allows",
        "`stored/src/own_setdefault/__init__.py:2` sets `util` on `own_setdefault`, so this import may take that and not the module `own_setdefault.util`; import the module as `own_setdefault.util`"
-      ]
-     },
-     {
-      "file": "stored/src/takes/own_stack.py",
-      "line": 1,
-      "says": [
-       "`from own_stack import util` imports `own_stack` (`stored/src/own_stack/__init__.py`)",
-       "none of what the rule allows",
-       "`stored/src/own_stack/__init__.py:2` sets `util` on `own_stack`, so this import may take that and not the module `own_stack.util`; import the module as `own_stack.util`"
       ]
      }
     ]
@@ -24746,6 +24703,7 @@
           "args": [
            "src/*/util.py",
            "src/*/_set.py",
+           "src/*/app/util.py",
            "src/*/__init__.py",
            "src/in_a_namespace/**"
           ]
@@ -24927,8 +24885,8 @@
       "file": "stored/src/uses/filled.py",
       "line": 1,
       "says": [
-       "`filled` binds no `DB` itself: `stored/src/boot.py:16` sets a name it does not write out on `filled`",
-       "bind it in `filled` too"
+       "`filled` is `stored/src/filled.py`, which binds no `DB` that can be read",
+       "correct the name"
       ]
      },
      {
@@ -25014,19 +24972,11 @@
    "verdict": {
     "red": true,
     "kind": "cause",
-    "note": "reading them says nothing of what the module sets, and what `sets.py` sets is no `__package__`: Python reads those imports from the package, and they are green (bug 0850). `moved.py` sets its own `__package__`, and `moved_by_name.py` by a name it does not write out: Python takes `x` from `elsewhere.util`",
+    "note": "reading them says nothing of what the module sets, and what `sets.py` and `moved_by_name.py` set is no `__package__`, nor is what `patches.py` sets in the globals of another module's functions, or `of_an_object.py` on an object: Python reads those imports from the package, and they are green (bug 0850). `moved.py` sets its own `__package__`: Python takes `x` from `elsewhere.util`",
     "because": [
      {
       "file": "stored/src/reads/moved.py",
       "line": 5,
-      "says": [
-       "what `from .util import x` imports is not known",
-       "this module may set its own `__package__`"
-      ]
-     },
-     {
-      "file": "stored/src/reads/moved_by_name.py",
-      "line": 6,
       "says": [
        "what `from .util import x` imports is not known",
        "this module may set its own `__package__`"

@@ -13,9 +13,10 @@ use ruff_text_size::Ranged;
 
 use crate::PyVersion;
 use crate::defined::may_add;
-use crate::facts::{AllChange, Facts, Import, ImportKind, Store, bound_names};
+use crate::facts::{AllChange, Def, DefKind, Facts, Import, ImportKind, Store, bound_names};
 use crate::modules::{Modules, Other, Place, Thing, Written};
 use crate::resolve::{Found, ImportResolution, ModuleOrigin, Order, absolute_from};
+use crate::scopes::Binder;
 
 /// Whether a module binds a name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -714,16 +715,32 @@ pub(crate) fn binds_all_unread(facts: &Facts) -> bool {
 
 /// Whether the module assigns, or may assign, its own `__package__`, from which Python reads its relative imports, whatever its name
 /// says: by its own statements (bug 0843), by a way it may give itself names that its code does not spell, its globals, the
-/// module object, … ([`may_add`], bug 0846), or by a function's or a frame's globals (bug 0850).
+/// module object, … ([`may_add`], bug 0846), or by the globals of a function it defines (bug 0850).
 pub(crate) fn sets_own_package(facts: &Facts) -> bool {
-    let sets = |store: &Store| {
-        let named = store
-            .name
-            .as_deref()
-            .is_none_or(|name| name == "__package__");
-        store.reference.is_none() && named
-    };
+    let sets = |store: &Store| store.name == "__package__" && is_its_own(facts, store);
     writes_own_package(facts) || may_add(facts) || facts.stores.iter().any(sets)
+}
+
+/// Whether `store` sets a name of the module's own: in the globals of a function that the module defines, by a name that is that
+/// function for certain. A decorator may give another module's, and any other function's globals are not known to be these.
+pub(crate) fn is_its_own(facts: &Facts, store: &Store) -> bool {
+    let Some(read) = facts.references.get(store.reference) else {
+        return false;
+    };
+    let ([first, globals, ..], resolved) = (&*read.parts, &read.resolved) else {
+        return false;
+    };
+    let is_it_alone = resolved.binder == Binder::Local
+        && !resolved.in_a_function
+        && !resolved.value
+        && resolved.aliases.is_empty();
+    let mut defined = facts.defs.iter().filter(|def| def.qualname == *first);
+    let is_plain =
+        |def: &Def| matches!(def.kind, DefKind::Function { .. }) && def.decorators.is_empty();
+    globals == "__globals__"
+        && is_it_alone
+        && defined.next().is_some_and(is_plain)
+        && defined.all(is_plain)
 }
 
 /// Whether the module's own statements assign its `__package__` (bug 0843).

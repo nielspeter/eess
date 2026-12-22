@@ -1,3 +1,10 @@
 import by_setattr_name
-for name in ['util']:
-    setattr(by_setattr_name, name, 1)
+
+
+def register(cls):
+    setattr(by_setattr_name, cls.__name__, cls)
+    return cls
+
+
+@register
+class Thing: ...

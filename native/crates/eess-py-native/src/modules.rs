@@ -185,39 +185,16 @@ impl Asked {
     }
 }
 
-/// Where the project's code sets each name on a module ([`Memo::stores`]).
-type Stores = BTreeMap<Option<String>, Vec<(usize, usize)>>;
+/// Where the project's code sets each name on what a dotted name gives ([`Memo::stores`]).
+type Stores = BTreeMap<String, Vec<(usize, usize)>>;
 
-/// A module's name, and a name of it, `None` where it is not written out.
-type OfAModule = (String, Option<String>);
+/// The first place, a file as a finding writes it and a line, that sets one name on each module that any does.
+type Settings = BTreeMap<String, (String, usize)>;
 
-/// What sets a name on a module, in the order that one is said before another: what certainly sets it, by the name written out, first.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-struct Setting {
-    /// Whether what it is set on is not known to be the module.
-    perhaps: bool,
-    /// Whether the name is not written out, so that it may be any.
-    unnamed: bool,
-    /// The file, as a finding writes it, and the line.
-    path: String,
-    line: usize,
-    /// The module it is set on.
-    on: String,
-}
-
-impl Setting {
-    /// It in words, of the name `name`: "`src/boot.py:4` sets `db` on `pkg`".
-    fn said(&self, name: &str) -> String {
-        let how = if self.perhaps { "may set" } else { "sets" };
-        let what = match self.unnamed {
-            true => "a name it does not write out".to_owned(),
-            false => format!("`{name}`"),
-        };
-        format!(
-            "`{}:{}` {how} {what} on `{}`",
-            self.path, self.line, self.on
-        )
-    }
+/// What a name is set on, by the dotted name it is set by: `pkg` of `pkg`, `pkg.__dict__` and `pkg.__dict__.update`.
+fn whose(parts: &[String]) -> &[String] {
+    let end = parts.iter().position(|part| part == "__dict__");
+    parts.get(..end.unwrap_or(parts.len())).unwrap_or(parts)
 }
 
 /// What [`Modules::settles`] is asked: the names, those of them declared missing, and the first part of the other.
@@ -257,8 +234,7 @@ type EveryWay = (PathBuf, String, bindings::Asked);
 /// Why no field can depend on the rule that filled it (the enforcement review of spike 0800's build):
 /// - `root`, `real_root`, `kept`, `seen`, `stems`, `bearers`, `unread`, `called`, `anchors`, `called_by` and `stores` are
 ///   made from the project's files and the read alone, whichever rule asks first.
-/// - `settings` is kept by the module and the name asked of, and asks of what the project writes by a question of its own, never the
-///   rule's.
+/// - `settings` is kept by the name asked of, for every module, and what each thing it is set on is asks nothing of a rule.
 /// - `places`, `read`, `others_read`, `always`, `every_way` and `ours` are kept by everything their answer reads (a path, a path
 ///   and a name, with a line and the module's imports of itself, a first name), each made whole by a function of the project, the read and the run's resolver.
 /// - `settled` is kept by the names a rule asks for, those it declares missing and the first part asked of: the
@@ -303,11 +279,10 @@ pub(crate) struct Memo {
     by_name: OnceCell<(names::Asked, names::Asked)>,
     /// What [`Modules::called_by`] answered.
     called_by: OnceCell<(BTreeSet<String>, bool)>,
-    /// Where the project's code sets a name on another module, by the name, `None` where it is not written out: the file and the store,
-    /// by their indices.
+    /// Where the project's code sets a name on what a dotted name gives, by the name: the file and the store, by their indices.
     stores: OnceCell<Stores>,
-    /// What [`Modules::setting`] answered, by the module's name and the name.
-    settings: RefCell<BTreeMap<OfAModule, Option<Setting>>>,
+    /// What [`Modules::settings`] answered, by the name.
+    settings: RefCell<BTreeMap<String, Arc<Settings>>>,
     /// Whether each first name of an import is a module of the project's.
     ours: RefCell<BTreeMap<String, bool>>,
 }
@@ -1344,45 +1319,43 @@ impl<'p> Modules<'p> {
         })
     }
 
-    /// What the project's code sets `name` on one of `modules` by, from anywhere (bug 0850), in words ([`Setting::said`]): `pkg.x = 1`
-    /// where `pkg` is it, or may be, by what the names walk says it is; a name that is not written out, which may be this one; and
-    /// what one of them sets on itself by its functions' or its frames' globals. Whether that has run is not asked. Nothing where the
-    /// names walk asks ([`Written::stores`]).
+    /// What the project's code sets `name` on one of `modules` by, from anywhere (bug 0850), in words: `pkg.x = 1` where `pkg` is it by
+    /// an import, and what one of them sets on itself by the globals of a function it defines. Whether that has run is not asked.
+    /// Nothing where the names walk asks ([`Written::stores`]).
     pub(crate) fn set_on(
         &self,
         written: Written<'_>,
         modules: &[String],
         name: &str,
     ) -> Option<String> {
-        let modules = modules.iter().filter(|_| written.stores);
-        let settings = modules
-            .flat_map(|module| [self.setting(module, Some(name)), self.setting(module, None)]);
-        settings.flatten().min().map(|setting| setting.said(name))
+        let settings = written.stores.then(|| self.settings(name))?;
+        let set = modules.iter();
+        let set = set.filter_map(|module| Some((settings.get(module)?, module)));
+        let ((path, line), module) = set.min()?;
+        Some(format!("`{path}:{line}` sets `{name}` on `{module}`"))
     }
 
-    /// The first of what sets `name` on the module `module`, or, with `None`, a name that is not written out.
-    fn setting(&self, module: &str, name: Option<&str>) -> Option<Setting> {
-        let key = (module.to_owned(), name.map(str::to_owned));
-        let stores = self.stores().get(&key.1)?;
-        if let Some(setting) = self.settings.borrow().get(&key) {
-            return setting.clone();
+    /// The first place that sets `name` on each module that any does.
+    fn settings(&self, name: &str) -> Arc<Settings> {
+        if let Some(settings) = self.settings.borrow().get(name) {
+            return settings.clone();
         }
         // Which root comes first is asked of each of these reads on its own, and says nothing of the import that is asked about.
-        let ((said, ran_out), _) = self.resolver.turning_on(|| self.set_by(stores, module));
-        // A budget that ran out says "no" of what it did not look at.
-        let set = said
-            .into_iter()
-            .filter(|(names, ..)| ran_out || *names != names::Names::No);
-        let set = set.map(|(names, path, line)| Setting {
-            perhaps: !matches!(names, names::Names::Yes(_)),
-            unnamed: name.is_none(),
-            path: project::from_cwd(&self.project.root, path),
-            line,
-            on: module.to_owned(),
+        let (set, _) = self.resolver.turning_on(|| {
+            let stores = self.stores().get(name).into_iter().flatten();
+            stores
+                .flat_map(|store| self.set_by(store))
+                .collect::<BTreeSet<_>>()
         });
-        let setting = set.min();
-        self.settings.borrow_mut().insert(key, setting.clone());
-        setting
+        let mut settings = Settings::new();
+        for (path, line, module) in set {
+            settings.entry(module).or_insert((path, line));
+        }
+        let settings = Arc::new(settings);
+        self.settings
+            .borrow_mut()
+            .insert(name.to_owned(), settings.clone());
+        settings
     }
 
     /// The facts of the project's file `at`, by its index.
@@ -1411,34 +1384,32 @@ impl<'p> Modules<'p> {
         })
     }
 
-    /// Whether each of `stores` sets its name on the module `module`, its file and its line; and whether what the names walk may look
-    /// for ran out.
-    fn set_by(
-        &self,
-        stores: &[(usize, usize)],
-        module: &str,
-    ) -> (Vec<(names::Names, &str, usize)>, bool) {
-        let of_its_names = ["", ".__dict__", ".__dict__.update", ".__dict__.setdefault"];
-        let of_its_names = of_its_names.map(|rest| format!("{module}{rest}"));
-        let asked = names::Asked::of(&of_its_names, std::iter::empty(), names::Asks::It, self);
-        let is_it = |(at, each): &(usize, usize)| {
+    /// The file, the line and the module that a store sets its name on: each name of its own module, or the one module that what it is
+    /// set on is for certain; none of what may be another thing.
+    fn set_by(&self, (at, each): &(usize, usize)) -> Vec<(String, usize, String)> {
+        let set = || {
             let (file, facts) = (self.project.files.get(*at)?, self.facts_of_file(*at)?);
             let store = facts.stores.get(*each)?;
-            let names = match store.reference {
-                None if self.place(&file.absolute, false).names.contains(module) => {
-                    names::Names::Yes(module.to_owned())
-                }
-                None => names::Names::No,
-                Some(reference) => {
-                    let read = facts.references.get(reference)?.into();
-                    let own = names::OfItsOwn::ByItsModule;
-                    names::Meant::of(read, &file.absolute, own, self)?.is_one_of(&asked)
-                }
+            let modules: Vec<String> = if bindings::is_its_own(facts, store) {
+                let own = self.place(&file.absolute, false);
+                own.names.iter().cloned().collect()
+            } else {
+                let read = facts.references.get(store.reference)?;
+                let on = names::Read {
+                    parts: whose(&read.parts),
+                    resolved: &read.resolved,
+                };
+                let own = names::OfItsOwn::ByItsModule;
+                let meant = names::Meant::of(on, &file.absolute, own, self)?;
+                meant.module().iter().map(ToString::to_string).collect()
             };
-            Some((names, file.path.as_str(), store.line))
+            let place = |module| {
+                let path = project::from_cwd(&self.project.root, &file.path);
+                (path, store.line, module)
+            };
+            Some(modules.into_iter().map(place).collect())
         };
-        let said = stores.iter().filter_map(is_it).collect();
-        (said, asked.ran_out().is_some())
+        set().unwrap_or_default()
     }
 
     /// The names by which the project may call what imports a module by name ([`imports::called_by`]), and whether every Python

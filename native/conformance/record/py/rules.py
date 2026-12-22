@@ -841,7 +841,7 @@ class Project:
         self.placed, self.named, self.bearers, self.spellings, self.enums = {}, {}, None, {}, None
         # Whether each first name of an import is the project's, and the names the rule declares missing.
         self.tops, self.declared = {}, set()
-        # Each name the project's code sets on what a reference gives, and whether one is set on a module.
+        # Each name the project's code sets on what a reference gives, and on which modules.
         self.stores, self.stored = None, {}
         # Not where the names walk asks, whoever asks the walk: what sets a name on which module is what the walk says.
         self.walks = threading.local()
@@ -1259,20 +1259,18 @@ class Project:
 
     def set_on(self, modules: list, name: str):
         """What the project's code sets a name on one of these modules by, from anywhere (bug 0850), in words: as an attribute or in its
-        `__dict__`, by what the names walk says the name it is set on is, or may be; one that is not written out may be any; and by a
-        function's or a frame's globals, on the module they are written in. Whether that has run is not asked. Not asked for the
-        walk itself."""
+        `__dict__`, where what it is set on is that module by an import, and nothing else; and by the globals of a function, on the module
+        that defines it. Whether that has run is not asked. Not asked for the names walk itself."""
         if getattr(self.walks, "asking", False):
             return None
-        # The surest first: what is the module, then what is written out, then by the file and the line.
-        found = [(each[0], written is None, *each[1:]) for module in modules for written in (name, None) for each in self.settings(module, written)]
+        found = [(*each, module) for module in modules for each in self.settings(module, name)]
         if not found:
             return None
-        perhaps, computed, path, line, module = min(found)
-        return f"`{path}:{line}` {'may set' if perhaps else 'sets'} {'a name it does not write out' if computed else f'`{name}`'} on `{module}`"
+        path, line, module = min(found)
+        return f"`{path}:{line}` sets `{name}` on `{module}`"
 
-    def settings(self, module: str, name) -> list:
-        """Each place that sets this name, or with None one that is not written out, on a module: whether only perhaps, and where."""
+    def settings(self, module: str, name: str) -> list:
+        """Each place that sets this name on a module."""
         if self.stores is None:
             # Made whole before it is kept: a project is asked from several threads.
             stores = collections.defaultdict(list)
@@ -1281,21 +1279,24 @@ class Project:
             for file, path in kept or [(file, os.path.relpath(file, self.root)) for file in sorted(self.facts_by_file)]:
                 read = self.facts_by_file.get(os.path.realpath(file)) or {}
                 for each in read.get("stores", []):
-                    on = None if each["reference"] is None else read["references"][each["reference"]]
-                    stores[each["name"]].append((file, self.from_cwd(path), each["line"], on))
+                    stores[each["name"]].append((file, self.from_cwd(path), read, each))
             self.stores = dict(stores)
         if name not in self.stores:
             return []
-        if (module, name) not in self.stored:
-            texts = [module, f"{module}.__dict__", f"{module}.__dict__.update", f"{module}.__dict__.setdefault"]
-            out = []
-            for file, path, line, on in self.stores[name]:
-                is_it = module in self.module_names_of(file) if on is None else self.asks(
-                    on, file, module_name(pathlib.Path(file), self.roots)[0], texts, False)[0]
-                if is_it is not False:
-                    out.append((is_it is not True, path, line, module))
-            self.stored[module, name] = out
-        return self.stored[module, name]
+        if name not in self.stored:
+            self.stored[name] = [(self.set_by(file, read, each), path, each["line"]) for file, path, read, each in self.stores[name]]
+        return [(path, line) for modules, path, line in self.stored[name] if module in modules]
+
+    def set_by(self, file: str, read: dict, store: dict) -> set:
+        """The modules a store sets its name on."""
+        if sets_itself(read, store):
+            return self.module_names_of(file)
+        on, own = read["references"][store["reference"]], self.name_of(file)
+        parts = on["parts"][:on["parts"].index("__dict__")] if "__dict__" in on["parts"] else on["parts"]
+        meanings = self.meanings((), False)[1]
+        # The same under each order of the roots that loads the file.
+        each = {meanings[id(reading)].module(on, parts, file, own) for reading in self.orders(file, own) or self.readings}
+        return each - {None} if len(each) == 1 else set()
 
     def what_from_takes(self, answer: dict, name: str, finds: dict) -> str:
         """What `from m import x` takes, `answer` what it found `m` as: bound where `m`'s module `x` is found, or `m` binds `x` by
@@ -2690,13 +2691,22 @@ def writes_own_package(top: dict) -> bool:
 
 def sets_own_package(read: dict) -> bool:
     """Whether the module assigns, or may assign, its own `__package__`: by its own statements (bug 0843), by a way it may give
-    itself names that its code does not spell (`may_add`, bug 0846), or by a function's or a frame's globals (bug 0850)."""
-    by_globals = any(each["reference"] is None and each["name"] in ("__package__", None) for each in read["stores"])
-    return writes_own_package(read["scopes"]) or may_add(read) or by_globals
+    itself names that its code does not spell (`may_add`, bug 0846), or by the globals of a function it defines (bug 0850)."""
+    return writes_own_package(read["scopes"]) or may_add(read) or any(each["name"] == "__package__" and sets_itself(read, each) for each in read["stores"])
+
+
+def sets_itself(read: dict, store: dict) -> bool:
+    """Whether a store sets a name of its own module: in the globals of a function the module defines, by a name that is nothing but that
+    function. What a decorator gives may be another module's."""
+    on = read["references"][store["reference"]]
+    if on["parts"][1:2] != ["__globals__"] or on["bound"] != "local" or on["lookup"] in ("fast", "cell", "free", "class_or_free"):
+        return False
+    defined = [each for each in read["defs"] if each["qualname"] == on["parts"][0]]
+    return bool(defined) and not on.get("aliases") and not on.get("value") and all(each["kind"] == "function" and not each["decorators"] for each in defined)
 
 
 MAY_ADD = ("globals", "locals", "vars", "exec", "eval", "setattr", "sys.modules", "sys._getframe", "inspect.currentframe",
-           "importlib.import_module", "pkgutil.resolve_name", "__import__")
+           "importlib.import_module", "__import__")
 
 
 def may_add(read: dict) -> bool:

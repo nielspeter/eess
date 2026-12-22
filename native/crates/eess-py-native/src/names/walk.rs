@@ -59,6 +59,8 @@ pub(super) struct Bound {
 pub(super) struct Placed {
     pub spelled: BTreeSet<String>,
     pub lies: Lies,
+    /// Whether it is a module that is found, and its package gives the name a value or a definition of its own too.
+    pub hidden: bool,
 }
 
 /// What is kept of an answer beside it: the questions on the order of the roots that it turned on.
@@ -109,6 +111,8 @@ pub(super) struct Ground {
     pub modules: BTreeMap<Word, Stand>,
     /// Whether it may be anything but a module that is found.
     pub other: bool,
+    /// The same, and by what an import of the name overrules too, which `other` leaves out.
+    pub besides: bool,
     /// Shared between the names that have the same, for one may reach thousands of names (`a1 = a0`, `a2 = a1`, …).
     pub gaps: Arc<BTreeSet<Gap>>,
     pub value: bool,
@@ -131,6 +135,7 @@ impl Ground {
         });
         modules
             && (!self.other || new.other)
+            && (!self.besides || new.besides)
             && self.gaps.is_subset(&new.gaps)
             && (!self.value || new.value)
             && self.defined.is_subset(&new.defined)
@@ -147,6 +152,7 @@ impl Ground {
             *known = known.or(held);
         }
         self.other |= other.other && stand.counts;
+        self.besides |= other.besides && (stand.counts || stand.doubted);
         self.take_gaps(&other.gaps);
         self.value |= other.value;
         self.defined.extend(other.defined.iter().cloned());
@@ -162,6 +168,14 @@ impl Ground {
         } else if !Arc::ptr_eq(&self.gaps, other) && !other.is_subset(&self.gaps) {
             Arc::make_mut(&mut self.gaps).extend(other.iter().cloned());
         }
+    }
+
+    /// The one module it is, whichever way gives it: where it may be another, a value or what is not known, none.
+    fn is_the_module(&self) -> Option<&Word> {
+        let mut modules = self.modules.iter();
+        let (module, stand) = modules.next()?;
+        let alone = modules.next().is_none() && !self.besides && !self.value;
+        (alone && !stand.doubted && self.gaps.is_empty()).then_some(module)
     }
 
     fn is_called(&mut self, name: &str) {
@@ -225,6 +239,8 @@ pub(super) struct Everywhere {
     pub gaps: Vec<Arc<BTreeSet<Gap>>>,
     pub value: bool,
     pub defined: BTreeSet<(PathBuf, Word)>,
+    /// The one module that it is under each ([`Ground::is_the_module`]).
+    pub module: Option<Word>,
     /// The last parts and the parts of its names, where every order was tried.
     ends: Option<(Few, Few)>,
 }
@@ -259,10 +275,14 @@ pub(super) fn everywhere(id: Id, file: &Path, modules: &Modules<'_>) -> Arc<Ever
         });
         defined.extend(each);
     }
+    let first = all.first().and_then(|ground| ground.is_the_module());
+    let module = first.filter(|_| every && all.iter().all(|each| each.is_the_module() == first));
+    let module = module.cloned();
     let found = Arc::new(Everywhere {
         gaps: all.iter().map(|ground| ground.gaps.clone()).collect(),
         value: all.iter().any(|ground| ground.value),
         defined,
+        module,
         ends: every.then_some(ends),
     });
     let mut known = modules.names.everywhere.borrow_mut();
@@ -344,9 +364,31 @@ impl<'m, 'p> Walk<'m, 'p> {
     }
 
     pub(super) fn placed(&self, id: Id, name: &str) -> Arc<Placed> {
-        self.once(&self.kept().placed, id, || Placed {
-            spelled: spelled(name, self.order, self.modules),
-            lies: self.lies(name),
+        self.once(&self.kept().placed, id, || {
+            let lies = self.lies(name);
+            Placed {
+                spelled: spelled(name, self.order, self.modules),
+                hidden: matches!(lies, Lies::Module(_)) && self.is_hidden(name),
+                lies,
+            }
+        })
+    }
+
+    /// Whether the package of the module `name` gives that name a value or a definition of its own too (`app = make()` beside
+    /// `app.py`), which none of what it is says.
+    fn is_hidden(&self, name: &str) -> bool {
+        let of_its_package = name.rsplit_once('.').and_then(|(package, last)| {
+            match self.modules.resolver.find_in(package, self.order) {
+                Found::File { path, .. } => self.of_a_module(&path, (package, true), last),
+                _ => None,
+            }
+        });
+        of_its_package.is_some_and(|id| {
+            let node = self.kept().node(id);
+            node.is_some_and(|node| {
+                let leads = self.leads(id, &node);
+                leads.value || leads.defined
+            })
         })
     }
 
@@ -454,7 +496,7 @@ impl Grounds<'_, '_> {
         };
         match &*node {
             Node::Itself(names) => {
-                ground.other = true;
+                (ground.other, ground.besides) = (true, true);
                 names.iter().for_each(|name| ground.is_called(name));
             }
             Node::Dotted(name) => {
@@ -462,8 +504,9 @@ impl Grounds<'_, '_> {
                 for name in &placed.spelled {
                     ground.is_called(name);
                 }
+                ground.besides = placed.hidden;
                 match &placed.lies {
-                    Lies::Elsewhere => ground.other = true,
+                    Lies::Elsewhere => (ground.other, ground.besides) = (true, true),
                     Lies::In(of) => ground.take(&known(of), Stand::SURE),
                     Lies::Module(None) => {
                         ground.modules.insert(name.clone(), Stand::SURE);
@@ -493,7 +536,8 @@ impl Grounds<'_, '_> {
             }
             Node::Part(of, part) => {
                 let held = known(of);
-                ground.other = held.other;
+                // What is taken of a value is another, whatever the module that it may be gives.
+                (ground.other, ground.besides) = (held.other, held.besides || held.value);
                 ground.parts = held.parts.clone();
                 ground.is_called(part);
                 ground.tops.extend(held.tops.iter().cloned());
@@ -528,6 +572,7 @@ impl Grounds<'_, '_> {
                     ground.take(&known(to), way.stand);
                 }
                 ground.other |= leads.rest;
+                ground.besides |= leads.rest;
                 ground.value |= leads.value;
                 for gap in &leads.gaps {
                     if let Some(part) = &gap.part {

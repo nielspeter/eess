@@ -1287,45 +1287,40 @@ IMPORTED = sorted(({"name": name, "import": at} for name in names | {name for na
                   key=lambda given: (given["name"], given["import"]))
 
 
-
 def stored(node):
-    # What a node sets names on (a dotted name's expression, or "own", the module itself by a function's or a frame's globals) and the
-    # name, None where it is not written out; None where it sets none (bug 0850).
+    # What a node sets names on, a dotted name's expression, and the names it writes out (bug 0850).
     def text(expr):
         whole = isinstance(expr, ast.Constant) and isinstance(expr.value, str) and not any(0xD800 <= ord(c) < 0xE000 or c == "\ufffd" for c in expr.value)
-        return expr.value if whole else None
+        return [expr.value] if whole else []
 
     def builtin(call, name):
         # By its name, which a `*` import may bind too, or by its module's.
         parts, read = CALLED.get(id(call), (None, None))
         return bool(parts) and ((read["qualified"] or "").removeprefix("builtins.") == name or parts == [name] and read["declined"] == "star-import")
 
-    def names_of(expr):
-        if isinstance(expr, ast.Attribute) and expr.attr == "__dict__":
+    def whose(expr):
+        if isinstance(expr, ast.Attribute) and expr.attr in ("__dict__", "__globals__"):
             return expr.value
-        if isinstance(expr, ast.Attribute) and expr.attr in ("__globals__", "f_globals", "f_locals"):
-            return "own"
         return expr.args[0] if builtin(expr, "vars") and len(expr.args) == 1 and not expr.keywords else None
 
     if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
-        return node.value, node.attr
+        return node.value, [node.attr]
     if isinstance(node, ast.Subscript) and isinstance(node.ctx, ast.Store):
-        return names_of(node.value), text(node.slice)
-    if isinstance(node, ast.AugAssign) and isinstance(node.op, ast.BitOr):
-        return names_of(node.target), None
+        return whose(node.value), text(node.slice)
     if builtin(node, "setattr"):
-        spread = any(isinstance(arg, ast.Starred) for arg in node.args)
-        return (node.args[0], text(node.args[1])) if len(node.args) == 3 or spread and len(node.args) > 1 else (None, None)
-    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("update", "setdefault"):
-        return names_of(node.func.value), text(node.args[0]) if node.func.attr == "setdefault" and node.args else None
-    return None, None
+        return (node.args[0], text(node.args[1])) if len(node.args) == 3 else (None, [])
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        given = {"setdefault": node.args[:1], "update": [key for arg in node.args if isinstance(arg, ast.Dict) for key in arg.keys]}.get(node.func.attr, [])
+        named = [each.arg for each in node.keywords if each.arg] if node.func.attr == "update" else []
+        return whose(node.func.value), [name for expr in given for name in text(expr)] + named
+    return None, []
 
 
-# An annotation alone sets nothing, and an augmented assignment of one name only what is there.
+# An annotation alone sets nothing, and an augmented assignment only what is there.
 NOT_SET = {id(node.target) for node in ast.walk(tree) if isinstance(node, ast.AugAssign) or isinstance(node, ast.AnnAssign) and node.value is None}
-STORES = [{"line": node.lineno, "reference": None if on == "own" else PLACES[on.lineno, on.col_offset], "name": name}
-          for node in ast.walk(tree) if id(node) not in NOT_SET for on, name in [stored(node)] if on == "own" or on is not None and dotted_parts(on)]
-STORES.sort(key=lambda store: (store["line"], store["reference"] is not None, store["reference"] or 0, store["name"] is not None, store["name"] or ""))
+STORES = [{"line": node.lineno, "reference": PLACES[on.lineno, on.col_offset], "name": name}
+          for node in ast.walk(tree) if id(node) not in NOT_SET for on, names in [stored(node)] if on is not None and dotted_parts(on) for name in names]
+STORES.sort(key=lambda store: (store["line"], store["reference"], store["name"]))
 answer = {
     "imports": facts.imports, "defs": facts.defs, "type_aliases": facts.type_aliases,
     "variables": facts.variables, "calls": facts.calls,

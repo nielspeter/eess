@@ -1,6 +1,6 @@
 def f(): pass
 
 
-for name in ['__package__']:
-    f.__globals__[name] = 'elsewhere'
+for name in ['more']:
+    f.__globals__[name] = 1
 from .util import x
