@@ -17,6 +17,7 @@ from eess_py import (
     modules_named,
     project,
     references,
+    rules_of,
     stdlib,
 )
 
@@ -30,7 +31,7 @@ modules(p).that().reside_in("app/**").that()  # E: "ModulesFilters" has no attri
 modules(p).that().reside_in("app/**").and_should()  # E: "ModulesFilters" has no attribute "and_should"  [attr-defined]
 modules(p).that().should().not_import("psycopg")  # E: Argument 1 to "not_import" of "ModulesConditions" has incompatible type "str"; expected "Made"  [arg-type]
 project(".", runs="member")  # E: Argument "runs" to "project" has incompatible type "Literal['member']"; expected "Literal['members', 'together'] | None"  [arg-type]
-modules(p).should().not_import(stdlib()).rule("my-id")  # E: Too many positional arguments for "rule" of "Rule"  [call-arg]
+modules(p).should().not_import(stdlib()).rule("my-id")  # E: No overload variant of "rule" of "Rule" matches argument type "str"  [call-overload]
 modules(p).that().reside_in("app/**", "lib/**")  # E: Too many arguments for "reside_in" of "ModulesFilters"  [call-arg]
 except_handlers(p).that().catch_broadly().should().not_be_silent().expect_missing("x")  # E: "ExceptHandlersRule" has no attribute "expect_missing"  [attr-defined]
 modules(p).should().not_import(stdlib()).reside_in("app/**")  # E: "ModulesRule" has no attribute "reside_in"  [attr-defined]
@@ -51,10 +52,19 @@ modules(p).should().only_import()  # E: Too few arguments for "only_import" of "
 modules(p).should().not_import(stdlib()).expect_missing()  # E: Too few arguments for "expect_missing" of "ModulesRule"  [call-arg]
 files()  # E: Too few arguments for "files"  [call-arg]
 modules_named()  # E: Too few arguments for "modules_named"  [call-arg]
+modules(p).should().not_import(stdlib()).rule()  # E: All overload variants of "rule" of "Rule" require at least one argument  [call-overload]
 
 # One text where a list of them is meant: each of its letters would be one, and `*` leaves files out.
 project(".", ignore="*.gen.py")  # E: Argument "ignore" to "project" has incompatible type "str"; expected "list[str] | tuple[str, ...] | None"  [arg-type]
 project(".", script_dirs="scripts")  # E: Argument "script_dirs" to "project" has incompatible type "str"; expected "list[str] | tuple[str, ...] | None"  [arg-type]
+
+# A step given another kind of thing than it takes, as a Python user writes it.
+modules(p).that().reside_in(["app/**"])  # E: Argument 1 to "reside_in" of "ModulesFilters" has incompatible type "list[str]"; expected "str"  [arg-type]
+modules(p).should().not_import(stdlib)  # E: Argument 1 to "not_import" of "ModulesConditions" has incompatible type "Callable[[], Made]"; expected "Made"  [arg-type]
+modules(project)  # E: Argument 1 to "modules" has incompatible type "def project(root: str | None = ..., *, script_dirs: list[str] | tuple[str, ...] | None = ..., ignore: list[str] | tuple[str, ...] | None = ..., runs: Literal['members', 'together'] | None = ...) -> Project"; expected "Project"  [arg-type]
+modules(p).should().be_free_of_cycles(ignoring="deferred_imports")  # E: Argument "ignoring" to "be_free_of_cycles" of "ModulesConditions" has incompatible type "Literal['deferred_imports']"; expected "Literal['deferred-imports'] | None"  [arg-type]
+modules(p).should().not_import(stdlib()).check(format="xml")  # E: Argument "format" to "check" of "Terminals" has incompatible type "Literal['xml']"; expected "Literal['terminal', 'json', 'github', 'auto'] | None"  [arg-type]
+rules_of([modules(p)])  # E: List item 0 has incompatible type "Modules"; expected "Terminals"  [list-item]
 
 # What the instrument itself rests on: a step's type is not `Any`, and a wrong one is told.
 assert_type(modules(p), ModulesRule)  # E: Expression is of type "Modules", not "ModulesRule"  [assert-type]

@@ -5,15 +5,18 @@ chain fails when it is run."""
 
 from __future__ import annotations
 
+import inspect
 import pathlib
 import re
 import subprocess
 import sys
+from collections.abc import Callable
+from typing import Any, get_overloads
 
 import pytest
 
 import eess_py
-from eess_py import ArchRuleError, Refused, RootsNotRead, files, modules, project, stdlib
+from eess_py import ArchConfigError, Project, Refused, RootsNotRead, Terminals, _builder, files, modules, project, rules_of, stdlib
 
 TYPED = pathlib.Path(__file__).resolve().parent / "fixtures" / "typed"
 WRONG = (TYPED / "wrong_chains.py").read_text(encoding="utf-8").splitlines()
@@ -26,7 +29,8 @@ def errors() -> list[tuple[str, str]]:
     """What mypy `--strict` says of the two files, each error as `<file>:<line>: <message>`; no configuration read."""
     ran = subprocess.run(
         [sys.executable, "-m", "mypy", "--strict", "--config-file=", "--no-incremental", "--no-error-summary",
-         "right_chains.py", "wrong_chains.py"],
+         # What follows an `assert` of a rule is code mypy does not read, and says so only with this.
+         "--warn-unreachable", "right_chains.py", "wrong_chains.py"],
         cwd=TYPED, capture_output=True, text=True)
     assert ran.returncode == 1 and not ran.stderr, ran.stdout + ran.stderr
     return [(where, message) for where, message in re.findall(r"^(\S+:\d+): error: (.*)$", ran.stdout, re.M)]
@@ -41,11 +45,26 @@ def test_each_step_of_a_right_chain_gives_the_type_it_should(errors: list[tuple[
 def test_each_wrong_chain_is_refused_for_its_own_reason_and_nothing_else_is(errors: list[tuple[str, str]]) -> None:
     said = [(where, message) for where, message in errors if where.startswith("wrong_chains.py")]
     assert said == [(f"wrong_chains.py:{line}", expected) for line, _, expected in CHAINS]
-    assert len(CHAINS) == 27
+    assert len(CHAINS) == 34
 
 
-@pytest.mark.parametrize(("chain", "expected"), [(chain, error) for _, chain, error in CHAINS
-                                                  if error.endswith(("[attr-defined]", "[call-arg]"))])
+def test_no_step_takes_or_gives_a_value_of_any_type() -> None:
+    # `Any` would let every mistake after it through, and the wrong chains above are not one of each step and subject.
+    offered = [f for f in vars(_builder).values() if getattr(f, "__module__", "") == _builder.__name__]
+    owners = [c for c in [*offered, Terminals] if inspect.isclass(c)]
+    public: list[Any] = [f for f in [*offered, *(m for c in owners for m in vars(c).values())]
+              if inspect.isfunction(f) and not f.__name__.startswith("_")]
+    typed = {f"{f.__qualname__}({name})": str(kind) for f in [*public, Project.__init__, rules_of]
+             for each in [f, *get_overloads(f)] for name, kind in each.__annotations__.items()}
+    assert {name for name, kind in typed.items() if "Any" in kind or "object" in kind} == {
+        # The plan and the request are JSON objects.
+        "Terminals.plan(return)", "Terminals.request(return)", "Terminals.request(environment)"}
+    assert len(public) > 100
+
+
+@pytest.mark.parametrize(("chain", "expected"), [
+    (chain, error) for _, chain, error in CHAINS
+    if error.endswith(("[attr-defined]", "[call-arg]", "[call-overload]")) or 'expected "list[str]' in error])
 def test_a_wrong_chain_fails_where_it_is_run(chain: str, expected: str) -> None:
     raised = AttributeError if expected.endswith("[attr-defined]") else TypeError
     name = re.findall(r'"(\w+)"', expected)[1 if raised is AttributeError else 0]
@@ -60,16 +79,37 @@ def test_what_only_a_value_makes_wrong_fails_when_it_is_judged(tmp_path: pathlib
                        "two/n/pyproject.toml": '[project]\nname = "n"\nversion = "1"\n'}.items():
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / name).write_text(text, encoding="utf-8")
-    one = str(tmp_path / "one")
-    modules(project(one)).should().not_import(stdlib()).check()
-    with pytest.raises(Refused, match='"psycopg" is none of files'):
-        modules(project(one)).should().not_import("psycopg").check()  # type: ignore[arg-type]
-    with pytest.raises(ArchRuleError, match="loaded zero units"):
-        modules(project(one, ignore="*.gen.py")).should().not_import(stdlib()).check()  # type: ignore[arg-type]
-    with pytest.raises(RootsNotRead, match="names 's', which is no folder"):
-        modules(project(one, script_dirs="scripts")).should().not_import(stdlib()).check()  # type: ignore[arg-type]
-    with pytest.raises(RootsNotRead, match="`runs` is 'member', which is neither"):
-        modules(project(str(tmp_path / "two"), runs="member")).should().not_import(files("m/**")).check()  # type: ignore[arg-type]
+    p, two = project(str(tmp_path / "one")), str(tmp_path / "two")
+    modules(p).should().not_import(stdlib()).check()
+    wrong: list[tuple[Callable[[], object], type[Exception], str]] = [
+        (lambda: modules(p).should().not_import("psycopg").check(),  # type: ignore[arg-type]
+         Refused, '"psycopg" is none of files'),
+        (lambda: modules(project(two, runs="member")).should().not_import(files("m/**")).check(),  # type: ignore[arg-type]
+         RootsNotRead, "`runs` is 'member', which is neither"),
+        (lambda: modules(p).that().reside_in(["app/**"]).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
+         Refused, r"reside_in\(\) takes one glob, a text"),
+        (lambda: modules(p).should().not_import(stdlib).check(),  # type: ignore[arg-type]
+         TypeError, "function is no value a plan writes"),
+        (lambda: modules(project).should().not_import(stdlib()).check(),  # type: ignore[arg-type]
+         AttributeError, "'function' object has no attribute"),
+        (lambda: modules(p).should().be_free_of_cycles(ignoring="deferred_imports").check(),  # type: ignore[arg-type]
+         Refused, "`ignoring` is \"deferred_imports\", not one of 'deferred-imports'"),
+        (lambda: modules(p).should().not_import(stdlib()).check(format="xml"),  # type: ignore[arg-type]
+         Refused, 'a `format` that is not .*: "xml"'),
+        (lambda: rules_of([modules(p)]),  # type: ignore[list-item]
+         ArchConfigError, r"RULES\[0\] is not a rule \(got Modules\)"),
+    ]
+    for judge, raised, says in wrong:
+        with pytest.raises(raised, match=says):
+            judge()
+
+
+def test_one_text_where_a_list_is_meant_is_refused_with_the_form_to_write() -> None:
+    # A text is a sequence too: each of its letters was a glob, or a folder.
+    with pytest.raises(TypeError, match=re.escape('`ignore` takes a list of texts, and was given one text: write `ignore=["*.gen.py"]`')):
+        Project(".", ignore="*.gen.py")  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match=re.escape('write `script_dirs=["scripts"]`')):
+        project(".", script_dirs="scripts")  # type: ignore[arg-type]
 
 
 def test_a_rule_is_neither_true_nor_false_before_it_is_judged(tmp_path: pathlib.Path) -> None:
@@ -82,3 +122,7 @@ def test_a_rule_is_neither_true_nor_false_before_it_is_judged(tmp_path: pathlib.
                          cwd=tmp_path, capture_output=True, text=True)
     assert ran.returncode == 1 and "1 failed" in ran.stdout, ran.stdout + ran.stderr
     assert "TypeError: a rule is neither true nor false before it is judged: call its `.check()`" in ran.stdout, ran.stdout
+    # The ordinary question of a rule that may be absent is asked another way, which the words name.
+    rule = modules(project(".")).should().not_import(stdlib())
+    with pytest.raises(TypeError, match="to ask whether there is a rule, write `rule is not None`"):
+        bool(rule)

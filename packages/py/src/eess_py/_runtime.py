@@ -21,7 +21,7 @@ import os
 import posixpath
 import sys
 import warnings
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path, PurePath, PurePosixPath
@@ -103,6 +103,13 @@ def _steps(steps: Sequence[Step]) -> list[dict[str, Any]]:
     return [{"name": name, "args": [_value(a) for a in args]} for name, args in steps]
 
 
+def _listed(option: str, given: list[str] | tuple[str, ...] | None) -> list[str] | None:
+    """The texts an option lists. One text alone is refused, with the form to write: its letters would be the texts."""
+    if isinstance(given, str):
+        raise TypeError(f"`{option}` takes a list of texts, and was given one text: write `{option}=[{json.dumps(given, ensure_ascii=False)}]`")
+    return list(given) if given is not None else None
+
+
 class Project:
     """The project a rule judges: its folder, the folders scripts run from, the files it leaves out,
     and how a workspace of several members runs its tests (`runs`, which the roots read and the plan
@@ -114,13 +121,13 @@ class Project:
     def __init__(
         self,
         root: str | None = None,
-        script_dirs: Sequence[str] | None = None,
-        ignore: Sequence[str] | None = None,
+        script_dirs: list[str] | tuple[str, ...] | None = None,
+        ignore: list[str] | tuple[str, ...] | None = None,
         runs: Literal["members", "together"] | None = None,
     ) -> None:
         self.root = root
-        self.script_dirs = list(script_dirs) if script_dirs is not None else None
-        self.ignore = list(ignore) if ignore is not None else None
+        self.script_dirs = _listed("script_dirs", script_dirs)
+        self.ignore = _listed("ignore", ignore)
         self.runs = runs
         self._roots: _roots.Roots | None = None
         self._engine: eess_binding.Engine | None = None
@@ -251,7 +258,8 @@ class Chain:
 
     def __bool__(self) -> NoReturn:
         """Refused: any object is true in Python, so `assert modules(p)…should()…` would pass whatever the rule finds."""
-        raise TypeError("a rule is neither true nor false before it is judged: call its `.check()`, or `assert not rule.violations()`")
+        raise TypeError("a rule is neither true nor false before it is judged: call its `.check()`, or `assert not rule.violations()`; "
+                        "to ask whether there is a rule, write `rule is not None`")
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({json.dumps({'chain': _steps(self._steps)})})"
@@ -421,7 +429,7 @@ def _write(said: Mapping[str, Any]) -> None:
             warnings.warn(text.rstrip("\n"), ArchWarning, stacklevel=3)
 
 
-def rules_of(held: object, where: str = "") -> list[Terminals]:
+def rules_of(held: Sequence[Terminals] | Callable[[], Sequence[Terminals]], where: str = "") -> list[Terminals]:
     """The rules a rule file holds (its `RULES`: a list or tuple of rules, or a function that returns one),
     as `eess check` reads them and as a pytest test is to take them:
 

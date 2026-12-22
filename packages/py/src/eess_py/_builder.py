@@ -6,7 +6,7 @@ and an editor know what may follow it."""
 
 from __future__ import annotations
 
-from typing import Any, Literal, Self
+from typing import Any, Literal, Self, overload
 
 from eess_py._runtime import Chain, Made, Project, Terminals
 
@@ -63,6 +63,14 @@ def _given(options: dict[str, Any]) -> tuple[dict[str, Any], ...]:
     return (given,) if given else ()
 
 
+def _some(step: str, options: dict[str, Any]) -> dict[str, Any]:
+    """The options given, of which the step takes at least one."""
+    given = _given(options)
+    if not given:
+        raise TypeError(f"{step}() takes at least one of {', '.join(options)}, by name")
+    return given[0]
+
+
 class Rule(Terminals):
     """What every rule of eess-py writes after its first condition: the kernel's steps; and the terminals, `check()`, `warn()` and `violations()`, which are the runtime's (`Terminals`): a chain with no condition has none."""
 
@@ -70,9 +78,24 @@ class Rule(Terminals):
         """Why the rule holds, said with each finding."""
         return self._step("because", reason)
 
+    @overload
+    def rule(self, *, id: str, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
+
+    @overload
+    def rule(self, *, id: str | None = None, because: str, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self: ...
+
+    @overload
+    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str, docs: str | None = None, imperative: str | None = None) -> Self: ...
+
+    @overload
+    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str, imperative: str | None = None) -> Self: ...
+
+    @overload
+    def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str) -> Self: ...
+
     def rule(self, *, id: str | None = None, because: str | None = None, suggestion: str | None = None, docs: str | None = None, imperative: str | None = None) -> Self:
         """The rule's id, why it holds, what to do instead, where it is documented, and the line an agent is told (`imperative`)."""
-        return self._step("rule", *_given({"id": id, "because": because, "suggestion": suggestion, "docs": docs, "imperative": imperative}))
+        return self._step("rule", _some("rule", {"id": id, "because": because, "suggestion": suggestion, "docs": docs, "imperative": imperative}))
 
     def excluding(self, *elements: str) -> Self:
         """Waives the findings whose element, file or message is one of these texts, as the kernel matches them (a file by the absolute path a finding names); one that waives nothing is noted, `Unused exclusion`, as in every dialect."""
